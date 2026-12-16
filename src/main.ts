@@ -100,7 +100,7 @@ function updateSun(){
  waterMaterial.uniforms.sunDirection.value.copy(direction);
  waterMaterial.uniforms.lightLevel.value=.07+.93*daylight;
  waterMaterial.uniforms.wind.value=breeze.value=overcast?1.8:1;
- const fog=new THREE.Color().setHSL(.55-direction.y*.025,.16,.56+direction.y*.13);
+ const fog=new THREE.Color().setHSL(.575-direction.y*.016,overcast?.075:.195,.54+direction.y*.12);
  const dusk=overcast?0:daylight*(1-THREE.MathUtils.smoothstep(direction.y,.05,.32));
  // Warm grazing light and cool sky fill diverge as the sun reaches the ridge.
  ambient.color.set(0xc6dcf3).lerp(new THREE.Color(0xb5cbff),dusk);
@@ -113,7 +113,9 @@ function updateSun(){
  // Retain the blue cast of distant ridges as the horizon warms.
  fog.lerp(new THREE.Color(0xdf9e86),dusk*.82);
  fog.lerp(new THREE.Color(0x111e32),1-daylight);distanceFog.color.copy(fog);
- distanceFog.density=(haze?.0006:overcast?.00028:.00013+daylight*.000092)+dusk*.00047;
+ // Clear daylight loses about 11% contrast at 1 km, under 0.2% at 100 m.
+ const dayDensity=haze?.00065:overcast?.00042:.000345;
+ distanceFog.density=THREE.MathUtils.lerp(.00013,dayDensity,daylight)+dusk*.00038;
  const clockText=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(swissInstant(dateInput.value||'2026-06-21',h));
  document.querySelector('#clock')!.textContent=clockText;const [hours,minutes]=clockText.split(':').map(Number);timeInput.value=String(hours+minutes/60);
  postalTime.setTime(hours+minutes/60);
