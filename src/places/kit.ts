@@ -111,13 +111,16 @@ export class Kit {
     `);
     else if(paving)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
-     vec2 paver=mat2(.94,.342,-.342,.94)*vPlace.xz/vec2(.39,.24);
+     vec2 paver=mat2(.94,.342,-.342,.94)*vPlace.xz/vec2(.42,.26);
+     vec2 pixel=max(fwidth(paver),vec2(.001));
      paver.x+=.5*mod(floor(paver.y),2.);
      float noise=fract(sin(dot(floor(paver),vec2(12.9898,78.233)))*43758.5453);
      vec2 edge=min(fract(paver),1.-fract(paver));
-     float visible=1.-smoothstep(.3,1.1,length(fwidth(paver)));
-     float seam=1.-smoothstep(.0,.068,min(edge.x,edge.y));
-     diffuseColor.rgb*=1.+visible*((noise-.5)*.138-.29*seam);
+     float visible=1.-smoothstep(.28,1.,length(pixel));
+     vec2 inset=smoothstep(vec2(.008),vec2(.043)+pixel*.53,edge);
+     float seam=1.-inset.x*inset.y;
+     float bevel=(1.-inset.y)*sign(.5-fract(paver.y));
+     diffuseColor.rgb*=1.+visible*((noise-.5)*.19-.36*seam+.105*bevel);
     `);
     s.fragmentShader='varying vec3 vPlace;uniform float uDusk;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       totalEmissiveRadiance+=uDusk*${kind==='lamp'?'vec3(4.,2.14,.65)':kind==='pane'?'vec3(.63,.35,.15)':'diffuseColor.rgb*vec3(.14,.09,.048)'};

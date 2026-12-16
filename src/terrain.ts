@@ -135,6 +135,7 @@ export function createRoads(g:Geography){
   const width=walking?1:/primary|secondary/.test(road.kind)?3.5:road.kind==='tertiary'?3:road.kind==='residential'?2.63:2.1;
   const color=new THREE.Color(walking?0xa9a39a:0x646868);
   const offsets=roadOffsets(road.points,width);
+  let chainage=0;
   const pavement=/^(primary|secondary|tertiary|residential|living_street)$/.test(road.kind);
   for(let i=1;i<road.points.length;i++){
    // The painted junction sheet takes over at the service lane.
@@ -146,6 +147,8 @@ export function createRoads(g:Geography){
    if((road.id===27654532&&i===road.points.length-1)||(road.id===31976948&&i===1))continue;
    const from=road.points[i-1],to=road.points[i],length=Math.hypot(to[0]-from[0],to[1]-from[1]);
    const local=Math.abs(from[0])<1100&&Math.abs(from[1])<1000;
+   const start=chainage;
+   chainage+=length;
    const steps=Math.max(1,Math.ceil(length/(local?3.1:10)));
    for(let step=0;step<steps;step++){
     const point=(s:number)=>[THREE.MathUtils.lerp(from[0],to[0],s/steps),THREE.MathUtils.lerp(from[1],to[1],s/steps)];
@@ -156,7 +159,7 @@ export function createRoads(g:Geography){
     const pts=[[a[0]+nx,a[1]+nz],[a[0]-nx,a[1]-nz],[b[0]+mx,b[1]+mz],[b[0]-mx,b[1]-mz]];
     for(const j of [0,1,2,2,1,3]){
      const [x,z]=pts[j];positions.push(x,sampleHeight(g,x,z)+.18,z);
-     colors.push(color.r,color.g,color.b);edges.push(0);
+     colors.push(color.r,color.g,color.b);edges.push(0,0);
     }
     if(pavement&&local)for(const sign of [1,-1]){
      const depth=road.kind==='residential'?1.26:1.53;
@@ -164,30 +167,38 @@ export function createRoads(g:Geography){
       const s=sign*(1+(j%2?depth:-.055)/width);
       const x=j<2?a[0]+nx*s:b[0]+mx*s,z=j<2?a[1]+nz*s:b[1]+mz*s;
       positions.push(x,sampleHeight(g,x,z)+.14,z);
-      colors.push(.425,.398,.347);edges.push(j%2?depth+.055:.001);
+      colors.push(.425,.398,.347);
+      edges.push(j%2?depth+.055:.001,start+length*(step+(j<2?0:1))/steps);
      }
     }
    }
   }
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
- geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,1));
+ geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));
  mesh.material.customProgramCacheKey=()=>'street-surface';
  mesh.material.onBeforeCompile=s=>{
-  s.vertexShader='attribute float edgeMetres;varying vec3 vStreet;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+  s.vertexShader='attribute vec2 edgeMetres;varying vec4 vStreet;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
-   vStreet=vec3(position.xz,edgeMetres);`);
-  s.fragmentShader='varying vec3 vStreet;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+   vStreet=vec4(position.xz,edgeMetres);`);
+  s.fragmentShader='varying vec4 vStreet;\n'+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec2 st=vStreet.xy;
    float pixel=length(fwidth(st));
    vec2 roadXZ=st;
    ${asphaltFinish}
+   float detail=1.-smoothstep(.075,.42,pixel);
    if(vStreet.z>0.){
     float kerb=1.-smoothstep(.205,.225+pixel,vStreet.z);
     float joint=1.-smoothstep(.005,.028+pixel,abs(vStreet.z-.245));
-    diffuseColor.rgb*=1.+.342*kerb-.58*joint;
+    // Lay stone courses parallel to each road, including around bends.
+    float row=(vStreet.z-.245)/.43;
+    float along=row<0.?vStreet.w/1.02:vStreet.w/.64+.5*mod(floor(row),2.);
+    vec2 gap=abs(fract(vec2(along,row)+.5)-.5)*vec2(.64,.43);
+    float seam=1.-smoothstep(.003,.013+pixel,min(gap.x,gap.y+kerb));
+    float tint=fract(dot(floor(vec2(along,row)),vec2(.618,.387)))-.5;
+    diffuseColor.rgb*=1.+.26*kerb+detail*(.12*tint-.32*seam-.46*joint);
    }`);
  };
  litGround(mesh.material);mesh.receiveShadow=true;return mesh;
