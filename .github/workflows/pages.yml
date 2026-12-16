@@ -1,0 +1,81 @@
+name: Neuchâtel 3D Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this main build to neuchatel-3d.ch
+        type: boolean
+        default: false
+        required: true
+
+permissions: {}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Validate Pages files and attribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync, readdirSync, lstatSync } from 'node:fs';
+          import { gunzipSync } from 'node:zlib';
+          const read = name => readFileSync('dist/' + name);
+          let bytes = 0;
+          for (const name of readdirSync('dist', {recursive:true})) {
+            const file = lstatSync('dist/' + name);
+            assert(!name.startsWith('.') && !name.includes('/.'), name);
+            assert(file.isDirectory() || (file.isFile() && file.nlink === 1), name);
+            if (file.isFile()) bytes += file.size;
+          }
+          console.log(bytes, 'bytes in dist');
+          assert(bytes < 1_000_000_000, 'Site exceeds the Pages size budget');
+          assert(read('index.html').length);
+          assert(read('credits.html').includes('github.com/chchaoo/chicago-cityscape'));
+          const notices = read('NOTICES.txt');
+          for (const path of ['LICENSE','node_modules/three/LICENSE','node_modules/suncalc/LICENSE','public/data/REGIONAL_CREDITS.txt'])
+            assert(notices.includes(readFileSync(path,'utf8').trim()), path);
+          assert(JSON.parse(read('map-source.json')).files['public/data/geography.json'].roads.length);
+          for (const name of JSON.parse(readFileSync('src/packed.json','utf8')))
+            assert(gunzipSync(read('data/' + name + '.pack')).equals(read('data/' + name)), name);
+          JS
+      - name: Upload only the built site
+        if: inputs.publish
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
