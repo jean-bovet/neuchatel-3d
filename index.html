@@ -1,1 +1,73 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152a31"><title>Neuchâtel · Lake & stone</title></head><body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152a31"><title>Neuchâtel · Lake & stone</title></head><body>
+<style>
+ #startup{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 130%,#326368,transparent 75%),#11282f;color:#f7f4e9;font:14px system-ui,sans-serif}
+ #startup section{width:min(82vw,360px);padding:24px 0}
+ #startup h1{font:normal 44px Georgia,serif;margin:8px 0 28px;color:inherit;letter-spacing:normal}
+ #startup small{letter-spacing:.18em;color:#edd7a0;font-size:10px}
+ #startup progress{display:block;appearance:none;width:100%;height:5px;border:none;border-radius:5px;overflow:hidden;background:#ffffff26;margin:12px 0}
+ #startup progress::-webkit-progress-bar{background:transparent}
+ #startup progress::-webkit-progress-value{background:#eccd8c}
+ #startup progress::-moz-progress-bar{background:#eccd8c}
+ #startup footer{display:flex;justify-content:space-between;font:13px system-ui;color:#c4d7d8;font-variant-numeric:tabular-nums}
+ #startup p{color:#e0ebea;line-height:1.5}
+ #startup button{background:#eccd8c;color:#11282f;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+</style>
+<div id="startup"><section>
+ <small>SWITZERLAND · LAKE &amp; STONE</small>
+ <h1>Neuchâtel</h1>
+ <div role="status" id="phase">Loading the viewer</div>
+ <progress aria-label="City loading steps" max="9" value="0"></progress>
+ <footer><span id="step">Step 1 of 9</span><span id="elapsed"></span></footer>
+ <p hidden id="delay"></p><button hidden id="retry">Try again</button>
+</section></div>
+<div id="app" inert></div>
+<script>
+(()=>{
+ const get=id=>document.getElementById(id)
+ const bar=document.querySelector('#startup progress')
+ const note=get('delay'),retry=get('retry')
+ let since=performance.now(),done=false
+ function tick(){
+  get('elapsed').textContent=Math.floor(performance.now()/1000)+' s elapsed'
+  if(performance.now()-since>=15000){
+   note.textContent='This step is taking longer than usual. You can keep waiting or try again.'
+   note.hidden=retry.hidden=false
+  }
+ }
+ tick()
+ const timer=setInterval(tick,1000)
+ retry.onclick=()=>location.reload()
+ function fail(){
+  if(done)return
+  done=true
+  clearInterval(timer)
+  note.textContent='The city couldn’t load. Check your connection and try again. If this continues, check that your browser supports WebGL 2.'
+  note.hidden=retry.hidden=false
+ }
+ function error(event){
+  if(event.target===window||event.target instanceof HTMLScriptElement)fail()
+ }
+ window.addEventListener('error',error,true)
+ window.cityStartup={
+  fail,
+  step(name){
+   if(done)return
+   since=performance.now()
+   note.hidden=retry.hidden=true
+   bar.value++
+   get('phase').textContent=name
+   get('step').textContent='Step '+(bar.value+1)+' of '+bar.max
+   tick()
+  },
+  finish(){
+   if(done)return
+   done=true
+   clearInterval(timer)
+   window.removeEventListener('error',error,true)
+   get('app').inert=false
+   get('startup').remove()
+  }
+ }
+})()
+</script>
+<script type="module" src="/src/main.ts"></script></body></html>

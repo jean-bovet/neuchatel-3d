@@ -30,6 +30,8 @@ try{
   });
   if(!pack)await page.addInitScript(()=>Object.defineProperty(window,'DecompressionStream',{value:undefined}));
   await page.goto('http://127.0.0.1:4178/#chateau');
+  await page.waitForSelector('#startup',{state:'detached'});
+  assert.equal(await page.locator('#app').evaluate(app=>app.inert),false);
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
   // The worker has its own global scope and may support decoding independently.
   for(const name of paths.filter(s=>s!=='distant-water-mask.bin')){
@@ -64,9 +66,11 @@ try{
    await page.evaluate(()=>neuchatel.goTo('regate'));
    await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,still.frame);
    assert.equal(await lakeTime(),paused,'navigation advanced ambient motion');
-   const moving=await capture();
-   await page.evaluate(()=>document.querySelector('#continuous').click());
-   await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,moving.frame);
+   const optInFrame=await page.evaluate(()=>{
+    document.querySelector('#continuous').click();
+    return neuchatel.renderer.info.render.frame;
+   });
+   await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,optInFrame);
    assert.ok(await lakeTime()>paused,'ambient animation opt-in');
    assert.deepEqual((await capture()).actors,still.actors,'street poses changed during continuous rendering');
    await page.evaluate(()=>document.querySelector('#continuous').click());

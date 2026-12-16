@@ -39,7 +39,18 @@ import {createHistoricSurfaces,type HistoricSurface} from './historicSurfaces';
 import './style.css';
 import './settings.css';
 
-document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland · 46.99° N / 6.93° E</p><h1>Neuchâtel</h1><small>Lake & stone · A measured city</small></header><div class="top-actions"><button id="capture" title="Save a screenshot">Photograph</button><button id="settings">Settings</button><button id="hide" title="Press H to restore">Hide</button></div><aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button><button data-view="panorama">Panorama</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span><span class="tag">Local · LV95</span></div></section><div class="status" id="status">Loading geographic data</div><div class="loading" id="loading"><h2>Neuchâtel</h2><p id="loading-message">Reading the landscape and its rooftops…</p></div>`;
+declare global {
+ interface Window {cityStartup:{step(name:string):void;finish():void;fail():void}}
+}
+const startup=window.cityStartup;
+let firstFrame=true;
+// Let the browser paint the new label before synchronous geometry work.
+async function stage(name:string){
+ startup.step(name);
+ await new Promise<void>(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+}
+startup.step('Starting graphics');
+document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland · 46.99° N / 6.93° E</p><h1>Neuchâtel</h1><small>Lake & stone · A measured city</small></header><div class="top-actions"><button id="capture" title="Save a screenshot">Photograph</button><button id="settings">Settings</button><button id="hide" title="Press H to restore">Hide</button></div><aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button><button data-view="panorama">Panorama</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span><span class="tag">Local · LV95</span></div></section><div class="status" id="status">Loading geographic data</div>`;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
 document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin','<label>Date<input id="date" type="date" value="2026-06-21" aria-label="Swiss date"></label><label>Landmark<select id="landmark"><option value="">Choose a place</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">Railway station</option></select></label>');
@@ -133,6 +144,7 @@ function updateSun(){
 }
 timeInput.oninput=updateSun;dateInput.onchange=updateSun;updateSun();
 async function init(){try{
+ startup.step('Loading and decoding city data');
  const json=async<T,>(file:string):Promise<T>=>{
   const r=await cityData('/data/'+file+'.json');
   if(!r.ok)throw Error('Missing city data for '+file);
@@ -146,6 +158,7 @@ async function init(){try{
   fetch('/data/REGIONAL_CREDITS.txt').then(r=>{if(!r.ok)throw Error('Regional source credits missing');return r.text();}),
   json<District>('district'),buildingData(),json<Parameters<typeof createVegetation>[1]>('vegetation')
  ]);
+ await stage('Shaping the terrain and lake');
  geography=land;geography.coreTerrain=core.terrain;
  geography.surfaceAreaIds=new Set(historic.polygons.map(p=>p.id));
  regionalCredits=credits;
@@ -171,6 +184,7 @@ async function init(){try{
  geography.surfaceAreaIds.add(1349177644); // footway through the paved market
  for(const id of [45068587,45068588])geography.surfaceAreaIds.add(id); // garden paths on the Faubourg du Lac
  for(const id of [31131505,1149417967,1149417970])geography.surfaceAreaIds.add(id); // Rue des Chavannes
+ await stage('Laying out streets and squares');
  const streets=centralStreets(geography);
  const stationRoad=terreaux(geography);
  const ecluseRoad=ecluse(geography);
@@ -179,6 +193,7 @@ async function init(){try{
  layers.roads.add(...west,...vinePaths);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
+ await stage('Preparing buildings and landmarks');
  layers.buildings=loadBuildings(district,geography,measured);buildingCount=layers.buildings.userData.count;
  const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight);
  // Keep the measured skyline and waterfront in the moving lake reflection.
@@ -202,6 +217,7 @@ async function init(){try{
  layers.buildings.add(farel);
  const {x:fx,y:fy,z:fz}=farel.position;
  views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
+ await stage('Planting trees and vineyards');
  layers.vegetation=createVegetation(geography,plants,measured.data);
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
  const trees=plantDistrict(district,geography,layers.vegetation);
@@ -210,16 +226,18 @@ async function init(){try{
   fittings(camera,maximum);
  };
  setSeason(layers.vegetation,dateInput.value);
+ await stage('Adding lights and street details');
  activity=createActivity(geography);layers.activity=activity.group;
  activity.group.add(createMarket(geography,buildingNight));
  activity.group.add(stationTrain(geography,buildingNight));
  activity.group.add(streetLanterns(geography));
  for(const [name,object] of Object.entries(layers))if(name!=='water')scene.add(object);
- renderer.shadowMap.needsUpdate=true;ready=true;document.querySelector('#loading')!.classList.add('hidden');
+ await stage('Compiling shaders and drawing the city');
+ renderer.shadowMap.needsUpdate=true;ready=true;
  previewMonument();
  void regionalTerrain.then(terrain=>{layers.distant=terrain;terrain.visible=document.querySelector<HTMLInputElement>('[data-layer="terrain"]')!.checked;scene.add(terrain);wake();}).catch(error=>console.error('Regional terrain could not load',error));
  wake();
- }catch(error){document.querySelector('#loading-message')!.textContent=`${error instanceof Error?error.message:error}. See README for data preparation.`;console.error(error);}}
+ }catch(error){startup.fail();console.error(error);}}
 void init();
 const views:Record<string,{position:number[];target:number[];fov?:number}>={lake:{position:[80,20,400],target:[-150,44,-170],fov:40},roofs:{position:[-480,290,40],target:[-270,65,-320]},port:{position:[950,150,460],target:[300,15,-40]},panorama:{position:[-800,1150,-1700],target:[200,0,700]}};
 views.station={position:[684.24,140,-504.43],target:[554.24,45,-694.43]};
@@ -477,6 +495,7 @@ function animate(now:number){
  lampsOn.value=layers.activity?.visible?buildingNight.value:0;
  treesOn.value=layers.vegetation?.visible?1:0;
  updateShadowExtent();renderCity(now);frames++;
+ if(firstFrame){firstFrame=false;startup.finish();}
  request=0;
  const moving=transition||tourInput.checked||(fly&&(keys.size||velocity.lengthSq()>.001));
  if(moving||continuous.checked||now<until){
