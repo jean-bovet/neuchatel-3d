@@ -36,21 +36,20 @@ export function createActivity(g:Geography){
  const glows=new THREE.InstancedMesh(new THREE.PlaneGeometry(3,3),glowMaterial,lamps.length);lamps.forEach(([x,y,z],i)=>{dummy.position.set(x,y,z);dummy.updateMatrix();glows.setMatrixAt(i,dummy.matrix);});nightLights.add(glows);
  const quay=new THREE.Group(),avenue=new THREE.Group();
  group.add(quay,avenue);
- const walk=walkers(quay);
- const ride=cyclists(quay,g);
- const drive=traffic(avenue,g);
+ // Pose once at the landmark camera times. Keep the whole convoy together
+ // so cars sharing the lane cannot pass through a stationary bus.
+ const streetNight={value:0};
+ walkers(quay)(4.5);
+ cyclists(quay,g,streetNight)(4);
+ traffic(avenue,g,streetNight)(4);
  const rail=tram(group,g);
  const market=new THREE.Group();group.add(market);
- const shop=marketWalk(market,g),square=new THREE.Vector3(-8,7,-29);
+ marketWalk(market,g)(4);
+ const square=new THREE.Vector3(-8,7,-29);
  const waterfront=new THREE.Vector3(202,5,129),crossing=new THREE.Vector3(608,6,-310);
  // Frame the featured actors on arrival without resetting lake or foliage animation.
- let trafficOffset=0,walkerOffset=0,cycleOffset=0,marketOffset=0,sailOffset=0,railOffset=0;
+ let sailOffset=0,railOffset=0;
  return {group,cue(name:string,time:number,remaining:number){
-  if(name==='autobus'||name==='arret'||name==='voitures')trafficOffset=4-remaining-time;
-  if(name==='virageauto')trafficOffset=.35-remaining-time;
-  if(name==='flaneurs')walkerOffset=4.5-remaining-time;
-  if(name==='pedalier')cycleOffset=4-remaining-time;
-  if(name==='courses')marketOffset=4-remaining-time;
   if(name==='regate')sailOffset=4-remaining-time;
   if(name==='rame')railOffset=4-remaining-time;
  },update(time:number,night:number,eye:THREE.Vector3){
@@ -60,9 +59,7 @@ export function createActivity(g:Geography){
   rail(time+railOffset,night,eye);
   quay.visible=eye.distanceToSquared(waterfront)<850**2;
   avenue.visible=eye.distanceToSquared(crossing)<1350**2;
-  if(quay.visible){walk(time+walkerOffset);ride(time+cycleOffset,night);}
-  if(avenue.visible)drive(time+trafficOffset,night);
+  streetNight.value=night;
   market.visible=eye.distanceToSquared(square)<380**2;
-  if(market.visible)shop(time+marketOffset);
  }};
 }

@@ -74,8 +74,8 @@ function cycleMotion(path:T.Group,g:Geography,dusk:{value:number}){
  };
 }
 
-export function cyclists(group:T.Group,g:Geography){
- const path=deck(group),dusk={value:0};
+export function cyclists(group:T.Group,g:Geography,dusk:{value:number}){
+ const path=deck(group);
  const riders=[0x9f3727,0xffba40,0x287883,0xe3e6db].map((shirt,i)=>{
   const k=new Kit(g),skin=0xb87a54;
   const seat:P=[-.21,.95,0],stem:P=[.43,.85,0],hub:P=[-.52,.35,0],crank:P=[0,.32,0];
@@ -116,10 +116,7 @@ export function cyclists(group:T.Group,g:Geography){
   return bike;
  });
  const pose=cycleMotion(path,g,dusk);
- return (time:number,night:number)=>{
-  dusk.value=night;
-  pose(riders,time);
- };
+ return (time:number)=>pose(riders,time);
 }
 
 // Local x follows the edge of the Osterwald deck. Leave room for benches and lamps.

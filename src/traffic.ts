@@ -5,8 +5,7 @@ import {cityBus} from './cityBus';
 import {sampleHeight,type Geography} from './geography';
 
 // Cross the roundabout on the right of the island in each direction.
-export function traffic(parent:T.Group,g:Geography){
- const night={value:0};
+export function traffic(parent:T.Group,g:Geography,night:{value:number}){
  const road=(u:number,sign:number,stopping=false)=>{
   const v=2.15+7.65*Math.exp(-.004*u*u)+(stopping?3.68*(1-T.MathUtils.smoothstep(Math.abs(u+106.3),7,28)):0);
   const x=608.3+sign*(u*.839+v*.544),z=-310.1+sign*(v*.839-u*.544);
@@ -46,8 +45,7 @@ export function traffic(parent:T.Group,g:Geography){
   body.traverse(o=>o.castShadow=false);
   parent.add(body);return body;
  })];
- return (time:number,dark:number)=>{
-  night.value=dark;
+ return (time:number)=>{
   fleet.forEach((object,i)=>{
    if(!object.visible||object.userData.paused)return;
    const stopping=object===local.body,d=i%2?-1:1;
