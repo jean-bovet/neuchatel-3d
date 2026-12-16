@@ -82,9 +82,14 @@ if(vBuilding.z< -1.5){
   vec4 masks = architectureMasks(cell, vBuilding.z);
   float localY = vArchitecturePosition.y - vBuilding.x;
   // Plinth staining stays faint and vertical weathering has metre-scale variation.
-  float plinth = 1. - smoothstep(.15, 1.6, localY);
-  float age = architectureHash(floor(vec2(cell.x * 7., localY * 2.)));
-  diffuseColor.rgb *= 1. - plinth * .13 + (age - .5) * .035;
+  float exposure=fract(vBuilding.z*63.7);
+  float strip=cell.x*4.5;
+  float lime=mix(architectureHash(vec2(floor(strip),vBuilding.z)),
+                 architectureHash(vec2(floor(strip)+1.,vBuilding.z)),smoothstep(0.,1.,fract(strip)));
+  float plinth=1.-smoothstep(.07,.63+lime*1.19,localY);
+  float plaster=architectureHash(floor(vec2(cell.x*14.,localY*5.)))-.5;
+  float finish=1.-smoothstep(.014,.085,max(fwidth(cell.x),fwidth(cell.y)));
+  diffuseColor.rgb*=1.-plinth*(.14+.12*exposure)+finish*(plaster*.052+(lime-.5)*.071);
   float tint=fract(vBuilding.z*83.91);
   diffuseColor.rgb*=mix(vec3(.84,.91,.97),vec3(1.06,.86,.71),tint);
   vec3 stone = mix(diffuseColor.rgb,vec3(.85,.72,.51),.37);
@@ -186,6 +191,10 @@ if(vBuilding.z< -1.5){
   // Cast a shallow sill shadow and pick out selected upper bays with a
   // wrought-iron guard. Filter the pickets out before they alias.
   float below=architectureBox(p+vec2(0.,.319),vec2(.211,.028),aa);
+  // Rain collects below the sill ends. Follow each bay across floor seams.
+  float runoff=fract(-cell.y+.228);
+  float drip=1.-smoothstep(.006,.039+aa.x,abs(abs(p.x)-.188));
+  diffuseColor.rgb*=1.-drip*(1.-smoothstep(.0,.25,runoff))*finish*(.09+.19*exposure);
   diffuseColor.rgb*=1.-.32*below*masks.w;
   float guard=step(1.,cell.y)*step(.46,fract(vBuilding.z*5.29))*step(.37,fract(floor(cell.x)*.51+vBuilding.z*17.));
   vec2 rail=abs(p+vec2(0.,.184));
