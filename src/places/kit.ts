@@ -2,6 +2,7 @@ import * as T from 'three';
 import {glazing} from '../glazing';
 import {registerLamp,litGround} from '../cityLight';
 import {Batch,cylinder,unitBox} from './batch';
+import {asphaltFinish} from './ground';
 import {sampleHeight,type Geography} from '../geography';
 
 export type P=[number,number,number];
@@ -105,9 +106,8 @@ export class Kit {
     s.vertexShader='varying vec3 vPlace;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPlace='+(glazed?'(modelMatrix*vec4(position,1.)).xyz':'position')+';');
     if(kind==='asphalt')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
-     vec2 grain=vPlace.xz*32.;
-     float noise=fract(sin(dot(floor(grain),vec2(12.9898,78.233)))*43758.5453);
-     diffuseColor.rgb*=1.+(noise-.5)*.21*(1.-smoothstep(.4,2.,length(fwidth(grain))));
+     vec2 roadXZ=vPlace.xz;
+     ${asphaltFinish}
     `);
     else if(paving)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {litGround} from './cityLight';
+import {asphaltFinish} from './places/ground';
 import {inside} from './geography';
 import {centreImagery,cityImagery,cityPhoto} from './centreImagery';
 import {sampleHeight,type Geography,type TerrainGrid} from './geography';
@@ -181,8 +182,8 @@ export function createRoads(g:Geography){
    #include <color_fragment>
    vec2 st=vStreet.xy;
    float pixel=length(fwidth(st));
-   float grain=fract(52.982*fract(dot(floor(st*23.),vec2(.06711,.00584))));
-   diffuseColor.rgb*=1.+(grain-.5)*.24*(1.-smoothstep(.026,.162,pixel));
+   vec2 roadXZ=st;
+   ${asphaltFinish}
    if(vStreet.z>0.){
     float kerb=1.-smoothstep(.205,.225+pixel,vStreet.z);
     float joint=1.-smoothstep(.005,.028+pixel,abs(vStreet.z-.245));

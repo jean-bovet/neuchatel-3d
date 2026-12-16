@@ -2,6 +2,28 @@ import * as T from 'three';
 import type {Kit,XY} from './kit';
 import {litGround} from '../cityLight';
 
+// One world-scale finish for painted junctions and terrain-following strips.
+// Preserve the light stone, grass and crossing paint in mixed road sheets.
+export const asphaltFinish=`
+ vec2 aggregate=floor(roadXZ*32.);
+ float grit=fract(52.982*fract(dot(aggregate,vec2(.06711,.00584))))-.5;
+ float footprint=length(fwidth(roadXZ));
+ float tarmac=(1.-smoothstep(.18,.30,diffuseColor.g))*
+  (1.-smoothstep(.023,.065,abs(diffuseColor.r-diffuseColor.g)));
+ float wear=sin(dot(roadXZ,vec2(.83,1.14))+.46*sin(roadXZ.y*2.1))*sin(roadXZ.x*1.5);
+ diffuseColor.rgb*=1.+grit*.34*(1.-smoothstep(.025,.11,footprint))
+  +tarmac*(-.14+.085*wear*(1.-smoothstep(.18,.86,footprint)));`;
+
+export function finishSheet(mat:T.MeshStandardMaterial){
+ mat.onBeforeCompile=s=>{
+  s.vertexShader='varying vec2 roadXZ;\n'+s.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nroadXZ=position.xz;');
+  s.fragmentShader='varying vec2 roadXZ;\n'+s.fragmentShader.replace('#include <map_fragment>',
+   '#include <map_fragment>\n'+asphaltFinish);
+ };
+ litGround(mat);
+}
+
 // A shared, terrain-following sheet avoids seams at intersecting road markings.
 export function roadSheet(k:Kit,canvas:HTMLCanvasElement,x:number,z:number,w:number,h:number){
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
@@ -11,7 +33,7 @@ export function roadSheet(k:Kit,canvas:HTMLCanvasElement,x:number,z:number,w:num
  for(let i=0;i<p.count;i++)p.setY(i,k.height(p.getX(i),p.getZ(i))+.32);
  geo.computeVertexNormals();
  const material=new T.MeshStandardMaterial({map,roughness:.94,alphaTest:.5});
- litGround(material);
+ finishSheet(material);
  const mesh=new T.Mesh(geo,material);mesh.receiveShadow=true;
  return mesh;
 }

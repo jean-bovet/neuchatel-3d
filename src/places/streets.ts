@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {sampleHeight,type Geography} from '../geography';
-import {litGround} from '../cityLight';
+import {finishSheet} from './ground';
 import lanes from './lanes.json';
 import {hotelJunction} from './hotelrue';
 import {type Kit,iron,cream} from './kit';
@@ -135,7 +135,7 @@ export function mappedSheet(g:Geography,canvas:HTMLCanvasElement,name:string,
  u=left,v=north,w=width,h=depth){
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
  const mat=new T.MeshStandardMaterial({map,roughness:.93,alphaTest:.43,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- litGround(mat);
+ finishSheet(mat);
  const geo=new T.PlaneGeometry(width,depth,width/step,depth/step);geo.rotateX(-Math.PI/2);
  const p=geo.attributes.position,uv=geo.attributes.uv;
  for(let i=0;i<p.count;i++){

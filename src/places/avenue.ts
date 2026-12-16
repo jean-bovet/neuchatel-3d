@@ -38,6 +38,15 @@ export function premierMars(k:Kit){
   for(const [path,w] of branches)line(path,w+extra,tone);
   disk(13.52+extra/2,tone);
  }
+ // Blend wheel paths into the existing atlas before applying lane paint.
+ c.save();
+ for(const radius of [7.12,8.76,10.59,12.23]){
+  for(const width of [.88,.44]){
+   c.strokeStyle='rgba(32,30,27,.065)';c.lineWidth=width;
+   c.beginPath();c.arc(...centre,radius,0,2*Math.PI);c.stroke();
+  }
+ }
+ c.restore();
  for(const path of [west.slice(0,3),east.slice(2)]){
   line(path,.16,white);
   for(const s of [-1,1])line(path.map(([x,z])=>[x+1.81*s,z+2.83*s]),.14,white,[2.7,4.2]);
