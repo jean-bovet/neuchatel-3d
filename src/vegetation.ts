@@ -105,5 +105,8 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   }
  });
  for(const crown of crowns){crown.castShadow=true;crown.userData.excludeFromAO=true;group.add(crown);}
+ // Keep the canopy shadow connected to the ground even with occlusion off.
+ trunks.castShadow=true;
+ trunks.receiveShadow=forks.receiveShadow=true;
  group.add(trunks,forks);group.userData.count=locations.length;return group;
 }

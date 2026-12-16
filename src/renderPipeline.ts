@@ -15,9 +15,11 @@ class CityAO extends GTAOPass {
  constructor(scene:THREE.Scene,camera:THREE.PerspectiveCamera,private exclusions:()=>THREE.Object3D[]){
   super(scene,camera,1,1);
   this.output=GTAOPass.OUTPUT.Default;
-  this.blendIntensity=.48;
-  this.updateGtaoMaterial({radius:3.5,thickness:1.5,distanceExponent:1.5,distanceFallOff:1,scale:1,samples:12,screenSpaceRadius:false});
-  this.updatePdMaterial({radius:5,rings:2,samples:8});
+  // Concentrate the same samples near wheel, bench and wall contacts.
+  // A shorter depth cutoff keeps foreground objects off distant façades.
+  this.blendIntensity=.64;
+  this.updateGtaoMaterial({radius:2.1,thickness:.9,distanceExponent:2,distanceFallOff:1,scale:1,samples:12,screenSpaceRadius:false});
+  this.updatePdMaterial({radius:3,rings:2,samples:8});
  }
  override setSize(width:number,height:number){super.setSize(Math.max(1,Math.round(width*(this.resolutionScale??.5))),Math.max(1,Math.round(height*(this.resolutionScale??.5))));}
  override render(renderer:THREE.WebGLRenderer,write:THREE.WebGLRenderTarget,read:THREE.WebGLRenderTarget,delta:number,mask:boolean){
