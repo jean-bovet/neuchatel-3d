@@ -129,8 +129,39 @@ export function shoppingStreet(k:Kit,fronts:number[][],custom?:(k:Kit,length:num
   for(let j=0;j<shops;j++)k.at([L*j/shops,y,0],0,()=>shopfront(k,L/shops,style+j));
  });
 }
+function cycleStand(k:Kit,x:number,z:number,yaw:number,paint:number){
+ k.at([x,k.height(x,z)+.225,z],yaw,()=>{
+  for(const u of [-.38,.38])k.post([u,.39,-.13],.027,.027,.78,iron,6);
+  k.bar([-.38,.78,-.13],[.38,.78,-.13],.027,iron,6);
+  for(const u of [-.54,.54]){
+   k.add(new T.TorusGeometry(.321,.026,5,18),[u,.347,0],0x222526);
+   for(let j=0;j<4;j++){
+    const a=j*Math.PI/4,dx=.31*Math.cos(a),dy=.31*Math.sin(a);
+    k.bar([u-dx,.347-dy,0],[u+dx,.347+dy,0],.006,0xaaa99e,3);
+   }
+  }
+  for(const [a,b,c,d] of [[-.54,.347,-.04,.3],[-.54,.347,-.17,.79],[-.04,.3,-.19,.91],
+   [-.16,.76,.36,.79],[-.04,.3,.36,.74],[.54,.347,.31,1.02]])
+   k.bar([a,b,0],[c,d,0],.024,paint,5);
+  k.box([-.2,.91,0],[.245,.068,.135],oak);
+  k.bar([.31,1.02,-.245],[.31,1.02,.245],.022,iron);
+ });
+}
+
 export function seyon(k:Kit){
  shoppingStreet(k,walls);
+ // Keep the centre clear for pedestrians. Small fittings are local to this view.
+ k.fine(local=>{
+  cycleStand(local,36.9,-58,1.72,0x965341);
+  cycleStand(local,37.58,-58,1.72,0x386172);
+  local.bench(43.48,k.height(43.48,-53.8)+.225,-53.8,-1.4);
+  for(const [x,z] of [[38.6,-47],[45.2,-48],[34.3,-77],[40.3,-78]]){
+   const y=k.height(x,z)+.225;
+   local.post([x,y+.39,z],.088,.071,.78,iron,8);
+   local.post([x,y+.7,z],.078,.078,.054,cream,8);
+   local.post([x,y+.803,z],.082,.05,.055,iron,8);
+  }
+ });
  for(const [i,[a,b,c,d,top]] of walls.entries())front(k,[a,b],[c,d],L=>{
   const base=k.height((a+c)/2,(b+d)/2)+.23;
   const count=Math.max(1,Math.round(L/3.06)),floors=Math.floor((top-base-3.92)/3.02);

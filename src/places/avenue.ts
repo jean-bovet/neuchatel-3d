@@ -1,6 +1,7 @@
 import {Kit,type XY} from './kit';
 import {roadSheet} from './ground';
 import {front} from './craft';
+import {motorcar} from '../motorcar';
 
 const centre:XY=[608.3,-310.1];
 const west:XY[]=[[490,-234.8],[501,-241.9],[581.8,-293.85],[590.8,-299.1],[600,-306.3],[608.3,-310.1]];
@@ -77,6 +78,15 @@ export function premierMars(k:Kit){
 
 export function avenue(k:Kit){
  universityStop(k);
+ // Illustrative parked vehicles centred between the existing bay lines.
+ k.fine(local=>{
+  for(const [style,paint] of [0x34475a,0xbdbab2,0x7e3632].entries()){
+   const bay=2.5+2*style,x=613+3.51*bay,z=-289+5.36*bay;
+   local.at([x,k.height(x,z)+.325,z],Math.atan2(1.6,2.4)+style*Math.PI,()=>{
+    motorcar(local,paint,style,true);
+   });
+  }
+ });
  const [x,z]=centre,h=k.height(x,z);
  k.post([x,h+.342,z],5.98,5.88,.13,0xcec5b2,64);
  k.post([x,h+.402,z],4.43,4.4,.059,0x908c88,64);

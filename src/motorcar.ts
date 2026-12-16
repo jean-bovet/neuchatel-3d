@@ -22,7 +22,7 @@ function shell(k:Kit,rings:Section[],paint:number){
  k.add(flat,[0,0,0],paint);
 }
 
-export function motorcar(k:Kit,paint:number,style:number){
+export function motorcar(k:Kit,paint:number,style:number,parked=false){
  const wheelRanges:[number,number][]=[];
  const trim=0x272b2c,silver=0xc5c7c6;
  const tail=[-1.54,-1.12,-1.43][style],h=[1.53,1.41,1.61][style];
@@ -44,6 +44,12 @@ export function motorcar(k:Kit,paint:number,style:number){
   for(const x of [-1.186,-.207])k.box([x,.788,s*.901],[.168,.034,.028],silver);
   for(const d of [-1,1]){
    const x=d*1.34;
+   if(parked){
+    for(const [radius,z,depth,tone] of [[.322,.85,.205,trim],[.18,.959,.018,silver]])
+     k.add(new T.CylinderGeometry(radius,radius,depth,12).rotateX(Math.PI/2),[x,.322,z*s],tone);
+    k.box([2.094*d,.701,s*.557],[.065,.125,.371],d>0?0xe6e2d5:0x982219);
+    continue;
+   }
    k.add(new T.CylinderGeometry(.343,.343,.042,18).rotateX(Math.PI/2),[x,.343,.897*s],trim);
    const start=k.solidVertexCount;
    for(const [r,z,w,color] of [[.322,.851,.226,0x191b1e],[.211,.967,.026,silver],[.163,.981,.014,trim],[.084,.995,.025,silver]])
