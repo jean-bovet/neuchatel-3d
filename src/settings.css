@@ -25,6 +25,7 @@ body:not(.ui-hidden) #restore-hint{display:none}
 #performance dd{margin:0;text-align:right}
 #performance dt:first-child,#performance dd:first-of-type{color:#eccd8c;font-weight:600}
 #performance .group{margin-top:6px;border-top:1px solid #ffffff30;padding-top:8px}
+.credits a[href="/credits.html"]{display:inline-block;white-space:nowrap;font-weight:600}
 @media(max-width:600px){.controls{bottom:40px}.credits{right:12px;font-size:8.5px}}
 @media(max-width:800px){.status{display:none}}
 @media(max-width:600px){header{max-width:calc(100% - 36px);top:65px}.top-actions{top:16px}.settings{top:170px;max-height:calc(100vh - 380px)}.controls .row{justify-content:center}.views{justify-content:center}.time{max-width:330px}}

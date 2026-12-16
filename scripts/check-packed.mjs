@@ -148,6 +148,13 @@ try{
    assert.ok(await page.isHidden('#capture'));
    await page.keyboard.press('h');
    assert.ok(await page.getByRole('button',{name:'Save a screenshot'}).isVisible());
+   assert.equal(await page.locator('.views [data-view="panorama"]').count(),0);
+   await page.click('#browse-places');
+   await page.click('[data-place="panorama"]');
+   assert.equal(new URL(page.url()).hash,'#panorama');
+   await page.click('[data-view="roofs"]');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+   assert.ok(await page.evaluate(()=>neuchatel.camera.position.x>300&&neuchatel.controls.target.x<0));
   }
   await page.setViewportSize({width:pack?950:390,height:820});
   await page.goto('http://127.0.0.1:4178/credits.html');
