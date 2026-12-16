@@ -193,4 +193,20 @@ try{
  }
  assert.deepEqual(cases[0],cases[1]);
  assert.deepEqual(meshes[0],meshes[1]);
+ // Exercise both fetch rejection and late stream errors in the same startup.
+ const recovery=await browser.newPage();
+ const retries=[];
+ recovery.on('request',request=>{
+  const path=new URL(request.url()).pathname;
+  if(['/data/geography.json','/data/buildings.bin'].includes(path))retries.push(path);
+ });
+ await recovery.route('**/geography.json.pack',route=>route.abort());
+ await recovery.route('**/buildings.bin.pack',route=>route.fulfill({
+  body:readFileSync('dist/data/buildings.bin.pack').subarray(0,-8)
+ }));
+ await recovery.goto('http://127.0.0.1:4178/');
+ await recovery.waitForSelector('#startup',{state:'detached'});
+ assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json']);
+ assert.equal(await recovery.evaluate(()=>neuchatel.layers.buildings.userData.count),cases[0][0]);
+ await recovery.close();
 }finally{await browser.close();server.httpServer.close()}
