@@ -69,9 +69,15 @@ export function hillGround(t:TerrainGrid,paving:THREE.Texture,edge:number[][],li
     if(slabs)color=vec3(.47,.422,.322);
     if(id>230.)color=vec3(.135,.132,.12);
     if(id<50.){color=vec3(.334,.276,.19);detail=0.;}
-    if(id<24.)color=vec3(.102,.166,.059);
     float relief=(.43*hue-.44*(1.-bevel.x*bevel.y)+.14*(f.y-.5))*detail;
     if(pavement)diffuseColor.rgb=color*(.94+relief+.14*fleck+.065*sin(p.x*.72)*sin(p.y*1.25));
+    if(pavement&&id<24.){
+     // Keep mown strips and grass flecks inside the surveyed lawn mask.
+     float growth=.5+.27*sin(p.x*.72)*sin(p.y*1.25)+.18*sin(p.y*.64+p.x*.32);
+     float swath=.067*sin(p.x*2.64+.18*sin(p.y*.57));
+     vec3 turf=mix(vec3(.067,.132,.038),vec3(.162,.208,.054),growth);
+     diffuseColor.rgb=turf*(1.+swath+(grain-.5)*.27*detail);
+    }
    `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(pavement)roughnessFactor=.86;');
   shadeGround(s,light);
  };

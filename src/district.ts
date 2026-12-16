@@ -79,9 +79,13 @@ export function plantDistrict(data:District,g:Geography,group:THREE.Object3D){
  for(const [x,z] of data.shrubs){
   const {leaves}=cell(x,z);
   const cloister=x< -166&&z< -178;
-  const r=cloister?.31+random()*.09:.53+random()*.22;
+  // Overlap neighbouring crowns on the planted border while keeping the
+  // clipped cloister hedge lower than the flower beds outside the walls.
+  const r=cloister?.54+random()*.065:.61+random()*.17;
   const y=sampleHeight(g,x,z,true);
-  leaves.add(new V(x,y+r*.5,z),new V(r,r*.94,r),new THREE.Color().setHSL(.232+random()*.045,.51,.075+random()*.081),random()*6);
+  const height=r*(cloister?.61:.88);
+  leaves.add(new V(x,y+height*.48,z),new V(r,height,r),
+   new THREE.Color().setHSL(.214+random()*.044,.47,.112+random()*.077),random()*6);
   if(x> -133&&z> -182){
    const hue=[0xb45160,0xeee3bb,0x9577ad][Math.floor(random()*3)];
    for(let i=0;i<8;i++){

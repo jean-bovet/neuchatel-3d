@@ -29,7 +29,10 @@ export function groundLight(g:TerrainGrid,data:District){
   spot(x,z,r*1.28,1,.53);spot(x,z,1.15,1,.9);
   spot(x,z,r*1.85,2,1);
  }
- for(const [x,z] of data.shrubs)spot(x,z,.95,1,.74);
+ for(const [x,z] of data.shrubs){
+  spot(x,z,.95,1,.74);
+  spot(x,z,.81,3,1);
+ }
  const texture=new THREE.DataTexture(bytes,w,h);
  texture.minFilter=texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
  return texture;
@@ -46,7 +49,8 @@ export function shadeGround(shader:THREE.WebGLProgramParametersWithUniforms,text
  uniform sampler2D uHillLight;
  uniform float uLamps,uTrees;`)
   .replace('#include <roughnessmap_fragment>',`
-    vec3 field=texture2D(uHillLight,vHillUV).rgb;
+    vec4 field=texture2D(uHillLight,vHillUV);
+    if(pavement&&id<24.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.083,.041)*(.74+.52*grain),field.a*uTrees);
     if(!pavement)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.087,.139,.041)*(.65+.7*grain),field.b*uTrees*.94);
     diffuseColor.rgb*=1.-field.g*uTrees*.79;
     #include <roughnessmap_fragment>`)
