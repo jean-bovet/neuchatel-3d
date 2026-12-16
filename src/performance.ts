@@ -40,14 +40,20 @@ function downloads(end:number){
  return result;
 }
 
-export function performancePanel(heading:Element,renderer:WebGLRenderer,quality:HTMLSelectElement){
- const panel=document.createElement('details');
+export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,quality:HTMLSelectElement){
+ const toggle=document.createElement('button');
+ toggle.id='show-performance';
+ toggle.type='button';
+ toggle.textContent='Performance';
+ toggle.setAttribute('aria-controls','performance');
+ toggle.setAttribute('aria-expanded','false');
+ const panel=document.createElement('section');
+ panel.hidden=true;
  panel.id='performance';
- panel.innerHTML=`<summary>Performance</summary>
-  <button type="button">Copy report</button>
+ panel.innerHTML=`<button type="button">Copy report</button>
   <div role="status"></div><textarea hidden readonly aria-label="Performance report"></textarea>
   <dl></dl><p>Resource and decoding times overlap the startup steps. Rendering figures are the latest samples.</p>`;
- heading.after(panel);
+ settings.prepend(toggle,panel);
  const list=panel.querySelector('dl')!,message=panel.querySelector('div')!,manual=panel.querySelector('textarea')!;
  const startup:string[][]=[];
  let fps=0;
@@ -65,10 +71,15 @@ export function performancePanel(heading:Element,renderer:WebGLRenderer,quality:
   }
   return ['Neuchâtel 3D · Performance',...rows.map(row=>row.join('  ')),panel.querySelector('p')!.textContent].join('\n');
  }
- panel.ontoggle=()=>{
+ function show(open:boolean){
+  toggle.setAttribute('aria-expanded',String(open));
+  settings.classList.toggle('report-open',open);
+  panel.hidden=!open;
   message.textContent='';manual.hidden=true;
-  if(panel.open)refresh();
- };
+  if(open)refresh();
+  settings.scrollTop=0;
+ }
+ toggle.onclick=()=>show(panel.hidden);
  panel.querySelector('button')!.onclick=async()=>{
   const report=refresh();
   try{
@@ -86,11 +97,14 @@ export function performancePanel(heading:Element,renderer:WebGLRenderer,quality:
    const decode=performance.getEntriesByName('city-json-decode').reduce((sum,e)=>sum+e.duration,0);
    startup.push(['First frame',duration(start)],...Array.from(timings,([key,ms])=>[key,duration(ms)]),
     ...downloads(start),['JSON decoding',duration(decode)]);
-   if(panel.open)refresh();
+   if(new URLSearchParams(location.search).get('performance')==='1'){
+    settings.classList.remove('hidden');
+    show(true);
+   }else if(!panel.hidden)refresh();
   },
   sample(value:number){
    fps=value;
-   if(panel.open&&!panel.closest('.hidden'))refresh();
+   if(!panel.hidden&&!settings.classList.contains('hidden'))refresh();
   }
  };
 }

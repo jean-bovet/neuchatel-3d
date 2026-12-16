@@ -317,7 +317,10 @@ document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick
  goTo(b.dataset.view!);
 });
 destinations(monumentMenu);
-document.querySelector<HTMLButtonElement>('#settings')!.onclick=()=>document.querySelector('#settings-panel')!.classList.toggle('hidden');
+const settingsPanel=document.querySelector<HTMLElement>('#settings-panel')!;
+document.querySelector<HTMLButtonElement>('#settings')!.onclick=()=>{
+ if(!settingsPanel.classList.toggle('hidden'))settingsPanel.scrollTop=0;
+};
 document.querySelector<HTMLButtonElement>('#hide')!.onclick=()=>document.body.classList.add('ui-hidden');
 document.querySelector<HTMLButtonElement>('#capture')!.onclick=()=>{
  reflectionDue=true;
@@ -380,7 +383,7 @@ function updateShadowExtent(){
  renderer.shadowMap.needsUpdate=true;
 }
 const quality=document.querySelector<HTMLSelectElement>('#quality')!;
-const diagnostics=performancePanel(settingsHeading,renderer,quality);
+const diagnostics=performancePanel(settingsPanel,renderer,quality);
 quality.options[0].text='Ultra';
 quality.options[2].text='Battery Saver';
 quality.parentElement!.insertAdjacentHTML('afterend','<label><span>Animate when still</span><input type="checkbox" id="continuous"></label>');

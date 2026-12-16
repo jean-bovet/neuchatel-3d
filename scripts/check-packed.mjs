@@ -29,7 +29,7 @@ try{
    requested.add(new URL(r.url()).pathname);
   });
   if(!pack)await page.addInitScript(()=>Object.defineProperty(window,'DecompressionStream',{value:undefined}));
-  await page.goto('http://127.0.0.1:4178/#chateau');
+  await page.goto('http://127.0.0.1:4178/'+(pack?'':'?performance=1')+'#chateau');
   await page.waitForSelector('#startup',{state:'detached'});
   assert.equal(await page.locator('#app').evaluate(app=>app.inert),false);
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
@@ -50,8 +50,12 @@ try{
   await page.screenshot({path:'test-results/city-'+colorScheme+'.png'});
   const markers=await page.evaluate(()=>performance.getEntriesByType('mark').map(e=>e.name));
   assert.ok(markers.includes('city-first-frame')&&markers.includes('city-visible'));
-  await page.click('#settings');
-  await page.click('#performance summary');
+  if(pack){
+   await page.click('#settings');
+   await page.click('#show-performance');
+  }
+  assert.equal(await page.locator('#show-performance').getAttribute('aria-expanded'),'true');
+  assert.ok(await page.locator('#performance button').isVisible());
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.click('#performance button');
   const report=await page.locator('#performance textarea').inputValue();
