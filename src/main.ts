@@ -195,7 +195,10 @@ async function init(){try{
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
  await stage('Preparing buildings and landmarks','buildings');
  layers.buildings=loadBuildings(district,geography,measured);buildingCount=layers.buildings.userData.count;
+ const placesStart=performance.now();
  const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight);
+ performance.measure('city-places',{start:placesStart});
+ const finishingStart=performance.now();
  // Keep the measured skyline and waterfront in the moving lake reflection.
  // Narrow inland features return for the settled frame and photo export.
  reflectionExtras.push(layers.roads);
@@ -217,6 +220,7 @@ async function init(){try{
  layers.buildings.add(farel);
  const {x:fx,y:fy,z:fz}=farel.position;
  views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
+ performance.measure('city-finishing',{start:finishingStart});
  await stage('Planting trees and vineyards','trees');
  layers.vegetation=createVegetation(geography,plants,measured.data);
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));

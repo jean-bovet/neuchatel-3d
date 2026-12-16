@@ -44,6 +44,7 @@ export async function buildingData(){
 }
 
 export function loadBuildings(district:District,geography:Geography,{data,buffer,landmarkData}:Awaited<ReturnType<typeof buildingData>>){
+ const start=performance.now();
  const group=new THREE.Group();
  const geometry={} as Record<'walls'|'roofs',THREE.BufferGeometry>;
  for(const [key,roof] of [['walls',false],['roofs',true]] as const){
@@ -123,7 +124,9 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
   g.setAttribute('aBuildingHeight',new THREE.BufferAttribute(height,1));
   g.setAttribute('aBuildingSeed',new THREE.BufferAttribute(seed,1));
   if(!roof){
+   const layoutStart=performance.now();
    const layout=facadeLayout(geography,data.buildings,position,seed);
+   performance.measure('city-facades',{start:layoutStart});
    g.setAttribute('uv',new THREE.BufferAttribute(layout.uv,2));
    g.setAttribute('facadeExtent',new THREE.BufferAttribute(layout.bounds,2));
   }
@@ -134,9 +137,16 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
   const mesh=new THREE.Mesh(city,createCityMaterial(roof,buildingNight));
   mesh.name=`city-${key}`;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
  }
+ const landmarks=performance.now();
+ performance.measure('city-shells',{start,end:landmarks});
  group.add(createLandmarks(landmarkData.landmarks,geometry,buildingNight));
+ const houses=performance.now();
+ performance.measure('city-landmarks',{start:landmarks,end:houses});
  group.add(dressHouses(district,buildingNight));
+ const chimneys=performance.now();
+ performance.measure('city-joinery',{start:houses,end:chimneys});
  group.add(chimneyStacks(data.buildings,geometry.roofs,new Set([...district.houses,...landmarkData.landmarks].map(item=>item.id))));
+ performance.measure('city-chimneys',{start:chimneys});
  group.userData.landmarks=landmarkData.landmarks;
  group.userData.count=data.buildings.length;
  return group;

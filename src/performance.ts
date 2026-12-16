@@ -17,6 +17,24 @@ export function checkpoint(next:string){
 }
 
 const duration=(ms:number)=>ms>=1000?(ms/1000).toFixed(2)+' s':Math.round(ms)+' ms';
+function buildingBreakdown(){
+ const time=(key:string)=>performance.getEntriesByName('city-'+key,'measure')[0]?.duration??0;
+ const places=performance.getEntriesByType('measure').filter(e=>e.name.startsWith('city-place-'));
+ const slowest=places.sort((a,b)=>b.duration-a.duration)[0];
+ const measured=time('shells')+time('landmarks')+time('joinery')+time('chimneys')+time('places')+time('finishing');
+ const rows=[
+  ['Walls and roofs',duration(Math.max(0,time('shells')-time('facades')))],
+  ['Façade layout',duration(time('facades'))],
+  ['Landmarks',duration(time('landmarks'))],
+  ['Old town joinery',duration(time('joinery'))],
+  ['Chimneys',duration(time('chimneys'))],
+  ['Local details',duration(time('places'))],
+  ['Finishing',duration(time('finishing'))],
+  ['Other and waiting',duration(Math.max(0,(timings.get('Buildings')??0)-measured))]
+ ];
+ if(slowest)rows.push(['Slowest local detail',slowest.name.slice('city-place-'.length)+' · '+duration(slowest.duration)]);
+ return rows;
+}
 function downloads(end:number){
  // Merge concurrent requests. This includes cache reads and waiting for a server.
  const requests=(performance.getEntriesByType('resource') as PerformanceResourceTiming[])
@@ -52,7 +70,7 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
  panel.id='performance';
  panel.innerHTML=`<button type="button">Copy report</button>
   <div role="status"></div><textarea hidden readonly aria-label="Performance report"></textarea>
-  <dl></dl><p>Resource and decoding times overlap the startup steps. Rendering figures are the latest samples.</p>`;
+   <dl></dl><p>Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.</p>`;
  settings.prepend(toggle,panel);
  const list=panel.querySelector('dl')!,message=panel.querySelector('div')!,manual=panel.querySelector('textarea')!;
  const startup:string[][]=[];
@@ -66,7 +84,7 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
   list.replaceChildren();
   for(const [key,value] of rows){
    const label=document.createElement('dt'),number=document.createElement('dd');
-   if(key==='Resource loading'||key==='Quality')label.className=number.className='group';
+   if(key==='Resource loading'||key==='Quality'||key==='Walls and roofs')label.className=number.className='group';
    label.textContent=key;number.textContent=value;list.append(label,number);
   }
   return ['Neuchâtel 3D · Performance',...rows.map(row=>row.join('  ')),panel.querySelector('p')!.textContent].join('\n');
@@ -96,7 +114,7 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
    checkpoint('visible');
    const decode=performance.getEntriesByName('city-json-decode').reduce((sum,e)=>sum+e.duration,0);
    startup.push(['First frame',duration(start)],...Array.from(timings,([key,ms])=>[key,duration(ms)]),
-    ...downloads(start),['JSON decoding',duration(decode)]);
+    ...buildingBreakdown(),...downloads(start),['JSON decoding',duration(decode)]);
    if(new URLSearchParams(location.search).get('performance')==='1'){
     settings.classList.remove('hidden');
     show(true);

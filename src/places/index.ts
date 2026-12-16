@@ -52,6 +52,7 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
  const fine:{group:Object3D;box:Box3}[]=[];
  for(const view of places){
   if(!makers[view.id])continue;
+  const start=performance.now();
   const kit=new Kit(g);
   makers[view.id](kit);
   if(view.id==='chavannes')buildings.add(shopSigns(kit));
@@ -66,6 +67,7 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   if(view.id==='stade')buildings.add(playingSurface(night));
   if(view.id==='giratoires')roads.add(junction(kit));
   if(view.id==='avenue')roads.add(premierMars(kit));
+  performance.measure('city-place-'+view.id,{start});
  }
  return (camera:PerspectiveCamera,maximum:boolean)=>{
   const scale=Math.tan(camera.fov*Math.PI/360)/.445;
