@@ -91,12 +91,46 @@ export function rouge(k:Kit){
   [1001.1,-486.3,1008.8,-483.7,1],[977.9,-481.3,992.9,-488,3]
  ])front(k,[a,b],[c,d],L=>elevation(k,L,n));
  front(k,[961.4,-452.4],[957.4,-450.6],L=>tracery(k,L/2,8.16,3.39,13.3));
- front(k,[955.2,-450.3],[952.7,-456],L=>{
-  lancet(k,L/2,9.3,.31,3.4,8.8,slate);
-  lancet(k,L/2,5,.49,3.81,5.79,oak);
+ // The lower west bays project 1.22 m from the clock wall, with deeper
+ // buttresses flanking the door. Centre the rose on the clock axis.
+ const [a,b,c,d]=faces[0];
+ front(k,[a,b],[c,d],L=>{
+  const x=L/2,y=18.12;
+  k.box([x,14.71,.78],[5.63,20.74,1.04],red);
+  for(const [w,h,z,color] of [[5.31,7.69,1.34,rust],[4.66,6.98,1.61,red],[4,6.27,1.88,rust],[3.35,5.61,2.15,slate]])
+   lancet(k,x,5,z,w,h,color);
+  k.add(new T.CircleGeometry(2.17,64),[x,y,1.34],slate);
+  for(const r of [.44,.65,1.98,2.18,2.36])
+   k.add(new T.TorusGeometry(r,.084,6,48),[x,y,1.53],light);
+  for(let i=0;i<20;i++){
+   const angle=i*Math.PI/10,dx=Math.cos(angle),dy=Math.sin(angle);
+   k.bar([x+.61*dx,y+.61*dy,1.53],[x+2*dx,y+2*dy,1.53],.064,light);
+   k.add(new T.TorusGeometry(.225,.05,5,14).scale(1.54,1,1).rotateZ(angle+Math.PI/20),
+    [x+1.59*Math.cos(angle+Math.PI/20),y+1.59*Math.sin(angle+Math.PI/20),1.55],light);
+   k.add(new T.SphereGeometry(.093,7,5),[x+2.32*dx,y+2.32*dy,1.64],0xe09772);
+  }
+  for(const h of [12.06,24.78])k.box([x,h,1.51],[6.96,.23,.59],light);
+  k.box([x,8.35,2.42],[3.4,.152,.24],cream);
+  k.box([x,7.26,2.41],[.149,4.52,.22],cream);
   for(const s of [-1,1]){
-   k.box([L/2+s*.84,6.7,.58],[1.5,3.3,.14],0x492b21);
-   k.post([L/2+s*2.27,7.36,.63],.182,.18,4.83,0xb9ae9d);
+   k.box([x+s*.84,6.7,2.31],[1.5,3.3,.14],0x492b21);
+   k.box([x+s*.17,6.6,2.42],[.063,.64,.09],oak);
+   k.bar([x,10.44,2.39],[x+s*1.49,8.39,2.39],.06,cream);
+   for(let j=0;j<3;j++){
+    const u=x+s*(1.84+j*.338),z=2.34-j*.23;
+    k.post([u,6.89,z],.106,.093,3.84,cream,8);
+    for(const h of [5.22,8.69])k.box([u,h,z],[.284,.29,.29],light);
+    const v=x+s*(.56+j*.68),h=13.08+j*.61;
+    k.post([v,h,1.59],.077,.053,1.16,light);
+    k.add(new T.SphereGeometry(.174,9,6),[v,h+.59,1.6],light);
+    k.post([v,h-.61,1.6],.09,.21,.26,rust);
+   }
+   for(const u of [2.99,4.11]){
+    const z=u>4?2.81:1.87;
+    k.box([x+s*u,8.36,z],[.71,6.92,.26],red);
+    for(const h of [5.46,7.1,10.44,11.72])k.box([x+s*u,h,z+.12],[.94,.226,.51],light);
+    k.post([x+s*u,8.81,z+.19],.112,.103,3.1,cream);
+   }
   }
  });
  k.at([957.23,0,-456.17],.414,()=>{

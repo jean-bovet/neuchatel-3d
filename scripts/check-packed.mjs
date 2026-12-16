@@ -37,6 +37,13 @@ try{
   assert.equal(await page.isChecked('#continuous'),false);
   assert.equal(await page.isChecked('#tour'),false);
   assert.ok(await page.evaluate(()=>neuchatel.layers.buildings.getObjectByName('bcn solid')?.geometry.attributes.position.count>0));
+  assert.ok(await page.evaluate(()=>{
+   const group=neuchatel.layers.buildings;
+   return ['halles','latin','poste','cadran','ville','rivage','rouge','mah'].every(id=>
+    group.getObjectByName(id+' solid')?.geometry.attributes.position.count>0)
+    &&group.getObjectsByProperty('name','Tour de Diesse · clock').length===4
+    &&group.getObjectByName('Musée · lunette')?.material.map.isCanvasTexture;
+  }),'Missing landmark geometry, clock or painted detail');
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
   // The worker has its own global scope and may support decoding independently.
   for(const name of paths.filter(s=>s!=='distant-water-mask.bin')){
@@ -161,6 +168,19 @@ try{
    assert.equal(new URL(page.url()).hash,'#bcn');
    await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest')&&Math.abs(neuchatel.camera.position.x-51.945)<.1);
    await page.screenshot({path:'test-results/bank.png'});
+   await page.click('#browse-places');
+   await page.getByRole('searchbox').fill('Tour de Diesse');
+   await page.click('[data-place="cadran"]');
+   assert.equal(new URL(page.url()).hash,'#cadran');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest')&&Math.abs(neuchatel.camera.position.x+1)<.1);
+   assert.ok(await page.evaluate(()=>{
+    const time=document.querySelector('#time');
+    time.value='9.5';time.dispatchEvent(new Event('input'));
+    return neuchatel.layers.buildings.getObjectsByProperty('name','Tour de Diesse · clock').every(clock=>{
+     const [minute,hour]=clock.children[1].children;
+     return Math.abs(minute.rotation.z+Math.PI)<.001&&Math.abs(hour.rotation.z+9.5*Math.PI/6)<.001;
+    });
+   }),'Tower hands must follow the Sun slider');
    await page.click('#browse-places');
    await page.click('[data-place="panorama"]');
    assert.equal(new URL(page.url()).hash,'#panorama');

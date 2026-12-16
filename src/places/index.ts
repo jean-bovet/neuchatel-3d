@@ -18,6 +18,7 @@ import {dupeyrou,levelDuPeyrou} from './dupeyrou';
 import {prison,banneret} from './prison';
 import {osterwald,levelQuay} from './osterwald';
 import {mah} from './mah';
+import {paintedDetails} from './paintedDetails';
 import {numa} from './numa';
 import {ville} from './ville';
 import {temple} from './temple';
@@ -80,6 +81,7 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   const baked=prepared?.[view.id];
   const kit=baked?new Kit(g,baked):makePlace(view.id,g);
   if(view.id==='chavannes')buildings.add(shopSigns(kit));
+  if(view.id==='mah'||view.id==='rivage')buildings.add(paintedDetails(view.id));
   trees.push(...kit.trees);
   if(kit.ground)roads.add(kit.ground.build(view.id+' paving',night));
   buildings.add(kit.build(view.id,night));

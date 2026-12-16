@@ -38,6 +38,21 @@ The viewer renders 3,863 buildings using Swiss survey geometry. It processes LV9
 
 The [Banque Cantonale at Place Pury](http://127.0.0.1:5173/#bcn) follows the swissBUILDINGS3D shell. The entrance, balconies, gates and planting are interpretations of the [square façade](https://www.rtn.ch/rtn/Actualite/Region/20240626-Un-projet-pour-des-entreprises-neuchateloises-plus-durables.html) and [lake façade](https://www.bcn.ch/la-bcn/actualites-et-medias/actualites/la-bcn-releve-ses-conditions-dinteret). The photographs are not bundled.
 
+### Landmark views
+
+The following views use swissBUILDINGS3D for the main volumes. Windows, stonework, clocks, planting and sculpture are visual estimates from the linked references. The museum lunette is an original sketch. Photographs stay outside the viewer and its downloads.
+
+| View fragment | Visual reference |
+| --- | --- |
+| `#maison`, `#oriel` | [Maison des Halles](https://www.neuchatelville.ch/sortir-et-decouvrir/visiter-neuchatel/edifices-remarquables/) |
+| `#latin`, `#bibliotheque` | [Collège Latin](https://www.rfj.ch/Htdocs/Images/Pictures/1756402.jpg) and [entrance](https://www.neuchatelville.ch/fileadmin/_processed_/1/6/csm_Photo_Lucas_Vuitel__3__65455a1f94.jpg) |
+| `#posteface` | [Hôtel des Postes](https://flatfox.ch/fr/flat/hotel-des-postes-2000-neuchatel/619138/) |
+| `#cadran` | [Tour de Diesse](https://www.photos-neuch.net/Neuch/diesse_hiver.html) |
+| `#ville`, `#fronton` | [Hôtel de Ville](https://www.j3l.ch/en/P34086/things-to-do/culture-museums/guided-city-tour/guided-tours-of-the-town-hall) |
+| `#hotel` | [Hôtel Beau-Rivage](https://www.rtn.ch/rtn/Actualite/Region/20260605-Beau-Rivage-le-sentiment-que-le-vaisseau-amiral-de-l-hotellerie-neuchateloise-se-saborde.html) |
+| `#eglise` | [Basilique Notre-Dame, FOFQ](https://commons.wikimedia.org/wiki/File:%C3%89glise_Notre-Dame_2.jpg) ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) |
+| `#museeface` | [Musée d’art et d’histoire](https://dominikgehl.com/neuchatel-mahn) |
+
 ## Inspiration
 
 Special thanks to [chchaoo’s Chicago Cityscape](https://github.com/chchaoo/chicago-cityscape). Its waterfront reflections, transitions between daylight and night, and procedural windows inspired this project. We studied its rendering techniques and developed the Neuchâtel renderer independently around Swiss survey data. [Perth Synthetic Reality](https://github.com/elcronos/perth-synthetic-reality) also informed the treatment of terrain and landmarks.

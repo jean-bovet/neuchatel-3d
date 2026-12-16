@@ -4,7 +4,7 @@ import {front,sash} from './craft';
 import {strip} from './ground';
 
 export function mah(k:Kit){
- const ochre=0xb18358,gold=0xd9b16d;
+ const ochre=0xc6a275,gold=0xd9b16d;
  function courses(L:number){
   k.box([L/2,8,.085],[L,8.4,.28],ochre);
   for(let i=0;i<12;i++)k.box([L/2,5.2+i*.542,.251],[L,.045,.046],0x78553b);
@@ -19,7 +19,7 @@ export function mah(k:Kit){
  for(const [a,b,c,d,pavilion] of [[516.8,-112.1,503.8,-103.6,0],[542.2,-129,529.6,-120.6,0],[504.5,-102.5,494.7,-96,1],[552.4,-134.4,543.2,-128.3,1]]){
   front(k,[a,b],[c,d],L=>{
    courses(L);
-   k.box([L/2,15.85,.043],[L,7.5,.28],pavilion?0xecdfc4:0xd6b480);
+   k.box([L/2,15.85,.043],[L,7.5,.28],pavilion?0xecdfc4:0xe3d4b8);
    const n=pavilion?3:4;
    for(let i=0;i<n;i++)barred((i+.5)*L/n);
    if(pavilion){
@@ -48,6 +48,11 @@ export function mah(k:Kit){
    courses(L);barred(L/2);
    k.box([L/2,16.6,.15],[L,9,.54],stone);
    k.arch(L/2,13.51,.47,1.22,4.47,false,0x997047);
+   k.box([L/2,13.54,.82],[1.61,.32,1.14],cream);
+   k.post([L/2,14.95,.84],.493,.29,2.61,cream,10);
+   k.add(new T.SphereGeometry(.307,9,7).scale(.85,1.19,1),[L/2,16.59,.84],cream);
+   for(const s of [-1,1])k.bar([L/2+s*.32,16.07,.84],[L/2+s*.42,15.21,1.09],.139,cream);
+   k.add(new T.TorusGeometry(.94,.17,7,24,Math.PI),[L/2,17.46,.65],cream);
    for(const x of [.28,L-.28]){
     k.post([x,15.94,.61],.337,.284,7.41,cream);
     for(const y of [12.67,19.42])k.box([x,y,.61],[.84,.55,.85],gold);
@@ -68,7 +73,13 @@ export function mah(k:Kit){
   }
   for(let i=0;i<4;i++)k.post([m+(i-1.5)*2.18,14.46,.54],.21,.167,4.78,cream);
   k.box([m,18.63,.36],[5.83,1.02,.19],0x994b36);
-  for(let i=-9;i<=9;i++)k.add(new T.BoxGeometry(.167,.167,.061).rotateZ(Math.PI/4),[m+i*.284,18.63,.491],gold);
+  for(let i=-10;i<=10;i++)k.post([m+i*.297,12.23,.94],.092,.067,.74,cream,8);
+  for(const h of [11.83,12.66])k.box([m,h,.85],[6.78,.181,.793],cream);
+  for(const x of [m-2.18,m,m+2.18]){
+   k.add(new T.TorusGeometry(1.07,.14,6,22,Math.PI),[x,16.62,.61],cream);
+   for(const dx of [-.48,.48])k.box([x+dx,14.62,.56],[.044,4.92,.074],gold);
+   for(const h of [14.33,15.59])k.box([x,h,.55],[1.88,.061,.077],gold);
+  }
   for(const d of [-1,1])k.box([m,18.63+d*.389,.491],[5.74,.073,.089],gold);
   for(const side of [-1,1]){
    k.box([m+side*.129,8.41,.628],[.084,.647,.134],gold);
@@ -81,17 +92,15 @@ export function mah(k:Kit){
     k.add(new T.BoxGeometry(.551,.551,.07).rotateZ(Math.PI/4),[x,h,.605],oak);
    }
   }
-  k.add(new T.CircleGeometry(3.18,36,0,Math.PI),[m,19.7,.32],0x426078);
+  // Project the lunette past the measured 0.79 m ledge.
+  k.box([m,21.39,.53],[7.14,3.54,.92],stone);
+  k.add(new T.CircleGeometry(3.18,36,0,Math.PI),[m,19.7,1.02],0x426078);
   for(let j=0;j<60;j++){
    const a=(j+.5)*Math.PI/60;
-   k.add(new T.BoxGeometry(.114,.149,.065).rotateZ(a),[m+2.89*Math.cos(a),19.7+2.89*Math.sin(a),.379],j%3?gold:cream);
+   k.add(new T.BoxGeometry(.114,.149,.065).rotateZ(a),[m+2.89*Math.cos(a),19.7+2.89*Math.sin(a),1.09],j%3?gold:cream);
   }
-  for(let i=-3;i<=3;i++){
-   const h=1.57-Math.abs(i)*.21;
-   k.add(new T.SphereGeometry(.33,8,6).scale(1,h*1.39,.43),[m+i*.68,19.9+h*.35,.43],i%2?0x9b5443:gold);
-   k.add(new T.SphereGeometry(.193),[m+i*.68,19.95+h,.5],cream);
-  }
-  for(const r of [3.19,3.53])k.add(new T.TorusGeometry(r,.164,8,32,Math.PI),[m,19.7,.42],cream);
+  for(const r of [3.19,3.53])k.add(new T.TorusGeometry(r,.164,8,32,Math.PI),[m,19.7,1.17],cream);
+  k.box([m,19.55,.73],[7.52,.26,1.4],cream);
   const pediment=new T.Shape();
   pediment.moveTo(-4.03,0);pediment.lineTo(0,2.65);pediment.lineTo(4.03,0);pediment.closePath();
   k.add(new T.ExtrudeGeometry(pediment,{depth:1.45,bevelEnabled:false}),[m,23.46,.94],stone);

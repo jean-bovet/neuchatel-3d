@@ -133,7 +133,7 @@ export class Kit {
      #include <color_fragment>
      vec3 p=vPlace;
      vec3 face=abs(cross(dFdx(p),dFdy(p)));
-     vec2 wall=vec2(face.x>face.z?p.z:p.x,p.y);
+     vec2 wall=vec2(${name==='bcn'?'dot(p.xz,vec2(.414,-.9103))':'face.x>face.z?p.z:p.x'},p.y);
      vec2 course=wall/vec2(1.23,.525);
      course.x+=.5*mod(floor(course.y),2.);
      vec2 seam=abs(fract(course+.5)-.5);
