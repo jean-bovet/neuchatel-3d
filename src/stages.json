@@ -1,4 +1,11 @@
 [
+ {"id":"stationfront","name":"Gare de Neuchâtel · Entrée","eye":[570,56,-650],"target":[561,56,-668],"fov":68,"hour":13,"stage":193},
+ {"id":"vitrage","name":"Tour de l’OFS · Façade","eye":[659,54,-697],"target":[681,78,-717],"fov":69,"hour":15,"stage":194},
+ {"id":"xamax","name":"Maladière · Façade sud","eye":[1296,58,-396],"target":[1192,16,-519],"fov":43,"hour":12,"stage":195},
+ {"id":"beaulac","name":"Hôtel Beaulac","eye":[562,16,12],"target":[525,15,-47],"fov":42,"hour":11,"stage":196},
+ {"id":"casino","name":"Casino de Neuchâtel","eye":[674,32,-372],"target":[643,10,-405],"fov":46,"hour":14,"stage":197},
+ {"id":"duerrenmatt","name":"Centre Dürrenmatt","eye":[621,141,-1154],"target":[605,143,-1190],"fov":41,"hour":13,"stage":198},
+ {"id":"observatoire","name":"Observatoire cantonal · Pavillon Hirsch","eye":[1873,62,-1040],"target":[1860,60,-1065],"fov":39,"hour":12,"stage":199},
  {"id":"salon","name":"Hôtel DuPeyrou · Terrasse","eye":[400,13,-361],"target":[382,17,-383],"fov":45,"hour":12,"stage":184},
  {"id":"culte","name":"Temple du Bas · Portail","eye":[89,8,-74],"target":[104,12,-67.7],"fov":56,"hour":16,"stage":185},
  {"id":"rempart","name":"Tour des Prisons · Créneaux","eye":[-226,52,-53],"target":[-209,49,-82],"fov":40,"hour":16,"stage":186},

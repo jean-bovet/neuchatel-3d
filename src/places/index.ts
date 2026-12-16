@@ -9,6 +9,8 @@ import {halles} from './halles';
 import {pury} from './pury';
 import {bank} from './bank';
 import {latin} from './latin';
+import {beaulac,casino} from './lakeside';
+import {duerrenmatt,observatoire} from './science';
 import {canons,cercle,union,passage,justice} from './historic';
 import {diesseTower} from './diesseTower';
 import {harbour} from './harbour';
@@ -67,6 +69,7 @@ Object.assign(makers,{montee,hopital,faubourglac,regional,clos,coteau,borel,litt
 makers.ecluse=stopSigns;
 makers.bcn=bank;
 makers.latin=latin;
+Object.assign(makers,{beaulac,casino,duerrenmatt,observatoire});
 Object.assign(makers,{canons,cercle,tourelle:union,passage,justice});
 makers.cadran=diesseTower;
 export const places=views;

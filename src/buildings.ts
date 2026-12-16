@@ -115,6 +115,7 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
     for(let i=range.firstVertex;i<end;i++)if(position.getY(i)>40)position.setY(i,35.75);
    }
    if(!roof&&building.id.startsWith('ID_1FE475'))seed.fill(-3,range.firstVertex,end);
+   if(/^ID_(A091AA|A27E0C)/.test(building.id))seed.fill(roof?-6:-3,range.firstVertex,end);
    if(roof&&/^ID_(C05A1D|2990DE)/.test(building.id))seed.fill(-7,range.firstVertex,end);
    if(building.id.startsWith('ID_204BD7')){
     // Preserve the windows on the adjoining house in the same survey mesh.

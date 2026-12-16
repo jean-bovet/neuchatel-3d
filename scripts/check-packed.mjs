@@ -40,7 +40,8 @@ try{
   assert.ok(await page.evaluate(()=>{
    const group=neuchatel.layers.buildings;
    return ['halles','latin','poste','cadran','ville','rivage','rouge','mah',
-    'dupeyrou','temple','prison','canons','cercle','tourelle','uni','passage','justice'].every(id=>
+    'dupeyrou','temple','prison','canons','cercle','tourelle','uni','passage','justice',
+    'gare','ofs','stade','beaulac','casino','duerrenmatt','observatoire'].every(id=>
     group.getObjectByName(id+' solid')?.geometry.attributes.position.count>0)
     &&group.getObjectByName('Tour de Diesse · dials')?.count===4
     &&group.getObjectByName('Musée · lunette')?.material.map.isCanvasTexture;

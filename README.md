@@ -67,6 +67,18 @@ The walls follow the survey. Roof ornaments, window spacing, planting and signag
 - `#passage` [Théâtre du Passage](https://www.local.ch/fr/d/neuchatel/2000/theatre/theatre-du-passage-Z7-NJsn9QrcgrCPsPfbnjQ) · Benoît Frachebourg
 - `#justice` [Hôtel judiciaire](https://www.photos-neuch.net/Neuch/vb_judiciaire.html) · Photos Neuchâtel
 
+### Modern landmarks
+
+The survey sets the main volumes. Glazing, the station canopy, stadium panels and scoreboard, terraces, stone cladding and dome details are interpretations. The observatory view focuses on Pavillon Hirsch.
+
+- `#stationfront` [Gare de Neuchâtel](https://www.rtn.ch/rtn/Actualite/Region/20201019-Debut-des-travaux-en-gare-de-Neuchatel.html) · RTN
+- `#ofs` [Tour de l’OFS](https://dominikgehl.com/neuchatel-tour-ofs) · Dominik Gehl
+- `#stade` [Stade de la Maladière](https://www.neuchatelville.ch/medias/actualites/detail/les-autorites-neuchateloises-autorisent-yverdon-sport-a-demarrer-sa-saison-de-super-league-au-stade-de-la-maladiere) · Ville de Neuchâtel
+- `#beaulac` [Hôtel Beaulac](https://beaulac.ch/) · Hôtel Beaulac
+- `#casino` [Casino de Neuchâtel](https://www.casino-neuchatel.ch/infos-pratiques/) · Casino Neuchâtel
+- `#duerrenmatt` [Centre Dürrenmatt](https://www.nb.admin.ch/en/centre-duerrenmatt-neuchatel-en) · Swiss National Library
+- `#observatoire` [Observatoire cantonal](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_L%27Observatoire,_Le_Pavillon_Hirsch.JPG) · Sinenomine2 · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+
 ## Inspiration
 
 Special thanks to [chchaoo’s Chicago Cityscape](https://github.com/chchaoo/chicago-cityscape). Its waterfront reflections, transitions between daylight and night, and procedural windows inspired this project. We studied its rendering techniques and developed the Neuchâtel renderer independently around Swiss survey data. [Perth Synthetic Reality](https://github.com/elcronos/perth-synthetic-reality) also informed the treatment of terrain and landmarks.
