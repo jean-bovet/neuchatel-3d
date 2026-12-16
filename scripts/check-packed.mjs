@@ -157,6 +157,27 @@ try{
    assert.ok(await page.evaluate(()=>neuchatel.camera.position.x>300&&neuchatel.controls.target.x<0));
   }
   await page.setViewportSize({width:pack?950:390,height:820});
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+  assert.equal(await page.locator('.controls').getByText(/LV95/).count(),0);
+  const currentView=()=>page.evaluate(()=>[performance.timeOrigin,location.href,neuchatel.camera.position.toArray(),neuchatel.controls.target.toArray(),document.querySelector('#time').value]);
+  const beforeCredits=await currentView();
+  const credits=page.frameLocator('#credits-dialog iframe');
+  await page.getByRole('link',{name:'Data credits'}).click();
+  await credits.getByText(/Local · LV95/).waitFor();
+  await credits.locator('#regional').filter({hasText:'TINITALY'}).waitFor();
+  assert.ok(await credits.locator('body').evaluate(body=>body.scrollWidth<=body.clientWidth));
+  await page.screenshot({path:'test-results/credits-frame-'+colorScheme+'.png'});
+  if(pack){
+   await credits.locator('h2').first().click();
+   await page.keyboard.press('Escape');
+  }else await page.getByRole('button',{name:'Close credits'}).click();
+  await page.waitForSelector('#credits-dialog',{state:'hidden'});
+  const afterCredits=await currentView();
+  // Orbit damping can still move the camera by a few millimetres after a gesture.
+  for(const index of [2,3]){
+   assert.ok(Math.hypot(...afterCredits[index].map((v,i)=>v-beforeCredits[index][i]))<0.01);
+  }
+  for(const index of [0,1,4])assert.equal(afterCredits[index],beforeCredits[index]);
   await page.goto('http://127.0.0.1:4178/credits.html');
   await page.waitForFunction(()=>document.querySelector('#regional').textContent.includes('TINITALY'));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

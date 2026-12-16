@@ -59,12 +59,32 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland 
  <button id="hide" title="Hide controls (H)">Hide</button>
 </div>
 <div id="restore-hint" role="status" hidden></div>
-<aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span><span class="tag">Local · LV95</span></div></section><div class="status" id="status">Loading geographic data</div>`;
+<aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span></div></section><div class="status" id="status">Loading geographic data</div>`;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
 document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin','<label>Date<input id="date" type="date" value="2026-06-21" aria-label="Swiss date"></label><label>Landmark<select id="landmark"><option value="">Choose a place</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">Railway station</option></select></label>');
 document.querySelector('#app')!.insertAdjacentHTML('beforeend','<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Sky: Poly Haven</div>');
-document.querySelector('.credits')!.insertAdjacentHTML('beforeend',' · <a href="/credits.html" target="_blank" rel="noopener">Data credits</a>');
+document.querySelector('.credits')!.insertAdjacentHTML('beforeend',' · <a href="/credits.html" aria-haspopup="dialog">Data credits</a>');
+const creditsLink=document.querySelector<HTMLAnchorElement>('.credits a[href="/credits.html"]')!;
+const creditsDialog=document.createElement('dialog');
+creditsDialog.id='credits-dialog';
+creditsDialog.setAttribute('aria-labelledby','credits-title');
+creditsDialog.innerHTML=`<form method="dialog">
+ <h2 id="credits-title">Data &amp; credits</h2>
+ <button autofocus aria-label="Close credits" title="Close credits">×</button>
+</form><iframe title="City data, sources and licenses"></iframe>`;
+document.body.append(creditsDialog);
+creditsLink.onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ const frame=creditsDialog.querySelector('iframe')!;
+ if(!frame.hasAttribute('src'))frame.src=creditsLink.href;
+ creditsDialog.showModal();
+};
+creditsDialog.addEventListener('keydown',e=>e.stopPropagation());
+creditsDialog.onclick=e=>{
+ if(e.target===creditsDialog)creditsDialog.close();
+};
 document.querySelector('[data-layer="vegetation"]')!.parentElement!.insertAdjacentHTML('afterend','<label><span>Activity</span><input type="checkbox" data-layer="activity" checked></label>');
 const firstLayer=document.querySelector('[data-layer]')!.parentElement!;
 const debugLayers=document.createElement('details');debugLayers.innerHTML='<summary>Geographic layers</summary>';firstLayer.before(debugLayers);

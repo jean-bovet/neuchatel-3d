@@ -1,8 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Neuchâtel · Data credits</title>
 <style>:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203432;background:#f5f3ec;line-height:1.65}body{max-width:800px;margin:48px auto;padding:0 24px 48px}h1{font:42px Georgia,serif;margin:24px 0}h2{font-size:20px;font-weight:600;margin-top:30px}a{color:#35645b;text-underline-offset:3px}p{overflow-wrap:anywhere}small{font-size:13px}#regional{font-size:14px;white-space:pre-wrap;padding:18px;border:1px solid #b5b9ac;border-radius:10px}@media(prefers-color-scheme:dark){:root{color:#e6ebe3;background:#14272a}a{color:#d1c398}#regional{border-color:#536760}}</style></head>
-<body><a href="/">← Return to the city</a><h1>Data &amp; credits</h1>
+<body>
+<script>
+const dialog=window.frameElement?.closest('#credits-dialog');
+if(dialog){
+ document.body.classList.add('embedded');
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();dialog.close();}
+ });
+}
+</script>
+<style>
+body.embedded{margin:0 auto;padding:0 22px 24px;display:flow-root}
+.embedded>a:first-of-type,.embedded h1{display:none}
+.embedded h2:first-of-type{margin-top:18px}
+@media(max-width:480px){body.embedded{padding:0 16px 20px}#regional{padding:12px}}
+</style>
+<a href="/">← Return to the city</a><h1>Data &amp; credits</h1>
 <h2>Measured city and landscape</h2><p>Building geometry, terrain and SWISSIMAGE aerial photography: © swisstopo. The city uses swissBUILDINGS3D, swissALTI3D and a compact overview of swissALTIRegio. <a href="https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices">Free geodata terms</a>.</p>
+<p><strong>Local · LV95</strong> — The viewer positions the city in metres relative to a local origin in Neuchâtel, using Switzerland’s LV95 coordinate system.</p>
 <p>Regional elevation data also incorporates neighboring countries’ sources. The provider requires this source statement:</p><p id="regional">Loading source credits.</p>
 <h2>Map features</h2><p>Roads, lake outlines, trees, forests, vineyards and historic square outlines: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Open Database License.</p>
 <h2>Photographic skies</h2><p>Original CC0 HDR panoramas from <a href="https://polyhaven.com/">Poly Haven</a>: Kloppenheim 06 Pure Sky, Belfast Sunset Pure Sky, and Qwantani Night Pure Sky. These skies are lighting environments; they are not photographs of Neuchâtel’s mountain horizon.</p>
@@ -13,4 +30,10 @@
 <p>Neuchâtel 3D uses Three.js (MIT) and SunCalc (BSD-2-Clause). <a href="/NOTICES.txt">Software licenses and data notices</a></p>
 <small>Geometry and material detail have different levels of evidence. Measured roofs and terrain retain source coordinates; window arrangements, paving textures, tree crowns, boats and lamps include documented visual approximations.</small>
 <script>fetch('/data/REGIONAL_CREDITS.txt').then(r=>{if(!r.ok)throw Error();return r.text()}).then(text=>document.querySelector('#regional').textContent=text).catch(()=>document.querySelector('#regional').textContent='See the regional source statement in the project’s data documentation.');</script>
+<script>
+if(dialog)for(const link of document.querySelectorAll('a:not([download])')){
+ link.target='_blank';
+ link.rel='noopener';
+}
+</script>
 </body></html>
