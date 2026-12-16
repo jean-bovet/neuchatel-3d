@@ -26,11 +26,18 @@ vec3 monumentStone(vec3 p,vec3 n,bool rubble){
  vec2 aa=max(fwidth(uv)/vec2(.86,.38),vec2(.001)),f=fract(cell);
  float joints=max(1.-smoothstep(.009,.009+aa.x,min(f.x,1.-f.x)),1.-smoothstep(.009,.009+aa.y,min(f.y,1.-f.y)));
  float detail=1.-smoothstep(.3,1.2,max(aa.x,aa.y)),grain=monumentHash(floor(cell));
- vec3 limestone=vec3(.62,.46,.22),masonry=mix(vec3(.23,.22,.18),vec3(.37,.35,.28),grain);
+ vec3 masonry=mix(vec3(.23,.22,.18),vec3(.37,.35,.28),grain);
  if(rubble)return masonry*(1.+(grain-.5)*.085*detail-joints*.17*detail);
- float patina=weathering(uv*.53)*.13+weathering(uv*4.)*.095+weathering(uv*22.)*.12;
+ // Interpret Hauterive stone as honey and pale buff courses. Average the
+ // block tint and filter the fine patina as each feature falls below a pixel.
+ float footprint=max(fwidth(uv.x),fwidth(uv.y));
+ float blockTint=.5+(grain-.5)*detail;
+ vec3 limestone=mix(vec3(.64,.424,.161),vec3(.74,.576,.31),blockTint);
+ float patina=weathering(uv*.53)*.13
+  +weathering(uv*4.)*.095*(1.-smoothstep(.08,.25,footprint))
+  +weathering(uv*22.)*.12*(1.-smoothstep(.015,.045,footprint));
  float edge=(1.-smoothstep(0.,aa.y+.022,f.y))*.095;
- return limestone*(1.+patina+((grain-.5)*.245-joints*.23+edge)*detail);
+ return limestone*(1.+patina+((grain-.5)*.065-joints*.23+edge)*detail);
 }
 vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
  vec3 rowAxis=cross(vec3(0.,1.,0.),n);rowAxis=length(rowAxis)<.01?vec3(1.,0.,0.):normalize(rowAxis);
