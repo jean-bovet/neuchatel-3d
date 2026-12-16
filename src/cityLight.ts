@@ -35,7 +35,8 @@ export function litGround(material:T.MeshStandardMaterial){
     #include <emissivemap_fragment>
     if(streetNight>0. && all(greaterThan(streetUV,vec2(0.))) && all(lessThan(streetUV,vec2(1.)))){
       float pool=texture2D(streetField,streetUV).r;
-      totalEmissiveRadiance+=streetNight*pool*vec3(.83,.46,.18)*(.13+diffuseColor.rgb);
+      vec3 lamp=mix(vec3(.94,.445,.146),vec3(1.,.724,.393),pool);
+      totalEmissiveRadiance+=streetNight*pool*lamp*(.145+diffuseColor.rgb);
     }
   `);
  };
@@ -44,7 +45,10 @@ export function lightWater(m:T.ShaderMaterial){
  Object.assign(m.uniforms,{streetField:{value:field},streetNight:lampsOn});
  m.fragmentShader='uniform sampler2D streetField;uniform float streetNight;\n'+m.fragmentShader.replace('float haze=',`
   vec2 lightUV=(p+${offset}+slope*59.)/${uvScale};
-  if(streetNight>0. && all(greaterThan(lightUV,vec2(0.))) && all(lessThan(lightUV,vec2(1.))))
-   col+=vec3(.77,.44,.14)*streetNight*texture2D(streetField,lightUV).g*(.3+5.*abs(slope.x));
+  if(streetNight>0. && all(greaterThan(lightUV,vec2(0.))) && all(lessThan(lightUV,vec2(1.)))){
+   float streak=texture2D(streetField,lightUV).g;
+   float broken=mix(.28,1.28,smoothstep(.008,.062,abs(bend.x)));
+   col+=vec3(1.,.557,.193)*streetNight*streak*broken*(.28+.72*fresnel);
+  }
   float haze=`);
 }

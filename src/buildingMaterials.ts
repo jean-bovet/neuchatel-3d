@@ -367,8 +367,10 @@ if (abs(nightN.y) < .35 && vBuilding.z>=0.) {
   vec2 cell = vec2(vFacade.x,max(0.,vFacade.y));
   vec4 masks = architectureMasks(cell, vBuilding.z);
   float room = architectureHash(floor(cell) + vBuilding.z * 97.);
-  float occupied = step(.61, room);
-  vec3 lightColor = mix(vec3(1., .54, .22), vec3(1., .74, .43), room);
+  // Neighbouring panes share a colour and light up according to solar elevation.
+  float suite=architectureHash(floor(cell*vec2(.5,1.))+vBuilding.z*43.);
+  float occupied=step(.57,room)*smoothstep(.025+.32*suite,.49+.38*suite,uCityNight);
+  vec3 lightColor=mix(vec3(1.,.445,.138),vec3(.96,.78,.56),suite);
   vec2 pane=abs(fract(cell)-vec2(.5,.475));
   vec2 bar=smoothstep(vec2(.009),vec2(.017)+fwidth(cell)*.75,pane);
   float w=.132+.049*fract(vBuilding.z*91.13);
@@ -378,7 +380,7 @@ if (abs(nightN.y) < .35 && vBuilding.z>=0.) {
   vec3 reflection=windowSky(vArchitecturePosition,nightN,uCityNight);
   float silver=1.05+.54*fract(room*13.+step(.5,fract(cell.x))*.21);
   totalEmissiveRadiance += masks.x*frame*paneAccess*(
-    reflection*silver*masks.w+lightColor*occupied*uCityNight*.87);
+    reflection*silver*masks.w+lightColor*occupied*(.72+room*.48));
 }`,
       );
     }

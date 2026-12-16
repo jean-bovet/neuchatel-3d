@@ -56,8 +56,15 @@ try{
    assert.equal(still.actors.length,5);
    await page.waitForTimeout(400);
    assert.equal((await capture()).frame,still.frame,'idle renderer should sleep');
-   await page.evaluate(()=>document.querySelector('#continuous').click());
+   const lakeTime=()=>page.evaluate(()=>neuchatel.layers.water.material.uniforms.time.value);
+   const paused=await lakeTime();
+   await page.evaluate(()=>neuchatel.goTo('regate'));
    await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,still.frame);
+   assert.equal(await lakeTime(),paused,'navigation advanced ambient motion');
+   const moving=await capture();
+   await page.evaluate(()=>document.querySelector('#continuous').click());
+   await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,moving.frame);
+   assert.ok(await lakeTime()>paused,'ambient animation opt-in');
    assert.deepEqual((await capture()).actors,still.actors,'street poses changed during continuous rendering');
   }
   await page.setViewportSize({width:pack?950:390,height:820});

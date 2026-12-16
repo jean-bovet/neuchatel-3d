@@ -94,18 +94,22 @@ function updateSun(){
  // Scatter more of the direct beam into sky light as cloud cover grows.
  const beam=overcast?.12:haze?.73:1;
  sun.intensity=3.12*THREE.MathUtils.smoothstep(direction.y,0,.12)*(.65+.35*sunClarity)*beam;
- sun.castShadow=direction.y>0;
+ // Keep shader variants across sunset. Initialise the shadow map on a
+ // direct night visit, then leave it cached until the sun returns.
+ sun.shadow.autoUpdate=sun.intensity>0;
+ sun.shadow.needsUpdate=sun.shadow.map===null;
  softenShadows();
- ambient.intensity=.215+daylight*(.87+.81*(1-beam));buildingNight.value=1-daylight;
+ ambient.intensity=.285+daylight*(.80+.81*(1-beam));buildingNight.value=1-daylight;
  pipeline.setNight(buildingNight.value);
  skyU.sunPosition.value.copy(direction);skyU.turbidity.value=overcast?18:haze?8:3;
  waterMaterial.uniforms.sunDirection.value.copy(direction);
- waterMaterial.uniforms.lightLevel.value=.07+.93*daylight;
+ waterMaterial.uniforms.lightLevel.value=.105+.895*daylight;
  waterMaterial.uniforms.wind.value=breeze.value=overcast?1.8:1;
  const fog=new THREE.Color().setHSL(.575-direction.y*.016,overcast?.075:.195,.54+direction.y*.12);
  const dusk=overcast?0:daylight*(1-THREE.MathUtils.smoothstep(direction.y,.05,.32));
  // Warm grazing light and cool sky fill diverge as the sun reaches the ridge.
- ambient.color.set(0xc6dcf3).lerp(new THREE.Color(0xb5cbff),dusk);
+ ambient.color.set(0xc6dcf3).lerp(new THREE.Color(0xb5cbff),dusk)
+  .lerp(new THREE.Color(0x94baff),1-daylight);
  ambient.groundColor.set(0x81735b).lerp(new THREE.Color(0xe69869),dusk*.73)
   .lerp(new THREE.Color(0x635d75),1-daylight);
  ambient.intensity+=.245*dusk;

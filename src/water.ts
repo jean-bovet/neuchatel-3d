@@ -56,7 +56,9 @@ void main(){
  vec2 bend=vec2(dot(slope,lateral.xz),dot(slope,v.xz));
  vec2 uv=mirrorCoord.xy/mirrorCoord.w+bend*vec2(.092,.31);
  vec3 reflected=texture2D(tDiffuse,clamp(uv,.001,.999)).rgb;
- reflected=reflected/(vec3(1.)+reflected*.7)*vec3(.68,.86,.94);
+ float evening=1.-smoothstep(.12,.68,lightLevel);
+ reflected=reflected/(vec3(1.)+reflected*(.7-.32*evening))
+  *mix(vec3(.68,.86,.94),vec3(.96,.94,1.),evening);
  vec2 shoreUV=(p-shoreBounds.xy)/shoreBounds.zw;
  float shore=shoreMax;if(all(greaterThanEqual(shoreUV,vec2(0.)))&&all(lessThanEqual(shoreUV,vec2(1.))))shore=texture2D(shoreMap,shoreUV).r*shoreMax;
  // Shore distance approximates optical depth. Looking along the surface
