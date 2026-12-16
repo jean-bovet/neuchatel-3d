@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {LandmarkDetails,containsFacet,fitsFacet} from './landmarkGeometry';
 import {landmarkMaterial} from './landmarkMaterials';
 import {hochberg} from './hochberg';
+import {glazing} from './glazing';
 import type {Facade,LandmarkRecord} from './buildingTypes';
 
 function point(face:Facade,u:number,y:number){
@@ -301,7 +302,7 @@ export function createLandmarks(records:LandmarkRecord[],source:Record<'walls'|'
    material.onBeforeCompile=s=>{
     s.uniforms.uEvening=night;
     s.vertexShader='attribute float aRoom;varying float vRoom;varying vec3 vPane;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPane=position;vRoom=aRoom;');
-    s.fragmentShader='varying float vRoom;varying vec3 vPane;uniform float uEvening;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    s.fragmentShader=(church?'':glazing)+'varying float vRoom;varying vec3 vPane;uniform float uEvening;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       ${church?`
         float radius=length(vPane-vec3(-192.4,53.3,-162.));
         if(vRoom<0.){
@@ -312,6 +313,7 @@ export function createLandmarks(records:LandmarkRecord[],source:Record<'walls'|'
         }else if(vPane.y>43.&&vPane.y<54.)totalEmissiveRadiance+=vec3(.41,.21,.067)*uEvening;
       `:`
         float light=step(.58,vRoom);
+        totalEmissiveRadiance+=windowSky(vPane,inverseTransformDirection(normal,viewMatrix),uEvening)*(.59+.35*vRoom);
         totalEmissiveRadiance+=vec3(1.,.54,.179)*(.068+light*.71)*uEvening;
       `}
     `);

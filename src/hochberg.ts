@@ -24,7 +24,9 @@ export function hochberg(face:Facade,d:LandmarkDetails){
   trim(width/2,y,width,.113,.31);
   trim(width/2,y-.094,width,.073,.205);
  }
- d.box(face,u(width/2),47.68,width,.15,.34,'metal');
+ // Deep shadow line under the roof and a narrow projecting metal lip.
+ d.box(face,u(width/2),47.64,width,.22,.24,'recess');
+ d.box(face,u(width/2),47.77,width,.106,.46,'metal');
  d.box(face,u(width-.13),44.67,.123,5.93,.125,'metal',.21);
  for(const y of [42.08,44.73,47.18])trim(width-.13,y,.19,.082,.37);
  // Two lights with a single high transom, above the painted register.
@@ -37,10 +39,10 @@ export function hochberg(face:Facade,d:LandmarkDetails){
    trim(x+dx,46.18,.087,2.41,.34);
    for(const y of [45.08,47.28])trim(x+dx,y,.21,.16,.36);
   }
-  trim(x,46.55,1.8,.135,.32);
+  trim(x,46.55,1.8,.152,.32);
+  trim(x,46.52,1.8,.064,.355);
+  trim(x,45.002,1.84,.076,.365);
   trim(x,47.38,1.94,.14,.34);
-  for(const dx of [-.42,.42])for(const y of [45.53,46.02])
-   d.box(face,u(x+dx),y,.71,.024,.022,'metal',.154);
  }
  const step=width/32;
  for(let i=0;i<32;i++){

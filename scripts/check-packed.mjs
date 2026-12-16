@@ -43,6 +43,23 @@ try{
   cases.push(result);
   assert.ok(!requested.has('/map-source.json'));
   await page.screenshot({path:'test-results/city-'+colorScheme+'.png'});
+  if(pack){
+   const capture=()=>page.evaluate(()=>{
+    const actors=[];
+    neuchatel.layers.activity.traverse(o=>{
+     if(['Promenade walkers','Market walkers','Bicycle pedals and legs','Bus wheels'].includes(o.name))
+      actors.push([o.name,o.matrixWorld.toArray(),o.instanceMatrix.version]);
+    });
+    return {actors,frame:neuchatel.renderer.info.render.frame};
+   });
+   const still=await capture();
+   assert.equal(still.actors.length,5);
+   await page.waitForTimeout(400);
+   assert.equal((await capture()).frame,still.frame,'idle renderer should sleep');
+   await page.evaluate(()=>document.querySelector('#continuous').click());
+   await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,still.frame);
+   assert.deepEqual((await capture()).actors,still.actors,'street poses changed during continuous rendering');
+  }
   await page.setViewportSize({width:pack?950:390,height:820});
   await page.goto('http://127.0.0.1:4178/credits.html');
   await page.waitForFunction(()=>document.querySelector('#regional').textContent.includes('TINITALY'));

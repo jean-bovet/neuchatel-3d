@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {createCanopyGeometry,createLeafTexture} from './foliageGeometry';
 import {sampleHeight,type Geography} from './geography';
 import {lanterns,lampsOn} from './hillLight';
+import {glazing} from './glazing';
 
 interface Chart {
  n:[number,number];windows:number[][];doors:number[][];triangles:number[];
@@ -197,10 +198,14 @@ export function dressHouses(data:District,night:{value:number}){
  const paint=new THREE.MeshStandardMaterial({roughness:.87});
  const glass=new THREE.MeshStandardMaterial({roughness:.23,metalness:.12});
  const glow=glass.clone();
- glow.onBeforeCompile=s=>{
+ for(const material of [glass,glow])material.onBeforeCompile=s=>{
   s.uniforms.uEvening=night;
-  s.fragmentShader='uniform float uEvening;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',
-   '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.54,.196)*uEvening*1.65;');
+  s.uniforms.uOccupied={value:material===glow?1:0};
+  s.fragmentShader=glazing+'uniform float uEvening,uOccupied;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`
+   #include <emissivemap_fragment>
+   vec3 panePosition=cameraPosition-inverseTransformDirection(vViewPosition,viewMatrix)*length(vViewPosition);
+   totalEmissiveRadiance+=windowSky(panePosition,inverseTransformDirection(normal,viewMatrix),uEvening);
+   totalEmissiveRadiance+=vec3(1.,.54,.196)*uEvening*1.65*uOccupied;`);
  };
  group.add(solid.build('Sills, shutters and entrances',box,paint),windows.build('Casements',box,glass),lit.build('Evening windows',box,glow));
  return group;
