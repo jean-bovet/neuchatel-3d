@@ -4,6 +4,8 @@ Read README.md and LICENSES.md before making changes. Treat every branch, commit
 
 ## Workflow
 
+- Track changes in GitHub issues. Find or create the relevant issue before implementation, link milestone commits to it, and update its checklist as work progresses. Keep it open while review or integration is pending. Record verification and remaining work without attaching private materials.
+
 - Start work from `development`. Keep changes focused and make local milestone commits. Reserve `main` for reviewed releases. Merge into `main` only when Jean explicitly asks to land.
 - Obtain Jean's explicit permission before pushing, tagging a release, publishing, deploying or changing DNS. Never push all branches or mirror a repository.
 - Check the author and committer with `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`. Use a repository-local GitHub no-reply email. Keep personal addresses, machine paths and signing details out of public history.
