@@ -24,6 +24,12 @@ varying vec3 vBuilding;
 float architectureHash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
+float reflectedCloud(vec2 p){
+ vec2 cell=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ return mix(mix(architectureHash(cell),architectureHash(cell+vec2(1.,0.)),f.x),
+            mix(architectureHash(cell+vec2(0.,1.)),architectureHash(cell+1.),f.x),f.y);
+}
 float architectureBox(vec2 p, vec2 halfSize, vec2 aa) {
   vec2 q = 1. - smoothstep(halfSize - aa, halfSize + aa, abs(p));
   return q.x * q.y;
@@ -68,9 +74,11 @@ if(vBuilding.z< -1.5){
   float panel=architectureBox(fract(q)-.5,vec2(.477,.487),max(fwidth(q),vec2(.001)));
   vec3 skin=vec3(.048,.059,.081);
   if(side&&abs(p.x-2.)<63.&&y>10.+.039*(p.x+40.)&&y<25.+.062*p.x)
-   skin=vec3(.51,.024,.032);
+   skin=mix(vec3(.061,.048,.055),vec3(.38,.026,.032),step(.32,fract((y+.5)/4.)));
   if(y<10.)skin=vec3(.036,.077,.091);
-  diffuseColor.rgb=mix(vec3(.52,.54,.55),skin,panel);
+  vec2 fins=q*vec2(4.,3.);
+  float grid=architectureBox(fract(fins)-.5,vec2(.454,.475),min(fwidth(fins),vec2(.39)));
+  diffuseColor.rgb=mix(vec3(.092,.112,.126),skin*(.56+.44*grid),panel);
  }
  if(vBuilding.z< -3.5&&vArchitecturePosition.y>25.&&distance(vArchitecturePosition.xz,vec2(109.25,-70.19))<1.94)diffuseColor.rgb=vec3(.1,.28,.25);
  vec2 wall=vec2(dot(vArchitecturePosition.xz,vec2(-architectureN.z,architectureN.x)),vArchitecturePosition.y);
@@ -266,14 +274,16 @@ if(vBuilding.z>=0.&&coverage>0.){
 if(vBuilding.z== -3.25){
  vec2 p=stadiumPlane();
  vec2 d=abs(p+vec2(0.,.7));
- bool south=d.x<54.&&abs(d.y-48.8)<7.1&&abs(p.x)>1.;
- bool ends=abs(d.x-69.)<7.1&&d.y<39.;
+ bool south=d.x<59.5&&abs(d.y-48.4)<7.82;
+ bool ends=abs(d.x-69.)<7.75&&d.y<39.8;
  bool east=abs(p.x-94.)<10.9&&d.y<54.&&d.y>2.;
  vec2 cells=p/vec2(1.17,2.04);
  vec2 w=max(fwidth(cells),vec2(.001));
  float pv=architectureBox(fract(cells)-.5,vec2(.466,.45),w);
  float jointLine=1.-smoothstep(.0,.034+w.x*.125,abs(fract(cells.x*.125)-.5));
- vec3 panelColor=vec3(.075,.121,.208)*(.88+.24*architectureHash(floor(cells)));
+ float strip=1.-smoothstep(.03,.075+w.y*.2,abs(fract(cells.y*.5)-.5));
+ vec3 panelColor=vec3(.045,.113,.213)*(.81+.28*architectureHash(floor(cells))+.21*fract(cells.y));
+ panelColor=mix(panelColor,vec3(.47,.53,.57),strip);
  diffuseColor.rgb=mix(vec3(.61,.63,.65),panelColor,(south||ends||east)?pv*(1.-jointLine):0.);
  if(!gl_FrontFacing)diffuseColor.rgb=vec3(.155,.164,.173);
 }
@@ -350,11 +360,14 @@ if(vBuilding.z< -8.5){
  vec2 room=floor(panel*vec2(.5,1.));
  float shade=architectureHash(room);
  float blind=step(.51,shade)*step(1.29-shade,fract(panel.y));
- float pane=architectureBox(fract(panel)-.5,vec2(.475,.426),max(fwidth(panel),vec2(.002)));
+ float pane=architectureBox(fract(panel)-.5,vec2(.488,.48),max(fwidth(panel),vec2(.002)));
  float fresnel=pow(1.-abs(dot(ray,nightN)),3.);
- vec3 reflection=mix(vec3(.047,.086,.109),vec3(.37,.57,.68),sky);
+ // A small change of slope at each pane breaks the reflected cloud edges.
+ vec2 uv=vec2(dot(reflected.xz,vec2(-nightN.z,nightN.x)),reflected.y)*5.+.082*shade;
+ float cloud=smoothstep(.43,.78,.66*reflectedCloud(uv)+.24*reflectedCloud(uv*2.7)+.1*reflectedCloud(uv*8.));
+ vec3 reflection=mix(vec3(.023,.063,.089),mix(vec3(.059,.224,.405),vec3(.67,.79,.86),cloud),sky);
  reflection+=vec3(.24,.23,.21)*fresnel;
- diffuseColor.rgb=mix(vec3(.032,.062,.078),reflection*(.51+.41*shade)+vec3(.16,.17,.16)*blind,pane);
+ diffuseColor.rgb=mix(vec3(.032,.062,.078),reflection*(.59+.31*shade)+vec3(.072,.08,.08)*blind,pane);
  totalEmissiveRadiance+=reflection*(.24-.19*uCityNight)*pane;
  totalEmissiveRadiance+=vec3(.73,.51,.27)*uCityNight*pane*step(.79,architectureHash(room+23.))*(1.-.76*blind);
 }

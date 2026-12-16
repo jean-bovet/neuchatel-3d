@@ -160,6 +160,30 @@ function stand(k:Kit,chairs:T.InstancedMesh,yaw:number,length:number,start:numbe
  }
  k.box([0,deck+.087,start-.61],[length,.91,.422],0x383539);
  k.box([0,deck+7.013,start+12.93],[length,.183,2.66],0x635f60);
+ // Aisle rails follow the rake of the stand. Alternating access openings
+ // break up the dark back wall under the roof.
+ for(let i=0;i<bays;i++){
+  const x=i*width-length/2;
+  for(let j=0;j<4;j++){
+   const z=start+j*3.024,y=deck+1.68+j*1.684;
+   k.bar([x,y,z],[x,y+1.47,z+2.64],.049,steel,6);
+   k.post([x,y-.43,z],.045,.045,.87,steel,6);
+  }
+  if(i%2===1){
+   k.box([x,deck+8.16,start+14.09],[3.39,2.44,.26],0x292d30);
+   k.box([x,deck+9.39,start+13.93],[3.87,.28,.63],steel);
+   k.box([x,deck+9.14,start+13.86],[.86,.29,.09],0x39886b);
+  }
+ }
+ if(length<80){
+  k.box([0,deck+9.62,start+12.33],[10.26,3.71,.37],steel);
+  k.box([0,deck+9.62,start+12.07],[9.94,3.39,.23],0x131a21);
+  for(const s of [-1,1]){
+   for(const dx of [-.55,.55])k.box([s*2.09+dx,deck+9.62,start+11.91],[.178,1.96,.09],chalk,'lamp');
+   for(const dy of [-.98,.98])k.box([s*2.09,deck+9.62+dy,start+11.91],[1.25,.165,.09],chalk,'lamp');
+   k.box([0,deck+9.62+s*.46,start+11.91],[.23,.23,.09],chalk,'lamp');
+  }
+ }
 }
 
 function corners(k:Kit){

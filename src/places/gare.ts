@@ -43,8 +43,24 @@ export function gare(k:Kit){
     const x=(j+.5)*L/n;
     windowBay(k,x,57.07,1.55,1.93);
     windowBay(k,x,60.27,1.47,1.65);
+    if(entry){
+     for(const y of [57.07,60.27]){
+      const h=[.18,.28,1.29,.13,.68,.21,.14][(j+(y>59?3:0))%7];
+      k.box([x,y+(y>59?.83:.96)-h/2,.58],[y>59?1.47:1.55,h,.073],0xe2d6b8);
+     }
+     if(j%2===1){
+      k.box([x,62.64,-.29],[1.39,.67,.82],slate);
+      for(const s of [-1,1])k.bar([x+s*.91,62.86,.18],[x,63.23,.18],.093,metal);
+      for(let i=0;i<4;i++)k.box([x,62.4+.142*i,.151],[1.25,.052,.064],metal);
+     }
+    }
     if(entry&&Math.abs(x-m)<10.5)continue;
     windowBay(k,x,52.96,2.03,3.46);
+    if(entry){
+     k.box([x,53.98,.584],[2.04,1.42,.086],0x817d77);
+     k.box([x,53.21,.592],[2.06,.28,.106],0x982e32);
+     for(let j=0;j<4;j++)k.box([x,53.75+j*.24,.644],[1.96,.023,.026],metal);
+    }
    }
    if(!entry)return;
    k.box([m,52.58,.385],[21.4,4.72,.55],slate);
@@ -55,6 +71,9 @@ export function gare(k:Kit){
     if(Math.abs(j)<3)k.box([x,51.82,.855],[.057,.67,.06],white);
    }
    k.box([m,54.93,4.18],[24.3,.31,8.6],cream);
+   k.box([m,54.93,8.52],[24.51,.316,.137],0x846b4f);
+   k.box([m,55.13,8.54],[24.54,.082,.176],0xc8b192);
+   for(let j=-6;j<=6;j++)k.box([m+j*1.588-.784,52.66,.841],[.082,4.04,.1],metal);
    for(let i=-6;i<=6;i++){
     k.box([m+i*1.91,54.64,4.15],[.125,.394,8.64],white);
     k.box([m+i*1.91,54.421,4.11],[.091,.039,3.14],cream,'lamp');
@@ -117,7 +136,9 @@ export function stationSign(){
  const ctx=canvas.getContext('2d')!;
  ctx.fillStyle='#213953';ctx.fillRect(0,0,1024,88);
  ctx.font='600 64px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
- ctx.fillText('Neuchâtel',512,66);
+ ctx.fillText('Neuchâtel',553,66);
+ ctx.fillStyle='#bd282e';ctx.fillRect(283,14,62,60);
+ ctx.fillStyle='#fff';ctx.fillRect(295,39,38,10);ctx.fillRect(309,25,10,38);
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8;
  const sign=new T.Mesh(new T.PlaneGeometry(11.19,.94),new T.MeshBasicMaterial({map:texture}));
  sign.name='Gare de Neuchâtel';

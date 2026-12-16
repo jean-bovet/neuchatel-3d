@@ -2,7 +2,7 @@ import {Kit,type XY} from './kit';
 import {front} from './craft';
 import {strip,walk} from './ground';
 
-const frame=0x455962,metal=0xafbcbc;
+const frame=0x233944,metal=0x5d787f;
 const corners:XY[]=[[675.8,-721.2],[702.5,-734.7],[706.5,-728.9],[710,-722],[693.3,-713.5],[677.6,-710.8]];
 
 export function ofs(k:Kit){
@@ -11,16 +11,20 @@ export function ofs(k:Kit){
    const n=Math.round(L/1.44);
    for(let j=0;j<=n;j++){
     const x=j*L/n;
-    k.box([x,75.27,.075],[.069,49.88,.173],frame);
+    k.box([x,75.27,.075],[.042,49.88,.132],frame);
     k.box([x,100.09,-.41],[.085,.13,1.32],metal);
+    k.box([x,100.71,-.33],[.062,1.23,.072],frame);
    }
    for(let j=1;j<=15;j++){
     const y=50.4+j*3.3;
-    k.box([L/2,y,.073],[L+.13,.18,.28],frame);
-    k.box([L/2,y+.093,.165],[L+.14,.049,.19],metal);
-    for(let a=1;a<n;a+=2)k.box([a*L/n,y-.105,.21],[.119,.26,.24],metal);
+    k.box([L/2,y,.073],[L+.13,.062,.18],frame);
+    for(let a=1;a<n;a+=2){
+     k.box([a*L/n,y-.105,.21],[.174,.22,.24],frame);
+     k.box([a*L/n,y-.105,.347],[.062,.071,.054],metal);
+    }
    }
    k.box([L/2,50.67,.11],[L,.35,.31],frame);
+   for(const h of [100.52,101.21])k.box([L/2,h,-.33],[L,.067,.084],frame);
   });
  }
  // The measured flat canopy lacks supports in the source roof mesh.
