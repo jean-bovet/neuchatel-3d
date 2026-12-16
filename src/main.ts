@@ -354,8 +354,8 @@ let tourPath:THREE.CatmullRomCurve3|undefined,tourTarget:THREE.CatmullRomCurve3|
 tourInput.onchange=()=>{if(tourInput.checked){const poses=Object.values(views).slice(0,4);tourPath=new THREE.CatmullRomCurve3([camera.position.clone(),...poses.map(p=>new THREE.Vector3(...p.position as [number,number,number]))],true,'centripetal');tourTarget=new THREE.CatmullRomCurve3([controls.target.clone(),...poses.map(p=>new THREE.Vector3(...p.target as [number,number,number]))],true,'centripetal');tourStart=performance.now();transition=undefined;controls.enabled=false;}else{controls.enabled=!fly;}};
 // Keep the shadow map stationary while orbiting. Recenter only after a pan.
 const shadowFocus=new THREE.Vector3();
-let shadowSize=1700;
-function updateShadowExtent(){
+let shadowSize=1700,lastShadowMove=-Infinity;
+function updateShadowExtent(now:number,moving:boolean){
  const distance=camera.position.distanceTo(controls.target);
  // At street level one shadow texel covers 8 cm. Keep the same texture
  // allocation and use hysteresis when crossing into neighbourhood views.
@@ -363,6 +363,10 @@ function updateShadowExtent(){
   distance<(shadowSize===208?285:240)?208:
   distance<(shadowSize===570?805:740)?570:1700;
  if(size===shadowSize&&(size===1700||controls.target.distanceTo(shadowFocus)<size*.32))return;
+ // Avoid repeated atlas updates during short pans, but never let the focus
+ // approach the edge. Changes in sunlight invalidate shadows independently.
+ if(moving&&size===shadowSize&&now-lastShadowMove<150&&controls.target.distanceTo(shadowFocus)<size*.66)return;
+ lastShadowMove=now;
  shadowSize=size;
  sun.position.sub(sun.target.position);
  if(size<1700){
@@ -409,8 +413,11 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){cancelAnimationFrame(request);request=0;keys.clear();velocity.set(0,0,0);}
  else wake();
 });
-// Keep rippling the water but reuse the last reflection between updates when stationary.
+// The reflection includes its own world-to-texture projection. Reuse both
+// together for nearby poses, then refresh immediately on the settled frame.
 let reflectionDue=true,lastReflection=-Infinity;
+const mirrorEye=new THREE.Vector3(),mirrorRotation=new THREE.Quaternion();
+let mirrorFov=0,wasMoving=false;
 let movingMirror=false;
 const reflectionExtras:THREE.Object3D[]=[];
 const restoreMirror:THREE.Object3D[]=[];
@@ -425,6 +432,7 @@ water.onBeforeRender=function(...args){
   restoreMirror.length=0;
  }
  lastReflection=performance.now();
+ mirrorEye.copy(camera.position);mirrorRotation.copy(camera.quaternion);mirrorFov=camera.fov;
 };
 const previousView=new THREE.Matrix4(),previousProjection=new THREE.Matrix4();
 let sceneDetail:ReturnType<typeof plantDistrict>|undefined;
@@ -436,9 +444,16 @@ function renderCity(now:number){
  previousView.copy(camera.matrixWorld);
  previousProjection.copy(camera.projectionMatrix);
  const moving=!firstFrame&&(!!transition||tourInput.checked||changed&&now<until);
- reflectionDue=quality.value==='high'||changed||now<until||renderer.shadowMap.needsUpdate||now-lastReflection>100;
+ const navigating=moving&&quality.value!=='high';
+ updateShadowExtent(now,navigating);
+ const elapsed=performance.now()-lastReflection;
+ const movedFar=camera.position.distanceToSquared(mirrorEye)>Math.max(4,camera.position.y*.08)**2||
+  Math.abs(mirrorRotation.dot(camera.quaternion))<.99965||Math.abs(mirrorFov-camera.fov)>1;
+ reflectionDue=renderer.shadowMap.needsUpdate||quality.value==='high'||
+  (navigating?(!wasMoving||movedFar||elapsed>=40):(wasMoving||changed||now<until||elapsed>=100));
+ wasMoving=navigating;
  sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high');
- movingMirror=moving&&quality.value!=='high';
+ movingMirror=navigating;
  try{pipeline.render(moving);}finally{movingMirror=false;}
 }
 function animate(now:number){
@@ -494,7 +509,7 @@ function animate(now:number){
  activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);
  lampsOn.value=layers.activity?.visible?buildingNight.value:0;
  treesOn.value=layers.vegetation?.visible?1:0;
- updateShadowExtent();renderCity(now);frames++;
+ renderCity(now);frames++;
  if(firstFrame){
   firstFrame=false;
   checkpoint('first-frame');

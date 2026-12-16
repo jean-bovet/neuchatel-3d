@@ -80,9 +80,13 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
    composer.setPixelRatio(pixelRatio*scale);
   }
   renderer.info.reset();
-  const detailed=ao.enabled;
-  if(moving&&quality==='balanced')ao.enabled=false;
-  try{composer.render();}finally{ao.enabled=detailed;}
+  const detailed=ao.enabled,glow=bloom.enabled;
+  if(moving&&quality==='balanced'){
+   ao.enabled=false;
+   // Retain the glow of illuminated windows at dusk and at night.
+   if(bloom.strength<=.09)bloom.enabled=false;
+  }
+  try{composer.render();}finally{ao.enabled=detailed;bloom.enabled=glow;}
  }
  return {render,resize,setQuality,setNight,setEffects,
   get renderScale(){return renderScale;},
