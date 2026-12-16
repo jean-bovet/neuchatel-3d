@@ -114,6 +114,10 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
    if(roof&&building.id.startsWith('ID_6AF6CE')){
     for(let i=range.firstVertex;i<end;i++)if(position.getY(i)>40)position.setY(i,35.75);
    }
+   if(!roof&&building.id.startsWith('ID_1FE475'))seed.fill(-3,range.firstVertex,end);
+   if(roof&&building.id.startsWith('ID_2C5CB9')){
+    for(let i=range.firstVertex;i<end;i++)g.getAttribute('color').setXYZ(i,.155,.066,.044);
+   }
    if(!roof&&building.id.startsWith('ID_2C5CB9')){
     for(let i=range.firstVertex;i<end;i+=3)
      if(position.getZ(i)>-69.5&&position.getX(i)>-10.5)seed.fill(-3,i,i+3);

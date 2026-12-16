@@ -8,6 +8,7 @@ import views from '../stages.json';
 import {halles} from './halles';
 import {pury} from './pury';
 import {bank} from './bank';
+import {latin} from './latin';
 import {harbour} from './harbour';
 import {restaurant,cafebain,restaurantGrade} from './restaurant';
 import {galets} from './galets';
@@ -62,6 +63,7 @@ const makers:Record<string,Maker>={cloister,halles,pury,harbour,dupeyrou,prison,
 Object.assign(makers,{montee,hopital,faubourglac,regional,clos,coteau,borel,littorail,godet,restaurant,galets,cafebain});
 makers.ecluse=stopSigns;
 makers.bcn=bank;
+makers.latin=latin;
 export const places=views;
 export function makePlace(id:string,g:Geography){
  const kit=new Kit(g);

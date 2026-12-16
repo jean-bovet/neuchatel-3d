@@ -124,7 +124,7 @@ export class Kit {
    const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:glazed?.25:.89});
    material.shadowSide=T.BackSide;
    const paving=name.endsWith(' paving');
-   const limestone=name==='bcn'&&kind==='solid';
+   const limestone=['bcn','halles','latin','poste','cadran','ville','mah'].includes(name)&&kind==='solid';
    material.customProgramCacheKey=()=>'place-'+kind+paving+limestone;
    material.onBeforeCompile=s=>{
     s.uniforms.uDusk=night;
@@ -132,7 +132,8 @@ export class Kit {
     if(limestone)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
      vec3 p=vPlace;
-     vec2 wall=vec2(dot(p.xz,vec2(.414,-.9103)),p.y);
+     vec3 face=abs(cross(dFdx(p),dFdy(p)));
+     vec2 wall=vec2(face.x>face.z?p.z:p.x,p.y);
      vec2 course=wall/vec2(1.23,.525);
      course.x+=.5*mod(floor(course.y),2.);
      vec2 seam=abs(fract(course+.5)-.5);
