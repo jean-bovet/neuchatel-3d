@@ -11,11 +11,22 @@ export function ville(k:Kit){
   const bays=gable?7:5,spacing=(L-2.2)/bays;
   k.box([L/2,10.04,.053],[L,6.48,.27],limestone);
   k.box([L/2,19,.061],[L,11.67,.28],ochre);
+  if(east)k.box([L/2,18.41,.22],[L-1.27,9.41,.079],0xb28d58);
   for(let j=0;j<11;j++)k.box([L/2,7.79+.47*j,.204],[L,.04,.056],0xa19683);
   for(let j=0;j<19;j++)k.box([L/2,13.64+.546*j,.208],[L,.031,.041],0xb49367);
   for(const h of [8.2,12.99,13.4,23.27,24.71])k.box([L/2,h,.37],[L+.13,.27,.85],h<14?limestone:stone);
   for(let i=0;i<bays;i++){
    const x=1.1+spacing*(i+.5);
+   if(east){
+    const radius=i%2?1.29:1.52;
+    for(let j=0;j<=12;j++){
+     const a=j*Math.PI/12;
+     k.add(new T.BoxGeometry(j===6?.68:.41,.29,.26).rotateZ(a),
+      [x+radius*Math.cos(a),11.2+radius*Math.sin(a),.358],j%2?limestone:0xe1d9c9);
+    }
+    for(const s of [-1,1])for(let j=0;j<6;j++)
+     k.box([x+s*radius,8.53+j*.46,.29],[.41,.425,.28],limestone);
+   }
    if(i%2===1){
     k.arch(x,8.21,.26,2.1,4.2,false,0x302923);
     for(let j=0;j<9;j++)k.box([x+(j-4)*.21,9.84,.42],[.044,3.22,.045],iron);
@@ -40,6 +51,15 @@ export function ville(k:Kit){
     for(let j=0;j<10;j++)k.post([x,14.78+j*.87,1.04],.55-j*.007,.55-j*.007,.025,0xad8d5e,20);
     k.box([x,13.89,.93],[1.3,1.35,1.52],stone);
     k.post([x,23,1.04],.57,.67,.4,stone);
+    k.fine(d=>{
+     for(let j=0;j<12;j++){
+      const a=j*Math.PI/6;
+      d.add(new T.SphereGeometry(.127,6,5).scale(1,2.22,1),
+       [x+.51*Math.sin(a),22.85,1.04+.51*Math.cos(a)],cream);
+     }
+     for(const s of [-1,1])d.add(new T.TorusGeometry(.178,.057,6,14),[x+s*.51,23.07,1.61],cream);
+     for(const h of [14.64,22.42])d.post([x,h,1.04],.61,.61,.155,cream,18);
+    });
    }else k.box([x,18.48,.31],[.8,9.87,.35],stone);
    k.box([x,23.36,east?.95:.33],[1.35,.36,east?1.56:.64],cream);
   }
@@ -53,6 +73,14 @@ export function ville(k:Kit){
    // Shallow paired allegories with drapery, a wreath and a fluted frieze.
    k.add(new T.CircleGeometry(1.18,32),[m,26.61,1.714],0xb29362);
    k.add(new T.TorusGeometry(1.05,.12,8,32),[m,26.61,1.87],cream);
+   const shield=new T.Shape();
+   shield.moveTo(-.59,.59);shield.lineTo(.59,.59);
+   shield.quadraticCurveTo(.65,-.51,0,-.81);
+   shield.quadraticCurveTo(-.65,-.51,-.59,.59);
+   k.add(new T.ExtrudeGeometry(shield,{depth:.148,bevelEnabled:false}),[m,26.61,1.84],stone);
+   for(const dx of [-.23,0,.23])k.box([m+dx,26.61,2.02],[.138,1.06,.12],cream);
+   for(let i=-2;i<=2;i++)k.post([m+i*.24,27.99,1.92],.139,.044,.39,cream,6);
+   k.box([m,27.81,1.92],[1.27,.19,.29],cream);
    for(let j=0;j<24;j++){
     const a=j*Math.PI/12;
     k.add(new T.SphereGeometry(.157,7,5).scale(1,1.51,.64).rotateZ(a+.35),
