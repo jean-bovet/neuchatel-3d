@@ -86,12 +86,18 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   seed=(Math.imul(Math.round(x*10),73856093)^Math.imul(Math.round(z*10),19349663))>>>0;
   const h=(forest?11:7)+random()*(forest?10:7);
   const kind=species[i],index=crownCounts[kind]++;
-  const spread=kind?.22:.26+random()*.18;
-  dummy.rotation.y=random()*Math.PI;
-  dummy.position.set(x,y+h*.69,z);
-  dummy.scale.set(h*spread,h*(kind?.49:.33+random()*.13),h*spread*(.81+random()*.26));
+  // Illustrative forms, not a botanical inventory. Keep neighbouring
+  // groups related, with a mix of spreading planes and upright lime trees.
+  const plane=!kind&&Math.sin(x*.065+z*.031)+random()>.36;
+  const spread=kind?.23:plane?.405+random()*.095:.295+random()*.085;
+  const rise=kind?.53:plane?.30+random()*.069:.37+random()*.096;
+  dummy.rotation.y=random()*Math.PI*2;
+  dummy.position.set(x,y+h*(kind?.61:plane?.68:.72),z);
+  dummy.scale.set(h*spread,h*rise,h*spread*(.78+random()*.33));
   dummy.updateMatrix();crowns[kind].setMatrixAt(index,dummy.matrix);
-  crowns[kind].setColorAt(index,new THREE.Color().setHSL(kind?.32:.204+random()*.085,.28+random()*.22,.16+random()*.12));
+  const hue=(kind?.339:plane?.226:.194)+random()*.045;
+  crowns[kind].setColorAt(index,new THREE.Color().setHSL(hue,kind?.31:.36+random()*.18,
+   (kind?.135:plane?.201:.224)+random()*.079));
   dummy.position.y=y+h*.28-.12;dummy.scale.set(h*.084,h*.56+.24,h*.084);
   dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
   if(forked[i])for(let j=0;j<3;j++){

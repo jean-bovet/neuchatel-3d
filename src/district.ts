@@ -55,11 +55,13 @@ export function plantDistrict(data:District,g:Geography,group:THREE.Object3D){
   const h=2.7+r*((broad?1.71:1.47)+random()*.72);
   const stem=base.clone().add(new V(.18,h*.41,-.12));
   branch(wood,base,stem,r*.07);
-  const hue=(broad?.183:.202)+random()*.066;
+  const hue=(broad?.189:.216)+random()*.054;
+  const aspect=1+.16*Math.sin(x*.83+z);
   for(let i=0;i<19;i++){
    const a=i*2.39996+random()*.3,t=i/19;
    const spread=r*((broad?.54:.42)+random()*.34)*Math.sqrt(1-t*t);
-   const end=base.clone().add(new V(Math.cos(a)*spread,h*.69+(t-.5)*r*1.22,Math.sin(a)*spread));
+   const end=base.clone().add(new V(Math.cos(a)*spread*aspect,
+    h*.69+(t-.5)*r*(broad?1.06:1.42),Math.sin(a)*spread/aspect));
    const fork=base.clone().lerp(stem,.72+random()*.28);
    const joint=fork.clone().lerp(end,.56);
    joint.y+=random()*.42;
