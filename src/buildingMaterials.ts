@@ -51,6 +51,7 @@ vec4 architectureMasks(vec2 cell, float seed) {
 `;
 
 const wallColor = `
+float skyAccess=1.;
 vec3 architectureN = normalize(vArchitectureNormal);
 if(vBuilding.z< -1.5){
  if(vBuilding.z== -2.25)diffuseColor.rgb=vArchitecturePosition.y>22.8&&distance(vArchitecturePosition.xz,vec2(267.1,-54.6))>6.6?vec3(.09,.104,.11):vec3(.65,.425,.211);
@@ -105,7 +106,9 @@ if(vBuilding.z< -1.5){
    diffuseColor.rgb*=1.-.31*drip*nearWall;
    diffuseColor.rgb=mix(diffuseColor.rgb,stone*1.21,trimBand*nearWall);
    float eave=vExtent.y-vFacade.y;
-   diffuseColor.rgb*=1.-.28*(1.-smoothstep(-.045,.143,eave))*nearWall;
+   float overhang=1.-smoothstep(-.045,.143,eave);
+   diffuseColor.rgb*=1.-.18*overhang*nearWall;
+   skyAccess-=.52*overhang*nearWall;
   }
   diffuseColor.rgb = mix(diffuseColor.rgb, stone, masks.y * masks.w);
   float paint=fract(vBuilding.z*23.);
@@ -121,6 +124,12 @@ if(vBuilding.z< -1.5){
   float hinge=1.-smoothstep(.005,.009+fwidth(cell.y),abs(abs(bay.y)-.181));
   slats*=1.-.62*hinge;
   vec2 inset=vec2(width,.235)-abs(bay);
+  // Less sky reaches the top and sides of a recessed bay. Fade the
+  // profile once the stone surround becomes smaller than a pixel.
+  float jamb=min(inset.x,.235-bay.y);
+  float recess=1.-smoothstep(-.015,.083,jamb);
+  float resolved=1.-smoothstep(.018,.085,max(fwidth(cell.x),fwidth(cell.y)));
+  skyAccess*=1.-resolved*(.55*recess*masks.x+.24*masks.y);
   float reveal=smoothstep(.001,.029+fwidth(cell.y),min(inset.x,inset.y));
   float edgeShade=architectureBox(vec2(shutterX,bay.y+.013),vec2(.072,.261),max(fwidth(cell),vec2(.001)));
   diffuseColor.rgb*=1.-.26*edgeShade*masks.w*step(.28,fract(vBuilding.z*43.7));
@@ -288,6 +297,9 @@ if(vBuilding.z<0.&&vBuilding.z> -1.5){
     if (!roof) {
       shader.vertexShader='attribute vec2 facadeExtent;varying vec2 vExtent;\n'+shader.vertexShader.replace('vFacade = uv;','vFacade = uv; vExtent=facadeExtent;');
       shader.fragmentShader='varying vec2 vExtent;\n'+shader.fragmentShader;
+      shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`
+#include <aomap_fragment>
+reflectedLight.indirectDiffuse*=skyAccess;`);
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
