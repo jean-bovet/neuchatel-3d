@@ -94,9 +94,14 @@ try{
    assert.equal((await capture()).frame,still.frame,'idle renderer should sleep');
    const lakeTime=()=>page.evaluate(()=>neuchatel.layers.water.material.uniforms.time.value);
    const paused=await lakeTime();
+   await page.setViewportSize({width:1800,height:1400});
    await page.evaluate(()=>neuchatel.goTo('regate'));
+   await page.waitForFunction(()=>neuchatel.pipeline.renderScale<1);
    await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,still.frame);
    assert.equal(await lakeTime(),paused,'navigation advanced ambient motion');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+   assert.equal(await page.evaluate(()=>neuchatel.pipeline.renderScale),1);
+   await page.setViewportSize({width:1000,height:650});
    const optInFrame=await page.evaluate(()=>{
     document.querySelector('#continuous').click();
     return neuchatel.renderer.info.render.frame;

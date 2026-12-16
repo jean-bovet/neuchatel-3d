@@ -42,8 +42,31 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
  composer.addPass(renderPass);composer.addPass(ao);composer.addPass(bloom);composer.addPass(antialias);composer.addPass(output);
  let quality:Quality='balanced',occlusionEnabled=true,bloomEnabled=true;
  let width=renderer.getSize(new THREE.Vector2()).x,height=renderer.getSize(new THREE.Vector2()).y,pixelRatio=renderer.getPixelRatio();
+ let renderScale=1,budget=2400000,lastMove=0,sampleStart=0,samples=0;
+ // Keep the canvas at its presentation size. Only the intermediate scene
+ // buffers change resolution, and only after sustained differences in pace.
+ function navigationScale(moving:boolean){
+  if(!moving||quality==='high'){
+   lastMove=0;
+   return 1;
+  }
+  const now=performance.now();
+  if(!lastMove||now-lastMove>500){
+   sampleStart=now;samples=0;
+  }else if(++samples>=8&&now-sampleStart>=450){
+   const ms=(now-sampleStart)/samples;
+   const limit=quality==='low'?1300000:3600000;
+   if(ms>35)budget=Math.max(950000,budget*.72);
+   else if(ms<20)budget=Math.min(limit,budget*1.2);
+   samples=0;sampleStart=now;
+  }
+  lastMove=now;
+  const pixels=width*height*pixelRatio*pixelRatio;
+  return Math.min(1,Math.max(.45,Math.sqrt(budget/pixels)));
+ }
  function resize(w:number,h:number,ratio=renderer.getPixelRatio()){
   width=w;height=h;pixelRatio=ratio;
+  lastMove=0;renderScale=1;budget=quality==='low'?1300000:2400000;
   composer.setPixelRatio(ratio);composer.setSize(w,h);
  }
  function setQuality(value:Quality){quality=value;ao.enabled=occlusionEnabled&&value!=='low';bloom.enabled=bloomEnabled&&value!=='low';antialias.enabled=value!=='low';ao.resolutionScale=value==='high'?.75:.5;resize(width,height,pixelRatio);}
@@ -51,12 +74,18 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
  function setNight(value:number){const n=THREE.MathUtils.clamp(value,0,1);bloom.strength=THREE.MathUtils.lerp(.08,.23,n);bloom.threshold=THREE.MathUtils.lerp(2.5,.9,n);}
  resize(width,height,pixelRatio);
  function render(moving=false){
+  const scale=navigationScale(moving);
+  if(scale!==renderScale){
+   renderScale=scale;
+   composer.setPixelRatio(pixelRatio*scale);
+  }
   renderer.info.reset();
   const detailed=ao.enabled;
   if(moving&&quality==='balanced')ao.enabled=false;
   try{composer.render();}finally{ao.enabled=detailed;}
  }
  return {render,resize,setQuality,setNight,setEffects,
+  get renderScale(){return renderScale;},
   get quality(){return quality;},
   dispose(){renderPass.dispose();ao.dispose();bloom.dispose();antialias.dispose();output.dispose();composer.dispose();}
  };

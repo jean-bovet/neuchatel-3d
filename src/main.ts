@@ -433,7 +433,7 @@ function renderCity(now:number){
  const changed=!previousView.equals(camera.matrixWorld)||!previousProjection.equals(camera.projectionMatrix);
  previousView.copy(camera.matrixWorld);
  previousProjection.copy(camera.projectionMatrix);
- const moving=!!transition||tourInput.checked||changed&&now<until;
+ const moving=!firstFrame&&(!!transition||tourInput.checked||changed&&now<until);
  reflectionDue=quality.value==='high'||changed||now<until||renderer.shadowMap.needsUpdate||now-lastReflection>100;
  sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high');
  movingMirror=moving&&quality.value!=='high';
