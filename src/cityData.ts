@@ -1,6 +1,17 @@
 /// <reference types="vite/client" />
 import packed from './packed.json';
 
+// Time parsing independently of network transfer and streaming decompression.
+export async function cityJson<T>(path:string):Promise<T>{
+ const response=await cityData(path);
+ if(!response.ok)throw Error('Missing city data for '+path);
+ const text=await response.text();
+ const start=performance.now();
+ const value=JSON.parse(text);
+ performance.measure('city-json-decode',{start});
+ return value;
+}
+
 // The development server reads the editable originals. Built copies work
 // with plain static file hosting, including the local network preview.
 export async function cityData(path:string){

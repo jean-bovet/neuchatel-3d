@@ -1,4 +1,4 @@
-import {cityData} from './cityData';
+import {cityJson} from './cityData';
 export const ORIGIN = [2561200,1204500,429] as const;
 export interface Geography {hill?:TerrainGrid}
 export interface Geography {districts?:(TerrainGrid & {name:string})[]}
@@ -8,7 +8,7 @@ export function inside(t:TerrainGrid,x:number,z:number,margin=0){
 }
 export async function loadDistricts(g:Geography){
  g.districts=await Promise.all(districtNames.map(async name=>{
-  const tile:TerrainGrid=await cityData('/data/'+name+'.json').then(r=>r.json());
+  const tile=await cityJson<TerrainGrid>('/data/'+name+'.json');
   tile.heights.forEach((h,i)=>{
    const x=tile.minX+i%tile.columns*2,z=tile.minZ+Math.floor(i/tile.columns)*2;
    if(inside(tile,x,z,20))return;

@@ -1,4 +1,4 @@
-import {cityData} from './cityData';
+import {cityData,cityJson} from './cityData';
 import * as THREE from 'three';
 import {sampleGrid,type Geography,type TerrainGrid} from './geography';
 import {hillGround} from './hillGround';
@@ -119,7 +119,7 @@ function construction(data:Hill){
 
 export async function prepareHill(g:Geography,district:District){
  const [data,buffer,map]:[Hill,ArrayBuffer,THREE.Texture]=await Promise.all([
-  cityData('/data/hill.json').then(r=>r.json()),
+  cityJson<Hill>('/data/hill.json'),
   cityData('/data/hill-heights.bin').then(r=>r.arrayBuffer()),
   new THREE.TextureLoader().loadAsync('/data/hill-paving.png')
  ]);

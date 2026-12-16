@@ -1,4 +1,5 @@
-import {cityData} from './cityData';
+import {cityJson} from './cityData';
+import {checkpoint,performancePanel} from './performance';
 import * as THREE from 'three';
 import {destinations} from './destinations';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -45,10 +46,12 @@ declare global {
 const startup=window.cityStartup;
 let firstFrame=true;
 // Let the browser paint the new label before synchronous geometry work.
-async function stage(name:string){
+async function stage(name:string,key:string){
+ checkpoint(key);
  startup.step(name);
  await new Promise<void>(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
 }
+checkpoint('graphics');
 startup.step('Starting graphics');
 document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland · 46.99° N / 6.93° E</p><h1>Neuchâtel</h1><small>Lake & stone · A measured city</small></header><div class="top-actions"><button id="capture" title="Save a screenshot">Photograph</button><button id="settings">Settings</button><button id="hide" title="Press H to restore">Hide</button></div><aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button><button data-view="panorama">Panorama</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span><span class="tag">Local · LV95</span></div></section><div class="status" id="status">Loading geographic data</div>`;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
@@ -144,12 +147,9 @@ function updateSun(){
 }
 timeInput.oninput=updateSun;dateInput.onchange=updateSun;updateSun();
 async function init(){try{
+ checkpoint('data');
  startup.step('Loading and decoding city data');
- const json=async<T,>(file:string):Promise<T>=>{
-  const r=await cityData('/data/'+file+'.json');
-  if(!r.ok)throw Error('Missing city data for '+file);
-  return r.json();
- };
+ const json=<T,>(file:string)=>cityJson<T>('/data/'+file+'.json');
  // District edge blending only needs the base terrain. Start it as soon as that arrives.
  const [land,core,historic,credits,district,measured,plants]=await Promise.all([
   json<Geography>('geography').then(async g=>{await loadDistricts(g);return g;}),
@@ -158,7 +158,7 @@ async function init(){try{
   fetch('/data/REGIONAL_CREDITS.txt').then(r=>{if(!r.ok)throw Error('Regional source credits missing');return r.text();}),
   json<District>('district'),buildingData(),json<Parameters<typeof createVegetation>[1]>('vegetation')
  ]);
- await stage('Shaping the terrain and lake');
+ await stage('Shaping the terrain and lake','terrain');
  geography=land;geography.coreTerrain=core.terrain;
  geography.surfaceAreaIds=new Set(historic.polygons.map(p=>p.id));
  regionalCredits=credits;
@@ -184,7 +184,7 @@ async function init(){try{
  geography.surfaceAreaIds.add(1349177644); // footway through the paved market
  for(const id of [45068587,45068588])geography.surfaceAreaIds.add(id); // garden paths on the Faubourg du Lac
  for(const id of [31131505,1149417967,1149417970])geography.surfaceAreaIds.add(id); // Rue des Chavannes
- await stage('Laying out streets and squares');
+ await stage('Laying out streets and squares','streets');
  const streets=centralStreets(geography);
  const stationRoad=terreaux(geography);
  const ecluseRoad=ecluse(geography);
@@ -193,7 +193,7 @@ async function init(){try{
  layers.roads.add(...west,...vinePaths);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
- await stage('Preparing buildings and landmarks');
+ await stage('Preparing buildings and landmarks','buildings');
  layers.buildings=loadBuildings(district,geography,measured);buildingCount=layers.buildings.userData.count;
  const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight);
  // Keep the measured skyline and waterfront in the moving lake reflection.
@@ -217,7 +217,7 @@ async function init(){try{
  layers.buildings.add(farel);
  const {x:fx,y:fy,z:fz}=farel.position;
  views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
- await stage('Planting trees and vineyards');
+ await stage('Planting trees and vineyards','trees');
  layers.vegetation=createVegetation(geography,plants,measured.data);
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
  const trees=plantDistrict(district,geography,layers.vegetation);
@@ -226,13 +226,13 @@ async function init(){try{
   fittings(camera,maximum);
  };
  setSeason(layers.vegetation,dateInput.value);
- await stage('Adding lights and street details');
+ await stage('Adding lights and street details','lights');
  activity=createActivity(geography);layers.activity=activity.group;
  activity.group.add(createMarket(geography,buildingNight));
  activity.group.add(stationTrain(geography,buildingNight));
  activity.group.add(streetLanterns(geography));
  for(const [name,object] of Object.entries(layers))if(name!=='water')scene.add(object);
- await stage('Compiling shaders and drawing the city');
+ await stage('Compiling shaders and drawing the city','draw');
  renderer.shadowMap.needsUpdate=true;ready=true;
  previewMonument();
  void regionalTerrain.then(terrain=>{layers.distant=terrain;terrain.visible=document.querySelector<HTMLInputElement>('[data-layer="terrain"]')!.checked;scene.add(terrain);wake();}).catch(error=>console.error('Regional terrain could not load',error));
@@ -380,6 +380,7 @@ function updateShadowExtent(){
  renderer.shadowMap.needsUpdate=true;
 }
 const quality=document.querySelector<HTMLSelectElement>('#quality')!;
+const diagnostics=performancePanel(settingsHeading,renderer,quality);
 quality.options[0].text='Ultra';
 quality.options[2].text='Battery Saver';
 quality.parentElement!.insertAdjacentHTML('afterend','<label><span>Animate when still</span><input type="checkbox" id="continuous"></label>');
@@ -495,11 +496,21 @@ function animate(now:number){
  lampsOn.value=layers.activity?.visible?buildingNight.value:0;
  treesOn.value=layers.vegetation?.visible?1:0;
  updateShadowExtent();renderCity(now);frames++;
- if(firstFrame){firstFrame=false;startup.finish();}
+ if(firstFrame){
+  firstFrame=false;
+  checkpoint('first-frame');
+  startup.finish();
+  requestAnimationFrame(()=>diagnostics.complete());
+ }
  request=0;
  const moving=transition||tourInput.checked||(fly&&(keys.size||velocity.lengthSq()>.001));
  if(moving||continuous.checked||now<until){
-  if(now-lastStats>1500){status.textContent=buildingCount.toLocaleString()+' measured buildings · '+Math.round(frames*1000/(now-lastStats))+' FPS';lastStats=now;frames=0;}
+  if(now-lastStats>1500){
+   const fps=Math.round(frames*1000/(now-lastStats));
+   diagnostics.sample(fps);
+   status.textContent=buildingCount.toLocaleString()+' measured buildings · '+fps+' FPS';
+   lastStats=now;frames=0;
+  }
   schedule();
  }else status.textContent=buildingCount.toLocaleString()+' measured buildings · At rest';
 }

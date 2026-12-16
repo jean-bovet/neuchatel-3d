@@ -48,6 +48,18 @@ try{
   const nightSky='/assets/qwantani_night_puresky_2k.hdr';
   assert.ok(!requested.has(nightSky),'daytime startup downloaded the night sky');
   await page.screenshot({path:'test-results/city-'+colorScheme+'.png'});
+  const markers=await page.evaluate(()=>performance.getEntriesByType('mark').map(e=>e.name));
+  assert.ok(markers.includes('city-first-frame')&&markers.includes('city-visible'));
+  await page.click('#settings');
+  await page.click('#performance summary');
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
+  await page.click('#performance button');
+  const report=await page.locator('#performance textarea').inputValue();
+  for(const label of ['First frame','Resource loading','JSON decoding','Buildings','Last active FPS','Draw calls','Triangles'])
+   assert.ok(report.includes(label),label);
+  assert.doesNotMatch(report,/https?:|NaN|undefined/);
+  await page.click('#settings');
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
   if(pack){
    const capture=()=>page.evaluate(()=>{
     const actors=[];

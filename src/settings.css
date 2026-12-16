@@ -1,6 +1,16 @@
 .settings input[type="date"]{width:145px;max-width:100%;background:#23383c;color:#f2f1e9;border:1px solid #ffffff30;border-radius:5px;padding:5px;font:inherit;color-scheme:dark}
 .credits{position:absolute;bottom:7px;left:12px;font-size:9px;color:#e6eeec;text-shadow:0 1px 3px #000;line-height:1.4}.credits a{color:inherit}.ui-hidden .credits{display:none}
 .settings summary{cursor:pointer;font-size:12px;padding:4px 0;color:#e6d9bb}.settings details[open]{margin-bottom:15px}
+#settings-panel:has(#performance[open]){width:min(328px,calc(100vw - 36px));z-index:3;max-height:calc(100dvh - 105px);background:#13262bf5}
+@media(max-width:610px){#settings-panel:has(#performance[open]){top:60px;max-height:calc(100dvh - 80px)}}
+#performance{margin-top:10px;font-size:12px}
+#performance summary{font-size:13px}
+#performance button{margin:8px 0;width:100%}
+#performance textarea{box-sizing:border-box;width:100%;height:110px;font-size:12px}
+#performance dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-variant-numeric:tabular-nums}
+#performance dd{margin:0;text-align:right}
+#performance dt:first-child,#performance dd:first-of-type{color:#eccd8c;font-weight:600}
+#performance .group{margin-top:6px;border-top:1px solid #ffffff30;padding-top:8px}
 @media(max-width:600px){.controls{bottom:40px}.credits{right:12px;font-size:8.5px}}
 @media(max-width:800px){.status{display:none}}
 @media(max-width:600px){header{max-width:calc(100% - 36px);top:65px}.top-actions{top:16px}.settings{top:170px;max-height:calc(100vh - 380px)}.controls .row{justify-content:center}.views{justify-content:center}.time{max-width:330px}}

@@ -1,0 +1,96 @@
+import type {WebGLRenderer} from 'three';
+
+const phases:Record<string,string>={
+ viewer:'Viewer startup',graphics:'Graphics setup',data:'City data',
+ terrain:'Terrain and lake',streets:'Streets',buildings:'Buildings',
+ trees:'Vegetation',lights:'Lights and details',draw:'First draw',
+ 'first-frame':'Next frame wait'
+};
+let current='viewer',start=0;
+const timings=new Map<string,number>();
+export function checkpoint(next:string){
+ const end=performance.mark('city-'+next).startTime;
+ performance.measure('city-'+current+'-time',{start,end});
+ timings.set(phases[current],end-start);
+ current=next;
+ start=end;
+}
+
+const duration=(ms:number)=>ms>=1000?(ms/1000).toFixed(2)+' s':Math.round(ms)+' ms';
+function downloads(end:number){
+ // Merge concurrent requests. This includes cache reads and waiting for a server.
+ const requests=(performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+  .filter(r=>r.responseEnd<=end&&r.responseEnd>0&&new URL(r.name,location.href).origin===location.origin)
+  .sort((a,b)=>a.startTime-b.startTime);
+ let last=0,active=0,bytes=0;
+ for(const r of requests){
+  active+=Math.max(0,r.responseEnd-Math.max(last,r.startTime));
+  last=Math.max(last,r.responseEnd);
+  bytes+=r.transferSize||0;
+ }
+ const slowest=requests.sort((a,b)=>b.duration-a.duration)[0];
+ const result=[['Resource loading',duration(active)],['Transferred',bytes?(bytes/1e6).toFixed(2)+' MB':'Cached or unknown']];
+ const navigation=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
+ if(navigation)result.push(['Page response',duration(navigation.responseEnd)]);
+ if(slowest){
+  const path=new URL(slowest.name,location.href).pathname;
+  const kind=path.endsWith('.hdr')?'sky':path.endsWith('.js')?'script':path.includes('/data/')?'map':'asset';
+  result.push(['Slowest '+kind,duration(slowest.duration)]);
+ }
+ return result;
+}
+
+export function performancePanel(heading:Element,renderer:WebGLRenderer,quality:HTMLSelectElement){
+ const panel=document.createElement('details');
+ panel.id='performance';
+ panel.innerHTML=`<summary>Performance</summary>
+  <button type="button">Copy report</button>
+  <div role="status"></div><textarea hidden readonly aria-label="Performance report"></textarea>
+  <dl></dl><p>Resource and decoding times overlap the startup steps. Rendering figures are the latest samples.</p>`;
+ heading.after(panel);
+ const list=panel.querySelector('dl')!,message=panel.querySelector('div')!,manual=panel.querySelector('textarea')!;
+ const startup:string[][]=[];
+ let fps=0;
+ function refresh(){
+  const {calls,triangles}=renderer.info.render;
+  const canvas=renderer.domElement;
+  const rows=[...startup,['Quality',quality.selectedOptions[0].text],
+   ['Render size',canvas.width+' × '+canvas.height],['Last active FPS',fps?String(fps):'Waiting'],
+   ['Draw calls',calls.toLocaleString()],['Triangles',triangles.toLocaleString()]];
+  list.replaceChildren();
+  for(const [key,value] of rows){
+   const label=document.createElement('dt'),number=document.createElement('dd');
+   if(key==='Resource loading'||key==='Quality')label.className=number.className='group';
+   label.textContent=key;number.textContent=value;list.append(label,number);
+  }
+  return ['Neuchâtel 3D · Performance',...rows.map(row=>row.join('  ')),panel.querySelector('p')!.textContent].join('\n');
+ }
+ panel.ontoggle=()=>{
+  message.textContent='';manual.hidden=true;
+  if(panel.open)refresh();
+ };
+ panel.querySelector('button')!.onclick=async()=>{
+  const report=refresh();
+  try{
+   await navigator.clipboard.writeText(report);
+   manual.hidden=true;message.textContent='Report copied';
+  }catch{
+   // Clipboard access can be unavailable on a local network over HTTP.
+   manual.value=report;manual.hidden=false;manual.focus();manual.select();manual.scrollTop=0;
+   message.textContent='Select and copy the report below.';
+  }
+ };
+ return {
+  complete(){
+   checkpoint('visible');
+   const decode=performance.getEntriesByName('city-json-decode').reduce((sum,e)=>sum+e.duration,0);
+   startup.push(['First frame',duration(start)],...Array.from(timings,([key,ms])=>[key,duration(ms)]),
+    ...downloads(start),['JSON decoding',duration(decode)]);
+   if(panel.open)refresh();
+  },
+  sample(value:number){
+   fps=value;
+   if(panel.open&&!panel.closest('.hidden'))refresh();
+  }
+ };
+}

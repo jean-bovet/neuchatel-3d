@@ -1,4 +1,4 @@
-import {cityData} from './cityData';
+import {cityData,cityJson} from './cityData';
 import * as THREE from 'three';
 import {createCityMaterial} from './buildingMaterials';
 import {facadeLayout} from './facadeLayout';
@@ -36,9 +36,9 @@ function cityIndices(count:number,excluded:MeshRange[]){
 
 export async function buildingData(){
  const [data,buffer,landmarkData]:[BuildingManifest,ArrayBuffer,{landmarks:LandmarkRecord[]}]=await Promise.all([
-  cityData('/data/buildings-manifest.json').then(r=>{if(!r.ok)throw Error('Measured building manifest missing');return r.json();}),
+  cityJson<BuildingManifest>('/data/buildings-manifest.json'),
   cityData('/data/buildings.bin').then(r=>{if(!r.ok)throw Error('Measured building geometry missing');return r.arrayBuffer();}),
-  cityData('/data/landmarks.json').then(r=>{if(!r.ok)throw Error('Landmark data missing');return r.json();}),
+  cityJson<{landmarks:LandmarkRecord[]}>('/data/landmarks.json'),
  ]);
  return {data,buffer,landmarkData};
 }
