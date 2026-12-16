@@ -84,6 +84,27 @@ function portal(k:Kit){
  for(const y of [13.27,13.98])k.box([0,y,.93],[5.16,.18,1.14],cream);
  for(let i=-8;i<=8;i++)k.post([i*.286,13.62,1.35],.111,.07,.62,yellow,8);
  gable(k,0,21,.7,5.27);
+ // Paired scrolls and foliage around the stone cartouche.
+ for(const s of [-1,1]){
+  for(let j=0;j<8;j++){
+   k.add(new T.SphereGeometry(.158,8,6).scale(1,2.65-j*.19,.78).rotateZ(-s*.89),
+    [s*(.77+j*.32),21.84-j*.072,1.12],cream);
+  }
+  for(const dx of [3.42,7.28,8.02]){
+   const u=s*dx;
+   for(const offset of [-.29,.29])
+    k.add(new T.TorusGeometry(.15,.05,6,14),[u+offset,19.86,1.14],stone);
+   for(let j=-2;j<=2;j++)k.post([u+j*.113,19.55,1.054],.052,.091,.46,cream,7);
+  }
+  const x=s*1.18;
+  k.add(new T.TorusGeometry(1.127,.122,6,24,Math.PI),[x,17.27,.73],light);
+  for(let j=1;j<8;j++){
+   const a=j*Math.PI/8;
+   k.bar([x,17.27,.72],[x+1.08*Math.cos(a),17.27+1.08*Math.sin(a),.72],.03,iron);
+  }
+  for(let i=0;i<9;i++)for(const dx of [3.42,7.28])k.box([s*dx,7.97+i*.546,.708],[.9,.035,.067],0xa48154);
+  for(const u of [4.75,6.02])k.box([s*u,10.23,.56],[.075,3.15,.17],cream);
+ }
  k.add(new T.CylinderGeometry(.53,.53,.16,18).rotateX(Math.PI/2),[0,21.89,1.01],light);
  k.add(new T.TorusGeometry(.49,.065,6,24),[0,21.89,1.12],cream);
  for(let i=0;i<8;i++){

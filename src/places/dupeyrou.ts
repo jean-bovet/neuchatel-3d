@@ -132,11 +132,13 @@ function garden(k:Kit){
      k.box([0,0,0],[len/count+.1,.56,.49],k.random()>.5?0x4e672d:0x516b31,'leaves');
     });
     if(j%2===0){
-     const q=p.clone().lerp(mid,.21);
-     const bloom=k.random()>.45?0xc43848:0xf4b646;
+     const q=p.clone().lerp(mid,.17+.09*k.random());
+     const bloom=k.random()>.45?0xab364b:0xf4b646;
      for(let t=0;t<6;t++){
-      const dx=q.x+.23*Math.cos(t),dz=q.y+.23*Math.sin(t);
-      k.add(new T.IcosahedronGeometry(.19).scale(1,.83,1),[dx,k.height(dx,dz)+.53,dz],t===2?cream:bloom,'leaves');
+      const dx=q.x+.37*Math.cos(t),dz=q.y+.37*Math.sin(t);
+      const h=k.height(dx,dz);
+      k.add(new T.IcosahedronGeometry(.247),[dx,h+.46,dz],0x405e33,'leaves');
+      k.add(new T.IcosahedronGeometry(.115+k.random()*.055),[dx,h+.66,dz],t===2?cream:bloom,'leaves');
      }
     }
    }
@@ -303,7 +305,15 @@ export function dupeyrou(k:Kit){
       k.bar([u,17.52,.48],[u+.94*Math.sin(t),17.52+.94*Math.cos(t),.48],.032,cream);
      }
      k.box([u,18.79,.49],[.41,.59,.33],stone);
-    }else sash(k,u,16.19,.16,1.48,4.02);
+    }else{
+     sash(k,u,16.19,.16,1.48,4.02);
+     k.add(new T.TorusGeometry(.88,.113,6,18,Math.PI).scale(1,.39,1),[u,18.19,.33],stone);
+     k.box([u,18.52,.39],[.34,.51,.28],stone);
+    }
+    for(const side of [-1,1]){
+     k.box([u+side*.34,16,.48],[.033,3.83,.049],cream);
+     for(const y of [14.77,16.41])k.box([u,y,.49],[central?2:1.47,.039,.052],cream);
+    }
     if(central)terraceDoors(k,u);
     else sash(k,u,11.62,.19,1.41,2.39);
    }
@@ -323,16 +333,25 @@ export function dupeyrou(k:Kit){
     k.box([L/2,14.48,1.55],[L,.07,.08],iron);
     for(let u=.56;u<L-.3;u+=.72)k.add(new T.TorusGeometry(.29,.027,5,12),[u,14,1.6],iron);
     const m=L/2;
-    const face=new T.Shape([new T.Vector2(-4,0),new T.Vector2(4,0),new T.Vector2(0,2.62)]);
-    k.add(new T.ExtrudeGeometry(face,{depth:2,bevelEnabled:false}),[m,24.37,-1.77],stone);
+    for(let j=-11;j<=11;j++)k.post([m+j*.423,24.93,.28],.117,.079,1,stone,8);
+    k.box([m,25.43,.3],[10.15,.19,.45],cream);
+    k.box([m,25,.26],[2.66,1.16,.54],stone);
     for(const s of [-1,1]){
-     k.bar([m+s*4.16,24.41,.26],[m,27.12,.26],.19,cream);
+     for(const u of [m+s*4.96,m+s*1.47]){
+      k.box([u,25,.32],[.51,1.14,.57],stone);
+      k.add(new T.SphereGeometry(.34,9,6),[u,25.64,.35],cream);
+     }
+     k.post([m+s*1.7,16.53,.47],.256,.215,5.77,stone,12);
+     k.add(new T.SphereGeometry(.67,10,7).scale(1,1.31,.46),[m+s*.58,25.51,.45],stone);
      for(let j=0;j<5;j++)
       k.add(new T.SphereGeometry(.22,8,6).scale(1,1.6,.72),[m+s*(.7+j*.31),25.4-j*.12,.3],cream);
     }
     k.add(new T.TorusGeometry(.62,.13,8,24).scale(.83,1,1),[m,25.51,.47],cream);
     k.add(new T.SphereGeometry(.54,14,8).scale(.86,1,.4),[m,25.51,.34],0xad9063);
    }else{
+    k.box([L/2,26.51,-3.33],[.91,4.54,1.04],cream);
+    k.box([L/2,28.79,-3.33],[1.12,.23,1.26],stone);
+    for(const s of [-1,1])k.post([L/2+s*.234,29.09,-3.33],.164,.155,.51,iron,8);
     for(const u of [2.4,L-2.4])diningTable(k,u);
     k.add(new T.TorusGeometry(.69,.18,8,24),[L/2,25.37,-.37],stone);
     k.add(new T.CircleGeometry(.63,20),[L/2,25.37,-.38],iron);

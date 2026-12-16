@@ -6,6 +6,12 @@ import {strip} from './ground';
 export function temple(k:Kit){
  const limestone=0xd3aa69,copper=0x589189;
  function opening(x:number){
+  k.add(new T.TorusGeometry(.823,.104,6,22,Math.PI),[x,15.44,.224],limestone);
+  for(const s of [-1,1])k.box([x+s*.823,13.56,.187],[.163,3.84,.24],limestone);
+  k.fine(d=>{
+   for(let j=-3;j<=3;j++)d.box([x+j*.195,13.63,.205],[.026,3.93,.03],iron);
+   for(let j=1;j<16;j++)d.box([x,11.63+j*.262,.207],[1.42,.026,.04],iron);
+  });
   k.arch(x,11.62,.085,1.48,4.56,false,glass);
   k.box([x,11.61,.15],[1.82,.14,.33],stone);
   for(const d of [-1,1])k.box([x+d*.25,13.64,.13],[.046,4.01,.061],cream);
@@ -13,6 +19,11 @@ export function temple(k:Kit){
   for(const d of [-1,1])k.bar([x,15.45,.16],[x+d*.46,15.98,.16],.027,cream);
  }
  function door(x:number){
+  for(let i=0;i<11;i++){
+   const a=i*Math.PI/11;
+   k.add(new T.RingGeometry(.94,1.19,3,1,a+.01,.265),[x,8.91,.43],i%2?stone:limestone);
+  }
+  for(const s of [-1,1])k.box([x+s*1.19,9.93,.43],[.61,.33,.59],stone);
   k.box([x,8.17,.12],[2.49,4.73,.28],stone);
   k.arch(x,5.82,.302,1.87,4.02,false,0x472818);
   for(const s of [-1,1]){
@@ -25,6 +36,9 @@ export function temple(k:Kit){
  }
  for(const [a,b,c,d,count] of [[100.2,-75.8,127.1,-88.3,6],[107.7,-59.6,100.2,-75.8,3],[134.6,-72.2,107.7,-59.6,6],[127.5,-87.4,134.4,-90.7,1],[140.8,-76,134.2,-73,1]]){
   front(k,[a,b],[c,d],L=>{
+   k.box([L/2,11.45,-.05],[L,11.31,.21],0xd5cdb9);
+   k.box([L/2,17.48,.27],[L+.93,.25,1.13],0x493c32);
+   k.box([L/2,17.32,.32],[L+.86,.111,.86],0x937759);
    k.box([L/2,5.09,.066],[L+.11,1.21,.31],0xb4a794);
    for(const [h,size] of [[5.83,.56],[10.9,.146],[17.11,.21],[17.39,.23]])
     k.box([L/2,h,.095],[L+.17,size,.45],h<6?cream:limestone);
@@ -38,7 +52,8 @@ export function temple(k:Kit){
     else{
      k.add(new T.CircleGeometry(.616,24),[x,8.62,.093],glass);
      k.add(new T.TorusGeometry(.656,.119,8,24),[x,8.62,.164],limestone);
-     for(const angle of [0,Math.PI/2])k.add(new T.BoxGeometry(1.17,.041,.045).rotateZ(angle),[x,8.62,.15],stone);
+     for(const dx of [-.34,0,.34])k.box([x+dx,8.62,.177],[.046,1.04,.059],stone);
+     k.box([x,8.62,.175],[1.14,.046,.047],stone);
     }
    }
    if(L>10)k.post([L*.62,11.46,.187],.077,.076,11.63,0x685043,8);

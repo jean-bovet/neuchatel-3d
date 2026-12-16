@@ -1,4 +1,13 @@
 [
+ {"id":"salon","name":"Hôtel DuPeyrou · Terrasse","eye":[400,13,-361],"target":[382,17,-383],"fov":45,"hour":12,"stage":184},
+ {"id":"culte","name":"Temple du Bas · Portail","eye":[89,8,-74],"target":[104,12,-67.7],"fov":56,"hour":16,"stage":185},
+ {"id":"rempart","name":"Tour des Prisons · Créneaux","eye":[-226,52,-53],"target":[-209,49,-82],"fov":40,"hour":16,"stage":186},
+ {"id":"canons","name":"Maison des Chanoines","eye":[-171,40,-127],"target":[-168,40,-121],"fov":73,"hour":16,"stage":187},
+ {"id":"cercle","name":"Cercle National","eye":[61,8,6],"target":[39,12,8],"fov":54,"hour":10,"stage":188},
+ {"id":"tourelle","name":"Hôtel de l’Union commerciale","eye":[-94,15,-46],"target":[-97.5,17,-58],"fov":72,"hour":12,"stage":189},
+ {"id":"universite","name":"Université de Neuchâtel · Entrée","eye":[752,9,-412],"target":[765,14,-392],"fov":43,"hour":17,"stage":190},
+ {"id":"passage","name":"Théâtre du Passage","eye":[241,13,-242],"target":[258,15.9,-252],"fov":46,"hour":16,"stage":191},
+ {"id":"justice","name":"Hôtel judiciaire · Tribunal cantonal","eye":[-79,20.2,-140.4],"target":[-71.24,23.8,-130.87],"fov":59,"hour":17,"stage":192},
  {"id":"oriel","name":"Maison des Halles · Oriel","eye":[1,10,-54],"target":[-3.6,14,-66],"fov":65,"hour":13,"stage":176},
  {"id":"latin","name":"Collège Latin · Lac","eye":[234,18,84],"target":[211,14,48],"fov":48,"hour":11,"stage":177},
  {"id":"bibliotheque","name":"Collège Latin · Bibliothèque","eye":[187,9,11],"target":[197.63,14,27.62],"fov":56,"hour":17,"stage":177},

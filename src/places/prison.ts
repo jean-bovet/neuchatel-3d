@@ -6,6 +6,7 @@ import {banner} from './flags';
 import {strip} from './ground';
 
 export function prison(k:Kit){
+ k.post([-209.1,62.31,-82.31],.079,.043,8.56,iron,8);
  // Top four wall charts of the tower. The two original slits on each side remain exposed.
  for(const [a,b,c,d] of [[-213,-78.4,-212.3,-85.5],[-212.3,-85.5,-206.1,-86.4],[-206.1,-86.4,-205.2,-79.4],[-205.2,-79.4,-213,-78.4]]){
   front(k,[a,b],[c,d],L=>{
@@ -14,13 +15,46 @@ export function prison(k:Kit){
     for(let i=0;i<32;i++)k.box([L/2+s*(L/2-.29),40.23+i*.518,.034],[i%2?.51:.92,.459,.15],i%3?0xc2b599:0xb7a98e);
     for(const h of [43,50])k.box([L/2+s*.33,h+.59,.08],[.158,1.42,.24],cream);
    }
+   for(let j=0;j<4;j++){
+    const x=.5+j*(L-1)/3;
+    k.box([x,58.61,-.12],[1.12,1.18,.71],0x9c8b6f);
+    k.box([x,59.19,-.12],[1.19,.139,.79],stone);
+    for(const s of [-1,1])k.add(new T.BoxGeometry(.76,.12,.89).rotateZ(s*.45),[x-s*.315,59.39,-.12],0x6d6352);
+   }
    for(let i=.48;i<L;i+=1.17){
     k.box([i,57.07,.2],[.32,.56,.47],stone);
-    k.box([i,58.68,0],[.071,1.19,.08],iron);
+    k.box([i,58.55,-.37],[.047,1.12,.057],iron);
    }
-   for(const h of [58.84,59.23])k.box([L/2,h,0],[L,.061,.071],iron);
+   for(const h of [58.45,58.98])k.box([L/2,h,-.37],[L,.049,.054],iron);
+   k.fine(d=>{
+    for(let row=0;row<34;row++){
+     for(let x=.69;x<L-.71;){
+      const w=Math.min(.34+d.random()*.66,L-.67-x);
+      if(Math.abs(x+w/2-L/2)>.79)d.box([x+w/2,40.69+row*.47,.025],[w-.025,.426,.089+d.random()*.11],
+       [0x948873,0x978b79,0xb3a790,0x8c8377][Math.floor(d.random()*4)]);
+      x+=w;
+     }
+    }
+   });
   });
  }
+ // South gable of the former prison, above the smaller houses.
+ front(k,[-195.8,-61.61],[-210.07,-57.03],L=>{
+  k.box([L/2,35,.06],[L,16.54,.27],0xd7b477);
+  for(const h of [27.32,43.23])k.box([L/2,h,.26],[L+.15,.24,.64],stone);
+  for(const x of [.37,L-.37])k.box([x,35.21,.24],[.69,16,.36],stone);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+   const x=2.01+i*(L-4.02)/3,y=29.37+j*3.81;
+   k.box([x,y,.24],[1.22,1.67,.26],stone);
+   k.box([x,y,.39],[.87,1.18,.08],0x332d22);
+   for(const dx of [-.24,0,.24])k.box([x+dx,y,.47],[.056,1.18,.06],iron);
+  }
+  const face=new T.Shape([new T.Vector2(0,0),new T.Vector2(L,0),new T.Vector2(L/2,4.62)]);
+  k.add(new T.ShapeGeometry(face),[0,43.16,.28],0xe2c796);
+  for(const x of [0,L])k.bar([x,43.21,.4],[L/2,47.85,.4],.173,0x594638);
+  k.add(new T.CircleGeometry(1.41,24,0,Math.PI),[L/2,43.53,.44],glass);
+  k.add(new T.TorusGeometry(1.45,.144,6,24,Math.PI),[L/2,43.53,.51],stone);
+ });
  front(k,[-213.9,-62.7],[-232.9,-62.8],L=>{
   for(let i=0;i<6;i++){
    const x=L*(i+.5)/6;
