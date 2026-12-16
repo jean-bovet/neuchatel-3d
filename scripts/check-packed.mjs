@@ -39,7 +39,8 @@ try{
   assert.ok(await page.evaluate(()=>neuchatel.layers.buildings.getObjectByName('bcn solid')?.geometry.attributes.position.count>0));
   assert.ok(await page.evaluate(()=>{
    const group=neuchatel.layers.buildings;
-   return ['halles','latin','poste','cadran','ville','rivage','rouge','mah'].every(id=>
+   return ['halles','latin','poste','cadran','ville','rivage','rouge','mah',
+    'dupeyrou','temple','prison','canons','cercle','tourelle','uni','passage','justice'].every(id=>
     group.getObjectByName(id+' solid')?.geometry.attributes.position.count>0)
     &&group.getObjectByName('Tour de Diesse · dials')?.count===4
     &&group.getObjectByName('Musée · lunette')?.material.map.isCanvasTexture;

@@ -53,6 +53,20 @@ The following views use swissBUILDINGS3D for the main volumes. Windows, stonewor
 | `#eglise` | [Basilique Notre-Dame, FOFQ](https://commons.wikimedia.org/wiki/File:%C3%89glise_Notre-Dame_2.jpg) ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) |
 | `#museeface` | [Musée d’art et d’histoire](https://dominikgehl.com/neuchatel-mahn) |
 
+### Historic buildings
+
+The walls follow the survey. Roof ornaments, window spacing, planting and signage are approximations from the linked views. The courthouse view shows the cantonal court on Rue du Pommier.
+
+- `#salon` [Hôtel DuPeyrou](https://commons.wikimedia.org/wiki/File:H%C3%B4tel_du_Peyrou_-_fa%C3%A7ade_sud.jpg) · Nfriedli · CC0
+- `#temple` [Temple du Bas](https://www.eren.ch/neuchatel/culture/patrimoine-architectural/temple-du-bas/) · Paroisse de Neuchâtel
+- `#rempart` [Tour des Prisons](https://www.neuchatelville.ch/fantastique/batiments) · Ville de Neuchâtel
+- `#canons` [Maison des Chanoines](https://commons.wikimedia.org/wiki/File:Haus_der_Kanoniker.JPG) · Heddielise · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- `#cercle` [Cercle National](https://aasn-archi.ch/projets/cercle-national/) · Reto Duriet · AASN
+- `#tourelle` [Hôtel de l’Union commerciale](https://commons.wikimedia.org/wiki/File:L%E2%80%99Union_Commerciale_-_Neuch%C3%A2tel_(4871741621).jpg) · Yannick Bammert · CC BY 2.0
+- `#universite` [Université de Neuchâtel](https://www.unine.ch/campus/heures-douverture/) · Université de Neuchâtel
+- `#passage` [Théâtre du Passage](https://www.local.ch/fr/d/neuchatel/2000/theatre/theatre-du-passage-Z7-NJsn9QrcgrCPsPfbnjQ) · Benoît Frachebourg
+- `#justice` [Hôtel judiciaire](https://www.photos-neuch.net/Neuch/vb_judiciaire.html) · Photos Neuchâtel
+
 ## Inspiration
 
 Special thanks to [chchaoo’s Chicago Cityscape](https://github.com/chchaoo/chicago-cityscape). Its waterfront reflections, transitions between daylight and night, and procedural windows inspired this project. We studied its rendering techniques and developed the Neuchâtel renderer independently around Swiss survey data. [Perth Synthetic Reality](https://github.com/elcronos/perth-synthetic-reality) also informed the treatment of terrain and landmarks.

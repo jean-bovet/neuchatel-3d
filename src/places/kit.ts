@@ -124,7 +124,7 @@ export class Kit {
    const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:glazed?.25:.89});
    material.shadowSide=T.BackSide;
    const paving=name.endsWith(' paving');
-   const limestone=['bcn','halles','latin','poste','cadran','ville','mah','dupeyrou','temple','uni','cercle','union','justice'].includes(name)&&kind==='solid';
+   const limestone=['bcn','halles','latin','poste','cadran','ville','mah','dupeyrou','temple','uni','cercle','tourelle','justice'].includes(name)&&kind==='solid';
    material.customProgramCacheKey=()=>'place-'+kind+paving+limestone;
    material.onBeforeCompile=s=>{
     s.uniforms.uDusk=night;

@@ -9,6 +9,7 @@ import {halles} from './halles';
 import {pury} from './pury';
 import {bank} from './bank';
 import {latin} from './latin';
+import {canons,cercle,union,passage,justice} from './historic';
 import {diesseTower} from './diesseTower';
 import {harbour} from './harbour';
 import {restaurant,cafebain,restaurantGrade} from './restaurant';
@@ -66,6 +67,7 @@ Object.assign(makers,{montee,hopital,faubourglac,regional,clos,coteau,borel,litt
 makers.ecluse=stopSigns;
 makers.bcn=bank;
 makers.latin=latin;
+Object.assign(makers,{canons,cercle,tourelle:union,passage,justice});
 makers.cadran=diesseTower;
 export const places=views;
 export function makePlace(id:string,g:Geography){
@@ -81,7 +83,8 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   const baked=prepared?.[view.id];
   const kit=baked?new Kit(g,baked):makePlace(view.id,g);
   if(view.id==='chavannes')buildings.add(shopSigns(kit));
-  if(view.id==='mah'||view.id==='rivage')buildings.add(paintedDetails(view.id));
+  if(view.id==='mah'||view.id==='rivage'||view.id==='passage'||view.id==='justice')
+   buildings.add(paintedDetails(view.id));
   trees.push(...kit.trees);
   if(kit.ground)roads.add(kit.ground.build(view.id+' paving',night));
   buildings.add(kit.build(view.id,night));

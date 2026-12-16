@@ -29,10 +29,14 @@ function lunette(c:CanvasRenderingContext2D){
  path('M-76 -301 L-174 -224 L-248 -300 L-262 -281 L-197 -172 Q-124 -168 -56 -253Z','#ede2c7');
  path('M34 -309 L107 -380 L147 -438 L164 -426 L135 -343 L77 -236Z','#eee3d4');
 }
-export function paintedDetails(id:'rivage'|'mah'){
- const group=new T.Group(),museum=id==='mah';
- group.position.set(...(museum?[524.3,0,-114.7]:[11.85,0,161.5]) as [number,number,number]);
- group.rotation.y=museum?Math.atan2(4,6):Math.atan2(-18.4,-2.5);
+const axes={
+ mah:[524.3,-114.7,4,6],rivage:[11.85,161.5,-18.4,-2.5],
+ passage:[258.03,-252.11,-11.34,6.84],justice:[-71.24,-130.87,-10.8,-12.8]
+};
+export function paintedDetails(id:keyof typeof axes){
+ const group=new T.Group(),[x,z,dz,dx]=axes[id];
+ group.position.set(x,0,z);
+ group.rotation.y=Math.atan2(dz,dx);
  function panel(width:number,height:number,y:number,z:number,label?:string){
   const canvas=document.createElement('canvas');
   canvas.width=1024;canvas.height=label?144:512;
@@ -46,7 +50,11 @@ export function paintedDetails(id:'rivage'|'mah'){
   plane.position.set(0,y,z);plane.name=label??'Musée · lunette';
   group.add(plane);
  }
- if(museum){
+ if(id==='passage'){
+  panel(3.74,.63,14.73,1.462,'Théâtre du Passage');
+ }else if(id==='justice'){
+  panel(3.42,.524,26.69,.98,'HÔTEL JUDICIAIRE');
+ }else if(id==='mah'){
   panel(5.55,2.775,21.0875,1.09);
   panel(5.17,.703,18.63,.532,'B E A V X - A R T S');
  }else panel(6.29,.68,9.46,.727,'B E A U - R I V A G E');
