@@ -109,10 +109,13 @@ export function tram(parent:T.Group,g:Geography){
  }
  const length=railLine.getLength(),a=new T.Vector3(),b=new T.Vector3();
  const bay=new T.Vector3(-240,5,40),cars=[west,centre,east];
+ let previousTime=NaN;
  return (time:number,dark:number,eye:T.Vector3)=>{
   group.visible=eye.distanceToSquared(bay)<1000**2;
   if(!group.visible)return;
   night.value=dark;
+  if(time===previousTime)return;
+  previousTime=time;
   // Slow to rest before either end of this modelled segment.
   const phase=(time-4)*Math.PI/36-.066;
   const distance=length/2+(length/2-20)*Math.sin(phase);

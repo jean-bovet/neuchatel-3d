@@ -45,15 +45,56 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
  const mesh=new THREE.Mesh(new THREE.SphereGeometry(80000,32,16),material);mesh.renderOrder=-1000;mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
  const lightingScene=new THREE.Scene();lightingScene.add(new THREE.Mesh(mesh.geometry,material));
  const pmrem=new THREE.PMREMGenerator(renderer);let environmentTarget:THREE.WebGLRenderTarget|undefined;
- let maps:THREE.DataTexture[]=[],sunAngles:number[]=[];
+ const names=['kloppenheim_06_puresky_2k','belfast_sunset_puresky_2k','qwantani_night_puresky_2k'];
+ const maps:THREE.DataTexture[]=[],sunAngles:number[]=[];
+ const loading=new Map<number,Promise<void>>();
+ let revision=0;
+ function load(index:number){
+  const pending=loading.get(index);
+  if(pending)return pending;
+  const request=new HDRLoader().loadAsync(`/assets/${names[index]}.hdr`).then(texture=>{
+   texture.mapping=THREE.EquirectangularReflectionMapping;
+   const {data,width}=texture.image as {data:Uint16Array;width:number};
+   let peak=-Infinity,brightest=0;
+   for(let i=0;i<data.length;i+=4){
+    // Nonnegative HDR radiance has the same ordering in half-float bits.
+    const value=data[i];
+    if(value>peak){peak=value;brightest=i/4;}
+   }
+   sunAngles[index]=((brightest%width)/width-.5)*Math.PI*2;
+   maps[index]=texture;
+  }).finally(()=>loading.delete(index));
+  loading.set(index,request);
+  return request;
+ }
  let lastDirection=new THREE.Vector3(0,1,0),lastOvercast=false,lastMist=-1;
  function update(direction:THREE.Vector3,overcast:boolean){
   if(environmentTarget&&lastMist===mist.value&&lastOvercast===overcast&&lastDirection.equals(direction))return;
   lastMist=mist.value;
-  lastDirection=direction.clone();lastOvercast=overcast;if(maps.length!==3)return;
+  lastDirection=direction.clone();lastOvercast=overcast;
+  const current=++revision;
   const nightMix=1-THREE.MathUtils.smoothstep(direction.y,-.085,.012);
   const sunsetMix=1-THREE.MathUtils.smoothstep(direction.y,.04,.35);
-  const from=nightMix>0?1:0,to=nightMix>0?2:1,mix=nightMix>0?nightMix:sunsetMix;
+  const mix=nightMix>0?nightMix:sunsetMix;
+  const first=nightMix>0?1:0;
+  const from=mix===1?first+1:first,to=mix===0?first:first+1;
+  if(!maps[from]||!maps[to]){
+   // Share in-flight requests during slider changes. Only the latest
+   // selection may replace the sky and regenerate its environment map.
+   const missing=[...new Set([from,to])].filter(i=>!maps[i]);
+   Promise.all(missing.map(load)).then(()=>{
+    if(current!==revision)return;
+    lastMist=-1;
+    update(direction,overcast);
+   }).catch(()=>{
+    if(current!==revision)return;
+    lastMist=-1;
+    mesh.visible=false;fallback.visible=true;
+    console.warn('Photographic sky unavailable. Using the procedural sky.');
+   });
+   return;
+  }
+  scene.background=null;fallback.visible=false;mesh.visible=true;
   nightB.value=to===2;
   sunward.value.copy(direction).normalize();
   dusk.value=sunsetMix*(1-nightMix)*(overcast?.22:1);
@@ -64,10 +105,5 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
   const previous=environmentTarget;environmentTarget=pmrem.fromScene(lightingScene,0,1,100000,{size:128});
   scene.environment=environmentTarget.texture;scene.environmentRotation.set(0,0,0);scene.environmentIntensity=THREE.MathUtils.lerp(.35,.12,nightMix);previous?.dispose();
  }
- const ready=Promise.all(['kloppenheim_06_puresky_2k','belfast_sunset_puresky_2k','qwantani_night_puresky_2k'].map(name=>new HDRLoader().loadAsync(`/assets/${name}.hdr`))).then(textures=>{
-  maps=textures;
-  sunAngles=maps.map(texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;const {data,width,height}=texture.image as {data:Uint16Array;width:number;height:number};let peak=-Infinity,index=0;for(let i=0;i<data.length;i+=4){const value=THREE.DataUtils.fromHalfFloat(data[i]);if(value>peak){peak=value;index=i/4;}}void height;return ((index%width)/width-.5)*Math.PI*2;});
-  scene.background=null;fallback.visible=false;mesh.visible=true;update(lastDirection,lastOvercast);
- }).catch(error=>console.warn('Photographic sky unavailable; procedural fallback remains active',error));
- return {update,ready,mesh,veil,mist};
+ return {update,mesh,veil,mist};
 }

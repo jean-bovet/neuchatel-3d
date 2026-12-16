@@ -142,23 +142,33 @@ export function sailing(group:T.Group,g:Geography,locations:{x:number;z:number;p
   return {...location,root,boat};
  });
  const transform=new T.Matrix4();
+ let previousTime=NaN;
  return (time:number,dark:number,eye:T.Vector3)=>{
   night.value=dark;
+  const changed=time!==previousTime;
+  previousTime=time;
+  let rebuild=changed;
   let index=0;
   for(const {x,z,phase,root,boat} of boats){
-   const a=phase+.032+(time-4)*.04;
-   root.position.set(x+35*Math.sin(a),0,z+35*Math.cos(a));
-   root.rotation.y=a;
-   boat.position.y=.05+.039*Math.sin(time*1.25+phase);
-   boat.rotation.x=.094+.029*Math.sin(time*.94+phase);
-   boat.rotation.z=.019*Math.sin(time*1.31+phase);
-   root.visible=root.position.distanceToSquared(eye)<215**2;
-   if(!root.visible){
+   if(changed){
+    const a=phase+.032+(time-4)*.04;
+    root.position.set(x+35*Math.sin(a),0,z+35*Math.cos(a));
+    root.rotation.y=a;
+    boat.position.y=.05+.039*Math.sin(time*1.25+phase);
+    boat.rotation.x=.094+.029*Math.sin(time*.94+phase);
+    boat.rotation.z=.019*Math.sin(time*1.31+phase);
+   }
+   const near=root.position.distanceToSquared(eye)<215**2;
+   // A change in membership shifts all following instance slots.
+   if(near!==root.visible)rebuild=true;
+   root.visible=near;
+   if(!near){
+    if(!rebuild){index++;continue;}
     root.updateMatrix();boat.updateMatrix();
     fleet.setMatrixAt(index++,transform.multiplyMatrices(root.matrix,boat.matrix));
    }
   }
   fleet.count=index;
-  if(index)fleet.instanceMatrix.needsUpdate=true;
+  if(index&&rebuild)fleet.instanceMatrix.needsUpdate=true;
  };
 }
