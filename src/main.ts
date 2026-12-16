@@ -106,7 +106,7 @@ function applySky(){photoSky.update(solarDirection(dateInput.value||'2026-06-21'
 const water=createWater(wake);scene.add(water);const waterMaterial=water.material as THREE.ShaderMaterial;
 // The boat and tram views are framed at this instant.
 waterMaterial.uniforms.time.value=4;
-const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let buildingCount=0;let ready=false;
+const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let ready=false;
 const pipeline=createRenderPipeline(renderer,scene,camera,{excludeFromAO:()=>[water,sky,photoSky.mesh,...(layers.distant?[layers.distant]:[]),...(layers.vegetation?layers.vegetation.children.filter(c=>c.userData.excludeFromAO):[])]});
 let activity:ReturnType<typeof createActivity>|undefined;
 let regionalCredits='';
@@ -214,7 +214,7 @@ async function init(){try{
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
  await stage('Preparing buildings and landmarks','buildings');
- layers.buildings=loadBuildings(district,geography,measured);buildingCount=layers.buildings.userData.count;
+ layers.buildings=loadBuildings(district,geography,measured);
  const prepared=await architecture();
  const placesStart=performance.now();
  const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared);
@@ -462,7 +462,7 @@ quality.options[0].text='Ultra';
 quality.options[2].text='Battery Saver';
 quality.parentElement!.insertAdjacentHTML('afterend','<label><span>Animate when still</span><input type="checkbox" id="continuous"></label>');
 const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
-const status=document.querySelector('#status')!;
+const status=document.querySelector<HTMLElement>('#status')!;
 let request=0,until=0,nextAmbient=0,dirty=false;
 function schedule(){
  if(ready&&!document.hidden&&!request)request=requestAnimationFrame(animate);
@@ -473,7 +473,8 @@ function wake(){
  nextAmbient=0;
  if(!request&&ready){
   lastFrame=lastStats=now;frames=0;
-  status.textContent=buildingCount.toLocaleString()+' measured buildings';
+  status.textContent='';
+  status.hidden=true;
  }
  until=now+100;
  schedule();
@@ -603,10 +604,14 @@ function animate(now:number){
   if(now-lastStats>750){
    const fps=Math.round(frames*1000/(now-lastStats));
    diagnostics.sample(fps);
-   status.textContent=buildingCount.toLocaleString()+' measured buildings · '+fps+' FPS';
+   status.textContent=fps+' FPS';
+   status.hidden=false;
    lastStats=now;frames=0;
   }
   schedule();
- }else status.textContent=buildingCount.toLocaleString()+' measured buildings · At rest';
+ }else{
+  status.hidden=true;
+  status.textContent='At rest';
+ }
 }
 Object.assign(window,{neuchatel:{scene,camera,controls,renderer,pipeline,layers,goTo,get ready(){return ready;}}});
