@@ -68,6 +68,7 @@ try{
   assert.ok(markers.includes('city-first-frame')&&markers.includes('city-visible'));
   if(pack){
    await page.click('#settings');
+   assert.ok(await page.isHidden('#hide'));
    await page.locator('#show-performance').scrollIntoViewIfNeeded();
    await page.screenshot({path:'test-results/settings-footer.png'});
    await page.click('#show-performance');
@@ -135,7 +136,7 @@ try{
     assert.ok(requested.has(nightSky));
     assert.equal(await lakeTime(),stopped,'sky change restarted ambient motion');
    }
-   assert.ok(await page.isHidden('#hide'));
+   assert.equal(await page.locator('.top-actions button').count(),2);
    await page.keyboard.press('h');
    assert.ok(await page.isVisible('#restore-hint'));
    await page.mouse.move(400,300);
