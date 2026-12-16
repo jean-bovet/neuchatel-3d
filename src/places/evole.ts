@@ -65,7 +65,15 @@ function deck(k:Kit,p:XY[],h:number,pv:boolean){
   for(let i=0;i<4;i++){
    const a=p[i],b=p[(i+1)%p.length];
    const x=(a[0]+b[0])*.36+u*.28,z=(a[1]+b[1])*.36+v*.28;
-   k.add(new T.IcosahedronGeometry(.56+k.random()*.58,1),[x,h+.53,z],0x536a3a,'leaves');
+   // Three overlapping shrubs use fewer triangles than one subdivided ball.
+   const r=.56+k.random()*.58;
+   for(const s of [-1,0,1]){
+    const t=s*.076;
+    const size=r*(s===0?1:.68);
+    k.add(new T.IcosahedronGeometry(size).scale(1.13,.72,.94),
+     [x+t*(b[0]-a[0]),h+.37*size,z+t*(b[1]-a[1])],
+     s===0?0x506833:s<0?0x748043:0x405736,'leaves');
+   }
   }
  }
 }
@@ -89,10 +97,15 @@ function terraces(k:Kit){
    const length=Math.hypot(u-x,v-z),steps=Math.ceil(length/.79);
    for(let j=0;j<steps;j++){
     const t=(j+.5)/steps,a=x+t*(u-x),b=z+t*(v-z);
-    k.at([a,k.height(a,b),b],Math.atan2(z-v,u-x),()=>{
-     k.box([0,-.29,0],[length/steps+.02,1.39,.36],0x8a8274);
+    const y=k.height(a,b),dx=(u-x)/(2*steps),dz=(v-z)/(2*steps);
+    const drop=y-Math.min(y,k.height(a-dx,b-dz),k.height(a+dx,b+dz));
+    k.at([a,y,b],Math.atan2(z-v,u-x),()=>{
+     // Extend the footing downhill without changing the coping height.
+     k.box([0,-.29-drop/2,0],[length/steps+.02,1.39+drop,.36],0x8a8274);
      k.box([0,.43,0],[length/steps-.008,.13,.49],0xd1c5ae);
-     if(j%2===0)k.add(new T.IcosahedronGeometry(.66,1).scale(1.46,.85,.91),[.2,.73,0],j%4?0x476035:0x526937,'leaves');
+     const growth=.5+.5*Math.sin(a*1.9+b*.44);
+     const shrub=new T.IcosahedronGeometry(.53).scale(1.19,.68+.48*growth,.88);
+     k.add(shrub,[0,.59+.12*growth,0],growth>.53?0x476035:0x61763e,'leaves');
     });
    }
   }

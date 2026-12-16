@@ -15,7 +15,11 @@ export function createTerrain(g:Geography){
   s.uniforms.gare={value:gare};
   s.uniforms.evole={value:evole};s.uniforms.rochette={value:rochette};
   s.uniforms.centre={value:centre};
-  s.fragmentShader='uniform sampler2D centre,gare,evole,rochette;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  // The terrain is in world coordinates. Interpolate grade from the shared
+  // survey normals to keep the treatment continuous across tile edges.
+  s.vertexShader='varying float bank;\n'+s.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nbank=1.-smoothstep(.72,.98,normal.y);');
+  s.fragmentShader='varying float bank;uniform sampler2D centre,gare,evole,rochette;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 cityUV=(vMapUv*vec2(6000.,5000.)-vec2(2700.,2100.))/vec2(1400.,800.);
    vec2 edge=min(cityUV,1.-cityUV)*vec2(1400.,800.);
@@ -36,8 +40,8 @@ export function createTerrain(g:Geography){
    vec2 patchCell=floor(local*8.);
    float fleck=fract(52.982*fract(dot(patchCell,vec2(.06711,.00584))));
    float lit=.82+.27*fleck+.065*sin(local.x*.81+sin(local.y*1.3));
-   vec3 grass=vec3(.133,.205,.067)*lit*(.8+ground.g);
-   diffuseColor.rgb=mix(ground,grass,.57*leaf*closeUp);
+   vec3 grass=mix(vec3(.133,.205,.067),vec3(.096,.133,.049),bank)*lit*(.8+ground.g);
+   diffuseColor.rgb=mix(ground,grass,(.57+.19*bank)*leaf*closeUp);
   `);
  };
  material.customProgramCacheKey=()=>'central-ortho';

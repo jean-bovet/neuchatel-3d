@@ -3,6 +3,13 @@ import * as THREE from 'three';
 /** Thin leaf approximation for the city's single directional sun. Reuse
  * the light after shadowing instead of sampling the shadow atlas again. */
 export function leafLight(shader:THREE.WebGLProgramParametersWithUniforms){
+ // Grazing views can collapse the texture to its average alpha. Preserve
+ // the spray outline even when the smallest mip no longer has clear edges.
+ shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
+  vec2 spray=vMapUv-.5;
+  float facing=abs(dot(normalize(vNormal),normalize(vViewPosition)));
+  diffuseColor.a*=smoothstep(.045,.21,facing)*(1.-smoothstep(.15,.235,dot(spray,spray)));
+  #include <alphatest_fragment>`);
  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`
   #include <lights_fragment_end>
   #if NUM_DIR_LIGHTS == 1
@@ -31,7 +38,7 @@ export function createCanopyGeometry(conifer=false,cards=40):THREE.BufferGeometr
    // Offset the leader and cluster the sprays into uneven scaffold limbs.
    const lobe=.12*Math.sin(3*angle+y)+.074*Math.cos(5*angle-2*y);
    const radius=(.63+random()*.23+lobe)*r;
-   center.set(Math.cos(angle)*radius+.13*y,y*.74+lobe*.65,Math.sin(angle)*radius);
+   center.set(Math.cos(angle)*radius+.13*y,y*.73+lobe*.43,Math.sin(angle)*radius);
    normal.copy(center).normalize().lerp(new THREE.Vector3(random()-.5,random()-.5,random()-.5).normalize(),.35).normalize();
   }
   // Use a stable local basis with a varied roll; cards occupy the entire crown.
