@@ -83,7 +83,7 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
   const {calls,triangles}=renderer.info.render;
   const canvas=renderer.domElement;
   const rows=[...startup,['Quality',quality.selectedOptions[0].text],
-   ['Render size',canvas.width+' × '+canvas.height],['Last active FPS',fps?String(fps):'Waiting'],
+   ['Render size',canvas.width+' × '+canvas.height],['Last active FPS',fps?String(fps):'Move to sample'],
    ['Draw calls',calls.toLocaleString()],['Triangles',triangles.toLocaleString()]];
   list.replaceChildren();
   for(const [key,value] of rows){
@@ -91,7 +91,7 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
    if(key==='Resource loading'||key==='Quality'||key==='Walls and roofs')label.className=number.className='group';
    label.textContent=key;number.textContent=value;list.append(label,number);
   }
-  return ['Neuchâtel 3D · Performance',...rows.map(row=>row.join('  ')),panel.querySelector('p')!.textContent].join('\n');
+  return ['Neuchâtel 3D · Performance',window.isSecureContext?'Secure context':'Insecure context',...rows.map(row=>row.join('  ')),panel.querySelector('p')!.textContent].join('\n');
  }
  function show(open:boolean){
   toggle.setAttribute('aria-expanded',String(open));

@@ -10,6 +10,7 @@
  #startup progress::-moz-progress-bar{background:#eccd8c}
  #startup footer{display:flex;justify-content:space-between;font:13px system-ui;color:#c4d7d8;font-variant-numeric:tabular-nums}
  #startup p{color:#e0ebea;line-height:1.5}
+ #startup #network-warning,#settings-panel #network-warning{margin:14px 0;padding:10px 12px;border-left:3px solid #eccd8c;background:#eccd8c14;color:#ffe2ac;font:13px/1.5 system-ui}
  #startup button{background:#eccd8c;color:#11282f;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
 </style>
 <div id="startup"><section>
@@ -18,6 +19,7 @@
  <div role="status" id="phase">Loading the viewer</div>
  <progress aria-label="City loading steps" max="9" value="0"></progress>
  <footer><span id="step">Step 1 of 9</span><span id="elapsed"></span></footer>
+ <p id="network-warning" role="status" hidden>This HTTP connection is unencrypted and may slow Safari. Use HTTPS or open localhost on the computer running the viewer.</p>
  <p hidden id="delay"></p><button hidden id="retry">Try again</button>
 </section></div>
 <div id="app" inert></div>
@@ -26,6 +28,8 @@
  const get=id=>document.getElementById(id)
  const bar=document.querySelector('#startup progress')
  const note=get('delay'),retry=get('retry')
+ const warning=get('network-warning')
+ warning.hidden=location.protocol!=='http:'||window.isSecureContext
  let since=performance.now(),done=false
  function tick(){
   get('elapsed').textContent=Math.floor(performance.now()/1000)+' s elapsed'
@@ -64,6 +68,7 @@
    done=true
    clearInterval(timer)
    window.removeEventListener('error',error,true)
+   if(!warning.hidden)get('settings-panel').prepend(warning)
    get('app').inert=false
    get('startup').remove()
   }

@@ -2,7 +2,7 @@ import {cityData} from './cityData';
 import * as THREE from 'three';
 import {lightWater} from './cityLight';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-export function createWater(renderer:THREE.WebGLRenderer){
+export function createWater(onReady:()=>void){
  const water=new Reflector(new THREE.PlaneGeometry(90000,90000),{textureWidth:1024,textureHeight:1024,clipBias:.004});
  water.rotation.x=-Math.PI/2;water.position.y=.05;
  const material=water.material as THREE.ShaderMaterial;
@@ -14,6 +14,7 @@ export function createWater(renderer:THREE.WebGLRenderer){
   const bytes=new Uint8Array(buffer);if(bytes.length!==data.columns*data.rows)throw Error('Shore field sample count mismatch');
   const texture=new THREE.DataTexture(bytes,data.columns,data.rows,THREE.RedFormat);texture.minFilter=texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
   material.uniforms.shoreMap.value=texture;material.uniforms.shoreMax.value=data.maxDistance;const b=data.bounds;material.uniforms.shoreBounds.value.set(b.minX,b.minZ,b.width,b.depth);fallback.dispose();water.userData.shorelineReady=true;
+  onReady();
  }).catch(error=>console.warn(error));
  material.vertexShader=`uniform mat4 textureMatrix; varying vec4 mirrorCoord; varying vec3 worldPosition; void main(){vec4 world=modelMatrix*vec4(position,1.);worldPosition=world.xyz;mirrorCoord=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*world;}`;
  material.fragmentShader=`
@@ -90,5 +91,5 @@ void main(){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`;
- lightWater(material);void renderer;return water;
+ lightWater(material);return water;
 }

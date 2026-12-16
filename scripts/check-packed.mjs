@@ -33,6 +33,9 @@ try{
   await page.goto('http://127.0.0.1:4178/'+(pack?'':'?performance=1')+'#chateau');
   await page.waitForSelector('#startup',{state:'detached'});
   assert.equal(await page.locator('#app').evaluate(app=>app.inert),false);
+  assert.equal(await page.locator('#network-warning').count(),0,'localhost is a secure context');
+  assert.equal(await page.isChecked('#continuous'),false);
+  assert.equal(await page.isChecked('#tour'),false);
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
   // The worker has its own global scope and may support decoding independently.
   for(const name of paths.filter(s=>s!=='distant-water-mask.bin')){
@@ -92,6 +95,10 @@ try{
    assert.equal(still.actors.length,5);
    await page.waitForTimeout(400);
    assert.equal((await capture()).frame,still.frame,'idle renderer should sleep');
+   await page.click('#settings');
+   await page.click('#settings');
+   await page.waitForTimeout(120);
+   assert.equal((await capture()).frame,still.frame,'opening Settings woke the scene');
    const lakeTime=()=>page.evaluate(()=>neuchatel.layers.water.material.uniforms.time.value);
    const paused=await lakeTime();
    await page.setViewportSize({width:1800,height:1400});
@@ -101,6 +108,12 @@ try{
    assert.equal(await lakeTime(),paused,'navigation advanced ambient motion');
    await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
    assert.equal(await page.evaluate(()=>neuchatel.pipeline.renderScale),1);
+   assert.ok(await page.evaluate(()=>neuchatel.layers.vegetation.children
+    .filter(o=>o.name==='Deciduous trees'||o.name==='Conifers')
+    .every(o=>o.geometry.index.count===240)),'all canopy sprays restored at rest');
+   const settled=await capture();
+   await page.waitForTimeout(300);
+   assert.equal((await capture()).frame,settled.frame,'flight stopped rendering at full quality');
    await page.setViewportSize({width:1000,height:650});
    const optInFrame=await page.evaluate(()=>{
     document.querySelector('#continuous').click();

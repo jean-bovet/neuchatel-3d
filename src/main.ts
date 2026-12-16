@@ -72,7 +72,7 @@ const sun=new THREE.DirectionalLight(0xffe3b0,3);sun.castShadow=true;sun.shadow.
 const sky=new Sky();sky.scale.setScalar(90000);scene.add(sky);const skyU=sky.material.uniforms;skyU.turbidity.value=3;skyU.rayleigh.value=1.5;skyU.mieCoefficient.value=.005;skyU.mieDirectionalG.value=.82;
 const photoSky=photographicSky(scene,sky,renderer);
 function applySky(){photoSky.update(solarDirection(dateInput.value||'2026-06-21',+timeInput.value),document.querySelector<HTMLSelectElement>('#weather')!.value==='overcast');}
-const water=createWater(renderer);scene.add(water);const waterMaterial=water.material as THREE.ShaderMaterial;
+const water=createWater(wake);scene.add(water);const waterMaterial=water.material as THREE.ShaderMaterial;
 // The boat and tram views are framed at this instant.
 waterMaterial.uniforms.time.value=4;
 const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let buildingCount=0;let ready=false;
@@ -319,6 +319,7 @@ document.querySelector<HTMLButtonElement>('#settings')!.onclick=()=>{
 };
 document.querySelector<HTMLButtonElement>('#hide')!.onclick=()=>document.body.classList.add('ui-hidden');
 document.querySelector<HTMLButtonElement>('#capture')!.onclick=()=>{
+ wake();
  reflectionDue=true;
  const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),reflectionSize=water.getRenderTarget().width;
  sceneDetail?.(camera,false,true);
@@ -389,24 +390,27 @@ quality.options[2].text='Battery Saver';
 quality.parentElement!.insertAdjacentHTML('afterend','<label><span>Animate when still</span><input type="checkbox" id="continuous"></label>');
 const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
 const status=document.querySelector('#status')!;
-let request=0,until=0,nextAmbient=0;
+let request=0,until=0,nextAmbient=0,dirty=false;
 function schedule(){
  if(ready&&!document.hidden&&!request)request=requestAnimationFrame(animate);
 }
 function wake(){
+ dirty=true;
  const now=performance.now();
  nextAmbient=0;
  if(!request&&ready){
   lastFrame=lastStats=now;frames=0;
   status.textContent=buildingCount.toLocaleString()+' measured buildings';
  }
- until=now+(quality.value==='low'?300:1800);
+ until=now+100;
  schedule();
 }
 // Damping emits change events until the orbit has actually settled.
 controls.addEventListener('change',wake);
-for(const event of ['input','change','keydown','keyup','resize','pointerdown','wheel'])
+for(const event of ['input','change','resize'])
  window.addEventListener(event,wake,{capture:true,passive:true});
+renderer.domElement.addEventListener('dblclick',wake);
+window.addEventListener('keydown',()=>{if(fly)wake();});
 window.addEventListener('pointermove',()=>{if(looking)wake();});
 THREE.DefaultLoadingManager.onLoad=()=>{performance.mark('city-assets-loaded');wake();};
 document.addEventListener('visibilitychange',()=>{
@@ -450,11 +454,12 @@ function renderCity(now:number){
  const movedFar=camera.position.distanceToSquared(mirrorEye)>Math.max(4,camera.position.y*.08)**2||
   Math.abs(mirrorRotation.dot(camera.quaternion))<.99965||Math.abs(mirrorFov-camera.fov)>1;
  reflectionDue=renderer.shadowMap.needsUpdate||quality.value==='high'||
-  (navigating?(!wasMoving||movedFar||elapsed>=40):(wasMoving||changed||now<until||elapsed>=100));
+  (navigating?(!wasMoving||movedFar||elapsed>=40):(wasMoving||changed||!continuous.checked||now<until||elapsed>=100));
  wasMoving=navigating;
  sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high');
  movingMirror=navigating;
  try{pipeline.render(moving);}finally{movingMirror=false;}
+ return moving;
 }
 function animate(now:number){
  if(document.hidden){request=0;return;}
@@ -470,6 +475,7 @@ function animate(now:number){
   nextAmbient=0;
   if(quality.value==='low'&&now-lastFrame<31){request=requestAnimationFrame(animate);return;}
  }
+ dirty=false;
  const dt=Math.max(0,Math.min((now-lastFrame)/1000,ambientOnly?.1:.05));
  lastFrame=now;
  if(continuous.checked){
@@ -509,7 +515,7 @@ function animate(now:number){
  activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);
  lampsOn.value=layers.activity?.visible?buildingNight.value:0;
  treesOn.value=layers.vegetation?.visible?1:0;
- renderCity(now);frames++;
+ const movingFrame=renderCity(now);frames++;
  if(firstFrame){
   firstFrame=false;
   checkpoint('first-frame');
@@ -518,8 +524,10 @@ function animate(now:number){
  }
  request=0;
  const moving=transition||tourInput.checked||(fly&&(keys.size||velocity.lengthSq()>.001));
- if(moving||continuous.checked||now<until){
-  if(now-lastStats>1500){
+ // Orbit damping can invalidate the view during controls.update(). After a
+ // reduced frame, always draw the settled view once before going to sleep.
+ if(moving||continuous.checked||dirty||movingFrame){
+  if(now-lastStats>750){
    const fps=Math.round(frames*1000/(now-lastStats));
    diagnostics.sample(fps);
    status.textContent=buildingCount.toLocaleString()+' measured buildings · '+fps+' FPS';
