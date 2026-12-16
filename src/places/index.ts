@@ -1,18 +1,19 @@
 import type {Geography} from '../geography';
 import {Box3,type Object3D,type PerspectiveCamera} from 'three';
 import {Kit,type Maker} from './kit';
+import type {PreparedPlace} from './architecture';
 import {cloister} from './cloister';
 import views from '../stages.json';
 
 import {halles} from './halles';
 import {pury} from './pury';
 import {harbour} from './harbour';
-import {restaurant,cafebain} from './restaurant';
+import {restaurant,cafebain,restaurantGrade} from './restaurant';
 import {galets} from './galets';
 import {stopSigns} from './streets';
-import {dupeyrou} from './dupeyrou';
+import {dupeyrou,levelDuPeyrou} from './dupeyrou';
 import {prison,banneret} from './prison';
-import {osterwald} from './osterwald';
+import {osterwald,levelQuay} from './osterwald';
 import {mah} from './mah';
 import {numa} from './numa';
 import {ville} from './ville';
@@ -21,9 +22,9 @@ import {poste,portplace} from './poste';
 import {seyon} from './seyon';
 import {marche} from './marche';
 import {pavillon} from './pavillon';
-import {gare,quais,montee} from './gare';
+import {gare,quais,montee,stationGrade} from './gare';
 import {rouge} from './rouge';
-import {utopie,esplanade} from './utopie';
+import {utopie,esplanade,gradeEsplanade} from './utopie';
 import {rivage} from './rivage';
 import {uni} from './uni';
 import {ofs} from './ofs';
@@ -35,26 +36,43 @@ import {hotelrue} from './hotelrue';
 import {avenue,premierMars} from './avenue';
 import {balcons} from './balcons';
 import {rochette} from './rochette';
-import {evole} from './evole';
+import {evole,evoleGrade} from './evole';
 import {vauseyon} from './vauseyon';
 import {chavannes,shopSigns} from './chavannes';
 import {hopital,faubourglac} from './faubourgs';
 import {regional,clos} from './west';
 import {coteau} from './vines';
-import {borel} from './borel';
+import {borel,levelBorel} from './borel';
 import {littorail} from './littorail';
 import {godet} from './godet';
+
+// Build-time placement and live construction must use the same ground levels.
+export function gradePlaces(g:Geography){
+ levelQuay(g);
+ levelBorel(g);
+ levelDuPeyrou(g);
+ restaurantGrade(g);
+ g.surfaceAreaIds!.add(50675603);
+ gradeEsplanade(g);
+ stationGrade(g);
+ evoleGrade(g);
+}
 const makers:Record<string,Maker>={cloister,halles,pury,harbour,dupeyrou,prison,banneret,osterwald,mah,numa,ville,temple,poste,portplace,seyon,marche,pavillon,gare,quais,rouge,utopie,esplanade,rivage,uni,ofs,stade,jardin,treille,giratoires,hotelrue,avenue,balcons,rochette,evole,vauseyon,chavannes};
 Object.assign(makers,{montee,hopital,faubourglac,regional,clos,coteau,borel,littorail,godet,restaurant,galets,cafebain});
 makers.ecluse=stopSigns;
 export const places=views;
-export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number}){
+export function makePlace(id:string,g:Geography){
+ const kit=new Kit(g);
+ makers[id](kit);
+ return kit;
+}
+export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared?:Record<string,PreparedPlace>){
  const fine:{group:Object3D;box:Box3}[]=[];
  for(const view of places){
   if(!makers[view.id])continue;
   const start=performance.now();
-  const kit=new Kit(g);
-  makers[view.id](kit);
+  const baked=prepared?.[view.id];
+  const kit=baked?new Kit(g,baked):makePlace(view.id,g);
   if(view.id==='chavannes')buildings.add(shopSigns(kit));
   trees.push(...kit.trees);
   if(kit.ground)roads.add(kit.ground.build(view.id+' paving',night));

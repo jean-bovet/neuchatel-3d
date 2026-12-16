@@ -22,6 +22,7 @@ function buildingBreakdown(){
  const places=performance.getEntriesByType('measure').filter(e=>e.name.startsWith('city-place-'));
  const slowest=places.sort((a,b)=>b.duration-a.duration)[0];
  const measured=time('shells')+time('landmarks')+time('joinery')+time('chimneys')+time('places')+time('finishing');
+ const archive=performance.getEntriesByName('city-architecture','measure')[0] as PerformanceMeasure|undefined;
  const rows=[
   ['Walls and roofs',duration(Math.max(0,time('shells')-time('facades')))],
   ['Façade layout',duration(time('facades'))],
@@ -29,9 +30,11 @@ function buildingBreakdown(){
   ['Old town joinery',duration(time('joinery'))],
   ['Chimneys',duration(time('chimneys'))],
   ['Local details',duration(time('places'))],
+  ['Prebuilt areas',String(archive?.detail.count??0)],
   ['Finishing',duration(time('finishing'))],
   ['Other and waiting',duration(Math.max(0,(timings.get('Buildings')??0)-measured))]
  ];
+ if(archive)rows.push(['Background prep',duration(archive.duration)]);
  if(slowest)rows.push(['Slowest local detail',slowest.name.slice('city-place-'.length)+' · '+duration(slowest.duration)]);
  return rows;
 }
@@ -40,7 +43,8 @@ function downloads(end:number){
  const requests=(performance.getEntriesByType('resource') as PerformanceResourceTiming[])
   .filter(r=>r.responseEnd<=end&&r.responseEnd>0&&new URL(r.name,location.href).origin===location.origin)
   .sort((a,b)=>a.startTime-b.startTime);
- let last=0,active=0,bytes=0;
+ const archive=performance.getEntriesByName('city-architecture','measure')[0] as PerformanceMeasure|undefined;
+ let last=0,active=0,bytes=archive?.detail.bytes??0;
  for(const r of requests){
   active+=Math.max(0,r.responseEnd-Math.max(last,r.startTime));
   last=Math.max(last,r.responseEnd);

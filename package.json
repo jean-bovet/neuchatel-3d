@@ -4,11 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/attribution.mjs",
+    "predev": "node scripts/attribution.mjs && node scripts/prepare-details.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc && vite build",
     "postbuild": "node scripts/pack-data.mjs",
-    "prebuild": "node scripts/attribution.mjs",
+    "prebuild": "node scripts/attribution.mjs && node scripts/prepare-details.mjs",
     "test": "node scripts/check-packed.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },

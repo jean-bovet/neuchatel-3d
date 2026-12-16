@@ -18,6 +18,7 @@ try{
   if(entry.base64)assert.deepEqual(Buffer.from(entry.base64,'base64'),readFileSync(path));
  mkdirSync('test-results',{recursive:true});
  const cases=[];
+ const meshes=[];
  for(const pack of [true,false]){
   const colorScheme=pack?'light':'dark';
   const page=await browser.newPage({colorScheme,viewport:{width:1000,height:650}});
@@ -44,6 +45,18 @@ try{
    return [n.layers.buildings.userData.count,n.layers.vegetation.userData.districtTrees,n.layers.distant.children.length];
   });
   cases.push(result);
+  // Check the complete viewer too. Some generators add extra pieces after
+  // construction, outside the build-time geometry verification.
+  meshes.push(await page.evaluate(()=>{
+   const counts=[];
+   for(const layer of [neuchatel.layers.buildings,neuchatel.layers.roads]){
+    layer.traverse(o=>{
+     if(!o.geometry)return;
+     counts.push([o.name,o.geometry.attributes.position.count,o.geometry.index?.count,o.count]);
+    });
+   }
+   return counts;
+  }));
   assert.ok(!requested.has('/map-source.json'));
   const nightSky='/assets/qwantani_night_puresky_2k.hdr';
   assert.ok(!requested.has(nightSky),'daytime startup downloaded the night sky');
@@ -59,6 +72,8 @@ try{
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.click('#performance button');
   const report=await page.locator('#performance textarea').inputValue();
+  assert.match(report,pack?/Prebuilt areas\s+[1-9]\d*/:/Prebuilt areas\s+0/);
+  assert.match(report,/Local details\s+\d/);
   for(const label of ['First frame','Resource loading','JSON decoding','Buildings','Last active FPS','Draw calls','Triangles'])
    assert.ok(report.includes(label),label);
   assert.doesNotMatch(report,/https?:|NaN|undefined/);
@@ -110,4 +125,5 @@ try{
   await page.close();
  }
  assert.deepEqual(cases[0],cases[1]);
+ assert.deepEqual(meshes[0],meshes[1]);
 }finally{await browser.close();server.httpServer.close()}

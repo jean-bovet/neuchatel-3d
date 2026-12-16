@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {portRocks} from './portRocks';
 import {type Kit,type XY,iron,cream} from './kit';
 import {walk} from './ground';
 import {front} from './craft';
@@ -26,9 +27,8 @@ function light(k:Kit,x:number,z:number,base:number,red:boolean){
 }
 
 export function breakwater(k:Kit){
- const rocks=new T.InstancedMesh(new T.DodecahedronGeometry(1),new T.MeshStandardMaterial({roughness:.96}),3000);
+ const rocks=portRocks();
  const rock=new T.Object3D(),tint=new T.Color();
- rocks.name='Port riprap';rocks.receiveShadow=true;rocks.count=0;
  const place=(x:number,y:number,z:number)=>{
   rock.position.set(x,y,z);
   rock.rotation.set(k.random(),k.random()*6,k.random());

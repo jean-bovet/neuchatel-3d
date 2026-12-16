@@ -6,9 +6,9 @@ export const districtNames=['roulant','serrieres','vauseyon','bellevaux'];
 export function inside(t:TerrainGrid,x:number,z:number,margin=0){
  return Math.min(x-t.minX,t.minX+t.width-x,z-t.minZ,t.minZ+t.depth-z)>margin;
 }
-export async function loadDistricts(g:Geography){
+export async function loadDistricts(g:Geography,read=(name:string)=>cityJson<TerrainGrid>('/data/'+name+'.json')){
  g.districts=await Promise.all(districtNames.map(async name=>{
-  const tile=await cityJson<TerrainGrid>('/data/'+name+'.json');
+  const tile=await read(name);
   tile.heights.forEach((h,i)=>{
    const x=tile.minX+i%tile.columns*2,z=tile.minZ+Math.floor(i/tile.columns)*2;
    if(inside(tile,x,z,20))return;

@@ -4,6 +4,8 @@ import {registerLamp,litGround} from '../cityLight';
 import {Batch,cylinder,unitBox} from './batch';
 import {asphaltFinish} from './ground';
 import {sampleHeight,type Geography} from '../geography';
+import type {PreparedPlace} from './architecture';
+import {portRocks} from './portRocks';
 
 export type P=[number,number,number];
 export type XY=[number,number];
@@ -16,6 +18,7 @@ const V=T.Vector3;
 export class Kit {
  details:T.Object3D[]=[];
  trees:number[][]=[];
+ lamps:XY[]=[];
  ground?:Kit;
  close?:Kit;
  fine(draw:(local:Kit)=>void){
@@ -28,7 +31,20 @@ export class Kit {
  private basis=new T.Matrix4();
  private seed=737;
  get solidVertexCount(){return this.batches.solid.vertexCount;}
- constructor(public g:Geography){}
+ constructor(public g:Geography,private prepared?:PreparedPlace){
+  if(!prepared)return;
+  this.trees=prepared.trees;
+  for(const [x,z] of prepared.lamps)registerLamp(x,z);
+  if(prepared.close)this.close=new Kit(g,prepared.close);
+  if(prepared.ground)this.ground=new Kit(g,prepared.ground);
+  if(prepared.rocks){
+   const rocks=portRocks();
+   rocks.count=prepared.rocks.colors.length/3;
+   rocks.instanceMatrix.array.set(prepared.rocks.matrices);
+   rocks.instanceColor=new T.InstancedBufferAttribute(prepared.rocks.colors,3);
+   this.details.push(rocks);
+  }
+ }
  random(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296;}
  height(x:number,z:number){return sampleHeight(this.g,x,z,true);}
  attach(object:T.Object3D,p:P,yaw=0){
@@ -75,6 +91,7 @@ export class Kit {
  lamp(x:number,y:number,z:number,h=3.5){
   const point=new V(x,y,z).applyMatrix4(this.basis);
   registerLamp(point.x,point.z);
+  if(import.meta.env.SSR)this.lamps.push([point.x,point.z]);
   this.post([x,y+h/2,z],.074,.044,h,iron,7);
   this.post([x,y+.26,z],.16,.105,.53,iron,8);
   this.post([x,y+h+.21,z],.136,.23,.48,0xffe7bb,6,'lamp');
@@ -95,7 +112,14 @@ export class Kit {
   const group=new T.Group();group.name=name;
   if(this.details.length)group.add(...this.details);
   for(const kind of Object.keys(this.batches) as Finish[]){
-   const geometry=this.batches[kind].build();if(!geometry)continue;
+   const baked=this.prepared?.batches[kind];
+   const geometry=baked?new T.BufferGeometry():this.batches[kind].build();
+   if(!geometry)continue;
+   if(baked){
+    geometry.setIndex(new T.BufferAttribute(baked.index,1));
+    for(const name of ['position','normal','color'] as const)
+     geometry.setAttribute(name,new T.BufferAttribute(baked[name],3));
+   }
    const glazed=kind==='pane'||kind==='glass';
    const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:glazed?.25:.89});
    material.shadowSide=T.BackSide;

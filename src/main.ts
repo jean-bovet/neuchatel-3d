@@ -9,15 +9,10 @@ import {createWater} from './water';
 import {createTerrain,createRoads} from './terrain';
 import {loadDistricts} from './geography';
 import {prepareHill} from './hill';
-import {createPlaces,places} from './places';
-import {levelQuay} from './places/osterwald';
-import {levelBorel} from './places/borel';
-import {levelDuPeyrou} from './places/dupeyrou';
-import {restaurantGrade} from './places/restaurant';
+import {createPlaces,places,gradePlaces} from './places';
+import {prepareArchitecture} from './places/prepare';
 import {godetSurface} from './places/godet';
-import {gradeEsplanade} from './places/utopie';
-import {evoleGrade} from './places/evole';
-import {stationClock,stationGrade,stationSign,stationTrain} from './places/gare';
+import {stationClock,stationSign,stationTrain} from './places/gare';
 import {postalClock} from './places/poste';
 import {basilicaClocks} from './places/rouge';
 import {createMarket} from './places/marche';
@@ -149,6 +144,7 @@ timeInput.oninput=updateSun;dateInput.onchange=updateSun;updateSun();
 async function init(){try{
  checkpoint('data');
  startup.step('Loading and decoding city data');
+ const architecture=prepareArchitecture();
  const json=<T,>(file:string)=>cityJson<T>('/data/'+file+'.json');
  // District edge blending only needs the base terrain. Start it as soon as that arrives.
  const [land,core,historic,credits,district,measured,plants]=await Promise.all([
@@ -168,14 +164,7 @@ async function init(){try{
  water.geometry.dispose();water.geometry=new THREE.ShapeGeometry(shape);
  const hill=await prepareHill(geography,district);
  hillLayers=hill.setLayers;
- levelQuay(geography);
- levelBorel(geography);
- levelDuPeyrou(geography);
- restaurantGrade(geography);
- geography.surfaceAreaIds.add(50675603);
- gradeEsplanade(geography);
- stationGrade(geography);
- evoleGrade(geography);
+ gradePlaces(geography);
  const west=westStreets(geography);
  const vinePaths=vineyardPaths(geography,plants.vineyards);
  // The worker can assemble the surrounding mountains while we build the city.
@@ -195,8 +184,9 @@ async function init(){try{
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
  await stage('Preparing buildings and landmarks','buildings');
  layers.buildings=loadBuildings(district,geography,measured);buildingCount=layers.buildings.userData.count;
+ const prepared=await architecture();
  const placesStart=performance.now();
- const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight);
+ const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared);
  performance.measure('city-places',{start:placesStart});
  const finishingStart=performance.now();
  // Keep the measured skyline and waterfront in the moving lake reflection.

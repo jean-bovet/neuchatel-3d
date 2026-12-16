@@ -26,6 +26,7 @@ for (const [root, pattern] of [
     } else inputs[path] = read(path);
   }
 }
+inputs['scripts/prepare-details.mjs']=read('scripts/prepare-details.mjs');
 writeFileSync('public/map-source.json', JSON.stringify({
   attribution:'© OpenStreetMap contributors, ODbL 1.0. © swisstopo. See notices for scope.',
   notices:read('public/NOTICES.txt'), files:inputs
