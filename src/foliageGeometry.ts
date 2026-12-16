@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export function createCanopyGeometry(conifer=false,cards=40):THREE.BufferGeometry {
  let state=conifer?27183:104729;
  const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
- const positions:number[]=[],uvs:number[]=[];
+ const positions:number[]=[],uvs:number[]=[],indices:number[]=[];
  const center=new THREE.Vector3(),normal=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3();
  for(let i=0;i<cards;i++){
   const angle=i*2.3999632297+random()*.45;
@@ -14,8 +14,11 @@ export function createCanopyGeometry(conifer=false,cards=40):THREE.BufferGeometr
    center.set(Math.cos(angle)*radius,height+(random()-.5)*.17,Math.sin(angle)*radius);
    normal.set(Math.cos(angle)*.72,.7,Math.sin(angle)*.72).normalize();
   }else{
-   const y=1-2*(i+.5)/cards,r=Math.sqrt(1-y*y),radius=.55+random()*.3;
-   center.set(Math.cos(angle)*r*radius,y*.82,Math.sin(angle)*r*radius);
+   const y=1-2*(i+.5)/cards,r=Math.sqrt(1-y*y);
+   // Offset the leader and cluster the sprays into uneven scaffold limbs.
+   const lobe=.12*Math.sin(3*angle+y)+.074*Math.cos(5*angle-2*y);
+   const radius=(.63+random()*.23+lobe)*r;
+   center.set(Math.cos(angle)*radius+.13*y,y*.74+lobe*.65,Math.sin(angle)*radius);
    normal.copy(center).normalize().lerp(new THREE.Vector3(random()-.5,random()-.5,random()-.5).normalize(),.35).normalize();
   }
   // Use a stable local basis with a varied roll; cards occupy the entire crown.
@@ -26,12 +29,16 @@ export function createCanopyGeometry(conifer=false,cards=40):THREE.BufferGeometr
   const halfWidth=conifer?.22+(1-Math.floor(i/5)/8)*.2+random()*.06:.34+random()*.15;
   const halfHeight=conifer?.35+random()*.1:.34+random()*.12;
   const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
-  for(const index of [0,1,2,0,2,3]){
-   const [x,y]=corners[index],p=center.clone().addScaledVector(right,x*halfWidth).addScaledVector(up,y*halfHeight);
+  // Index within one spray only. Adjacent sprays need independent normals.
+  const base=positions.length/3;
+  indices.push(base,base+1,base+2,base,base+2,base+3);
+  for(const [x,y] of corners){
+   const p=center.clone().addScaledVector(right,x*halfWidth).addScaledVector(up,y*halfHeight);
    positions.push(p.x,p.y,p.z);uvs.push((x+1)/2,(y+1)/2);
   }
  }
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ geometry.setIndex(indices);
  geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
  const sphere=geometry.boundingSphere!;geometry.translate(-sphere.center.x,-sphere.center.y,-sphere.center.z);geometry.scale(1/sphere.radius,1/sphere.radius,1/sphere.radius);geometry.computeBoundingBox();geometry.computeBoundingSphere();
  return geometry;
