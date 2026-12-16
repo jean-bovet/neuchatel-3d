@@ -43,7 +43,7 @@ function arcade(k:Kit,street:boolean){
      d.bar([x,spring,.39],[x+1.31*Math.cos(a),spring+1.31*Math.sin(a),.39],.027,cream,5);
     }
    });
-   if(door)for(const s of [-1,1])dHandle(k,x+s*.15,y+1.33);
+   if(door)for(const s of [-1,1])k.box([x+s*.15,y+1.33,.47],[.072,.59,.11],0xc29949);
   }
   k.box([x,15.04,.46],[3.33,.21,.78],stone);
   k.box([x,15.85,.72],[3.33,.092,.1],iron);
@@ -76,9 +76,6 @@ function arcade(k:Kit,street:boolean){
    for(const y of [7.37,13.72])k.box([x,y,.84],[1.05,.44,1.08],cream);
   }
  }
-}
-function dHandle(k:Kit,x:number,y:number){
- k.box([x,y,.47],[.072,.59,.11],0xc29949);
 }
 export function latin(k:Kit){
  k.at([197.63,0,27.62],Math.atan2(.5513,.8343),()=>{

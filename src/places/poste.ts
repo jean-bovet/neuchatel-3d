@@ -13,9 +13,9 @@ export function postalClock(){
  return clock;
 }
 
-export function clockHands(color=0x172221){
+export function clockHands(){
  const dial=new T.Group();
- const face=new T.MeshBasicMaterial({color});
+ const face=new T.MeshBasicMaterial({color:0x172221});
  function hand(length:number,width:number,z:number){
   const mesh=new T.Mesh(new T.BoxGeometry(width,length,.06).translate(0,length/2,0),face);
   mesh.position.z=z;dial.add(mesh);return mesh;

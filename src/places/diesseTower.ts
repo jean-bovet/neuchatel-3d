@@ -1,6 +1,5 @@
 import * as T from 'three';
 import {type Kit,type P,stone,cream,iron} from './kit';
-import {clockHands} from './poste';
 
 // Measured square and eaves of ID_204BD7. Rounded hoods and dials are
 // reconstructed in elevation. Each face shares the same painted chapter ring.
@@ -25,20 +24,26 @@ function chapterRing(){
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
  return new T.MeshBasicMaterial({map});
 }
-export function diesseClocks(){
- const material=chapterRing(),disc=new T.CircleGeometry(2.42,64);
- return faces.map(yaw=>{
-  const clock=clockHands(0xffce63);
-  const dial=new T.Group();
-  dial.name='Tour de Diesse · clock';
-  dial.position.set(...centre);dial.rotation.y=yaw;
-  const face=new T.Mesh(disc,material);
-  face.position.set(0,height,3.64);
-  clock.dial.scale.set(1.73,1.73,1);
-  clock.dial.position.set(0,height,2.92);
-  dial.add(face,clock.dial);
-  return {dial,setTime:clock.setTime};
- });
+export function diesseClock(){
+ const dial=new T.Group();
+ dial.position.set(...centre);
+ const rings=new T.InstancedMesh(new T.CircleGeometry(2.42,64),chapterRing(),4);
+ const hands=new T.InstancedMesh(new T.BoxGeometry(1,1,1).translate(0,.5,0),
+  new T.MeshBasicMaterial({color:0xffce63}),8);
+ rings.name='Tour de Diesse · dials';hands.name='Tour de Diesse · hands';
+ dial.add(rings,hands);
+ const frames=faces.map(yaw=>new T.Matrix4().makeRotationY(yaw).setPosition(0,height,0));
+ frames.forEach((frame,i)=>rings.setMatrixAt(i,frame.clone().multiply(new T.Matrix4().makeTranslation(0,0,3.64))));
+ return {dial,setTime(h:number){
+  const minute=new T.Matrix4().makeRotationZ(-2*Math.PI*(h%1)).scale(new T.Vector3(.15,1.85,.06)).setPosition(0,0,3.72);
+  const hour=new T.Matrix4().makeRotationZ(-Math.PI*(h%12)/6).scale(new T.Vector3(.235,1.32,.06)).setPosition(0,0,3.81);
+  frames.forEach((frame,i)=>{
+   hands.setMatrixAt(i*2,frame.clone().multiply(minute));
+   hands.setMatrixAt(i*2+1,frame.clone().multiply(hour));
+  });
+  hands.instanceMatrix.needsUpdate=true;
+  hands.computeBoundingSphere();
+ }};
 }
 export function diesseTower(k:Kit){
  for(const yaw of faces)k.at(centre,yaw,()=>{

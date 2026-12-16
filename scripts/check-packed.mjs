@@ -41,7 +41,7 @@ try{
    const group=neuchatel.layers.buildings;
    return ['halles','latin','poste','cadran','ville','rivage','rouge','mah'].every(id=>
     group.getObjectByName(id+' solid')?.geometry.attributes.position.count>0)
-    &&group.getObjectsByProperty('name','Tour de Diesse · clock').length===4
+    &&group.getObjectByName('Tour de Diesse · dials')?.count===4
     &&group.getObjectByName('Musée · lunette')?.material.map.isCanvasTexture;
   }),'Missing landmark geometry, clock or painted detail');
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
@@ -176,9 +176,12 @@ try{
    assert.ok(await page.evaluate(()=>{
     const time=document.querySelector('#time');
     time.value='9.5';time.dispatchEvent(new Event('input'));
-    return neuchatel.layers.buildings.getObjectsByProperty('name','Tour de Diesse · clock').every(clock=>{
-     const [minute,hour]=clock.children[1].children;
-     return Math.abs(minute.rotation.z+Math.PI)<.001&&Math.abs(hour.rotation.z+9.5*Math.PI/6)<.001;
+    // The local Y axis of each hand points along its length on every face.
+    const hands=neuchatel.layers.buildings.getObjectByName('Tour de Diesse · hands');
+    return hands.count===8&&[0,1,2,3].every(i=>{
+     const matrices=hands.instanceMatrix.array;
+     return Math.abs(matrices[i*32+5]+1.85)<.001
+      &&Math.abs(matrices[i*32+21]-1.32*Math.cos(9.5*Math.PI/6))<.001;
     });
    }),'Tower hands must follow the Sun slider');
    await page.click('#browse-places');
