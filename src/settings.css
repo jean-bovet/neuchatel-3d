@@ -13,7 +13,10 @@ body:not(.ui-hidden) #restore-hint{display:none}
 #settings-panel{z-index:3}
 #settings-panel.report-open{width:min(328px,calc(100vw - 36px));max-height:calc(100dvh - 105px);background:#13262bf5}
 @media(max-width:610px){
- #app .top-actions{top:12px}
+ #app .top-actions{top:12px;right:12px}
+ header.panel{top:12px;left:12px;max-width:calc(100% - 128px);padding:4px 10px;border-radius:10px}
+ header p{font-size:10px;line-height:12px;letter-spacing:.25px;text-transform:none;margin:0 0 1px}
+ header h1{font-size:20px;line-height:21px;letter-spacing:.25px}
  #settings-panel,#settings-panel.report-open{top:64px;max-height:calc(100dvh - 98px)}
  #app:has(#settings[aria-expanded=true]) :is(header,.controls){display:none}
 }
@@ -36,7 +39,7 @@ body:not(.ui-hidden) #restore-hint{display:none}
 #credits-dialog iframe{display:block;flex:1;min-height:0;width:100%;border:0;color-scheme:light dark}
 @media(max-width:600px){.controls{bottom:40px}.credits{right:12px;font-size:8.5px}}
 @media(max-width:800px){.status{display:none}}
-@media(max-width:600px){header{max-width:calc(100% - 36px);top:65px}.top-actions{top:16px}.settings{top:170px;max-height:calc(100vh - 380px)}.controls .row{justify-content:center}.views{justify-content:center}.time{max-width:330px}}
+@media(max-width:600px){.settings{top:170px;max-height:calc(100vh - 380px)}.controls .row{justify-content:center}.views{justify-content:center}.time{max-width:330px}}
 .settings .study-link{display:block;color:#f2e1b5;font-size:13px;margin:10px 0 16px}
 .settings label:has(#landmark){display:grid;grid-template-columns:1fr;gap:6px}
 .settings #landmark{width:100%;max-width:100%}
