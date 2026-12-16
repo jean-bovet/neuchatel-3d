@@ -67,7 +67,9 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
  function resize(w:number,h:number,ratio=renderer.getPixelRatio()){
   width=w;height=h;pixelRatio=ratio;
   lastMove=0;renderScale=1;budget=quality==='low'?1300000:2400000;
-  composer.setPixelRatio(ratio);composer.setSize(w,h);
+  // Avoid multiplying export dimensions by the display ratio during restore.
+  if(ratio>1){composer.setSize(w,h);composer.setPixelRatio(ratio);}
+  else{composer.setPixelRatio(ratio);composer.setSize(w,h);}
  }
  function setQuality(value:Quality){quality=value;ao.enabled=occlusionEnabled&&value!=='low';bloom.enabled=bloomEnabled&&value!=='low';antialias.enabled=value!=='low';ao.resolutionScale=value==='high'?.75:.5;resize(width,height,pixelRatio);}
  function setEffects(effects:{occlusion:boolean;bloom:boolean}){occlusionEnabled=effects.occlusion;bloomEnabled=effects.bloom;ao.enabled=occlusionEnabled&&quality!=='low';bloom.enabled=bloomEnabled&&quality!=='low';}

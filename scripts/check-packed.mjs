@@ -196,7 +196,7 @@ try{
  assert.deepEqual(cases[0],cases[1]);
  assert.deepEqual(meshes[0],meshes[1]);
  // Exercise both fetch rejection and late stream errors in the same startup.
- const recovery=await browser.newPage();
+ const recovery=await browser.newPage({hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2});
  const retries=[];
  recovery.on('request',request=>{
   const path=new URL(request.url()).pathname;
@@ -225,5 +225,42 @@ try{
  },portTime);
  assert.ok(new Vector3(...port[0]).distanceTo(path.points[2])<1);
  assert.ok(new Vector3(...port[1]).distanceTo(new Vector3(300,15,-40))<1);
+ await recovery.evaluate(()=>document.querySelector('#tour').click());
+ await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+ for(const colorScheme of ['light','dark']){
+  await recovery.emulateMedia({colorScheme});
+  await recovery.screenshot({path:`test-results/phone-${colorScheme}.png`});
+  await recovery.tap('#settings');
+  await recovery.selectOption('#navigation','fly');
+  await recovery.screenshot({path:`test-results/phone-settings-${colorScheme}.png`});
+  await recovery.tap('#settings');
+ }
+ const session=await recovery.context().newCDPSession(recovery);
+ const gesture=(type,...points)=>session.send('Input.dispatchTouchEvent',{
+  type,touchPoints:points.map(([x,y],id)=>({x,y,id}))
+ });
+ const pose=()=>recovery.evaluate(()=>[neuchatel.camera.position.toArray(),neuchatel.camera.quaternion.toArray()]);
+ const before=await pose();
+ await gesture('touchStart',[150,300]);
+ await gesture('touchMove',[200,300]);
+ await gesture('touchEnd');
+ assert.notDeepEqual((await pose())[1],before[1]);
+ await gesture('touchStart',[130,300],[230,300]);
+ await gesture('touchMove',[90,300],[270,300]);
+ const spread=await pose();
+ assert.ok(Math.abs(new Vector3(...spread[0]).distanceTo(new Vector3(...before[0]))-80)<1);
+ await gesture('touchMove',[90,240],[270,240]);
+ await gesture('touchEnd');
+ assert.ok(Math.abs((await pose())[0][1]-spread[0][1]-30)<1);
+ await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+ const dimensions=()=>recovery.evaluate(()=>[neuchatel.renderer.domElement.width,neuchatel.renderer.domElement.height]);
+ const original=await dimensions();
+ const download=recovery.waitForEvent('download');
+ await recovery.tap('#capture');
+ await (await download).saveAs('test-results/portrait.png');
+ const png=readFileSync('test-results/portrait.png');
+ assert.equal(png.readUInt32BE(16),Math.floor(375*2560/812));
+ assert.equal(png.readUInt32BE(20),2560);
+ assert.deepEqual(await dimensions(),original);
  await recovery.close();
 }finally{await browser.close();server.httpServer.close()}

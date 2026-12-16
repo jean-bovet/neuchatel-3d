@@ -92,7 +92,10 @@ document.querySelectorAll('[data-layer]').forEach(input=>debugLayers.append(inpu
 document.querySelector('[data-layer="shadows"]')!.parentElement!.querySelector('span')!.textContent='Sun shadows';
 debugLayers.insertAdjacentHTML('beforeend','<label><span>Contact shadows</span><input type="checkbox" data-effect="occlusion" checked></label><label><span>Bloom</span><input type="checkbox" data-effect="bloom" checked></label><label><span>Distance haze</span><input type="checkbox" data-effect="haze" checked></label>');
 const settingsHeading=document.querySelector('#settings-panel > .tag')!;document.querySelector('#settings-panel')!.prepend(settingsHeading);
-document.querySelector('#settings-panel p:last-child')!.textContent='Free flight: drag to look. W/A/S/D to move, Q/E to rise or descend. Hold Shift to travel faster.';
+const touch=matchMedia('(pointer: coarse)').matches;
+document.querySelector('#settings-panel p:last-child')!.textContent=touch
+ ?'In free flight, drag to look around. Spread two fingers to fly forward or pinch to go back. Drag with two fingers to move sideways or change altitude.'
+ :'In free flight, drag to look around. Use W/A/S/D to move, Q to descend and E to rise. Hold Shift to travel faster.';
 document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Tour des Prisons','prisons'),3);
 const dateInput=document.querySelector<HTMLInputElement>('#date')!;
 const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,1,300000);camera.position.set(80,20,400);
@@ -403,26 +406,89 @@ document.querySelector<HTMLButtonElement>('#capture')!.onclick=()=>{
  const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),reflectionSize=water.getRenderTarget().width;
  sceneDetail?.(camera,false,true);
  try{
-  renderer.setPixelRatio(1);renderer.setSize(3840,Math.round(3840/camera.aspect),false);pipeline.resize(3840,Math.round(3840/camera.aspect),1);water.getRenderTarget().setSize(2048,2048);pipeline.render();
+  const edge=touch?2560:3840,pixels=touch?4000000:3840*2160;
+  const scale=Math.min(edge/Math.max(size.x,size.y),Math.sqrt(pixels/(size.x*size.y)));
+  const width=Math.floor(size.x*scale),height=Math.floor(size.y*scale);
+  renderer.setDrawingBufferSize(width,height,1);
+  pipeline.resize(width,height,1);
+  const reflectionEdge=touch?1024:2048;
+  water.getRenderTarget().setSize(reflectionEdge,reflectionEdge);
+  pipeline.render();
   const image=document.createElement('canvas');image.width=renderer.domElement.width;image.height=renderer.domElement.height;
   const ctx=image.getContext('2d')!;ctx.drawImage(renderer.domElement,0,0);ctx.font='18px sans-serif';ctx.fillStyle='#ffffff';ctx.shadowColor='#000000';ctx.shadowBlur=5;
-  ctx.fillText('© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)',28,image.height-24);
-  const sourceStatement=regionalCredits.match(/Bundesamt[\s\S]*?(?=\n\nVertical|$)/)?.[0]||regionalCredits;ctx.font='13px sans-serif';
-  const lines:string[]=[];let line='';for(const word of sourceStatement.split(/\s+/)){const candidate=line?`${line} ${word}`:word;if(ctx.measureText(candidate).width>image.width-56&&line){lines.push(line);line=word;}else line=candidate;}if(line)lines.push(line);
-  ctx.fillStyle='#ffffff';lines.forEach((text,i)=>ctx.fillText(text,28,image.height-46-(lines.length-1-i)*17));
-  const a=document.createElement('a');a.download=`neuchatel-${Date.now()}.png`;a.href=image.toDataURL('image/png');a.click();
- }finally{sceneDetail?.(camera,false,quality.value==='high');renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);pipeline.resize(size.x,size.y,ratio);water.getRenderTarget().setSize(reflectionSize,reflectionSize);}
+  let y=image.height-24;
+  const credit=(text:string,spacing:number)=>{
+   const lines:string[]=[];
+   let line='';
+   for(const word of text.split(/\s+/)){
+    const candidate=line?`${line} ${word}`:word;
+    if(line&&ctx.measureText(candidate).width>image.width-56){lines.push(line);line=word;}
+    else line=candidate;
+   }
+   lines.push(line);
+   for(const row of lines.reverse()){ctx.fillText(row,28,y);y-=spacing;}
+  };
+  credit('© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)',22);
+  ctx.font='13px sans-serif';
+  credit(regionalCredits.match(/Bundesamt[\s\S]*?(?=\n\nVertical|$)/)?.[0]||regionalCredits,17);
+  image.toBlob(blob=>{
+   if(!blob)return;
+   const a=document.createElement('a');
+   a.download=`neuchatel-${Date.now()}.png`;
+   a.href=URL.createObjectURL(blob);
+   a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  },'image/png');
+ }finally{
+  sceneDetail?.(camera,false,quality.value==='high');
+  renderer.setDrawingBufferSize(size.x,size.y,ratio);
+  pipeline.resize(size.x,size.y,ratio);
+  water.getRenderTarget().setSize(reflectionSize,reflectionSize);
+ }
 };
 document.querySelector<HTMLSelectElement>('#quality')!.onchange=e=>{const q=(e.target as HTMLSelectElement).value as 'low'|'balanced'|'high';renderer.setPixelRatio(q==='high'?Math.min(devicePixelRatio,2):q==='low'?1:Math.min(devicePixelRatio,1.5));const size=q==='high'?1536:q==='low'?512:1024;water.getRenderTarget().setSize(size,size);pipeline.setQuality(q);pipeline.resize(innerWidth,innerHeight);};
 document.querySelector<HTMLSelectElement>('#weather')!.onchange=updateSun;
 document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(c=>c.onchange=()=>{if(c.dataset.layer==='shadows')renderer.shadowMap.enabled=c.checked;else if(layers[c.dataset.layer!])layers[c.dataset.layer!].visible=c.checked;if(c.dataset.layer==='terrain'&&layers.distant)layers.distant.visible=c.checked;renderer.shadowMap.needsUpdate=true;});
 document.querySelectorAll<HTMLInputElement>('[data-effect]').forEach(c=>c.onchange=()=>{pipeline.setEffects({occlusion:document.querySelector<HTMLInputElement>('[data-effect="occlusion"]')!.checked,bloom:document.querySelector<HTMLInputElement>('[data-effect="bloom"]')!.checked});scene.fog=document.querySelector<HTMLInputElement>('[data-effect="haze"]')!.checked?distanceFog:null;});
-let fly=false;document.querySelector<HTMLSelectElement>('#navigation')!.onchange=e=>{fly=(e.target as HTMLSelectElement).value==='fly';controls.enabled=!fly&&!tourInput.checked;};
-renderer.domElement.tabIndex=0;
-let looking=false;
-renderer.domElement.addEventListener('pointerdown',e=>{renderer.domElement.focus();if(fly&&e.button===0){looking=true;renderer.domElement.setPointerCapture(e.pointerId);}});
-renderer.domElement.addEventListener('pointerup',()=>{looking=false;});
-renderer.domElement.addEventListener('pointermove',e=>{if(!fly||!looking)return;transition=undefined;const angles=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');angles.y-=e.movementX*.003;angles.x=THREE.MathUtils.clamp(angles.x-e.movementY*.003,-1.5,1.5);camera.quaternion.setFromEuler(angles);});
+let fly=false;
+const pointers=new Map<number,THREE.Vector2>();
+document.querySelector<HTMLSelectElement>('#navigation')!.onchange=e=>{
+ fly=(e.target as HTMLSelectElement).value==='fly';
+ controls.enabled=!fly&&!tourInput.checked;
+ pointers.clear();
+};
+canvas.tabIndex=0;
+canvas.addEventListener('pointerdown',e=>{
+ canvas.focus();
+ if(!fly||tourInput.checked||e.button!==0||pointers.size>=2)return;
+ canvas.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,new THREE.Vector2(e.clientX,e.clientY));
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'] as const)
+ canvas.addEventListener(type,e=>pointers.delete(e.pointerId));
+window.addEventListener('blur',()=>pointers.clear());
+canvas.addEventListener('pointermove',e=>{
+ const previous=pointers.get(e.pointerId);
+ if(!previous||tourInput.checked)return;
+ transition=undefined;
+ const dx=e.clientX-previous.x,dy=e.clientY-previous.y;
+ if(pointers.size===1){
+  const angles=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');
+  angles.y-=dx*.003;
+  angles.x=THREE.MathUtils.clamp(angles.x-dy*.003,-1.5,1.5);
+  camera.quaternion.setFromEuler(angles);
+ }else{
+  // Track changes in finger separation and midpoint independently.
+  const [a,b]=pointers.values();
+  const other=previous===a?b:a;
+  const spread=Math.hypot(e.clientX-other.x,e.clientY-other.y)-previous.distanceTo(other);
+  camera.translateZ(-spread);
+  camera.translateX(dx*.25);
+  camera.position.y-=dy*.25;
+ }
+ previous.set(e.clientX,e.clientY);
+ wake();
+});
 document.querySelector<HTMLInputElement>('#fullscreen')!.onchange=async e=>{try{if((e.target as HTMLInputElement).checked)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();}catch{(e.target as HTMLInputElement).checked=false;}};
 document.addEventListener('fullscreenchange',()=>{document.querySelector<HTMLInputElement>('#fullscreen')!.checked=!!document.fullscreenElement;});
 const keys=new Set<string>();window.addEventListener('keydown',e=>{if((e.target as HTMLElement).matches('input,select,textarea'))return;keys.add(e.code);if(e.code==='KeyH'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)setHidden(!document.body.classList.contains('ui-hidden'));});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
@@ -432,6 +498,7 @@ let frames=0,lastStats=0,lastFrame=0;const velocity=new THREE.Vector3();
 const tourInput=document.querySelector<HTMLInputElement>('#tour')!;
 let tourPath:THREE.CatmullRomCurve3|undefined,tourTarget:THREE.CatmullRomCurve3|undefined,tourStart=0;
 tourInput.onchange=()=>{
+ pointers.clear();
  controls.enabled=!fly&&!tourInput.checked;
  if(!tourInput.checked)return;
  const stops=[views.lake,views.roofs,views.port,views.panorama];
@@ -502,7 +569,6 @@ for(const event of ['input','change','resize'])
  window.addEventListener(event,wake,{capture:true,passive:true});
 renderer.domElement.addEventListener('dblclick',wake);
 window.addEventListener('keydown',()=>{if(fly)wake();});
-window.addEventListener('pointermove',()=>{if(looking)wake();});
 THREE.DefaultLoadingManager.onLoad=()=>{performance.mark('city-assets-loaded');wake();};
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){cancelAnimationFrame(request);request=0;keys.clear();velocity.set(0,0,0);}
