@@ -23,6 +23,13 @@ const plaster=[0xe5c396,0xd9b7a2,0xefdcb9,0xd8ceba,0xd8a376,0xe4d3b4,0xe9d6bb];
 const fabric=[0x304d46,0x933c32,0x344766,0x815032,0x416053,0x873b43];
 const brass=0xd0a568;
 
+// Reuse a curved canvas hem across the striped awnings. The plane is
+// double sided, with fewer faces than a box for each stripe.
+const hem=new T.Shape();
+hem.moveTo(-.5,0);hem.lineTo(.5,0);hem.lineTo(.5,-.16);
+hem.quadraticCurveTo(0,-.34,-.5,-.16);hem.closePath();
+const valance=new T.ShapeGeometry(hem,6);
+
 function display(k:Kit,x:number,w:number,paint:number,shop:number){
  const floor=.42;
  k.box([x,1.77,.28],[w,3.13,.27],paint);
@@ -54,6 +61,13 @@ function display(k:Kit,x:number,w:number,paint:number,shop:number){
  }
  for(const d of [-1,1])k.box([x+d*(w/2-.084),1.76,.633],[.103,3.16,.16],paint);
  k.box([x,2.49,.66],[w-.15,.061,.12],paint);
+ // Brass glazing bars and a recessed timber kick panel.
+ k.box([x,.405,.713],[w-.22,.18,.047],oak);
+ k.box([x,.542,.732],[w-.19,.032,.052],brass);
+ for(let i=1;i<Math.ceil(w/1.22);i++){
+  const u=x+w*(i/Math.ceil(w/1.22)-.5);
+  k.box([u,2.71,.62],[.036,.402,.06],brass);
+ }
 }
 function shopfront(k:Kit,L:number,id:number){
  const paint=fabric[id%fabric.length],door=1.39,w=(L-door-.44)/2;
@@ -69,7 +83,7 @@ function shopfront(k:Kit,L:number,id:number){
   for(let i=0;i<count;i++){
    const c=id%3!==0&&i%2?cream:paint,u=(i+.5)*L/count;
    k.add(new T.BoxGeometry(L/count,.067,1.58).rotateX(.293),[u,3.01,1.21],c);
-   k.box([u,2.665,1.963],[L/count,.241,.068],c);
+   k.add(valance,[u,2.787,1.966],c,'solid',[L/count,1,1]);
   }
   for(const u of [.19,L-.19])k.bar([u,2.14,.66],[u,2.76,1.93],.038,iron);
  }

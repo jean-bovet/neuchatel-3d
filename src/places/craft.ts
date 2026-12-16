@@ -25,11 +25,22 @@ export function cafe(k:Kit,x:number,z:number,r:number,color:number,lift=.13){
   k.post([0,1.37,0],.044,.038,2.86,oak);
   k.post([0,2.54,0],r,.13,.58,color,10);
   k.post([0,2.19,0],r,r,.135,color,10);
+  k.post([0,2.132,0],r+.013,r+.013,.034,color===cream?oak:cream,10);
   k.post([0,2.87,0],.105,.04,.14,oak,8);
   for(const s of [-1,1]){
    const X=r*.475*s;
    k.post([X,.381,0],.059,.048,.765,iron);
    k.post([X,.79,0],.449,.449,.073,cream,16);
+   k.fine(table=>{
+    // A pair of settings and a small bud vase at the table centre.
+    for(const side of [-1,1]){
+     table.post([X+.085,.838,side*.263],.106,.106,.018,0xe1d8bc,8);
+     table.post([X+.085,.89,side*.263],.052,.066,.092,0xf6f1df,8);
+     table.post([X+.085,.938,side*.263],.053,.053,.006,0x492f20,8);
+    }
+    table.post([X-.14,.918,0],.067,.041,.18,0x42645b,7);
+    table.add(new T.IcosahedronGeometry(.074),[X-.14,1.055,0],0xb33746);
+   });
    for(const side of [-1,1]){
     const Z=.775*side;
     k.box([X,.444,Z],[.47,.064,.49],oak);
