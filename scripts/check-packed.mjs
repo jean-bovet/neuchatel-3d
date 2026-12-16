@@ -23,6 +23,7 @@ try{
   const page=await browser.newPage({colorScheme,viewport:{width:1000,height:650}});
   const errors=[],requested=new Set();
   page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   page.on('response',r=>{
    if(r.status()>=400)errors.push(r.url());
    requested.add(new URL(r.url()).pathname);
@@ -42,6 +43,8 @@ try{
   });
   cases.push(result);
   assert.ok(!requested.has('/map-source.json'));
+  const nightSky='/assets/qwantani_night_puresky_2k.hdr';
+  assert.ok(!requested.has(nightSky),'daytime startup downloaded the night sky');
   await page.screenshot({path:'test-results/city-'+colorScheme+'.png'});
   if(pack){
    const capture=()=>page.evaluate(()=>{
@@ -66,6 +69,16 @@ try{
    await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,moving.frame);
    assert.ok(await lakeTime()>paused,'ambient animation opt-in');
    assert.deepEqual((await capture()).actors,still.actors,'street poses changed during continuous rendering');
+   await page.evaluate(()=>document.querySelector('#continuous').click());
+   const stopped=await lakeTime();
+   for(const view of ['nuit','baignade']){
+    await page.evaluate(name=>{location.hash=name},view);
+    await page.waitForFunction(night=>neuchatel.scene.children.some(o=>
+     o.visible&&o.material?.uniforms?.nightB?.value===night
+    )&&document.querySelector('#status').textContent.includes('At rest'),view==='nuit');
+    assert.ok(requested.has(nightSky));
+    assert.equal(await lakeTime(),stopped,'sky change restarted ambient motion');
+   }
   }
   await page.setViewportSize({width:pack?950:390,height:820});
   await page.goto('http://127.0.0.1:4178/credits.html');
