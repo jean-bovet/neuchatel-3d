@@ -73,6 +73,13 @@ timeInput.min='0';timeInput.max='23.95';timeInput.value='20.2';
 const postalTime=postalClock();
 const stationTime=stationClock();
 const basilicaTime=basilicaClocks();
+function softenShadows(){
+ // PCF radius is in texels. Avoid metre-wide blur on the overview map.
+ const extent=sun.shadow.camera.right;
+ const weather=document.querySelector<HTMLSelectElement>('#weather')!.value;
+ const diffusion=weather==='overcast'?1.65:weather==='haze'?1.3:1;
+ sun.shadow.radius=extent<=80?2.15*diffusion:extent<=208?1.54*diffusion:extent<=570?1.08:.85;
+}
 function updateSun(){
  setSeason(layers.vegetation,dateInput.value);
  const h=+timeInput.value,direction=solarDirection(dateInput.value||'2026-06-21',h);
@@ -82,8 +89,12 @@ function updateSun(){
  sun.position.copy(direction).multiplyScalar(4000).add(sun.target.position);
  const sunClarity=THREE.MathUtils.smoothstep(direction.y,0,.65);
  sun.color.setRGB(1,THREE.MathUtils.lerp(.58,.98,sunClarity),THREE.MathUtils.lerp(.32,.94,sunClarity));
- sun.intensity=3*THREE.MathUtils.smoothstep(direction.y,-.01,.09)*(.65+.35*sunClarity)*(overcast?.18:1);sun.castShadow=direction.y>0;
- ambient.intensity=.215+daylight*(overcast?1.105:.955);buildingNight.value=1-daylight;
+ // Scatter more of the direct beam into sky light as cloud cover grows.
+ const beam=overcast?.12:haze?.73:1;
+ sun.intensity=3.12*THREE.MathUtils.smoothstep(direction.y,0,.12)*(.65+.35*sunClarity)*beam;
+ sun.castShadow=direction.y>0;
+ softenShadows();
+ ambient.intensity=.215+daylight*(.87+.81*(1-beam));buildingNight.value=1-daylight;
  pipeline.setNight(buildingNight.value);
  skyU.sunPosition.value.copy(direction);skyU.turbidity.value=overcast?18:haze?8:3;
  waterMaterial.uniforms.sunDirection.value.copy(direction);
@@ -335,7 +346,7 @@ function updateShadowExtent(){
  sun.position.add(sun.target.position);
  Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size});
  sun.shadow.camera.updateProjectionMatrix();
- sun.shadow.radius=size===80?1.32:size===208?1.12:.85;
+ softenShadows();
  sun.shadow.bias=size===80?-.000008:size===208?-.000022:size===570?-.000068:-.0002;
  sun.shadow.normalBias=size===80?.061:size===208?.13:size===570?.32:.8;
  renderer.shadowMap.needsUpdate=true;
