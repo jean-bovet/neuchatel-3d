@@ -1,4 +1,5 @@
 import {chromium} from 'playwright';
+import {CatmullRomCurve3,Vector3} from 'three';
 import {preview} from 'vite';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -209,5 +210,20 @@ try{
  await recovery.waitForSelector('#startup',{state:'detached'});
  assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json']);
  assert.equal(await recovery.evaluate(()=>neuchatel.layers.buildings.userData.count),cases[0][0]);
+ await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+ // Advance one frame to Port, halfway through the four legs by waypoint.
+ const path=new CatmullRomCurve3([[80,20,400],[353,130,76],[950,150,460],[-800,1150,-1700]].map(p=>new Vector3(...p)),true);
+ const portTime=120000*path.getLengths(200)[100]/path.getLength();
+ const port=await recovery.evaluate(async elapsed=>{
+  const raf=window.requestAnimationFrame;
+  const start=performance.now();
+  window.requestAnimationFrame=callback=>raf(()=>callback(start+elapsed));
+  document.querySelector('#tour').click();
+  await new Promise(resolve=>raf(resolve));
+  window.requestAnimationFrame=raf;
+  return [neuchatel.camera.position.toArray(),neuchatel.controls.target.toArray()];
+ },portTime);
+ assert.ok(new Vector3(...port[0]).distanceTo(path.points[2])<1);
+ assert.ok(new Vector3(...port[1]).distanceTo(new Vector3(300,15,-40))<1);
  await recovery.close();
 }finally{await browser.close();server.httpServer.close()}

@@ -431,7 +431,18 @@ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camer
 let frames=0,lastStats=0,lastFrame=0;const velocity=new THREE.Vector3();
 const tourInput=document.querySelector<HTMLInputElement>('#tour')!;
 let tourPath:THREE.CatmullRomCurve3|undefined,tourTarget:THREE.CatmullRomCurve3|undefined,tourStart=0;
-tourInput.onchange=()=>{if(tourInput.checked){const poses=Object.values(views).slice(0,4);tourPath=new THREE.CatmullRomCurve3([camera.position.clone(),...poses.map(p=>new THREE.Vector3(...p.position as [number,number,number]))],true,'centripetal');tourTarget=new THREE.CatmullRomCurve3([controls.target.clone(),...poses.map(p=>new THREE.Vector3(...p.target as [number,number,number]))],true,'centripetal');tourStart=performance.now();transition=undefined;controls.enabled=false;}else{controls.enabled=!fly;}};
+tourInput.onchange=()=>{
+ controls.enabled=!fly&&!tourInput.checked;
+ if(!tourInput.checked)return;
+ const stops=[views.lake,views.roofs,views.port,views.panorama];
+ // Start at the current stop without adding a zero-length leg to the loop.
+ const start=stops.findIndex(p=>camera.position.distanceTo(new THREE.Vector3().fromArray(p.position))<1);
+ const poses=start<0?stops:[...stops.slice(start+1),...stops.slice(0,start)];
+ tourPath=new THREE.CatmullRomCurve3([camera.position.clone(),...poses.map(p=>new THREE.Vector3().fromArray(p.position))],true);
+ tourTarget=new THREE.CatmullRomCurve3([controls.target.clone(),...poses.map(p=>new THREE.Vector3().fromArray(p.target))],true);
+ tourStart=performance.now();
+ transition=undefined;
+};
 // Keep the shadow map stationary while orbiting. Recenter only after a pan.
 const shadowFocus=new THREE.Vector3();
 let shadowSize=1700,lastShadowMove=-Infinity;
@@ -590,7 +601,14 @@ function animate(now:number){
   controls.maxPolarAngle=Math.max(Math.PI*.52,polar+1e-8);
   controls.update();
  }
- if(tourInput.checked&&tourPath&&tourTarget){const u=(Math.max(0,now-tourStart)/120000)%1;camera.position.copy(tourPath.getPointAt(u));controls.target.copy(tourTarget.getPoint(u));camera.lookAt(controls.target);}
+ if(tourInput.checked&&tourPath&&tourTarget){
+  // Travel at constant speed and aim at the matching point of the same leg.
+  const u=(Math.max(0,now-tourStart)/120000)%1;
+  const t=tourPath.getUtoTmapping(u,u*tourPath.getLength());
+  tourPath.getPoint(t,camera.position);
+  tourTarget.getPoint(t,controls.target);
+  camera.lookAt(controls.target);
+ }
  if(arriving)until=now;
  activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);
  lampsOn.value=layers.activity?.visible?buildingNight.value:0;
