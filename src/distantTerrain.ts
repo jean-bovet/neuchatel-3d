@@ -47,10 +47,11 @@ export async function createDistantTerrain(near:Geography){
  float farFog=1.-exp(-max(0.,regionalDistance-5000.)*.000014*clamp(fogDensity/.00013,.4,4.));
  // Let ridges emerge above the denser lake air without sharpening the
  // distant horizon. Keep the city join at full density.
- float ridge=smoothstep(1400.,4500.,regionalDistance)*smoothstep(600.,1350.,vRegionalHeight);
- float heightClearance=exp(-max(0.,vRegionalHeight-600.)/5500.)*(1.-.18*ridge);
+ float ridge=smoothstep(1600.,4100.,regionalDistance)*smoothstep(530.,1160.,vRegionalHeight);
+ float heightClearance=exp(-max(0.,vRegionalHeight-600.)/5500.)*(1.-.28*ridge);
  float haze=(nearFog+(1.-nearFog)*farFog)*heightClearance;
- gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp(haze,0.,.97));
+ vec3 ridgeAir=fogColor*mix(vec3(1.),vec3(.74,.87,1.04),ridge);
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,ridgeAir,clamp(haze,0.,.97));
  #endif`);
  };
  const shared={

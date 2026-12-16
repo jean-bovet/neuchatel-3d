@@ -118,6 +118,8 @@ function updateSun(){
  // Clear daylight loses about 11% contrast at 1 km, under 0.2% at 100 m.
  const dayDensity=haze?.00065:overcast?.00042:.000345;
  distanceFog.density=THREE.MathUtils.lerp(.00013,dayDensity,daylight)+dusk*.00038;
+ photoSky.veil.value.copy(fog);
+ photoSky.mist.value=(haze?.75:overcast?.53:.35)*(.42+.58*daylight);
  const clockText=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(swissInstant(dateInput.value||'2026-06-21',h));
  document.querySelector('#clock')!.textContent=clockText;const [hours,minutes]=clockText.split(':').map(Number);timeInput.value=String(hours+minutes/60);
  postalTime.setTime(hours+minutes/60);

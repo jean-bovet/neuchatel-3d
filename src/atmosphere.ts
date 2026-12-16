@@ -5,12 +5,15 @@ import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,renderer:THREE.WebGLRenderer){
  const uniforms={a:{value:null as THREE.DataTexture|null},b:{value:null as THREE.DataTexture|null},blend:{value:0},offsetA:{value:0},offsetB:{value:0},intensity:{value:.8}};
  const nightB={value:false},dusk={value:0},sunward={value:new THREE.Vector3()};
- const material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{...uniforms,nightB,dusk,sunward},
+ const veil={value:new THREE.Color()},mist={value:0};
+ const material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{...uniforms,nightB,dusk,sunward,veil,mist},
  vertexShader:'varying vec3 direction;void main(){vec4 world=modelMatrix*vec4(position,1.);direction=world.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*world;}',
  fragmentShader:`uniform sampler2D a;uniform sampler2D b;uniform float blend;uniform float offsetA;uniform float offsetB;uniform float intensity;varying vec3 direction;
  uniform bool nightB;
  uniform float dusk;
  uniform vec3 sunward;
+ uniform vec3 veil;
+ uniform float mist;
  void main(){vec3 d=normalize(direction);vec2 uv=vec2(atan(d.z,d.x)/6.28318530718+.5,asin(clamp(d.y,-1.,1.))/3.14159265359+.5);vec3 ca=texture2D(a,vec2(fract(uv.x+offsetA),uv.y)).rgb;vec3 cb=texture2D(b,vec2(fract(uv.x+offsetB),uv.y)).rgb;
  // Roll off extreme HDR values before bloom. The sun already lights the scene.
  ca/=max(1.,max(ca.r,max(ca.g,ca.b))/18.);
@@ -29,6 +32,11 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
  float lowSun=exp(-7.*abs(d.y))*dusk;
  radiance=mix(radiance,radiance*vec3(1.12,.715,.448),lowSun);
  radiance+=vec3(.43,.112,.028)*lowSun*forwardGlow;
+ // Blend the low sky into the same air colour used for the Jura. Keep
+ // the brightest part of the sunset local to the solar azimuth.
+ float air=band*band*mist;
+ radiance=mix(radiance,veil,air*(1.-.6*forwardGlow));
+ radiance*=mix(vec3(1.),vec3(.78,.92,1.12),(1.-band)*(1.-forwardGlow)*dusk);
  float peak=max(radiance.r,max(radiance.g,radiance.b));
  gl_FragColor=vec4(radiance/(1.+max(0.,peak-1.5)/5.),1.);
  #include <tonemapping_fragment>
@@ -38,9 +46,10 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
  const lightingScene=new THREE.Scene();lightingScene.add(new THREE.Mesh(mesh.geometry,material));
  const pmrem=new THREE.PMREMGenerator(renderer);let environmentTarget:THREE.WebGLRenderTarget|undefined;
  let maps:THREE.DataTexture[]=[],sunAngles:number[]=[];
- let lastDirection=new THREE.Vector3(0,1,0),lastOvercast=false;
+ let lastDirection=new THREE.Vector3(0,1,0),lastOvercast=false,lastMist=-1;
  function update(direction:THREE.Vector3,overcast:boolean){
-  if(environmentTarget&&lastOvercast===overcast&&lastDirection.equals(direction))return;
+  if(environmentTarget&&lastMist===mist.value&&lastOvercast===overcast&&lastDirection.equals(direction))return;
+  lastMist=mist.value;
   lastDirection=direction.clone();lastOvercast=overcast;if(maps.length!==3)return;
   const nightMix=1-THREE.MathUtils.smoothstep(direction.y,-.085,.012);
   const sunsetMix=1-THREE.MathUtils.smoothstep(direction.y,.04,.35);
@@ -60,5 +69,5 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
   sunAngles=maps.map(texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;const {data,width,height}=texture.image as {data:Uint16Array;width:number;height:number};let peak=-Infinity,index=0;for(let i=0;i<data.length;i+=4){const value=THREE.DataUtils.fromHalfFloat(data[i]);if(value>peak){peak=value;index=i/4;}}void height;return ((index%width)/width-.5)*Math.PI*2;});
   scene.background=null;fallback.visible=false;mesh.visible=true;update(lastDirection,lastOvercast);
  }).catch(error=>console.warn('Photographic sky unavailable; procedural fallback remains active',error));
- return {update,ready,mesh};
+ return {update,ready,mesh,veil,mist};
 }
