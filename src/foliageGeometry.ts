@@ -1,5 +1,18 @@
 import * as THREE from 'three';
 
+/** Thin leaf approximation for the city's single directional sun. Reuse
+ * the light after shadowing instead of sampling the shadow atlas again. */
+export function leafLight(shader:THREE.WebGLProgramParametersWithUniforms){
+ shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`
+  #include <lights_fragment_end>
+  #if NUM_DIR_LIGHTS == 1
+   float back=max(0.,-dot(normal,directLight.direction));
+   float towardSun=max(0.,-dot(geometryViewDir,directLight.direction));
+   float through=back*(.084+.18*towardSun*towardSun);
+   reflectedLight.directDiffuse+=diffuseColor.rgb*directLight.color*vec3(1.14,1.,.52)*through;
+  #endif`);
+}
+
 /** Original repeatable branch sprays: 40 cards / 80 triangles per canopy. */
 export function createCanopyGeometry(conifer=false,cards=40):THREE.BufferGeometry {
  let state=conifer?27183:104729;

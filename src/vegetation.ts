@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {sampleHeight,type Geography} from './geography';
-import {createCanopyGeometry,createLeafTexture} from './foliageGeometry';
+import {createCanopyGeometry,createLeafTexture,leafLight} from './foliageGeometry';
 import {lawn as jardin} from './places/jardinData';
 
 export const foliageTime={value:0};
@@ -62,7 +62,9 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
  material.onBeforeCompile=s=>{s.uniforms.uFoliageTime=foliageTime;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uFoliageTime;').replace('#include <begin_vertex>',`#include <begin_vertex>
  #ifdef USE_INSTANCING
  transformed.x+=sin(uFoliageTime*.7+instanceMatrix[3].x*.03+instanceMatrix[3].z*.02)*pow(max(0.,position.y+.6),2.)*.025;
- #endif`);};
+ #endif`);
+ leafLight(s);
+ };
  const species=locations.map(([x,,z,forest])=>forest&&Math.sin(x*.017+z*.031)>.2?1:0);
  const crowns=[0,1].map(kind=>new THREE.InstancedMesh(createCanopyGeometry(kind===1),material,species.filter(s=>s===kind).length));
  for(const mesh of crowns){

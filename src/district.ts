@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createCanopyGeometry,createLeafTexture} from './foliageGeometry';
+import {createCanopyGeometry,createLeafTexture,leafLight} from './foliageGeometry';
 import {sampleHeight,type Geography} from './geography';
 import {lanterns,lampsOn} from './hillLight';
 import {glazing} from './glazing';
@@ -93,6 +93,7 @@ export function plantDistrict(data:District,g:Geography,group:THREE.Object3D){
  const foliage=new THREE.MeshStandardMaterial({
   map:createLeafTexture(),alphaTest:.37,roughness:.91,side:THREE.DoubleSide
  });
+ foliage.onBeforeCompile=leafLight;
  const bark=new THREE.MeshStandardMaterial({roughness:1});
  const full=createCanopyGeometry(),medium=createCanopyGeometry(false,20),far=createCanopyGeometry(false,12);
  const limbs=new THREE.CylinderGeometry(.54,1,1,7),thin=new THREE.CylinderGeometry(.54,1,1,4,1,true);
