@@ -1,0 +1,14 @@
+.settings input[type="date"]{width:145px;max-width:100%;background:#23383c;color:#f2f1e9;border:1px solid #ffffff30;border-radius:5px;padding:5px;font:inherit;color-scheme:dark}
+.credits{position:absolute;bottom:7px;left:12px;font-size:9px;color:#e6eeec;text-shadow:0 1px 3px #000;line-height:1.4}.credits a{color:inherit}.ui-hidden .credits{display:none}
+.settings summary{cursor:pointer;font-size:12px;padding:4px 0;color:#e6d9bb}.settings details[open]{margin-bottom:15px}
+@media(max-width:600px){.controls{bottom:40px}.credits{right:12px;font-size:8.5px}}
+@media(max-width:800px){.status{display:none}}
+@media(max-width:600px){header{max-width:calc(100% - 36px);top:65px}.top-actions{top:16px}.settings{top:170px;max-height:calc(100vh - 380px)}.controls .row{justify-content:center}.views{justify-content:center}.time{max-width:330px}}
+.settings .study-link{display:block;color:#f2e1b5;font-size:13px;margin:10px 0 16px}
+.settings label:has(#landmark){display:grid;grid-template-columns:1fr;gap:6px}
+.settings #landmark{width:100%;max-width:100%}
+@media(max-width:600px){
+ .settings{max-height:calc(100dvh - 402px);padding:15px}
+ .settings label{margin:10px 0;align-items:center}
+ .settings .study-link{margin:8px 0 12px}
+}

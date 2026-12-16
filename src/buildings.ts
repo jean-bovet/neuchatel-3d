@@ -1,0 +1,143 @@
+import {cityData} from './cityData';
+import * as THREE from 'three';
+import {createCityMaterial} from './buildingMaterials';
+import {facadeLayout} from './facadeLayout';
+import {chimneyStacks} from './chimneys';
+import type {Geography} from './geography';
+import {createLandmarks} from './landmarks';
+import {dressHouses,type District} from './district';
+import type {BuildingManifest,LandmarkRecord,MeshRange} from './buildingTypes';
+
+export const buildingNight={value:0};
+// The long narrow survey shells at the parvis, western rampart and Château
+// stair are masonry structures. Keep the survey triangles in the city batch.
+const ramparts=new Set([
+ 'ID_477FA45B-523D-4649-A58A-E745318B7620',
+ 'ID_FE97E6CD-2672-4A45-832E-CC998172FD1A',
+ 'ID_92D1257E-3EE9-4239-ADA8-111DAD784CF9'
+]);
+
+function seedFor(id:string){
+ let seed=2166136261;
+ for(const char of id)seed=Math.imul(seed^char.charCodeAt(0),16777619);
+ return (seed>>>0)/4294967295;
+}
+
+/** Shared measured buffers, with index ranges giving every landmark one owner. */
+function cityIndices(count:number,excluded:MeshRange[]){
+ const index:number[]=[];let cursor=0;
+ for(const range of excluded.sort((a,b)=>a.firstVertex-b.firstVertex)){
+  while(cursor<range.firstVertex)index.push(cursor++);
+  cursor=range.firstVertex+range.vertexCount;
+ }
+ while(cursor<count)index.push(cursor++);
+ return index;
+}
+
+export async function buildingData(){
+ const [data,buffer,landmarkData]:[BuildingManifest,ArrayBuffer,{landmarks:LandmarkRecord[]}]=await Promise.all([
+  cityData('/data/buildings-manifest.json').then(r=>{if(!r.ok)throw Error('Measured building manifest missing');return r.json();}),
+  cityData('/data/buildings.bin').then(r=>{if(!r.ok)throw Error('Measured building geometry missing');return r.arrayBuffer();}),
+  cityData('/data/landmarks.json').then(r=>{if(!r.ok)throw Error('Landmark data missing');return r.json();}),
+ ]);
+ return {data,buffer,landmarkData};
+}
+
+export function loadBuildings(district:District,geography:Geography,{data,buffer,landmarkData}:Awaited<ReturnType<typeof buildingData>>){
+ const group=new THREE.Group();
+ const geometry={} as Record<'walls'|'roofs',THREE.BufferGeometry>;
+ for(const [key,roof] of [['walls',false],['roofs',true]] as const){
+  const {positions,colors}=data.meshes[key],g=new THREE.BufferGeometry();
+  const position=new THREE.BufferAttribute(new Float32Array(buffer,positions.offset,positions.count),3);
+  g.setAttribute('position',position);
+  g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(buffer,colors.offset,colors.count),3,true));
+  const base=new Float32Array(position.count),height=new Float32Array(position.count),seed=new Float32Array(position.count);
+  for(const building of data.buildings){
+   const range=building.meshes[key],end=range.firstVertex+range.vertexCount;
+   base.fill(building.bounds[1],range.firstVertex,end);
+   height.fill(building.bounds[4]-building.bounds[1],range.firstVertex,end);
+   seed.fill(ramparts.has(building.id)?-1:seedFor(building.id),range.firstVertex,end);
+   if(building.id.startsWith('ID_174B61'))seed.fill(-4,range.firstVertex,end);
+   if(roof&&building.id.startsWith('ID_BF5F17'))seed.fill(-4,range.firstVertex,end);
+   if(building.id.startsWith('ID_0932BD'))seed.fill(roof?-7:-9,range.firstVertex,end);
+   if(roof&&/^ID_(A7E2E4|C609B7|1AD7C9|2DCE24|DD62AC|DFB3DB|11A6F6|D1D33A)/.test(building.id))seed.fill(-6,range.firstVertex,end);
+   // The Beaux-Arts garden row has pale standing-seam and weathered metal roofs.
+   if(roof&&/^ID_(B93245|FF08AF|A62CF0|705325|251992|CF7F93|AC0EC8)/.test(building.id)){
+    const color=new THREE.Color(/^ID_(B93245|251992|CF7F93|AC0EC8)/.test(building.id)?0x78827b:0xb3ada4);
+    for(let i=range.firstVertex;i<end;i++)g.getAttribute('color').setXYZ(i,color.r,color.g,color.b);
+   }
+   if(building.id.startsWith('ID_A6268B')){
+    seed.fill(-3.25,range.firstVertex,end);
+    // The survey extrudes the roof opening right down to ground level.
+    // Recess only the inside wall faces to clear the covered grandstands.
+    if(!roof)for(let i=range.firstVertex;i<end;i+=3){
+     let inside=true;
+     for(let j=i;j<i+3;j++){
+      const x=position.getX(j)-1188.1,z=position.getZ(j)+520.4;
+      if(Math.abs(.9165*x-.4*z)>61||Math.abs(.4*x+.9165*z)>42)inside=false;
+     }
+     if(!inside)continue;
+     for(let j=i;j<i+3;j++){
+      const x=position.getX(j)-1188.1,z=position.getZ(j)+520.4;
+      const u=(.9165*x-.4*z)*1.2,v=(.4*x+.9165*z)*1.31;
+      position.setXYZ(j,1188.1+.9165*u+.4*v,position.getY(j),-520.4-.4*u+.9165*v);
+     }
+    }
+   }
+   // Freestanding stadium pylon, without residential windows.
+   if(building.id.startsWith('ID_8ADE60'))seed.fill(-8,range.firstVertex,end);
+   if(building.id.startsWith('ID_A0920B'))seed.fill(-7,range.firstVertex,end);
+   if(building.id.startsWith('ID_A1974A')){
+    if(roof)seed.fill(-7,range.firstVertex,end);
+    else for(let i=range.firstVertex;i<end;i+=3)
+     if(Math.min(position.getY(i),position.getY(i+1),position.getY(i+2))>24)seed.fill(-8,i,i+3);
+   }
+   if(roof&&/^(ID_454341|ID_2DC1AA|ID_D11301|ID_CC85CE)/.test(building.id))
+    seed.fill(-6,range.firstVertex,end);
+   if(building.id.startsWith('ID_A66844'))seed.fill(-5,range.firstVertex,end);
+   if(roof&&building.id.startsWith('ID_C05A1D')){
+    for(let i=range.firstVertex;i<end;i+=3)
+     if(Math.max(position.getY(i),position.getY(i+1),position.getY(i+2))<9)seed.fill(-5,i,i+3);
+   }
+   if(!roof&&building.id.startsWith('ID_6AF6CE')){
+    for(let i=range.firstVertex;i<end;i+=3){
+     if(Math.max(position.getY(i),position.getY(i+1),position.getY(i+2))>22.9)
+      seed.fill(-2.25,i,i+3);
+    }
+   }
+   // The survey joins the mast tip to the tower corners. The separate
+   // octagonal lantern and mast in poste.ts retain its measured summit.
+   if(roof&&building.id.startsWith('ID_6AF6CE')){
+    for(let i=range.firstVertex;i<end;i++)if(position.getY(i)>40)position.setY(i,35.75);
+   }
+   if(!roof&&building.id.startsWith('ID_2C5CB9')){
+    for(let i=range.firstVertex;i<end;i+=3)
+     if(position.getZ(i)>-69.5&&position.getX(i)>-10.5)seed.fill(-3,i,i+3);
+   }
+  }
+  // Only suppress the painted windows on triangles with matching 3D details.
+  if(!roof)for(const house of district.houses)for(const chart of house.charts){
+   for(const first of chart.triangles)seed.fill(-2,first,first+3);
+  }
+  g.setAttribute('aBuildingBase',new THREE.BufferAttribute(base,1));
+  g.setAttribute('aBuildingHeight',new THREE.BufferAttribute(height,1));
+  g.setAttribute('aBuildingSeed',new THREE.BufferAttribute(seed,1));
+  if(!roof){
+   const layout=facadeLayout(geography,data.buildings,position,seed);
+   g.setAttribute('uv',new THREE.BufferAttribute(layout.uv,2));
+   g.setAttribute('facadeExtent',new THREE.BufferAttribute(layout.bounds,2));
+  }
+  g.computeVertexNormals();geometry[key]=g;
+  const city=new THREE.BufferGeometry();
+  for(const [name,attribute] of Object.entries(g.attributes))city.setAttribute(name,attribute);
+  city.setIndex(cityIndices(position.count,landmarkData.landmarks.map(l=>l.meshes[key])));
+  const mesh=new THREE.Mesh(city,createCityMaterial(roof,buildingNight));
+  mesh.name=`city-${key}`;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+ }
+ group.add(createLandmarks(landmarkData.landmarks,geometry,buildingNight));
+ group.add(dressHouses(district,buildingNight));
+ group.add(chimneyStacks(data.buildings,geometry.roofs,new Set([...district.houses,...landmarkData.landmarks].map(item=>item.id))));
+ group.userData.landmarks=landmarkData.landmarks;
+ group.userData.count=data.buildings.length;
+ return group;
+}

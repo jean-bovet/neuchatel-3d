@@ -1,0 +1,42 @@
+{
+  "origin": [
+    2561200,
+    1204500,
+    429
+  ],
+  "terrain": {
+    "minX": -81013.84525887156,
+    "minZ": -75523.06547619053,
+    "width": 219808.02792321116,
+    "depth": 219799.10714285716,
+    "columns": 688,
+    "rows": 688,
+    "heightsUrl": "/data/distant-heights.bin",
+    "heightType": "float32-le",
+    "datum": "LN02",
+    "nodata": -9999,
+    "spacingX": 319.95346131471786,
+    "spacingZ": 319.9404761904762,
+    "waterMaskUrl": "/data/distant-water-mask.bin",
+    "waterMaskType": "uint8",
+    "waterMaskBufferMetres": 8,
+    "lakeBounds": [
+      -22582.5,
+      -2269.31,
+      9242.44,
+      22704.46
+    ],
+    "datumScope": "Switzerland and Liechtenstein only",
+    "outsideDatum": "Original source vertical datums preserved; not transformed to LN02"
+  },
+  "source": "https://data.geo.admin.ch/ch.swisstopo.swissaltiregio/swissaltiregio/swissaltiregio_2056_5728.tif",
+  "sourceDataset": "swissALTIRegio",
+  "sourceOverview": 32,
+  "attribution": "\u00a9 swisstopo",
+  "acquired": "2026-12-15",
+  "validSamples": 473344,
+  "minHeight": 189.41407775878906,
+  "maxHeight": 4760.65283203125,
+  "sourceCreditsUrl": "/data/REGIONAL_CREDITS.txt",
+  "waterMaskSource": "Largest actual OpenStreetMap lake polygon in geography.json; \u00a9 OpenStreetMap contributors, ODbL"
+}

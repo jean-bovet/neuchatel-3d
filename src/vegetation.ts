@@ -1,0 +1,109 @@
+import * as THREE from 'three';
+import {sampleHeight,type Geography} from './geography';
+import {createCanopyGeometry,createLeafTexture} from './foliageGeometry';
+import {lawn as jardin} from './places/jardinData';
+
+export const foliageTime={value:0};
+interface Vegetation {forests:number[][][];trees:number[][];vineyards:number[][][]}
+interface Bounds {bounds:number[]}
+// Exclude generated trees along the mapped right of way. Actual tree points
+// take precedence over these estimated widths. Grid buckets limit startup cost.
+function streetClearance(g:Geography){
+ const cells=new Map<number,number[][]>();
+ const key=(x:number,z:number)=>x*65536+z;
+ for(const road of g.roads){
+  if((road.tunnel&&road.tunnel!=='no')||(road.bridge&&road.bridge!=='no'))continue;
+  const r=/path|steps|footway|cycleway/.test(road.kind)?1.65:/primary|secondary|trunk/.test(road.kind)?6.3:3.7;
+  for(let i=1;i<road.points.length;i++){
+   const [x,z]=road.points[i-1],[u,v]=road.points[i];
+   const part=[x,z,u-x,v-z,r*r];
+   for(let a=Math.floor((Math.min(x,u)-r)/32);a<=Math.floor((Math.max(x,u)+r)/32);a++)
+    for(let b=Math.floor((Math.min(z,v)-r)/32);b<=Math.floor((Math.max(z,v)+r)/32);b++){
+     const cell=key(a,b);
+     if(!cells.has(cell))cells.set(cell,[]);
+     cells.get(cell)!.push(part);
+    }
+  }
+ }
+ return (x:number,z:number)=>cells.get(key(Math.floor(x/32),Math.floor(z/32)))?.some(([a,b,u,v,r])=>{
+  const t=THREE.MathUtils.clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
+  return (x-a-u*t)**2+(z-b-v*t)**2<r;
+ });
+}
+function inside(x:number,z:number,p:number[][]){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+export function createVegetation(g:Geography,data:Vegetation,buildings:{buildings:Bounds[]}){
+ const occupied=new Map<string,number[][]>();
+ for(const {bounds:b} of buildings.buildings){for(let x=Math.floor((b[0]-3)/30);x<=Math.floor((b[3]+3)/30);x++)for(let z=Math.floor((b[2]-3)/30);z<=Math.floor((b[5]+3)/30);z++){const key=`${x},${z}`;if(!occupied.has(key))occupied.set(key,[]);occupied.get(key)!.push(b);}}
+ const hitsBuilding=(x:number,z:number)=>(occupied.get(`${Math.floor(x/30)},${Math.floor(z/30)}`)||[]).some(b=>x>b[0]-3&&x<b[3]+3&&z>b[2]-3&&z<b[5]+3);
+ let seed=71;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ const locations:number[][]=[];const used=new Set<string>();
+ // The esplanade's mapped planters and promenade have their own scaled crowns.
+ const managedPlanting=(x:number,z:number)=>
+  (Math.abs(.86*(x-1037)-.51*(z+245)+4)<15&&Math.abs(.51*(x-1037)+.86*(z+245))<13)||
+  (Math.abs(.883*(x-733)-.47*(z+33))<30&&Math.abs(.47*(x-733)+.883*(z+33))<12)||
+  (x>107&&x<281&&Math.abs((x-116)*.54346+(z-194)*.83945+17.68)<5.1)||
+  (x>-69&&x<99&&z>(x<1?130:175-x*.055)&&z<193)||
+  (x>385&&x<690&&z<-182&&z>-440&&inside(x,z,jardin));
+ const onStreet=streetClearance(g);
+ function add(x:number,z:number,forest=false,mapped=false){
+  const t=g.terrain;
+  if(x<t.minX||z<t.minZ||x>t.minX+t.width||z>t.minZ+t.depth||managedPlanting(x,z)||hitsBuilding(x,z))return;
+  if(!mapped&&onStreet(x,z))return;
+  const key=`${Math.round(x/5)},${Math.round(z/5)}`;
+  if(used.has(key))return;
+  const y=sampleHeight(g,x,z,true);
+  if(y<.6)return;
+  used.add(key);locations.push([x,y,z,forest?1:0]);
+ }
+ for(const [x,z] of data.trees)add(x,z,false,true);
+ for(const poly of [...g.parks||[],...data.forests]){const forest=data.forests.includes(poly);const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const minX=Math.max(g.terrain.minX,Math.min(...xs)),maxX=Math.min(g.terrain.minX+g.terrain.width,Math.max(...xs));const minZ=Math.max(g.terrain.minZ,Math.min(...zs)),maxZ=Math.min(g.terrain.minZ+g.terrain.depth,Math.max(...zs));const step=forest?19:14;for(let x=minX;x<maxX;x+=step)for(let z=minZ;z<maxZ;z+=step){const px=x+random()*step,pz=z+random()*step;if(locations.length<26000&&inside(px,pz,poly))add(px,pz,forest);}}
+ const group=new THREE.Group(),dummy=new THREE.Object3D();
+ const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,map:createLeafTexture(),alphaTest:.4,side:THREE.DoubleSide,vertexColors:true});
+ material.onBeforeCompile=s=>{s.uniforms.uFoliageTime=foliageTime;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uFoliageTime;').replace('#include <begin_vertex>',`#include <begin_vertex>
+ #ifdef USE_INSTANCING
+ transformed.x+=sin(uFoliageTime*.7+instanceMatrix[3].x*.03+instanceMatrix[3].z*.02)*pow(max(0.,position.y+.6),2.)*.025;
+ #endif`);};
+ const species=locations.map(([x,,z,forest])=>forest&&Math.sin(x*.017+z*.031)>.2?1:0);
+ const crowns=[0,1].map(kind=>new THREE.InstancedMesh(createCanopyGeometry(kind===1),material,species.filter(s=>s===kind).length));
+ for(const mesh of crowns){
+  const p=mesh.geometry.attributes.position;
+  const tint=new THREE.BufferAttribute(new Float32Array(p.count*3),3);
+  for(let i=0;i<p.count;i++){
+   const h=THREE.MathUtils.clamp(.5+.62*p.getY(i),0,1);
+   tint.setXYZ(i,.51+h*.81,.63+h*.57,.55+h*.424);
+  }
+  mesh.geometry.setAttribute('color',tint);
+ }
+ crowns[0].name='Deciduous trees';
+ const crownCounts=[0,0];
+ const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.3,1,5),new THREE.MeshStandardMaterial({color:0x6d604e}),locations.length);
+ const forked=locations.map(([x,,z,forest])=>!forest&&x>-1200&&x<1590&&z> -876&&z<299);
+ const forks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.34,1,1,5,1,true),trunks.material,forked.filter(Boolean).length*3);
+ forks.name='Park tree branches';forks.count=0;
+ const axis=new THREE.Vector3(0,1,0),limb=new THREE.Vector3(),branch=new THREE.Object3D();
+ locations.forEach(([x,y,z,forest],i)=>{
+  // A position seed keeps adjacent trees stable when editing a path.
+  seed=(Math.imul(Math.round(x*10),73856093)^Math.imul(Math.round(z*10),19349663))>>>0;
+  const h=(forest?11:7)+random()*(forest?10:7);
+  const kind=species[i],index=crownCounts[kind]++;
+  const spread=kind?.22:.26+random()*.18;
+  dummy.rotation.y=random()*Math.PI;
+  dummy.position.set(x,y+h*.69,z);
+  dummy.scale.set(h*spread,h*(kind?.49:.33+random()*.13),h*spread*(.81+random()*.26));
+  dummy.updateMatrix();crowns[kind].setMatrixAt(index,dummy.matrix);
+  crowns[kind].setColorAt(index,new THREE.Color().setHSL(kind?.32:.204+random()*.085,.28+random()*.22,.16+random()*.12));
+  dummy.position.y=y+h*.28-.12;dummy.scale.set(h*.084,h*.56+.24,h*.084);
+  dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+  if(forked[i])for(let j=0;j<3;j++){
+   const angle=dummy.rotation.y+j*2.0944+i*.131;
+   const r=h*spread*(.41+.07*j);
+   limb.set(Math.cos(angle)*r,h*(.242+j*.023),Math.sin(angle)*r);
+   branch.position.set(x,y+h*(.286+.042*j),z).addScaledVector(limb,.5);
+   branch.scale.set(.015*h,limb.length(),.015*h);
+   branch.quaternion.setFromUnitVectors(axis,limb.normalize());
+   branch.updateMatrix();forks.setMatrixAt(forks.count++,branch.matrix);
+  }
+ });
+ for(const crown of crowns){crown.castShadow=true;crown.userData.excludeFromAO=true;group.add(crown);}
+ group.add(trunks,forks);group.userData.count=locations.length;return group;
+}

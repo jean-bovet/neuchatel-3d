@@ -1,0 +1,76 @@
+import * as THREE from 'three';
+
+type LandmarkKind='collegiale'|'chateau'|'prisons';
+
+/** Photographic surface studies on the unchanged, measured monument shells. */
+export function landmarkMaterial(kind:LandmarkKind,roof:boolean,night:{value:number}) {
+ const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:roof?(kind==='collegiale'?.43:.78):.94,side:THREE.DoubleSide});
+ material.customProgramCacheKey=()=>`neuchatel-${kind}-${roof?'roof':'wall'}-2`;
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.uLandmarkNight=night;
+  shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+varying vec3 vMonumentPosition;varying vec3 vMonumentNormal;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+vMonumentPosition=position;vMonumentNormal=normal;`);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+uniform float uLandmarkNight;varying vec3 vMonumentPosition;varying vec3 vMonumentNormal;
+float monumentHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float weathering(vec2 p){
+ vec2 i=floor(p),s=smoothstep(vec2(0.),vec2(1.),fract(p));
+ return mix(mix(monumentHash(i),monumentHash(i+vec2(1,0)),s.x),
+            mix(monumentHash(i+vec2(0,1)),monumentHash(i+1.),s.x),s.y)-.5;
+}
+vec3 monumentStone(vec3 p,vec3 n,bool rubble){
+ vec2 t=normalize(vec2(-n.z,n.x)+vec2(.00001));vec2 uv=vec2(dot(p.xz,t),p.y);
+ float row=floor(uv.y/(rubble?.28:.38));
+ vec2 cell=vec2(uv.x/(rubble?.56:.86)+mod(row,2.)*.5,uv.y/(rubble?.28:.38));
+ vec2 aa=max(fwidth(uv)/vec2(.86,.38),vec2(.001)),f=fract(cell);
+ float joints=max(1.-smoothstep(.009,.009+aa.x,min(f.x,1.-f.x)),1.-smoothstep(.009,.009+aa.y,min(f.y,1.-f.y)));
+ float detail=1.-smoothstep(.3,1.2,max(aa.x,aa.y)),grain=monumentHash(floor(cell));
+ vec3 limestone=vec3(.62,.46,.22),masonry=mix(vec3(.23,.22,.18),vec3(.37,.35,.28),grain);
+ if(rubble)return masonry*(1.+(grain-.5)*.085*detail-joints*.17*detail);
+ float patina=weathering(uv*.53)*.13+weathering(uv*4.)*.095+weathering(uv*22.)*.12;
+ float edge=(1.-smoothstep(0.,aa.y+.022,f.y))*.095;
+ return limestone*(1.+patina+((grain-.5)*.245-joints*.23+edge)*detail);
+}
+vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
+ vec3 rowAxis=cross(vec3(0.,1.,0.),n);rowAxis=length(rowAxis)<.01?vec3(1.,0.,0.):normalize(rowAxis);
+ vec3 slopeAxis=normalize(cross(n,rowAxis));vec2 tile=vec2(dot(p,rowAxis)/.22,dot(p,slopeAxis)/.29);
+ vec2 aa=max(fwidth(tile),vec2(.001));float detail=1.-smoothstep(.4,1.8,max(aa.x,aa.y));
+ vec3 color=vec3(.23,.095,.052);
+ if(glazed){float motif=min(abs(fract((floor(tile.x)+floor(tile.y))/12.)-.5),abs(fract((floor(tile.x)-floor(tile.y))/12.)-.5));color=motif<.045?vec3(.20,.038,.02):motif<.13?vec3(.29,.18,.05):vec3(.027,.069,.047);}
+ vec2 f=fract(tile+vec2(mod(floor(tile.y),2.)*.5,0.));
+ float joint=max(1.-smoothstep(.025,.025+aa.x,min(f.x,1.-f.x)),1.-smoothstep(.03,.03+aa.y,min(f.y,1.-f.y)));
+ float variation=monumentHash(floor(tile));return color*(1.+((variation-.5)*.32-joint*.33+.21*(f.y-.5))*detail+.13*weathering(tile*.12));
+}`);
+  let color:string;
+  if(kind==='collegiale')color=roof?`bool spire=abs(n.y)<.38&&p.y>67.8;diffuseColor.rgb=spire?monumentStone(p,n,false):monumentTiles(p,n,true);`:`diffuseColor.rgb=monumentStone(p,n,false);`;
+  else if(kind==='chateau')color=roof?`diffuseColor.rgb=monumentTiles(p,n,false);`:`
+    vec2 wall=vec2(dot(p.xz,vec2(-n.z,n.x)),p.y);
+    float age=.075*weathering(wall*.8)+.055*weathering(wall*vec2(6.,.55))+.075*weathering(wall*21.);
+    diffuseColor.rgb=vec3(.82,.79,.7)*(1.+age);
+    float base=1.-smoothstep(31.,37.,p.y);
+    diffuseColor.rgb=mix(diffuseColor.rgb,monumentStone(p,n,false),base*.72);
+    vec2 rel=p.xz-vec2(-139.6,-211.9);
+    vec2 court=vec2(dot(rel,vec2(.9063,-.4227)),dot(rel,vec2(.4227,.9063)));
+    float wing=step(-.25,court.x)*step(court.x,20.94)*step(abs(court.y),.35);
+    float tower=step(20.35,court.x)*step(court.x,25.25)*step(-.9,court.y)*step(court.y,4.3);
+    vec3 blocks=monumentStone(p+vec3(weathering(wall*2.)*.24,weathering(wall*4.)*.076,0.),n,true);
+    blocks*=vec3(1.31,1.12,.88)*(1.+.34*weathering(wall*11.)+.16*weathering(wall*2.));
+    diffuseColor.rgb=mix(diffuseColor.rgb,blocks,max(wing,tower));`;
+  else color=roof?`diffuseColor.rgb=monumentTiles(p,n,false);if(p.y>47.)diffuseColor.rgb=monumentStone(p,n,true);`:`diffuseColor.rgb=p.y>38.?monumentStone(p,n,true):vec3(.57,.49,.34);`;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+vec3 p=vMonumentPosition;vec3 n=normalize(vMonumentNormal);${color}`);
+  if(kind!=='prisons')shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    // Broad overlapping beams on the lower walls taper towards the cornice.
+    vec2 along=vec2(-n.z,n.x);
+    float bay=dot(p.xz,along);
+    float altitude=max(0.,p.y-${kind==='collegiale'?'42.':'32.'});
+    float band=abs(fract(bay/7.1+.2)-.5)*7.1;
+    float beam=exp(-pow(band/(.88+.24*altitude),2.));
+    float wash=(.21+.79*beam)*exp(-altitude*.066);
+    ${kind==='collegiale'? `wash+=.29*exp(-abs(p.y-64.)*.081);`:''}
+    ${roof?'wash*=abs(n.y)<.38?.85:.09;':''}
+    totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.47)*wash*uLandmarkNight*1.09;`);
+ };
+ return material;
+}

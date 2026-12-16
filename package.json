@@ -1,0 +1,17 @@
+{
+  "name": "neuchatel-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/attribution.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc && vite build",
+    "postbuild": "node scripts/pack-data.mjs",
+    "prebuild": "node scripts/attribution.mjs",
+    "test": "node scripts/check-packed.mjs",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {"suncalc":"^2.1.4","three":"^0.182.0"},
+  "devDependencies": {"@types/three":"^0.182.0","playwright":"^1.57.0","typescript":"^5.9.3","vite":"^7.3.0"}
+}

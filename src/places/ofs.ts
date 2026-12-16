@@ -1,0 +1,51 @@
+import {Kit,type XY} from './kit';
+import {front} from './craft';
+import {strip,walk} from './ground';
+
+const frame=0x455962,metal=0xafbcbc;
+const corners:XY[]=[[675.8,-721.2],[702.5,-734.7],[706.5,-728.9],[710,-722],[693.3,-713.5],[677.6,-710.8]];
+
+export function ofs(k:Kit){
+ for(let i=0;i<corners.length;i++){
+  front(k,corners[i],corners[(i+1)%corners.length],L=>{
+   const n=Math.round(L/1.44);
+   for(let j=0;j<=n;j++){
+    const x=j*L/n;
+    k.box([x,75.27,.075],[.069,49.88,.173],frame);
+    k.box([x,100.09,-.41],[.085,.13,1.32],metal);
+   }
+   for(let j=1;j<=15;j++){
+    const y=50.4+j*3.3;
+    k.box([L/2,y,.073],[L+.13,.18,.28],frame);
+    k.box([L/2,y+.093,.165],[L+.14,.049,.19],metal);
+    for(let a=1;a<n;a+=2)k.box([a*L/n,y-.105,.21],[.119,.26,.24],metal);
+   }
+   k.box([L/2,50.67,.11],[L,.35,.31],frame);
+  });
+ }
+ // The measured flat canopy lacks supports in the source roof mesh.
+ front(k,[674.4,-715.5],[655,-705.8],L=>{
+  k.box([L/2,53.88,-2.55],[L,.096,5.13],0xbecad0);
+  for(let j=0;j<=5;j++){
+   const x=.43+j*(L-.86)/5;
+   for(const z of [-.38,-4.74])k.post([x,52.12,z],.092,.092,3.48,frame);
+   k.box([x,53.92,-2.55],[.087,.17,5.22],metal);
+  }
+  for(const z of [0,-5.12])k.box([L/2,53.79,z],[L,.31,.16],metal);
+ });
+ strip(k,[648,-702],[677,-715],13.5,0xa49e98,.22);
+ strip(k,[677,-707],[711,-718],11.6,0xb6afa6,.25);
+ const road:XY[]=[[655,-684],[687.3,-698.9],[698.6,-703.2],[729.3,-710.7]];
+ walk(k,road,12.4,0xaca79f,.264);
+ walk(k,road,8.4,0x777673,.304);
+ strip(k,[651,-692],[687,-706],2.54,0x797854,.29);
+ for(let j=0;j<10;j++){
+  const x=653+j*3.51,z=-692.8-j*1.36;
+  k.trees.push([x,z,1.36]);
+  if(j%3===0)k.lamp(x+.69,k.height(x,z)+.25,z+1.62,4.49);
+ }
+ for(let j=0;j<6;j++){
+  const x=697.8+j*2.61,z=-707.16-j*.64;
+  strip(k,[x,z],[x+1.96,z+7.98],.235,0xe4dcc2,.36);
+ }
+}

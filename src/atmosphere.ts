@@ -1,0 +1,64 @@
+import * as THREE from 'three';
+import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
+
+/** Photographic sky blending, with the panorama's bright sun aligned in azimuth. */
+export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,renderer:THREE.WebGLRenderer){
+ const uniforms={a:{value:null as THREE.DataTexture|null},b:{value:null as THREE.DataTexture|null},blend:{value:0},offsetA:{value:0},offsetB:{value:0},intensity:{value:.8}};
+ const nightB={value:false},dusk={value:0},sunward={value:new THREE.Vector3()};
+ const material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{...uniforms,nightB,dusk,sunward},
+ vertexShader:'varying vec3 direction;void main(){vec4 world=modelMatrix*vec4(position,1.);direction=world.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*world;}',
+ fragmentShader:`uniform sampler2D a;uniform sampler2D b;uniform float blend;uniform float offsetA;uniform float offsetB;uniform float intensity;varying vec3 direction;
+ uniform bool nightB;
+ uniform float dusk;
+ uniform vec3 sunward;
+ void main(){vec3 d=normalize(direction);vec2 uv=vec2(atan(d.z,d.x)/6.28318530718+.5,asin(clamp(d.y,-1.,1.))/3.14159265359+.5);vec3 ca=texture2D(a,vec2(fract(uv.x+offsetA),uv.y)).rgb;vec3 cb=texture2D(b,vec2(fract(uv.x+offsetB),uv.y)).rgb;
+ // Roll off extreme HDR values before bloom. The sun already lights the scene.
+ ca/=max(1.,max(ca.r,max(ca.g,ca.b))/18.);
+ cb/=max(1.,max(cb.r,max(cb.g,cb.b))/18.);
+ // Keep the night panorama's horizon glow below the bloom threshold.
+ if(nightB){
+   float peakB=max(cb.r,max(cb.g,cb.b));
+   cb=cb*vec3(.16,.31,.58)/(1.+peakB*1.9);
+ }
+ vec3 radiance=mix(ca,cb,blend)*intensity;
+ float band=exp(-3.8*abs(d.y));
+ float forwardGlow=pow(max(0.,dot(d,sunward)),6.);
+ vec3 horizon=mix(vec3(.75,.57,.62),vec3(1.38,.58,.21),forwardGlow);
+ radiance*=mix(vec3(1.),mix(vec3(.46,.56,.91),horizon,band),dusk);
+ radiance+=vec3(.37,.105,.035)*forwardGlow*band*dusk;
+ float lowSun=exp(-7.*abs(d.y))*dusk;
+ radiance=mix(radiance,radiance*vec3(1.12,.715,.448),lowSun);
+ radiance+=vec3(.43,.112,.028)*lowSun*forwardGlow;
+ float peak=max(radiance.r,max(radiance.g,radiance.b));
+ gl_FragColor=vec4(radiance/(1.+max(0.,peak-1.5)/5.),1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`});
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(80000,32,16),material);mesh.renderOrder=-1000;mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
+ const lightingScene=new THREE.Scene();lightingScene.add(new THREE.Mesh(mesh.geometry,material));
+ const pmrem=new THREE.PMREMGenerator(renderer);let environmentTarget:THREE.WebGLRenderTarget|undefined;
+ let maps:THREE.DataTexture[]=[],sunAngles:number[]=[];
+ let lastDirection=new THREE.Vector3(0,1,0),lastOvercast=false;
+ function update(direction:THREE.Vector3,overcast:boolean){
+  if(environmentTarget&&lastOvercast===overcast&&lastDirection.equals(direction))return;
+  lastDirection=direction.clone();lastOvercast=overcast;if(maps.length!==3)return;
+  const nightMix=1-THREE.MathUtils.smoothstep(direction.y,-.085,.012);
+  const sunsetMix=1-THREE.MathUtils.smoothstep(direction.y,.04,.35);
+  const from=nightMix>0?1:0,to=nightMix>0?2:1,mix=nightMix>0?nightMix:sunsetMix;
+  nightB.value=to===2;
+  sunward.value.copy(direction).normalize();
+  dusk.value=sunsetMix*(1-nightMix)*(overcast?.22:1);
+  uniforms.a.value=maps[from];uniforms.b.value=maps[to];uniforms.blend.value=mix;
+  const azimuth=Math.atan2(direction.z,direction.x);
+  uniforms.offsetA.value=(sunAngles[from]-azimuth)/(Math.PI*2);uniforms.offsetB.value=(sunAngles[to]-azimuth)/(Math.PI*2);
+  uniforms.intensity.value=THREE.MathUtils.lerp(overcast?.48:.8,.25,nightMix)*(1-.49*sunsetMix*(1-nightMix));
+  const previous=environmentTarget;environmentTarget=pmrem.fromScene(lightingScene,0,1,100000,{size:128});
+  scene.environment=environmentTarget.texture;scene.environmentRotation.set(0,0,0);scene.environmentIntensity=THREE.MathUtils.lerp(.35,.12,nightMix);previous?.dispose();
+ }
+ const ready=Promise.all(['kloppenheim_06_puresky_2k','belfast_sunset_puresky_2k','qwantani_night_puresky_2k'].map(name=>new HDRLoader().loadAsync(`/assets/${name}.hdr`))).then(textures=>{
+  maps=textures;
+  sunAngles=maps.map(texture=>{texture.mapping=THREE.EquirectangularReflectionMapping;const {data,width,height}=texture.image as {data:Uint16Array;width:number;height:number};let peak=-Infinity,index=0;for(let i=0;i<data.length;i+=4){const value=THREE.DataUtils.fromHalfFloat(data[i]);if(value>peak){peak=value;index=i/4;}}void height;return ((index%width)/width-.5)*Math.PI*2;});
+  scene.background=null;fallback.visible=false;mesh.visible=true;update(lastDirection,lastOvercast);
+ }).catch(error=>console.warn('Photographic sky unavailable; procedural fallback remains active',error));
+ return {update,ready,mesh};
+}

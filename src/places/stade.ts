@@ -1,0 +1,216 @@
+import * as T from 'three';
+import {Kit} from './kit';
+
+const chalk=0xf4f4e7,steel=0x90979d,red=0xb92831;
+const deck=14.5;
+
+// Mipmaps keep the thin white field markings continuous in elevated views.
+export function playingSurface(night:{value:number}){
+ const canvas=document.createElement('canvas');
+ canvas.width=120*16;canvas.height=80*16;
+ const c=canvas.getContext('2d')!;
+ c.translate(canvas.width/2,canvas.height/2);c.scale(16,16);
+ c.fillStyle='#315d31';c.fillRect(-60,-40,120,80);
+ for(let i=0;i<18;i++){
+  c.fillStyle=i%2?'#386d36':'#407539';
+  c.fillRect(-52.5+i*105/18,-34,105/18+.04,68);
+ }
+ c.strokeStyle=c.fillStyle='#fff';c.lineWidth=.18;
+ c.strokeRect(-52.5,-34,105,68);
+ c.fillRect(-.09,-34,.18,68);
+ function arc(x:number,z:number,r:number,a:number,b:number){
+  c.beginPath();c.arc(x,z,r,a,b);c.stroke();
+ }
+ arc(0,0,9.15,0,Math.PI*2);
+ for(const x of [-41.5,0,41.5])arc(x,0,.1,0,Math.PI*2);
+ const t=Math.acos(5.5/9.15);
+ for(let j=0;j<2;j++){
+  c.rotate(Math.PI);
+  arc(-41.5,0,9.15,-t,t);
+  c.strokeRect(-52.5,-20.16,16.5,40.32);
+  c.strokeRect(-52.5,-9.16,5.5,18.32);
+  arc(-52.5,-34,1,0,Math.PI/2);
+  arc(-52.5,34,1,-Math.PI/2,0);
+ }
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+ const mat=new T.MeshStandardMaterial({map,roughness:1});
+ mat.onBeforeCompile=shader=>{
+  shader.uniforms.uDusk=night;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   vec2 cut=vMapUv*vec2(3600.,2400.);
+   float fibre=fract(sin(dot(floor(cut),vec2(12.9898,78.233)))*43758.5453);
+   diffuseColor.rgb*=1.+.15*(fibre-.5)*(1.-smoothstep(.4,2.,length(fwidth(cut))));
+  `);
+  shader.fragmentShader='uniform float uDusk;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',
+   '#include <emissivemap_fragment>\n totalEmissiveRadiance+=uDusk*diffuseColor.rgb*.63;');
+ };
+ const field=new T.Mesh(new T.PlaneGeometry(120,80).rotateX(-Math.PI/2),mat);
+ field.position.set(1188.1,deck,-520.4);
+ field.rotation.y=Math.atan2(.4,.9165);
+ field.translateX(.3);field.translateZ(-.69);
+ field.receiveShadow=true;
+ return field;
+}
+
+function goalNets(k:Kit){
+ const tile=document.createElement('canvas');
+ tile.width=tile.height=64;
+ const ctx=tile.getContext('2d')!;
+ ctx.strokeStyle='#ffffff';ctx.lineWidth=5;
+ ctx.strokeRect(0,0,64,64);
+ const texture=new T.CanvasTexture(tile);
+ texture.wrapS=texture.wrapT=T.RepeatWrapping;
+ texture.anisotropy=4;
+ const vertices:number[]=[],uv:number[]=[],indices:number[]=[];
+ function panel(points:number[][],cols:number,rows:number){
+  const n=vertices.length/3;
+  for(const p of points)vertices.push(...p);
+  uv.push(0,0,cols,0,cols,rows,0,rows);
+  indices.push(n,n+1,n+2,n,n+2,n+3);
+ }
+ for(const s of [-1,1]){
+  const a=52.5*s,b=53.81*s,c=54.4*s,w=3.66;
+  panel([[a,2.45,-w],[a,2.45,w],[b,2.39,w],[b,2.39,-w]],52,9);
+  panel([[b,2.39,-w],[b,2.39,w],[c,.022,w],[c,.022,-w]],52,17);
+  for(const z of [-w,w]){
+   panel([[a,2.45,z],[b,2.39,z],[c,.022,z],[a,.022,z]],11,17);
+   k.bar([a,2.45,z],[b,2.39,z],.026,chalk);
+   k.bar([b,2.39,z],[c,.022,z],.024,chalk);
+   k.bar([a,.033,z],[c,.033,z],.028,chalk);
+  }
+  k.bar([c,.033,-w],[c,.033,w],.028,chalk);
+ }
+ const shape=new T.BufferGeometry();
+ shape.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ shape.setAttribute('uv',new T.Float32BufferAttribute(uv,2));shape.setIndex(indices);
+ const mesh=new T.Mesh(shape,new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:T.DoubleSide}));
+ mesh.name='Goal nets';
+ k.attach(mesh,[0,deck,0]);
+}
+
+function pitch(k:Kit){
+ k.box([0,deck-.35,0],[121,.5,81],0x315d31);
+ goalNets(k);
+ for(const s of [-1,1]){
+  for(const side of [-1,1]){
+   k.post([52.5*s,deck+1.24,3.66*side],.079,.079,2.47,chalk);
+   k.post([52.5*s,deck+.799,34*side],.022,.022,1.598,chalk,7);
+   k.box([52.5*s+.214,deck+1.437,34*side],[.431,.296,.016],red);
+   k.box([52.5*s+.214,deck+1.437,34*side],[.431,.091,.019],0x22212a);
+  }
+  k.box([s*52.5,deck+2.48,0],[.15,.15,7.47],chalk);
+  // Keep the space immediately behind the goal clear for the net.
+  for(const side of [-1,1]){
+   k.at([0,0,0],side*Math.PI/2,()=>{
+    for(let j=0;j<6;j++)board(k,s*(7.98+4.85*j),54.51,j);
+   });
+  }
+  k.at([0,0,0],s===1?0:Math.PI,()=>{
+   for(let j=0;j<20;j++)board(k,(j-9.5)*5.22,35.57,j);
+  });
+ }
+}
+
+function board(k:Kit,x:number,z:number,i:number){
+ const w=z>40?4.84:5.21;
+ k.box([x,deck+.474,z],[w,.948,.133],0x222329);
+ k.box([x,deck+.505,z-.072],[w-.047,.817,.019],i%4<2?0x9e1a27:0x2a3037);
+ for(let j=0;j<3;j++){
+  const u=x+(j-1)*.437;
+  k.bar([u-.19,deck+.285,z-.102],[u,deck+.74,z-.102],.052,chalk,5);
+  k.bar([u+.19,deck+.285,z-.102],[u,deck+.74,z-.102],.052,chalk,5);
+ }
+ k.box([x,deck+.964,z],[w,.049,.153],steel);
+}
+
+function seats(){
+ // A continuous folded shell, with a narrower curved top to the backrest.
+ const shape=new T.BufferGeometry();
+ shape.setAttribute('position',new T.Float32BufferAttribute([
+  -.211,.284,-.191,.211,.284,-.191,-.219,.255,.142,.219,.255,.142,
+  -.218,.544,.199,.218,.544,.199,-.156,.615,.192,.156,.615,.192,
+ ],3));
+ shape.setIndex([0,2,1,1,2,3,2,4,3,3,4,5,4,6,5,5,6,7]);
+ shape.computeVertexNormals();
+ const mesh=new T.InstancedMesh(shape,new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.77}),12000);
+ mesh.name='Maladière seating';
+ mesh.receiveShadow=true;mesh.count=0;
+ return mesh;
+}
+
+function stand(k:Kit,chairs:T.InstancedMesh,yaw:number,length:number,start:number){
+ const bays=Math.round(length/12),width=length/bays,n=Math.floor((width-1.15)/.49);
+ const seat=new T.Matrix4(),basis=new T.Matrix4().makeRotationY(yaw),tint=new T.Color();
+ for(let j=0;j<16;j++){
+  const y=deck+.76+j*.421,z=start+j*.756;
+  k.box([0,y-.31,z],[length,.62,.76],0x646263);
+  for(let i=0;i<bays;i++){
+   const x=width*(i+.5)-length/2;
+   k.box([x,y+.148,z+.04],[width-1.18,.241,.195],0x302e30);
+   k.box([x-width/2,y+.105,z+.18],[1.087,.21,.385],0xafa697);
+   for(let c=0;c<n;c++){
+    const slot=chairs.count++;
+    seat.makeTranslation(x+(c-(n-1)/2)*.49,y,z).premultiply(basis);
+    chairs.setMatrixAt(slot,seat);
+    const color=j===4||j===11?chalk:j===5||j===12?0x252227:(i+c+j)%4?red:0xcd3139;
+    chairs.setColorAt(slot,tint.setHex(color));
+   }
+  }
+ }
+ k.box([0,deck+.087,start-.61],[length,.91,.422],0x383539);
+ k.box([0,deck+7.013,start+12.93],[length,.183,2.66],0x635f60);
+}
+
+function corners(k:Kit){
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  k.box([sx*61.27,deck-.54,sz*42.14],[16.4,1,12.9],0x424348);
+  k.box([sx*62.1,deck+3.4,sz*48.88],[17.24,7.35,2.69],0x47464b);
+  k.box([sx*68.4,deck+3.4,sz*41.75],[2.65,7.35,11.74],0x47464b);
+  k.at([sx*59.9,0,sz*40.46],Math.atan2(sx,sz),()=>{
+   k.box([0,deck+3.84,0],[11.96,7.76,.7],0x343339);
+   for(let j=0;j<10;j++){
+    k.box([(j-4.5)*1.2,deck+4.39,-.39],[1.165,6.27,.12],j%2?0x902631:0x84212b);
+   }
+   k.box([0,deck+1.58,-.58],[4.74,3.19,.26],0x25262a);
+   k.box([0,deck+3.25,-.66],[5.14,.24,.51],chalk);
+   for(const s of [-1,1])k.box([s*2.47,deck+1.55,-.64],[.21,3.22,.5],steel);
+  });
+ }
+}
+
+function mast(k:Kit,x:number,z:number,y:number){
+ k.at([x,y,z],Math.atan2(-x,-z),()=>{
+  for(const s of [-1,1]){
+   for(const d of [-1,1])k.bar([s*1.72,0,d*1.72],[s*.95,13,d*.95],.105,steel);
+   for(let i=0;i<6;i++){
+    const a=i*2,b=a+2,r=1.72-.059*a;
+    k.bar([-r,a,s*r],[r-.12,b,s*(r-.12)],.066,steel);
+    k.bar([s*r,a,r],[s*(r-.12),b,.12-r],.066,steel);
+    k.bar([-r,a,s*r],[r,a,s*r],.067,steel);
+   }
+  }
+  k.box([0,13,.44],[5.64,2.95,.48],0x535861);
+  for(let i=-3;i<=3;i++)for(let j=-1;j<=1;j++)k.box([i*.77,13+j*.87,.79],[.58,.65,.21],chalk,'lamp');
+ });
+}
+
+export function stade(k:Kit){
+ k.at([1188.1,0,-520.4],Math.atan2(.4,.9165),()=>{
+  k.at([.3,0,-.69],0,()=>{
+   pitch(k);
+   corners(k);
+   const chairs=seats();
+   for(const s of [-1,1]){
+    const side=s>0?0:Math.PI,end=s*Math.PI/2;
+    k.at([0,0,0],side,()=>stand(k,chairs,side,107,36.4));
+    k.at([0,0,0],end,()=>stand(k,chairs,end,72,55.44));
+   }
+   k.attach(chairs,[0,0,0]);
+  });
+  for(const s of [-1,1]){
+   mast(k,-68.5,s*48.7-.7,23.4);
+   mast(k,69.4,s*48.7-.7,28.8);
+  }
+ });
+}

@@ -1,0 +1,61 @@
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
+
+type Quality='low'|'balanced'|'high';
+interface Options {excludeFromAO:()=>THREE.Object3D[]}
+
+/** Keep expensive geometry AO below the presentation resolution. */
+class CityAO extends GTAOPass {
+ resolutionScale=.5;
+ constructor(scene:THREE.Scene,camera:THREE.PerspectiveCamera,private exclusions:()=>THREE.Object3D[]){
+  super(scene,camera,1,1);
+  this.output=GTAOPass.OUTPUT.Default;
+  this.blendIntensity=.48;
+  this.updateGtaoMaterial({radius:3.5,thickness:1.5,distanceExponent:1.5,distanceFallOff:1,scale:1,samples:12,screenSpaceRadius:false});
+  this.updatePdMaterial({radius:5,rings:2,samples:8});
+ }
+ override setSize(width:number,height:number){super.setSize(Math.max(1,Math.round(width*(this.resolutionScale??.5))),Math.max(1,Math.round(height*(this.resolutionScale??.5))));}
+ override render(renderer:THREE.WebGLRenderer,write:THREE.WebGLRenderTarget,read:THREE.WebGLRenderTarget,delta:number,mask:boolean){
+  const hidden=new Map<THREE.Object3D,boolean>();
+  const exclude=(object:THREE.Object3D)=>{if(!hidden.has(object)){hidden.set(object,object.visible);object.visible=false;}};
+  for(const object of this.exclusions())exclude(object);
+  this.scene.traverse(object=>{if(object instanceof THREE.Mesh){const materials=Array.isArray(object.material)?object.material:[object.material];if(materials.some(m=>m.transparent))exclude(object);}});
+  // A Reflector must not run onBeforeRender while MeshNormalMaterial overrides
+  // the scene: its recursive render would replace the lake's colour reflection.
+  try{super.render(renderer,write,read,delta,mask);}finally{for(const [object,visible] of hidden)object.visible=visible;}
+ }
+}
+
+/** Linear HDR scene -> local occlusion -> restrained bloom -> ACES/sRGB once. */
+export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Scene,camera:THREE.PerspectiveCamera,options:Options){
+ renderer.info.autoReset=false;
+ const composer=new EffectComposer(renderer);
+ const renderPass=new RenderPass(scene,camera),ao=new CityAO(scene,camera,options.excludeFromAO);
+ const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.08,.3,2.5),antialias=new SMAAPass(),output=new OutputPass();
+ composer.addPass(renderPass);composer.addPass(ao);composer.addPass(bloom);composer.addPass(antialias);composer.addPass(output);
+ let quality:Quality='balanced',occlusionEnabled=true,bloomEnabled=true;
+ let width=renderer.getSize(new THREE.Vector2()).x,height=renderer.getSize(new THREE.Vector2()).y,pixelRatio=renderer.getPixelRatio();
+ function resize(w:number,h:number,ratio=renderer.getPixelRatio()){
+  width=w;height=h;pixelRatio=ratio;
+  composer.setPixelRatio(ratio);composer.setSize(w,h);
+ }
+ function setQuality(value:Quality){quality=value;ao.enabled=occlusionEnabled&&value!=='low';bloom.enabled=bloomEnabled&&value!=='low';antialias.enabled=value!=='low';ao.resolutionScale=value==='high'?.75:.5;resize(width,height,pixelRatio);}
+ function setEffects(effects:{occlusion:boolean;bloom:boolean}){occlusionEnabled=effects.occlusion;bloomEnabled=effects.bloom;ao.enabled=occlusionEnabled&&quality!=='low';bloom.enabled=bloomEnabled&&quality!=='low';}
+ function setNight(value:number){const n=THREE.MathUtils.clamp(value,0,1);bloom.strength=THREE.MathUtils.lerp(.08,.23,n);bloom.threshold=THREE.MathUtils.lerp(2.5,.9,n);}
+ resize(width,height,pixelRatio);
+ function render(moving=false){
+  renderer.info.reset();
+  const detailed=ao.enabled;
+  if(moving&&quality==='balanced')ao.enabled=false;
+  try{composer.render();}finally{ao.enabled=detailed;}
+ }
+ return {render,resize,setQuality,setNight,setEffects,
+  get quality(){return quality;},
+  dispose(){renderPass.dispose();ao.dispose();bloom.dispose();antialias.dispose();output.dispose();composer.dispose();}
+ };
+}

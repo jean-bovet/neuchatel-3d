@@ -1,0 +1,31 @@
+{
+  "origin": [
+    2561200,
+    1204500,
+    429
+  ],
+  "minX": -3000,
+  "minZ": -2500,
+  "width": 6000,
+  "depth": 5000,
+  "columns": 1024,
+  "rows": 1024,
+  "textureWidth": 1024,
+  "textureHeight": 1024,
+  "maxDistance": 150,
+  "encoding": "uint8: metres = value / 255 * maxDistance; land = 0",
+  "sampling": "Pixel centers, row-major north to south (local Z increasing)",
+  "url": "/data/shore-distance.bin",
+  "source": "Largest actual OSM Lac de Neuchâtel polygon in geography.json",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "purpose": "Visual proximity-to-shore tint proxy only; not bathymetry, measured depth or water transparency data.",
+  "bounds": {
+    "minX": -3000,
+    "minZ": -2500,
+    "width": 6000,
+    "depth": 5000
+  },
+  "dataUrl": "/data/shore-distance.bin",
+  "textureInterpretation": "Red normalized uint8, flipY=false; v=(localZ-minZ)/depth"
+}

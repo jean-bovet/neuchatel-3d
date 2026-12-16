@@ -1,0 +1,464 @@
+import {cityData} from './cityData';
+import * as THREE from 'three';
+import {destinations} from './destinations';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {Sky} from 'three/addons/objects/Sky.js';
+import {photographicSky} from './atmosphere';
+import {createWater} from './water';
+import {createTerrain,createRoads} from './terrain';
+import {loadDistricts} from './geography';
+import {prepareHill} from './hill';
+import {createPlaces,places} from './places';
+import {levelQuay} from './places/osterwald';
+import {levelBorel} from './places/borel';
+import {levelDuPeyrou} from './places/dupeyrou';
+import {restaurantGrade} from './places/restaurant';
+import {godetSurface} from './places/godet';
+import {gradeEsplanade} from './places/utopie';
+import {evoleGrade} from './places/evole';
+import {stationClock,stationGrade,stationSign,stationTrain} from './places/gare';
+import {postalClock} from './places/poste';
+import {basilicaClocks} from './places/rouge';
+import {createMarket} from './places/marche';
+import {centralStreets,terreaux,ecluse} from './places/streets';
+import {westStreets} from './places/west';
+import {vineyardPaths,vineyards} from './places/vines';
+import {plantDistrict,streetLanterns,type District} from './district';
+import {lampsOn,treesOn} from './hillLight';
+import {buildingData,loadBuildings,buildingNight} from './buildings';
+import {sampleHeight,type Geography} from './geography';
+import {createFarel} from './farel';
+import {solarDirection,swissInstant} from './solar';
+import {createVegetation,foliageTime} from './vegetation';
+import {fountainTime,breeze} from './places/fountain';
+import {setSeason} from './season';
+import {createActivity} from './activity';
+import {createRenderPipeline} from './renderPipeline';
+import {createDistantTerrain} from './distantTerrain';
+import {createHistoricSurfaces,type HistoricSurface} from './historicSurfaces';
+import './style.css';
+import './settings.css';
+
+document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland · 46.99° N / 6.93° E</p><h1>Neuchâtel</h1><small>Lake & stone · A measured city</small></header><div class="top-actions"><button id="capture" title="Save a screenshot">Photograph</button><button id="settings">Settings</button><button id="hide" title="Press H to restore">Hide</button></div><aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button><button data-view="panorama">Panorama</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span><span class="tag">Local · LV95</span></div></section><div class="status" id="status">Loading geographic data</div><div class="loading" id="loading"><h2>Neuchâtel</h2><p id="loading-message">Reading the landscape and its rooftops…</p></div>`;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
+document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin','<label>Date<input id="date" type="date" value="2026-06-21" aria-label="Swiss date"></label><label>Landmark<select id="landmark"><option value="">Choose a place</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">Railway station</option></select></label>');
+document.querySelector('#app')!.insertAdjacentHTML('beforeend','<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Sky: Poly Haven</div>');
+document.querySelector('.credits')!.insertAdjacentHTML('beforeend',' · <a href="/credits.html" target="_blank" rel="noopener">Data credits</a>');
+document.querySelector('[data-layer="vegetation"]')!.parentElement!.insertAdjacentHTML('afterend','<label><span>Activity</span><input type="checkbox" data-layer="activity" checked></label>');
+const firstLayer=document.querySelector('[data-layer]')!.parentElement!;
+const debugLayers=document.createElement('details');debugLayers.innerHTML='<summary>Geographic layers</summary>';firstLayer.before(debugLayers);
+if(debugLayers.previousElementSibling?.textContent==='Geographic layers')debugLayers.previousElementSibling.remove();
+document.querySelectorAll('[data-layer]').forEach(input=>debugLayers.append(input.parentElement!));
+document.querySelector('[data-layer="shadows"]')!.parentElement!.querySelector('span')!.textContent='Sun shadows';
+debugLayers.insertAdjacentHTML('beforeend','<label><span>Contact shadows</span><input type="checkbox" data-effect="occlusion" checked></label><label><span>Bloom</span><input type="checkbox" data-effect="bloom" checked></label><label><span>Distance haze</span><input type="checkbox" data-effect="haze" checked></label>');
+const settingsHeading=document.querySelector('#settings-panel > .tag')!;document.querySelector('#settings-panel')!.prepend(settingsHeading);
+document.querySelector('#settings-panel p:last-child')!.textContent='Free flight: drag to look. W/A/S/D to move, Q/E to rise or descend. Hold Shift to travel faster.';
+document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Tour des Prisons','prisons'),3);
+const dateInput=document.querySelector<HTMLInputElement>('#date')!;
+const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,1,300000);camera.position.set(80,20,400);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.maxPolarAngle=Math.PI*.52;controls.minDistance=8;controls.maxDistance=25000;controls.target.set(-150,44,-170);
+const ambient=new THREE.HemisphereLight(0xc6dcf3,0x81735b,2);scene.add(ambient);
+const sun=new THREE.DirectionalLight(0xffe3b0,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1700,right:1700,top:1700,bottom:-1700,near:1,far:6500});sun.shadow.bias=-.0002;sun.shadow.normalBias=.6;scene.add(sun,sun.target);
+const sky=new Sky();sky.scale.setScalar(90000);scene.add(sky);const skyU=sky.material.uniforms;skyU.turbidity.value=3;skyU.rayleigh.value=1.5;skyU.mieCoefficient.value=.005;skyU.mieDirectionalG.value=.82;
+const photoSky=photographicSky(scene,sky,renderer);
+function applySky(){photoSky.update(solarDirection(dateInput.value||'2026-06-21',+timeInput.value),document.querySelector<HTMLSelectElement>('#weather')!.value==='overcast');}
+const water=createWater(renderer);scene.add(water);const waterMaterial=water.material as THREE.ShaderMaterial;
+const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let buildingCount=0;let ready=false;
+const pipeline=createRenderPipeline(renderer,scene,camera,{excludeFromAO:()=>[water,sky,photoSky.mesh,...(layers.distant?[layers.distant]:[]),...(layers.vegetation?layers.vegetation.children.filter(c=>c.userData.excludeFromAO):[])]});
+let activity:ReturnType<typeof createActivity>|undefined;
+let regionalCredits='';
+const timeInput=document.querySelector<HTMLInputElement>('#time')!;
+timeInput.min='0';timeInput.max='23.95';timeInput.value='20.2';
+const postalTime=postalClock();
+const stationTime=stationClock();
+const basilicaTime=basilicaClocks();
+function updateSun(){
+ setSeason(layers.vegetation,dateInput.value);
+ const h=+timeInput.value,direction=solarDirection(dateInput.value||'2026-06-21',h);
+ const weather=document.querySelector<HTMLSelectElement>('#weather')!.value;
+ const daylight=THREE.MathUtils.smoothstep(direction.y,-.12,.25);
+ const overcast=weather==='overcast',haze=weather==='haze';
+ sun.position.copy(direction).multiplyScalar(4000).add(sun.target.position);
+ const sunClarity=THREE.MathUtils.smoothstep(direction.y,0,.65);
+ sun.color.setRGB(1,THREE.MathUtils.lerp(.58,.98,sunClarity),THREE.MathUtils.lerp(.32,.94,sunClarity));
+ sun.intensity=3*THREE.MathUtils.smoothstep(direction.y,-.01,.09)*(.65+.35*sunClarity)*(overcast?.18:1);sun.castShadow=direction.y>0;
+ ambient.intensity=.215+daylight*(overcast?1.105:.955);buildingNight.value=1-daylight;
+ pipeline.setNight(buildingNight.value);
+ skyU.sunPosition.value.copy(direction);skyU.turbidity.value=overcast?18:haze?8:3;
+ waterMaterial.uniforms.sunDirection.value.copy(direction);
+ waterMaterial.uniforms.lightLevel.value=.07+.93*daylight;
+ waterMaterial.uniforms.wind.value=breeze.value=overcast?1.8:1;
+ const fog=new THREE.Color().setHSL(.55-direction.y*.025,.16,.56+direction.y*.13);
+ const dusk=overcast?0:daylight*(1-THREE.MathUtils.smoothstep(direction.y,.05,.32));
+ // Warm grazing light and cool sky fill diverge as the sun reaches the ridge.
+ ambient.color.set(0xc6dcf3).lerp(new THREE.Color(0xb5cbff),dusk);
+ ambient.groundColor.set(0x81735b).lerp(new THREE.Color(0xe69869),dusk*.73)
+  .lerp(new THREE.Color(0x635d75),1-daylight);
+ ambient.intensity+=.245*dusk;
+ sun.color.g*=1.-.174*dusk;
+ sun.color.b*=1.-.244*dusk;
+ waterMaterial.uniforms.sunTint.value.copy(sun.color).multiplyScalar(sun.intensity);
+ // Retain the blue cast of distant ridges as the horizon warms.
+ fog.lerp(new THREE.Color(0xdf9e86),dusk*.82);
+ fog.lerp(new THREE.Color(0x111e32),1-daylight);distanceFog.color.copy(fog);
+ distanceFog.density=(haze?.0006:overcast?.00028:.00013+daylight*.000092)+dusk*.00047;
+ const clockText=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(swissInstant(dateInput.value||'2026-06-21',h));
+ document.querySelector('#clock')!.textContent=clockText;const [hours,minutes]=clockText.split(':').map(Number);timeInput.value=String(hours+minutes/60);
+ postalTime.setTime(hours+minutes/60);
+ for(const clock of basilicaTime)clock.setTime(hours+minutes/60);
+ stationTime.setTime(hours+minutes/60);
+ renderer.shadowMap.needsUpdate=true;applySky();
+}
+timeInput.oninput=updateSun;dateInput.onchange=updateSun;updateSun();
+async function init(){try{
+ const json=async<T,>(file:string):Promise<T>=>{
+  const r=await cityData('/data/'+file+'.json');
+  if(!r.ok)throw Error('Missing city data for '+file);
+  return r.json();
+ };
+ // District edge blending only needs the base terrain. Start it as soon as that arrives.
+ const [land,core,historic,credits,district,measured,plants]=await Promise.all([
+  json<Geography>('geography').then(async g=>{await loadDistricts(g);return g;}),
+  json<Pick<Geography,'terrain'>>('terrain-core'),
+  json<{polygons:HistoricSurface[]}>('historic-surfaces'),
+  fetch('/data/REGIONAL_CREDITS.txt').then(r=>{if(!r.ok)throw Error('Regional source credits missing');return r.text();}),
+  json<District>('district'),buildingData(),json<Parameters<typeof createVegetation>[1]>('vegetation')
+ ]);
+ geography=land;geography.coreTerrain=core.terrain;
+ geography.surfaceAreaIds=new Set(historic.polygons.map(p=>p.id));
+ regionalCredits=credits;
+ // Reflect only within the actual lake perimeter, not an infinite flooded plane.
+ const ring=geography.water.reduce((a,b)=>a.length>b.length?a:b,[] as number[][]);
+ const shape=new THREE.Shape(ring.map(([x,z])=>new THREE.Vector2(x,-z)));
+ water.geometry.dispose();water.geometry=new THREE.ShapeGeometry(shape);
+ const hill=await prepareHill(geography,district);
+ hillLayers=hill.setLayers;
+ levelQuay(geography);
+ levelBorel(geography);
+ levelDuPeyrou(geography);
+ restaurantGrade(geography);
+ geography.surfaceAreaIds.add(50675603);
+ gradeEsplanade(geography);
+ stationGrade(geography);
+ evoleGrade(geography);
+ const west=westStreets(geography);
+ const vinePaths=vineyardPaths(geography,plants.vineyards);
+ // The worker can assemble the surrounding mountains while we build the city.
+ const regionalTerrain=createDistantTerrain(geography);
+ layers.terrain=createTerrain(geography);layers.terrain.add(hill.terrain);
+ geography.surfaceAreaIds.add(1349177644); // footway through the paved market
+ for(const id of [45068587,45068588])geography.surfaceAreaIds.add(id); // garden paths on the Faubourg du Lac
+ for(const id of [31131505,1149417967,1149417970])geography.surfaceAreaIds.add(id); // Rue des Chavannes
+ const streets=centralStreets(geography);
+ const stationRoad=terreaux(geography);
+ const ecluseRoad=ecluse(geography);
+ const bayRoad=godetSurface(geography);
+ layers.roads=createRoads(geography);
+ layers.roads.add(...west,...vinePaths);
+ layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
+ layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
+ layers.buildings=loadBuildings(district,geography,measured);buildingCount=layers.buildings.userData.count;
+ const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight);
+ // Keep the measured skyline and waterfront in the moving lake reflection.
+ // Narrow inland features return for the settled frame and photo export.
+ reflectionExtras.push(layers.roads);
+ for(const name of ['Old town joinery','Residential chimney stacks','Maladière seating','harbour fittings','seyon','chavannes']){
+  const detail=layers.buildings.getObjectByName(name);
+  if(detail)reflectionExtras.push(detail);
+ }
+ layers.buildings.add(postalTime.dial);
+ for(const clock of basilicaTime)layers.buildings.add(clock.dial);
+ layers.buildings.add(stationSign());
+ layers.buildings.add(stationTime.dial);
+ for(const landmark of layers.buildings.userData.landmarks){
+  const target=landmark.cameraTarget as number[];
+  views[landmark.key]={position:[target[0]+95,target[1]+28,target[2]+115],target};
+  if(landmark.key==='prisons')views.prisons={position:[-257,65,-15],target:[-209,47,-82]};
+ }
+ Object.assign(views,monumentViews);
+ const farel=createFarel(geography);
+ layers.buildings.add(farel);
+ const {x:fx,y:fy,z:fz}=farel.position;
+ views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
+ layers.vegetation=createVegetation(geography,plants,measured.data);
+ layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
+ const trees=plantDistrict(district,geography,layers.vegetation);
+ sceneDetail=(camera,moving,maximum)=>{
+  trees(camera,moving,maximum);
+  fittings(camera,maximum);
+ };
+ setSeason(layers.vegetation,dateInput.value);
+ activity=createActivity(geography);layers.activity=activity.group;
+ activity.group.add(createMarket(geography,buildingNight));
+ activity.group.add(stationTrain(geography,buildingNight));
+ activity.group.add(streetLanterns(geography));
+ for(const [name,object] of Object.entries(layers))if(name!=='water')scene.add(object);
+ renderer.shadowMap.needsUpdate=true;ready=true;document.querySelector('#loading')!.classList.add('hidden');
+ previewMonument();
+ void regionalTerrain.then(terrain=>{layers.distant=terrain;terrain.visible=document.querySelector<HTMLInputElement>('[data-layer="terrain"]')!.checked;scene.add(terrain);wake();}).catch(error=>console.error('Regional terrain could not load',error));
+ wake();
+ }catch(error){document.querySelector('#loading-message')!.textContent=`${error instanceof Error?error.message:error}. See README for data preparation.`;console.error(error);}}
+void init();
+const views:Record<string,{position:number[];target:number[];fov?:number}>={lake:{position:[80,20,400],target:[-150,44,-170],fov:40},roofs:{position:[-480,290,40],target:[-270,65,-320]},port:{position:[950,150,460],target:[300,15,-40]},panorama:{position:[-800,1150,-1700],target:[200,0,700]}};
+views.station={position:[684.24,140,-504.43],target:[554.24,45,-694.43]};
+views.alps={position:[-40,175,-580],target:[2100,235,800],fov:34};
+views.chaumont={position:[2800,980,-4600],target:[200,30,1400]};
+const monumentViews={
+ terrace:{position:[-198,63,-105],target:[-164,51,-161],fov:51},
+ garden:{position:[-110,49,-147],target:[-116,41,-168],fov:54},
+ houses:{position:[-161,44.5,-135.2],target:[-148,39,-132],fov:55},
+ dusk:{position:[-209,74,-79],target:[-155,49,-173],fov:41},
+ night:{position:[-220,52,-133],target:[-190,50,-163],fov:54},
+ parviseglise:{position:[-231,61,-140],target:[-191,48,-160],fov:49},
+ ascent:{position:[-139,41,-142.6],target:[-161,37,-133.3],fov:52},
+ escalier:{position:[-112,36.1,-156.45],target:[-124,36.8,-156.3],fov:53},
+ landing:{position:[-189,37.4,-117],target:[-199,38.6,-137],fov:50},
+ bend:{position:[-128,45,-148],target:[-129,39,-161],fov:57},
+ cour:{position:[-114,50,-201],target:[-126,44,-210],fov:56},
+ hochberg:{position:[-90,43.25,-154],target:[-98.6,44.35,-177],fov:35},
+ collegiale:{position:[-151,70,-101],target:[-169,61,-175],fov:46},
+ portal:{position:[-214,50,-141],target:[-192,51,-162],fov:48},
+ chateau:{position:[-65,69,-126],target:[-122,48,-198],fov:39},
+ courtyard:{position:[-122,46,-197],target:[-129,51.4,-216],fov:58}
+};
+const monumentMenu=document.querySelector<HTMLSelectElement>('#landmark')!;
+monumentMenu.add(new Option('Collégiale · West portal','portal'),2);
+monumentMenu.add(new Option('Château · Courtyard','courtyard'),4);
+monumentMenu.add(new Option('Guillaume Farel','farel'),3);
+monumentMenu.add(new Option('Château · Armoiries','hochberg'),5);
+for(const [id,title] of [['parviseglise','Parvis de la Collégiale'],['ascent','Rue de la Collégiale'],['escalier','Escalier du Château'],['cour','Château · Paving'],['landing','Collégiale · Steps'],['bend','Château · Approach']]){
+ monumentMenu.add(new Option(title,id));
+}
+const districtHours:Record<string,number>={terrace:17,garden:13,houses:16,dusk:21.6,night:22.4};
+for(const [id,title] of Object.entries({terrace:'Church terrace',garden:'Château gardens',houses:'Old town façades',dusk:'Hill at dusk',night:'Parvis at night'})){
+ monumentMenu.add(new Option(title,id));
+}
+for(const {id,name,eye,target,fov,hour} of places){
+ views[id]={position:eye,target,fov};districtHours[id]=hour;
+ monumentMenu.add(new Option(name,id));
+}
+let previousDate:string|undefined;
+function setDistrictHour(key:string){
+ if(key==='automne'){
+  previousDate??=dateInput.value;
+  dateInput.value='2026-10-18';
+ }else if(previousDate!==undefined){
+  if(dateInput.value==='2026-10-18')dateInput.value=previousDate;
+  previousDate=undefined;
+ }
+ timeInput.value=String(districtHours[key]);updateSun();
+}
+function previewMonument(){
+ const key=location.hash.slice(1);
+ if(!ready||!Object.hasOwn(views,key))return;
+ monumentMenu.value=key;
+ if(!Object.hasOwn(monumentViews,key)&&!Object.hasOwn(districtHours,key)&&key!=='farel'){
+  goTo(key);return;
+ }
+ if(districtHours[key])setDistrictHour(key);
+ else {timeInput.value=key==='farel'?'10':key==='hochberg'?'11.5':['parviseglise','ascent','escalier','cour','landing','bend'].includes(key)?'14.5':'15.5';updateSun();}
+ goTo(key);
+}
+window.addEventListener('hashchange',previewMonument);
+document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Alpine panorama','alps'));
+document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Above Chaumont','chaumont'));
+monumentMenu.parentElement!.insertAdjacentHTML('afterend','<a class="study-link" href="/review/" target="_blank" rel="noopener">Browse all comparisons ↗</a>');
+monumentMenu.onchange=()=>{
+ const key=monumentMenu.value;
+ if(!key)return;
+ history.replaceState(null,'','#'+key);
+ previewMonument();
+};
+let transition:{name:string;start:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
+function goTo(name:string){wake();const v=views[name];tourInput.checked=false;controls.enabled=!fly;transition={name,start:performance.now(),from:camera.position.clone(),to:new THREE.Vector3(...v.position as [number,number,number]),targetFrom:controls.target.clone(),targetTo:new THREE.Vector3(...v.target as [number,number,number]),fovFrom:camera.fov,fovTo:v.fov||48};document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',(b as HTMLElement).dataset.view===name));}
+document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick=()=>{
+ monumentMenu.value='';
+ history.replaceState(null,'',location.pathname+location.search);
+ goTo(b.dataset.view!);
+});
+destinations(monumentMenu);
+document.querySelector<HTMLButtonElement>('#settings')!.onclick=()=>document.querySelector('#settings-panel')!.classList.toggle('hidden');
+document.querySelector<HTMLButtonElement>('#hide')!.onclick=()=>document.body.classList.add('ui-hidden');
+document.querySelector<HTMLButtonElement>('#capture')!.onclick=()=>{
+ reflectionDue=true;
+ const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),reflectionSize=water.getRenderTarget().width;
+ sceneDetail?.(camera,false,true);
+ try{
+  renderer.setPixelRatio(1);renderer.setSize(3840,Math.round(3840/camera.aspect),false);pipeline.resize(3840,Math.round(3840/camera.aspect),1);water.getRenderTarget().setSize(2048,2048);pipeline.render();
+  const image=document.createElement('canvas');image.width=renderer.domElement.width;image.height=renderer.domElement.height;
+  const ctx=image.getContext('2d')!;ctx.drawImage(renderer.domElement,0,0);ctx.font='18px sans-serif';ctx.fillStyle='#ffffff';ctx.shadowColor='#000000';ctx.shadowBlur=5;
+  ctx.fillText('© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)',28,image.height-24);
+  const sourceStatement=regionalCredits.match(/Bundesamt[\s\S]*?(?=\n\nVertical|$)/)?.[0]||regionalCredits;ctx.font='13px sans-serif';
+  const lines:string[]=[];let line='';for(const word of sourceStatement.split(/\s+/)){const candidate=line?`${line} ${word}`:word;if(ctx.measureText(candidate).width>image.width-56&&line){lines.push(line);line=word;}else line=candidate;}if(line)lines.push(line);
+  ctx.fillStyle='#ffffff';lines.forEach((text,i)=>ctx.fillText(text,28,image.height-46-(lines.length-1-i)*17));
+  const a=document.createElement('a');a.download=`neuchatel-${Date.now()}.png`;a.href=image.toDataURL('image/png');a.click();
+ }finally{sceneDetail?.(camera,false,quality.value==='high');renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);pipeline.resize(size.x,size.y,ratio);water.getRenderTarget().setSize(reflectionSize,reflectionSize);}
+};
+document.querySelector<HTMLSelectElement>('#quality')!.onchange=e=>{const q=(e.target as HTMLSelectElement).value as 'low'|'balanced'|'high';renderer.setPixelRatio(q==='high'?Math.min(devicePixelRatio,2):q==='low'?1:Math.min(devicePixelRatio,1.5));const size=q==='high'?1536:q==='low'?512:1024;water.getRenderTarget().setSize(size,size);pipeline.setQuality(q);pipeline.resize(innerWidth,innerHeight);};
+document.querySelector<HTMLSelectElement>('#weather')!.onchange=updateSun;
+document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(c=>c.onchange=()=>{if(c.dataset.layer==='shadows')renderer.shadowMap.enabled=c.checked;else if(layers[c.dataset.layer!])layers[c.dataset.layer!].visible=c.checked;if(c.dataset.layer==='terrain'&&layers.distant)layers.distant.visible=c.checked;renderer.shadowMap.needsUpdate=true;});
+document.querySelectorAll<HTMLInputElement>('[data-effect]').forEach(c=>c.onchange=()=>{pipeline.setEffects({occlusion:document.querySelector<HTMLInputElement>('[data-effect="occlusion"]')!.checked,bloom:document.querySelector<HTMLInputElement>('[data-effect="bloom"]')!.checked});scene.fog=document.querySelector<HTMLInputElement>('[data-effect="haze"]')!.checked?distanceFog:null;});
+let fly=false;document.querySelector<HTMLSelectElement>('#navigation')!.onchange=e=>{fly=(e.target as HTMLSelectElement).value==='fly';controls.enabled=!fly&&!tourInput.checked;};
+renderer.domElement.tabIndex=0;
+let looking=false;
+renderer.domElement.addEventListener('pointerdown',e=>{renderer.domElement.focus();if(fly&&e.button===0){looking=true;renderer.domElement.setPointerCapture(e.pointerId);}});
+renderer.domElement.addEventListener('pointerup',()=>{looking=false;});
+renderer.domElement.addEventListener('pointermove',e=>{if(!fly||!looking)return;transition=undefined;const angles=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');angles.y-=e.movementX*.003;angles.x=THREE.MathUtils.clamp(angles.x-e.movementY*.003,-1.5,1.5);camera.quaternion.setFromEuler(angles);});
+document.querySelector<HTMLInputElement>('#fullscreen')!.onchange=async e=>{try{if((e.target as HTMLInputElement).checked)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();}catch{(e.target as HTMLInputElement).checked=false;}};
+document.addEventListener('fullscreenchange',()=>{document.querySelector<HTMLInputElement>('#fullscreen')!.checked=!!document.fullscreenElement;});
+const keys=new Set<string>();window.addEventListener('keydown',e=>{if((e.target as HTMLElement).matches('input,select'))return;keys.add(e.code);if(e.code==='KeyH')document.body.classList.toggle('ui-hidden');});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
+renderer.domElement.addEventListener('dblclick',e=>{const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const candidates:THREE.Object3D[]=[];for(const layer of Object.values(layers))if(layer.visible)layer.traverseVisible(child=>{if(child instanceof THREE.Mesh)candidates.push(child);});const hits=ray.intersectObjects(candidates,false);if(hits.length){controls.target.copy(hits[0].point);if(fly)camera.lookAt(hits[0].point);}});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);pipeline.resize(innerWidth,innerHeight);});
+let frames=0,lastStats=0,lastFrame=0;const velocity=new THREE.Vector3();
+const tourInput=document.querySelector<HTMLInputElement>('#tour')!;
+let tourPath:THREE.CatmullRomCurve3|undefined,tourTarget:THREE.CatmullRomCurve3|undefined,tourStart=0;
+tourInput.onchange=()=>{if(tourInput.checked){const poses=Object.values(views).slice(0,4);tourPath=new THREE.CatmullRomCurve3([camera.position.clone(),...poses.map(p=>new THREE.Vector3(...p.position as [number,number,number]))],true,'centripetal');tourTarget=new THREE.CatmullRomCurve3([controls.target.clone(),...poses.map(p=>new THREE.Vector3(...p.target as [number,number,number]))],true,'centripetal');tourStart=performance.now();transition=undefined;controls.enabled=false;}else{controls.enabled=!fly;}};
+// Keep the shadow map stationary while orbiting. Recenter only after a pan.
+const shadowFocus=new THREE.Vector3();
+let shadowSize=1700;
+function updateShadowExtent(){
+ const distance=camera.position.distanceTo(controls.target);
+ // At street level one shadow texel covers 8 cm. Keep the same texture
+ // allocation and use hysteresis when crossing into neighbourhood views.
+ const size=distance<(shadowSize===80?63:52)?80:
+  distance<(shadowSize===208?285:240)?208:
+  distance<(shadowSize===570?805:740)?570:1700;
+ if(size===shadowSize&&(size===1700||controls.target.distanceTo(shadowFocus)<size*.32))return;
+ shadowSize=size;
+ sun.position.sub(sun.target.position);
+ if(size<1700){
+  shadowFocus.copy(controls.target).divideScalar(16).round().multiplyScalar(16);
+  sun.target.position.copy(shadowFocus);
+ }
+ else sun.target.position.set(0,0,0);
+ sun.position.add(sun.target.position);
+ Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size});
+ sun.shadow.camera.updateProjectionMatrix();
+ sun.shadow.radius=size===80?1.32:size===208?1.12:.85;
+ sun.shadow.bias=size===80?-.000008:size===208?-.000022:size===570?-.000068:-.0002;
+ sun.shadow.normalBias=size===80?.061:size===208?.13:size===570?.32:.8;
+ renderer.shadowMap.needsUpdate=true;
+}
+const quality=document.querySelector<HTMLSelectElement>('#quality')!;
+quality.options[0].text='Ultra';
+quality.options[2].text='Battery Saver';
+quality.parentElement!.insertAdjacentHTML('afterend','<label><span>Animate when still</span><input type="checkbox" id="continuous"></label>');
+const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
+const status=document.querySelector('#status')!;
+let request=0,until=0,nextAmbient=0;
+function schedule(){
+ if(ready&&!document.hidden&&!request)request=requestAnimationFrame(animate);
+}
+function wake(){
+ const now=performance.now();
+ nextAmbient=0;
+ if(!request&&ready){
+  lastFrame=lastStats=now;frames=0;
+  status.textContent=buildingCount.toLocaleString()+' measured buildings';
+ }
+ until=now+(quality.value==='low'?300:1800);
+ schedule();
+}
+// Damping emits change events until the orbit has actually settled.
+controls.addEventListener('change',wake);
+for(const event of ['input','change','keydown','keyup','resize','pointerdown','wheel'])
+ window.addEventListener(event,wake,{capture:true,passive:true});
+window.addEventListener('pointermove',()=>{if(looking)wake();});
+THREE.DefaultLoadingManager.onLoad=()=>{performance.mark('city-assets-loaded');wake();};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){cancelAnimationFrame(request);request=0;keys.clear();velocity.set(0,0,0);}
+ else wake();
+});
+// Keep rippling the water but reuse the last reflection between updates when stationary.
+let reflectionDue=true,lastReflection=-Infinity;
+let movingMirror=false;
+const reflectionExtras:THREE.Object3D[]=[];
+const restoreMirror:THREE.Object3D[]=[];
+const mirror=water.onBeforeRender;
+water.onBeforeRender=function(...args){
+ if(!reflectionDue)return;
+ if(movingMirror)for(const o of reflectionExtras)if(o.visible){
+  restoreMirror.push(o);o.visible=false;
+ }
+ try{mirror.apply(this,args);}finally{
+  for(const o of restoreMirror)o.visible=true;
+  restoreMirror.length=0;
+ }
+ lastReflection=performance.now();
+};
+const previousView=new THREE.Matrix4(),previousProjection=new THREE.Matrix4();
+let sceneDetail:ReturnType<typeof plantDistrict>|undefined;
+let hillLayers:((land:boolean,streets:boolean)=>void)|undefined;
+function renderCity(now:number){
+ hillLayers?.(layers.terrain.visible,layers.roads.visible);
+ camera.updateMatrixWorld();
+ const changed=!previousView.equals(camera.matrixWorld)||!previousProjection.equals(camera.projectionMatrix);
+ previousView.copy(camera.matrixWorld);
+ previousProjection.copy(camera.projectionMatrix);
+ const moving=!!transition||tourInput.checked||changed&&now<until;
+ reflectionDue=quality.value==='high'||changed||now<until||renderer.shadowMap.needsUpdate||now-lastReflection>100;
+ sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high');
+ movingMirror=moving&&quality.value!=='high';
+ try{pipeline.render(moving);}finally{movingMirror=false;}
+}
+function animate(now:number){
+ if(document.hidden){request=0;return;}
+ // Ambient motion needs fewer redraws than orbit, flight or a camera tour.
+ // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
+ const ambientOnly=continuous.checked&&now>=until&&!transition&&!tourInput.checked&&
+  !(fly&&(keys.size||velocity.lengthSq()>.001))&&quality.value!=='high';
+ if(ambientOnly){
+  const interval=1000/(quality.value==='low'?20:30);
+  if(now+.6<nextAmbient){request=requestAnimationFrame(animate);return;}
+  nextAmbient=(Math.abs(now-nextAmbient)>interval?now:nextAmbient)+interval;
+ }else{
+  nextAmbient=0;
+  if(quality.value==='low'&&now-lastFrame<31){request=requestAnimationFrame(animate);return;}
+ }
+ const dt=Math.max(0,Math.min((now-lastFrame)/1000,ambientOnly?.1:.05));
+ lastFrame=now;
+ waterMaterial.uniforms.time.value+=dt;foliageTime.value+=dt;
+ if(layers.activity?.visible)fountainTime.value+=dt;
+ const arriving=transition&&now-transition.start>=2200&&['autobus','flaneurs','arret','pedalier','courses','regate','rame','voitures','virageauto'].includes(transition.name);
+ if(transition){
+  const f=THREE.MathUtils.clamp((now-transition.start)/2200,0,1),s=f*f*(3-2*f);
+  camera.position.lerpVectors(transition.from,transition.to,s);controls.target.lerpVectors(transition.targetFrom,transition.targetTo,s);
+  camera.fov=THREE.MathUtils.lerp(transition.fovFrom,transition.fovTo,s);camera.updateProjectionMatrix();camera.lookAt(controls.target);
+  activity?.cue(transition.name,waterMaterial.uniforms.time.value,(1-f)*2.2);
+  if(f===1)transition=undefined;
+ }
+ if(fly&&!transition&&!tourInput.checked){
+  const direction=new THREE.Vector3();camera.getWorldDirection(direction);
+  const right=new THREE.Vector3().crossVectors(direction,camera.up).normalize(),desired=new THREE.Vector3();
+  const speed=keys.has('ShiftLeft')?250:85;
+  if(keys.has('KeyW'))desired.add(direction);if(keys.has('KeyS'))desired.sub(direction);
+  if(keys.has('KeyD'))desired.add(right);if(keys.has('KeyA'))desired.sub(right);
+  if(keys.has('KeyE'))desired.y+=1;if(keys.has('KeyQ'))desired.y-=1;
+  if(desired.lengthSq()>0)desired.normalize().multiplyScalar(speed);
+  velocity.lerp(desired,1-Math.exp(-dt*4));camera.position.addScaledVector(velocity,dt);
+  if(ready){const t=geography.terrain;const {x,z}=camera.position;if(x>t.minX&&x<t.minX+t.width&&z>t.minZ&&z<t.minZ+t.depth)camera.position.y=Math.max(camera.position.y,2,sampleHeight(geography,x,z)+2);}
+  controls.target.copy(camera.position).addScaledVector(direction,100);
+ }else if(!fly&&!tourInput.checked){
+  velocity.set(0,0,0);
+  // Keep upward-looking street presets stable when orbit controls take over.
+  // Tighten back to the usual limit as the camera orbits above its target.
+  const {x,y,z}=camera.position,t=controls.target;
+  const polar=Math.atan2(Math.hypot(x-t.x,z-t.z),y-t.y);
+  controls.maxPolarAngle=Math.max(Math.PI*.52,polar+1e-8);
+  controls.update();
+ }
+ if(tourInput.checked&&tourPath&&tourTarget){const u=(Math.max(0,now-tourStart)/120000)%1;camera.position.copy(tourPath.getPointAt(u));controls.target.copy(tourTarget.getPoint(u));camera.lookAt(controls.target);}
+ if(arriving)until=now;
+ activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);
+ lampsOn.value=layers.activity?.visible?buildingNight.value:0;
+ treesOn.value=layers.vegetation?.visible?1:0;
+ updateShadowExtent();renderCity(now);frames++;
+ request=0;
+ const moving=transition||tourInput.checked||(fly&&(keys.size||velocity.lengthSq()>.001));
+ if(moving||continuous.checked||now<until){
+  if(now-lastStats>1500){status.textContent=buildingCount.toLocaleString()+' measured buildings · '+Math.round(frames*1000/(now-lastStats))+' FPS';lastStats=now;frames=0;}
+  schedule();
+ }else status.textContent=buildingCount.toLocaleString()+' measured buildings · At rest';
+}
+Object.assign(window,{neuchatel:{scene,camera,controls,renderer,pipeline,layers,goTo,get ready(){return ready;}}});

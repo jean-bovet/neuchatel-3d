@@ -1,0 +1,83 @@
+import {cityData} from './cityData';
+import * as THREE from 'three';
+import {lightWater} from './cityLight';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+export function createWater(renderer:THREE.WebGLRenderer){
+ const water=new Reflector(new THREE.PlaneGeometry(90000,90000),{textureWidth:1024,textureHeight:1024,clipBias:.004});
+ water.rotation.x=-Math.PI/2;water.position.y=.05;
+ const material=water.material as THREE.ShaderMaterial;
+ material.uniforms.time={value:0};material.uniforms.sunDirection={value:new THREE.Vector3()};material.uniforms.sunTint={value:new THREE.Color()};material.uniforms.wind={value:1};material.uniforms.lightLevel={value:1};
+ const fallback=new THREE.DataTexture(new Uint8Array([255]),1,1,THREE.RedFormat);fallback.needsUpdate=true;
+ material.uniforms.shoreMap={value:fallback};material.uniforms.shoreBounds={value:new THREE.Vector4(-3000,-2500,6000,5000)};material.uniforms.shoreMax={value:150};
+ void fetch('/data/shore-distance.json').then(r=>{if(!r.ok)throw Error('Shore-distance field unavailable');return r.json();}).then(async data=>{
+  const response=await cityData(String(data.dataUrl));if(!response.ok)throw Error('Shore field binary unavailable');const buffer:ArrayBuffer=await response.arrayBuffer();
+  const bytes=new Uint8Array(buffer);if(bytes.length!==data.columns*data.rows)throw Error('Shore field sample count mismatch');
+  const texture=new THREE.DataTexture(bytes,data.columns,data.rows,THREE.RedFormat);texture.minFilter=texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
+  material.uniforms.shoreMap.value=texture;material.uniforms.shoreMax.value=data.maxDistance;const b=data.bounds;material.uniforms.shoreBounds.value.set(b.minX,b.minZ,b.width,b.depth);fallback.dispose();water.userData.shorelineReady=true;
+ }).catch(error=>console.warn(error));
+ material.vertexShader=`uniform mat4 textureMatrix; varying vec4 mirrorCoord; varying vec3 worldPosition; void main(){vec4 world=modelMatrix*vec4(position,1.);worldPosition=world.xyz;mirrorCoord=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*world;}`;
+ material.fragmentShader=`
+uniform sampler2D tDiffuse;uniform sampler2D shoreMap;uniform vec4 shoreBounds;uniform float shoreMax;
+uniform float time;uniform float wind;uniform float lightLevel;uniform vec3 sunDirection;uniform vec3 sunTint;
+varying vec4 mirrorCoord;varying vec3 worldPosition;
+float lakeHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float lakeNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lakeHash(i),lakeHash(i+vec2(1.,0.)),f.x),mix(lakeHash(i+vec2(0.,1.)),lakeHash(i+vec2(1.,1.)),f.x),f.y);}
+void main(){
+ vec2 p=worldPosition.xz;
+ vec2 q=p+vec2(lakeNoise(p*.013+time*.018),lakeNoise(p*.011-vec2(time*.013,0.)))*2.4;
+ float footprint=max(length(dFdx(p)),length(dFdy(p)));vec2 slope=vec2(0.);
+ // Incommensurate directions and a slowly warped domain break visible wave rows.
+ for(int i=0;i<8;i++){
+  float k=float(i),angle=.35+k*2.39996323;
+  vec2 direction=vec2(cos(angle),sin(angle));float frequency=.065*pow(1.58,k);
+  float resolved=1.-smoothstep(.8,2.0,footprint*frequency);
+  float phase=dot(q,direction)*frequency+time*sqrt(9.81*frequency)*.45+k*1.73;
+  slope+=direction*cos(phase)*(.018/(1.+k*.12))*resolved;
+ }
+ slope+=vec2(lakeNoise(q*.7+time*.13)-.5,lakeNoise(q*.61-time*.11)-.5)*.025;
+ // Break up long reflected silhouettes with shorter wind-driven ripples.
+ // Fade frequencies above the projected pixel footprint before sampling.
+ float nearWave=1.-smoothstep(.17,1.35,footprint);
+ vec2 gust=vec2(.79,-.61);
+ float fetch=.35+.65*lakeNoise(q*.085+time*.048*gust);
+ float ripple=sin(dot(q,gust)*9.8+time*4.2+3.*lakeNoise(q*.75));
+ slope+=gust*ripple*fetch*.034*nearWave;
+ slope+=vec2(lakeNoise(q*3.+gust*time*.66),lakeNoise(q*4.-gust*time*.53))*.051*nearWave-.0255*nearWave;
+ // Short capillary waves break up reflected trees and the waterline.
+ // Attenuate the pattern once a pixel spans more than one crest.
+ float fineWave=1.-smoothstep(.035,.174,footprint);
+ vec2 crosswind=vec2(.61,.79);
+ vec2 phase=vec2(dot(q,gust)*21.,dot(q,crosswind)*28.);
+ vec2 crests=sin(phase+vec2(6.7,-7.6)*time+3.*sin(q.yx*2.8+time));
+ slope+=fineWave*(gust*crests.x+crosswind*crests.y)*(.009+.026*fetch);
+ slope*=wind;vec3 n=normalize(vec3(-slope.x,1.,-slope.y)),v=normalize(cameraPosition-worldPosition);
+ float fresnel=.02037+.97963*pow(1.-max(dot(v,n),0.),5.);
+ vec3 lateral=normalize(vec3(v.z,0.,-v.x)+vec3(.00001,0.,0.));
+ vec2 bend=vec2(dot(slope,lateral.xz),dot(slope,v.xz));
+ vec2 uv=mirrorCoord.xy/mirrorCoord.w+bend*vec2(.092,.31);
+ vec3 reflected=texture2D(tDiffuse,clamp(uv,.001,.999)).rgb;
+ reflected=reflected/(vec3(1.)+reflected*.7)*vec3(.68,.86,.94);
+ vec2 shoreUV=(p-shoreBounds.xy)/shoreBounds.zw;
+ float shore=shoreMax;if(all(greaterThanEqual(shoreUV,vec2(0.)))&&all(lessThanEqual(shoreUV,vec2(1.))))shore=texture2D(shoreMap,shoreUV).r*shoreMax;
+ float shallows=1.-smoothstep(.5,14.,shore);
+ float bed=lakeNoise(p*.79)*.6+lakeNoise(p*2.36)*.4;
+ vec3 base=mix(vec3(.026,.142,.124),vec3(.014,.079,.122),smoothstep(0.,80.,shore));
+ vec3 shallowsTint=mix(vec3(.122,.267,.187),vec3(.053,.234,.193),smoothstep(.2,6.,shore));
+ base=mix(base,shallowsTint*(.53+bed*.84),shallows)*lightLevel;
+ if(shallows>.01&&nearWave>.0){
+  vec2 sand=p*4.32+slope*3.2;
+  float a=sin(sand.x+sin(sand.y+time*.88)*1.3+time*.52);
+  float b=sin(dot(sand,vec2(.47,.88))+.93*sin(sand.x-time*.73));
+  float glint=pow(max(0.,1.-abs(a+b*.74)),9.);
+  base+=sunTint*vec3(.043,.061,.039)*glint*shallows*nearWave*max(0.,sunDirection.y);
+ }
+ float sparkle=pow(max(dot(reflect(-sunDirection,n),v),0.),max(180.,420./(wind*wind)))*.95;
+ vec3 col=mix(base,reflected,min(.924,fresnel*.85+.123))+sunTint*sparkle;
+ float wash=(1.-smoothstep(.2,1.9,shore))*smoothstep(.54,.84,lakeNoise(q*1.72+time*.24));
+ col=mix(col,vec3(.48,.6,.56)*lightLevel,wash*.33);
+ float haze=1.-exp(-length(cameraPosition-worldPosition)*.000035);col=mix(col,vec3(.48,.58,.61)*lightLevel,haze*.4);gl_FragColor=vec4(col,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`;
+ lightWater(material);void renderer;return water;
+}

@@ -1,0 +1,56 @@
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+
+const paths=JSON.parse(readFileSync('src/packed.json','utf8'));
+const server=await preview({preview:{host:'127.0.0.1',port:4178,strictPort:true}});
+const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
+try{
+ const notices=readFileSync('dist/NOTICES.txt','utf8');
+ for(const file of ['node_modules/three/LICENSE','node_modules/suncalc/LICENSE','public/data/REGIONAL_CREDITS.txt'])
+  assert.ok(notices.includes(readFileSync(file,'utf8').trim()),file);
+ const {files}=JSON.parse(readFileSync('dist/map-source.json','utf8'));
+ assert.ok(files['public/data/geography.json'].roads.length);
+ assert.equal(files['src/places/jardinData.ts'],readFileSync('src/places/jardinData.ts','utf8'));
+ for(const [path,entry] of Object.entries(files))
+  if(entry.base64)assert.deepEqual(Buffer.from(entry.base64,'base64'),readFileSync(path));
+ mkdirSync('test-results',{recursive:true});
+ const cases=[];
+ for(const pack of [true,false]){
+  const colorScheme=pack?'light':'dark';
+  const page=await browser.newPage({colorScheme,viewport:{width:1000,height:650}});
+  const errors=[],requested=new Set();
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{
+   if(r.status()>=400)errors.push(r.url());
+   requested.add(new URL(r.url()).pathname);
+  });
+  if(!pack)await page.addInitScript(()=>Object.defineProperty(window,'DecompressionStream',{value:undefined}));
+  await page.goto('http://127.0.0.1:4178/#chateau');
+  await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
+  // The worker has its own global scope and may support decoding independently.
+  for(const name of paths.filter(s=>s!=='distant-water-mask.bin')){
+   const path='/data/'+name;
+   assert.ok(requested.has(path+(pack?'.pack':'')),path);
+   assert.ok(!requested.has(path+(pack?'':'.pack')),path);
+  }
+  const result=await page.evaluate(()=>{
+   const n=neuchatel;
+   return [n.layers.buildings.userData.count,n.layers.vegetation.userData.districtTrees,n.layers.distant.children.length];
+  });
+  cases.push(result);
+  assert.ok(!requested.has('/map-source.json'));
+  await page.screenshot({path:'test-results/city-'+colorScheme+'.png'});
+  await page.setViewportSize({width:pack?950:390,height:820});
+  await page.goto('http://127.0.0.1:4178/credits.html');
+  await page.waitForFunction(()=>document.querySelector('#regional').textContent.includes('TINITALY'));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:'test-results/credits-'+colorScheme+'.png',fullPage:true});
+  console.log(pack,result);
+  assert.deepEqual(errors,[]);
+  await page.close();
+ }
+ assert.deepEqual(cases[0],cases[1]);
+}finally{await browser.close();server.httpServer.close()}

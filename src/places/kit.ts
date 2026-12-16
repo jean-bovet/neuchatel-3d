@@ -1,0 +1,136 @@
+import * as T from 'three';
+import {glazing} from '../glazing';
+import {registerLamp,litGround} from '../cityLight';
+import {Batch,cylinder,unitBox} from './batch';
+import {sampleHeight,type Geography} from '../geography';
+
+export type P=[number,number,number];
+export type XY=[number,number];
+export const stone=0xc9ab79, cream=0xeadbc0,iron=0x37413d,oak=0x79472c,glass=0x253a40;
+export type Finish='solid'|'pane'|'glass'|'lamp'|'leaves'|'asphalt';
+export type Maker=(kit:Kit)=>void;
+const V=T.Vector3;
+
+/** Local x is right and +z faces the viewer. Units are metres. */
+export class Kit {
+ details:T.Object3D[]=[];
+ trees:number[][]=[];
+ ground?:Kit;
+ close?:Kit;
+ fine(draw:(local:Kit)=>void){
+  const local=this.close??=new Kit(this.g);
+  local.basis=this.basis;
+  draw(local);
+ }
+ get pavement():Kit{return this.ground??=new Kit(this.g);}
+ private batches:Record<Finish,Batch>={solid:new Batch(),pane:new Batch(),glass:new Batch(),lamp:new Batch(),leaves:new Batch(),asphalt:new Batch()};
+ private basis=new T.Matrix4();
+ private seed=737;
+ get solidVertexCount(){return this.batches.solid.vertexCount;}
+ constructor(public g:Geography){}
+ random(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296;}
+ height(x:number,z:number){return sampleHeight(this.g,x,z,true);}
+ attach(object:T.Object3D,p:P,yaw=0){
+  object.position.set(...p);object.rotation.y=yaw;
+  object.applyMatrix4(this.basis);this.details.push(object);
+ }
+ at(p:P,yaw:number,fn:()=>void){
+  const saved=this.basis;
+  this.basis=saved.clone().multiply(new T.Matrix4().makeRotationY(yaw).setPosition(...p));
+  fn();this.basis=saved;
+ }
+ add(geo:T.BufferGeometry,p:P,color:number,kind:Finish='solid',size?:P,rotation?:T.Quaternion){
+  if(kind==='solid'&&(color===glass||color===0x31404b))kind='glass';
+  const matrix=new T.Matrix4();
+  if(rotation)matrix.makeRotationFromQuaternion(rotation);
+  if(size)matrix.scale(new V(...size));
+  matrix.setPosition(...p).premultiply(this.basis);
+  this.batches[kind].add(geo,matrix,color);
+ }
+ box(p:P,size:P,color:number,kind:Finish='solid'){this.add(unitBox,p,color,kind,size);}
+ post(p:P,base:number,top:number,h:number,color:number,n=12,kind:Finish='solid'){
+  if(base===top&&base>0)return this.add(cylinder(n),p,color,kind,[base,h,base]);
+  this.add(new T.CylinderGeometry(top,base,h,n),p,color,kind);
+ }
+ bar(a:P,b:P,r:number,color:number,n=7,top=r){
+  const v=new V(...b).sub(new V(...a));
+  if(v.length()<.0001)return;
+  const h=v.length(),rotation=new T.Quaternion().setFromUnitVectors(new V(0,1,0),v.normalize());
+  const tapered=top!==r;
+  const shape=tapered?new T.CylinderGeometry(top,r,h,n):cylinder(n);
+  this.add(shape,new V(...a).lerp(new V(...b),.5).toArray(),color,'solid',tapered?undefined:[r,h,r],rotation);
+ }
+ arch(x:number,y:number,z:number,w:number,h:number,pointed=false,fill=glass){
+  const r=w/2,s=h-r*(pointed?1.36:1);
+  const line=new T.Shape();line.moveTo(-r,0);line.lineTo(r,0);line.lineTo(r,s);
+  if(pointed){line.quadraticCurveTo(r,s+r*.74,0,h);line.quadraticCurveTo(-r,s+r*.74,-r,s);}
+  else line.absarc(0,s,r,0,Math.PI,false);
+  line.lineTo(-r,0);
+  this.add(new T.ShapeGeometry(line,10),[x,y,z],fill);
+  const curve=line.getPoints(10).slice(1);
+  const path=new T.CatmullRomCurve3(curve.map(p=>new V(p.x,p.y,0)));
+  this.add(new T.TubeGeometry(path,36,.078,7),[x,y,z+.07],stone);
+ }
+ lamp(x:number,y:number,z:number,h=3.5){
+  const point=new V(x,y,z).applyMatrix4(this.basis);
+  registerLamp(point.x,point.z);
+  this.post([x,y+h/2,z],.074,.044,h,iron,7);
+  this.post([x,y+.26,z],.16,.105,.53,iron,8);
+  this.post([x,y+h+.21,z],.136,.23,.48,0xffe7bb,6,'lamp');
+  this.post([x,y+h+.51,z],.32,.06,.19,iron,6);
+  this.post([x,y+h+.65,z],.054,.04,.12,iron,6);
+ }
+ bench(x:number,y:number,z:number,yaw:number){
+  this.at([x,y,z],yaw,()=>{
+   for(const s of [-.7,.7]){
+    for(const t of [-.2,.2])this.box([s,.21,t],[.075,.55,.07],iron);
+    this.bar([s,.4,-.21],[s,.98,-.32],.034,iron);
+   }
+   for(let i=0;i<4;i++)this.box([0,.49,i*.144-.217],[1.92,.064,.125],oak);
+   for(let i=0;i<3;i++)this.box([0,.67+i*.134,-.25-i*.029],[1.92,.106,.048],oak);
+  });
+ }
+ build(name:string,night:{value:number}){
+  const group=new T.Group();group.name=name;
+  if(this.details.length)group.add(...this.details);
+  for(const kind of Object.keys(this.batches) as Finish[]){
+   const geometry=this.batches[kind].build();if(!geometry)continue;
+   const glazed=kind==='pane'||kind==='glass';
+   const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:glazed?.25:.89});
+   material.shadowSide=T.BackSide;
+   const paving=name.endsWith(' paving');
+   material.customProgramCacheKey=()=>'place-'+kind+paving;
+   material.onBeforeCompile=s=>{
+    s.uniforms.uDusk=night;
+    s.vertexShader='varying vec3 vPlace;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPlace='+(glazed?'(modelMatrix*vec4(position,1.)).xyz':'position')+';');
+    if(kind==='asphalt')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec2 grain=vPlace.xz*32.;
+     float noise=fract(sin(dot(floor(grain),vec2(12.9898,78.233)))*43758.5453);
+     diffuseColor.rgb*=1.+(noise-.5)*.21*(1.-smoothstep(.4,2.,length(fwidth(grain))));
+    `);
+    else if(paving)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec2 paver=mat2(.94,.342,-.342,.94)*vPlace.xz/vec2(.39,.24);
+     paver.x+=.5*mod(floor(paver.y),2.);
+     float noise=fract(sin(dot(floor(paver),vec2(12.9898,78.233)))*43758.5453);
+     vec2 edge=min(fract(paver),1.-fract(paver));
+     float visible=1.-smoothstep(.3,1.1,length(fwidth(paver)));
+     float seam=1.-smoothstep(.0,.068,min(edge.x,edge.y));
+     diffuseColor.rgb*=1.+visible*((noise-.5)*.138-.29*seam);
+    `);
+    s.fragmentShader='varying vec3 vPlace;uniform float uDusk;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      totalEmissiveRadiance+=uDusk*${kind==='lamp'?'vec3(4.,2.14,.65)':kind==='pane'?'vec3(.63,.35,.15)':'diffuseColor.rgb*vec3(.14,.09,.048)'};
+    `);
+    if(glazed)s.fragmentShader=s.fragmentShader
+     .replace('#include <common>','#include <common>\n'+glazing)
+     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      totalEmissiveRadiance+=windowSky(vPlace,inverseTransformDirection(normal,viewMatrix),uDusk);`);
+   };
+   if(paving)litGround(material);
+   const mesh=new T.Mesh(geometry,material);mesh.name=name+' '+kind;mesh.castShadow=!paving&&(kind==='solid'||kind==='leaves');mesh.receiveShadow=true;
+   group.add(mesh);
+  }
+  return group;
+ }
+}

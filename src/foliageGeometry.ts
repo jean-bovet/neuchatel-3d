@@ -1,0 +1,76 @@
+import * as THREE from 'three';
+
+/** Original repeatable branch sprays: 40 cards / 80 triangles per canopy. */
+export function createCanopyGeometry(conifer=false,cards=40):THREE.BufferGeometry {
+ let state=conifer?27183:104729;
+ const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const positions:number[]=[],uvs:number[]=[];
+ const center=new THREE.Vector3(),normal=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3();
+ for(let i=0;i<cards;i++){
+  const angle=i*2.3999632297+random()*.45;
+  if(conifer){
+   const tier=Math.floor(i/5),height=-.85+tier*.23;
+   const radius=(1-tier*.105)*(.5+random()*.16);
+   center.set(Math.cos(angle)*radius,height+(random()-.5)*.17,Math.sin(angle)*radius);
+   normal.set(Math.cos(angle)*.72,.7,Math.sin(angle)*.72).normalize();
+  }else{
+   const y=1-2*(i+.5)/cards,r=Math.sqrt(1-y*y),radius=.55+random()*.3;
+   center.set(Math.cos(angle)*r*radius,y*.82,Math.sin(angle)*r*radius);
+   normal.copy(center).normalize().lerp(new THREE.Vector3(random()-.5,random()-.5,random()-.5).normalize(),.35).normalize();
+  }
+  // Use a stable local basis with a varied roll; cards occupy the entire crown.
+  right.crossVectors(normal,Math.abs(normal.y)>.95?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)).normalize();
+  up.crossVectors(right,normal).normalize();
+  const roll=random()*Math.PI*2,c=Math.cos(roll),s=Math.sin(roll),r0=right.clone();
+  right.multiplyScalar(c).addScaledVector(up,s);up.multiplyScalar(c).addScaledVector(r0,-s);
+  const halfWidth=conifer?.22+(1-Math.floor(i/5)/8)*.2+random()*.06:.34+random()*.15;
+  const halfHeight=conifer?.35+random()*.1:.34+random()*.12;
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  for(const index of [0,1,2,0,2,3]){
+   const [x,y]=corners[index],p=center.clone().addScaledVector(right,x*halfWidth).addScaledVector(up,y*halfHeight);
+   positions.push(p.x,p.y,p.z);uvs.push((x+1)/2,(y+1)/2);
+  }
+ }
+ const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ const sphere=geometry.boundingSphere!;geometry.translate(-sphere.center.x,-sphere.center.y,-sphere.center.z);geometry.scale(1/sphere.radius,1/sphere.radius,1/sphere.radius);geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ return geometry;
+}
+
+/** Hand-drawn alpha sprig; neutral leaf tint preserves per-instance greens. */
+export function createLeafTexture():THREE.CanvasTexture {
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+ const context=canvas.getContext('2d')!;
+ let state=65537;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ context.lineCap='round';
+ // Multiple fine stems and irregular paired leaves avoid square card silhouettes.
+ for(let branch=0;branch<7;branch++){
+  const baseX=128+(random()-.5)*35,baseY=211+(random()-.5)*20;
+  const endX=29+branch*32+(random()-.5)*22,endY=31+random()*55;
+  context.strokeStyle='rgba(155,159,139,.92)';context.lineWidth=2.1;
+  context.beginPath();context.moveTo(baseX,baseY);context.quadraticCurveTo((baseX+endX)/2+12,(baseY+endY)/2,endX,endY);context.stroke();
+  const dx=endX-baseX,dy=endY-baseY,length=Math.hypot(dx,dy),nx=-dy/length,ny=dx/length;
+  for(let leaf=1;leaf<=8;leaf++){
+   const t=leaf/9;
+   for(const side of [-1,1]){
+    const x=baseX+dx*t+nx*side*(8+random()*8),y=baseY+dy*t+ny*side*(8+random()*8);
+    const shade=182+Math.round(random()*64),rotation=Math.atan2(dy,dx)+side*.75;
+    context.save();context.translate(x,y);context.rotate(rotation);
+    context.fillStyle=`rgb(${shade},${Math.min(255,shade+5)},${Math.max(0,shade-12)})`;
+    context.beginPath();context.ellipse(0,0,10+random()*5,4.5+random()*2.7,0,0,Math.PI*2);context.fill();
+    context.strokeStyle='rgba(128,142,119,.45)';context.lineWidth=.8;context.beginPath();context.moveTo(-8,0);context.lineTo(8,0);context.stroke();context.restore();
+   }
+  }
+ }
+ // Distribute short sprays through the whole card; a dense irregular envelope
+ // keeps the tree from reading as a hollow fan of long branches.
+ for(let leaf=0;leaf<110;leaf++){
+  const theta=random()*Math.PI*2,r=Math.sqrt(random());
+  const x=128+Math.cos(theta)*r*105,y=127+Math.sin(theta)*r*104;
+  const shade=176+Math.round(random()*75);
+  context.save();context.translate(x,y);context.rotate(random()*Math.PI);
+  context.fillStyle=`rgb(${shade},${Math.min(255,shade+5)},${shade-10})`;
+  context.beginPath();context.ellipse(0,0,8+random()*6,4+random()*3,0,0,Math.PI*2);context.fill();context.restore();
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;texture.name='Original procedural leaf sprig';return texture;
+}
