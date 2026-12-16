@@ -331,7 +331,6 @@ window.addEventListener('hashchange',previewMonument);
 monumentMenu.add(new Option('Panorama','panorama'));
 document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Alpine panorama','alps'));
 document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Above Chaumont','chaumont'));
-monumentMenu.parentElement!.insertAdjacentHTML('afterend','<a class="study-link" href="/review/" target="_blank" rel="noopener">Browse all comparisons ↗</a>');
 monumentMenu.onchange=()=>{
  const key=monumentMenu.value;
  if(!key)return;

@@ -40,11 +40,9 @@ body:not(.ui-hidden) #restore-hint{display:none}
 @media(max-width:600px){.controls{bottom:40px}.credits{right:12px;font-size:8.5px}}
 @media(max-width:800px){.status{display:none}}
 @media(max-width:600px){.settings{top:170px;max-height:calc(100vh - 380px)}.controls .row{justify-content:center}.views{justify-content:center}.time{max-width:330px}}
-.settings .study-link{display:block;color:#f2e1b5;font-size:13px;margin:10px 0 16px}
 .settings label:has(#landmark){display:grid;grid-template-columns:1fr;gap:6px}
 .settings #landmark{width:100%;max-width:100%}
 @media(max-width:600px){
  .settings{max-height:calc(100dvh - 402px);padding:15px}
  .settings label{margin:10px 0;align-items:center}
- .settings .study-link{margin:8px 0 12px}
 }

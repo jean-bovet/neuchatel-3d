@@ -36,6 +36,7 @@ try{
   assert.equal(await page.locator('#network-warning').count(),0,'localhost is a secure context');
   assert.equal(await page.isChecked('#continuous'),false);
   assert.equal(await page.isChecked('#tour'),false);
+  assert.equal(await page.locator('a[href^="/review/"]').count(),0);
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
   // The worker has its own global scope and may support decoding independently.
   for(const name of paths.filter(s=>s!=='distant-water-mask.bin')){
