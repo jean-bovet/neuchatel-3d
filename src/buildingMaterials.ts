@@ -120,7 +120,10 @@ if(vBuilding.z< -1.5){
   float shutterX=abs(abs(bay.x)-width-.11);
   float stile=smoothstep(.048,.053+fwidth(cell.x),shutterX);
   float brace=smoothstep(.206,.213+fwidth(cell.y),abs(bay.y));
-  float slats=1.+.29*cos(cell.y*159.)*(1.-smoothstep(.006,.024,fwidth(cell.y)));
+  float room=architectureHash(floor(cell)+vBuilding.z*79.);
+  shutterColor*=.81+.32*fract(room*7.);
+  float spacing=mix(133.,176.,fract(vBuilding.z*47.));
+  float slats=1.+.29*cos(cell.y*spacing)*(1.-smoothstep(.006,.024,fwidth(cell.y)));
   slats=mix(slats,1.53,max(stile,brace));
   float hinge=1.-smoothstep(.005,.009+fwidth(cell.y),abs(abs(bay.y)-.181));
   slats*=1.-.62*hinge;
@@ -144,13 +147,18 @@ if(vBuilding.z< -1.5){
   float edgeShade=architectureBox(vec2(shutterX,bay.y+.013),vec2(.072,.261),max(fwidth(cell),vec2(.001)));
   diffuseColor.rgb*=1.-.26*edgeShade*masks.w*step(.28,fract(vBuilding.z*43.7));
   diffuseColor.rgb = mix(diffuseColor.rgb, shutterColor * slats, masks.z * masks.w);
-  float room = architectureHash(floor(cell) + vBuilding.z * 79.);
   vec3 glass = mix(vec3(.032, .052, .058), vec3(.09, .12, .13), room);
-  float curtain=step(.61,room)*step(.38+.39*fract(room*15.),fract(cell.y));
-  float fold=.77+.23*cos(bay.x*126.)*(1.-smoothstep(.01,.04,fwidth(cell.x)));
-  glass=mix(glass,vec3(.39,.32,.23)*fold,curtain*.54);
+  vec2 fabric=bay-shift*1.35;
+  float curtain=step(.68,room)*smoothstep(.25,.39,abs(fabric.x)+.17*fract(room*19.)+.14);
+  float fold=.79+.21*cos(fabric.x*126.)*(1.-smoothstep(.01,.04,fwidth(cell.x)));
+  float blind=step(room,.29)*smoothstep(-.015,.015,fabric.y+.15-.31*fract(room*23.));
+  float ribs=.86+.14*cos(fabric.y*177.)*(1.-smoothstep(.006,.026,fwidth(cell.y)));
+  vec3 linen=mix(vec3(.48,.36,.24),vec3(.49,.53,.52),fract(room*37.));
+  glass=mix(glass,linen*fold,curtain*.72);
+  glass=mix(glass,linen*ribs,blind*.88);
   glass*=.36+.64*reveal;
   glass=mix(stone*mix(.36,.64,step(0.,shift.y)),glass,paneAccess);
+  paneAccess*=1.-.56*blind-.24*curtain;
   // A soft dark reveal and the brighter stone sill suggest recessed openings.
   diffuseColor.rgb *= 1. - masks.y * masks.w * .13;
   diffuseColor.rgb = mix(diffuseColor.rgb, glass, masks.x * masks.w);
