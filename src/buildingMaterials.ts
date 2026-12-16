@@ -52,6 +52,7 @@ vec4 architectureMasks(vec2 cell, float seed) {
 
 const wallColor = `
 float skyAccess=1.;
+float paneAccess=1.;
 vec3 architectureN = normalize(vArchitectureNormal);
 if(vBuilding.z< -1.5){
  if(vBuilding.z== -2.25)diffuseColor.rgb=vArchitecturePosition.y>22.8&&distance(vArchitecturePosition.xz,vec2(267.1,-54.6))>6.6?vec3(.09,.104,.11):vec3(.65,.425,.211);
@@ -130,6 +131,15 @@ if(vBuilding.z< -1.5){
   float recess=1.-smoothstep(-.015,.083,jamb);
   float resolved=1.-smoothstep(.018,.085,max(fwidth(cell.x),fwidth(cell.y)));
   skyAccess*=1.-resolved*(.55*recess*masks.x+.24*masks.y);
+  // Project a recessed pane onto the opening. The bay axis can run
+  // either way along a wall, so recover its sign from screen derivatives.
+  vec3 sight=normalize(cameraPosition-vArchitecturePosition);
+  vec2 tangent=vec2(architectureN.z,-architectureN.x);
+  float along=dot(vArchitecturePosition.xz,tangent);
+  float axis=sign(dFdx(along)*dFdx(cell.x)+dFdy(along)*dFdy(cell.x));
+  vec2 shift=vec2(axis*dot(sight.xz,tangent),sight.y)*(.046*resolved/max(.36,abs(dot(sight,architectureN))));
+  vec2 depth=vec2(width,.235)-abs(bay-shift);
+  paneAccess=smoothstep(-.003,.012+fwidth(cell.y),min(depth.x,depth.y));
   float reveal=smoothstep(.001,.029+fwidth(cell.y),min(inset.x,inset.y));
   float edgeShade=architectureBox(vec2(shutterX,bay.y+.013),vec2(.072,.261),max(fwidth(cell),vec2(.001)));
   diffuseColor.rgb*=1.-.26*edgeShade*masks.w*step(.28,fract(vBuilding.z*43.7));
@@ -140,6 +150,7 @@ if(vBuilding.z< -1.5){
   float fold=.77+.23*cos(bay.x*126.)*(1.-smoothstep(.01,.04,fwidth(cell.x)));
   glass=mix(glass,vec3(.39,.32,.23)*fold,curtain*.54);
   glass*=.36+.64*reveal;
+  glass=mix(stone*mix(.36,.64,step(0.,shift.y)),glass,paneAccess);
   // A soft dark reveal and the brighter stone sill suggest recessed openings.
   diffuseColor.rgb *= 1. - masks.y * masks.w * .13;
   diffuseColor.rgb = mix(diffuseColor.rgb, glass, masks.x * masks.w);
@@ -339,8 +350,10 @@ if (abs(nightN.y) < .35 && vBuilding.z>=0.) {
   vec2 aa=max(fwidth(cell),vec2(.001));
   float clearPane=architectureBox(fract(cell)-vec2(.5,.53),vec2(w-.021,.205),aa);
   float frame=bar.x*bar.y*clearPane*masks.w;
-  totalEmissiveRadiance += windowSky(vArchitecturePosition,nightN,uCityNight)*masks.x*masks.w*frame;
-  totalEmissiveRadiance += lightColor * masks.x * frame * occupied * uCityNight * .87;
+  vec3 reflection=windowSky(vArchitecturePosition,nightN,uCityNight);
+  float silver=1.05+.54*fract(room*13.+step(.5,fract(cell.x))*.21);
+  totalEmissiveRadiance += masks.x*frame*paneAccess*(
+    reflection*silver*masks.w+lightColor*occupied*uCityNight*.87);
 }`,
       );
     }
