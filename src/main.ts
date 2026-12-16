@@ -15,6 +15,7 @@ import {godetSurface} from './places/godet';
 import {stationClock,stationSign,stationTrain} from './places/gare';
 import {postalClock} from './places/poste';
 import {basilicaClocks} from './places/rouge';
+import {diesseClocks} from './places/diesseTower';
 import {createMarket} from './places/marche';
 import {centralStreets,terreaux,ecluse} from './places/streets';
 import {westStreets} from './places/west';
@@ -113,7 +114,7 @@ const timeInput=document.querySelector<HTMLInputElement>('#time')!;
 timeInput.min='0';timeInput.max='23.95';timeInput.value='20.2';
 const postalTime=postalClock();
 const stationTime=stationClock();
-const basilicaTime=basilicaClocks();
+const towerClocks=[...basilicaClocks(),...diesseClocks()];
 function softenShadows(){
  // PCF radius is in texels. Avoid metre-wide blur on the overview map.
  const extent=sun.shadow.camera.right;
@@ -166,7 +167,7 @@ function updateSun(){
  const clockText=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(swissInstant(dateInput.value||'2026-06-21',h));
  document.querySelector('#clock')!.textContent=clockText;const [hours,minutes]=clockText.split(':').map(Number);timeInput.value=String(hours+minutes/60);
  postalTime.setTime(hours+minutes/60);
- for(const clock of basilicaTime)clock.setTime(hours+minutes/60);
+ for(const clock of towerClocks)clock.setTime(hours+minutes/60);
  stationTime.setTime(hours+minutes/60);
  renderer.shadowMap.needsUpdate=true;applySky();
 }
@@ -227,7 +228,7 @@ async function init(){try{
   if(detail)reflectionExtras.push(detail);
  }
  layers.buildings.add(postalTime.dial);
- for(const clock of basilicaTime)layers.buildings.add(clock.dial);
+ for(const clock of towerClocks)layers.buildings.add(clock.dial);
  layers.buildings.add(stationSign());
  layers.buildings.add(stationTime.dial);
  for(const landmark of layers.buildings.userData.landmarks){

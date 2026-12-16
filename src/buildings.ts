@@ -115,6 +115,18 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
     for(let i=range.firstVertex;i<end;i++)if(position.getY(i)>40)position.setY(i,35.75);
    }
    if(!roof&&building.id.startsWith('ID_1FE475'))seed.fill(-3,range.firstVertex,end);
+   if(building.id.startsWith('ID_204BD7')){
+    // Preserve the windows on the adjoining house in the same survey mesh.
+    for(let i=range.firstVertex;i<end;i+=3){
+     let x=0,z=0;
+     for(let j=i;j<i+3;j++){
+      x+=(position.getX(j)+33.027)/3;
+      z+=(position.getZ(j)+140.651)/3;
+     }
+     if(Math.max(Math.abs(.7325*x-.6809*z),Math.abs(.6809*x+.7325*z))<3.41)
+      seed.fill(roof?-7:-3,i,i+3);
+    }
+   }
    if(roof&&building.id.startsWith('ID_2C5CB9')){
     for(let i=range.firstVertex;i<end;i++)g.getAttribute('color').setXYZ(i,.155,.066,.044);
    }

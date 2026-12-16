@@ -9,6 +9,7 @@ import {halles} from './halles';
 import {pury} from './pury';
 import {bank} from './bank';
 import {latin} from './latin';
+import {diesseTower} from './diesseTower';
 import {harbour} from './harbour';
 import {restaurant,cafebain,restaurantGrade} from './restaurant';
 import {galets} from './galets';
@@ -64,6 +65,7 @@ Object.assign(makers,{montee,hopital,faubourglac,regional,clos,coteau,borel,litt
 makers.ecluse=stopSigns;
 makers.bcn=bank;
 makers.latin=latin;
+makers.cadran=diesseTower;
 export const places=views;
 export function makePlace(id:string,g:Geography){
  const kit=new Kit(g);
