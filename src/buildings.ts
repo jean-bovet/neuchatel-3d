@@ -58,6 +58,9 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
    base.fill(building.bounds[1],range.firstVertex,end);
    height.fill(building.bounds[4]-building.bounds[1],range.firstVertex,end);
    seed.fill(ramparts.has(building.id)?-1:seedFor(building.id),range.firstVertex,end);
+   // Place Pury 4 has its own dressed elevations and a slate mansard.
+   if(building.id==='ID_111CACD1-FA5F-4C21-B6D0-63BE1BE5E9FC')
+    seed.fill(roof?-7:-3,range.firstVertex,end);
    if(building.id.startsWith('ID_174B61'))seed.fill(-4,range.firstVertex,end);
    if(roof&&building.id.startsWith('ID_BF5F17'))seed.fill(-4,range.firstVertex,end);
    if(building.id.startsWith('ID_0932BD'))seed.fill(roof?-7:-9,range.firstVertex,end);

@@ -7,6 +7,7 @@ import views from '../stages.json';
 
 import {halles} from './halles';
 import {pury} from './pury';
+import {bank} from './bank';
 import {harbour} from './harbour';
 import {restaurant,cafebain,restaurantGrade} from './restaurant';
 import {galets} from './galets';
@@ -60,6 +61,7 @@ export function gradePlaces(g:Geography){
 const makers:Record<string,Maker>={cloister,halles,pury,harbour,dupeyrou,prison,banneret,osterwald,mah,numa,ville,temple,poste,portplace,seyon,marche,pavillon,gare,quais,rouge,utopie,esplanade,rivage,uni,ofs,stade,jardin,treille,giratoires,hotelrue,avenue,balcons,rochette,evole,vauseyon,chavannes};
 Object.assign(makers,{montee,hopital,faubourglac,regional,clos,coteau,borel,littorail,godet,restaurant,galets,cafebain});
 makers.ecluse=stopSigns;
+makers.bcn=bank;
 export const places=views;
 export function makePlace(id:string,g:Geography){
  const kit=new Kit(g);

@@ -124,10 +124,27 @@ export class Kit {
    const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:glazed?.25:.89});
    material.shadowSide=T.BackSide;
    const paving=name.endsWith(' paving');
-   material.customProgramCacheKey=()=>'place-'+kind+paving;
+   const limestone=name==='bcn'&&kind==='solid';
+   material.customProgramCacheKey=()=>'place-'+kind+paving+limestone;
    material.onBeforeCompile=s=>{
     s.uniforms.uDusk=night;
     s.vertexShader='varying vec3 vPlace;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPlace='+(glazed?'(modelMatrix*vec4(position,1.)).xyz':'position')+';');
+    if(limestone)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec3 p=vPlace;
+     vec2 wall=vec2(dot(p.xz,vec2(.414,-.9103)),p.y);
+     vec2 course=wall/vec2(1.23,.525);
+     course.x+=.5*mod(floor(course.y),2.);
+     vec2 seam=abs(fract(course+.5)-.5);
+     vec2 aa=max(fwidth(course),vec2(.001));
+     vec2 bed=smoothstep(vec2(.002),vec2(.01)+aa,seam);
+     float block=fract(sin(dot(floor(course),vec2(47.32,91.73)))*43758.545);
+     float pores=fract(sin(dot(floor(p*39.),vec3(37.2,93.4,12.6)))*43758.545);
+     float stone=smoothstep(.08,.28,diffuseColor.r-diffuseColor.b);
+     float visible=1.-smoothstep(.07,.34,length(aa));
+     diffuseColor.rgb*=1.+stone*(visible*((block-.5)*.095-.19*(1.-bed.x*bed.y))
+      +.19*(pores-.5)*(1.-smoothstep(.012,.045,length(fwidth(p))))-.035);
+    `);
     if(kind==='asphalt')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
      vec2 roadXZ=vPlace.xz;

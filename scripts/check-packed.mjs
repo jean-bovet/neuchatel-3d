@@ -36,6 +36,7 @@ try{
   assert.equal(await page.locator('#network-warning').count(),0,'localhost is a secure context');
   assert.equal(await page.isChecked('#continuous'),false);
   assert.equal(await page.isChecked('#tour'),false);
+  assert.ok(await page.evaluate(()=>neuchatel.layers.buildings.getObjectByName('bcn solid')?.geometry.attributes.position.count>0));
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
   // The worker has its own global scope and may support decoding independently.
   for(const name of paths.filter(s=>s!=='distant-water-mask.bin')){
@@ -154,6 +155,12 @@ try{
    await page.keyboard.press('h');
    assert.ok(await page.getByRole('button',{name:'Save a screenshot'}).isVisible());
    assert.equal(await page.locator('.views [data-view="panorama"]').count(),0);
+   await page.click('#browse-places');
+   await page.getByRole('searchbox').fill('Banque Cantonale');
+   await page.click('[data-place="bcn"]');
+   assert.equal(new URL(page.url()).hash,'#bcn');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest')&&Math.abs(neuchatel.camera.position.x-51.945)<.1);
+   await page.screenshot({path:'test-results/bank.png'});
    await page.click('#browse-places');
    await page.click('[data-place="panorama"]');
    assert.equal(new URL(page.url()).hash,'#panorama');
