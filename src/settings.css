@@ -1,9 +1,20 @@
 .settings input[type="date"]{width:145px;max-width:100%;background:#23383c;color:#f2f1e9;border:1px solid #ffffff30;border-radius:5px;padding:5px;font:inherit;color-scheme:dark}
 .credits{position:absolute;bottom:7px;left:12px;font-size:9px;color:#e6eeec;text-shadow:0 1px 3px #000;line-height:1.4}.credits a{color:inherit}.ui-hidden .credits{display:none}
 .settings summary{cursor:pointer;font-size:12px;padding:4px 0;color:#e6d9bb}.settings details[open]{margin-bottom:15px}
+.top-actions button{display:grid;place-items:center;height:44px;min-width:44px;padding:0 14px;font-size:14px;background:#13262be6;box-shadow:0 2px 8px #07161922}
+.top-actions button:is(#settings,#capture){padding:0;width:44px}
+.top-actions svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.top-actions button:hover{background:#264149}
+.top-actions button[aria-expanded=true]{background:#eed4a3;color:#152a31}
+#restore-hint{position:fixed;left:50%;bottom:max(30px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);box-sizing:border-box;padding:12px 18px;border:1px solid #ffffff30;border-radius:24px;pointer-events:none;text-align:center;font-size:14px;line-height:1.4;background:#13262bef;color:#fff}
+body:not(.ui-hidden) #restore-hint{display:none}
 #settings-panel{z-index:3}
 #settings-panel.report-open{width:min(328px,calc(100vw - 36px));max-height:calc(100dvh - 105px);background:#13262bf5}
-@media(max-width:610px){#settings-panel.report-open{top:60px;max-height:calc(100dvh - 80px)}}
+@media(max-width:610px){
+ #app .top-actions{top:12px}
+ #settings-panel,#settings-panel.report-open{top:64px;max-height:calc(100dvh - 98px)}
+ #app:has(#settings[aria-expanded=true]) :is(header,.controls){display:none}
+}
 #show-performance{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:14px;color:#f2dfb2;border-color:#eccd8c80;background:#eccd8c14;font-size:14px;font-weight:600}
 #show-performance::after{content:'+';font-size:17px}
 #show-performance[aria-expanded=true]::after{content:'−'}

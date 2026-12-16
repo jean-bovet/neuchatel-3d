@@ -132,6 +132,22 @@ try{
     assert.ok(requested.has(nightSky));
     assert.equal(await lakeTime(),stopped,'sky change restarted ambient motion');
    }
+   await page.click('#hide');
+   assert.ok(await page.isVisible('#restore-hint'));
+   await page.mouse.move(400,300);
+   await page.mouse.down();
+   await page.mouse.move(490,300,{steps:5});
+   await page.mouse.move(400,300,{steps:5});
+   await page.mouse.up();
+   await page.mouse.wheel(0,150);
+   assert.ok(await page.isHidden('#settings'),'drag and zoom should keep controls hidden');
+   await page.mouse.click(450,300);
+   assert.ok(await page.isVisible('#settings'));
+   assert.ok(await page.isHidden('#restore-hint'));
+   await page.keyboard.press('h');
+   assert.ok(await page.isHidden('#capture'));
+   await page.keyboard.press('h');
+   assert.ok(await page.getByRole('button',{name:'Save a screenshot'}).isVisible());
   }
   await page.setViewportSize({width:pack?950:390,height:820});
   await page.goto('http://127.0.0.1:4178/credits.html');

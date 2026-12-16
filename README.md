@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open [the city](http://127.0.0.1:5173/) or jump to [the Château](http://127.0.0.1:5173/#chateau). Drag to orbit, scroll to zoom, right-drag to pan and double-click to focus. Press H to hide or restore the controls.
+Open [the city](http://127.0.0.1:5173/) or jump to [the Château](http://127.0.0.1:5173/#chateau). Drag to orbit, scroll to zoom, right-drag to pan and double-click to focus. Press H to toggle the controls or select Hide. A single tap or click brings them back. Dragging and zooming keep them hidden.
 
 ## Build and test
 

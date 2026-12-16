@@ -48,7 +48,18 @@ async function stage(name:string,key:string){
 }
 checkpoint('graphics');
 startup.step('Starting graphics');
-document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland · 46.99° N / 6.93° E</p><h1>Neuchâtel</h1><small>Lake & stone · A measured city</small></header><div class="top-actions"><button id="capture" title="Save a screenshot">Photograph</button><button id="settings">Settings</button><button id="hide" title="Press H to restore">Hide</button></div><aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button><button data-view="panorama">Panorama</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span><span class="tag">Local · LV95</span></div></section><div class="status" id="status">Loading geographic data</div>`;
+document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland · 46.99° N / 6.93° E</p><h1>Neuchâtel</h1><small>Lake & stone · A measured city</small></header>
+<div class="top-actions">
+ <button id="capture" aria-label="Save a screenshot" title="Save a screenshot">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.75H7l1.7-3h6.6l1.7 3h2.5a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9.5a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.15"/></svg>
+ </button>
+ <button id="settings" aria-label="Settings" title="Settings" aria-controls="settings-panel" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.4-2 .85-2.1-1.3-2.45 2.6L4.2 8.6l-.8 1.85-1.9.4v3.3l2.2.5.85 1.9-1.1 1.85 2.5 2.3 2-1.15 1.85.7.45 2h3.5l.45-2 1.85-.7 2 1.15 2.5-2.3-1.1-1.85.85-1.9 2.2-.5v-3.3l-1.9-.4-.8-1.85 1.25-2.05-2.45-2.6-2.1 1.3-2-.85L14 2Z"/><circle cx="12" cy="12.2" r="3.6"/></svg>
+ </button>
+ <button id="hide" title="Hide controls (H)">Hide</button>
+</div>
+<div id="restore-hint" role="status" hidden></div>
+<aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button><button data-view="panorama">Panorama</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span><span class="tag">Local · LV95</span></div></section><div class="status" id="status">Loading geographic data</div>`;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
 document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin','<label>Date<input id="date" type="date" value="2026-06-21" aria-label="Swiss date"></label><label>Landmark<select id="landmark"><option value="">Choose a place</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">Railway station</option></select></label>');
@@ -314,10 +325,46 @@ document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick
 });
 destinations(monumentMenu);
 const settingsPanel=document.querySelector<HTMLElement>('#settings-panel')!;
-document.querySelector<HTMLButtonElement>('#settings')!.onclick=()=>{
- if(!settingsPanel.classList.toggle('hidden'))settingsPanel.scrollTop=0;
+const settingsButton=document.querySelector<HTMLButtonElement>('#settings')!;
+settingsButton.onclick=()=>{
+ const open=!settingsPanel.classList.toggle('hidden');
+ settingsButton.setAttribute('aria-expanded',String(open));
+ if(open)settingsPanel.scrollTop=0;
 };
-document.querySelector<HTMLButtonElement>('#hide')!.onclick=()=>document.body.classList.add('ui-hidden');
+const hint=document.querySelector<HTMLElement>('#restore-hint')!;
+let hintTimer:number,tap:PointerEvent|undefined;
+function setHidden(hidden:boolean){
+ tap=undefined;
+ document.body.classList.toggle('ui-hidden',hidden);
+ clearTimeout(hintTimer);
+ hint.hidden=!hidden;
+ if(hidden){
+  hint.textContent=matchMedia('(pointer: coarse)').matches?'Tap anywhere to show controls':'Click anywhere or press H to show controls';
+  hintTimer=window.setTimeout(()=>{hint.hidden=true;},2600);
+ }
+}
+document.querySelector<HTMLButtonElement>('#hide')!.onclick=()=>setHidden(true);
+// A browser may synthesize a click after a drag. Track the entire gesture
+// without intercepting pointer capture or changing the camera controls.
+const canvas=renderer.domElement;
+canvas.addEventListener('pointerdown',e=>{
+ tap=document.body.classList.contains('ui-hidden')&&e.isPrimary&&e.button===0?e:undefined;
+});
+function checkTap(e:PointerEvent){
+ if(!tap)return;
+ const tolerance=tap.pointerType==='mouse'?3:7;
+ if(tap.pointerId!==e.pointerId||Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)>tolerance)tap=undefined;
+}
+canvas.addEventListener('pointermove',checkTap);
+canvas.addEventListener('pointerup',e=>{
+ checkTap(e);
+ if(tap&&e.timeStamp-tap.timeStamp<600)setHidden(false);
+ tap=undefined;
+});
+function cancelTap(){tap=undefined;}
+canvas.addEventListener('pointercancel',cancelTap);
+canvas.addEventListener('wheel',cancelTap,{passive:true});
+window.addEventListener('blur',cancelTap);
 document.querySelector<HTMLButtonElement>('#capture')!.onclick=()=>{
  wake();
  reflectionDue=true;
@@ -346,7 +393,7 @@ renderer.domElement.addEventListener('pointerup',()=>{looking=false;});
 renderer.domElement.addEventListener('pointermove',e=>{if(!fly||!looking)return;transition=undefined;const angles=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');angles.y-=e.movementX*.003;angles.x=THREE.MathUtils.clamp(angles.x-e.movementY*.003,-1.5,1.5);camera.quaternion.setFromEuler(angles);});
 document.querySelector<HTMLInputElement>('#fullscreen')!.onchange=async e=>{try{if((e.target as HTMLInputElement).checked)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();}catch{(e.target as HTMLInputElement).checked=false;}};
 document.addEventListener('fullscreenchange',()=>{document.querySelector<HTMLInputElement>('#fullscreen')!.checked=!!document.fullscreenElement;});
-const keys=new Set<string>();window.addEventListener('keydown',e=>{if((e.target as HTMLElement).matches('input,select'))return;keys.add(e.code);if(e.code==='KeyH')document.body.classList.toggle('ui-hidden');});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
+const keys=new Set<string>();window.addEventListener('keydown',e=>{if((e.target as HTMLElement).matches('input,select,textarea'))return;keys.add(e.code);if(e.code==='KeyH'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)setHidden(!document.body.classList.contains('ui-hidden'));});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 renderer.domElement.addEventListener('dblclick',e=>{const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const candidates:THREE.Object3D[]=[];for(const layer of Object.values(layers))if(layer.visible)layer.traverseVisible(child=>{if(child instanceof THREE.Mesh)candidates.push(child);});const hits=ray.intersectObjects(candidates,false);if(hits.length){controls.target.copy(hits[0].point);if(fly)camera.lookAt(hits[0].point);}});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);pipeline.resize(innerWidth,innerHeight);});
 let frames=0,lastStats=0,lastFrame=0;const velocity=new THREE.Vector3();

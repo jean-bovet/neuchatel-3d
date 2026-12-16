@@ -67,6 +67,7 @@ export function destinations(menu:HTMLSelectElement){
  }
  open.onclick=()=>{
   document.querySelector('#settings-panel')!.classList.add('hidden');
+  document.querySelector('#settings')!.setAttribute('aria-expanded','false');
   search.value='';filter();dialog.showModal();search.focus();
  };
  dialog.querySelector('button')!.onclick=()=>dialog.close();
