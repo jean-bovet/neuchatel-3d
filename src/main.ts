@@ -212,12 +212,14 @@ async function init(){try{
  views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
  performance.measure('city-finishing',{start:finishingStart});
  await stage('Planting trees and vineyards','trees');
- layers.vegetation=createVegetation(geography,plants,measured.data);
+ const vegetation=createVegetation(geography,plants,measured.data);
+ layers.vegetation=vegetation;
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
  const trees=plantDistrict(district,geography,layers.vegetation);
  sceneDetail=(camera,moving,maximum)=>{
   trees(camera,moving,maximum);
-  fittings(camera,maximum);
+  vegetation.updateCrowns(camera,moving&&!maximum);
+  fittings(camera,maximum,moving);
  };
  setSeason(layers.vegetation,dateInput.value);
  await stage('Adding lights and street details','lights');

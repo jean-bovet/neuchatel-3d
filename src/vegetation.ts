@@ -66,18 +66,36 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
  leafLight(s);
  };
  const species=locations.map(([x,,z,forest])=>forest&&Math.sin(x*.017+z*.031)>.2?1:0);
- const crowns=[0,1].map(kind=>new THREE.InstancedMesh(createCanopyGeometry(kind===1),material,species.filter(s=>s===kind).length));
- for(const mesh of crowns){
-  const p=mesh.geometry.attributes.position;
+ const templates=[false,true].map(conifer=>{
+  const full=createCanopyGeometry(conifer);
+  const p=full.attributes.position;
   const tint=new THREE.BufferAttribute(new Float32Array(p.count*3),3);
   for(let i=0;i<p.count;i++){
    const h=THREE.MathUtils.clamp(.5+.62*p.getY(i),0,1);
    tint.setXYZ(i,.51+h*.81,.63+h*.57,.55+h*.424);
   }
-  mesh.geometry.setAttribute('color',tint);
- }
- crowns[0].name='Deciduous trees';
- const crownCounts=[0,0];
+  full.setAttribute('color',tint);
+  // Thin the sprays across all heights, keeping the same outline and tint.
+  const far=full.clone();
+  far.setIndex(Array.from(full.index!.array).filter((_,i)=>Math.floor(i/6)%2===0));
+  return {full,far};
+ });
+ // Local batches let the frustum discard entire hillsides behind the camera.
+ const cells=new Map<string,{kind:number;count:number}>();
+ const patchKeys=locations.map(([x,,z],i)=>{
+  const kind=species[i],key=kind+'/'+Math.floor(x/480)+'/'+Math.floor(z/480);
+  const cell=cells.get(key)??{kind,count:0};
+  cell.count++;cells.set(key,cell);
+  return key;
+ });
+ const patches=new Map(Array.from(cells,([key,{kind,count}])=>{
+  const {full,far}=templates[kind];
+  const crown=new THREE.InstancedMesh(full,material,count);
+  crown.name=kind?'Conifers':'Deciduous trees';
+  crown.count=0;crown.castShadow=true;crown.userData.excludeFromAO=true;
+  group.add(crown);
+  return [key,{crown,full,far}] as const;
+ }));
  const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.3,1,5),new THREE.MeshStandardMaterial({color:0x6d604e}),locations.length);
  const forked=locations.map(([x,,z,forest])=>!forest&&x>-1200&&x<1590&&z> -876&&z<299);
  const forks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.34,1,1,5,1,true),trunks.material,forked.filter(Boolean).length*3);
@@ -87,7 +105,7 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   // A position seed keeps adjacent trees stable when editing a path.
   seed=(Math.imul(Math.round(x*10),73856093)^Math.imul(Math.round(z*10),19349663))>>>0;
   const h=(forest?11:7)+random()*(forest?10:7);
-  const kind=species[i],index=crownCounts[kind]++;
+  const kind=species[i],{crown}=patches.get(patchKeys[i])!,index=crown.count++;
   // Illustrative forms, not a botanical inventory. Keep neighbouring
   // groups related, with a mix of spreading planes and upright lime trees.
   const plane=!kind&&Math.sin(x*.065+z*.031)+random()>.36;
@@ -96,9 +114,9 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   dummy.rotation.y=random()*Math.PI*2;
   dummy.position.set(x,y+h*(kind?.61:plane?.68:.72),z);
   dummy.scale.set(h*spread,h*rise,h*spread*(.78+random()*.33));
-  dummy.updateMatrix();crowns[kind].setMatrixAt(index,dummy.matrix);
+  dummy.updateMatrix();crown.setMatrixAt(index,dummy.matrix);
   const hue=(kind?.339:plane?.226:.194)+random()*.045;
-  crowns[kind].setColorAt(index,new THREE.Color().setHSL(hue,kind?.31:.36+random()*.18,
+  crown.setColorAt(index,new THREE.Color().setHSL(hue,kind?.31:.36+random()*.18,
    (kind?.135:plane?.201:.224)+random()*.079));
   dummy.position.y=y+h*.28-.12;dummy.scale.set(h*.084,h*.56+.24,h*.084);
   dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
@@ -112,9 +130,17 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
    branch.updateMatrix();forks.setMatrixAt(forks.count++,branch.matrix);
   }
  });
- for(const crown of crowns){crown.castShadow=true;crown.userData.excludeFromAO=true;group.add(crown);}
+ for(const {crown} of patches.values())crown.computeBoundingSphere();
+ function updateCrowns(camera:THREE.PerspectiveCamera,moving:boolean){
+  const scale=Math.tan(camera.fov*Math.PI/360)/.445;
+  for(const {crown,full,far} of patches.values()){
+   const distance=crown.boundingSphere!.distanceToPoint(camera.position)*scale;
+   crown.geometry=moving&&distance>(crown.geometry===far?185:225)?far:full;
+  }
+ }
  // Keep the canopy shadow connected to the ground even with occlusion off.
  trunks.castShadow=true;
  trunks.receiveShadow=forks.receiveShadow=true;
- group.add(trunks,forks);group.userData.count=locations.length;return group;
+ group.add(trunks,forks);group.userData.count=locations.length;
+ return Object.assign(group,{updateCrowns});
 }

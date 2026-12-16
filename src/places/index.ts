@@ -67,7 +67,7 @@ export function makePlace(id:string,g:Geography){
  return kit;
 }
 export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared?:Record<string,PreparedPlace>){
- const fine:{group:Object3D;box:Box3}[]=[];
+ const fine:{group:Object3D;box:Box3;near:boolean}[]=[];
  for(const view of places){
   if(!makers[view.id])continue;
   const start=performance.now();
@@ -79,7 +79,7 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   buildings.add(kit.build(view.id,night));
   if(kit.close){
    const group=kit.close.build(view.id+' fittings',night);
-   fine.push({group,box:new Box3().setFromObject(group)});
+   fine.push({group,box:new Box3().setFromObject(group),near:true});
    buildings.add(group);
   }
   if(view.id==='stade')buildings.add(playingSurface(night));
@@ -87,11 +87,13 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   if(view.id==='avenue')roads.add(premierMars(kit));
   performance.measure('city-place-'+view.id,{start});
  }
- return (camera:PerspectiveCamera,maximum:boolean)=>{
+ return (camera:PerspectiveCamera,maximum:boolean,moving:boolean)=>{
   const scale=Math.tan(camera.fov*Math.PI/360)/.445;
-  for(const {group,box} of fine){
+  for(const item of fine){
+   const {group,box}=item;
    const distance=box.distanceToPoint(camera.position)*scale;
-   group.visible=maximum||distance<(group.visible?240:215);
+   item.near=distance<(item.near?240:215);
+   group.visible=maximum||(moving?distance<(group.visible?135:115):item.near);
   }
  };
 }
