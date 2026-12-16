@@ -185,17 +185,23 @@ export class LandmarkDetails {
     this.box(face,u,y+h/2,w+.16,h+.18,.045,'recess');
     this.box(face,u,y+h/2,w,h,.03,'glass',.06);
     for(const sign of [-1,1]){
-      this.box(face,u+sign*(w/2+.13),y+h/2,.18,h+.24,.18,'stone');
-      this.box(face,u+sign*(w/2-.025),y+h/2,.055,h,.05,'stone',.09);
+      // Step the stone out from the glass, leaving a narrow shadow line.
+      this.box(face,u+sign*(w/2+.125),y+h/2,.16,h+.16,.265,'stone');
+      this.box(face,u+sign*(w/2+.035),y+h/2,.066,h,.19,'stone');
+      this.box(face,u+sign*(w/2-.024),y+h/2,.046,h,.052,'wood',.091);
+      if(cross)this.box(face,u+sign*w*.25,y+h/2,.026,h,.029,'metal',.093);
       if(shutters)this.shutter(face,u+sign*(w*.75+.21),y+h/2,w*.49,h);
     }
-    this.box(face,u,y+h/2,cross?.143:.085,h,.11,'stone',.09);
+    this.box(face,u,y+h/2,cross?.143:.085,h,.15,'stone',.09);
     if(cross){
-      this.box(face,u,y+h*.67,w,.135,.12,'stone',.09);
+      this.box(face,u,y+h*.67,w,.135,.163,'stone',.09);
       for(const t of [.22,.44,.83])this.box(face,u,y+h*t,w,.025,.025,'wood',.094);
     }else for(let i=1;i<=4;i++)this.box(face,u,y+h*i/5,w,i===3?.075:.035,.04,'stone',.091);
-    this.box(face,u,y+h+.1,w+.51,.21,.215,'stone');
-    this.box(face,u,y-.1,w+.61,.18,.32,'stone');
+    this.box(face,u,y+h+.085,w+.45,.18,.29,'stone');
+    this.box(face,u,y+h+.207,w+.55,.064,.365,'stone');
+    this.box(face,u,y+h-.025,w,.042,.057,'wood',.091);
+    this.box(face,u,y-.055,w+.61,.10,.395,'stone');
+    this.box(face,u,y-.147,w+.51,.084,.30,'stone');
     this.box(face,u,y-.245,w+.41,.1,.21,'stone');
   }
 
@@ -205,9 +211,16 @@ export class LandmarkDetails {
     const inner=arch(width,height,!!options.pointed);
     const hole=new THREE.Path(inner.getPoints(24).map(p=>new THREE.Vector2(p.x,p.y+border)).reverse());
     outer.holes.push(hole);
-    this.add(new THREE.ExtrudeGeometry(outer,{depth:.16,bevelEnabled:false,curveSegments:12}),face,u,bottom-border,.055,'stone');
+    this.add(new THREE.ExtrudeGeometry(outer,{depth:.235,bevelEnabled:false,curveSegments:12}),face,u,bottom-border,.046,'stone');
+    if(height>1.25&&width>.65){
+      const lip=Math.min(.085,border*.5);
+      const reveal=arch(width+.02,height+.02,!!options.pointed);
+      const inset=arch(width-2*lip,height-2*lip,!!options.pointed);
+      reveal.holes.push(new THREE.Path(inset.getPoints(8).map(p=>new THREE.Vector2(p.x,p.y+lip+.01)).reverse()));
+      this.add(new THREE.ExtrudeGeometry(reveal,{depth:.098,curveSegments:8,bevelEnabled:false}),face,u,bottom-.01,.052,'stone');
+    }
     this.add(new THREE.ShapeGeometry(inner,18),face,u,bottom,.028,'glass');
-    this.box(face,u,bottom-.09,width+border*2+.2,.14,.25,'stone');
+    this.box(face,u,bottom-.09,width+border*2+.2,.14,.35,'stone');
     const count=options.mullions??1;
     for(let i=1;i<=count;i++)this.box(face,u-width/2+width*i/(count+1),bottom+height*.4,.07,height*.8,.075,'stone');
     if(height>2.5){
@@ -230,7 +243,11 @@ export class LandmarkDetails {
     }
     geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
     this.add(geo,face,u,y,.13,'wood');
-    for(const sign of [-1,1])this.box(face,u,y+sign*height*.37,width,.045,.035,'metal',.135);
+    for(const sign of [-1,1]){
+      this.box(face,u+sign*(width/2-.016),y,.032,height,.025,'wood',.107);
+      this.box(face,u,y+sign*height*.37,width,.045,.035,'metal',.135);
+      for(const dx of [-.36,.36])this.box(face,u+dx*width,y+sign*height*.37,.028,.028,.014,'metal',.171);
+    }
   }
 
   blindArch(face:FacadeChart,u:number,y:number,w:number,h:number){
@@ -240,17 +257,29 @@ export class LandmarkDetails {
     this.add(new THREE.ExtrudeGeometry(rim,{depth:.14,bevelEnabled:false,curveSegments:8}),face,u,y,.11,'stone');
   }
 
+  private roseSurround(face:FacadeChart,u:number,y:number,r:number,count:number){
+    // Radial ashlar blocks, with a continuous recessed bed behind the joints.
+    const pitch=2*Math.PI/count;
+    this.add(new THREE.RingGeometry(r-.03,r+.30,count*4),face,u,y,.045,'recess');
+    for(let i=0;i<count;i++){
+      const a=i*pitch,b=a+pitch-.007;
+      const block=new THREE.Shape();
+      block.absarc(0,0,r+.30,a,b,false);
+      block.absarc(0,0,r+.01,b,a,true);
+      block.closePath();
+      this.add(new THREE.ExtrudeGeometry(block,{depth:.183+.009*Math.sin(i*17),curveSegments:2,bevelEnabled:false}),face,u,y,.052,'stone');
+    }
+    this.add(new THREE.TorusGeometry(r+.29,.043,6,96),face,u,y,.234,'stone');
+    this.add(new THREE.TorusGeometry(r+.092,.066,8,96),face,u,y,.257,'stone');
+  }
+
   westRose(face:FacadeChart,u:number,y:number,r:number){
     this.counters.roses++;
     this.add(new THREE.CircleGeometry(r,96),face,u,y,.035,'glass');
     for(const [radius,bead,depth] of [[r,.095,.13],[r-.15,.049,.11],[.42,.062,.13]]){
       this.add(new THREE.TorusGeometry(radius,bead,8,72),face,u,y,depth,'stone');
     }
-    // Individual voussoirs leave a narrow joint around the moulding.
-    for(let i=0;i<32;i++){
-      const arc=Math.PI/16;
-      this.add(new THREE.RingGeometry(r+.06,r+.21,4,1,i*arc,arc-.009),face,u,y,.078,'stone');
-    }
+    this.roseSurround(face,u,y,r,32);
     for(let i=0;i<8;i++){
       const a=i*Math.PI/4;
       const profile=new THREE.Shape();
@@ -325,6 +354,18 @@ export class LandmarkDetails {
     drum(60.71,.19,1.23,24);
   }
 
+  // The small opening above the west rose is a quatrefoil, without spokes.
+  quatrefoil(face:FacadeChart,u:number,y:number){
+    const outline=new THREE.Shape();
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI/2;
+      outline.absarc(.21*Math.cos(a),.21*Math.sin(a),.21,a-Math.PI/2,a+Math.PI/2,false);
+    }
+    this.add(new THREE.ShapeGeometry(outline,10),face,u,y,.042,'glass');
+    const edge=outline.getPoints(10).slice(0,-1).map(p=>new THREE.Vector3(p.x,p.y,0));
+    this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge,true),80,.046,6,true),face,u,y,.126,'stone');
+  }
+
   roseWindow(face:FacadeChart,u:number,centerY:number,radius:number){
     if(radius>1){
       // Retain the six-lobed outline. Recessed coloured segments leave
@@ -351,10 +392,7 @@ export class LandmarkDetails {
       for(const [r,bead] of [[radius,.094],[radius*.865,.067],[radius*.2,.061]]){
         this.add(new THREE.TorusGeometry(r,bead,7,72),face,u,centerY,.154,'stone');
       }
-      for(let i=0;i<36;i++){
-        const arc=Math.PI/18;
-        this.add(new THREE.RingGeometry(radius+.055,radius+.31,4,1,i*arc,arc-.008),face,u,centerY,.088,'stone');
-      }
+      this.roseSurround(face,u,centerY,radius,36);
     }else this.add(new THREE.CircleGeometry(radius,48),face,u,centerY,.035,'glass');
     for(const r of [radius,radius*.87,radius*.2]){
       this.add(new THREE.RingGeometry(r-.075,r+.075,48),face,u,centerY,.1,'stone');
