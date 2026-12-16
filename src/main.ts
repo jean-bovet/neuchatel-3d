@@ -64,6 +64,8 @@ const sky=new Sky();sky.scale.setScalar(90000);scene.add(sky);const skyU=sky.mat
 const photoSky=photographicSky(scene,sky,renderer);
 function applySky(){photoSky.update(solarDirection(dateInput.value||'2026-06-21',+timeInput.value),document.querySelector<HTMLSelectElement>('#weather')!.value==='overcast');}
 const water=createWater(renderer);scene.add(water);const waterMaterial=water.material as THREE.ShaderMaterial;
+// The boat and tram views are framed at this instant.
+waterMaterial.uniforms.time.value=4;
 const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let buildingCount=0;let ready=false;
 const pipeline=createRenderPipeline(renderer,scene,camera,{excludeFromAO:()=>[water,sky,photoSky.mesh,...(layers.distant?[layers.distant]:[]),...(layers.vegetation?layers.vegetation.children.filter(c=>c.userData.excludeFromAO):[])]});
 let activity:ReturnType<typeof createActivity>|undefined;
@@ -431,14 +433,16 @@ function animate(now:number){
  }
  const dt=Math.max(0,Math.min((now-lastFrame)/1000,ambientOnly?.1:.05));
  lastFrame=now;
- waterMaterial.uniforms.time.value+=dt;foliageTime.value+=dt;
- if(layers.activity?.visible)fountainTime.value+=dt;
+ if(continuous.checked){
+  waterMaterial.uniforms.time.value+=dt;foliageTime.value+=dt;
+  if(layers.activity?.visible)fountainTime.value+=dt;
+ }
  const arriving=transition&&now-transition.start>=2200&&['autobus','flaneurs','arret','pedalier','courses','regate','rame','voitures','virageauto'].includes(transition.name);
  if(transition){
   const f=THREE.MathUtils.clamp((now-transition.start)/2200,0,1),s=f*f*(3-2*f);
   camera.position.lerpVectors(transition.from,transition.to,s);controls.target.lerpVectors(transition.targetFrom,transition.targetTo,s);
   camera.fov=THREE.MathUtils.lerp(transition.fovFrom,transition.fovTo,s);camera.updateProjectionMatrix();camera.lookAt(controls.target);
-  activity?.cue(transition.name,waterMaterial.uniforms.time.value,(1-f)*2.2);
+  if(continuous.checked)activity?.cue(transition.name,waterMaterial.uniforms.time.value,(1-f)*2.2);
   if(f===1)transition=undefined;
  }
  if(fly&&!transition&&!tourInput.checked){

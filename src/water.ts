@@ -59,11 +59,18 @@ void main(){
  reflected=reflected/(vec3(1.)+reflected*.7)*vec3(.68,.86,.94);
  vec2 shoreUV=(p-shoreBounds.xy)/shoreBounds.zw;
  float shore=shoreMax;if(all(greaterThanEqual(shoreUV,vec2(0.)))&&all(lessThanEqual(shoreUV,vec2(1.))))shore=texture2D(shoreMap,shoreUV).r*shoreMax;
- float shallows=1.-smoothstep(.5,14.,shore);
- float bed=lakeNoise(p*.79)*.6+lakeNoise(p*2.36)*.4;
- vec3 base=mix(vec3(.026,.142,.124),vec3(.014,.079,.122),smoothstep(0.,80.,shore));
- vec3 shallowsTint=mix(vec3(.122,.267,.187),vec3(.053,.234,.193),smoothstep(.2,6.,shore));
- base=mix(base,shallowsTint*(.53+bed*.84),shallows)*lightLevel;
+ // Shore distance approximates optical depth. Looking along the surface
+ // lengthens the path through water and hides the lake bed sooner.
+ float reach=shore*(1.18-.45*fetch);
+ float shallows=1.-smoothstep(.3,23.,reach);
+ vec3 base=mix(vec3(.018,.167,.155),vec3(.009,.066,.123),smoothstep(3.,74.,reach));
+ if(shallows>0.){
+  float bed=lakeNoise(p*.79+slope)*.6+lakeNoise(p*2.36+slope*2.)*.4;
+  vec3 gravel=mix(vec3(.295,.318,.212),vec3(.046,.283,.238),smoothstep(.2,7.,reach));
+  float clarity=exp(-reach*.046/max(.23,v.y));
+  base=mix(base,gravel*(.55+bed*.88),shallows*clarity);
+ }
+ base*=lightLevel;
  if(shallows>.01&&nearWave>.0){
   vec2 sand=p*4.32+slope*3.2;
   float a=sin(sand.x+sin(sand.y+time*.88)*1.3+time*.52);
@@ -73,8 +80,10 @@ void main(){
  }
  float sparkle=pow(max(dot(reflect(-sunDirection,n),v),0.),max(180.,420./(wind*wind)))*.95;
  vec3 col=mix(base,reflected,min(.924,fresnel*.85+.123))+sunTint*sparkle;
- float wash=(1.-smoothstep(.2,1.9,shore))*smoothstep(.54,.84,lakeNoise(q*1.72+time*.24));
- col=mix(col,vec3(.48,.6,.56)*lightLevel,wash*.33);
+ if(shore<2.4){
+  float wash=(1.-smoothstep(.2,2.4,shore))*smoothstep(.54,.84,lakeNoise(q*1.72+time*.24));
+  col=mix(col,vec3(.48,.6,.56)*lightLevel,wash*.33);
+ }
  float haze=1.-exp(-length(cameraPosition-worldPosition)*.000035);col=mix(col,vec3(.48,.58,.61)*lightLevel,haze*.4);gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
