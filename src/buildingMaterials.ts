@@ -110,6 +110,10 @@ if(vBuilding.z< -1.5){
    float overhang=1.-smoothstep(-.045,.143,eave);
    diffuseColor.rgb*=1.-.18*overhang*nearWall;
    skyAccess-=.52*overhang*nearWall;
+   // Rolled metal lip below the reserved eave strip.
+   float gutter=1.-smoothstep(.014,.018+fwidth(cell.y),abs(eave+.089));
+   vec3 zinc=mix(vec3(.071,.083,.08),vec3(.32,.35,.34),smoothstep(-.099,-.075,eave));
+   diffuseColor.rgb=mix(diffuseColor.rgb,zinc,gutter*nearWall);
   }
   diffuseColor.rgb = mix(diffuseColor.rgb, stone, masks.y * masks.w);
   float paint=fract(vBuilding.z*23.);
@@ -221,6 +225,10 @@ float lip=1.-smoothstep(.014,.035+aa.y,abs(f.y-.096));
 diffuseColor.rgb *= 1. + ((variation - .5) * .238 - min(1., joint) * .234 + overlap*clay+.125*lip) * detail*pitch;
 if(vBuilding.z>=0.){
  float wash=fract(vBuilding.z*59.7);
+ // Broad runs follow the fall of the roof, independent of tile staggering.
+ float run=dot(vArchitecturePosition,rowAxis)*1.26+wash*31.;
+ float stain=mix(architectureHash(vec2(floor(run),wash)),architectureHash(vec2(floor(run)+1.,wash)),smoothstep(0.,1.,fract(run)));
+ diffuseColor.rgb*=1.+(stain-.5)*.27*pitch*(1.-smoothstep(.6,2.,aa.x));
  diffuseColor.rgb*=mix(vec3(.92,.956,1.04),vec3(1.08,.958,.854),wash);
  diffuseColor.rgb*=mix(vec3(1.),vec3(1.088,.94,.84),clay*pitch);
 }
