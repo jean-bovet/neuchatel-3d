@@ -44,7 +44,10 @@ function climb(k:Kit){
    const a=i*.5,b=a+.5,x=a+.25,y=level(x),z=axis(x);
    const angle=Math.atan2(level(b)-level(a),.5);
    const slab=(offset:number,w:number,h:number,tone:number)=>{
-    p.add(new T.BoxGeometry(.51/Math.cos(angle),h,w).rotateZ(angle),[x,y-h/2,z+offset],tone,'asphalt');
+    // Shear the slab so the end faces stay vertical at changes of grade.
+    const block=new T.BoxGeometry(b-a,h,w);
+    block.applyMatrix4(new T.Matrix4().makeShear(Math.tan(angle),axis(1)-axis(0),0,0,0,0));
+    p.add(block,[x,y-h/2,z+offset],tone,'asphalt');
    };
    const paint=new T.Color(0x9baea6).lerp(new T.Color(0xaaaabd),T.MathUtils.smoothstep(x,21,47));
    slab(0,2.4,.23,paint.multiplyScalar(.95+k.random()*.1).getHex());
@@ -83,8 +86,8 @@ function climb(k:Kit){
   }
   for(const x of [.65,8.4,27,46,63]){
    const y=level(x),z=axis(x);
-   p.box([x,y+.009,z],[.28,.027,.42],iron);
    const pitch=Math.atan2(level(x+.2)-level(x-.2),.4);
+   p.add(new T.BoxGeometry(.28,.027,.42).rotateZ(pitch),[x,y+.009,z],iron);
    for(let i=-4;i<=4;i++)p.add(new T.BoxGeometry(.24,.023,.013).rotateZ(pitch),[x,y+.026,z+i*.042],0xaaa49c);
   }
   const slope=Math.atan2(level(3.5)-level(2.5),1);

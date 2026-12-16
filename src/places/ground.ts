@@ -6,13 +6,15 @@ import {litGround} from '../cityLight';
 // Preserve the light stone, grass and crossing paint in mixed road sheets.
 export const asphaltFinish=`
  vec2 aggregate=floor(roadXZ*32.);
- float grit=fract(52.982*fract(dot(aggregate,vec2(.06711,.00584))))-.5;
+ vec3 chips=fract(aggregate.xyx*vec3(.1031,.1030,.0973));
+ chips+=dot(chips,chips.yzx+33.33);
+ float grit=fract((chips.x+chips.y)*chips.z)-.5;
  float footprint=length(fwidth(roadXZ));
  float tarmac=(1.-smoothstep(.18,.30,diffuseColor.g))*
   (1.-smoothstep(.023,.065,abs(diffuseColor.r-diffuseColor.g)));
- float wear=sin(dot(roadXZ,vec2(.83,1.14))+.46*sin(roadXZ.y*2.1))*sin(roadXZ.x*1.5);
- diffuseColor.rgb*=1.+grit*.34*(1.-smoothstep(.025,.11,footprint))
-  +tarmac*(-.14+.085*wear*(1.-smoothstep(.18,.86,footprint)));`;
+ float wear=sin(dot(roadXZ,vec2(.41,.79))+1.8*sin(roadXZ.y*1.3))*sin(roadXZ.x*.76);
+ diffuseColor.rgb*=1.+grit*.27*(1.-smoothstep(.025,.11,footprint))
+  +tarmac*(-.14+.038*wear*(1.-smoothstep(.18,.86,footprint)));`;
 
 export function finishSheet(mat:T.MeshStandardMaterial){
  mat.onBeforeCompile=s=>{
@@ -49,8 +51,10 @@ export function strip(k:Kit,[x,z]:XY,[u,v]:XY,width:number,color:number,lift=.23
  geometry.computeVertexNormals();
  k.pavement.add(geometry,[0,0,0],color);
 }
-export function walk(k:Kit,path:XY[],width:number,c:number,h=.23,finish:'solid'|'asphalt'='solid',spacing=1.2,minLevel=-Infinity){
+export function walk(k:Kit,path:XY[],width:number|number[],c:number,h=.23,finish:'solid'|'asphalt'='solid',spacing=1.2,minLevel=-Infinity){
  // Share the cross section at each bend to avoid triangular holes between strips.
+ if(Array.isArray(width)&&width.length!==path.length)throw Error('Expected one width per path point');
+ const columns=Math.ceil((typeof width==='number'?width:Math.max(...width))/spacing);
  const points=path.map(p=>new T.Vector2(...p));
  const normals=points.slice(1).map((p,i)=>{
   const d=p.clone().sub(points[i]).normalize();
@@ -59,11 +63,12 @@ export function walk(k:Kit,path:XY[],width:number,c:number,h=.23,finish:'solid'|
  const offsets=points.map((_,i)=>{
   const a=normals[i-1]??normals[0],b=normals[i]??a;
   const n=a.clone().add(b).normalize();
-  return n.multiplyScalar(.5*width/Math.max(.5,n.dot(b)));
+  const span=typeof width==='number'?width:width[i];
+  return n.multiplyScalar(.5*span/Math.max(.5,n.dot(b)));
  });
  for(let i=1;i<points.length;i++){
   const steps=Math.ceil(points[i-1].distanceTo(points[i])/spacing);
-  const geometry=new T.PlaneGeometry(1,1,steps,Math.ceil(width/spacing));
+  const geometry=new T.PlaneGeometry(1,1,steps,columns);
   const p=geometry.attributes.position;
   for(let j=0;j<p.count;j++){
    const t=p.getX(j)+.5,offset=offsets[i-1].clone().lerp(offsets[i],t);

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {type Kit,cream,stone,iron,glass,oak} from './kit';
 import {front,sash} from './craft';
-import {strip} from './ground';
+import {walk} from './ground';
 
 // Endpoints of street-facing swissBUILDINGS3D wall charts, with eave heights.
 // Shorter segments on long charts break the shopfronts into separate units.
@@ -208,17 +208,12 @@ export function seyon(k:Kit){
   k.post([x,h-.386,z],.335,.094,.194,iron,12);
   k.post([x,h-.526,z],.211,.278,.125,cream,12,'lamp');
  }
- for(const [a,b,c,d,width] of [[22,-149,36,-87,11.92],[36,-89,41,-51,13.82],[41,-52,48,0,16.91]]){
-  strip(k,[a,b],[c,d],width,0xb6ab99,.223);
- }
- // Use common endpoints through each change in width.
+ // Taper the paving and both drainage channels through the same stations.
+ const line=[[22,-149,3.31],[36,-88,3.44],[41,-51,4.14],[48,0,5.44]];
+ walk(k,line.map(([x,z])=>[x,z]),[11.92,12.9,15.3,16.91],0xb6ab99,.223);
  for(const side of [-1,1]){
-  const line=[[22,-149,3.31],[36,-88,3.44],[41,-51,4.14],[48,0,5.44]];
-  for(let i=1;i<line.length;i++){
-   const [a,b,u]=line[i-1],[c,d,v]=line[i],x=a+side*u,z=c+side*v;
-   strip(k,[x,b],[z,d],.32,0x807a71,.268);
-   for(const s of [-.22,.22])strip(k,[x+s,b],[z+s,d],.064,cream,.279);
-  }
+  for(const s of [-.22,0,.22])
+   walk(k,line.map(([x,z,u])=>[x+side*u+s,z]),s===0?.32:.064,s===0?0x807a71:cream,s===0?.251:.262);
  }
  for(const [x,z] of [[37,-70],[43.3,-60],[37.8,-54],[46.1,-42],[40,-33],[49,-21],[31,-112],[26,-125]]){
   const y=k.height(x,z)+.25;
