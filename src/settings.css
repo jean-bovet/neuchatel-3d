@@ -15,9 +15,8 @@ body:not(.ui-hidden) #restore-hint{display:none}
  #settings-panel,#settings-panel.report-open{top:64px;max-height:calc(100dvh - 98px)}
  #app:has(#settings[aria-expanded=true]) :is(header,.controls){display:none}
 }
-#show-performance{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:14px;color:#f2dfb2;border-color:#eccd8c80;background:#eccd8c14;font-size:14px;font-weight:600}
-#show-performance::after{content:'+';font-size:17px}
-#show-performance[aria-expanded=true]::after{content:'−'}
+#show-performance{display:block;margin:4px auto 0;padding:10px 12px;color:#c9d4d2;border:0;background:transparent;font-size:12px;font-weight:400;text-decoration:underline;text-underline-offset:3px;scroll-margin-top:10px}
+#show-performance:hover,#show-performance:focus-visible,#show-performance[aria-expanded=true]{color:#f2dfb2}
 #performance{margin-top:10px;font-size:12px}
 #performance button{margin:8px 0;width:100%}
 #performance textarea{box-sizing:border-box;width:100%;height:110px;font-size:12px}

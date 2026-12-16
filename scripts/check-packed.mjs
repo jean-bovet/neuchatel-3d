@@ -68,10 +68,13 @@ try{
   assert.ok(markers.includes('city-first-frame')&&markers.includes('city-visible'));
   if(pack){
    await page.click('#settings');
+   await page.locator('#show-performance').scrollIntoViewIfNeeded();
+   await page.screenshot({path:'test-results/settings-footer.png'});
    await page.click('#show-performance');
   }
   assert.equal(await page.locator('#show-performance').getAttribute('aria-expanded'),'true');
   assert.ok(await page.locator('#performance button').isVisible());
+  assert.ok(await page.locator('#performance button').evaluate(button=>button.getBoundingClientRect().bottom<=button.closest('aside').getBoundingClientRect().bottom));
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.click('#performance button');
   const report=await page.locator('#performance textarea').inputValue();

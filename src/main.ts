@@ -352,7 +352,10 @@ const settingsButton=document.querySelector<HTMLButtonElement>('#settings')!;
 settingsButton.onclick=()=>{
  const open=!settingsPanel.classList.toggle('hidden');
  settingsButton.setAttribute('aria-expanded',String(open));
- if(open)settingsPanel.scrollTop=0;
+ if(open){
+  if(settingsPanel.classList.contains('report-open'))settingsPanel.querySelector('#show-performance')!.scrollIntoView({block:'start'});
+  else settingsPanel.scrollTop=0;
+ }
 };
 const hint=document.querySelector<HTMLElement>('#restore-hint')!;
 let hintTimer:number,tap:PointerEvent|undefined;

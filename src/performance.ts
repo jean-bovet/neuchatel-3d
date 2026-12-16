@@ -75,7 +75,7 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
  panel.innerHTML=`<button type="button">Copy report</button>
   <div role="status"></div><textarea hidden readonly aria-label="Performance report"></textarea>
    <dl></dl><p>Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.</p>`;
- settings.prepend(toggle,panel);
+ settings.append(toggle,panel);
  const list=panel.querySelector('dl')!,message=panel.querySelector('div')!,manual=panel.querySelector('textarea')!;
  const startup:string[][]=[];
  let fps=0;
@@ -99,7 +99,7 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
   panel.hidden=!open;
   message.textContent='';manual.hidden=true;
   if(open)refresh();
-  settings.scrollTop=0;
+  if(open)toggle.scrollIntoView({block:'start'});
  }
  toggle.onclick=()=>show(panel.hidden);
  panel.querySelector('button')!.onclick=async()=>{
