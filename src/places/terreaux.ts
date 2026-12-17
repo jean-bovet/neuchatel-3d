@@ -13,10 +13,11 @@ export function gradeTerreaux(g:Geography){
   const x=t.minX+(i%t.columns)*t.width/(t.columns-1)-161.52;
   const z=t.minZ+Math.floor(i/t.columns)*t.depth/(t.rows-1)+225.73;
   const u=.82*x-.573*z,v=-.573*x-.82*z;
-  const weight=Math.min(1,u/5,(66-u)/5,(v+2)/2,(15-v)/2);
+  const weight=Math.min(1,(u+3)/4,(69-u)/4,(v+2)/2,(16-v)/2);
   if(weight<=0)continue;
   const low=12.87+.006*u,high=Math.min(17.1,13.1+.213*u);
-  t.heights[i]=T.MathUtils.lerp(t.heights[i],429+(v<9?low:high),weight);
+  // Keep the 4 m grid's full interpolation footprint behind the wall.
+  t.heights[i]=T.MathUtils.lerp(t.heights[i],429+(v<13.46?low:high),weight);
  }
 }
 
@@ -129,6 +130,10 @@ function bridge(k:Kit,x:number){
  for(let j=-3;j<=3;j++)k.box([x+j*.51,21.7,1.36],[.057,.123,2.6],iron);
 }
 export function terreaux(k:Kit){
+ // Small trees on the planted edge above the lower lane, clear of the bridge.
+ for(const u of [19,27,35,56]){
+  k.trees.push([161.52+.82*u-.573*17.6,-225.73-.573*u-.82*17.6,1.83]);
+ }
  const line=[161.52,-225.73,215.11,-263.18];
  sidewalk(k,line,2.16,.32,0xc7bbab);
  walk(k,[[158.72,-229.74],[212.31,-267.19]],6.28,0x807d78,.29,'asphalt',.32);
@@ -137,7 +142,7 @@ export function terreaux(k:Kit){
   for(let i=0;i<33;i++){
    const u=L*(i+.5)/33,h=Math.min(17.13,13.14+.213*(L-u));
    k.box([u,(h+12)/2,9.93],[L/33+.01,h-12,4.33],0xb69e7c);
-   k.box([u,h+.1,9.94],[L/33-.017,.21,4.64],plinth);
+   k.box([u,h+.1,12.45],[L/33+.001,.21,9.65],plinth);
    k.box([u,h+.24,7.91],[L/33-.023,.17,.64],stone);
    if(Math.abs(u-17.66)>1.86){
     k.post([u,h+.79,7.97],.048,.048,1.03,iron,6);
@@ -172,6 +177,12 @@ export function terreaux(k:Kit){
  });
 }
 export function nature(k:Kit){
+ sidewalk(k,[180.97,-271.03,157.41,-256.58],4.26,.323,0xc6b9a4);
+ sidewalk(k,[157.41,-256.58,147.41,-250.42],4.26,.327,0xc6b9a4);
+ walk(k,[[150.53,-245.24],[184.12,-265.79]],6.3,0xb5a589,.263,'solid',.49);
+ walk(k,[[160.06,-243.93],[187.19,-260.6]],7.34,0x778953,.237,'asphalt',.53);
+ walk(k,[[163.01,-246.28],[186.96,-260.88]],2.52,0xc0ae91,.312,'solid',.47);
+ for(const [x,z] of [[164.8,-249.8],[181.69,-259.99]])k.bench(x,k.height(x,z)+.28,z,.55);
  walk(k,[[139.78,-281.53],[170.44,-300.22]],3.96,0xab9f8a,.265,'solid',.55);
  walk(k,[[158.66,-276.54],[153.36,-285.24]],12.61,0xb9ab92,.298,'solid',.5);
  sidewalk(k,[153.64,-273.18,163.7,-279.3],2,.352,0xcbbda7);

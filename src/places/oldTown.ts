@@ -39,7 +39,7 @@ function board(k:Kit,x:number,y:number,z:number){
 export function ruechateau(k:Kit){
  for(const wall of fronts)sidewalk(k,wall,1.81,.289,0xb8aa96);
  const route:XY[]=[[2.47,-143.13],[-35.73,-133.01],[-48.3,-131.8],[-62.68,-137.28],[-69.37,-140.6],[-80.94,-144.27]];
- walk(k,route,[7.4,8.2,11.8,10.3,9.6,7.7],0xb5a690,.215,'solid',.54);
+ walk(k,route,[8.4,11.8,14.9,12.7,10.6,7.7],0xb5a690,.215,'solid',.54);
  for(const s of [-1,1]){
   const path:XY[]=route.map(([x,z])=>[x,z+s*1.78]);
   walk(k,path,.265,0x7d7469,.254);
