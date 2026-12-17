@@ -11,6 +11,13 @@ try{
  const {loadDistricts}=await server.ssrLoadModule('/src/geography.ts');
  const {gradePlaces,makePlace}=await server.ssrLoadModule('/src/places/index.ts');
  const {staticPlaces,unpackArchitecture}=await server.ssrLoadModule('/src/places/architecture.ts');
+ const {packColors,packNormals}=await server.ssrLoadModule('/src/vertexStorage.ts');
+ assert.deepEqual(packNormals(Float32Array.of(-1,-.25,0,.25,1)),Int16Array.of(-32767,-8192,0,8192,32767));
+ assert.deepEqual(packColors(Float32Array.of(0,.5,1)),Uint16Array.of(0,32768,65535));
+ for(const value of [-.1,1.32]){
+  const extended=Float32Array.of(.5,value,1);
+  assert.equal(packColors(extended),extended,'Preserve out-of-range colours');
+ }
  const g=read('geography');
  await loadDistricts(g,read);
  g.coreTerrain=read('terrain-core').terrain;
@@ -103,6 +110,8 @@ try{
    for(const name of ['position','normal','color','index']){
     const expected=name==='index'?geometry.index:geometry.getAttribute(name);
     const actual=prepared.batches[kind][name];
+    assert.equal(actual.constructor,expected.array.constructor);
+    assert.equal(expected.normalized,name==='normal'||(name==='color'&&actual instanceof Uint16Array));
     assert.ok(Buffer.from(actual.buffer).equals(Buffer.from(expected.array.buffer)),id+' '+kind+' '+name);
    }
   }

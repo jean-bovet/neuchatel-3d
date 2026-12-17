@@ -59,8 +59,8 @@ export async function createDistantTerrain(near:Geography,ground:CameraGround){
  };
  const shared={
   position:new THREE.BufferAttribute(meshData.position,3),
-  normal:new THREE.BufferAttribute(meshData.normal,3),
-  color:new THREE.BufferAttribute(meshData.color,3),
+  normal:new THREE.BufferAttribute(meshData.normal,3,true),
+  color:new THREE.BufferAttribute(meshData.color,3,meshData.color instanceof Uint16Array),
   aRegionalHeight:new THREE.BufferAttribute(meshData.altitude,1)
  };
  const group=new THREE.Group();group.name='Measured regional terrain';

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {packColors,normalComponent} from '../vertexStorage';
 
 // Retain one template per repeated shape. Each item needs only a transform and
 // a colour until it is written into the final GPU buffers for this material.
@@ -25,8 +26,8 @@ export class Batch {
   if(!this.vertices)return;
   const geometry=new T.BufferGeometry();
   const position=new T.BufferAttribute(new Float32Array(this.vertices*3),3);
-  const normal=new T.BufferAttribute(new Float32Array(this.vertices*3),3);
-  const colors=new T.BufferAttribute(new Float32Array(this.vertices*3),3);
+  const normals=new Int16Array(this.vertices*3),tints=new Float32Array(this.vertices*3);
+  const colors=new T.BufferAttribute(tints,3);
   const index=new T.BufferAttribute(this.vertices>=65535?new Uint32Array(this.indices):new Uint16Array(this.indices),1);
   const v=new T.Vector3(),n=new T.Matrix3(),rgb=new T.Color();
   let first=0,next=0;
@@ -37,7 +38,10 @@ export class Batch {
     v.fromBufferAttribute(p,i).applyMatrix4(matrix);
     position.setXYZ(first+i,v.x,v.y,v.z);
     v.fromBufferAttribute(norm,i).applyNormalMatrix(n);
-    normal.setXYZ(first+i,v.x,v.y,v.z);
+    const k=(first+i)*3;
+    normals[k]=normalComponent(v.x);
+    normals[k+1]=normalComponent(v.y);
+    normals[k+2]=normalComponent(v.z);
     if(tint)colors.setXYZ(first+i,tint.getX(i),tint.getY(i),tint.getZ(i));
     else colors.setXYZ(first+i,rgb.r,rgb.g,rgb.b);
    }
@@ -48,8 +52,9 @@ export class Batch {
   }
   geometry.setIndex(index);
   geometry.setAttribute('position',position);
-  geometry.setAttribute('normal',normal);
-  geometry.setAttribute('color',colors);
+  geometry.setAttribute('normal',new T.BufferAttribute(normals,3,true));
+  const color=packColors(tints);
+  geometry.setAttribute('color',new T.BufferAttribute(color,3,color instanceof Uint16Array));
   return geometry;
  }
 }

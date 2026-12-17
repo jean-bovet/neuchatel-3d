@@ -120,8 +120,9 @@ export class Kit {
    if(!geometry)continue;
    if(baked){
     geometry.setIndex(new T.BufferAttribute(baked.index,1));
-    for(const name of ['position','normal','color'] as const)
-     geometry.setAttribute(name,new T.BufferAttribute(baked[name],3));
+    geometry.setAttribute('position',new T.BufferAttribute(baked.position,3));
+    geometry.setAttribute('normal',new T.BufferAttribute(baked.normal,3,true));
+    geometry.setAttribute('color',new T.BufferAttribute(baked.color,3,baked.color instanceof Uint16Array));
    }
    const mesh=new T.Mesh(geometry,finish(name,kind,night,pool));
    mesh.name=name+' '+kind;mesh.castShadow=!name.endsWith(' paving')&&(kind==='solid'||kind==='leaves');mesh.receiveShadow=true;

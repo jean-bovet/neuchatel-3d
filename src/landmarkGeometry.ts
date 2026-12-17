@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {packColors,packNormals} from './vertexStorage';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 export interface FacadeChart {
@@ -438,6 +439,12 @@ export class LandmarkDetails {
       }
       const merged=mergeGeometries(parts,false);
       if(!merged)throw new Error(`Cannot batch ${kind} landmark details`);
+      const {normal,color}=merged.attributes;
+      if(normal.array instanceof Float32Array)merged.setAttribute('normal',new THREE.BufferAttribute(packNormals(normal.array),3,true));
+      if(color.array instanceof Float32Array){
+        const tint=packColors(color.array);
+        merged.setAttribute('color',new THREE.BufferAttribute(tint,3,tint instanceof Uint16Array));
+      }
       for(const value of merged.attributes.position.array)if(!Number.isFinite(value))throw new Error('Nonfinite landmark detail');
       merged.computeBoundingBox();merged.computeBoundingSphere();
       const material=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:kind==='glass'?.36:.88,metalness:kind==='metal'?.5:0,side:THREE.DoubleSide});

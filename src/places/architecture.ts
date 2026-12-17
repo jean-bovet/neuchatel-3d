@@ -1,3 +1,5 @@
+import {packColors,normalComponent} from '../vertexStorage';
+
 // Keep live signs, flags, fountains and other custom objects in the viewer.
 export const staticPlaces=[
  'suchard','vallon','minaret','viaduc','funichaumont','tourchaumont','palafitte','piscines','pierrebot','coudre',
@@ -25,7 +27,7 @@ interface Plan {
  rocks?:{matrices:Span;colors:Span};
 }
 export interface PreparedPlace {
- batches:Record<string,{position:Float32Array;normal:Float32Array;color:Float32Array;index:Uint16Array|Uint32Array}>;
+ batches:Record<string,{position:Float32Array;normal:Int16Array;color:Uint16Array|Float32Array;index:Uint16Array|Uint32Array}>;
  trees:number[][];
  lamps:[number,number][];
  ground?:PreparedPlace;
@@ -44,7 +46,7 @@ export function unpackArchitecture(buffer:ArrayBuffer,transfer:ArrayBuffer[]){
   const place:PreparedPlace={batches:{},trees:plan.trees,lamps:plan.lamps};
   for(const [kind,{vertices,indices,commands}] of Object.entries(plan.batches)){
    const a=new Float64Array(buffer,offset+commands[0],commands[1]);
-   const position=new Float32Array(vertices*3),normal=new Float32Array(vertices*3),color=new Float32Array(vertices*3);
+   const position=new Float32Array(vertices*3),normal=new Int16Array(vertices*3),color=new Float32Array(vertices*3);
    const index=vertices>=65535?new Uint32Array(indices):new Uint16Array(indices);
    let first=0,next=0;
    // Shape id, affine transform (12), normal matrix (9), linear RGB (3).
@@ -60,7 +62,9 @@ export function unpackArchitecture(buffer:ArrayBuffer,transfer:ArrayBuffer[]){
      const ny=a[j+14]*u+a[j+17]*v+a[j+20]*w;
      const nz=a[j+15]*u+a[j+18]*v+a[j+21]*w;
      const scale=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);
-     normal[k]=nx*scale;normal[k+1]=ny*scale;normal[k+2]=nz*scale;
+     normal[k]=normalComponent(nx*scale);
+     normal[k+1]=normalComponent(ny*scale);
+     normal[k+2]=normalComponent(nz*scale);
      color[k]=c?c[i]:a[j+22];color[k+1]=c?c[i+1]:a[j+23];color[k+2]=c?c[i+2]:a[j+24];
     }
     if(order)for(let i=0;i<order.length;i++)index[next++]=first+order[i];
@@ -68,8 +72,9 @@ export function unpackArchitecture(buffer:ArrayBuffer,transfer:ArrayBuffer[]){
     first+=p.length/3;
    }
    if(first!==vertices||next!==indices)throw Error('Incomplete architecture batch');
-   place.batches[kind]={position,normal,color,index};
-   transfer.push(position.buffer,normal.buffer,color.buffer,index.buffer);
+   const batch={position,normal,color:packColors(color),index};
+   place.batches[kind]=batch;
+   transfer.push(position.buffer,batch.normal.buffer,batch.color.buffer,index.buffer);
   }
   if(plan.rocks){
    const matrices=floats(plan.rocks.matrices).slice(),colors=floats(plan.rocks.colors).slice();

@@ -4,7 +4,7 @@
    "NOTICES.txt": 8367,
    "assets/README.md": 1857,
    "assets/architecture.pack": 10297177,
-   "assets/architectureWorker.js": 2142,
+   "assets/architectureWorker.js": 2383,
    "assets/belfast_sunset_puresky_2k.hdr": 4654469,
    "assets/ground.pack": 2411007,
    "assets/ground.bin": 4273246,
@@ -81,7 +81,7 @@
    "(total)": 97462336
   },
   "gzip": {
-   "assets/architectureWorker.js": 1154,
+   "assets/architectureWorker.js": 1265,
    "assets/index.css": 2966,
    "assets/index.js": 425151,
    "assets/terrainWorker.js": 28186,
@@ -226,7 +226,7 @@
     "geometries": 343,
     "textures": 71,
     "programs": 78,
-    "geometryBytes": 486937137,
+    "geometryBytes": 378172375,
     "texturePixels": 102203548
    },
    "panorama": {
@@ -235,7 +235,7 @@
     "geometries": 597,
     "textures": 86,
     "programs": 90,
-    "geometryBytes": 486926595,
+    "geometryBytes": 378161833,
     "texturePixels": 102203548
    }
   },
@@ -246,7 +246,7 @@
     "geometries": 129,
     "textures": 33,
     "programs": 52,
-    "geometryBytes": 270646724,
+    "geometryBytes": 224902764,
     "texturePixels": 44293102
    },
    "panorama": {
@@ -255,7 +255,7 @@
     "geometries": 240,
     "textures": 44,
     "programs": 61,
-    "geometryBytes": 270636182,
+    "geometryBytes": 224892222,
     "texturePixels": 44293102
    }
   }

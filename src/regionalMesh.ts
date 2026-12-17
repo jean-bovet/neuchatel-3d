@@ -1,4 +1,5 @@
 import {cityData} from './cityData';
+import {packColors,packNormals} from './vertexStorage';
 import * as THREE from 'three';
 import {sampleHeight,type Geography} from './geography';
 
@@ -140,7 +141,7 @@ export async function buildRegionalMesh(near:Geography){
   chunk[offset]=indices[i];chunk[offset+1]=indices[i+1];chunk[offset+2]=indices[i+2];
   counts[key]+=3;
  }
- return {grid:t,position,normal,color:colors.subarray(0,vertices*3),altitude:altitudes.subarray(0,vertices),chunks};
+ return {grid:t,position,normal:packNormals(normal),color:packColors(colors.subarray(0,vertices*3)),altitude:altitudes.subarray(0,vertices),chunks};
 }
 
 export type RegionalMesh=Awaited<ReturnType<typeof buildRegionalMesh>>;

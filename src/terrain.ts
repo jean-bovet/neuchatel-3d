@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {packNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
 import {litGround} from './cityLight';
@@ -72,6 +73,7 @@ export function createTerrain(g:Geography,ground:CameraGround){
    geo.setIndex(index);
   }
   geo.computeVertexNormals();
+  geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
   if(t!==g.terrain&&t!==g.coreTerrain){
    const mesh=new THREE.Mesh(geo,surface);mesh.receiveShadow=true;trimTerrain(mesh);group.add(mesh);
    return;

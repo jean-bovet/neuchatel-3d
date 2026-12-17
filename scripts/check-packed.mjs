@@ -47,6 +47,14 @@ try{
   }),'Terrain must remain complete for picking after rendering');
   assert.ok(await page.evaluate(()=>neuchatel.layers.buildings.getObjectByName('bcn solid')?.geometry.attributes.position.count>0));
   assert.ok(await page.evaluate(()=>{
+   const buildings=neuchatel.layers.buildings;
+   const {position,normal,color}=buildings.getObjectByName('bcn solid').geometry.attributes;
+   const walls=buildings.getObjectByName('city-walls').geometry.attributes;
+   return position.array instanceof Float32Array&&normal.array instanceof Int16Array&&normal.normalized&&
+    color.array instanceof Uint16Array&&color.normalized&&walls.normal.array instanceof Float32Array&&
+    walls.color.array instanceof Uint8Array&&walls.color.normalized;
+  }),'Keep measured wall attributes intact and normalize compact landmark data');
+  assert.ok(await page.evaluate(()=>{
    const finish=id=>neuchatel.layers.buildings.getObjectByName(id+' solid').material;
    return finish('halles')===finish('latin')&&finish('bcn')!==finish('latin')&&finish('gare')!==finish('latin');
   }),'Only matching landmark finishes should share a material');
