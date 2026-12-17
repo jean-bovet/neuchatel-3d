@@ -8,7 +8,7 @@
  #startup progress::-webkit-progress-bar{background:transparent}
  #startup progress::-webkit-progress-value{background:#eccd8c}
  #startup progress::-moz-progress-bar{background:#eccd8c}
- #startup footer{display:flex;justify-content:space-between;font:13px system-ui;color:#c4d7d8;font-variant-numeric:tabular-nums}
+ #startup footer{font:13px system-ui;color:#c4d7d8;font-variant-numeric:tabular-nums}
  #startup p{color:#e0ebea;line-height:1.5}
  #startup #network-warning,#settings-panel #network-warning{margin:14px 0;padding:10px 12px;border-left:3px solid #eccd8c;background:#eccd8c14;color:#ffe2ac;font:13px/1.5 system-ui}
  #startup button{background:#eccd8c;color:#11282f;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
@@ -18,7 +18,7 @@
  <h1>Neuchâtel</h1>
  <div role="status" id="phase">Loading the viewer</div>
  <progress aria-label="City loading steps" max="9" value="0"></progress>
- <footer><span id="step">Step 1 of 9</span><span id="elapsed"></span></footer>
+ <footer id="step">Step 1 of 9</footer>
  <p id="network-warning" role="status" hidden>This HTTP connection is unencrypted and may slow Safari. Use HTTPS or open localhost on the computer running the viewer.</p>
  <p hidden id="delay"></p><button hidden id="retry">Try again</button>
 </section></div>
@@ -30,21 +30,17 @@
  const note=get('delay'),retry=get('retry')
  const warning=get('network-warning')
  warning.hidden=location.protocol!=='http:'||window.isSecureContext
- let since=performance.now(),done=false
- function tick(){
-  get('elapsed').textContent=Math.floor(performance.now()/1000)+' s elapsed'
-  if(performance.now()-since>=15000){
-   note.textContent='This step is taking longer than usual. You can keep waiting or try again.'
-   note.hidden=retry.hidden=false
-  }
+ let done=false
+ function showDelay(){
+  note.textContent='This step is taking longer than usual. You can keep waiting or try again.'
+  note.hidden=retry.hidden=false
  }
- tick()
- const timer=setInterval(tick,1000)
+ let timer=setTimeout(showDelay,15000)
  retry.onclick=()=>location.reload()
  function fail(){
   if(done)return
   done=true
-  clearInterval(timer)
+  clearTimeout(timer)
   note.textContent='The city couldn’t load. Check your connection and try again. If this continues, check that your browser supports WebGL 2.'
   note.hidden=retry.hidden=false
  }
@@ -56,17 +52,17 @@
   fail,
   step(name){
    if(done)return
-   since=performance.now()
+   clearTimeout(timer)
+   timer=setTimeout(showDelay,15000)
    note.hidden=retry.hidden=true
    bar.value++
    get('phase').textContent=name
    get('step').textContent='Step '+(bar.value+1)+' of '+bar.max
-   tick()
   },
   finish(){
    if(done)return
    done=true
-   clearInterval(timer)
+   clearTimeout(timer)
    window.removeEventListener('error',error,true)
    if(!warning.hidden)get('settings-panel').prepend(warning)
    get('app').inert=false
