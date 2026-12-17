@@ -26,7 +26,7 @@ import {beaulac,casino} from './lakeside';
 import {duerrenmatt,observatoire} from './science';
 import {canons,cercle,union,passage,justice} from './historic';
 import {diesseTower} from './diesseTower';
-import {harbour} from './harbour';
+import {harbour,harbourTrees} from './harbour';
 import {harbourPilot} from './harbourPilot';
 import {breakwaterGround} from './breakwater';
 import {restaurant,cafebain,restaurantGrade} from './restaurant';
@@ -187,7 +187,10 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   if(import.meta.env.VITE_PORT_PILOT==='1'&&view.id==='harbour'){
    pilot=harbourPilot(g,buildings,night,pool,phone,refresh);
    const base=new Kit(g,baked);
-   if(!base.ground)breakwaterGround(base);
+   if(!base.ground){
+    harbourTrees(base);
+    breakwaterGround(base);
+   }
    roads.add(base.ground!.build('harbour paving',night,pool));
    trees.push(...base.trees);
    performance.measure('city-place-harbour',{start});

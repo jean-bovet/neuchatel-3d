@@ -111,10 +111,13 @@ export function harbour(k:Kit){
  landing(k);
  portQuay(k);
  marina(k,false);
+ harbourTrees(k);
+ breakwater(k);
+}
+export function harbourTrees(k:Kit){
  const inside=insideLake(k);
  for(const [x,z] of [[282,-1],[289,10],[296,21],[303,32],[310,43],[334.8,-48.3],[352,-60],[403,-91],[503,-73],[515,-81]])
   if(!inside(x,z))k.trees.push([x,z,3.6]);
- breakwater(k);
 }
 function insideLake(k:Kit){
  const lake=k.g.water.reduce((a,b)=>a.length>b.length?a:b);
