@@ -1,8 +1,8 @@
-.controls:has(#browse-places){
- width:max-content;max-width:calc(100% - 24px);bottom:40px;
- background:none;box-shadow:none;backdrop-filter:none;border:none;padding:0;pointer-events:none
+.controls{
+ position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);bottom:40px;pointer-events:none
 }
-.controls .row,.view-actions{display:flex;justify-content:center;gap:9px}
+.row,.view-actions{display:flex;justify-content:center;gap:9px}
+.row,.views{flex-wrap:wrap;align-items:center}
 .controls .divider,.controls .row:last-child,.time output,#browse-places b{display:none}
 .controls .views,#sun-toggle,#browse-places,.controls .time{
  display:flex;align-items:center;gap:7px;padding:0 16px;min-height:46px;border-radius:25px;
@@ -14,13 +14,13 @@
 .controls .views button:hover,#sun-toggle:hover{background:#31494d}
 .controls .views button.active{background:#ffffff24;color:#ffe1ac}
 .controls .views button:focus-visible{outline-offset:0}
-.controls svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.controls svg{display:block;width:20px;height:20px}
 #sun-toggle svg{color:#eed4a3}
 #sun-toggle[aria-expanded=true]{border-color:#eed4a3}
 .controls .time{position:absolute;bottom:calc(100% + 10px);width:min(350px,100%);gap:12px}
 @media(min-width:1024px){.controls .time{right:0}}
 #sun-toggle[aria-expanded=false]+.time{display:none}
-.time input{height:44px;margin:0}
+.time input{height:44px;margin:0;accent-color:#e3c895;width:100%;min-width:70px}
 #browse-places{background:#eed4a3;color:#192d31;font-weight:650}
 #browse-places:hover{background:#ffebc5}
 #destinations{color:#f6f2e8;background:#132b2f;border:1px solid #ffffff30;border-radius:21px;width:min(854px,94vw);height:min(580px,86dvh);max-height:94dvh;padding:14px 20px 10px;box-shadow:0 20px 80px #0006}
@@ -35,6 +35,9 @@
 #destinations input{background:#ffffff0c;color:inherit;border:1px solid #ffffff38;min-height:44px;border-radius:12px;margin:10px 4px 4px;padding:9px 13px;font-size:16px}
 #destinations input::placeholder{color:#c8d4d1}
 #destinations footer{color:#bfd1d1;font-size:11px;text-align:center;padding-top:8px}
+.share-view{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:6px}
+.share-view button{font-size:14px;min-height:44px;padding:6px 10px}
+.share-view textarea{width:100%;resize:none}
 #options{flex:1;overflow:auto;overscroll-behavior:contain;padding:7px;scroll-padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-content:start;scrollbar-width:thin}
 #options[data-page=home]{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
 #options:has(.place-hero){grid-template-columns:45% 1fr}
@@ -64,7 +67,7 @@
 @media(max-width:610px),(pointer:coarse) and (max-height:500px){
  header.panel p,.controls .views,#browse-places span{display:none}
  #app header.panel{padding:10px 14px;border-radius:15px}
- .controls:has(#browse-places){width:min(350px,calc(100% - 24px))}
+ .controls{width:350px}
  #browse-places b{display:inline;font-weight:inherit}
  .navigating :is(header,.top-actions,.controls){visibility:hidden}
  .credits{bottom:calc(7px + env(safe-area-inset-bottom))}

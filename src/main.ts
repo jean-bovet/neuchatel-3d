@@ -3,6 +3,10 @@ import {cityJson} from './cityData';
 import {checkpoint,performancePanel} from './performance';
 import * as THREE from 'three';
 import {destinations} from './destinations';
+import {frameLocation,neighbourhoods} from './addressSearch';
+import {readView,shareView} from './shareView';
+import {guidedWalks} from './walks';
+import {onStoryTap,storyPicker} from './storyPicking';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mapNavigation} from './mapNavigation';
 import {Sky} from 'three/addons/objects/Sky.js';
@@ -70,7 +74,7 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzer
 <label><span>${t('Automatic tour')}</span><input type="checkbox" id="tour"></label>
 <label><span>${t('Fullscreen')}</span><input type="checkbox" id="fullscreen"></label>
 <div class="divider"></div><span class="tag">${t('Geographic layers')}</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>
-`).join('')}<p>${t('Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.')}</p><p></p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
+`).join('')}<p>${t('Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.')}</p><p></p></aside><section class="controls"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
 <button data-view="roofs">${t('Old town')}</button>
 <button data-view="port">${t('Port')}</button>
 </div><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
@@ -311,6 +315,12 @@ async function init(){try{
  pipeline.sceneChanged();
  await stage('Compiling shaders and drawing the city','draw');
  renderer.shadowMap.needsUpdate=true;ready=true;
+ walks=guidedWalks(views,monumentMenu);
+ const pick=storyPicker(measured,views,walks.stops,groundDistance);
+ cancelPick=onStoryTap(canvas,()=>!map.quickZoom&&layers.buildings.visible&&!tourInput.checked&&!document.body.classList.contains('ui-hidden'),(x,y)=>{
+  const id=pick(camera,x,y);
+  if(id)walks.show(id);
+ });
  previewMonument();
  void regionalTerrain.then(terrain=>{
   layers.distant=terrain;
@@ -372,8 +382,24 @@ function setDistrictHour(key:string){
  timeInput.value=String(districtHours[key]);updateSun();
 }
 function previewMonument(){
+ if(!ready)return;
  const key=location.hash.slice(1);
- if(!ready||!Object.hasOwn(views,key))return;
+ const shared=readView(location.hash);
+ if(shared){
+  previousDate=undefined;
+  dateInput.value=shared.date;
+  timeInput.value=String(shared.hour);
+  weather.value=shared.weather;
+  updateSun();
+  monumentMenu.value='';
+  goTo('',shared);
+  return;
+ }
+ if(!Object.hasOwn(views,key)){
+  const district=neighbourhoods.find(d=>d.id===key);
+  if(district?.x!==undefined&&district.z!==undefined)locate(district.x,district.z,true);
+  return;
+ }
  monumentMenu.value=key;
  if(!Object.hasOwn(monumentViews,key)&&!Object.hasOwn(districtHours,key)&&key!=='farel'){
   goTo(key);return;
@@ -393,12 +419,16 @@ monumentMenu.onchange=()=>{
  previewMonument();
 };
 let transition:{name:string;start:number;arc:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
-function goTo(name:string){
+let walks:ReturnType<typeof guidedWalks>,cancelPick:()=>void;
+function goTo(name:string,v=views[name]){
+ cancelPick?.();
+ const story=walks?.view(name);
  map.reset();
  wake();
- const v=views[name],from=camera.position.clone(),to=new THREE.Vector3(...v.position as [number,number,number]);
+ const from=camera.position.clone(),to=new THREE.Vector3(...v.position as [number,number,number]);
  tourInput.checked=false;controls.enabled=!fly;
- transition={name,start:performance.now(),from,to,arc:ground.arc(from,to),
+ const instant=story&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ transition={name,start:performance.now()-(instant?2200:0),from,to,arc:ground.arc(from,to),
   targetFrom:controls.target.clone(),targetTo:new THREE.Vector3(...v.target as [number,number,number]),
   fovFrom:camera.fov,fovTo:v.fov||48};
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',(b as HTMLElement).dataset.view===name));
@@ -408,7 +438,17 @@ document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick
  history.replaceState(null,'',location.pathname+location.search);
  goTo(b.dataset.view!);
 });
-destinations(monumentMenu);
+function locate(x:number,z:number,wide:boolean){
+ monumentMenu.value='';
+ goTo('',frameLocation(x,z,wide,(e,s)=>ground.height(e,s)));
+}
+destinations(monumentMenu,(x,z,wide,id)=>{
+ history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''));
+ locate(x,z,wide);
+});
+const weather=document.querySelector<HTMLSelectElement>('#weather')!;
+shareView(()=>({position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,
+ date:dateInput.value||'2026-06-21',hour:+timeInput.value,weather:weather.value}));
 const settingsPanel=document.querySelector<HTMLElement>('#settings-panel')!;
 const settingsButton=document.querySelector<HTMLButtonElement>('#settings')!;
 settingsButton.onclick=()=>{
@@ -613,6 +653,8 @@ tourInput.onchange=()=>{
  pointers.clear();
  controls.enabled=!fly&&!tourInput.checked;
  if(!tourInput.checked)return;
+ walks?.pause();
+ cancelPick?.();
  const stops=[views.lake,views.roofs,views.port,views.panorama];
  // Start at the current stop without adding a zero-length leg to the loop.
  const start=stops.findIndex(p=>camera.position.distanceTo(new THREE.Vector3().fromArray(p.position))<1);

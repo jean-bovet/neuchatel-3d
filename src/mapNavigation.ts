@@ -275,5 +275,5 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   else if(e.shiftKey)rotate(dx*.12,-dy*.1);
   else pan(center(),center().sub(new Vector2(dx*60,dy*60)));
  });
- return {update,sync,reset};
+ return {update,sync,reset,get quickZoom(){return mode==='quickZoom';}};
 }

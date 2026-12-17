@@ -1,0 +1,24 @@
+#walks{position:absolute;left:32px;top:146px;font-size:14px;background:#13262bf5}
+#walks.open{top:28px;width:min(348px,calc(100vw - 156px));padding:15px;max-height:calc(100dvh - 220px);overflow:auto}
+#walks h2{margin:0;font-size:18px;outline:none}
+#walks p{line-height:1.45;margin:8px 0 12px}
+#walks a{display:block;margin-top:5px;color:#eed4a3;font-size:12px}
+#walks span{display:flex;gap:6px}
+#walks div,#walks.open:not(:has(div)){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+#walks button{padding:8px;min-width:40px;min-height:42px;font-size:13px}
+#walks button:disabled{opacity:.5;cursor:default}
+#walks:not(.open) button{padding-inline:15px;border-radius:13px}
+#app:has(#walks.open) header,.ui-hidden #walks,.navigating #walks,#app:has(#settings[aria-expanded=true]) #walks{display:none}
+@media(max-width:800px){#walks{left:18px;top:125px}}
+@media(max-width:610px),(max-height:500px){
+ #walks,#walks.open{left:12px;top:70px}
+ #walks.open{width:min(348px,calc(100vw - 82px));padding:10px}
+ #walks.open button{padding:6px;font-size:12px}
+ #walks div{gap:4px}
+ #app:has(#walks.open) header{display:block}
+}
+@media(max-height:500px){#walks.open{max-height:calc(100dvh - 150px)}#app:has(#walks.open) header{display:none}}
+/* Keep the clock and map tools above the card, and the sunlight slider below it. */
+@media(max-width:610px) and (min-height:460px){
+ #walks.open{inset:auto 12px calc(180px + env(safe-area-inset-bottom));margin:auto;width:auto;max-width:348px;max-height:calc(100dvh - 360px - env(safe-area-inset-bottom))}
+}

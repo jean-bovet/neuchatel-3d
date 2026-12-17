@@ -230,7 +230,11 @@ try{
    await page.click('#places-back');
    assert.ok(await places.locator('.recent [data-place="courtyard"]').isVisible());
    await places.getByText('All views',{exact:true}).click();
-   assert.equal(await places.locator('[data-place]').count(),228);
+   const registered=await page.evaluate(()=>[...new Set([
+    ...Array.from(document.querySelectorAll('#landmark option'),o=>o.value).filter(Boolean),
+    ...Array.from(document.querySelectorAll('.views [data-view]'),b=>b.dataset.view)
+   ])].sort());
+   assert.deepEqual(await places.locator('[data-place]').evaluateAll(rows=>rows.map(b=>b.dataset.place).sort()),registered);
    await page.click('#places-back');
    await page.getByRole('searchbox').fill('Banque Cantonale');
    await page.click('[data-place="bcn"]');

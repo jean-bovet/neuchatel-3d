@@ -2,6 +2,7 @@ import {PlaneGeometry,Shape,ShapeGeometry,SphereGeometry} from 'three';
 import {type Kit,type Maker,cream,stone,iron} from './kit';
 import {front} from './craft';
 import {latin} from './latin';
+import {parcs,valangines} from './parcs';
 import {arc} from './science';
 
 // Simplified elevations from the same surveyed walls as the close models.
@@ -56,6 +57,8 @@ function arcade(k:Kit,street:boolean){
 }
 
 export const distantFacades:Record<string,Maker>={
+ parcs:k=>parcs(k,true),
+ valangines:k=>valangines(k,true),
  latin:k=>latin(k,wing,arcade),
  halles(k){
   front(k,[-1.58,-66.61],[-5.7,-67.37],w=>{

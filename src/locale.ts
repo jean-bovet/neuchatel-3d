@@ -1,6 +1,9 @@
+import {parcsMessages} from './parcsMessages';
+
 // English keys double as the fallback. Unlisted names (including official
 // place names) pass through unchanged. Startup chooses the document language.
 const messages:Record<string,readonly [fr:string,de:string,it:string]>={
+ ...parcsMessages,
  "Starting graphics":["Initialisation graphique","Grafik wird gestartet","Avvio della grafica"],
  "Loading and decoding city data":["Chargement des données de la ville","Stadtdaten werden geladen","Caricamento dei dati della città"],
  "Shaping the terrain and lake":["Création du relief et du lac","Gelände und See werden modelliert","Creazione del terreno e del lago"],

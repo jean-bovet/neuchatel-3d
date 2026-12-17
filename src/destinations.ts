@@ -1,17 +1,18 @@
 import {language,t,viewName} from './locale';
 import './destinations.css';
 
-const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+import {addresses,indexStreets,neighbourhoods,normalize,type Streets} from './addressSearch';
+import {findText} from './findLocale';
 const favourites=['collegiale','chateau','halles','pury'];
 const groups=[
  ['Castle hill','collegiale chateau portal courtyard farel hochberg parviseglise ascent escalier cour landing bend terrace garden houses dusk night cloister prison transept rosace ouest galerie repere porche courroyale oculi jardinsud vitrail rempart canons'],
  ['Old town','roofs halles pury bcn banneret ville temple seyon marche treille hotelrue facades chavannes diesse cadran maison oriel transports vitrages bordures marches arcades fronton enseignes concert hopital faubourglac ombres courses jets drapeaux tuiles culte cercle tourelle passage justice puryest seyonbas hallesouest ruechateau pury13 mole concert2 tresor croix balance griffon moulins coq fresque'],
  ['Waterfront','lake port harbour osterwald mah museeface numa latin bibliotheque poste posteface hotel portplace pavillon utopie esplanade rivage uni reflets rive pontons nuit horizon pietons velos voiliers canopee debarcadere musee flaneurs pedalier regate borel littorail godet rame digue musoir passerelles restaurant perre galets baignade marthe cafebain feuillage vaguelettes universite beaulac'],
- ['Across town','station prisons dupeyrou gare quais rouge eglise ofs stade jardin giratoires avenue balcons rochette evole parvis trafic roulant serrieres vauseyon bellevaux coteaux parterre demeure jardinevole evolejardin lucarnes perron bassin horloge montee ferronnerie regional virages clos vignes coteau treilles autobus arret baigneuse gerbe degre sphinx orangerie voitures virageauto tribunes filets coude jonction ecluse chaussee embrasures soubassements tabatieres salon stationfront vitrage xamax casino duerrenmatt observatoire terreaux passerelle nature caves dames promenade ethno denis piaget pourtales botanique conservatoire patinoires funiculaire suchard vallon minaret viaduc funichaumont tourchaumont palafitte piscines pierrebot coudre'],
+ ['Across town','station prisons dupeyrou gare quais rouge eglise ofs stade jardin giratoires avenue balcons rochette evole parvis trafic roulant serrieres vauseyon bellevaux coteaux parterre demeure jardinevole evolejardin lucarnes perron bassin horloge montee ferronnerie regional virages clos vignes coteau treilles autobus arret baigneuse gerbe degre sphinx orangerie voitures virageauto tribunes filets coude jonction ecluse chaussee embrasures soubassements tabatieres salon stationfront vitrage xamax casino duerrenmatt observatoire lesparcs parcs valangines terreaux passerelle nature caves dames promenade ethno denis piaget pourtales botanique conservatoire patinoires funiculaire suchard vallon minaret viaduc funichaumont tourchaumont palafitte piscines pierrebot coudre'],
  ['Panoramas & seasons','panorama alps chaumont twilight toits arbres automne ensemble couchant soir']
 ] as const;
 
-export function destinations(menu:HTMLSelectElement){
+export function destinations(menu:HTMLSelectElement,locate:(x:number,z:number,wide:boolean,id?:string)=>void){
  const bar=document.querySelector<HTMLElement>('.views')!;
  const names=new Map<string,string>();
  const originals=new Map<string,string>();
@@ -40,7 +41,7 @@ export function destinations(menu:HTMLSelectElement){
   <button id="places-back" aria-label="${t('Back')}" hidden>‹</button>
   <div><h2 id="places-title" tabindex="-1"></h2><small></small></div>
   <button id="places-close" aria-label="${t('Close places')}">×</button></div>
-  <input type="search" placeholder="${t('Search all # views').replace('#',String(names.size))}" aria-label="${t('Search places')}">
+  <input type="search" autocomplete="off" spellcheck="false" maxlength="120" placeholder="${findText('search')}" aria-label="${t('Search places')}">
   <div id="options"></div>
   <footer>© swisstopo · ${t('© OpenStreetMap contributors')} · ${t('Sky: Poly Haven')}</footer>`;
  document.body.append(dialog);
@@ -70,7 +71,7 @@ export function destinations(menu:HTMLSelectElement){
   }
   return {area,members,landmarks};
  });
- type Page={kind:'home'|'all'}|{kind:'area',area:Area}|{kind:'landmark',area:Area,name:string,views:Place[]};
+ type Page={kind:'home'|'all'|'districts'}|{kind:'area',area:Area}|{kind:'landmark',area:Area,name:string,views:Place[]};
  const history:{page:Page,scroll:number}[]=[{page:{kind:'home'},scroll:0}];
  let recent:Place[]=[];
 
@@ -132,6 +133,7 @@ export function destinations(menu:HTMLSelectElement){
   }
   const directory=element(list,'div');
   element(directory,'h3',t('Explore by area'));
+  action(directory,findText('districts'),()=>navigate({kind:'districts'}),{detail:'Les Parcs · Les Valangines'});
   for(const {area,members} of sections)
    action(directory,area.name,()=>navigate({kind:'area',area}),{image:area.cover,count:String(members.length)});
   action(directory,t('All views'),()=>navigate({kind:'all'}),{count:String(places.length)});
@@ -151,6 +153,61 @@ export function destinations(menu:HTMLSelectElement){
    }
   }
  }
+ let streets:Streets|undefined;
+ let loading=false,failed=false;
+ async function loadAddresses(){
+  loading=true;failed=false;
+  try{
+   const response=await fetch('/data/addresses.json');
+   if(!response.ok)throw Error();
+   streets=indexStreets(await response.json());
+  }catch{failed=true;}
+  loading=false;
+  const pending=list.querySelector('[data-loading-addresses]');
+  if(dialog.open&&pending){
+   pending.remove();
+   streetRows(normalize(search.value),list.childElementCount);
+  }
+ }
+ function districts(words:string[],shown:Set<string>){
+  const matches=neighbourhoods.filter(d=>!shown.has(d.id)&&words.every(w=>normalize(d.name).includes(w)||d.id===w));
+  if(words.length&&matches.length)element(list,'h3',findText('districts'));
+  for(const d of matches){
+   const place=places.find(p=>p.id===d.id);
+   if(place)visit(list,place,d.name);
+   else if(d.x!==undefined&&d.z!==undefined)
+    action(list,d.name,()=>{dismiss();locate(d.x!,d.z!,true,d.id);},{direct:true});
+  }
+  return matches.length;
+ }
+ function streetRows(query:string,otherMatches:number){
+  if(!streets){
+   if(failed)action(list,findText('failed'),()=>{void loadAddresses();render(false);});
+   else{
+    if(!loading)void loadAddresses();
+    const pending=element(list,'h3',findText('loading'));
+    pending.role='status';
+    pending.dataset.loadingAddresses='';
+   }
+   return;
+  }
+  const rows=addresses(streets,query);
+  if(!rows.length){
+   if(!otherMatches)element(list,'h3',findText('missing')).role='status';
+   return;
+  }
+  element(list,'h3',findText('addresses')).role='status';
+  function batch(start:number){
+   for(const {name,x,z,wide} of rows.slice(start,start+40))
+    action(list,name,()=>{dismiss();locate(x,z,wide);},{style:'place-row address',direct:true});
+   if(rows.length>start+40){
+    const more=action(list,findText('more'),()=>{
+     more.remove();batch(start+40);
+    });
+   }
+  }
+  batch(0);
+ }
  function render(restore=true){
   const {page,scroll}=history.at(-1)!;
   const query=normalize(search.value);
@@ -161,13 +218,21 @@ export function destinations(menu:HTMLSelectElement){
   if(query||page.kind==='all'){
    title.textContent=query?t('Search'):t('All # views').replace('#',String(places.length));
    const words=query.split(/\s+/);
-   const results=query?places.filter(p=>words.every(w=>p.terms.includes(w))):places;
+   const results=query?places.filter(p=>words.every(w=>/^\d+[a-z]?$/.test(w)?
+    p.terms.split(' ').includes(w):p.terms.includes(w))):places;
    if(query){
     const rank=(p:Place)=>p.id===query?0:normalize(p.name).startsWith(query)?1:2;
     results.sort((a,b)=>rank(a)-rank(b));
-    element(list,'h3',results.length?viewCount(results.length):t('No matches. Try a shorter name.')).role='status';
+    if(results.length)element(list,'h3',viewCount(results.length)).role='status';
    }
    for(const p of results)visit(list,p,p.name,'place-row',p.area?.name);
+   if(query){
+    const count=districts(words,new Set(results.map(p=>p.id)));
+    streetRows(query,results.length+count);
+   }
+  }else if(page.kind==='districts'){
+   title.textContent=findText('districts');
+   districts([],new Set());
   }else if(page.kind==='area')areaPage(page.area);
   else if(page.kind==='landmark'){
    title.textContent=page.name;

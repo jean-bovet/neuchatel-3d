@@ -1,4 +1,7 @@
 [
+ {"id":"lesparcs","name":"Les Parcs · Hillside","eye":[-417,154,-238],"target":[-441,79,-375],"fov":48,"hour":13,"stage":237},
+ {"id":"parcs","name":"Collège des Parcs · Schoolyard","eye":[-422,71,-342],"target":[-418,77,-365],"fov":60,"hour":12,"stage":238},
+ {"id":"valangines","name":"Temple des Valangines","eye":[-1237,83,-83],"target":[-1216,90,-105],"fov":64,"hour":15,"stage":239},
  {"id":"suchard","name":"Ancienne chocolaterie Suchard","eye":[-1911,25,858],"target":[-1904,22,831],"fov":53,"hour":14,"stage":227},
  {"id":"vallon","name":"Vallon de Serrières","eye":[-1934,29,832],"target":[-1966,26,796],"fov":63,"hour":13,"stage":228},
  {"id":"minaret","name":"Minaret de Philippe Suchard","eye":[-1900,44,931],"target":[-1918,34,910],"fov":45,"hour":13,"stage":229},

@@ -25,6 +25,8 @@ The scripts directory includes the geographic transformations. Extracts were cli
 
 ## Swiss buildings, terrain and imagery
 
+Street names, house numbers and entrance points in public/data/addresses.json are from the [Official directory of building addresses](https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses), © swisstopo, 17 December 2026. The local extract uses the same free geodata terms below. Neighbourhood shortcuts are editorial viewpoints, not administrative boundaries.
+
 © swisstopo. Buildings and local elevation data use swissBUILDINGS3D and swissALTI3D. Aerial imagery uses SWISSIMAGE. Regional heights use swissALTIRegio. Retain the full provider statement in public/data/REGIONAL_CREDITS.txt. See public/data/REGIONAL_IMAGERY.md for the regional mosaic.
 https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
 

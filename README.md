@@ -25,6 +25,8 @@ Open [the city](http://127.0.0.1:5173/) or jump to [the Château](http://127.0.0
 
 For Free flight, change Navigation in Settings. On touchscreens, drag to look around, spread two fingers to fly forward or pinch to go back. Drag two fingers together to move sideways or change altitude.
 
+Open Places to browse neighbourhoods such as [Les Parcs](http://127.0.0.1:5173/#lesparcs) or search for a street and number, for example `Parcs 49`. Set the date and sunlight, then reopen Places and choose Copy link or Share view where supported. The link includes the exact viewpoint, date, local time and atmosphere. It leaves out your search text, but the location itself is visible to the recipient.
+
 ## Build and test
 
 After building, `npm run benchmark:loading` compares first and return visits on a local origin. It simulates a phone on 4G (12 Mbps, 80 ms request delay) and desktop Wi-Fi (80 Mbps, 20 ms). It expires cache entries immediately, supports ETag revalidation and checks that unchanged archives avoid repeat requests. Times are milliseconds until the viewer reports visibility. Bytes count response bodies served, including partial transfers. These are comparative local measurements.
@@ -37,6 +39,7 @@ After building, run `npm run benchmark:navigation` on a GPU to compare orbit, zo
 npm run build
 npx playwright install chromium
 npm test
+npm run test:find
 npm run preview
 ```
 
@@ -51,6 +54,10 @@ The build prepares static architectural details and verifies their geometry agai
 The build generates notices and a separate map-source download from the included data, TypeScript and Python sources. Review these inputs before distributing a modified build. Python preprocessing scripts document the data pipeline. Some steps require external downloads and local source caches. They are optional for viewing the city.
 
 ## What is measured
+
+Places searches locally. The first search loads a single address index (62 kB, about 23 kB gzipped). The index covers 3,435 existing official entrances on 231 streets in 2000 Neuchâtel. Coverage is approximate. We keep points within 3 m of a modelled building’s bounding box with walls, rounded to metres. Buildings and addresses can differ in date. Neighbourhoods use existing views or approximate centres along the corresponding street.
+
+To regenerate, pass the [swisstopo LV95 CSV archive](https://data.geo.admin.ch/ch.swisstopo.amtliches-gebaeudeadressverzeichnis/amtliches-gebaeudeadressverzeichnis_ch/amtliches-gebaeudeadressverzeichnis_ch_2056.csv.zip) stored outside the project to `python3 scripts/addresses.py` and save stdout as `public/data/addresses.json`. Check coverage and update the date in LICENSES.md.
 
 The viewer renders 3,863 buildings using Swiss survey geometry. It processes LV95 coordinates in metres and renders east, up and south relative to E 2,561,200, N 1,204,500 and 429 m LN02. The detailed area covers part of the city. Façade details, planting, traffic, water and atmospheric effects include artistic approximations.
 

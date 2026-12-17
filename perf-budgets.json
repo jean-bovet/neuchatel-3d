@@ -1,7 +1,8 @@
 {
  "build": {
   "bytes": {
-   "NOTICES.txt": 8542,
+   "NOTICES.txt": 8933,
+   "data/addresses.json": 62756,
    "assets/README.md": 1857,
    "assets/architecture.pack": 10297177,
    "assets/architectureWorker.js": 2406,

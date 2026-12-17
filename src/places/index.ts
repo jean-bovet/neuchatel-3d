@@ -17,6 +17,7 @@ import {palafitte,piscines} from './eastShore';
 import {tresor,croix,moulins,coq} from './marketLanes';
 import {bank} from './bank';
 import {latin} from './latin';
+import {parcs,paintedClock,valangines} from './parcs';
 import {distantFacades} from './distantFacades';
 import {terreaux,nature,caves,gradeTerreaux} from './terreaux';
 import {ruechateau,marketDetails,shopLettering} from './oldTown';
@@ -81,6 +82,7 @@ Object.assign(makers,{montee,hopital,faubourglac,regional,clos,coteau,borel,litt
 makers.ecluse=stopSigns;
 makers.bcn=bank;
 makers.latin=latin;
+Object.assign(makers,{parcs,valangines});
 Object.assign(makers,{terreaux,nature,caves});
 Object.assign(makers,{ruechateau,puryest:marketDetails});
 Object.assign(makers,{pury13,tresor,croix,moulins,coq});
@@ -96,6 +98,7 @@ export function makePlace(id:string,g:Geography){
  return kit;
 }
 function signs(parent:Object3D,id:string,kit:Kit){
+ if(id==='parcs')parent.add(paintedClock());
  if(id==='chavannes')parent.add(shopSigns(kit));
  if(id==='puryest')parent.add(shopLettering(kit));
  if(id==='mah'||id==='rivage'||id==='passage'||id==='justice'||id==='caves'||
