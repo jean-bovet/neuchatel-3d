@@ -3,6 +3,7 @@ import {checkpoint,performancePanel} from './performance';
 import * as THREE from 'three';
 import {destinations} from './destinations';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {mapNavigation} from './mapNavigation';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {photographicSky} from './atmosphere';
 import {createWater} from './water';
@@ -62,7 +63,7 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland 
  </button>
 </div>
 <div id="restore-hint" role="status" hidden></div>
-<aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span></div></section><div class="status" id="status">Loading geographic data</div>`;
+<aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Map</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to move · Scroll to zoom · Right-drag to rotate or tilt · H to hide</span></div></section><div class="status" id="status">Loading geographic data</div>`;
 // The composer handles antialiasing. Photo export copies the frame synchronously.
 const renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
@@ -98,15 +99,19 @@ document.querySelector('[data-layer="shadows"]')!.parentElement!.querySelector('
 debugLayers.insertAdjacentHTML('beforeend','<label><span>Contact shadows</span><input type="checkbox" data-effect="occlusion" checked></label><label><span>Bloom</span><input type="checkbox" data-effect="bloom" checked></label><label><span>Distance haze</span><input type="checkbox" data-effect="haze" checked></label>');
 const settingsHeading=document.querySelector('#settings-panel > .tag')!;document.querySelector('#settings-panel')!.prepend(settingsHeading);
 const touch=matchMedia('(pointer: coarse)').matches;
-document.querySelector('#settings-panel p:last-child')!.textContent=touch
- ?'In free flight, drag to look around. Spread two fingers to fly forward or pinch to go back. Drag with two fingers to move sideways or change altitude.'
- :'In free flight, drag to look around. Use W/A/S/D to move, Q to descend and E to rise. Hold Shift to travel faster.';
+const navigationHelp=document.querySelector('#settings-panel p:last-child')!;
+function showNavigationHelp(flying:boolean){
+ navigationHelp.textContent=flying
+  ?(touch?'Drag to look around. Spread two fingers to fly forward or pinch to go back. Drag with two fingers to move sideways or change altitude.':'Drag to look around. Use W/A/S/D to move, Q to descend and E to rise. Hold Shift to travel faster.')
+  :(touch?'Drag to move. Pinch to zoom, twist to rotate or slide two fingers up or down to tilt. Double-tap and drag to zoom with one hand.':'Drag to move. Scroll or pinch to zoom. Right-drag to rotate or tilt. Use the arrow keys to move, or hold Shift with the arrows to rotate and tilt.');
+}
+showNavigationHelp(false);
 document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Tour des Prisons','prisons'),3);
 const dateInput=document.querySelector<HTMLInputElement>('#date')!;
 const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,1,300000);camera.position.set(80,20,400);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.maxPolarAngle=Math.PI*.52;controls.minDistance=8;controls.maxDistance=25000;controls.target.set(-150,44,-170);
-// Pan along the ground rather than the screen plane so the pivot keeps its height.
-controls.screenSpacePanning=false;
+// Use the spherical pose solver without registering its default orbit gestures.
+const controls=new OrbitControls(camera);
+controls.minDistance=8;controls.maxDistance=25000;controls.target.set(-150,44,-170);
 const ambient=new THREE.HemisphereLight(0xc6dcf3,0x81735b,2);scene.add(ambient);
 const sun=new THREE.DirectionalLight(0xffe3b0,3);sun.castShadow=true;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);Object.assign(sun.shadow.camera,{left:-1700,right:1700,top:1700,bottom:-1700,near:1,far:6500});sun.shadow.bias=-.0002;sun.shadow.normalBias=.6;scene.add(sun,sun.target);
 const sky=new Sky();sky.scale.setScalar(90000);scene.add(sky);const skyU=sky.material.uniforms;skyU.turbidity.value=3;skyU.rayleigh.value=1.5;skyU.mieCoefficient.value=.005;skyU.mieDirectionalG.value=.82;
@@ -378,6 +383,7 @@ monumentMenu.onchange=()=>{
 };
 let transition:{name:string;start:number;arc:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
 function goTo(name:string){
+ map.reset();
  wake();
  const v=views[name],from=camera.position.clone(),to=new THREE.Vector3(...v.position as [number,number,number]);
  tourInput.checked=false;controls.enabled=!fly;
@@ -517,6 +523,8 @@ let fly=false;
 const pointers=new Map<number,THREE.Vector2>();
 document.querySelector<HTMLSelectElement>('#navigation')!.onchange=e=>{
  fly=(e.target as HTMLSelectElement).value==='fly';
+ map.reset();showNavigationHelp(fly);
+ document.querySelector<HTMLElement>('.hint')!.textContent=fly?'Drag to look · W/A/S/D to fly · Q/E to descend or rise · H to hide':'Drag to move · Scroll to zoom · Right-drag to rotate or tilt · H to hide';
  controls.enabled=!fly&&!tourInput.checked;
  pointers.clear();
 };
@@ -555,7 +563,7 @@ canvas.addEventListener('pointermove',e=>{
 document.querySelector<HTMLInputElement>('#fullscreen')!.onchange=async e=>{try{if((e.target as HTMLInputElement).checked)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();}catch{(e.target as HTMLInputElement).checked=false;}};
 document.addEventListener('fullscreenchange',()=>{document.querySelector<HTMLInputElement>('#fullscreen')!.checked=!!document.fullscreenElement;});
 const keys=new Set<string>();window.addEventListener('keydown',e=>{if((e.target as HTMLElement).matches('input,select,textarea'))return;keys.add(e.code);if(e.code==='KeyH'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)setHidden(!document.body.classList.contains('ui-hidden'));});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
-renderer.domElement.addEventListener('dblclick',e=>{const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const candidates:THREE.Object3D[]=[];for(const layer of Object.values(layers))if(layer.visible)layer.traverseVisible(child=>{if(child instanceof THREE.Mesh)candidates.push(child);});const hits=ray.intersectObjects(candidates,false);if(hits.length){controls.target.copy(hits[0].point);settledPivot.copy(hits[0].point);if(fly)camera.lookAt(hits[0].point);}});
+renderer.domElement.addEventListener('dblclick',e=>{if(!fly)return;const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const candidates:THREE.Object3D[]=[];for(const layer of Object.values(layers))if(layer.visible)layer.traverseVisible(child=>{if(child instanceof THREE.Mesh)candidates.push(child);});const hits=ray.intersectObjects(candidates,false);if(hits.length){controls.target.copy(hits[0].point);settledPivot.copy(hits[0].point);if(fly)camera.lookAt(hits[0].point);}});
 // Distance along a ray to the ground or the lake, read from the height grid
 // alone: microseconds, where a scene raycast takes tens of milliseconds.
 // Buildings are ignored. Undefined when the ray stays above ground.
@@ -581,42 +589,16 @@ function liftPivot(){
  if(ground!==undefined&&ground<camera.position.distanceTo(controls.target))controls.target.copy(camera.position).addScaledVector(viewAxis,Math.max(controls.minDistance,ground));
  settledPivot.copy(controls.target);
 }
-// Zoom toward the cursor. The view keeps its direction and the pivot stays on
-// the view axis, getting closer as the camera does, so each step is a share of
-// the distance to the pivot (or to the ground under the cursor, when nearer).
-// Runs in the capture phase to replace the orbit controls' zoom toward the pivot.
-const zoomRay=new THREE.Raycaster(),zoomStep=new THREE.Vector3();
-window.addEventListener('wheel',e=>{
- if(e.target!==canvas||fly||tourInput.checked||!controls.enabled)return;
- e.preventDefault();e.stopImmediatePropagation();cancelTap();
- if(transition)return;
- // Same wheel scaling as the orbit controls; a trackpad pinch reports ctrlKey.
- let delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);
- if(e.ctrlKey&&!keys.has('ControlLeft')&&!keys.has('ControlRight'))delta*=10;
- if(!delta)return;
- const scale=Math.pow(.95,Math.abs(delta)*.01);
- camera.updateMatrixWorld();
- zoomRay.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
- const pivotDistance=camera.position.distanceTo(controls.target);
- const distance=Math.min(pivotDistance,groundDistance(camera.position,zoomRay.ray.direction)??Infinity);
- let step=delta<0?Math.max(0,distance-Math.max(controls.minDistance,distance*scale)):distance-distance/scale;
- if(step<0&&pivotDistance>=controls.maxDistance)step=0;
- if(!step)return;
- camera.getWorldDirection(viewAxis);
- zoomStep.copy(zoomRay.ray.direction).multiplyScalar(step);
- camera.position.add(zoomStep);
- // Apply clearance before rebuilding the pivot so zoom keeps its heading.
- ground.constrain(camera.position,false);
- controls.target.copy(camera.position).addScaledVector(viewAxis,THREE.MathUtils.clamp(pivotDistance-step,controls.minDistance,controls.maxDistance));
- liftPivot();
- wake();
-},{capture:true,passive:false});
+const map=mapNavigation(canvas,camera,controls,ground,groundDistance,()=>{
+ transition=undefined;
+},wake);
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);pipeline.resize(innerWidth,innerHeight);});
 let frames=0,lastStats=0,lastFrame=0;const velocity=new THREE.Vector3();
 const flyDirection=new THREE.Vector3(),flyRight=new THREE.Vector3(),flyDesired=new THREE.Vector3();
 const tourInput=document.querySelector<HTMLInputElement>('#tour')!;
 let tourPath:THREE.CatmullRomCurve3|undefined,tourTarget:THREE.CatmullRomCurve3|undefined,tourStart=0;
 tourInput.onchange=()=>{
+ map.reset();
  pointers.clear();
  controls.enabled=!fly&&!tourInput.checked;
  if(!tourInput.checked)return;
@@ -687,7 +669,6 @@ function wake(){
  until=now+100;
  schedule();
 }
-// Damping emits change events until the orbit has actually settled.
 controls.addEventListener('change',wake);
 for(const event of ['input','change','resize'])
  window.addEventListener(event,wake,{capture:true,passive:true});
@@ -786,7 +767,8 @@ function animate(now:number){
   controls.target.copy(camera.position).addScaledVector(direction,100);
  }else if(!fly&&!tourInput.checked){
   velocity.set(0,0,0);
-  // Keep upward-looking street presets stable when orbit controls take over.
+  if(!transition)map.update(now,dt);
+  // Keep upward-looking street presets stable when the user takes over.
   // Tighten back to the usual limit as the camera orbits above its target.
   const {x,y,z}=camera.position,t=controls.target;
   const polar=Math.atan2(Math.hypot(x-t.x,z-t.z),y-t.y);
@@ -812,6 +794,7 @@ function animate(now:number){
    if(velocity.y<0)velocity.y=0;
   }else camera.lookAt(controls.target);
  }
+ map.sync();
  if(arriving)until=now;
  activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);
  lampsOn.value=layers.activity?.visible?buildingNight.value:0;

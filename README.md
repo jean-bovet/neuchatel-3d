@@ -15,9 +15,13 @@ npm ci
 npm run dev
 ```
 
-Open [the city](http://127.0.0.1:5173/) or jump to [the Château](http://127.0.0.1:5173/#chateau). Drag to orbit, scroll to zoom, right-drag to pan and double-click to focus. Press H to toggle the controls or select Hide. A single tap or click brings them back. Dragging and zooming keep them hidden.
+Open [the city](http://127.0.0.1:5173/) or jump to [the Château](http://127.0.0.1:5173/#chateau). Drag to move the map. Use the compass to face north and 2D or 3D to switch between overhead and tilted views. Press H to toggle the controls or select Hide. A single tap or click brings them back. Dragging and zooming keep them hidden.
 
-On touchscreens, choose Free flight in Settings. Drag to look around, spread two fingers to fly forward or pinch to go back. Drag two fingers together to move sideways or change altitude.
+- Mouse and keyboard — Scroll to zoom toward the pointer or double-click to zoom in. Right-drag sideways to rotate or vertically to tilt. Move with the arrow keys, hold Shift with the arrows to rotate or tilt, and zoom with + and −.
+- Trackpad — Swipe with two fingers to pan, pinch to zoom, or hold Shift while scrolling to tilt. Two-finger rotation depends on browser support. Some browsers report swipes as mouse wheel events.
+- Touch — Pinch to zoom, twist to rotate or slide two fingers together vertically to tilt. Double-tap to zoom in or tap with two fingers to zoom out. For one-handed zoom, double-tap and drag down or up on the second tap.
+
+For Free flight, change Navigation in Settings. On touchscreens, drag to look around, spread two fingers to fly forward or pinch to go back. Drag two fingers together to move sideways or change altitude.
 
 ## Build and test
 

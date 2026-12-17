@@ -10,7 +10,7 @@
     "build": "tsc && vite build",
     "postbuild": "node scripts/pack-data.mjs",
     "prebuild": "node scripts/attribution.mjs && node scripts/prepare-details.mjs",
-    "test": "node scripts/check-budgets.mjs && node scripts/check-packed.mjs && node scripts/check-performance.mjs",
+    "test": "node scripts/check-budgets.mjs && node scripts/check-packed.mjs && node scripts/check-performance.mjs && node scripts/check-map.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {

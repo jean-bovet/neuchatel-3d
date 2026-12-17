@@ -9,7 +9,7 @@
    "assets/ground.pack": 2411007,
    "assets/ground.bin": 4273246,
    "assets/hochberg-gabd.jpg": 1262489,
-   "assets/index.css": 13383,
+   "assets/index.css": 14362,
    "assets/index.js": 1259370,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
@@ -94,7 +94,7 @@
   },
   "gzip": {
    "assets/architectureWorker.js": 1265,
-   "assets/index.css": 3868,
+   "assets/index.css": 4059,
    "assets/index.js": 425151,
    "assets/terrainWorker.js": 28186,
    "credits.html": 2477,
