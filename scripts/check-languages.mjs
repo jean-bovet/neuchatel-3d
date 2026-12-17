@@ -68,6 +68,15 @@ try{
   await page.setViewportSize({width:1024,height:768});
   await settle();
   await shot('desktop');
+  for(const width of [960,768,611]){
+   await page.setViewportSize({width,height:720});
+   await settle();
+   const places=await page.locator('#browse-places').boundingBox();
+   const sun=await page.locator('#sun-toggle').boundingBox();
+   assert.equal(places.y,sun.y,'Keep Places and sunlight together');
+   assert.equal(await page.locator('.views [data-view]:visible').count(),7);
+   assert.ok(await page.locator('.controls').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  }
   assert.deepEqual(errors,[]);
   // Startup must still explain a failed bundle in the selected language.
   await page.route('**/assets/index-*.js',route=>route.abort());

@@ -32,7 +32,8 @@ export function destinations(menu:HTMLSelectElement){
  }
  const open=document.createElement('button');open.id='browse-places';
  open.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${t('All places')}</span><b>${t('Places')}</b>`;
- open.setAttribute('aria-haspopup','dialog');open.title=t('Find a place (/)');bar.append(open);
+ open.setAttribute('aria-haspopup','dialog');open.title=t('Find a place (/)');
+ document.querySelector('.view-actions')!.prepend(open);
  const dialog=document.createElement('dialog');dialog.id='destinations';
  dialog.setAttribute('aria-labelledby','places-title');
  dialog.innerHTML=`<div class="picker-head">

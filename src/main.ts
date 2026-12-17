@@ -73,8 +73,8 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzer
 `).join('')}<p>${t('Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.')}</p><p></p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
 <button data-view="roofs">${t('Old town')}</button>
 <button data-view="port">${t('Port')}</button>
-</div><div class="time"><label for="time">${t('Sun')}</label>
-<input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">${t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide')}</span></div></section><div class="status" id="status">${t('Loading geographic data')}</div>`;
+</div><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
+<input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div></div><div class="divider"></div><div class="row"><span class="hint">${t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide')}</span></div></section><div class="status" id="status">${t('Loading geographic data')}</div>`;
 // The composer handles antialiasing. Photo export copies the frame synchronously.
 const renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;

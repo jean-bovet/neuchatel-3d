@@ -201,8 +201,13 @@ try{
    await page.keyboard.press('h');
    assert.ok(await page.getByRole('button',{name:'Save a screenshot'}).isVisible());
    assert.equal(await page.locator('.views [data-view="panorama"]').count(),0);
-   assert.ok(await page.locator('#sun-toggle').isHidden());
+   assert.equal(await page.locator('.views [data-view]:visible').count(),7);
+   assert.ok(await page.locator('#time').isHidden());
+   await page.click('#sun-toggle');
    assert.ok(await page.locator('#time').isVisible());
+   await page.keyboard.press('Escape');
+   assert.ok(await page.locator('#time').isHidden());
+   assert.ok(await page.locator('#sun-toggle').evaluate(b=>document.activeElement===b));
    assert.ok(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/places/'))));
    await page.click('#browse-places');
    const places=page.locator('#options');

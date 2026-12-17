@@ -19,8 +19,8 @@
    "assets/hill.json.pack": 6589,
    "assets/historic-surfaces.json.pack": 2508,
    "assets/hochberg-gabd.jpg": 1262489,
-   "assets/index.js": 1303170,
-   "assets/index.css": 15221,
+   "assets/index.css": 15297,
+   "assets/index.js": 1303242,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/landmarks.json.pack": 91403,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
@@ -66,7 +66,7 @@
    "data/vauseyon.webp": 920489,
    "data/vegetation.json": 120005,
    "index.html": 6537,
-   "map-source.json": 11411522,
+   "map-source.json": 11411598,
    "phone/assets/hochberg-gabd.webp": 167444,
    "phone/data/bellevaux.webp": 316819,
    "phone/data/centre.webp": 179372,
@@ -91,15 +91,15 @@
    "places/port.webp": 13699,
    "places/portal.webp": 2699,
    "places/roofs.webp": 15635,
-   "(total)": 97993326
+   "(total)": 97993552
   },
   "gzip": {
    "assets/architectureWorker.js": 1280,
-   "assets/index.js": 441576,
-   "assets/index.css": 4184,
+   "assets/index.css": 4164,
+   "assets/index.js": 441593,
    "assets/terrainWorker.js": 29149,
    "credits.html": 5647,
-   "index.html": 2928
+   "index.html": 2929
   },
   "pixels": {
    "assets/belfast_sunset_puresky_2k.hdr": 2097152,
