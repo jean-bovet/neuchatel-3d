@@ -4,7 +4,21 @@ import type {PreparedPlace} from './architecture';
 import {Kit,type PlaceFinishes} from './kit';
 import {harbourDecks} from './harbour';
 
-// No inactive mesh cache. The HTTP cache can reuse the hashed transfer.
+// Attribute and index storage, including the capacity of the instanced rocks.
+function meshBytes(...groups:Group[]){
+ const buffers=new Set<ArrayBufferLike>();
+ for(const group of groups)group.traverse(o=>{
+  if(!(o instanceof Mesh))return;
+  const instances=o instanceof InstancedMesh?[o.instanceMatrix,o.instanceColor]:[];
+  for(const attr of [...Object.values(o.geometry.attributes),o.geometry.index,...instances]){
+   if(attr?.array)buffers.add(attr.array.buffer);
+  }
+ });
+ let bytes=0;
+ for(const buffer of buffers)bytes+=buffer.byteLength;
+ return bytes;
+}
+
 export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},pool:PlaceFinishes,phone:boolean,refresh:()=>void){
  const decks=new Kit(g);
  harbourDecks(decks);
@@ -20,6 +34,31 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
  let main:Group|undefined,worker:Worker|undefined,timer=0,alarm=0;
  let pending:PreparedPlace|undefined,kit:Kit|undefined;
  let near=false,failed=false,lastMove=0,fov=0;
+ let cached:{body:Group;fine:Group;until:number}|undefined,expiry=0;
+ function expire(){
+  if(!cached)return;
+  clearTimeout(expiry);
+  retire(cached.body);
+  retire(cached.fine);
+  cached=undefined;
+  performance.mark('harbour-expired');
+ }
+ function release(body:Group){
+  const fine=fittings.children[0] as Group|undefined;
+  if(fine){
+   const bytes=meshBytes(body,fine);
+   if(bytes<=21_000_000){
+    body.removeFromParent();
+    fine.removeFromParent();
+    cached={body,fine,until:performance.now()+8000};
+    expiry=window.setTimeout(expire,8000);
+    performance.mark('harbour-cached',{detail:bytes});
+    return;
+   }
+   retire(fine);
+  }
+  retire(body);
+ }
  function stop(){
   worker?.terminate();
   worker=undefined;
@@ -82,9 +121,8 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
    stop();
    if(visible&&!scripted)alarm=window.setTimeout(refresh,pause);
    if(main){
-    retire(main);
+    release(main);
     main=undefined;
-    if(fittings.children.length)retire(fittings.children[0]);
     fallback.visible=true;
     refresh();
    }
@@ -92,7 +130,8 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
   }
   const remaining=lastMove+pause-now;
   if(explicit||remaining<=0){
-   if(!main&&!pending&&!worker&&!failed){
+   if(cached&&now>=cached.until)expire();
+   if(!main&&!pending&&!worker&&!failed&&!cached){
     started=now;
     request();
    }
@@ -104,7 +143,16 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
    return;
   }
   // Commit one group per actual city render, also when the viewer was asleep.
-  if(pending){
+  if(cached){
+   clearTimeout(expiry);
+   main=cached.body;
+   parent.add(main);
+   fittings.add(cached.fine);
+   cached=undefined;
+   fallback.visible=false;
+   refresh();
+   performance.mark('harbour-reused');
+  }else if(pending){
    kit=new Kit(g,pending);
    pending=undefined;
    main=kit.build('harbour',night,pool);

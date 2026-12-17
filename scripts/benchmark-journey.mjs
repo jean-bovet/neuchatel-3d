@@ -156,7 +156,8 @@ function sample({id,start}){
  const rest=frames.filter(f=>!f.moving&&f.start>=(moving.at(-1)?.start??start));
  const complete=rest.find(f=>f.harbour&&f['harbour fittings']);
  const full=complete?complete.end-rest[0].start:null;
- return {id,start,full,rest:id==='harbour'?rest:undefined,position:camera.position.toArray(),detail,areas,gaps,scale:mean('scale'),
+ const cache=performance.getEntriesByType('mark').filter(e=>/^harbour-(cached|reused|expired)$/.test(e.name)&&e.startTime>=start);
+ return {id,start,full,cache,rest:id==='harbour'?rest:undefined,position:camera.position.toArray(),detail,areas,gaps,scale:mean('scale'),
   additions:additions.filter(e=>e.start>=start),calls:mean('calls'),triangles:mean('triangles'),
   settled:frames.at(-1),tasks:tasks?.filter(([t])=>t>=start)??null,...buffers(),...renderer.info.memory};
 }

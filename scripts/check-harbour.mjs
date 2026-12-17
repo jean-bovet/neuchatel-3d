@@ -5,8 +5,8 @@ import {chromium} from 'playwright';
 import {resolve} from 'node:path';
 
 const [, ,directory='dist',gallery,mode='pilot']=process.argv;
-const pilot=mode==='pilot';
-const server=await preview({build:{outDir:resolve(directory)},preview:{host:'127.0.0.1',port:5321,strictPort:true}});
+const pilot=mode!=='baseline';
+const server=await preview({build:{outDir:resolve(directory)},preview:{host:'127.0.0.1',port:5398,strictPort:true}});
 const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
 try{
  for(const phone of [false,true]){
@@ -15,7 +15,7 @@ try{
   const page=await browser.newPage({locale:'en-US',viewport,hasTouch:phone,deviceScaleFactor:phone?2:1});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  const open=id=>page.goto('http://127.0.0.1:5321/#'+id);
+  const open=id=>page.goto('http://127.0.0.1:5398/#'+id);
   const go=id=>page.evaluate(id=>neuchatel.goTo(id),id);
   const rest=async()=>{
    await page.waitForFunction(()=>window.neuchatel?.ready&&document.querySelector('#status').textContent.includes('At rest'));
@@ -70,6 +70,13 @@ try{
    await go('panorama');
    await page.waitForTimeout(2200);
    await rest();
+   const cache=await page.evaluate(()=>performance.getEntriesByName('harbour-cached'));
+   if(cache.length){
+    assert.ok(cache.every(e=>e.detail<=21_000_000));
+    await page.waitForFunction(()=>performance.getEntriesByName('harbour-expired').at(-1)?.startTime>
+     performance.getEntriesByName('harbour-cached').at(-1).startTime);
+    console.log(device,'cache',cache.at(-1).detail,await page.evaluate(()=>performance.getEntriesByName('harbour-reused').length));
+   }
    let attempts=0;
    const failures=()=>page.evaluate(()=>performance.getEntriesByName('harbour-failed').length);
    const before=await failures();
