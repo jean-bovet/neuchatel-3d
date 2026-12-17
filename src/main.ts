@@ -163,8 +163,8 @@ function updateSun(){
  // Retain the blue cast of distant ridges as the horizon warms.
  fog.lerp(new THREE.Color(0xdf9e86),dusk*.82);
  fog.lerp(new THREE.Color(0x111e32),1-daylight);distanceFog.color.copy(fog);
- // Clear daylight loses about 11% contrast at 1 km, under 0.2% at 100 m.
- const dayDensity=haze?.00065:overcast?.00042:.000345;
+ // Clear daylight loses about 14% contrast at 1 km, under 0.2% at 100 m.
+ const dayDensity=haze?.00072:overcast?.00046:.00039;
  distanceFog.density=THREE.MathUtils.lerp(.00013,dayDensity,daylight)+dusk*.00038;
  photoSky.veil.value.copy(fog);
  photoSky.mist.value=(haze?.75:overcast?.53:.35)*(.42+.58*daylight);

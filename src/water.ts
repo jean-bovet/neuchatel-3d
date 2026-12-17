@@ -6,6 +6,8 @@ export function createWater(onReady:()=>void){
  const water=new Reflector(new THREE.PlaneGeometry(90000,90000),{textureWidth:1024,textureHeight:1024,clipBias:.004});
  water.rotation.x=-Math.PI/2;water.position.y=.05;
  const material=water.material as THREE.ShaderMaterial;
+ material.fog=true;
+ Object.assign(material.uniforms,THREE.UniformsUtils.clone(THREE.UniformsLib.fog));
  material.uniforms.time={value:0};material.uniforms.sunDirection={value:new THREE.Vector3()};material.uniforms.sunTint={value:new THREE.Color()};material.uniforms.wind={value:1};material.uniforms.lightLevel={value:1};
  const fallback=new THREE.DataTexture(new Uint8Array([255]),1,1,THREE.RedFormat);fallback.needsUpdate=true;
  material.uniforms.shoreMap={value:fallback};material.uniforms.shoreBounds={value:new THREE.Vector4(-3000,-2500,6000,5000)};material.uniforms.shoreMax={value:150};
@@ -21,6 +23,10 @@ export function createWater(onReady:()=>void){
 uniform sampler2D tDiffuse;uniform sampler2D shoreMap;uniform vec4 shoreBounds;uniform float shoreMax;
 uniform float time;uniform float wind;uniform float lightLevel;uniform vec3 sunDirection;uniform vec3 sunTint;
 varying vec4 mirrorCoord;varying vec3 worldPosition;
+#ifdef USE_FOG
+ uniform vec3 fogColor;
+ uniform float fogDensity;
+#endif
 float lakeHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float lakeNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lakeHash(i),lakeHash(i+vec2(1.,0.)),f.x),mix(lakeHash(i+vec2(0.,1.)),lakeHash(i+vec2(1.,1.)),f.x),f.y);}
 void main(){
@@ -55,22 +61,26 @@ void main(){
  float fresnel=.02037+.97963*pow(1.-max(dot(v,n),0.),5.);
  vec3 lateral=normalize(vec3(v.z,0.,-v.x)+vec3(.00001,0.,0.));
  vec2 bend=vec2(dot(slope,lateral.xz),dot(slope,v.xz));
- vec2 uv=mirrorCoord.xy/mirrorCoord.w+bend*vec2(.092,.31);
+ // Wind lanes break the reflected skyline into short horizontal bands.
+ float roughness=.63+.82*fetch;
+ vec2 uv=mirrorCoord.xy/mirrorCoord.w+bend*vec2(.077,.36)*roughness;
  vec3 reflected=texture2D(tDiffuse,clamp(uv,.001,.999)).rgb;
  float evening=1.-smoothstep(.12,.68,lightLevel);
- reflected=reflected/(vec3(1.)+reflected*(.7-.32*evening))
-  *mix(vec3(.68,.86,.94),vec3(.96,.94,1.),evening);
+ reflected=reflected/(vec3(1.)+reflected*(.52-.22*evening))
+  *mix(vec3(.81,.91,.98),vec3(.96,.94,1.),evening);
  vec2 shoreUV=(p-shoreBounds.xy)/shoreBounds.zw;
  float shore=shoreMax;if(all(greaterThanEqual(shoreUV,vec2(0.)))&&all(lessThanEqual(shoreUV,vec2(1.))))shore=texture2D(shoreMap,shoreUV).r*shoreMax;
  // Shore distance approximates optical depth. Looking along the surface
  // lengthens the path through water and hides the lake bed sooner.
  float reach=shore*(1.18-.45*fetch);
  float shallows=1.-smoothstep(.3,23.,reach);
- vec3 base=mix(vec3(.018,.167,.155),vec3(.009,.066,.123),smoothstep(3.,74.,reach));
+ vec3 base=mix(vec3(.016,.187,.167),vec3(.008,.056,.115),smoothstep(2.,62.,reach));
  if(shallows>0.){
   float bed=lakeNoise(p*.79+slope)*.6+lakeNoise(p*2.36+slope*2.)*.4;
   vec3 gravel=mix(vec3(.295,.318,.212),vec3(.046,.283,.238),smoothstep(.2,7.,reach));
-  float clarity=exp(-reach*.046/max(.23,v.y));
+  float clarity=exp(-reach*.052/max(.23,v.y));
+  float stones=lakeNoise(p*9.3+3.6*slope);
+  gravel*=1.+(stones-.5)*.71*fineWave;
   base=mix(base,gravel*(.55+bed*.88),shallows*clarity);
  }
  base*=lightLevel;
@@ -82,12 +92,22 @@ void main(){
   base+=sunTint*vec3(.043,.061,.039)*glint*shallows*nearWave*max(0.,sunDirection.y);
  }
  float sparkle=pow(max(dot(reflect(-sunDirection,n),v),0.),max(180.,420./(wind*wind)))*.95;
- vec3 col=mix(base,reflected,min(.924,fresnel*.85+.123))+sunTint*sparkle;
- if(shore<2.4){
-  float wash=(1.-smoothstep(.2,2.4,shore))*smoothstep(.54,.84,lakeNoise(q*1.72+time*.24));
-  col=mix(col,vec3(.48,.6,.56)*lightLevel,wash*.33);
+ float mirror=mix(.21,.126,shallows*max(0.,v.y))+.86*fresnel;
+ vec3 col=mix(base,reflected,min(.944,mirror))+sunTint*sparkle;
+ if(shore<3.2){
+  float chop=lakeNoise(q*1.72+time*.24);
+  float rim=shore+.42*chop-.19*sin(time*1.76+q.x*.71+q.y*.92);
+  float crest=1.-smoothstep(.035,.18+min(.38,footprint),abs(rim-.57));
+  float wash=(1.-smoothstep(.2,3.2,shore))*smoothstep(.45,.81,chop);
+  col=mix(col,vec3(.58,.69,.66)*lightLevel,wash*.39+crest*chop*.44*nearWave);
  }
- float haze=1.-exp(-length(cameraPosition-worldPosition)*.000035);col=mix(col,vec3(.48,.58,.61)*lightLevel,haze*.4);gl_FragColor=vec4(col,1.);
+ float haze=0.;
+ #ifdef USE_FOG
+  float path=length(cameraPosition-worldPosition)*fogDensity;
+  haze=1.-exp(-path*path*.54);
+  col=mix(col,fogColor,haze*.83);
+ #endif
+ gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`;
