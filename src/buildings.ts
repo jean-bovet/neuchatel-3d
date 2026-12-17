@@ -52,11 +52,11 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
   const position=new THREE.BufferAttribute(new Float32Array(buffer,positions.offset,positions.count),3);
   g.setAttribute('position',position);
   g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(buffer,colors.offset,colors.count),3,true));
-  const base=new Float32Array(position.count),height=new Float32Array(position.count),seed=new Float32Array(position.count);
+  // Only the wall material computes local elevation from the building base.
+  const base=roof?null:new Float32Array(position.count),seed=new Float32Array(position.count);
   for(const building of data.buildings){
    const range=building.meshes[key],end=range.firstVertex+range.vertexCount;
-   base.fill(building.bounds[1],range.firstVertex,end);
-   height.fill(building.bounds[4]-building.bounds[1],range.firstVertex,end);
+   base?.fill(building.bounds[1],range.firstVertex,end);
    seed.fill(ramparts.has(building.id)?-1:seedFor(building.id),range.firstVertex,end);
    if(/^ID_(C7349254|16E933C6|F44E2F2E)/.test(building.id))seed.fill(roof?-6:-3,range.firstVertex,end);
    // Place Pury 4 has its own dressed elevations and a slate mansard.
@@ -148,8 +148,7 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
   if(!roof)for(const house of district.houses)for(const chart of house.charts){
    for(const first of chart.triangles)seed.fill(-2,first,first+3);
   }
-  g.setAttribute('aBuildingBase',new THREE.BufferAttribute(base,1));
-  g.setAttribute('aBuildingHeight',new THREE.BufferAttribute(height,1));
+  if(base)g.setAttribute('aBuildingBase',new THREE.BufferAttribute(base,1));
   g.setAttribute('aBuildingSeed',new THREE.BufferAttribute(seed,1));
   if(!roof){
    const layoutStart=performance.now();
