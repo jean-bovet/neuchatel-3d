@@ -30,6 +30,15 @@ try{
   chunks.push(data,Buffer.alloc(padding));bytes+=data.length+padding;
   return span;
  }
+ // Different shapes often share identical normals or indices. Spans are
+ // read-only during expansion, so each archive needs only one copy.
+ const attributes=new Map();
+ function attributeSpan(array){
+  if(!array)return null;
+  const key=createHash('sha256').update(array).digest('hex');
+  if(!attributes.has(key))attributes.set(key,store(array));
+  return attributes.get(key);
+ }
  function template(shape){
   if(byIdentity.has(shape))return byIdentity.get(shape);
   const {position,normal,color}=shape.attributes;
@@ -42,7 +51,7 @@ try{
   const key=hash.digest('hex');
   if(!templates.has(key)){
    templates.set(key,shapes.length);
-   shapes.push(arrays.map(a=>a?store(a):null));
+   shapes.push(arrays.map(attributeSpan));
   }
   const id=templates.get(key);
   byIdentity.set(shape,id);
@@ -108,7 +117,7 @@ try{
  // Keep paving, trees and lamps available everywhere on a phone. The viewer
  // generates building details only for places near the camera.
  chunks.length=shapes.length=bytes=0;
- templates.clear();byIdentity=new WeakMap();
+ templates.clear();attributes.clear();byIdentity=new WeakMap();
  const base={};
  for(const [id,kit] of originals){
   const {trees,lamps,ground}=kit;
@@ -118,4 +127,7 @@ try{
  const ground=unpackArchitecture(mobile.buffer.slice(mobile.byteOffset,mobile.byteOffset+mobile.length),[]);
  for(const [id,kit] of originals)if(kit.ground)verify(id,kit.ground,ground[id].ground);
  writeFileSync('.generated/ground.bin',mobile);
+ const compressed=gzipSync(mobile);
+ assert.ok(gunzipSync(compressed).equals(mobile));
+ writeFileSync('.generated/ground.pack',compressed);
 }finally{await server.close()}

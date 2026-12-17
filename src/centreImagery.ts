@@ -18,10 +18,17 @@ export function cityPhoto(url:string){
  };
  const fallback=()=>new THREE.ImageLoader().load(url,assign);
  if(phone){
-  // Decode one aerial at a time and release its full-size pixels before
-  // decoding the next. Preserve the usual HTML image upload orientation.
+  // Decode one photo at a time. Only dev and recovery need a full-size decode.
   pending=pending.then(async()=>{
    const image=new Image();
+   if(import.meta.env.PROD){
+    image.src='/phone'+url.replace(/\.jpg$/,'.webp');
+    try{
+     await image.decode();
+     assign(image);
+     return;
+    }catch{ /* Retry the original below. */ }
+   }
    image.src=url;
    await image.decode();
    const ratio=Math.min(1,1024/Math.max(image.width,image.height));
@@ -32,8 +39,8 @@ export function cityPhoto(url:string){
    context.drawImage(image,0,0,canvas.width,canvas.height);
    image.removeAttribute('src');
    texture.image=canvas;texture.needsUpdate=true;
-   window.dispatchEvent(new Event('city-photo'));
-  }).catch(error=>console.warn('Aerial unavailable',url,error));
+  }).then(()=>{window.dispatchEvent(new Event('city-photo'));})
+   .catch(error=>console.warn('Aerial unavailable',url,error));
  }else if(typeof createImageBitmap==='function'){
   new THREE.ImageBitmapLoader().setOptions({imageOrientation:'flipY',premultiplyAlpha:'none'})
    .load(url,assign,undefined,fallback);

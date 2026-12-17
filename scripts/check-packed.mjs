@@ -286,9 +286,11 @@ try{
  const retries=[];
  recovery.on('request',request=>{
   const path=new URL(request.url()).pathname;
-  if(path.startsWith('/assets/'))phoneAssets.push(path);
+  phoneAssets.push(path);
   if(['/data/geography.json','/data/buildings.bin'].includes(path))retries.push(path);
  });
+ await recovery.route('**/phone/data/centre.webp',route=>route.fulfill({body:'invalid image'}));
+ await recovery.route('**/ground-*.pack',route=>route.fulfill({body:'invalid gzip'}));
  await recovery.route('**/geography.json.pack',route=>route.abort());
  await recovery.route('**/buildings.bin.pack',route=>route.fulfill({
   body:readFileSync('dist/data/buildings.bin.pack').subarray(0,-8)
@@ -296,7 +298,10 @@ try{
  await recovery.goto('http://127.0.0.1:4178/');
  await recovery.waitForSelector('#startup',{state:'detached'});
  assert.equal(await recovery.inputValue('#quality'),'low');
- assert.ok(phoneAssets.some(path=>path.includes('/ground-')));
+ assert.ok(phoneAssets.some(path=>/\/ground-.*\.pack$/.test(path)));
+ assert.ok(phoneAssets.some(path=>/\/ground-.*\.bin$/.test(path)));
+ await recovery.waitForLoadState('networkidle');
+ assert.ok(phoneAssets.includes('/phone/data/centre.webp')&&phoneAssets.includes('/data/centre.jpg'));
  assert.ok(!phoneAssets.some(path=>path.includes('/architecture-')));
  assert.equal(await recovery.evaluate(()=>!!neuchatel.layers.buildings.getObjectByName('caves solid')),false);
  assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json']);

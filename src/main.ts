@@ -8,7 +8,7 @@ import {photographicSky} from './atmosphere';
 import {createWater} from './water';
 import {createTerrain,createRoads} from './terrain';
 import {loadDistricts} from './geography';
-import {prepareHill} from './hill';
+import {loadHill,prepareHill} from './hill';
 import {createPlaces,places,gradePlaces} from './places';
 import {phone} from './phone';
 import {prepareArchitecture} from './places/prepare';
@@ -63,7 +63,8 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland 
 </div>
 <div id="restore-hint" role="status" hidden></div>
 <aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span></div></section><div class="status" id="status">Loading geographic data</div>`;
-const renderer=new THREE.WebGLRenderer({antialias:!phone,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
+// The composer handles antialiasing. Photo export copies the frame synchronously.
+const renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
 document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin','<label>Date<input id="date" type="date" value="2026-06-21" aria-label="Swiss date"></label><label>Landmark<select id="landmark"><option value="">Choose a place</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">Railway station</option></select></label>');
 document.querySelector('#app')!.insertAdjacentHTML('beforeend','<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Sky: Poly Haven</div>');
@@ -187,12 +188,12 @@ async function init(){try{
  const architecture=prepareArchitecture();
  const json=<T,>(file:string)=>cityJson<T>('/data/'+file+'.json');
  // District edge blending only needs the base terrain. Start it as soon as that arrives.
- const [land,core,historic,credits,district,measured,plants]=await Promise.all([
+ const [land,core,historic,credits,district,measured,plants,hillData]=await Promise.all([
   json<Geography>('geography').then(async g=>{await loadDistricts(g);return g;}),
   json<Pick<Geography,'terrain'>>('terrain-core'),
   json<{polygons:HistoricSurface[]}>('historic-surfaces'),
   fetch('/data/REGIONAL_CREDITS.txt').then(r=>{if(!r.ok)throw Error('Regional source credits missing');return r.text();}),
-  json<District>('district'),buildingData(),json<Parameters<typeof createVegetation>[1]>('vegetation')
+  json<District>('district'),buildingData(),json<Parameters<typeof createVegetation>[1]>('vegetation'),loadHill()
  ]);
  await stage('Shaping the terrain and lake','terrain');
  geography=land;geography.coreTerrain=core.terrain;
@@ -202,7 +203,7 @@ async function init(){try{
  const ring=geography.water.reduce((a,b)=>a.length>b.length?a:b,[] as number[][]);
  const shape=new THREE.Shape(ring.map(([x,z])=>new THREE.Vector2(x,-z)));
  water.geometry.dispose();water.geometry=new THREE.ShapeGeometry(shape);
- const hill=await prepareHill(geography,district);
+ const hill=prepareHill(geography,district,hillData);
  hillLayers=hill.setLayers;
  gradePlaces(geography);
  const west=westStreets(geography);
@@ -566,6 +567,7 @@ window.addEventListener('wheel',e=>{
 },{capture:true,passive:false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);pipeline.resize(innerWidth,innerHeight);});
 let frames=0,lastStats=0,lastFrame=0;const velocity=new THREE.Vector3();
+const flyDirection=new THREE.Vector3(),flyRight=new THREE.Vector3(),flyDesired=new THREE.Vector3();
 const tourInput=document.querySelector<HTMLInputElement>('#tour')!;
 let tourPath:THREE.CatmullRomCurve3|undefined,tourTarget:THREE.CatmullRomCurve3|undefined,tourStart=0;
 tourInput.onchange=()=>{
@@ -727,8 +729,8 @@ function animate(now:number){
   if(f===1){transition=undefined;settledPivot.copy(controls.target);}
  }
  if(fly&&!transition&&!tourInput.checked){
-  const direction=new THREE.Vector3();camera.getWorldDirection(direction);
-  const right=new THREE.Vector3().crossVectors(direction,camera.up).normalize(),desired=new THREE.Vector3();
+  const direction=camera.getWorldDirection(flyDirection);
+  const right=flyRight.crossVectors(direction,camera.up).normalize(),desired=flyDesired.set(0,0,0);
   const speed=keys.has('ShiftLeft')?250:85;
   if(keys.has('KeyW'))desired.add(direction);if(keys.has('KeyS'))desired.sub(direction);
   if(keys.has('KeyD'))desired.add(right);if(keys.has('KeyA'))desired.sub(right);

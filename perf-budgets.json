@@ -1,15 +1,16 @@
 {
  "build": {
   "bytes": {
-   "NOTICES.txt": 8208,
+   "NOTICES.txt": 8367,
    "assets/README.md": 1857,
-   "assets/architecture.pack": 10625636,
+   "assets/architecture.pack": 10297177,
    "assets/architectureWorker.js": 2142,
    "assets/belfast_sunset_puresky_2k.hdr": 4654469,
-   "assets/ground.bin": 4695248,
+   "assets/ground.pack": 2411007,
+   "assets/ground.bin": 4273246,
    "assets/hochberg-gabd.jpg": 1262489,
-   "assets/index.js": 1259370,
    "assets/index.css": 9740,
+   "assets/index.js": 1259370,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
    "assets/terrainWorker.js": 93502,
@@ -64,16 +65,28 @@
    "data/vegetation.json": 120005,
    "data/vegetation.json.pack": 21893,
    "index.html": 3661,
-   "map-source.json": 11343707,
-   "(total)": 92217034
+   "map-source.json": 11346623,
+   "phone/assets/hochberg-gabd.webp": 167444,
+   "phone/data/bellevaux.webp": 316819,
+   "phone/data/centre.webp": 179372,
+   "phone/data/evole.webp": 292359,
+   "phone/data/gare.webp": 363881,
+   "phone/data/orthophoto-4k.webp": 262826,
+   "phone/data/regional-orthophoto.webp": 354361,
+   "phone/data/rochette.webp": 291166,
+   "phone/data/roulant.webp": 323318,
+   "phone/data/serrieres.webp": 310854,
+   "phone/data/toits.webp": 400495,
+   "phone/data/vauseyon.webp": 318410,
+   "(total)": 97462336
   },
   "gzip": {
    "assets/architectureWorker.js": 1154,
-   "assets/index.js": 425151,
    "assets/index.css": 2966,
+   "assets/index.js": 425151,
    "assets/terrainWorker.js": 28186,
    "credits.html": 2477,
-   "index.html": 1771
+   "index.html": 1773
   },
   "pixels": {
    "assets/belfast_sunset_puresky_2k.hdr": 2097152,
@@ -91,7 +104,19 @@
    "data/roulant.webp": 3000000,
    "data/serrieres.webp": 3000000,
    "data/toits.webp": 9216000,
-   "data/vauseyon.webp": 3000000
+   "data/vauseyon.webp": 3000000,
+   "phone/assets/hochberg-gabd.webp": 796672,
+   "phone/data/bellevaux.webp": 786432,
+   "phone/data/centre.webp": 599040,
+   "phone/data/evole.webp": 774400,
+   "phone/data/gare.webp": 864000,
+   "phone/data/orthophoto-4k.webp": 873472,
+   "phone/data/regional-orthophoto.webp": 1048576,
+   "phone/data/rochette.webp": 844800,
+   "phone/data/roulant.webp": 786432,
+   "phone/data/serrieres.webp": 786432,
+   "phone/data/toits.webp": 944128,
+   "phone/data/vauseyon.webp": 786432
   }
  },
  "startup": {
@@ -101,8 +126,8 @@
     "assets/architectureWorker.js",
     "assets/belfast_sunset_puresky_2k.hdr",
     "assets/hochberg-gabd.jpg",
-    "assets/index.js",
     "assets/index.css",
+    "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/terrainWorker.js",
     "data/REGIONAL_CREDITS.txt",
@@ -141,55 +166,55 @@
    ],
    "limits": {
     "files": 42,
-    "bytes": 47584236
+    "bytes": 47256162
    }
   },
   "phone": {
    "files": [
     "assets/belfast_sunset_puresky_2k.hdr",
-    "assets/ground.bin",
-    "assets/hochberg-gabd.jpg",
-    "assets/index.js",
+    "assets/ground.pack",
     "assets/index.css",
+    "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/terrainWorker.js",
     "data/REGIONAL_CREDITS.txt",
     "data/bellevaux.json.pack",
-    "data/bellevaux.webp",
     "data/buildings-manifest.json.pack",
     "data/buildings.bin.pack",
-    "data/centre.jpg",
     "data/distant-heights.bin",
     "data/distant-terrain.json",
     "data/distant-water-mask.bin.pack",
     "data/district.json.pack",
-    "data/evole.webp",
-    "data/gare.jpg",
     "data/geography.json.pack",
     "data/hill-heights.bin.pack",
     "data/hill-paving.png",
     "data/hill.json.pack",
     "data/historic-surfaces.json.pack",
     "data/landmarks.json.pack",
-    "data/orthophoto-4k.jpg",
-    "data/regional-orthophoto.jpg",
-    "data/rochette.webp",
     "data/roulant.json.pack",
-    "data/roulant.webp",
     "data/serrieres.json.pack",
-    "data/serrieres.webp",
     "data/shore-distance.bin.pack",
     "data/shore-distance.json",
     "data/terrain-core.json.pack",
-    "data/toits.webp",
     "data/vauseyon.json.pack",
-    "data/vauseyon.webp",
     "data/vegetation.json.pack",
-    "index.html"
+    "index.html",
+    "phone/assets/hochberg-gabd.webp",
+    "phone/data/bellevaux.webp",
+    "phone/data/centre.webp",
+    "phone/data/evole.webp",
+    "phone/data/gare.webp",
+    "phone/data/orthophoto-4k.webp",
+    "phone/data/regional-orthophoto.webp",
+    "phone/data/rochette.webp",
+    "phone/data/roulant.webp",
+    "phone/data/serrieres.webp",
+    "phone/data/toits.webp",
+    "phone/data/vauseyon.webp"
    ],
    "limits": {
     "files": 41,
-    "bytes": 41651706
+    "bytes": 23356696
    }
   }
  },
@@ -227,8 +252,8 @@
    "panorama": {
     "drawCalls": 378,
     "triangles": 5754697,
-    "geometries": 243,
-    "textures": 45,
+    "geometries": 240,
+    "textures": 44,
     "programs": 61,
     "geometryBytes": 270636182,
     "texturePixels": 44293102

@@ -44,6 +44,13 @@ try{
 
   // Every file fetched before the city is complete, at its size on disk.
   const files=[...requested].sort(),names=files.map(stable);
+  if(device==='phone'){
+   assert.ok(names.includes('assets/ground.pack')&&!names.includes('assets/ground.bin'));
+   assert.ok(names.includes('phone/data/centre.webp')&&names.includes('phone/data/serrieres.webp'));
+   assert.ok(!names.some(name=>/^(assets|data)\/.*\.(jpg|webp)$/.test(name)));
+  }else{
+   assert.ok(!names.some(name=>name.startsWith('phone/')));
+  }
   const bytes=files.reduce((sum,file)=>sum+statSync('dist/'+file).size,0);
   const known=startup[device]??={};
   if(update)known.files=names;

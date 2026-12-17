@@ -117,12 +117,14 @@ function construction(data:Hill){
  return mesh;
 }
 
-export async function prepareHill(g:Geography,district:District){
- const [data,buffer,map]:[Hill,ArrayBuffer,THREE.Texture]=await Promise.all([
+export function loadHill(){
+ return Promise.all([
   cityJson<Hill>('/data/hill.json'),
   cityData('/data/hill-heights.bin').then(r=>r.arrayBuffer()),
   new THREE.TextureLoader().loadAsync('/data/hill-paving.png')
  ]);
+}
+export function prepareHill(g:Geography,district:District,[data,buffer,map]:Awaited<ReturnType<typeof loadHill>>){
  if(buffer.byteLength!==data.columns*data.rows*2)throw Error('Incomplete hill elevations');
  data.heights=Array.from(new Uint16Array(buffer),y=>429+y/1000);
  g.hill=data;

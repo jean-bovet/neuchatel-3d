@@ -11,6 +11,7 @@ interface Options {excludeFromAO:()=>THREE.Object3D[]}
 
 /** Keep expensive geometry AO below the presentation resolution. */
 class CityAO extends GTAOPass {
+ private readonly hidden:THREE.Object3D[]=[];
  resolutionScale=.5;
  constructor(scene:THREE.Scene,camera:THREE.PerspectiveCamera,private exclusions:()=>THREE.Object3D[]){
   super(scene,camera,1,1);
@@ -23,13 +24,20 @@ class CityAO extends GTAOPass {
  }
  override setSize(width:number,height:number){super.setSize(Math.max(1,Math.round(width*(this.resolutionScale??.5))),Math.max(1,Math.round(height*(this.resolutionScale??.5))));}
  override render(renderer:THREE.WebGLRenderer,write:THREE.WebGLRenderTarget,read:THREE.WebGLRenderTarget,delta:number,mask:boolean){
-  const hidden=new Map<THREE.Object3D,boolean>();
-  const exclude=(object:THREE.Object3D)=>{if(!hidden.has(object)){hidden.set(object,object.visible);object.visible=false;}};
+  const hidden=this.hidden;
+  const exclude=(object:THREE.Object3D)=>{if(object.visible){hidden.push(object);object.visible=false;}};
   for(const object of this.exclusions())exclude(object);
-  this.scene.traverse(object=>{if(object instanceof THREE.Mesh){const materials=Array.isArray(object.material)?object.material:[object.material];if(materials.some(m=>m.transparent))exclude(object);}});
+  this.scene.traverseVisible(object=>{
+   if(!(object instanceof THREE.Mesh))return;
+   const material=object.material;
+   if(Array.isArray(material)?material.some(m=>m.transparent):material.transparent)exclude(object);
+  });
   // A Reflector must not run onBeforeRender while MeshNormalMaterial overrides
   // the scene: its recursive render would replace the lake's colour reflection.
-  try{super.render(renderer,write,read,delta,mask);}finally{for(const [object,visible] of hidden)object.visible=visible;}
+  try{super.render(renderer,write,read,delta,mask);}finally{
+   for(const object of hidden)object.visible=true;
+   hidden.length=0;
+  }
  }
 }
 

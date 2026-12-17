@@ -2,6 +2,8 @@
 
 The MIT license in LICENSE covers original Neuchâtel 3D software, shaders and documentation. Map features embedded in software, third-party material, photographs and rendered views retain their applicable terms. Keep these notices with redistributions.
 
+Phone copies under /phone/ are resized WebP versions of the corresponding aerial images and frieze. The same source credits and terms apply to each copy.
+
 ## Maps
 
 © OpenStreetMap contributors, https://www.openstreetmap.org/copyright

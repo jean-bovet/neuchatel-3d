@@ -1,17 +1,26 @@
 import {unpackArchitecture,type PreparedPlace} from './architecture';
 import {phone} from '../phone';
 
-async function phoneGround(){
+async function loadGround(url:URL,compressed:boolean){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),12000);
  try{
-  const response=await fetch(new URL('../../.generated/ground.bin',import.meta.url),{signal:controller.signal});
-  if(!response.ok)throw Error('Ground data unavailable');
-  return unpackArchitecture(await response.arrayBuffer(),[]);
+  const response=await fetch(url,{signal:controller.signal});
+  if(!response.ok||!response.body)throw Error('Ground data unavailable');
+  const data=compressed?new Response(response.body.pipeThrough(new DecompressionStream('gzip'))):response;
+  return unpackArchitecture(await data.arrayBuffer(),[]);
  }catch{
-  // createPlaces can also generate the ground locally.
   return undefined;
  }finally{clearTimeout(timeout);}
+}
+
+async function phoneGround(){
+ if(typeof DecompressionStream==='function'){
+  const packed=await loadGround(new URL('../../.generated/ground.pack',import.meta.url),true);
+  if(packed)return packed;
+ }
+ // If both downloads fail, createPlaces generates ground locally.
+ return loadGround(new URL('../../.generated/ground.bin',import.meta.url),false);
 }
 
 // Run alongside map loading. If the archive would hold up the first view,

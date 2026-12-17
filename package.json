@@ -12,6 +12,15 @@
     "test": "node scripts/check-budgets.mjs && node scripts/check-packed.mjs && node scripts/check-performance.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },
-  "dependencies": {"suncalc":"^2.1.4","three":"^0.182.0"},
-  "devDependencies": {"@types/three":"^0.182.0","playwright":"^1.57.0","typescript":"^5.9.3","vite":"^7.3.0"}
+  "dependencies": {
+    "suncalc": "^2.1.4",
+    "three": "^0.182.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.182.0",
+    "playwright": "^1.57.0",
+    "sharp": "0.34.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
 }
