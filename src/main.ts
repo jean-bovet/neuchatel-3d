@@ -25,7 +25,8 @@ import {vineyardPaths,vineyards} from './places/vines';
 import {plantDistrict,streetLanterns,type District} from './district';
 import {lampsOn,treesOn} from './hillLight';
 import {buildingData,loadBuildings,buildingNight} from './buildings';
-import {sampleHeight,type Geography} from './geography';
+import type {Geography} from './geography';
+import {CameraGround} from './cameraGround';
 import {createFarel} from './farel';
 import {solarDirection,swissInstant} from './solar';
 import {createVegetation,foliageTime} from './vegetation';
@@ -177,6 +178,7 @@ function updateSun(){
  renderer.shadowMap.needsUpdate=true;applySky();
 }
 timeInput.oninput=updateSun;dateInput.onchange=updateSun;updateSun();
+const ground=new CameraGround();
 async function init(){try{
  checkpoint('data');
  startup.step('Loading and decoding city data');
@@ -204,8 +206,9 @@ async function init(){try{
  const west=westStreets(geography);
  const vinePaths=vineyardPaths(geography,plants.vineyards);
  // The worker can assemble the surrounding mountains while we build the city.
- const regionalTerrain=createDistantTerrain(geography);
- layers.terrain=createTerrain(geography);layers.terrain.add(hill.terrain);
+ const regionalTerrain=createDistantTerrain(geography,ground);
+ ground.add(geography.hill!,hill.terrain.geometry.attributes.position.array,true);
+ layers.terrain=createTerrain(geography,ground);layers.terrain.add(hill.terrain);
  geography.surfaceAreaIds.add(1349177644); // footway through the paved market
  for(const id of [45068587,45068588])geography.surfaceAreaIds.add(id); // garden paths on the Faubourg du Lac
  for(const id of [31131505,1149417967,1149417970])geography.surfaceAreaIds.add(id); // Rue des Chavannes
@@ -343,8 +346,16 @@ monumentMenu.onchange=()=>{
  history.replaceState(null,'','#'+key);
  previewMonument();
 };
-let transition:{name:string;start:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
-function goTo(name:string){wake();const v=views[name];tourInput.checked=false;controls.enabled=!fly;transition={name,start:performance.now(),from:camera.position.clone(),to:new THREE.Vector3(...v.position as [number,number,number]),targetFrom:controls.target.clone(),targetTo:new THREE.Vector3(...v.target as [number,number,number]),fovFrom:camera.fov,fovTo:v.fov||48};document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',(b as HTMLElement).dataset.view===name));}
+let transition:{name:string;start:number;arc:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
+function goTo(name:string){
+ wake();
+ const v=views[name],from=camera.position.clone(),to=new THREE.Vector3(...v.position as [number,number,number]);
+ tourInput.checked=false;controls.enabled=!fly;
+ transition={name,start:performance.now(),from,to,arc:ground.arc(from,to),
+  targetFrom:controls.target.clone(),targetTo:new THREE.Vector3(...v.target as [number,number,number]),
+  fovFrom:camera.fov,fovTo:v.fov||48};
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',(b as HTMLElement).dataset.view===name));
+}
 document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick=()=>{
  monumentMenu.value='';
  history.replaceState(null,'',location.pathname+location.search);
@@ -648,9 +659,12 @@ function animate(now:number){
   if(layers.activity?.visible)fountainTime.value+=dt;
  }
  const arriving=transition&&now-transition.start>=2200&&['autobus','flaneurs','arret','pedalier','courses','regate','rame','voitures','virageauto'].includes(transition.name);
+ const scripted=!!transition||tourInput.checked;
  if(transition){
   const f=THREE.MathUtils.clamp((now-transition.start)/2200,0,1),s=f*f*(3-2*f);
-  camera.position.lerpVectors(transition.from,transition.to,s);controls.target.lerpVectors(transition.targetFrom,transition.targetTo,s);
+  camera.position.lerpVectors(transition.from,transition.to,s);
+  camera.position.y+=4*s*(1-s)*transition.arc;
+  controls.target.lerpVectors(transition.targetFrom,transition.targetTo,s);
   camera.fov=THREE.MathUtils.lerp(transition.fovFrom,transition.fovTo,s);camera.updateProjectionMatrix();camera.lookAt(controls.target);
   if(continuous.checked)activity?.cue(transition.name,waterMaterial.uniforms.time.value,(1-f)*2.2);
   if(f===1)transition=undefined;
@@ -664,7 +678,6 @@ function animate(now:number){
   if(keys.has('KeyE'))desired.y+=1;if(keys.has('KeyQ'))desired.y-=1;
   if(desired.lengthSq()>0)desired.normalize().multiplyScalar(speed);
   velocity.lerp(desired,1-Math.exp(-dt*4));camera.position.addScaledVector(velocity,dt);
-  if(ready){const t=geography.terrain;const {x,z}=camera.position;if(x>t.minX&&x<t.minX+t.width&&z>t.minZ&&z<t.minZ+t.depth)camera.position.y=Math.max(camera.position.y,2,sampleHeight(geography,x,z)+2);}
   controls.target.copy(camera.position).addScaledVector(direction,100);
  }else if(!fly&&!tourInput.checked){
   velocity.set(0,0,0);
@@ -682,6 +695,13 @@ function animate(now:number){
   tourPath.getPoint(t,camera.position);
   tourTarget.getPoint(t,controls.target);
   camera.lookAt(controls.target);
+ }
+ const lift=ground.constrain(camera.position,scripted);
+ if(lift>0){
+  if(fly&&!scripted){
+   controls.target.y+=lift;
+   if(velocity.y<0)velocity.y=0;
+  }else camera.lookAt(controls.target);
  }
  if(arriving)until=now;
  activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);

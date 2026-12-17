@@ -222,6 +222,42 @@ try{
    assert.ok(Math.hypot(...afterCredits[index].map((v,i)=>v-beforeCredits[index][i]))<0.01);
   }
   for(const index of [0,1,4])assert.equal(afterCredits[index],beforeCredits[index]);
+  // Force a low orbit on Castle Hill. Read the actual mesh vertex so a
+  // change to the height survey won't make the expected elevation stale.
+  const floor=await page.evaluate(()=>{
+   const {camera,controls,layers}=neuchatel;
+   const positions=layers.terrain.getObjectByName('Hill relief').geometry.attributes.position;
+   // Include a row shifted to the face of the surveyed retaining wall.
+   let i=0;
+   while(i<positions.count&&(positions.getX(i)!==-182||Math.abs(positions.getZ(i)+136.6)>.05))i++;
+   if(i===positions.count)throw Error('Missing Castle Hill wall sample');
+   const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i);
+   camera.position.set(x,y-5,z);
+   controls.target.set(x,y-5,z-24);
+   controls.update();
+   return {y:y+1.8,target:controls.target.toArray()};
+  });
+  await page.waitForFunction(y=>neuchatel.camera.position.y>=y-1e-5&&
+   document.querySelector('#status').textContent.includes('At rest'),floor.y);
+  const resting=await page.evaluate(()=>neuchatel.renderer.info.render.frame);
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>neuchatel.renderer.info.render.frame),resting,'contact kept rendering');
+  const pivot=await page.evaluate(()=>neuchatel.controls.target.toArray());
+  assert.ok(new Vector3(...pivot).distanceTo(new Vector3(...floor.target))<1e-6,'contact moved the orbit pivot');
+  await page.evaluate(()=>neuchatel.goTo('justice'));
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest')&&
+   Math.abs(neuchatel.camera.position.x+79)<.01);
+  assert.ok(await page.evaluate(()=>neuchatel.camera.position.y>21.39),'street view cleared the hill');
+  // A free-flight descent must keep its heading even at the lake surface.
+  const heading=await page.evaluate(()=>{
+   const {camera}=neuchatel,mode=document.querySelector('#navigation');
+   mode.value='fly';mode.dispatchEvent(new Event('change'));
+   camera.position.set(80,-4,400);
+   return camera.quaternion.toArray();
+  });
+  await page.waitForFunction(()=>neuchatel.camera.position.y>=2&&
+   document.querySelector('#status').textContent.includes('At rest'));
+  assert.deepEqual(await page.evaluate(()=>neuchatel.camera.quaternion.toArray()),heading);
   await page.goto('http://127.0.0.1:4178/credits.html');
   await page.waitForFunction(()=>document.querySelector('#regional').textContent.includes('TINITALY'));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
