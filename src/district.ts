@@ -148,7 +148,7 @@ export function streetLanterns(g:Geography){
 }
 
 export function dressHouses(data:District,night:{value:number}){
- const solid=new Parts(),windows=new Parts(),lit=new Parts(),random=randomSequence(127);
+ const solid=new Parts(),slats=new Parts(),windows=new Parts(),lit=new Parts(),random=randomSequence(127);
  const palette=[0x405e59,0x556b54,0x75483e,0x586875,0x73533e,0x395550];
  const stone=0xd4be94,wood=0xf2e9d5,iron=0x383930;
  for(const house of data.houses){
@@ -161,16 +161,27 @@ export function dressHouses(data:District,night:{value:number}){
    for(const p of chart.windows){
     part(p,0,.88,.036,1.26,1.89,.06,0x554733);
     part(p,0,.88,.077,1.05,1.72,.04,random()>.55?0x435865:0x293c46,random()>.63?lit:windows);
-    part(p,0,-.085,.166,1.54,.16,.36,stone);
-    part(p,0,1.84,.11,1.46,.184,.23,stone);
+    part(p,0,-.045,.196,1.54,.102,.415,stone);
+    part(p,0,-.144,.122,1.39,.096,.267,0xb49c75);
+    part(p,0,1.84,.147,1.46,.184,.31,stone);
+    part(p,0,1.965,.17,1.54,.066,.37,0xe2cba0);
     part(p,0,.88,.124,.067,1.75,.07,wood);
     for(const h of [.43,.88,1.33])part(p,0,h,.117,1.06,.036,.05,wood);
     for(const s of [-1,1]){
-     part(p,s*.61,.88,.106,.146,1.79,.23,stone);
+     part(p,s*.615,.88,.133,.137,1.79,.285,stone);
+     part(p,s*.525,.88,.113,.049,1.75,.108,wood);
      if(!p[3])continue;
-     part(p,s*.962,.88,.086,.522,1.78,.13,shutter);
-     for(const dy of [.16,1.59])part(p,s*.964,dy,.164,.45,.044,.042,iron);
-     for(let j=0;j<9;j++)part(p,s*.962,.28+j*.151,.157,.41,.034,.045,shutter);
+     part(p,s*.962,.88,.079,.518,1.74,.105,0x302e26);
+     for(const edge of [-1,1])part(p,s*.962+edge*.23,.88,.125,.067,1.78,.127,shutter);
+     for(const dy of [.07,.88,1.69])part(p,s*.962,dy,.144,.407,.146,.089,shutter);
+     for(const dy of [.085,1.675])part(p,s*.964,dy,.20,.45,.035,.029,iron);
+     // Only the outward face of each louvre is visible against its backing.
+     const tilt=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.62,angle,0,'YXZ'));
+     const finish=new THREE.Color(shutter).multiplyScalar(1.36);
+     for(let j=0;j<14;j++){
+      const u=s*.962,d=.155;
+      slats.add(new V(p[0]+nz*u+nx*d,p[1]+.19+j*.106,p[2]-nx*u+nz*d),new V(.401,.106,1),finish,tilt);
+     }
     }
    }
    for(const p of chart.doors){
@@ -203,6 +214,9 @@ export function dressHouses(data:District,night:{value:number}){
  const group=new THREE.Group(),box=new THREE.BoxGeometry();
  group.name='Old town joinery';
  const paint=new THREE.MeshStandardMaterial({roughness:.87});
+ const louvers=slats.build('Painted shutter slats',new THREE.PlaneGeometry(),paint);
+ louvers.castShadow=false;
+ group.add(louvers);
  const glass=new THREE.MeshStandardMaterial({roughness:.23,metalness:.12});
  const glow=glass.clone();
  for(const material of [glass,glow])material.onBeforeCompile=s=>{

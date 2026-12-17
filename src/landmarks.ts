@@ -72,7 +72,7 @@ function churchDetails(record:LandmarkRecord,roof:THREE.BufferGeometry){
   details.beam(apex,apex.clone().add(new THREE.Vector3(0,1.48,0)),.075,'metal');
   details.beam(point(west,u-.49,62.62),point(west,u+.49,62.62),.075,'metal');
   details.westRose(west,u,west.minY+13.05,2.12);
-  details.roseWindow(west,u,west.minY+18.0,.38);
+  details.quatrefoil(west,u,west.minY+17.52);
  }
  towerDetails(details);
  for(const [index,face] of record.facades.entries()){
@@ -289,7 +289,19 @@ export function createLandmarks(records:LandmarkRecord[],source:Record<'walls'|'
    if(!(child instanceof THREE.Mesh))continue;
    if(child.name!=='landmark-glass'){
     const material:THREE.MeshStandardMaterial=child.material;
+    const stone=child.name==='landmark-stone';
+    material.customProgramCacheKey=()=>stone?'carved-limestone':'landmark-trim';
     material.onBeforeCompile=s=>{
+     if(stone){
+      s.vertexShader='varying vec3 vCarving;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCarving=position;');
+      s.fragmentShader='varying vec3 vCarving;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        // Continuous across corners, fading before the pores become subpixel.
+        vec3 grain=floor(vCarving*55.);
+        float fleck=fract(sin(dot(grain,vec3(12.9898,78.233,37.719)))*43758.5453)-.5;
+        float wear=sin(4.*vCarving.x+3.*vCarving.z+sin(vCarving.y*12.));
+        diffuseColor.rgb*=vec3(1.13,1.07,1.)*(1.+.077*wear+.32*fleck*(1.-smoothstep(.009,.034,length(fwidth(vCarving)))));
+      `);
+     }
      s.uniforms.uEvening=night;
      s.fragmentShader='uniform float uEvening;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.39,.251,.14)*uEvening;');

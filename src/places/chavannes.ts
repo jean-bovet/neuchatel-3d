@@ -118,7 +118,23 @@ export function chavannes(k:Kit){
       const rows=Math.max(1,Math.round((top-lintel)/3.15));
       for(let row=0;row<rows;row++){
        const y=lintel+(row+.5)*(top-lintel)/rows;
-       sash(k,x,y,.088,Math.min(step*.48,1.075),1.73,step>2.21?shades[i%5]:0);
+       const width=Math.min(step*.48,1.075),paint=step>2.21?shades[i%5]:0;
+       sash(k,x,y,.088,width,1.73,paint);
+       // The wall stays on its survey line. Bring the surround past the sash.
+       k.fine(detail=>{
+        detail.box([x,y+.943,.224],[width+.31,.156,.268],trim);
+        detail.box([x,y+1.05,.272],[width+.42,.058,.31],stone);
+        detail.box([x,y-.883,.285],[width+.38,.055,.265],cream);
+        for(const sign of [-1,1]){
+         detail.box([x+sign*(width/2+.074),y,.23],[.092,1.73,.25],stone);
+         if(!paint)continue;
+         const sx=x+sign*(width*.75+.148);
+         for(const edge of [-1,1]){
+          detail.box([sx+edge*width*.198,y,.291],[.054,1.73,.053],paint);
+          detail.box([sx,y+edge*.815,.29],[width*.36,.10,.05],paint);
+         }
+        }
+       });
       }
       const floor=level(mid-side*x),h=lintel-floor;
       const doorway=j===Math.floor(count/2),w=step-.38;
