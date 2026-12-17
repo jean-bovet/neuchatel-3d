@@ -18,6 +18,7 @@ import {tresor,croix,moulins,coq} from './marketLanes';
 import {bank} from './bank';
 import {latin} from './latin';
 import {parcs,paintedClock,valangines} from './parcs';
+import {lemail} from './lemail';
 import {distantFacades} from './distantFacades';
 import {terreaux,nature,caves,gradeTerreaux} from './terreaux';
 import {ruechateau,marketDetails,shopLettering} from './oldTown';
@@ -82,6 +83,7 @@ Object.assign(makers,{montee,hopital,faubourglac,regional,clos,coteau,borel,litt
 makers.ecluse=stopSigns;
 makers.bcn=bank;
 makers.latin=latin;
+makers.lemail=lemail;
 Object.assign(makers,{parcs,valangines});
 Object.assign(makers,{terreaux,nature,caves});
 Object.assign(makers,{ruechateau,puryest:marketDetails});
@@ -111,6 +113,12 @@ function signs(parent:Object3D,id:string,kit:Kit){
 // measured city in the scene and retire only the decorative overlays.
 function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void,pool:PlaceFinishes){
  const candidates=places.filter(view=>staticPlaces.includes(view.id));
+ // An overview can sit outside the normal radius, and dense streets can
+ // lose their shops to groups retained from the previous camera position.
+ const anchors=places.filter(p=>p.id==='harbour'||p.id==='puryseyon').map(p=>({
+  eye:p.eye,
+  groups:p.id==='harbour'?['harbour']:['seyon','puryest']
+ }));
  const active=new Map<string,Group>();
  const distant=new Map<string,Group>();
  for(const [id,draw] of Object.entries(distantFacades)){
@@ -124,7 +132,9 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
  return (camera:PerspectiveCamera,moving:boolean)=>{
   if(moving)return;
   const {x,y,z}=camera.position;
+  const focus=anchors.find(({eye:[a,b,c]})=>Math.hypot(x-a,y-b,z-c)<15);
   const nearest=candidates.map(({id,target:[u,h,v]})=>{
+   if(focus?.groups.includes(id))return {id,distance:-Infinity};
    const distance=Math.hypot(x-u,y-h,z-v);
    return {id,distance:distance-(active.has(id)?18:0)};
   }).filter(p=>p.distance<185).sort((a,b)=>a.distance-b.distance).slice(0,6);

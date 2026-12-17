@@ -1,13 +1,29 @@
 import {defineConfig} from 'vite';
 import sharp from 'sharp';
 
+// Keep line boundaries, macro definitions and Three's include directives.
+function compactShader(source){
+ return source.split('\n').map(line=>{
+  const text=line.trim();
+  if(text.startsWith('#'))return text;
+  return text.replace(/\/\/.*$/,'').replace(/ *([(),;{}=<>*]) */g,'$1');
+ }).join('\n');
+}
+
 // Three embeds the SMAA area lookup table in the pass. Keep it inline so
 // antialiasing never needs another request. Every channel is shader data.
 export default defineConfig({
+ build:{minify:'terser',terserOptions:{ecma:2022,module:true,compress:{passes:2}}},
  plugins:[{
-  name:'lossless-smaa',
+  name:'three-shaders',
   apply:'build',
   async transform(code,id){
+   if(id.endsWith('/three/build/three.module.js')||id.includes('/three/examples/jsm/shaders/')){
+    const chunks=code.replace(/^(var \w+ = )(".*\\n.*");$/gm,(_,prefix,value)=>
+     prefix+JSON.stringify(compactShader(JSON.parse(value)))+';');
+    return {code:chunks.replace(/\/\* glsl \*\/`([^`]*)`/g,(match,source)=>
+     source.includes('${')?match:'`'+compactShader(source)+'`'),map:null};
+   }
    if(!id.endsWith('/postprocessing/SMAAPass.js'))return;
    const png=code.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
    if(!png)return;

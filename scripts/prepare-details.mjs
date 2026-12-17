@@ -58,7 +58,11 @@ try{
   const key=hash.digest('hex');
   if(!templates.has(key)){
    templates.set(key,shapes.length);
-   shapes.push(arrays.map(attributeSpan));
+   // Optional colour and index spans may be absent. Keep interior nulls
+   // so an index span always occupies the fourth slot.
+   const spans=arrays.map(attributeSpan);
+   while(spans.at(-1)===null)spans.pop();
+   shapes.push(spans);
   }
   const id=templates.get(key);
   byIdentity.set(shape,id);
@@ -100,7 +104,8 @@ try{
   return Buffer.concat([prefix,...chunks]);
  }
  const archive=serialize(places);
- const packed=gzipSync(archive);
+ // Smaller deflate blocks adapt better to alternating mesh and matrix data.
+ const packed=gzipSync(archive,{level:9,memLevel:7});
  assert.ok(gunzipSync(packed).equals(archive));
  const decoded=unpackArchitecture(archive.buffer.slice(archive.byteOffset,archive.byteOffset+archive.length),[]);
  function verify(id,kit,prepared){

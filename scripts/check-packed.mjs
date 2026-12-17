@@ -489,4 +489,20 @@ try{
  }
  assert.deepEqual(phoneErrors,[]);
  await recovery.close();
+ // Check a cold arrival offshore and a street arrival with market detail
+ // already retained. An empty overview can otherwise look ready.
+ const narrow=await browser.newPage({hasTouch:true,viewport:{width:320,height:690}});
+ const stages=JSON.parse(readFileSync('src/stages.json','utf8'));
+ for(const [view,...required] of [['harbour','harbour'],['marche','marche'],['puryseyon','seyon','puryest']]){
+  await narrow.goto(server.resolvedUrls.local[0]+'#'+view);
+  await narrow.waitForSelector('#startup',{state:'detached'});
+  const {eye}=stages.find(s=>s.id===view);
+  await narrow.waitForFunction(({eye,required})=>{
+   const {camera,layers}=neuchatel;
+   return camera.position.distanceTo(camera.position.clone().fromArray(eye))<1&&
+    required.every(id=>layers.buildings.getObjectByName(id+' solid'))&&
+    document.querySelector('#status').textContent.includes('At rest');
+  },{eye,required});
+ }
+ await narrow.close();
 }finally{await browser.close();server.httpServer.close()}

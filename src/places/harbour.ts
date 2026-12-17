@@ -1,7 +1,9 @@
 import * as T from 'three';
 import {type Kit,type XY,iron,cream,glass} from './kit';
 import {front} from './craft';
-import {landing,passengerLaunch} from './landing';
+import {landing} from './landing';
+import {portStage,quayOffsets} from './portStages';
+import {portQuay} from './portQuay';
 import {breakwater} from './breakwater';
 
 // OSM pier axes in the project's LV95 frame, plus an inferred middle finger in the east basin.
@@ -104,6 +106,7 @@ function gangway(k:Kit){
 
 export function harbour(k:Kit){
  landing(k);
+ portQuay(k);
  const lake=k.g.water.reduce((a,b)=>a.length>b.length?a:b);
  function inside(x:number,z:number){
   let yes=false;
@@ -117,30 +120,23 @@ export function harbour(k:Kit){
  for(const [i,[a,b]] of axes.entries())front(k,a,b,L=>{
   const width=i<4?3.5:1.8,dx=(a[0]-b[0])/L,dz=(a[1]-b[1])/L;
   const ramp=i>=7&&i<=9;
-  const offset=ramp?3:0;
+  const offset=quayOffsets[i]??(ramp?3:0);
   k.box([(L+offset)/2,.29,0],[L-offset,.58,width],0x6c726d);
   k.box([(L+offset)/2,.63,0],[L-offset,.14,width+.11],0xc4b69c);
   if(ramp)gangway(k);
-  if(i<4){
-   k.add(new T.BoxGeometry(7.97,.17,3.1).rotateZ(-.153),[3.15,1.263,0],0x958d7a);
-   for(const side of [-1,1]){
-    for(let j=0;j<=6;j++)k.post([j,2.207-j*.15,side*1.51],.039,.039,.924,iron,6);
-    for(const h of [2.232,2.673])k.bar([0,h,side*1.51],[6,h-.9,side*1.51],.035,cream);
-   }
-   if(i===3)passengerLaunch(k,L);
-  }
+  if(i<4)k.at([offset,0,0],0,()=>portStage(k,i,L-offset));
   k.fine(local=>{
    for(let u=.6+offset;u<L;u+=.44)local.box([u,.706,0],[.023,.016,width],0x837b68);
   });
   for(const s of [-1,1]){
    k.box([(L+offset)/2,.44,width*.5*s],[L-offset,.18,.113],iron);
-   for(let u=ramp?16:2.2;u<L;u+=4.2){
+   for(let u=ramp?16:i<4?offset+8.6:2.2;u<L;u+=4.2){
     k.post([u,.768,width*.413*s],.059,.052,.15,iron,6);
     k.box([u,.856,width*.413*s],[.33,.056,.082],iron);
    }
   }
   for(let u=1;u<L;u+=8.4){
-   if(u<offset)continue;
+   if(u<offset||(i<4&&u<offset+8))continue;
    for(const d of [-1,1])k.post([u,.15,d*width*.49],.15,.14,1.91,iron,8);
    if((u<2&&!ramp)||u>L-9){
     k.lamp(u,.7,0,2.6);
@@ -159,13 +155,18 @@ export function harbour(k:Kit){
    occupied.push(...footprint);
    // Keep the passenger berth and the approaches clear without reseeding
    // the rest of the marina. Each hull uses three palette/type draws.
-   if((i===3&&side<0)||(i<4&&u<8)||(ramp&&u<14.7)){
+   if(i===3||(i===2&&side<0)||(i<4&&u<offset+9)||(ramp&&u<14.7)){
     k.random();k.random();k.random();continue;
    }
    k.at([u,0,side*off],side>0?0:Math.PI,()=>hull(k,length,beam));
+   if(i<4)for(const d of [-1,1]){
+    const x=u+d*1.52;
+    k.post([x,.8,side*1.61],.084,.084,.23,iron,6);
+    k.bar([u+d*beam*.31,.68,side*off],[x,.85,side*1.61],.029,cream,5);
+   }
   }
  });
- for(const [x,z] of [[282,-1],[289,10],[296,21],[303,32],[310,43],[331,-44],[352,-60],[403,-91],[503,-73],[515,-81]])
+ for(const [x,z] of [[282,-1],[289,10],[296,21],[303,32],[310,43],[334.8,-48.3],[352,-60],[403,-91],[503,-73],[515,-81]])
   if(!inside(x,z))k.trees.push([x,z,3.6]);
  breakwater(k);
 }

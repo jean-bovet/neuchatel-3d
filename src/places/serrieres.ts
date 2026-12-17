@@ -1,12 +1,13 @@
 import * as T from 'three';
 import {type Kit,glass,cream,stone,iron,oak} from './kit';
 import {front} from './craft';
-import {walk} from './ground';
+import {valley,railWalk} from './serrieresWater';
+import {millRoof,industrialBay} from './suchard';
 
 // Local survey wall ends and eaves. Industrial bays and ornamental profiles
 // interpreted from the city's Suchard, Neuchâtel–Serrières heritage walk.
 function mill(k:Kit,walls:number[][],brick:boolean){
- for(const [a,b,c,d,base,top,n,rows] of walls){
+ for(const [a,b,c,d,base,top,n,rows,fall=0] of walls){
   front(k,[a,b],[c,d],L=>{
    const w=L/n,h=(top-base-.6)/rows;
    const wall=brick?0xa85841:0xe1c399,frame=brick?0x633931:0x977853;
@@ -16,6 +17,10 @@ function mill(k:Kit,walls:number[][],brick:boolean){
     k.box([L/2,y-h*.48,.26],[L,.18,.42],frame);
     for(let i=0;i<n;i++){
      const x=(i+.5)*w;
+     if(brick){
+      industrialBay(k,x,y,w,h,i,j,rows);
+      continue;
+     }
      k.box([x,y,.24],[w-.51,h-.73,.13],frame);
      k.box([x,y,.35],[w-.72,h-.96,.09],glass,(i+j)%4?'solid':'pane');
      for(const s of [-1,1]){
@@ -28,20 +33,38 @@ function mill(k:Kit,walls:number[][],brick:boolean){
    for(let i=0;i<=n;i++){
     const x=i*w;
     k.box([x,(base+top)/2,.31],[.27,top-base,.42],brick?0xbe7053:stone);
-    k.box([x,top-.77,.49],[.49,.56,.49],frame);
+    k.box([x,top-.77+fall*i/n,.49],[.49,.56,.49],frame);
    }
-   k.box([L/2,top-.27,.39],[L+.28,.29,.97],cream);
-   k.box([L/2,top-.06,.46],[L+.36,.14,1.18],iron);
+   if(brick)millRoof(k,L,top,fall,n);
+   else{
+    k.box([L/2,top-.27,.39],[L+.28,.29,.97],cream);
+    k.box([L/2,top-.06,.46],[L+.36,.14,1.18],iron);
+   }
   });
  }
 }
 export function suchard(k:Kit){
- walk(k,[[-1928,828],[-1916,840],[-1890,829]],10.5,0xa29785,.27);
  // C0A015 and 3E62E6
  mill(k,[[-1914.64,835.37,-1921.34,827.07,11.29,31.12,3,5],
-  [-1921.52,827.21,-1935.74,809.38,11.48,32.55,7,5],
+  [-1921.52,827.21,-1935.74,809.38,11.48,32.05,7,5,.50],
   [-1891.42,825.19,-1914.64,835.37,11.29,31.09,7,5],
-  [-1944.85,804.29,-1962.93,781.62,11.25,36.75,8,6]],true);
+  [-1944.85,804.29,-1962.93,781.62,11.25,36.75,8,6],
+  [-1962.93,781.62,-1965.99,777.70,15.3,36.75,2,5]],true);
+ // Ridge and hips on the surveyed octagonal tower. The shell already
+ // reaches 41.7 m here, so keep the finial above it.
+ k.bar([-1934.33,38.65,801.93],[-1920.1,38.65,820.1],.16,0x934331);
+ for(const [x,z] of [[-1944.6,810],[-1941.6,813.4],[-1939.4,813.5],[-1935.9,810.5],[-1936,808],[-1939,804.5],[-1944.6,807.5]])
+  k.bar([x,37.45,z],[-1940.22,41.74,808.98],.105,0x526369,6);
+ front(k,[-1940.64,812.72],[-1943.95,808.55],L=>{
+  for(const y of [20,24.3,28.6,32.9]){
+   for(const x of [L*.3,L*.7]){
+    k.arch(x,y,.12,1.36,2.87);
+    k.box([x,y+1.32,.23],[.08,2.65,.1],cream);
+    k.box([x,y+1.94,.23],[1.36,.085,.1],cream);
+   }
+   k.box([L/2,y-.2,.13],[L,.26,.48],stone);
+  }
+ });
  front(k,[-1891.42,825.19],[-1914.64,835.37],L=>{
   k.box([L/2,29.11,.63],[11.62,2.31,.32],0x542b25);
   k.box([L/2,30.28,.65],[11.86,.14,.55],stone);
@@ -60,15 +83,7 @@ export function vallon(k:Kit){
  mill(k,[[-1957.63,815.87,-1943.94,829.51,12.72,30.72,6,4],
   [-1981.33,789.28,-1974.27,799.56,15.52,33.75,4,4],
   [-1989.26,775.58,-1984.99,782.75,15.52,33.73,3,4]],false);
- const path:[number,number][]=[[-1933,834],[-1943,821],[-1956,806],[-1971,788],[-1983,770]];
- walk(k,path,10.4,0x978d7e,.24);
- for(const s of [-1,1])walk(k,path.map(([x,z])=>[x+s*2.8,z-s*2.24]),.28,0xd4c7ae,.31);
- for(const [x,z] of path.slice(1)){
-  const y=k.height(x-3,z+2);
-  k.post([x-3,y+2.1,z+2],.089,.052,4.2,iron);
-  k.post([x-3,y+4.34,z+2],.29,.38,.48,cream,6,'lamp');
-  k.post([x-3,y+4.69,z+2],.48,.06,.23,iron,6);
- }
+ valley(k);
 }
 export function minaret(k:Kit){
  // EF3566, circular stair and octagonal roof lantern.
@@ -104,6 +119,7 @@ export function minaret(k:Kit){
  });
 }
 export function viaduc(k:Kit){
+ railWalk(k);
  // Railway alignment from the two mapped tracks, OSM 32030604 / 37214847.
  // Three masonry openings. Deck interpolated between the terrain approaches.
  front(k,[-1950.865,732.85],[-2031.81,785.575],L=>{

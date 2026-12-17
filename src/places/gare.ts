@@ -4,6 +4,8 @@ import type {Geography} from '../geography';
 import {front} from './craft';
 import {strip,walk} from './ground';
 import {clockHands} from './poste';
+import {hall,westClock,westHands} from './gareHall';
+import {cab,halfGauge,platforms,railTop} from './garePlatforms';
 import type {XY} from './kit';
 
 const slate=0x495157,metal=0x817e74,white=0xeee9db;
@@ -16,7 +18,9 @@ export function stationClock(){
  clock.dial.scale.setScalar(.45);
  clock.dial.position.set(clockOffset,54.08,8.42).applyQuaternion(clock.dial.quaternion)
   .add(new T.Vector3(561.25,0,-668.15));
- return clock;
+ const west=westHands(),dial=new T.Group();
+ dial.add(clock.dial,west.dial);
+ return {dial,setTime(hour:number){clock.setTime(hour);west.setTime(hour);}};
 }
 function windowBay(k:Kit,x:number,y:number,w:number,h:number){
  k.box([x,y,.296],[w+.25,h+.19,.21],stone);
@@ -26,8 +30,9 @@ function windowBay(k:Kit,x:number,y:number,w:number,h:number){
  k.box([x,y-h/2-.126,.46],[w+.42,.155,.346],cream);
 }
 export function gare(k:Kit){
+ westClock(k);
  for(const [a,b,c,d,n,entry] of [
-  [583.7,-679.4,538.8,-656.9,13,1],[535.2,-664.2,524.3,-686.2,7,0],
+  [583.7,-679.4,538.8,-656.9,13,1],[538.59,-656.75,524.05,-686.09,9,0],
   [569.1,-708.5,583.7,-679.4,9,0],[524.3,-686.2,568.8,-708.4,13,0]
  ]){
   front(k,[a,b],[c,d],L=>{
@@ -63,23 +68,11 @@ export function gare(k:Kit){
     }
    }
    if(!entry)return;
-   k.box([m,52.58,.385],[21.4,4.72,.55],slate);
-   for(let j=-6;j<=6;j++){
-    const x=m+j*1.588;
-    k.box([x,52.7,.724],[1.475,3.97,.132],glass,Math.abs(j)<3?'pane':'solid');
-    k.box([x,53.83,.822],[1.57,.108,.071],cream);
-    if(Math.abs(j)<3)k.box([x,51.82,.855],[.057,.67,.06],white);
-   }
+   hall(k,m);
    k.box([m,54.93,4.18],[24.3,.31,8.6],cream);
    k.box([m,54.93,8.52],[24.51,.316,.137],0x846b4f);
    k.box([m,55.13,8.54],[24.54,.082,.176],0xc8b192);
-   for(let j=-6;j<=6;j++)k.box([m+j*1.588-.784,52.66,.841],[.082,4.04,.1],metal);
-   for(let i=-6;i<=6;i++){
-    k.box([m+i*1.91,54.64,4.15],[.125,.394,8.64],white);
-    k.box([m+i*1.91,54.421,4.11],[.091,.039,3.14],cream,'lamp');
-   }
-   for(const s of [-1,1])for(const u of [4.1,11.1])k.box([m+s*u,52.51,6.44],[.29,4.47,.29],cream);
-   k.box([m,55.24,8.51],[11.2,.94,.221],0x263a50);
+   k.box([m,55.24,8.56],[7.6,.84,.26],0x263a50);
    const cx=m+clockOffset;
    k.box([cx,54.69,8.46],[.14,.4,.2],iron);
    k.add(new T.CylinderGeometry(.655,.655,.26,36).rotateX(Math.PI/2),[cx,54.08,8.53],iron);
@@ -90,28 +83,12 @@ export function gare(k:Kit){
      [cx+.56*Math.cos(a),54.08+.56*Math.sin(a),8.694],i%5?.009:.027,0x17191a,5);
    }
    for(const s of [-1,1]){
-    for(const x of [m+s*4.1,m+s*11.1]){
-     k.box([x,50.74,6.44],[.43,.88,.43],metal);
-     k.bar([x,53.61,6.44],[x,54.8,8.14],.071,slate);
-     k.bar([x,53.61,6.44],[x,54.8,4.4],.071,slate);
-    }
     const x=m+s*7.96;
     k.box([x,52.22,.94],[2.19,1.48,.2],0x203954);
     for(const dx of [-.5,.5]){
      k.box([x+dx,52.16,1.06],[.92,1.14,.05],0xf3e8c6);
      for(let i=0;i<8;i++)k.box([x+dx,52.6-i*.116,1.093],[.8,i===0?.075:.031,.019],i===0?0xb6382f:metal);
     }
-   }
-   for(let i=-2;i<=2;i++){
-    const x=m+i*1.588;
-    for(const h of [50.86,53.28])k.box([x,h,.846],[1.578,.095,.1],metal);
-    k.box([x,52.02,.84],[1.55,.098,.065],white);
-    k.box([x,53.52,.893],[1.53,.37,.12],0x223958);
-    k.box([x,53.52,.961],[.49,.089,.031],white,'lamp');
-   }
-   for(let i=0;i<3;i++){
-    k.box([m-14.1+i*.87,51.46,1.07],[.839,1.79,1.03],0xe7b12b);
-    k.box([m-14.1+i*.87,51.86,1.607],[.472,.1,.065],iron);
    }
    for(const u of [m-15,m+15])for(const s of [-1,1]){
     const x=u+s*1.5;
@@ -134,16 +111,23 @@ export function gare(k:Kit){
 export function stationSign(){
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=88;
  const ctx=canvas.getContext('2d')!;
- ctx.fillStyle='#213953';ctx.fillRect(0,0,1024,88);
- ctx.font='600 64px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
- ctx.fillText('Neuchâtel',553,66);
- ctx.fillStyle='#bd282e';ctx.fillRect(283,14,62,60);
- ctx.fillStyle='#fff';ctx.fillRect(295,39,38,10);ctx.fillRect(309,25,10,38);
+ ctx.clearRect(0,0,1024,88);
+ ctx.font='bold 61px system-ui';ctx.textAlign='left';ctx.fillStyle='#fff';
+ ctx.fillText('SBB CFF FFS',159,66);
+ ctx.fillText('Neuchâtel',638,66);
+ ctx.translate(-172,0);
+ ctx.fillStyle='#d62c33';ctx.fillRect(207,12,112,64);
+ ctx.fillStyle='#fff';ctx.fillRect(221,39,84,10);ctx.fillRect(258,21,10,46);
+ for(const s of [-1,1]){
+  ctx.beginPath();ctx.moveTo(263+s*48,44);
+  for(const [x,y] of [[22,21],[11,21],[36,44],[11,67],[22,67]])ctx.lineTo(263+s*x,y);
+  ctx.fill();
+ }
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8;
- const sign=new T.Mesh(new T.PlaneGeometry(11.19,.94),new T.MeshBasicMaterial({map:texture}));
+ const sign=new T.Mesh(new T.PlaneGeometry(7.49,.74),new T.MeshBasicMaterial({map:texture,alphaTest:.5}));
  sign.name='Gare de Neuchâtel';
  sign.rotation.y=stationYaw;
- sign.position.set(561.25,55.24,-668.15).add(new T.Vector3(0,0,8.65).applyQuaternion(sign.quaternion));
+ sign.position.set(561.25,55.24,-668.15).add(new T.Vector3(0,0,8.72).applyQuaternion(sign.quaternion));
  return sign;
 }
 
@@ -238,23 +222,13 @@ export function quais(k:Kit){
   for(const z of [-6.54,-11.35,-21.19,-26.38,-36.38,-40.79]){
    k.box([0,50.13,z],[210,.137,3.51],0x77736b);
    for(let i=-104;i<105;i+=.72)k.box([i,50.24,z],[.218,.12,2.58],0x574d41);
-   for(const d of [-.7175,.7175])k.box([0,50.365,z+d],[210,.142,.11],0xaba59b);
-  }
-  for(const [x,z,length] of [[0,-16.4,202],[0,-31.24,202],[13,-45.24,174]]){
-   k.box([x,50.42,z],[length,.99,6.28],0xa8a49b);
-   for(const d of [-1,1]){
-    k.box([x,50.936,z+d*2.59],[length,.036,.191],cream);
-    k.box([x,50.94,z+d*3.045],[length,.051,.16],0xd8ccab);
+   for(const d of [-halfGauge,halfGauge]){
+    k.box([0,50.32,z+d],[210,.04,.145],0x665044);
+    k.box([0,50.36,z+d],[210,.1,.057],0x795748);
+    k.box([0,railTop-.024,z+d],[210,.048,.081],0xc8c7c0);
    }
-   const from=z< -40?-25:-72,to=z< -40?75:73;
-   for(let u=from;u<to;u+=9.5){
-    k.post([u,52.62,z],.129,.13,3.58,iron,8);
-    for(const s of [-1,1])k.bar([u,53.15,z],[u,54.34,z+s*3.13],.089,metal);
-    k.box([u,54.18,z],[.174,.215,7.34],metal);
-    k.box([u,54.05,z+1.3],[3.72,.07,.16],cream,'lamp');
-   }
-   for(let u=-54;u<72;u+=27)k.bench(u,50.92,z+.54,0);
   }
+  platforms(k);
   for(let u=-94;u<103;u+=31.5){
    for(const z of [-3.68,-49.7])k.post([u,54.12,z],.163,.134,8.3,iron,8);
    for(const h of [57.41,58.09])k.box([u,h,-26.69],[.169,.133,46.2],slate);
@@ -267,11 +241,21 @@ export function quais(k:Kit){
 // Static illustrative consist, removable with the Activity layer.
 export function stationTrain(g:Geography,night:{value:number}){
  const k=new Kit(g);
- k.at([540,50.435,-694],angle,()=>{
+ k.at([540,railTop,-694],angle,()=>{
   const z=-6.54;
   for(let i=0;i<5;i++){
    const x=(i-2)*22.1+18;
-   k.box([x,.69,z],[21.75,.85,2.62],slate);
+   k.box([x,.81,z],[21.75,.53,2.62],slate);
+   k.box([x,3.58,z],[5.2,.31,1.88],0x858886);
+   if(i<4)k.box([x+11.05,1.91,z],[.48,2.55,2.47],iron);
+   for(const side of [-1,1]){
+    const centre=x+side*8.35;
+    k.box([centre,.51,z],[3.05,.32,1.21],iron);
+    for(const axle of [centre-1.04,centre+1.04]){
+     for(const d of [-halfGauge,halfGauge])
+      k.add(new T.CylinderGeometry(.44,.44,.14,14).rotateX(Math.PI/2),[axle,.44,z+d],iron);
+    }
+   }
    k.box([x,1.95,z],[21.81,2.6,2.83],white);
    k.box([x,2.12,z],[21.89,1.12,2.876],0x223036);
    k.box([x,3.34,z],[21.74,.24,2.48],0xb9b9b5);
@@ -281,17 +265,11 @@ export function stationTrain(g:Geography,night:{value:number}){
     for(const u of [-9.27,9.27]){
      k.box([x+u,1.74,z+s*1.45],[1.44,2.56,.07],0xc7342c);
      k.box([x+u,2.14,z+s*1.49],[1.12,.79,.048],glass);
-     k.add(new T.CylinderGeometry(.44,.44,.26,14).rotateX(Math.PI/2),[x+u,.44,z+s*1.13],iron);
+     k.box([x+u,1.72,z+s*1.52],[.048,2.51,.045],iron);
+     k.box([x+u,.47,z+s*1.49],[1.49,.09,.16],metal);
     }
    }
-   if(i===0||i===4){
-    const sign=i===0?-1:1;
-    for(let j=0;j<7;j++){
-     const h=3.19-j*.283;
-     k.box([x+sign*(10.96+j*.41),.34+h/2,z],[.44,h,2.8-j*.125],j<4?slate:white);
-    }
-    for(const d of [-.61,.61])k.box([x+sign*13.64,1.08,z+d],[.095,.18,.33],cream,'lamp');
-   }
+   if(i===0||i===4)cab(k,x,z,i===0?-1:1);
   }
  });
  return k.build('Station train',night);

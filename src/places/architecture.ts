@@ -2,6 +2,7 @@ import {packColors,normalComponent} from '../vertexStorage';
 
 // Keep live signs, flags, fountains and other custom objects in the viewer.
 export const staticPlaces=[
+ 'lemail',
  'parcs','valangines',
  'suchard','vallon','minaret','viaduc','funichaumont','tourchaumont','palafitte','piscines','pierrebot','coudre',
  'dames','promenade','ethno','denis','piaget','pourtales','botanique','conservatoire','patinoires','funiculaire',
@@ -37,7 +38,7 @@ export interface PreparedPlace {
 }
 export function unpackArchitecture(buffer:ArrayBuffer,transfer:ArrayBuffer[]){
  const length=new DataView(buffer).getUint32(0,true),offset=Math.ceil((4+length)/8)*8;
- const header:{shapes:[Span,Span,Span|null,Span|null][];places:Record<string,Plan>}=
+ const header:{shapes:[Span,Span,(Span|null)?,Span?][];places:Record<string,Plan>}=
   JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,length)));
  const floats=([start,n]:Span)=>new Float32Array(buffer,offset+start,n);
  const shapes=header.shapes.map(([p,n,c,i])=>({

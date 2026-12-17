@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {Kit} from './kit';
+import {maladiere} from './maladiere';
 
 const chalk=0xf4f4e7,steel=0x90979d,red=0xb92831;
 const deck=14.5;
@@ -221,6 +222,7 @@ function mast(k:Kit,x:number,z:number,y:number){
 
 export function stade(k:Kit){
  k.at([1188.1,0,-520.4],Math.atan2(.4,.9165),()=>{
+  maladiere(k);
   k.at([.3,0,-.69],0,()=>{
    pitch(k);
    corners(k);

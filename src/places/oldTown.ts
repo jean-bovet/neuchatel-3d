@@ -3,6 +3,7 @@ import {type Kit,cream,iron,stone,oak,glass,type XY} from './kit';
 import {front,sash} from './craft';
 import {walk,sidewalk} from './ground';
 import {seyonWalls} from './seyon';
+import {balconies,shopBay} from './puryShops';
 
 // Survey wall ends, eave, paint and shutter colour. The shop trades are
 // illustrative, independent of current tenants.
@@ -87,24 +88,13 @@ export function marketDetails(k:Kit){
  for(const [i,[a,b,c,d]] of retail.entries())front(k,[a,b],[c,d],L=>{
   const y=k.height((a+c)/2,(b+d)/2),n=Math.round(L/3.02),w=L/n;
   k.box([L/2,y+3.65,.442],[L,.56,.22],paint[i]);
+  for(const h of [3.36,3.94])k.box([L/2,y+h,.465],[L,.063,.29],0xc9974c);
+  if(i===2)balconies(k,L);
   for(let j=0;j<n;j++){
    const x=w*(j+.5);
-   k.box([x,y+2.22,.35],[w-.62,.089,.091],cream);
-   k.box([x,y+.71,.371],[w-.41,.18,.36],paint[i]);
-   for(const s of [-1,1])k.box([x+s*(w/2-.16),y+1.66,.314],[.233,3.14,.23],paint[i]);
-   if(j===Math.floor(n/2)){
-    for(const s of [-1,1])k.box([x+s*.139,y+1.45,.461],[.04,.557,.112],0xe0b657);
-    k.box([x,y+.221,.49],[w,.29,.967],stone);
-   }else for(let row=0;row<2;row++){
-    const h=y+.92+row*.62;
-    k.box([x,h,.414],[w-.64,.062,.31],oak);
-    for(let m=-3;m<=3;m++){
-     const u=x+m*(w-.91)/7;
-     k.box([u,h+.197,.431],[.154,.34+.106*Math.sin(m*7+j),.195],[cream,stone,paint[i],0xd37b43][(m+3+row)%4]);
-    }
-   }
+   const base=k.height(c+(a-c)*x/L,d+(b-d)*x/L)+.309;
+   shopBay(k,x,w,y,base,paint[i],i,j===Math.floor(n/2));
    if(j%2===0)windowBox(k,x,y+4.416,.539);
-   for(let m=-3;m<=3;m++)k.box([x+m*w/7,y+2.622,1.68],[w/7-.018,.078,.048],cream);
   }
  });
  for(const [i,[a,b,c,d]] of cafes.entries())front(k,[a,b],[c,d],L=>{

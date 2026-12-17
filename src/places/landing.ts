@@ -7,7 +7,7 @@ const ivory=0xf4efe0,teal=0x215157,red=0xa53528;
 // Local x runs from the quay to the tip of the pier. This is an original
 // passenger launch silhouette, not a model of a specific vessel or sailing.
 export function passengerLaunch(k:Kit,length:number){
- const mid=length*.54;
+ const mid=length*.56;
  k.at([mid,0,-5.66],0,()=>{
   const hull=new T.Shape();
   hull.moveTo(-14.5,-2.26);
@@ -88,6 +88,7 @@ export function passengerLaunch(k:Kit,length:number){
   k.box([-14.86,3.83,0],[.16,.63,.047],ivory);
   for(const d of [-1,1]){
    k.bar([d*11,1.47,2.87],[d*13.12,.77,4.19],.033,iron);
+   k.post([d*13.12,.79,4.19],.104,.104,.21,iron,8);
    k.bar([-7.74+d*.69,2.38,3.04],[-7.74+d*.69,1.64,4.48],.043,iron);
    for(const [z,y] of [[3.04,1.91],[4.48,1.18]])k.post([-7.74+d*.69,y,z],.031,.031,.93,iron);
   }
@@ -106,10 +107,11 @@ export function landing(k:Kit){
    for(let j=0;j<4;j++)k.box([u,1.51-j*.368,.215],[.776,.349,.066],(j+Math.round(u))%2?0x928776:0xa1937a);
   }
   for(let u=2.8;u<L-1;u+=5.92){
+   if((i===1&&Math.abs(u-7.29)<2)||(i===2&&u<4.3)||(i===3&&u>16.7)||(i===5&&u<4.1))continue;
    k.post([u,2.01,-.26],.104,.09,.36,iron,8);
    k.post([u,2.22,-.26],.156,.158,.08,iron,8);
   }
-  if(i===4||i===6){
+  if(i===4){
    for(let u=3.2;u<L-2;u+=4.1)k.bench(u,1.86,-2.5,0);
    for(const u of [1.05,L-1.05]){
     k.box([u,2.21,-2.43],[1.12,.68,1.21],stone);

@@ -1,0 +1,186 @@
+import * as T from 'three';
+import {type Kit,type P,iron,cream,stone} from './kit';
+import {river} from './serrieresGrade';
+
+// Chainage increases downstream. Positive offsets point toward the lane.
+type Section={x:number,z:number,y:number,nx:number,nz:number};
+function alignment(points:number[][]):Section[]{
+ const normals=points.slice(1).map(([x,z],i)=>
+  new T.Vector2(points[i][1]-z,x-points[i][0]).normalize());
+ return points.map(([x,z,y],i)=>{
+  const a=normals[i-1]??normals[i],b=normals[i]??a;
+  const n=a.clone().add(b).divideScalar(1+a.dot(b));
+  return {x,z,y,nx:n.x,nz:n.y};
+ });
+}
+
+// Both ends of each pitched slab use the same mitres as their neighbours.
+function span(k:Kit,a:Section,b:Section){
+ const length=Math.hypot(a.x-b.x,a.z-b.z);
+ function point(t:number,d:number,h=0):P{
+  const mix=(u:number,v:number)=>u+t*(v-u);
+  return [mix(a.x+d*a.nx,b.x+d*b.nx),mix(a.y,b.y)+h,mix(a.z+d*a.nz,b.z+d*b.nz)];
+ }
+ function slab(d:number,w:number,top:number,depth:number,color:number,from=0,to=1){
+  const geo=new T.BoxGeometry(),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){
+   p.setXYZ(i,...point(p.getX(i)>0?to:from,d+p.getZ(i)*w,top+(p.getY(i)-.5)*depth));
+  }
+  geo.computeVertexNormals();
+  k.add(geo,[0,0,0],color);
+ }
+ function fence(d:number,h:number,from=0,to=1){
+  const count=Math.ceil(length*(to-from)/1.85);
+  for(let i=0;i<=count;i++)k.box(point(from+(to-from)*i/count,d,h+.53),[.084,1.1,.084],iron);
+  for(const y of [.46,1.05])k.bar(point(from,d,h+y),point(to,d,h+y),.044,iron,6);
+ }
+ return {point,slab,fence,length};
+}
+
+// Low ripples running across the current. Flat ends keep the surface
+// continuous through the two bends. Avoid the pavement material here.
+function stream(k:Kit,water:ReturnType<typeof span>){
+ const rows=Math.ceil(water.length*1.25),geo=new T.PlaneGeometry(1,1,6,rows);
+ const p=geo.attributes.position,tint=new T.Color(),rgb=new Float32Array(3*p.count);
+ for(let i=0;i<p.count;i++){
+  const offset=-p.getX(i)*4.64,t=.5-p.getY(i);
+  const wave=Math.sin(t*rows*2.3+offset*1.6)+k.random()-.5;
+  const height=t===0||t===1?0:wave*.033;
+  p.setXYZ(i,...water.point(t,offset,height));
+  tint.setHex(0x327973).multiplyScalar((1.15+.18*wave)*(1-.47*(offset/2.32)**4));
+  tint.toArray(rgb,3*i);
+ }
+ geo.setAttribute('color',new T.BufferAttribute(rgb,3));
+ geo.computeVertexNormals();
+ // Ground is retained on phones even when façade detail retires.
+ // The aggregate shader masks out non-grey surfaces.
+ k.pavement.add(geo,[0,0,0],0xffffff,'asphalt');
+}
+
+function channel(k:Kit){
+ const bed=alignment(river),banks=alignment(river.map(([x,z,,y])=>[x,z,y]));
+ const paving=k.pavement;
+ for(let i=1;i<bed.length;i++){
+  const water=span(paving,bed[i-1],bed[i]);
+  const quay=span(paving,banks[i-1],banks[i]);
+  const rail=span(k,banks[i-1],banks[i]);
+  stream(k,water);
+  for(const side of [-1,1]){
+   quay.slab(side*2.6,.66,-.16,4.6,0x857865);
+   quay.slab(side*2.6,.86,.08,.25,0xc6b69a);
+   for(let j=1;j<=6;j++)rail.slab(side*2.26,.064,-j*.53,.043,0x514d42);
+   // Leave a skew opening for the service deck at station 14.5.
+   if(i===3){
+    const centre=14.42+side*.79;
+    rail.fence(side*2.6,.08,0,(centre-2.15)/rail.length);
+    rail.fence(side*2.6,.08,(centre+2.15)/rail.length,1);
+   }else rail.fence(side*2.6,.08);
+  }
+  quay.slab(6.75,7.8,0,5,0x87817a);
+  quay.slab(3.88,1.94,.07,.24,0xb6a88f);
+  quay.slab(4.86,.19,.086,.22,cream);
+  quay.slab(-5.4,5.12,0,5,0xa69782);
+  for(const t of [.17,.78]){
+   const [x,y,z]=quay.point(t,4.52,.065);
+   k.lamp(x,y,z,3.35);
+  }
+ }
+ // Dark recesses under the upstream apron and downstream culvert.
+ for(const i of [0,3]){
+  const {x,z,y,nx,nz}=banks[i];
+  k.at([x,y,z],Math.atan2(-nz,nx),()=>{
+   const s=i===0?1:-1;
+   k.box([0,-2,s*.24],[5.24,4.8,.5],0x253333);
+   k.box([0,-.31,s*.31],[5.9,.62,1.12],stone);
+   k.box([0,.07,s*.35],[6.05,.16,1.32],cream);
+  });
+ }
+ // Continue along 158080366 beneath the high road bridge.
+ const lane=alignment([[-1950,819.5,16.39],[-1933.44,837.43,15],[-1921.47,852.73,13.93],[-1917.69,857.32,13.71]]);
+ for(let i=1;i<lane.length;i++){
+  const road=span(paving,lane[i-1],lane[i]);
+  road.slab(0,7.6,0,5,0x87817a);
+  road.slab(-3,1.68,.07,.22,0xb6a88f);
+  road.slab(3.96,.52,1.05,5,0x968571);
+  road.slab(3.96,.68,1.21,.18,cream);
+ }
+ const upper=alignment([[-2006.81,723.19,21.85],[-1987.93,767.94,18.92],[-1985,773,18.71]]);
+ for(let i=1;i<upper.length;i++){
+  const approach=span(paving,upper[i-1],upper[i]);
+  approach.slab(0,8.5,0,7,0x87817a);
+  approach.slab(-3.28,1.85,.08,.28,0xb6a88f);
+  approach.slab(4.45,.64,1.18,6,0x928574);
+  approach.slab(4.45,.8,1.34,.18,cream);
+ }
+ // Fill the yard across the upstream covered reach.
+ span(paving,banks[0],banks[1]).slab(0,14,-.04,5,0x9e9385,-.87,0);
+}
+
+function bridges(k:Kit){
+ // OSM 1150178131. The western approach overlaps the footway.
+ const service=alignment([[-1958.22,811.18,16.97],[-1949.49,797.4,17.19]]);
+ const deck=span(k,service[0],service[1]);
+ deck.slab(0,4.14,.105,.48,0x89867c,.20,.81);
+ for(const s of [-1,1]){
+  deck.slab(s*2,.3,.22,.66,0xadb1a3,.28,.71);
+  deck.fence(s*2,.22,.28,.71);
+ }
+ // Road bridge 40704995 and south footway 1541264841.
+ const [a,b]=alignment([[-1876.32,826.25,26.7],[-1941.30,854.79,27.4]]);
+ const road=span(k,a,b);
+ road.slab(0,11.4,-.05,1.55,0xb4aa96);
+ road.slab(0,7.5,0,.18,0x55585a);
+ for(let i=1;i<14;i++)road.slab(0,.13,.016,.03,cream,i/14-.02,i/14+.02);
+ for(const s of [-1,1]){
+  road.slab(s*4.75,2.05,.14,.42,0xb9b09e);
+  road.slab(s*5.66,.29,.26,1.1,stone);
+  road.fence(s*5.66,.26);
+ }
+ for(const t of [.07,.44,.95]){
+  road.slab(0,10.9,-1.53,16,0xa99579,t-.023,t+.023);
+  road.slab(0,11,-1.45,1.22,stone,t-.034,t+.034);
+ }
+ for(const [start,end] of [[[-1862,819.8,27.18],[-1876.32,826.25,26.7]],
+  [[-1941.30,854.79,27.4],[-1951.18,859.93,27.56]]]){
+  const [p,q]=alignment([start,end]),approach=span(k,p,q);
+  approach.slab(0,11.4,-.18,16,0xa99579);
+  approach.slab(0,11.4,-.01,.2,0x55585a);
+  for(const s of [-1,1])approach.slab(s*4.75,2.05,.14,.42,0xb9b09e);
+ }
+}
+
+// North side of the rail viaduct, OSM 169825402 and stair 1104427597.
+export function railWalk(k:Kit){
+ const [east,west]=alignment([[-1956.22,730.13,46.65],[-2019.47,771.27,46.65]]);
+ const path=span(k,east,west);
+ path.slab(0,2.72,0,.4,0x938b79);
+ for(const s of [-1,1])path.fence(s*1.28,0);
+ for(let j=0;j<14;j++){
+  const t=(j+.5)/14;
+  k.bar(path.point(t,1,-.38),path.point(t,-3,-3.7),.15,iron);
+  k.bar(path.point(t,1,-.38),path.point(t,-3,-.38),.16,iron);
+ }
+ const westEnd=k.height(-2026.31,762.12)+.16;
+ const access=alignment([[-2019.47,771.27,46.65],[-2022.26,766.44,41.5],[-2026.31,762.12,westEnd]]);
+ for(let i=1;i<access.length;i++){
+  const a=access[i-1],b=access[i],steps=span(k,a,b);
+  const count=Math.ceil(Math.abs(a.y-b.y)/.19);
+  for(let j=0;j<count;j++){
+   const tread=steps.point((j+.5)/count,0,-.14);
+   k.at(tread,Math.atan2(-a.nz,a.nx),()=>k.box([0,0,0],[2.7,.29,steps.length/count+.05],stone));
+  }
+  for(const s of [-1,1]){
+   steps.fence(s*1.28,0);
+   steps.slab(s*1.18,.2,-.18,.4,iron);
+  }
+ }
+ const [c,d]=alignment([[-1956.22,730.13,46.65],[-1956.14,726.46,46.5]]);
+ span(k,c,d).slab(0,2.72,0,5,0x938b79);
+ const [e,f]=alignment([[-1956.14,726.46,46.5],[-1947.89,722.4,k.height(-1947.89,722.4)+.14]]);
+ span(k,e,f).slab(0,2.72,0,5,0x938b79);
+}
+
+export function valley(k:Kit){
+ channel(k);
+ bridges(k);
+}

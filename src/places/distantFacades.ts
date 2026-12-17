@@ -3,6 +3,7 @@ import {type Kit,type Maker,cream,stone,iron} from './kit';
 import {front} from './craft';
 import {latin} from './latin';
 import {parcs,valangines} from './parcs';
+import {lemail} from './lemail';
 import {arc} from './science';
 
 // Simplified elevations from the same surveyed walls as the close models.
@@ -58,6 +59,7 @@ function arcade(k:Kit,street:boolean){
 
 export const distantFacades:Record<string,Maker>={
  parcs:k=>parcs(k,true),
+ lemail:k=>lemail(k,true),
  valangines:k=>valangines(k,true),
  latin:k=>latin(k,wing,arcade),
  halles(k){
