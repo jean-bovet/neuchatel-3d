@@ -38,6 +38,13 @@ try{
   assert.equal(await page.locator('#network-warning').count(),0,'localhost is a secure context');
   assert.equal(await page.isChecked('#continuous'),false);
   assert.equal(await page.isChecked('#tour'),false);
+  assert.ok(await page.evaluate(()=>{
+   let complete=true;
+   neuchatel.layers.terrain.traverse(o=>{
+    if(o.geometry&&(o.geometry.drawRange.start!==0||o.geometry.drawRange.count!==Infinity))complete=false;
+   });
+   return complete;
+  }),'Terrain must remain complete for picking after rendering');
   assert.ok(await page.evaluate(()=>neuchatel.layers.buildings.getObjectByName('bcn solid')?.geometry.attributes.position.count>0));
   assert.ok(await page.evaluate(()=>{
    const group=neuchatel.layers.buildings;

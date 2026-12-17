@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
 import {litGround} from './cityLight';
 import {asphaltFinish} from './places/ground';
@@ -72,7 +73,7 @@ export function createTerrain(g:Geography,ground:CameraGround){
   }
   geo.computeVertexNormals();
   if(t!==g.terrain&&t!==g.coreTerrain){
-   const mesh=new THREE.Mesh(geo,surface);mesh.receiveShadow=true;group.add(mesh);
+   const mesh=new THREE.Mesh(geo,surface);mesh.receiveShadow=true;trimTerrain(mesh);group.add(mesh);
    return;
   }
   // Preserve shared normals at every edge. Only index buffers and culling
@@ -96,6 +97,7 @@ export function createTerrain(g:Geography,ground:CameraGround){
    tile.boundingBox=bounds;
    tile.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
    const mesh=new THREE.Mesh(tile,surface);
+   trimTerrain(mesh);
    mesh.name=core?'Central terrain':'Outer terrain';
    mesh.receiveShadow=true;group.add(mesh);
   }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {trimTerrain} from './terrainRange';
 import type {TerrainGrid} from './geography';
 import {shadeGround} from './hillLight';
 import {cityImagery} from './centreImagery';
@@ -82,6 +83,7 @@ export function hillGround(t:TerrainGrid,paving:THREE.Texture,edge:number[][],li
   shadeGround(s,light);
  };
  const terrain=new THREE.Mesh(geo,ground);terrain.receiveShadow=true;terrain.name='Hill relief';
+ trimTerrain(terrain);
  const roads=new THREE.Mesh(geo,ground);roads.receiveShadow=true;roads.name='Continuous stone paving';
  roads.visible=false;
  return {terrain,roads,setLayers(land:boolean,streets:boolean){

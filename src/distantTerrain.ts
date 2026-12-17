@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {trimTerrain} from './terrainRange';
 import type {Geography} from './geography';
 import type {CameraGround} from './cameraGround';
 import {cityPhoto} from './centreImagery';
@@ -71,7 +72,9 @@ export async function createDistantTerrain(near:Geography,ground:CameraGround){
   chunk.setIndex(new THREE.BufferAttribute(index,1));
   for(let i=0;i<index.length;i++)box.expandByPoint(point.fromBufferAttribute(shared.position,index[i]));
   chunk.boundingBox=box;chunk.boundingSphere=box.getBoundingSphere(new THREE.Sphere());
-  group.add(new THREE.Mesh(chunk,material));
+  const mesh=new THREE.Mesh(chunk,material);
+  trimTerrain(mesh);
+  group.add(mesh);
  }
  group.userData.source='swissALTIRegio LV95 / LN02';
  group.userData.curvatureTransition=[45000,75000];group.userData.nearHole=[x0,x1,z0,z1];

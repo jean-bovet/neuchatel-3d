@@ -221,8 +221,8 @@
  "render": {
   "desktop": {
    "lake": {
-    "drawCalls": 957,
-    "triangles": 13010430,
+    "drawCalls": 947,
+    "triangles": 12609517,
     "geometries": 343,
     "textures": 71,
     "programs": 78,
@@ -230,8 +230,8 @@
     "texturePixels": 102203548
    },
    "panorama": {
-    "drawCalls": 1558,
-    "triangles": 19018468,
+    "drawCalls": 1548,
+    "triangles": 18699033,
     "geometries": 597,
     "textures": 86,
     "programs": 90,
@@ -241,8 +241,8 @@
   },
   "phone": {
    "lake": {
-    "drawCalls": 229,
-    "triangles": 4891847,
+    "drawCalls": 219,
+    "triangles": 4650771,
     "geometries": 129,
     "textures": 33,
     "programs": 52,
@@ -250,8 +250,8 @@
     "texturePixels": 44293102
    },
    "panorama": {
-    "drawCalls": 378,
-    "triangles": 5754697,
+    "drawCalls": 371,
+    "triangles": 5481964,
     "geometries": 240,
     "textures": 44,
     "programs": 61,
