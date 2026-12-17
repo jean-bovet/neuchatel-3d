@@ -84,7 +84,10 @@ export function createLeafTexture():THREE.CanvasTexture {
     const shade=182+Math.round(random()*64),rotation=Math.atan2(dy,dx)+side*.75;
     context.save();context.translate(x,y);context.rotate(rotation);
     context.fillStyle=`rgb(${shade},${Math.min(255,shade+5)},${Math.max(0,shade-12)})`;
-    context.beginPath();context.ellipse(0,0,10+random()*5,4.5+random()*2.7,0,0,Math.PI*2);context.fill();
+    const l=10+random()*5,w=5+random()*3;
+    context.beginPath();context.moveTo(-l,0);
+    context.bezierCurveTo(-l*.41,-w*1.4,l*.34,-w*.99,l,0);
+    context.bezierCurveTo(l*.27,w*1.42,-l*.67,w,-l,0);context.fill();
     context.strokeStyle='rgba(128,142,119,.45)';context.lineWidth=.8;context.beginPath();context.moveTo(-8,0);context.lineTo(8,0);context.stroke();context.restore();
    }
   }
@@ -92,7 +95,7 @@ export function createLeafTexture():THREE.CanvasTexture {
  // Distribute short sprays through the whole card; a dense irregular envelope
  // keeps the tree from reading as a hollow fan of long branches.
  for(let leaf=0;leaf<110;leaf++){
-  const theta=random()*Math.PI*2,r=Math.sqrt(random());
+  const theta=random()*Math.PI*2,r=Math.sqrt(random())*(.93+.092*Math.sin(theta*5));
   const x=128+Math.cos(theta)*r*105,y=127+Math.sin(theta)*r*104;
   const shade=176+Math.round(random()*75);
   context.save();context.translate(x,y);context.rotate(random()*Math.PI);

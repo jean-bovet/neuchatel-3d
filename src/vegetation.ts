@@ -130,6 +130,24 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
    branch.updateMatrix();forks.setMatrixAt(forks.count++,branch.matrix);
   }
  });
+ // Keep the forest edges irregular without moving any surveyed trees.
+ // Small groups reuse the moving-view crown geometry and light model.
+ const undergrowth=new THREE.InstancedMesh(templates[0].far,material,1800);
+ undergrowth.count=0;undergrowth.name='Forest undergrowth';
+ undergrowth.userData.excludeFromAO=true;
+ for(const [x,y,z,forest] of locations){
+  if(!forest||y<38||Math.sin(x*.28+z*.11)<.33)continue;
+  for(let i=0;i<3&&undergrowth.count<1800;i++){
+   const a=x+z+i*.87,u=x+Math.sin(a)*4,v=z+Math.cos(a)*4;
+   if(onStreet(u,v)||hitsBuilding(u,v)||managedPlanting(u,v))continue;
+   const r=1.26+.58*Math.cos(u*2+v);
+   dummy.position.set(u,sampleHeight(g,u,v,true)+r*.41,v);
+   dummy.rotation.y=a;dummy.scale.set(1.6*r,r,1.24*r);dummy.updateMatrix();
+   undergrowth.setMatrixAt(undergrowth.count,dummy.matrix);
+   undergrowth.setColorAt(undergrowth.count++,new THREE.Color().setHSL(.18+.03*i,.41,.151+.047*i));
+  }
+ }
+ if(undergrowth.count)group.add(undergrowth);
  for(const {crown} of patches.values())crown.computeBoundingSphere();
  function updateCrowns(camera:THREE.PerspectiveCamera,moving:boolean){
   const scale=Math.tan(camera.fov*Math.PI/360)/.445;

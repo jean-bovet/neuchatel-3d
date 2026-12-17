@@ -56,12 +56,14 @@ export function plantDistrict(data:District,g:Geography,group:THREE.Object3D){
   const stem=base.clone().add(new V(.18,h*.41,-.12));
   branch(wood,base,stem,r*.07);
   const hue=(broad?.189:.216)+random()*.054;
-  const aspect=1+.16*Math.sin(x*.83+z);
+  const aspect=1+.21*Math.sin(x*.83+z);
+  const lean=.19*r*Math.sin(x*.24-z*.37);
   for(let i=0;i<19;i++){
    const a=i*2.39996+random()*.3,t=i/19;
-   const spread=r*((broad?.54:.42)+random()*.34)*Math.sqrt(1-t*t);
-   const end=base.clone().add(new V(Math.cos(a)*spread*aspect,
-    h*.69+(t-.5)*r*(broad?1.06:1.42),Math.sin(a)*spread/aspect));
+   const lobe=Math.sin(3*a+x*.4)+.55*Math.cos(5*a-z*.55);
+   const spread=r*((broad?.59:.48)+random()*.34+.12*lobe)*Math.sqrt(1-t*t);
+   const end=base.clone().add(new V(Math.cos(a)*spread*aspect+lean*t,
+    h*.69+((t-.5)*(broad?1.06:1.42)+.122*lobe)*r,Math.sin(a)*spread/aspect));
    const fork=base.clone().lerp(stem,.72+random()*.28);
    const joint=fork.clone().lerp(end,.56);
    joint.y+=random()*.42;
@@ -72,8 +74,8 @@ export function plantDistrict(data:District,g:Geography,group:THREE.Object3D){
     branch(wood,joint,tip,.048);
     leaves.add(tip,new V(size*.83,size*.88,size*.81),new THREE.Color().setHSL(hue,.41,.18+t*.084),a+.84);
    }
-   leaves.add(end,new V(size,size*1.12,size),
-    new THREE.Color().setHSL(hue+random()*.018,.39+random()*.18,.099+t*.097+random()*.042),a);
+   leaves.add(end,new V(size*1.13,size*(1.03+.16*lobe),size),
+    new THREE.Color().setHSL(hue+random()*.018-.029*t,.39+random()*.18,.096+t*.137+random()*.042),a);
   }
  }
  for(const [x,z] of data.shrubs){

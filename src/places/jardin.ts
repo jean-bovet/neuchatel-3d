@@ -19,7 +19,8 @@ export function surface(k:Kit,ring:XY[],lift:number,tone:number,flowers=false,gr
   for(const p of [a,b,c]){
    coords.push(p.x,k.height(p.x,p.y)+lift,p.y);
    if(grass){
-    const v=.87+.08*Math.sin(p.x*.45+p.y*.62)+.09*Math.cos(p.x*1.4-p.y)+.06*Math.sin(p.y*2);
+    const band=Math.sin(p.x*.63-p.y*1.07);
+    const v=.85+.081*band+.078*Math.cos(p.x*.24-p.y*.18)+.05*Math.sin(p.y*2);
     colors.push(base.r*v,base.g*v,base.b*v);
    }
   }
@@ -28,7 +29,13 @@ export function surface(k:Kit,ring:XY[],lift:number,tone:number,flowers=false,gr
   for(let i=Math.floor(area*2.7+k.random());i>0;i--){
    const p=a.clone().lerp(b,k.random()).lerp(c,1-Math.sqrt(k.random()));
    const color=k.random()<.7?tone:0xffc46d;
-   k.add(new T.IcosahedronGeometry(.326).scale(1,.77,1),[p.x,k.height(p.x,p.y)+lift+.12,p.y],color,'leaves');
+   const y=k.height(p.x,p.y)+lift;
+   k.add(new T.IcosahedronGeometry(.36).scale(1,.68,1),[p.x,y+.1,p.y],0x526b32,'leaves');
+   for(let n=0;n<3;n++){
+    const a=p.x+p.y+n*2.094;
+    k.add(new T.IcosahedronGeometry(.137).scale(1,.81,1),
+     [p.x+.16*Math.cos(a),y+.306+.058*Math.sin(a*2),p.y+.16*Math.sin(a)],color,'leaves');
+   }
   }
  }
  for(const [i,j,m] of T.ShapeUtils.triangulateShape(points,[]))triangle(points[i],points[m],points[j]);
