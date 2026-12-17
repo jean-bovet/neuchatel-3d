@@ -4,6 +4,19 @@ import type {PreparedPlace} from './architecture';
 import {Kit,type PlaceFinishes} from './kit';
 import {harbourDecks} from './harbour';
 
+// Each primitive references only its own vertices. Retain the same arrays
+// and colour encoding. Rebase the second index view exactly once.
+function split(place:PreparedPlace){
+ const [v,i]=place.split!;
+ const {position,normal,color,index}=place.batches.solid;
+ const tail={position:position.subarray(v*3),normal:normal.subarray(v*3),
+  color:color.subarray(v*3),index:index.subarray(i)};
+ for(let j=0;j<tail.index.length;j++)tail.index[j]-=v;
+ place.batches.solid={position:position.subarray(0,v*3),normal:normal.subarray(0,v*3),
+  color:color.subarray(0,v*3),index:index.subarray(0,i)};
+ return {batches:{solid:tail},trees:[],lamps:[]};
+}
+
 // Attribute and index storage, including the capacity of the instanced rocks.
 function meshBytes(...groups:Group[]){
  const buffers=new Set<ArrayBufferLike>();
@@ -33,6 +46,7 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
  const pause=Number(new URLSearchParams(location.search).get('portPause')??150);
  let main:Group|undefined,worker:Worker|undefined,timer=0,alarm=0;
  let pending:PreparedPlace|undefined,kit:Kit|undefined;
+ let bodyTail:PreparedPlace|undefined,fineTail:PreparedPlace|undefined;
  let near=false,failed=false,lastMove=0,fov=0;
  let cached:{body:Group;fine:Group;until:number}|undefined,expiry=0;
  function expire(){
@@ -45,7 +59,7 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
  }
  function release(body:Group){
   const fine=fittings.children[0] as Group|undefined;
-  if(fine){
+  if(fine&&!fineTail){
    const bytes=meshBytes(body,fine);
    if(bytes<=21_000_000){
     body.removeFromParent();
@@ -57,6 +71,8 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
    }
    retire(fine);
   }
+  if(fine&&fineTail)retire(fine);
+  bodyTail=fineTail=undefined;
   retire(body);
  }
  function stop(){
@@ -91,7 +107,7 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
    task.onmessage=({data})=>{
     if(worker!==task)return;
     const detail:PreparedPlace|undefined=data?.places?.harbour;
-    if(!detail?.batches.solid||!detail.close?.batches.solid||!detail.rocks)return fail();
+    if(!detail?.split||!detail.close?.split||!detail.rocks)return fail();
     stop();
     pending=detail;
     refresh();
@@ -142,7 +158,7 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
    alarm=window.setTimeout(refresh,Math.ceil(remaining));
    return;
   }
-  // Commit one group per actual city render, also when the viewer was asleep.
+  // Commit at most half of a solid per actual city render.
   if(cached){
    clearTimeout(expiry);
    main=cached.body;
@@ -153,22 +169,36 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
    refresh();
    performance.mark('harbour-reused');
   }else if(pending){
+   bodyTail=split(pending);
+   fineTail=split(pending.close!);
    kit=new Kit(g,pending);
    pending=undefined;
    main=kit.build('harbour',night,pool);
    parent.add(main);
    fallback.visible=false;
    refresh();
+  }else if(bodyTail){
+   const tail=new Kit(g,bodyTail).build('harbour second',night,pool);
+   main!.add(...tail.children);
+   bodyTail=undefined;
+   refresh();
   }else if(kit){
-   const group=kit.close!.build('harbour fittings',night,pool);
+   const group=kit.close!.build('harbour fittings first',night,pool);
    kit=undefined;
    fittings.add(group);
+   refresh();
+  }else if(fineTail){
+   const group=fittings.children[0];
+   const tail=new Kit(g,fineTail).build('harbour fittings',night,pool);
+   group.add(...tail.children);
+   group.name='harbour fittings';
+   fineTail=undefined;
    box.setFromObject(group);
    near=true;
    refresh();
    performance.measure('harbour-attached',{start:started});
   }
-  if(!phone&&fittings.children.length){
+  if(!phone&&fittings.children.length&&!fineTail){
    const d=box.distanceToPoint(camera.position)*Math.tan(camera.fov*Math.PI/360)/.445;
    near=d<(near?240:215);
    fittings.visible=maximum||(moving?d<(fittings.visible?135:115):near);
