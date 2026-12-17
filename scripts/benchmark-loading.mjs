@@ -16,12 +16,14 @@ for(const name of readdirSync('dist',{recursive:true})){
  files.set('/'+name,{data,etag:'"'+createHash('sha256').update(data).digest('hex')+'"'});
 }
 let requests,bytes,latency,mbps;
+const archives=new Set();
 const streams=new Set();
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  const file=files.get(path==='/'?'/index.html':path);
  if(!file){res.writeHead(404).end();return;}
  requests++;
+ if(path.endsWith('.pack'))archives.add(path);
  setTimeout(()=>{
   if(res.destroyed)return;
   const {data,etag}=file;
@@ -51,7 +53,7 @@ try{
   mbps=rate;latency=delay;
   const context=await browser.newContext(phone?{hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2}:{viewport:{width:1440,height:900}});
   for(const visit of ['cold','return']){
-   requests=bytes=0;
+   requests=bytes=0;archives.clear();
    const page=await context.newPage(),errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.goto('http://127.0.0.1:'+server.address().port+'/');
@@ -67,6 +69,11 @@ try{
    const visible=await page.evaluate(()=>Math.round(performance.getEntriesByName('city-visible')[0].startTime));
    assert.deepEqual(errors,[]);
    console.log(profile,visit,{visible,requests,bytes});
+   if(visit==='cold'){
+    assert.ok([...archives].some(path=>path.includes('/buildings.bin-')));
+   }else{
+    assert.deepEqual([...archives],[],'Unchanged archives should not reach the origin twice');
+   }
    await page.close();
   }
   await context.close();

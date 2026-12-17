@@ -1,11 +1,15 @@
 import {chromium} from 'playwright';
 import {CatmullRomCurve3,Vector3} from 'three';
 import {preview} from 'vite';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
+import {stable} from './budgets.mjs';
+import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 
 const paths=JSON.parse(readFileSync('src/packed.json','utf8'));
+const assets=readdirSync('dist/assets');
+const packPath=name=>'/assets/'+assets.find(f=>stable('assets/'+f)==='assets/'+name+'.pack');
 const server=await preview({preview:{host:'127.0.0.1',port:4178,strictPort:true}});
 const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
 try{
@@ -75,8 +79,8 @@ try{
   // The worker has its own global scope and may support decoding independently.
   for(const name of paths.filter(s=>!s.startsWith('distant-'))){
    const path='/data/'+name;
-   assert.ok(requested.has(path+(pack?'.pack':'')),path);
-   assert.ok(!requested.has(path+(pack?'':'.pack')),path);
+   assert.ok(requested.has(pack?packPath(name):path),path);
+   assert.ok(!requested.has(pack?path:packPath(name)),path);
   }
   const result=await page.evaluate(()=>{
    const n=neuchatel;
@@ -308,13 +312,14 @@ try{
  recovery.on('request',request=>{
   const path=new URL(request.url()).pathname;
   phoneAssets.push(path);
-  if(['/data/geography.json','/data/buildings.bin'].includes(path))retries.push(path);
+  if(['/data/geography.json','/data/terrain-core.json','/data/buildings.bin'].includes(path))retries.push(path);
  });
  await recovery.route('**/phone/data/centre.webp',route=>route.fulfill({body:'invalid image'}));
  await recovery.route('**/ground-*.pack',route=>route.fulfill({body:'invalid gzip'}));
- await recovery.route('**/geography.json.pack',route=>route.abort());
- await recovery.route('**/buildings.bin.pack',route=>route.fulfill({
-  body:readFileSync('dist/data/buildings.bin.pack').subarray(0,-8)
+ await recovery.route('**'+packPath('geography.json'),route=>route.abort());
+ await recovery.route('**'+packPath('terrain-core.json'),route=>route.fulfill({body:gzipSync('invalid grid')}));
+ await recovery.route('**'+packPath('buildings.bin'),route=>route.fulfill({
+  body:readFileSync('dist'+packPath('buildings.bin')).subarray(0,-8)
  }));
  await recovery.goto('http://127.0.0.1:4178/');
  await recovery.waitForSelector('#startup',{state:'detached'});
@@ -325,7 +330,7 @@ try{
  assert.ok(phoneAssets.includes('/phone/data/centre.webp')&&phoneAssets.includes('/data/centre.jpg'));
  assert.ok(!phoneAssets.some(path=>path.includes('/architecture-')));
  assert.equal(await recovery.evaluate(()=>!!neuchatel.layers.buildings.getObjectByName('caves solid')),false);
- assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json']);
+ assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json','/data/terrain-core.json']);
  assert.equal(await recovery.evaluate(()=>neuchatel.layers.buildings.userData.count),cases[0][0]);
  await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
  // Advance one frame to Port, halfway through the four legs by waypoint.
