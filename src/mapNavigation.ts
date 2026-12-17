@@ -168,7 +168,8 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   }
   startTime=lastMove=e.timeStamp;origin=p;
   quickDragged=false;
-  mode=e.button===2?'orbit':e.pointerType==='touch'&&tap&&startTime-tap.time<330&&tap.at.distanceTo(p)<30?'quickZoom':'pending';
+  const orbit=e.button===2||(e.pointerType==='mouse'&&e.altKey);
+  mode=orbit?'orbit':e.pointerType==='touch'&&tap&&startTime-tap.time<330&&tap.at.distanceTo(p)<30?'quickZoom':'pending';
   tap=undefined;
  });
  canvas.addEventListener('pointermove',e=>{

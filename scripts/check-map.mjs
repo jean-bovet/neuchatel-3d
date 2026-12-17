@@ -72,6 +72,18 @@ try{
    assert.ok(moved.target[0]<initial.target[0]&&Math.abs(moved.heading)<.001);
    await page.mouse.wheel(0,-120);await rest();
    assert.ok((await pose()).range<moved.range);
+   const pivot=(await pose()).target;
+   await page.keyboard.down('Alt');
+   await page.mouse.down();
+   await page.mouse.move(810,450,{steps:4});
+   await page.mouse.up();
+   await page.keyboard.up('Alt');
+   await rest();
+   const rotated=await pose();
+   assert.ok(Math.abs(rotated.heading)>.4&&rotated.tilt<.001);
+   assert.ok(rotated.target.every((v,i)=>Math.abs(v-pivot[i])<.01),'Option-drag should rotate in place');
+   await tool('Face north');
+   await page.mouse.move(720,450);
    await page.mouse.down({button:'right'});
    await page.mouse.move(810,350,{steps:4});
    await page.mouse.up({button:'right'});await rest();
