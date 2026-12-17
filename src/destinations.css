@@ -39,7 +39,7 @@
 #options .recent-place{min-height:44px;background:#ffffff10;border-radius:20px;padding:6px 11px;font-size:13px}
 @media(max-width:1420px){.status{display:none}}
 @media(max-width:860px){.controls .time{flex-basis:100%;max-width:none}.controls .views{display:grid;grid-template-columns:repeat(4,1fr)}}
-#sun-toggle,#browse-places svg{display:none}
+#sun-toggle,#browse-places svg,#browse-places b{display:none}
 @media(max-height:500px){.controls .divider,.controls .row:last-child,header{display:none}.controls .views button:nth-child(n+5):not(#browse-places){display:none}.controls .views{display:flex}.settings{z-index:2;top:55px;max-height:calc(100dvh - 65px)}}
 @media(max-width:610px),(pointer:coarse) and (max-height:500px){
  header.panel p,.controls .divider,.controls .row:last-child,.controls .views [data-view],#browse-places span,.time output{display:none}
@@ -54,7 +54,7 @@
   display:flex;align-items:center;gap:7px;padding:0 16px;min-height:46px;border-radius:25px;
   font-size:15px;pointer-events:auto;box-shadow:0 3px 12px #07161940
  }
- #browse-places{text-transform:capitalize}
+ #browse-places b{display:inline;font-weight:inherit}
  #browse-places svg{display:block}
  #sun-toggle,.controls .time{background:#10272df2;font-variant-numeric:tabular-nums}
  #sun-toggle[aria-expanded=true]{border-color:#eed4a3}

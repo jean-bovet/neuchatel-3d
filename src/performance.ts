@@ -1,3 +1,4 @@
+import {t} from './locale';
 import type {WebGLRenderer} from 'three';
 
 const phases:Record<string,string>={
@@ -66,15 +67,15 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
  const toggle=document.createElement('button');
  toggle.id='show-performance';
  toggle.type='button';
- toggle.textContent='Performance';
+ toggle.textContent=t('Performance');
  toggle.setAttribute('aria-controls','performance');
  toggle.setAttribute('aria-expanded','false');
  const panel=document.createElement('section');
  panel.hidden=true;
  panel.id='performance';
- panel.innerHTML=`<button type="button">Copy report</button>
-  <div role="status"></div><textarea hidden readonly aria-label="Performance report"></textarea>
-   <dl></dl><p>Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.</p>`;
+ panel.innerHTML=`<button type="button">${t('Copy report')}</button>
+  <div role="status"></div><textarea hidden readonly aria-label="${t('Performance report')}"></textarea>
+   <dl></dl><p>${t('Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.')}</p>`;
  settings.append(toggle,panel);
  const list=panel.querySelector('dl')!,message=panel.querySelector('div')!,manual=panel.querySelector('textarea')!;
  const startup:string[][]=[];
@@ -89,9 +90,9 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
   for(const [key,value] of rows){
    const label=document.createElement('dt'),number=document.createElement('dd');
    if(key==='Resource loading'||key==='Quality'||key==='Walls and roofs')label.className=number.className='group';
-   label.textContent=key;number.textContent=value;list.append(label,number);
+   label.textContent=t(key);number.textContent=t(value);list.append(label,number);
   }
-  return ['Neuchâtel 3D · Performance',window.isSecureContext?'Secure context':'Insecure context',...rows.map(row=>row.join('  ')),panel.querySelector('p')!.textContent].join('\n');
+  return ['Neuchâtel 3D · '+t('Performance'),t(window.isSecureContext?'Secure context':'Insecure context'),...rows.map(([key,value])=>t(key)+'  '+t(value)),panel.querySelector('p')!.textContent].join('\n');
  }
  function show(open:boolean){
   toggle.setAttribute('aria-expanded',String(open));
@@ -106,11 +107,11 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
   const report=refresh();
   try{
    await navigator.clipboard.writeText(report);
-   manual.hidden=true;message.textContent='Report copied';
+   manual.hidden=true;message.textContent=t('Report copied');
   }catch{
    // Clipboard access can be unavailable on a local network over HTTP.
    manual.value=report;manual.hidden=false;manual.focus();manual.select();manual.scrollTop=0;
-   message.textContent='Select and copy the report below.';
+   message.textContent=t('Select and copy the report below.');
   }
  };
  return {

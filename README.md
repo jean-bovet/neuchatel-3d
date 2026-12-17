@@ -8,6 +8,8 @@ Explore the waterfront and old town of Neuchâtel, Switzerland, in your browser.
 
 ## Run locally
 
+The viewer and credits use the first supported browser language (English, French, German or Italian), falling back to English. Change your browser’s language order and reload to switch. Place names and the regional provider statement retain their original spelling.
+
 Use Node.js 22.12+ or a current LTS release, npm and a browser with WebGL 2 and hardware acceleration. The processed city, imagery and skies are included.
 
 ```sh

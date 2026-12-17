@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+
+const origin='http://127.0.0.1:4183';
+const server=await preview({preview:{host:'127.0.0.1',port:4183,strictPort:true}});
+const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
+mkdirSync('test-results/languages',{recursive:true});
+try{
+ for(const [lang,title,places,search,source,settings] of [
+  ['de','See und Stein','Orte','Westportal','Quellcode','Einstellungen'],
+  ['fr','Lac et pierre','Lieux','Portail ouest','Code source','Réglages'],
+  ['it','Lago e pietra','Luoghi','Portale ovest','Codice sorgente','Impostazioni'],
+  ['en','Lake & stone','Places','West portal','Source code','Settings']
+ ]){
+  const page=await browser.newPage({viewport:{width:320,height:690},hasTouch:true,locale:lang==='en'?'es-MX':lang+'-CH'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+  await page.addInitScript(languages=>Object.defineProperty(navigator,'languages',{value:languages}),
+   lang==='en'?['es-MX','pt-BR']:['es-MX',lang+'-CH','en-GB']);
+  const shot=async name=>page.screenshot({path:'test-results/languages/'+lang+'-'+name+'.png'});
+  const settle=async()=>page.evaluate(()=>new Promise(resolve=>
+   requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))));
+  await page.goto(origin,{waitUntil:'domcontentloaded'});
+  assert.equal(await page.title(),'Neuchâtel · '+title);
+  assert.equal(await page.getAttribute('html','lang'),lang);
+  await page.waitForSelector('#startup',{state:'detached'});
+  assert.equal(await page.getAttribute('#settings','title'),settings);
+  assert.equal(await page.innerText('#sun-label'),{fr:'Soleil',de:'Sonne',it:'Sole',en:'Sun'}[lang]);
+  assert.equal(await page.locator('#landmark option[value=chateau]').textContent(),'Château');
+  assert.equal(await page.innerText('#browse-places'),places);
+  const links=page.locator('.project-links');
+  assert.equal(await links.locator('a').last().innerText(),source);
+  for(const colorScheme of ['light','dark']){
+   await page.emulateMedia({colorScheme});
+   await page.setViewportSize({width:colorScheme==='light'?320:375,height:690});
+   await settle();
+   const controls=await page.locator('.controls').boundingBox(),credits=await page.locator('.credits').boundingBox();
+   assert.ok(controls.y+controls.height<=credits.y,lang+' controls overlap credits');
+   await shot(colorScheme+'-map');
+   await page.click('#settings');
+   assert.ok(await page.locator('#settings-panel').evaluate(p=>p.scrollWidth<=p.clientWidth));
+   const panel=await page.locator('#settings-panel').boundingBox();
+   assert.ok(panel.y+panel.height<=credits.y,lang+' settings overlap credits');
+   await shot(colorScheme+'-settings');
+   await page.click('#show-performance');
+   assert.ok(await page.locator('#performance').evaluate(p=>p.scrollWidth<=p.clientWidth));
+   await page.click('#show-performance');
+   await page.click('#settings');
+   await page.click('#browse-places');
+   await page.locator('#options img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+   await shot(colorScheme+'-places');
+   await page.fill('#destinations input',search);
+   assert.ok(await page.locator('[data-place="portal"]').isVisible());
+   await page.fill('#destinations input','');
+   await page.click('#places-close');
+   await links.locator('a').first().click();
+   const frame=page.frameLocator('#credits-dialog iframe');
+   await frame.locator('#regional').filter({hasText:'TINITALY'}).waitFor();
+   assert.equal(await frame.locator('html').getAttribute('lang'),lang);
+   assert.equal(await frame.locator('.creator a').last().innerText(),source);
+   assert.ok(await frame.locator('body').evaluate(b=>b.scrollWidth<=b.clientWidth));
+   await shot(colorScheme+'-credits');
+   await page.click('#credits-dialog button');
+  }
+  await page.setViewportSize({width:1024,height:768});
+  await settle();
+  await shot('desktop');
+  assert.deepEqual(errors,[]);
+  // Startup must still explain a failed bundle in the selected language.
+  await page.route('**/assets/index-*.js',route=>route.abort());
+  await page.setViewportSize({width:320,height:690});
+  await page.reload();
+  await page.waitForSelector('#retry');
+  assert.equal(await page.innerText('#retry'),{en:'Try again',fr:'Réessayer',de:'Erneut versuchen',it:'Riprova'}[lang]);
+  await shot('retry');
+  await page.close();
+  console.log(lang,'viewer and credits passed');
+ }
+}finally{await browser.close();server.httpServer.close();}

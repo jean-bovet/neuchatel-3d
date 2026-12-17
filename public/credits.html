@@ -19,22 +19,134 @@ body.embedded{margin:0 auto;padding:0 22px 24px;display:flow-root}
 .creator a{display:inline-block}
 @media(max-width:480px){body.embedded{padding:0 16px 20px}#regional{padding:12px}}
 </style>
-<a href="/">← Return to the city</a><h1>Data &amp; credits</h1>
+<a href="/"><span data-copy="back">← Return to the city</span></a><h1><span data-copy="heading">Data &amp; credits</span></h1>
 <p class="creator"><strong>Jean Bovet</strong><br>
-<a href="https://jean-bovet.ch/">jean-bovet.ch</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">Source code</a><br>
-I created Neuchâtel 3D with the help of GPT Astra 6.3.</p>
-<h2>Measured city and landscape</h2><p>Building geometry, terrain and SWISSIMAGE aerial photography: © swisstopo. The city uses swissBUILDINGS3D, swissALTI3D and a compact overview of swissALTIRegio. <a href="https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices">Free geodata terms</a>.</p>
-<p><strong>Local · LV95</strong> — The viewer positions the city in metres relative to a local origin in Neuchâtel, using Switzerland’s LV95 coordinate system.</p>
-<p>Regional elevation data also incorporates neighboring countries’ sources. The provider requires this source statement:</p><p id="regional">Loading source credits.</p>
-<h2>Map features</h2><p>Roads, lake outlines, trees, forests, vineyards and historic square outlines: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Open Database License.</p>
-<h2>Photographic skies</h2><p>Original CC0 HDR panoramas from <a href="https://polyhaven.com/">Poly Haven</a>: Kloppenheim 06 Pure Sky, Belfast Sunset Pure Sky, and Qwantani Night Pure Sky. These skies are lighting environments; they are not photographs of Neuchâtel’s mountain horizon.</p>
-<h2>Château heraldry</h2><p>The gallery frieze uses <a href="https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Neuch%C3%A2tel_blasons.JPG">Château de Neuchâtel blasons</a> by Gabd, 2008. The original photograph and the cropped, perspective-corrected and contrast-adjusted frieze are licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
-<p><a href="/map-source.json" download>Download map data and source (JSON)</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></p>
-<h2>Inspiration and software</h2>
-<p>Thank you to chchaoo for <a href="https://github.com/chchaoo/chicago-cityscape">Chicago Cityscape</a>. Its changing light, waterfront reflections and procedural façades inspired this project. We also studied <a href="https://github.com/elcronos/perth-synthetic-reality">Perth Synthetic Reality</a> for its approach to terrain and landmarks.</p>
-<p>Neuchâtel 3D uses Three.js (MIT) and SunCalc (BSD-2-Clause). <a href="/NOTICES.txt">Software licenses and data notices</a></p>
-<small>Geometry and material detail have different levels of evidence. Measured roofs and terrain retain source coordinates; window arrangements, paving textures, tree crowns, boats and lamps include documented visual approximations.</small>
-<script>fetch('/data/REGIONAL_CREDITS.txt').then(r=>{if(!r.ok)throw Error();return r.text()}).then(text=>document.querySelector('#regional').textContent=text).catch(()=>document.querySelector('#regional').textContent='See the regional source statement in the project’s data documentation.');</script>
+<a href="https://jean-bovet.ch/">jean-bovet.ch</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener"><span data-copy="source">Source code</span></a><br>
+<span data-copy="creator">I created Neuchâtel 3D with the help of GPT Astra 6.3.</span></p>
+<h2><span data-copy="measured">Measured city and landscape</span></h2><p><span data-copy="swiss">Building geometry, terrain and SWISSIMAGE aerial photography: © swisstopo. The city uses swissBUILDINGS3D, swissALTI3D and a compact overview of swissALTIRegio.</span> <a href="https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices"><span data-copy="terms">Free geodata terms</span></a>.</p>
+<p><strong><span data-copy="local">Local · LV95</span></strong> <span data-copy="origin">— The viewer positions the city in metres relative to a local origin in Neuchâtel, using Switzerland’s LV95 coordinate system.</span></p>
+<p><span data-copy="statement">Regional elevation data also incorporates neighboring countries’ sources. The provider requires this source statement:</span></p><p id="regional">Loading source credits.</p>
+<h2><span data-copy="map">Map features</span></h2><p><span data-copy="features">Roads, lake outlines, trees, forests, vineyards and historic square outlines: ©</span> <a href="https://www.openstreetmap.org/copyright"><span data-copy="osm">OpenStreetMap contributors</span></a>, Open Database License.</p>
+<h2><span data-copy="skies">Photographic skies</span></h2><p><span data-copy="panoramas">Original CC0 HDR panoramas from</span> <a href="https://polyhaven.com/">Poly Haven</a><span data-copy="light">: Kloppenheim 06 Pure Sky, Belfast Sunset Pure Sky, and Qwantani Night Pure Sky. These skies are lighting environments; they are not photographs of Neuchâtel’s mountain horizon.</span></p>
+<h2><span data-copy="heraldry">Château heraldry</span></h2><p><span data-copy="frieze">The gallery frieze uses</span> <a href="https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Neuch%C3%A2tel_blasons.JPG">Château de Neuchâtel blasons</a> <span data-copy="photo">by Gabd, 2008. The original photograph and the cropped, perspective-corrected and contrast-adjusted frieze are licensed under</span> <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+<p><a href="/map-source.json" download><span data-copy="download">Download map data and source (JSON)</span></a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></p>
+<h2><span data-copy="inspiration">Inspiration and software</span></h2>
+<p><span data-copy="thanks">Thank you to chchaoo for</span> <a href="https://github.com/chchaoo/chicago-cityscape">Chicago Cityscape</a><span data-copy="study">. Its changing light, waterfront reflections and procedural façades inspired this project. We also studied</span> <a href="https://github.com/elcronos/perth-synthetic-reality">Perth Synthetic Reality</a> <span data-copy="terrain">for its approach to terrain and landmarks.</span></p>
+<p><span data-copy="software">Neuchâtel 3D uses Three.js (MIT) and SunCalc (BSD-2-Clause).</span> <a href="/NOTICES.txt"><span data-copy="licenses">Software licenses and data notices</span></a></p>
+<small><span data-copy="detail">Geometry and material detail have different levels of evidence. Measured roofs and terrain retain source coordinates; window arrangements, paving textures, tree crowns, boats and lamps include documented visual approximations.</span></small>
+<script>
+ const lang=[...navigator.languages,navigator.language].map(tag=>tag.split('-')[0].toLowerCase())
+  .find(code=>['en','fr','de','it'].includes(code))||'en'
+ document.documentElement.lang=lang
+ const translations={
+  fr:{
+   title:"Neuchâtel · Crédits",
+   back:"← Retour à la ville",
+   heading:"Données et crédits",
+   source:"Code source",
+   creator:"J’ai créé Neuchâtel 3D avec l’aide de GPT Astra 6.3.",
+   measured:"Relevés de la ville et du paysage",
+   swiss:"Géométrie des bâtiments, relief et photographies aériennes SWISSIMAGE © swisstopo. La ville utilise swissBUILDINGS3D, swissALTI3D et une version allégée de swissALTIRegio.",
+   terms:"Conditions d’utilisation des géodonnées gratuites",
+   local:"Repère local · LV95",
+   origin:"— La ville est positionnée en mètres par rapport à une origine locale à Neuchâtel, dans le système de coordonnées suisse LV95.",
+   statement:"Les données altimétriques régionales intègrent aussi des sources de pays voisins. Le fournisseur exige la mention suivante.",
+   loading:"Chargement des sources.",
+   map:"Éléments cartographiques",
+   features:"Routes, contours des lacs, arbres, forêts, vignobles et contours des places historiques ©",
+   osm:"contributeurs d’OpenStreetMap",
+   skies:"Ciels photographiques",
+   panoramas:"Panoramas HDR originaux sous CC0 de",
+   light:" — Kloppenheim 06 Pure Sky, Belfast Sunset Pure Sky et Qwantani Night Pure Sky. Ces ciels servent à l’éclairage et ne représentent pas les montagnes de Neuchâtel.",
+   heraldry:"Armoiries du Château",
+   frieze:"La frise de la galerie reprend",
+   photo:"de Gabd, 2008. La photographie originale et la frise recadrée, avec correction de la perspective et du contraste, sont sous licence",
+   download:"Télécharger les données et le code source de la carte (JSON)",
+   inspiration:"Inspiration et logiciels",
+   thanks:"Merci à chchaoo pour",
+   study:". Ses variations de lumière, les reflets au bord de l’eau et les façades procédurales ont inspiré ce projet. Nous avons aussi étudié",
+   terrain:"pour son traitement du relief et des monuments.",
+   software:"Neuchâtel 3D utilise Three.js (MIT) et SunCalc (BSD-2-Clause).",
+   licenses:"Licences des logiciels et mentions relatives aux données",
+   detail:"La précision varie selon les éléments. Les toits et le relief mesurés conservent leurs coordonnées d’origine. La disposition des fenêtres, le pavage, les couronnes des arbres, les bateaux et les lampadaires comportent des approximations visuelles documentées.",
+   error:"Consultez les sources régionales dans la documentation des données du projet."
+  },
+  de:{
+   title:"Neuchâtel · Quellen",
+   back:"← Zurück zur Stadt",
+   heading:"Daten und Quellen",
+   source:"Quellcode",
+   creator:"Ich habe Neuchâtel 3D mit Unterstützung von GPT Astra 6.3 erstellt.",
+   measured:"Vermessung von Stadt und Landschaft",
+   swiss:"Gebäudegeometrie, Gelände und SWISSIMAGE-Luftbilder © swisstopo. Die Stadt verwendet swissBUILDINGS3D, swissALTI3D und eine kompakte Übersicht von swissALTIRegio.",
+   terms:"Nutzungsbedingungen für kostenlose Geodaten",
+   local:"Lokales System · LV95",
+   origin:"— Die Stadt ist in Metern relativ zu einem lokalen Ursprung in Neuchâtel im Schweizer Koordinatensystem LV95 positioniert.",
+   statement:"Die regionalen Höhendaten enthalten auch Quellen aus Nachbarländern. Der Anbieter schreibt folgende Quellenangabe vor.",
+   loading:"Quellen werden geladen.",
+   map:"Kartenelemente",
+   features:"Strassen, Seeumrisse, Bäume, Wälder, Weinberge und Umrisse historischer Plätze ©",
+   osm:"OpenStreetMap-Mitwirkende",
+   skies:"Himmelsaufnahmen",
+   panoramas:"Originale HDR-Panoramen unter CC0 von",
+   light:" — Kloppenheim 06 Pure Sky, Belfast Sunset Pure Sky und Qwantani Night Pure Sky. Diese Aufnahmen dienen der Beleuchtung und zeigen nicht den Berghorizont von Neuchâtel.",
+   heraldry:"Wappen des Château",
+   frieze:"Der Fries der Galerie basiert auf",
+   photo:"von Gabd, 2008. Das Originalfoto und der zugeschnittene, perspektivisch korrigierte und im Kontrast angepasste Fries stehen unter",
+   download:"Kartendaten und Quellcode herunterladen (JSON)",
+   inspiration:"Inspiration und Software",
+   thanks:"Vielen Dank an chchaoo für",
+   study:". Die Lichtwechsel, Spiegelungen am Ufer und prozeduralen Fassaden inspirierten dieses Projekt. Wir haben auch",
+   terrain:"für die Darstellung von Gelände und Sehenswürdigkeiten untersucht.",
+   software:"Neuchâtel 3D verwendet Three.js (MIT) und SunCalc (BSD-2-Clause).",
+   licenses:"Softwarelizenzen und Datenhinweise",
+   detail:"Die Genauigkeit variiert je nach Detail. Vermessene Dächer und Gelände behalten ihre ursprünglichen Koordinaten. Fensteranordnung, Pflastertexturen, Baumkronen, Boote und Lampen enthalten dokumentierte visuelle Annäherungen.",
+   error:"Die regionalen Quellen stehen in der Datendokumentation des Projekts."
+  },
+  it:{
+   title:"Neuchâtel · Crediti",
+   back:"← Torna alla città",
+   heading:"Dati e crediti",
+   source:"Codice sorgente",
+   creator:"Ho creato Neuchâtel 3D con l’aiuto di GPT Astra 6.3.",
+   measured:"Rilievi della città e del paesaggio",
+   swiss:"Geometria degli edifici, terreno e foto aeree SWISSIMAGE © swisstopo. La città utilizza swissBUILDINGS3D, swissALTI3D e una versione ridotta di swissALTIRegio.",
+   terms:"Condizioni d’uso dei geodati gratuiti",
+   local:"Sistema locale · LV95",
+   origin:"— La città è posizionata in metri rispetto a un’origine locale a Neuchâtel, nel sistema di coordinate svizzero LV95.",
+   statement:"I dati altimetrici regionali includono anche fonti dei paesi vicini. Il fornitore richiede la seguente attribuzione.",
+   loading:"Caricamento delle fonti.",
+   map:"Elementi cartografici",
+   features:"Strade, contorni dei laghi, alberi, boschi, vigneti e perimetri delle piazze storiche ©",
+   osm:"collaboratori di OpenStreetMap",
+   skies:"Cieli fotografici",
+   panoramas:"Panorami HDR originali con licenza CC0 di",
+   light:" — Kloppenheim 06 Pure Sky, Belfast Sunset Pure Sky e Qwantani Night Pure Sky. Questi cieli servono per l’illuminazione e non raffigurano le montagne di Neuchâtel.",
+   heraldry:"Stemmi del castello",
+   frieze:"Il fregio della galleria riprende",
+   photo:"di Gabd, 2008. La fotografia originale e il fregio ritagliato, con correzioni di prospettiva e contrasto, sono distribuiti con licenza",
+   download:"Scarica dati e sorgenti della mappa (JSON)",
+   inspiration:"Ispirazione e software",
+   thanks:"Grazie a chchaoo per",
+   study:". I cambiamenti di luce, i riflessi sull’acqua e le facciate procedurali hanno ispirato questo progetto. Abbiamo studiato anche",
+   terrain:"per la rappresentazione del terreno e dei monumenti.",
+   software:"Neuchâtel 3D utilizza Three.js (MIT) e SunCalc (BSD-2-Clause).",
+   licenses:"Licenze software e note sui dati",
+   detail:"Il livello di precisione varia. I tetti e il terreno rilevati mantengono le coordinate originali. La disposizione delle finestre, le texture della pavimentazione, le chiome degli alberi, le barche e i lampioni includono approssimazioni visive documentate.",
+   error:"Consulta le fonti regionali nella documentazione dei dati del progetto."
+  }
+ }
+ const copy=translations[lang]
+ const regional=document.getElementById('regional')
+ if(copy){
+  document.title=copy.title
+  for(const node of document.querySelectorAll('[data-copy]'))node.textContent=copy[node.dataset.copy]
+  regional.textContent=copy.loading
+ }
+ fetch('/data/REGIONAL_CREDITS.txt').then(r=>{if(!r.ok)throw Error();return r.text()})
+  .then(text=>regional.textContent=text)
+  .catch(()=>regional.textContent=copy?.error||'See the regional source statement in the project’s data documentation.')
+</script>
 <script>
 if(dialog)for(const link of document.querySelectorAll('a:not([download])')){
  link.target='_blank';

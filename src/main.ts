@@ -1,3 +1,4 @@
+import {t} from './locale';
 import {cityJson} from './cityData';
 import {checkpoint,performancePanel} from './performance';
 import * as THREE from 'three';
@@ -48,36 +49,46 @@ let firstFrame=true;
 // Let the browser paint the new label before synchronous geometry work.
 async function stage(name:string,key:string){
  checkpoint(key);
- startup.step(name);
+ startup.step(t(name));
  await new Promise<void>(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
 }
 checkpoint('graphics');
-startup.step('Starting graphics');
-document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland · 46.99° N / 6.93° E</p><h1>Neuchâtel</h1></header>
+startup.step(t('Starting graphics'));
+document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzerland · 46.99° N / 6.93° E')}</p><h1>Neuchâtel</h1></header>
 <div class="top-actions">
- <button id="capture" aria-label="Save a screenshot" title="Save a screenshot">
+ <button id="capture" aria-label="${t('Save a screenshot')}" title="${t('Save a screenshot')}">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.75H7l1.7-3h6.6l1.7 3h2.5a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9.5a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.15"/></svg>
  </button>
- <button id="settings" aria-label="Settings" title="Settings" aria-controls="settings-panel" aria-expanded="false">
+ <button id="settings" aria-label="${t('Settings')}" title="${t('Settings')}" aria-controls="settings-panel" aria-expanded="false">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.4-2 .85-2.1-1.3-2.45 2.6L4.2 8.6l-.8 1.85-1.9.4v3.3l2.2.5.85 1.9-1.1 1.85 2.5 2.3 2-1.15 1.85.7.45 2h3.5l.45-2 1.85-.7 2 1.15 2.5-2.3-1.1-1.85.85-1.9 2.2-.5v-3.3l-1.9-.4-.8-1.85 1.25-2.05-2.45-2.6-2.1 1.3-2-.85L14 2Z"/><circle cx="12" cy="12.2" r="3.6"/></svg>
  </button>
 </div>
 <div id="restore-hint" role="status" hidden></div>
-<aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Map</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide</span></div></section><div class="status" id="status">Loading geographic data</div>`;
+<aside class="settings panel hidden" id="settings-panel"><span class="tag">${t('Explore your way')}</span><label>${t('Navigation')}<select id="navigation"><option value="orbit">${t('Map')}</option><option value="fly">${t('Free flight')}</option></select></label>
+<label>${t('Quality')}<select id="quality"><option value="high">Ultra</option><option value="balanced" selected>${t('Balanced')}</option><option value="low">${t("Battery Saver")}</option></select></label>
+<label>${t('Atmosphere')}<select id="weather"><option value="clear">${t('Clear')}</option><option value="haze">${t('Lake haze')}</option><option value="overcast">${t('Overcast')}</option></select></label>
+<label><span>${t('Automatic tour')}</span><input type="checkbox" id="tour"></label>
+<label><span>${t('Fullscreen')}</span><input type="checkbox" id="fullscreen"></label>
+<div class="divider"></div><span class="tag">${t('Geographic layers')}</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>
+`).join('')}<p>${t('Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.')}</p><p></p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
+<button data-view="roofs">${t('Old town')}</button>
+<button data-view="port">${t('Port')}</button>
+</div><div class="time"><label for="time">${t('Sun')}</label>
+<input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">${t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide')}</span></div></section><div class="status" id="status">${t('Loading geographic data')}</div>`;
 // The composer handles antialiasing. Photo export copies the frame synchronously.
 const renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
-document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin','<label>Date<input id="date" type="date" value="2026-06-21" aria-label="Swiss date"></label><label>Landmark<select id="landmark"><option value="">Choose a place</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">Railway station</option></select></label>');
-document.querySelector('#app')!.insertAdjacentHTML('beforeend','<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Sky: Poly Haven</div>');
-document.querySelector('.credits')!.insertAdjacentHTML('beforeend','<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">Data credits</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">Source code</a></span>');
+document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin',`<label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label><label>${t('Landmark')}<select id="landmark"><option value="">${t('Choose a place')}</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">${t('Railway station')}</option></select></label>`);
+document.querySelector('#app')!.insertAdjacentHTML('beforeend',`<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t("Sky: Poly Haven")}</div>`);
+document.querySelector('.credits')!.insertAdjacentHTML('beforeend',`<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">${t('Data credits')}</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">${t('Source code')}</a></span>`);
 const creditsLink=document.querySelector<HTMLAnchorElement>('.credits a[href="/credits.html"]')!;
 const creditsDialog=document.createElement('dialog');
 creditsDialog.id='credits-dialog';
 creditsDialog.setAttribute('aria-labelledby','credits-title');
 creditsDialog.innerHTML=`<form method="dialog">
- <h2 id="credits-title">Data &amp; credits</h2>
- <button autofocus aria-label="Close credits" title="Close credits">×</button>
-</form><iframe title="City data, sources and licenses"></iframe>`;
+ <h2 id="credits-title">${t('Data & credits')}</h2>
+ <button autofocus aria-label="${t('Close credits')}" title="${t('Close credits')}">×</button>
+</form><iframe title="${t('City data, sources and licenses')}"></iframe>`;
 document.body.append(creditsDialog);
 creditsLink.onclick=e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -90,20 +101,20 @@ creditsDialog.addEventListener('keydown',e=>e.stopPropagation());
 creditsDialog.onclick=e=>{
  if(e.target===creditsDialog)creditsDialog.close();
 };
-document.querySelector('[data-layer="vegetation"]')!.parentElement!.insertAdjacentHTML('afterend','<label><span>Activity</span><input type="checkbox" data-layer="activity" checked></label>');
+document.querySelector('[data-layer="vegetation"]')!.parentElement!.insertAdjacentHTML('afterend',`<label><span>${t('Activity')}</span><input type="checkbox" data-layer="activity" checked></label>`);
 const firstLayer=document.querySelector('[data-layer]')!.parentElement!;
-const debugLayers=document.createElement('details');debugLayers.innerHTML='<summary>Geographic layers</summary>';firstLayer.before(debugLayers);
-if(debugLayers.previousElementSibling?.textContent==='Geographic layers')debugLayers.previousElementSibling.remove();
+const debugLayers=document.createElement('details');debugLayers.innerHTML=`<summary>${t('Geographic layers')}</summary>`;firstLayer.before(debugLayers);
+if(debugLayers.previousElementSibling?.matches('.tag'))debugLayers.previousElementSibling.remove();
 document.querySelectorAll('[data-layer]').forEach(input=>debugLayers.append(input.parentElement!));
-document.querySelector('[data-layer="shadows"]')!.parentElement!.querySelector('span')!.textContent='Sun shadows';
-debugLayers.insertAdjacentHTML('beforeend','<label><span>Contact shadows</span><input type="checkbox" data-effect="occlusion" checked></label><label><span>Bloom</span><input type="checkbox" data-effect="bloom" checked></label><label><span>Distance haze</span><input type="checkbox" data-effect="haze" checked></label>');
+document.querySelector('[data-layer="shadows"]')!.parentElement!.querySelector('span')!.textContent=t('Sun shadows');
+debugLayers.insertAdjacentHTML('beforeend',`<label><span>${t('Contact shadows')}</span><input type="checkbox" data-effect="occlusion" checked></label><label><span>${t('Bloom')}</span><input type="checkbox" data-effect="bloom" checked></label><label><span>${t('Distance haze')}</span><input type="checkbox" data-effect="haze" checked></label>`);
 const settingsHeading=document.querySelector('#settings-panel > .tag')!;document.querySelector('#settings-panel')!.prepend(settingsHeading);
 const touch=matchMedia('(pointer: coarse)').matches;
 const navigationHelp=document.querySelector('#settings-panel p:last-child')!;
 function showNavigationHelp(flying:boolean){
  navigationHelp.textContent=flying
-  ?(touch?'Drag to look around. Spread two fingers to fly forward or pinch to go back. Drag with two fingers to move sideways or change altitude.':'Drag to look around. Use W/A/S/D to move, Q to descend and E to rise. Hold Shift to travel faster.')
-  :(touch?'Drag to move. Pinch to zoom, twist to rotate or slide two fingers up or down to tilt. Double-tap and drag to zoom with one hand.':'Drag to move. Scroll or pinch to zoom. Option-drag (Alt) or right-drag to rotate or tilt. Use the arrow keys to move, or hold Shift with the arrows to rotate and tilt.');
+  ?(touch?t('Drag to look around. Spread two fingers to fly forward or pinch to go back. Drag with two fingers to move sideways or change altitude.'):t('Drag to look around. Use W/A/S/D to move, Q to descend and E to rise. Hold Shift to travel faster.'))
+  :(touch?t('Drag to move. Pinch to zoom, twist to rotate or slide two fingers up or down to tilt. Double-tap and drag to zoom with one hand.'):t('Drag to move. Scroll or pinch to zoom. Option-drag (Alt) or right-drag to rotate or tilt. Use the arrow keys to move, or hold Shift with the arrows to rotate and tilt.'));
 }
 showNavigationHelp(false);
 document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Tour des Prisons','prisons'),3);
@@ -209,7 +220,7 @@ timeInput.oninput=updateSun;dateInput.onchange=updateSun;updateSun();
 const ground=new CameraGround();
 async function init(){try{
  checkpoint('data');
- startup.step('Loading and decoding city data');
+ startup.step(t('Loading and decoding city data'));
  const architecture=prepareArchitecture();
  const json=<T,>(file:string)=>cityJson<T>('/data/'+file+'.json');
  // District edge blending only needs the base terrain. Start it as soon as that arrives.
@@ -416,13 +427,13 @@ function setHidden(hidden:boolean){
  clearTimeout(hintTimer);
  hint.hidden=!hidden;
  if(hidden){
-  hint.textContent=matchMedia('(pointer: coarse)').matches?'Tap anywhere to show controls':'Click anywhere or press H to show controls';
+  hint.textContent=matchMedia('(pointer: coarse)').matches?t('Tap anywhere to show controls'):t('Click anywhere or press H to show controls');
   hintTimer=window.setTimeout(()=>{hint.hidden=true;},2600);
  }
 }
 const hideButton=document.createElement('button');
 hideButton.id='hide';
-hideButton.textContent='Hide controls';
+hideButton.textContent=t('Hide controls');
 settingsPanel.querySelector('#fullscreen')!.closest('label')!.after(hideButton);
 hideButton.onclick=()=>{
  settingsPanel.classList.add('hidden');
@@ -497,7 +508,7 @@ document.querySelector<HTMLButtonElement>('#capture')!.onclick=()=>{
    lines.push(line);
    for(const row of lines.reverse()){ctx.fillText(row,28,y);y-=spacing;}
   };
-  credit('© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)',22);
+  credit(`© swisstopo · ${t('© OpenStreetMap contributors')} · ${t('Sky: Poly Haven')} (CC0) · ${t('Château frieze adapted from Gabd')}, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)`,22);
   ctx.font='13px sans-serif';
   credit(regionalCredits.match(/Bundesamt[\s\S]*?(?=\n\nVertical|$)/)?.[0]||regionalCredits,17);
   image.toBlob(blob=>{
@@ -524,7 +535,7 @@ const pointers=new Map<number,THREE.Vector2>();
 document.querySelector<HTMLSelectElement>('#navigation')!.onchange=e=>{
  fly=(e.target as HTMLSelectElement).value==='fly';
  map.reset();showNavigationHelp(fly);
- document.querySelector<HTMLElement>('.hint')!.textContent=fly?'Drag to look · W/A/S/D to fly · Q/E to descend or rise · H to hide':'Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide';
+ document.querySelector<HTMLElement>('.hint')!.textContent=fly?t('Drag to look · W/A/S/D to fly · Q/E to descend or rise · H to hide'):t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide');
  controls.enabled=!fly&&!tourInput.checked;
  pointers.clear();
 };
@@ -643,14 +654,12 @@ function updateShadowExtent(now:number,moving:boolean){
 }
 const quality=document.querySelector<HTMLSelectElement>('#quality')!;
 const diagnostics=performancePanel(settingsPanel,renderer,quality);
-quality.options[0].text='Ultra';
-quality.options[2].text='Battery Saver';
 if(phone){
  quality.value='low';
  quality.dispatchEvent(new Event('change'));
  window.addEventListener('city-photo',wake);
 }
-quality.parentElement!.insertAdjacentHTML('afterend','<label><span>Animate when still</span><input type="checkbox" id="continuous"></label>');
+quality.parentElement!.insertAdjacentHTML('afterend',`<label><span>${t('Animate when still')}</span><input type="checkbox" id="continuous"></label>`);
 const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
 const status=document.querySelector<HTMLElement>('#status')!;
 let request=0,until=0,nextAmbient=0,dirty=false;
@@ -821,7 +830,7 @@ function animate(now:number){
   schedule();
  }else{
   status.hidden=true;
-  status.textContent='At rest';
+  status.textContent=t('At rest');
  }
 }
 Object.assign(window,{neuchatel:{scene,camera,controls,renderer,pipeline,layers,goTo,get ready(){return ready;}}});

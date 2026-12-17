@@ -1,3 +1,4 @@
+import {language,t,viewName} from './locale';
 import './destinations.css';
 
 const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -13,8 +14,13 @@ const groups=[
 export function destinations(menu:HTMLSelectElement){
  const bar=document.querySelector<HTMLElement>('.views')!;
  const names=new Map<string,string>();
+ const originals=new Map<string,string>();
  bar.querySelectorAll<HTMLButtonElement>('button').forEach(b=>names.set(b.dataset.view!,b.textContent!));
- for(const opt of Array.from(menu.options))if(opt.value)names.set(opt.value,opt.text);
+ for(const opt of Array.from(menu.options))if(opt.value){
+  originals.set(opt.value,opt.text);
+  opt.text=viewName(opt.text);
+  names.set(opt.value,opt.text);
+ }
  function choose(id:string){
   if(Array.from(menu.options).some(o=>o.value===id)){
    menu.value=id;menu.dispatchEvent(new Event('change'));
@@ -25,17 +31,17 @@ export function destinations(menu:HTMLSelectElement){
   b.textContent=names.get(id)!;b.onclick=()=>choose(id);bar.append(b);
  }
  const open=document.createElement('button');open.id='browse-places';
- open.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>All </span>places`;
- open.setAttribute('aria-haspopup','dialog');open.title='Find a place (/)';bar.append(open);
+ open.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${t('All places')}</span><b>${t('Places')}</b>`;
+ open.setAttribute('aria-haspopup','dialog');open.title=t('Find a place (/)');bar.append(open);
  const dialog=document.createElement('dialog');dialog.id='destinations';
  dialog.setAttribute('aria-labelledby','places-title');
  dialog.innerHTML=`<div class="picker-head">
-  <button id="places-back" aria-label="Back" hidden>‹</button>
+  <button id="places-back" aria-label="${t('Back')}" hidden>‹</button>
   <div><h2 id="places-title" tabindex="-1"></h2><small></small></div>
-  <button aria-label="Close places">×</button></div>
-  <input type="search" placeholder="Search all ${names.size} views" aria-label="Search places">
+  <button id="places-close" aria-label="${t('Close places')}">×</button></div>
+  <input type="search" placeholder="${t('Search all # views').replace('#',String(names.size))}" aria-label="${t('Search places')}">
   <div id="options"></div>
-  <footer>© swisstopo · © OpenStreetMap contributors · Sky by Poly Haven</footer>`;
+  <footer>© swisstopo · ${t('© OpenStreetMap contributors')} · ${t('Sky: Poly Haven')}</footer>`;
  document.body.append(dialog);
  const search=dialog.querySelector('input')!;
  const list=dialog.querySelector<HTMLElement>('#options')!;
@@ -45,13 +51,13 @@ export function destinations(menu:HTMLSelectElement){
  const covers=['chateau','roofs','port','gare','panorama'];
  const highlights=['chateau','collegiale','roofs','port','lake','panorama'];
  const pictures=new Set([...covers,...highlights,'courtyard','garden','portal','halles','chaumont']);
- const areas=groups.map(([name,ids],i)=>({name,ids:ids.split(' '),cover:covers[i]}));
+ const areas=groups.map(([name,ids],i)=>({name:t(name),ids:ids.split(' '),cover:covers[i]}));
  const places=Array.from(names,([id,name])=>{
   const area=areas.find(a=>a.ids.includes(id));
   // The gardens are labeled without the separator used by the other Château views.
   const landmark=id==='garden'?'Château':name.split(' · ')[0];
-  return {id,name,area,landmark,terms:normalize([name,id,area?.name].join(' '))};
- }).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  return {id,name,area,landmark,terms:normalize([name,originals.get(id),id,area?.name].join(' '))};
+ }).sort((a,b)=>a.name.localeCompare(b.name,language));
  type Place=typeof places[number];
  type Area=typeof areas[number];
  const sections=areas.map(area=>{
@@ -104,14 +110,14 @@ export function destinations(menu:HTMLSelectElement){
   render();title.focus({preventScroll:true});
  }
  function home(){
-  title.textContent='Explore Neuchâtel';
+  title.textContent=t('Explore Neuchâtel');
   if(recent.length){
    const strip=element(list,'div');strip.className='recent';
-   element(strip,'h3','Recent');
+   element(strip,'h3',t('Recent'));
    for(const p of recent)visit(strip,p,p.name,'recent-place');
   }
   const featured=element(list,'div');
-  element(featured,'h3','Highlights');
+  element(featured,'h3',t('Highlights'));
   const tiles=element(featured,'div');tiles.className='place-tiles';
   for(const id of highlights){
    const p=places.find(p=>p.id===id);
@@ -124,21 +130,22 @@ export function destinations(menu:HTMLSelectElement){
    else visit(tiles,p,p.name,'place-tile');
   }
   const directory=element(list,'div');
-  element(directory,'h3','Explore by area');
+  element(directory,'h3',t('Explore by area'));
   for(const {area,members} of sections)
    action(directory,area.name,()=>navigate({kind:'area',area}),{image:area.cover,count:String(members.length)});
-  action(directory,'All views',()=>navigate({kind:'all'}),{count:String(places.length)});
+  action(directory,t('All views'),()=>navigate({kind:'all'}),{count:String(places.length)});
  }
+ function viewCount(count:number){return t(count===1?'# view':'# views').replace('#',String(count));}
  function areaPage(area:Area){
   title.textContent=area.name;
   const {landmarks}=sections.find(s=>s.area===area)!;
   for(const multiple of [true,false]){
    const rows=[...landmarks].filter(([,views])=>(views.length>1)===multiple);
    if(!rows.length)continue;
-   element(list,'h3',multiple?'Places with several views':'Individual views');
+   element(list,'h3',multiple?t('Places with several views'):t('Individual views'));
    for(const [name,views] of rows){
     if(multiple)action(list,name,()=>navigate({kind:'landmark',area,name,views}),
-     {count:views.length+' views',image:views[0].id});
+     {count:viewCount(views.length),image:views[0].id});
     else visit(list,views[0]);
    }
   }
@@ -151,25 +158,25 @@ export function destinations(menu:HTMLSelectElement){
   back.hidden=history.length===1&&!search.value;
   subtitle.textContent='';
   if(query||page.kind==='all'){
-   title.textContent=query?'Search':'All '+places.length+' views';
+   title.textContent=query?t('Search'):t('All # views').replace('#',String(places.length));
    const words=query.split(/\s+/);
    const results=query?places.filter(p=>words.every(w=>p.terms.includes(w))):places;
    if(query){
     const rank=(p:Place)=>p.id===query?0:normalize(p.name).startsWith(query)?1:2;
     results.sort((a,b)=>rank(a)-rank(b));
-    element(list,'h3',results.length?results.length+(results.length===1?' view':' views'):'No matches. Try a shorter name.').role='status';
+    element(list,'h3',results.length?viewCount(results.length):t('No matches. Try a shorter name.')).role='status';
    }
    for(const p of results)visit(list,p,p.name,'place-row',p.area?.name);
   }else if(page.kind==='area')areaPage(page.area);
   else if(page.kind==='landmark'){
    title.textContent=page.name;
-   subtitle.textContent=page.area.name+' · '+page.views.length+' views';
+   subtitle.textContent=page.area.name+' · '+viewCount(page.views.length);
    const hero=page.views.find(p=>p.name===page.name&&pictures.has(p.id));
-   if(hero)visit(list,hero,'Overview','place-hero');
+   if(hero)visit(list,hero,t('Overview'),'place-hero');
    const rows=hero?element(list,'div'):list;
    for(const p of page.views){
     if(p===hero)continue;
-    const label=p.name===page.name?'Overview':p.id==='garden'?'Gardens':p.name.replace(page.name+' · ','');
+    const label=p.name===page.name?t('Overview'):p.id==='garden'?t('Gardens'):p.name.replace(page.name+' · ','');
     visit(rows,p,label);
    }
   }else home();
@@ -189,7 +196,7 @@ export function destinations(menu:HTMLSelectElement){
   else title.focus({preventScroll:true});
  };
  back.onclick=goBack;
- dialog.querySelector<HTMLButtonElement>('[aria-label="Close places"]')!.onclick=dismiss;
+ dialog.querySelector<HTMLButtonElement>('#places-close')!.onclick=dismiss;
  dialog.oncancel=e=>{e.preventDefault();dismiss();};
  search.oninput=()=>{
   if(list.dataset.page!=='search')history.at(-1)!.scroll=list.scrollTop;

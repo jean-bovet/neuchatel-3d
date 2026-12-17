@@ -1,3 +1,4 @@
+import {t} from './locale';
 import {MathUtils,PerspectiveCamera,Raycaster,Spherical,Vector2,Vector3} from 'three';
 import type {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import type {CameraGround} from './cameraGround';
@@ -16,7 +17,7 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
  const panel=document.createElement('div');
  panel.id='map-tools';
  panel.setAttribute('role','group');
- panel.setAttribute('aria-label','Map navigation');
+ panel.setAttribute('aria-label',t('Map navigation'));
  document.querySelector('#app')!.append(panel);
  function tool(label:string,text:string,run:()=>void){
   const button=document.createElement('button');
@@ -24,17 +25,17 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   button.onclick=()=>{if(controls.enabled){begin();run();}};
   panel.append(button);return button;
  }
- const north=tool('Face north','',()=>animateTo(0,pose().phi));
+ const north=tool(t('Face north'),'',()=>animateTo(0,pose().phi));
  north.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true"><text x="16" y="10" text-anchor="middle">N</text><path fill="#ff927b" d="M16 11 10 22 16 19 22 22Z"/><path fill="#f6f2e8" d="M16 20 10 23 16 30 22 23Z"/></svg>`;
  const dial=north.querySelector('svg')!;
  let lastTilt=Math.PI/3;
- const dimension=tool('View from above','2D',()=>{
+ const dimension=tool(t('View from above'),'2D',()=>{
   const {theta,phi}=pose();
   if(phi>.025){lastTilt=clamp(phi,.35,1.48);animateTo(theta,.0001);}
   else animateTo(theta,lastTilt);
  });
- tool('Zoom in','+',()=>zoom(center(),.65));
- tool('Zoom out','−',()=>zoom(center(),1/.65));
+ tool(t('Zoom in'),'+',()=>zoom(center(),.65));
+ tool(t('Zoom out'),'−',()=>zoom(center(),1/.65));
  const pose=()=>new Spherical().setFromVector3(position.clone().sub(target));
  function sync(){
   panel.hidden=!controls.enabled;
@@ -45,7 +46,7 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   const label=phi>.025?'2D':'3D';
   if(dimension.textContent!==label){
    dimension.textContent=label;
-   dimension.title=label==='2D'?'View from above':'Tilt the map';
+   dimension.title=label==='2D'?t('View from above'):t('Tilt the map');
    dimension.setAttribute('aria-label',dimension.title);
   }
  }

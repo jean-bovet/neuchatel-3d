@@ -39,7 +39,7 @@ body:not(.ui-hidden) #restore-hint{display:none}
 #credits-dialog button{width:44px;height:44px;padding:0;font-size:26px;line-height:1}
 #credits-dialog iframe{display:block;flex:1;min-height:0;width:100%;border:0;color-scheme:light dark}
 @media(max-width:610px),(pointer:coarse) and (max-height:500px){
- .credits{right:12px;text-align:center;font-size:10px}
+ .credits{right:12px;text-align:center;text-wrap:balance;font-size:10px}
  .credits .project-links{display:block;margin:0;font-size:12px;line-height:22px}
  #app .controls{bottom:calc(56px + env(safe-area-inset-bottom))}
  #settings-panel,#settings-panel.report-open{max-height:calc(100dvh - 122px - env(safe-area-inset-bottom))}
@@ -48,6 +48,16 @@ body:not(.ui-hidden) #restore-hint{display:none}
 @media(max-width:600px){.settings{top:170px;max-height:calc(100vh - 380px)}.controls .row{justify-content:center}.views{justify-content:center}.time{max-width:330px}}
 .settings label:has(#landmark){display:grid;grid-template-columns:1fr;gap:6px}
 .settings #landmark{width:100%;max-width:100%}
+.settings label{align-items:center;flex-wrap:wrap;row-gap:5px}
+.settings select{max-width:100%}
+#performance dl{grid-template-columns:minmax(0,1fr) fit-content(50%);overflow-wrap:anywhere}
+@media(max-width:360px){
+ .credits{left:4px;right:4px}
+ #settings-panel,#settings-panel.report-open{max-height:calc(100dvh - 136px - env(safe-area-inset-bottom))}
+ #app .controls{bottom:calc(68px + env(safe-area-inset-bottom))}
+ #credits-title{font-size:21px}
+ #destinations footer{text-wrap:balance}
+}
 @media(max-width:600px){
  .settings{max-height:calc(100dvh - 402px);padding:15px}
  .settings label{margin:10px 0;align-items:center}

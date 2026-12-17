@@ -29,10 +29,68 @@
  const bar=document.querySelector('#startup progress')
  const note=get('delay'),retry=get('retry')
  const warning=get('network-warning')
+ // Keep retry and error messages available even if the viewer fails to download.
+ const lang=[...navigator.languages,navigator.language].map(tag=>tag.split('-')[0].toLowerCase())
+  .find(code=>['en','fr','de','it'].includes(code))||'en'
+ document.documentElement.lang=lang
+ const copy={
+  en:{
+   title:"Lake & stone",
+   country:"Switzerland",
+   loading:"Loading the viewer",
+   progress:"City loading steps",
+   step:"Step # of 9",
+   warning:"This HTTP connection is unencrypted and may slow Safari. Use HTTPS or open localhost on the computer running the viewer.",
+   retry:"Try again",
+   delay:"This step is taking longer than usual. You can keep waiting or try again.",
+   error:"The city couldn’t load. Check your connection and try again. If this continues, check that your browser supports WebGL 2."
+  },
+  fr:{
+   title:"Lac et pierre",
+   country:"Suisse",
+   loading:"Chargement de la visite",
+   progress:"Étapes du chargement de la ville",
+   step:"Étape # sur 9",
+   warning:"Cette connexion HTTP non chiffrée peut ralentir Safari. Utilisez HTTPS ou ouvrez localhost sur l’ordinateur qui héberge la visite.",
+   retry:"Réessayer",
+   delay:"Cette étape prend plus de temps que prévu. Vous pouvez attendre ou réessayer.",
+   error:"Impossible de charger la ville. Vérifiez votre connexion et réessayez. Si le problème persiste, vérifiez que votre navigateur prend en charge WebGL 2."
+  },
+  de:{
+   title:"See und Stein",
+   country:"Schweiz",
+   loading:"Ansicht wird geladen",
+   progress:"Ladefortschritt der Stadt",
+   step:"Schritt # von 9",
+   warning:"Diese unverschlüsselte HTTP-Verbindung kann Safari verlangsamen. Verwenden Sie HTTPS oder öffnen Sie localhost auf dem Rechner, auf dem die Anwendung läuft.",
+   retry:"Erneut versuchen",
+   delay:"Dieser Schritt dauert länger als üblich. Sie können warten oder es erneut versuchen.",
+   error:"Die Stadt konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut. Falls das Problem weiterhin besteht, prüfen Sie, ob Ihr Browser WebGL 2 unterstützt."
+  },
+  it:{
+   title:"Lago e pietra",
+   country:"Svizzera",
+   loading:"Caricamento della vista",
+   progress:"Fasi di caricamento della città",
+   step:"Fase # di 9",
+   warning:"Questa connessione HTTP non è cifrata e può rallentare Safari. Usa HTTPS o apri localhost sul computer che ospita la mappa.",
+   retry:"Riprova",
+   delay:"Questa fase richiede più tempo del solito. Puoi aspettare o riprovare.",
+   error:"Impossibile caricare la città. Controlla la connessione e riprova. Se il problema persiste, verifica che il browser supporti WebGL 2."
+  }
+ }[lang]
+ document.title='Neuchâtel · '+copy.title
+ document.querySelector('#startup small').textContent=(copy.country+' · '+copy.title).toLocaleUpperCase(lang)
+ get('phase').textContent=copy.loading
+ bar.setAttribute('aria-label',copy.progress)
+ warning.textContent=copy.warning
+ retry.textContent=copy.retry
+ function stepLabel(){get('step').textContent=copy.step.replace('#',bar.value+1)}
+ stepLabel()
  warning.hidden=location.protocol!=='http:'||window.isSecureContext
  let done=false
  function showDelay(){
-  note.textContent='This step is taking longer than usual. You can keep waiting or try again.'
+  note.textContent=copy.delay
   note.hidden=retry.hidden=false
  }
  let timer=setTimeout(showDelay,15000)
@@ -41,7 +99,7 @@
   if(done)return
   done=true
   clearTimeout(timer)
-  note.textContent='The city couldn’t load. Check your connection and try again. If this continues, check that your browser supports WebGL 2.'
+  note.textContent=copy.error
   note.hidden=retry.hidden=false
  }
  function error(event){
@@ -57,7 +115,7 @@
    note.hidden=retry.hidden=true
    bar.value++
    get('phase').textContent=name
-   get('step').textContent='Step '+(bar.value+1)+' of '+bar.max
+   stepLabel()
   },
   finish(){
    if(done)return
