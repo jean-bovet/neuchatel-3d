@@ -9,7 +9,7 @@
     "build": "tsc && vite build",
     "postbuild": "node scripts/pack-data.mjs",
     "prebuild": "node scripts/attribution.mjs && node scripts/prepare-details.mjs",
-    "test": "node scripts/check-packed.mjs",
+    "test": "node scripts/check-budgets.mjs && node scripts/check-packed.mjs && node scripts/check-performance.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {"suncalc":"^2.1.4","three":"^0.182.0"},

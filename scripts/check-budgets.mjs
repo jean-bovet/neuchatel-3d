@@ -1,0 +1,45 @@
+import {readFileSync,readdirSync,lstatSync} from 'node:fs';
+import {gzipSync} from 'node:zlib';
+import {budgets,gate,fail,report,stable,update} from './budgets.mjs';
+
+// Sizes of the built site. No browser: this also runs in the Pages workflow.
+function dimensions(name,data){
+ if(name.endsWith('.png'))return [data.readUInt32BE(16),data.readUInt32BE(20)];
+ if(/\.jpe?g$/.test(name)){
+  for(let i=2;i<data.length;){
+   const marker=data[i+1];
+   if(marker>=0xc0&&marker<=0xcf&&![0xc4,0xc8,0xcc].includes(marker))return [data.readUInt16BE(i+7),data.readUInt16BE(i+5)];
+   i+=2+data.readUInt16BE(i+2);
+  }
+ }
+ if(name.endsWith('.webp')){
+  const kind=data.toString('latin1',12,16);
+  if(kind==='VP8X')return [1+data.readUIntLE(24,3),1+data.readUIntLE(27,3)];
+  if(kind==='VP8 ')return [data.readUInt16LE(26)&0x3fff,data.readUInt16LE(28)&0x3fff];
+  if(kind==='VP8L'){const bits=data.readUInt32LE(21);return [1+(bits&0x3fff),1+(bits>>>14&0x3fff)];}
+ }
+ if(name.endsWith('.hdr')){
+  const size=data.toString('latin1',0,4096).match(/-Y (\d+) \+X (\d+)/);
+  if(size)return [+size[2],+size[1]];
+ }
+ throw Error('Cannot read the dimensions of '+name);
+}
+
+const bytes={},gzip={},pixels={};
+for(const entry of readdirSync('dist',{recursive:true}).sort()){
+ const path=entry.replaceAll('\\','/');
+ if(!lstatSync('dist/'+path).isFile())continue;
+ const name=stable(path),data=readFileSync('dist/'+path);
+ if(name in bytes)fail('Two built files share the name '+name);
+ bytes[name]=data.length;
+ // Static hosts compress text responses. Data packs are measured as stored.
+ if(/\.(js|css|html)$/.test(name))gzip[name]=gzipSync(data,{level:9}).length;
+ if(/\.(png|jpe?g|webp|hdr)$/.test(name)){const [w,h]=dimensions(name,data);pixels[name]=w*h;}
+}
+bytes['(total)']=Object.values(bytes).reduce((a,b)=>a+b,0);
+const build=budgets.build??={};
+build.bytes=gate('Built file bytes',bytes,.02,build.bytes);
+build.gzip=gate('Compressed script bytes',gzip,.02,build.gzip);
+build.pixels=gate('Image pixels',pixels,0,build.pixels);
+if(!update)console.log('Site',(bytes['(total)']/1e6).toFixed(1),'MB · main script',(gzip['assets/index.js']/1e3).toFixed(0),'KB compressed');
+report('check-budgets');

@@ -1,0 +1,120 @@
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {readFileSync,statSync,mkdirSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {budgets,gate,fail,report,stable,update} from './budgets.mjs';
+
+// Clean startups on a desktop and a phone. Counts that depend only on the
+// code and data are gated. Timings and heap vary by machine and are printed.
+const devices={
+ desktop:{viewport:{width:1440,height:900},deviceScaleFactor:1},
+ phone:{hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2}
+};
+const views=['lake','panorama'];
+const origin='http://127.0.0.1:4179';
+const server=await preview({preview:{host:'127.0.0.1',port:4179,strictPort:true}});
+const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--enable-precise-memory-info']});
+mkdirSync('test-results',{recursive:true});
+const startup=budgets.startup??={},render=budgets.render??={};
+try{
+ for(const [device,options] of Object.entries(devices)){
+  const page=await browser.newPage(options);
+  const errors=[],requested=new Set();
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+  page.on('response',r=>{
+   if(r.status()>=400)errors.push(r.url());
+   else if(r.url().startsWith(origin))requested.add(new URL(r.url()).pathname.slice(1)||'index.html');
+  });
+  // At rest with no request in flight and no further frame for half a second.
+  const settle=async()=>{
+   for(let quiet=0;quiet<2;){
+    await page.waitForLoadState('networkidle');
+    await page.waitForFunction(()=>neuchatel.ready&&document.querySelector('#status').textContent.includes('At rest'));
+    const frame=()=>page.evaluate(()=>neuchatel.renderer.info.render.frame);
+    const before=await frame();
+    await page.waitForTimeout(500);
+    quiet=await frame()===before?quiet+1:0;
+   }
+  };
+  await page.goto(origin+'/');
+  await page.waitForSelector('#startup',{state:'detached'});
+  assert.equal(await page.inputValue('#quality'),device==='phone'?'low':'balanced');
+  await settle();
+
+  // Every file fetched before the city is complete, at its size on disk.
+  const files=[...requested].sort(),names=files.map(stable);
+  const bytes=files.reduce((sum,file)=>sum+statSync('dist/'+file).size,0);
+  const known=startup[device]??={};
+  if(update)known.files=names;
+  else{
+   for(const name of names)if(!known.files?.includes(name))fail(`Startup files · ${device}: ${name} is a new download`);
+   for(const name of known.files??[])if(!names.includes(name))console.log(`Can tighten · Startup files · ${device}: ${name} is no longer downloaded`);
+  }
+  known.limits=gate(`Startup · ${device}`,{files:files.length,bytes},.02,known.limits);
+
+  const timing=await page.evaluate(()=>{
+   const at=name=>Math.round(performance.getEntriesByName(name)[0]?.startTime);
+   return [at('city-first-frame'),at('city-visible'),Math.round(performance.memory.usedJSHeapSize/1e6)];
+  });
+  console.log(`${device}: ${files.length} files, ${(bytes/1e6).toFixed(1)} MB · not gated: first frame ${timing[0]} ms, visible ${timing[1]} ms, heap ${timing[2]} MB`);
+
+  for(const view of views){
+   await page.evaluate(name=>neuchatel.goTo(name),view);
+   await page.waitForTimeout(200);
+   await settle();
+   const counts=await page.evaluate(()=>{
+    const {scene,renderer,pipeline}=neuchatel;
+    // One complete settled frame: scene, lake reflection and effects.
+    pipeline.render();
+    const buffers=new Set(),textures=new Set();
+    const keep=value=>{if(value?.isTexture&&value.image?.width)textures.add(value);};
+    scene.traverse(object=>{
+     const geometry=object.geometry;
+     if(geometry){
+      for(const attribute of [...Object.values(geometry.attributes),geometry.index])
+       if(attribute)buffers.add((attribute.data??attribute).array.buffer);
+     }
+     for(const material of [object.material].flat()){
+      if(!material)continue;
+      Object.values(material).forEach(keep);
+      for(const uniform of Object.values(material.uniforms??{}))keep(uniform?.value);
+     }
+    });
+    keep(scene.environment);keep(scene.background);
+    let geometryBytes=0,texturePixels=0;
+    for(const buffer of buffers)geometryBytes+=buffer.byteLength;
+    for(const texture of textures)texturePixels+=texture.image.width*texture.image.height;
+    const {calls,triangles}=renderer.info.render;
+    return {drawCalls:calls,triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,
+     programs:renderer.info.programs.length,geometryBytes,texturePixels};
+   });
+   (render[device]??={})[view]=gate(`Render · ${device} · ${view}`,counts,.05,render[device][view]);
+   console.log(`${device} ${view}:`,Object.entries(counts).map(([key,value])=>key+' '+value.toLocaleString('en')).join(' · '));
+   await page.screenshot({path:`test-results/performance-${device}-${view}.png`});
+  }
+
+  // The saved photo must contain the rendered city, not an empty canvas.
+  await page.evaluate(()=>neuchatel.goTo('lake'));
+  await page.waitForTimeout(200);
+  await settle();
+  const download=page.waitForEvent('download');
+  await page.locator('#capture').dispatchEvent('click');
+  const file=`test-results/export-${device}.png`;
+  await (await download).saveAs(file);
+  const spread=await page.evaluate(async data=>{
+   const image=await createImageBitmap(await (await fetch('data:image/png;base64,'+data)).blob());
+   const canvas=new OffscreenCanvas(64,64),context=canvas.getContext('2d');
+   context.drawImage(image,0,0,64,64);
+   const {data:pixel}=context.getImageData(0,0,64,64);
+   // Sky above, land in the middle, lake below.
+   const light=row=>{let sum=0;for(let x=0;x<64;x++)sum+=pixel[(row*64+x)*4]+pixel[(row*64+x)*4+1]+pixel[(row*64+x)*4+2];return sum/192;};
+   const rows=Array.from({length:64},(_,row)=>light(row));
+   return [Math.min(...rows),Math.max(...rows)];
+  },readFileSync(file,'base64'));
+  assert.ok(spread[1]-spread[0]>12&&spread[1]>30,`${device} photo export is blank: ${spread}`);
+  assert.deepEqual(errors,[],device);
+  await page.close();
+ }
+}finally{await browser.close();server.httpServer.close();}
+report('check-performance');
