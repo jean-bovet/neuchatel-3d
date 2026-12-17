@@ -62,6 +62,12 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
    if(building.id==='ID_111CACD1-FA5F-4C21-B6D0-63BE1BE5E9FC')
     seed.fill(roof?-7:-3,range.firstVertex,end);
    if(building.id.startsWith('ID_174B61'))seed.fill(-4,range.firstVertex,end);
+   // Glasshouses, campus and ice halls have no clay roof tiles.
+   if(roof&&/^ID_(A737FE|9AA414|BE4451|6EA468)/.test(building.id)){
+    seed.fill(-2,range.firstVertex,end);
+    const color=new THREE.Color(building.id.startsWith('ID_A737FE')?0x68928e:0x758288);
+    for(let i=range.firstVertex;i<end;i++)g.getAttribute('color').setXYZ(i,color.r,color.g,color.b);
+   }
    if(roof&&building.id.startsWith('ID_BF5F17'))seed.fill(-4,range.firstVertex,end);
    if(building.id.startsWith('ID_0932BD'))seed.fill(roof?-7:-9,range.firstVertex,end);
    if(roof&&/^ID_(A7E2E4|C609B7|1AD7C9|2DCE24|DD62AC|DFB3DB|11A6F6|D1D33A)/.test(building.id))seed.fill(-6,range.firstVertex,end);

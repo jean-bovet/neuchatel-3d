@@ -8,6 +8,9 @@ import views from '../stages.json';
 import {halles} from './halles';
 import {pury} from './pury';
 import {pury13} from './purySouth';
+import {dames,ethno,funiculaire} from './pavilions';
+import {promenade,denis,piaget,conservatoire} from './schools';
+import {pourtales,patinoires,botanique} from './littoral';
 import {tresor,croix,moulins,coq} from './marketLanes';
 import {bank} from './bank';
 import {latin} from './latin';
@@ -77,6 +80,7 @@ makers.latin=latin;
 Object.assign(makers,{terreaux,nature,caves});
 Object.assign(makers,{ruechateau,puryest:marketDetails});
 Object.assign(makers,{pury13,tresor,croix,moulins,coq});
+Object.assign(makers,{dames,promenade,ethno,denis,piaget,pourtales,botanique,conservatoire,patinoires,funiculaire});
 Object.assign(makers,{beaulac,casino,duerrenmatt,observatoire});
 Object.assign(makers,{canons,cercle,tourelle:union,passage,justice});
 makers.cadran=diesseTower;
@@ -89,7 +93,8 @@ export function makePlace(id:string,g:Geography){
 function signs(parent:Object3D,id:string,kit:Kit){
  if(id==='chavannes')parent.add(shopSigns(kit));
  if(id==='puryest')parent.add(shopLettering(kit));
- if(id==='mah'||id==='rivage'||id==='passage'||id==='justice'||id==='caves')
+ if(id==='mah'||id==='rivage'||id==='passage'||id==='justice'||id==='caves'||
+    id==='denis'||id==='funiculaire'||id==='patinoires')
   parent.add(paintedDetails(id));
 }
 

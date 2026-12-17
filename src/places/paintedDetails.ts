@@ -30,6 +30,9 @@ function lunette(c:CanvasRenderingContext2D){
  path('M34 -309 L107 -380 L147 -438 L164 -426 L135 -343 L77 -236Z','#eee3d4');
 }
 const axes={
+ denis:[897.28,-436.715,24.87,54.68],
+ funiculaire:[-96.95,-715.48,.12,6.8],
+ patinoires:[1218.72,-370.47,20.7,48.96],
  caves:[109.495,-261.865,27.87,-29.05],
  mah:[524.3,-114.7,4,6],rivage:[11.85,161.5,-18.4,-2.5],
  passage:[258.03,-252.11,-11.34,6.84],justice:[-71.24,-130.87,-10.8,-12.8]
@@ -51,7 +54,13 @@ export function paintedDetails(id:keyof typeof axes){
   plane.position.set(0,y,z);plane.name=label??'Musée · lunette';
   group.add(plane);
  }
- if(id==='caves'){
+ if(id==='funiculaire'){
+  panel(2.28,.48,124.13,.607,'P L A N');
+ }else if(id==='denis'){
+  panel(9.7,.53,9.54,3.761,'LYCÉE DENIS-DE-ROUGEMONT');
+ }else if(id==='patinoires'){
+  panel(11.7,.69,5.69,3.59,'PATINOIRES DU LITTORAL');
+ }else if(id==='caves'){
   panel(10.6,1.18,25.37,.55,'CAVES DU PALAIS');
  }else if(id==='passage'){
   panel(3.74,.63,14.73,1.462,'Théâtre du Passage');
