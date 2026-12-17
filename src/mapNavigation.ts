@@ -123,7 +123,7 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
  let tap:{time:number,at:Point}|undefined;
  let lastTouch=-Infinity,quickDragged=false;
  let pendingPair=0;
- let initial:ReturnType<typeof pair>,previous:ReturnType<typeof pair>,twisting=false;
+ let initial:ReturnType<typeof pair>,previous:ReturnType<typeof pair>,twistPivot:Vector3|undefined;
  function pair(){
   const [a,b]=points.values(),span=b.clone().sub(a);
   return {mid:a.clone().lerp(b,.5),distance:Math.max(1,span.length()),angle:span.angle()};
@@ -134,20 +134,37 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   const dy=next.mid.y-initial.mid.y;
   const angle=wrap(next.angle-initial.angle);
   const spread=Math.abs(next.distance-initial.distance);
+  const twistThreshold=mode==='pair'?.14:.12;
   // Wait for a clear intent before applying tilt, twist or pinch. Pointer
   // events arrive separately even when both fingers move in parallel.
   if(mode==='pair'){
    if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(next.mid.x-initial.mid.x)*1.5&&
-    spread<Math.abs(dy)&&Math.abs(angle)<.14)mode='tilt';
-   else if(spread>10||Math.abs(angle)>.14||Math.abs(next.mid.x-initial.mid.x)>10)mode='pinch';
+    spread<Math.abs(dy)&&Math.abs(angle)<twistThreshold)mode='tilt';
+   else if(spread>10||Math.abs(angle)>twistThreshold||Math.abs(next.mid.x-initial.mid.x)>10)mode='pinch';
    else return;
   }
   if(mode==='tilt')rotate(0,(previous.mid.y-next.mid.y)*.005);
   else{
-   if(!twisting&&Math.abs(angle)>.12)twisting=true;
-   if(twisting)rotate(wrap(next.angle-previous.angle),0);
-   zoom(previous.mid,previous.distance/next.distance);
-   pan(previous.mid,next.mid);
+   let turn=wrap(next.angle-previous.angle);
+   if(!twistPivot&&Math.abs(angle)>twistThreshold){
+    // Consume the recognition angle once. Keep only motion past the
+    // threshold, even if the browser delivered a large first move.
+    turn=angle-Math.sign(angle)*twistThreshold;
+    // Grab once so a twist over a slope never switches to another surface.
+    // In the sky, use the current viewing distance as a virtual surface.
+    const dir=direction(previous.mid);
+    twistPivot=position.clone().addScaledVector(dir,groundDistance(position,dir)??range());
+   }
+   if(twistPivot){
+    // Rotate the entire camera rig around the grabbed point. Moving just
+    // the camera would keep the centre of the screen fixed instead.
+    position.sub(twistPivot).applyAxisAngle(camera.up,turn).add(twistPivot);
+    target.sub(twistPivot).applyAxisAngle(camera.up,turn).add(twistPivot);
+    target.y+=ground.constrain(position,false);
+    camera.lookAt(target);wake();
+   }
+   if(previous.distance!==next.distance)zoom(previous.mid,previous.distance/next.distance);
+   if(!previous.mid.equals(next.mid))pan(previous.mid,next.mid);
   }
   previous=next;
  }
@@ -163,7 +180,7 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   const p=point(e);
   points.set(e.pointerId,p);
   if(points.size===2){
-   initial=previous=pair();twisting=false;mode='pair';tap=undefined;
+   initial=previous=pair();twistPivot=undefined;mode='pair';tap=undefined;
    return;
   }
   startTime=lastMove=e.timeStamp;origin=p;

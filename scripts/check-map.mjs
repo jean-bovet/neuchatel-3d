@@ -64,6 +64,38 @@ try{
    await page.touchscreen.tap(195,422);
    await rest();
    assert.ok(Math.abs((await pose()).range-tilted.range)<5);
+   // Use open water so the world point under the fingers is known in both
+   // views. An orbit about the screen centre would displace it by ~100 px.
+   for(const depth of [.03,240]){
+    const anchor=await page.evaluate(depth=>{
+     const {camera,controls}=neuchatel;
+     camera.position.set(0,300,1200+depth);
+     controls.target.set(0,.05,1200);
+     controls.update();camera.updateMatrixWorld();
+     const ray=camera.position.clone().set(2*110/innerWidth-1,1-2*540/innerHeight,.5)
+      .unproject(camera).sub(camera.position);
+     return camera.position.clone().addScaledVector(ray,(.05-camera.position.y)/ray.y).toArray();
+    },depth);
+    await rest();
+    await touch('touchStart',[[60,540],[160,540]]);
+    // The first move barely crosses the recognition angle. Only the excess
+    // should rotate the map, then subsequent moves should track one-to-one.
+    for(const [x,y] of [[49.44,7.47],[40,30],[30,40],[0,50]]){
+     await touch('touchMove',[[110-x,540-y],[110+x,540+y]]);
+     // The phone renderer can skip frames. Wait for this turn to reach OrbitControls.
+     await page.waitForFunction(angle=>Math.abs(neuchatel.controls.getAzimuthalAngle()-angle)<.002,
+      Math.atan2(y,x)-.14,{timeout:5000});
+     const drift=await page.evaluate(anchor=>{
+      const {camera}=neuchatel;
+      camera.updateMatrixWorld();
+      const p=camera.position.clone().fromArray(anchor).project(camera);
+      return Math.hypot((p.x+1)*innerWidth/2-110,(1-p.y)*innerHeight/2-540);
+     },anchor);
+     assert.ok(drift<1,`Two-finger pivot drifted ${drift} px`);
+    }
+    await touch('touchEnd');await rest();
+    assert.ok(Math.abs((await pose()).heading-(Math.PI/2-.14))<.01);
+   }
   }else{
    await page.mouse.move(600,450);
    await page.mouse.down();await page.mouse.move(720,450,{steps:4});await page.mouse.up();
