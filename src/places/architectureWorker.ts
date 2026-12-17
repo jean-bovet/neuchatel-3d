@@ -1,7 +1,11 @@
 import {unpackArchitecture} from './architecture';
 
 async function prepare(){
- const url=import.meta.env.VITE_PORT_PILOT==='1'&&self.name==='harbour'
+ const url=import.meta.env.VITE_PHONE_DETAIL==='1'&&self.name==='osterwald'
+  ?new URL('../../.generated/osterwald.pack',import.meta.url)
+  :import.meta.env.VITE_PHONE_DETAIL==='1'&&self.name==='esplanade'
+  ?new URL('../../.generated/esplanade.pack',import.meta.url)
+  :import.meta.env.VITE_PORT_PILOT==='1'&&self.name==='harbour'
   ?new URL('../../.generated/harbour.pack',import.meta.url)
   :new URL('../../.generated/architecture.pack',import.meta.url);
  const response=await fetch(url,{cache:'force-cache'});

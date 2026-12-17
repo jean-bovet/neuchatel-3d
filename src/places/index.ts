@@ -28,6 +28,7 @@ import {canons,cercle,union,passage,justice} from './historic';
 import {diesseTower} from './diesseTower';
 import {harbour,harbourTrees} from './harbour';
 import {harbourPilot} from './harbourPilot';
+import {phoneDetail} from './phoneDetail';
 import {breakwaterGround} from './breakwater';
 import {restaurant,cafebain,restaurantGrade} from './restaurant';
 import {galets} from './galets';
@@ -122,6 +123,7 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   groups:p.id==='harbour'?['harbour']:['seyon','puryest']
  }));
  const active=new Map<string,Group>();
+ const detail=import.meta.env.VITE_PHONE_DETAIL==='1'?phoneDetail(refresh):undefined;
  const distant=new Map<string,Group>();
  for(const [id,draw] of Object.entries(distantFacades)){
   const kit=new Kit(g);
@@ -157,13 +159,19 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
    });
    refresh();
   }
+  detail?.retain(nearest);
   if(queued)return;
-  const next=nearest.find(p=>!active.has(p.id)&&!(import.meta.env.VITE_PORT_PILOT==='1'&&p.id==='harbour'));
+  let prepared:PreparedPlace|null|undefined;
+  const next=nearest.find(p=>{
+   if(active.has(p.id)||(import.meta.env.VITE_PORT_PILOT==='1'&&p.id==='harbour'))return false;
+   prepared=detail?.take(p.id);
+   return prepared!==null;
+  });
   if(!next)return;
   // Give the browser a chance to present each frame between generators.
   queued=requestAnimationFrame(()=>{
    queued=0;
-   const kit=makePlace(next.id,g),group=new Group();
+   const kit=prepared?new Kit(g,prepared):makePlace(next.id,g),group=new Group();
    signs(group,next.id,kit);
    group.add(kit.build(next.id,night,pool));
    if(kit.close)group.add(kit.close.build(next.id+' fittings',night,pool));
