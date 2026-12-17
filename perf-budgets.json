@@ -31,7 +31,7 @@
    "assets/terrainWorker.js": 96232,
    "assets/vauseyon.json.pack": 25930,
    "assets/vegetation.json.pack": 21085,
-   "credits.html": 13407,
+   "credits.html": 13272,
    "data/REGIONAL_CREDITS.txt": 1105,
    "data/REGIONAL_IMAGERY.md": 1295,
    "data/bellevaux.json": 189591,
@@ -91,14 +91,14 @@
    "places/port.webp": 13699,
    "places/portal.webp": 2699,
    "places/roofs.webp": 15635,
-   "(total)": 97993462
+   "(total)": 97993326
   },
   "gzip": {
    "assets/architectureWorker.js": 1280,
    "assets/index.js": 441576,
    "assets/index.css": 4184,
    "assets/terrainWorker.js": 29149,
-   "credits.html": 5703,
+   "credits.html": 5647,
    "index.html": 2928
   },
   "pixels": {
