@@ -1,8 +1,26 @@
-import type {PreparedPlace} from './architecture';
+import {unpackArchitecture,type PreparedPlace} from './architecture';
+import {phone} from '../phone';
+
+async function phoneGround(){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch(new URL('../../.generated/ground.bin',import.meta.url),{signal:controller.signal});
+  if(!response.ok)throw Error('Ground data unavailable');
+  return unpackArchitecture(await response.arrayBuffer(),[]);
+ }catch{
+  // createPlaces can also generate the ground locally.
+  return undefined;
+ }finally{clearTimeout(timeout);}
+}
 
 // Run alongside map loading. If the archive would hold up the first view,
 // terminate the worker and use the same generators as the development build.
 export function prepareArchitecture(){
+ if(phone){
+  const ground=phoneGround();
+  return ()=>ground;
+ }
  let worker:Worker|undefined;
  const start=performance.now();
  type Result={places:Record<string,PreparedPlace>;bytes:number};

@@ -1,3 +1,4 @@
+import {roadCanvas} from '../phone';
 import * as T from 'three';
 import {type Geography} from '../geography';
 import {mappedSheet} from './streets';
@@ -14,10 +15,7 @@ const half=(x:number)=>6.07+1.21*Math.max(
 const centre=(x:number)=>along(quay,x)-.61;
 export function godetSurface(g:Geography){
  for(const id of godetWays)g.surfaceAreaIds?.add(id);
- const canvas=document.createElement('canvas');
- canvas.width=3100;canvas.height=950;
- const ctx=canvas.getContext('2d')!;
- ctx.setTransform(10,0,0,10,3580,-50);
+ const {canvas,ctx}=roadCanvas(3100,950,10,3580,-50);
  ctx.lineJoin='round';
  function line(points:XY[],w:number,c:string,dash:number[]=[]){
   ctx.beginPath();ctx.lineWidth=w;ctx.strokeStyle=c;ctx.setLineDash(dash);

@@ -3,6 +3,7 @@ import {litGround} from './cityLight';
 import {asphaltFinish} from './places/ground';
 import {inside} from './geography';
 import {centreImagery,cityImagery,cityPhoto} from './centreImagery';
+import {phone} from './phone';
 import {sampleHeight,type Geography,type TerrainGrid} from './geography';
 export function createTerrain(g:Geography){
  const group=new THREE.Group();
@@ -99,7 +100,8 @@ export function createTerrain(g:Geography){
  }
  for(const tile of g.districts??[]){
   const name=tile.name;
-  const map=new THREE.TextureLoader().load('/data/'+name+'.webp');
+  const url='/data/'+name+'.webp';
+  const map=phone?cityPhoto(url):new THREE.TextureLoader().load(url);
   map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
   map.repeat.set(6000/(tile.width+20),5000/(tile.depth+20));
   map.offset.set(-(tile.minX+2990)/(tile.width+20),(tile.minZ+tile.depth-2490)/(tile.depth+20));

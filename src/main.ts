@@ -10,6 +10,7 @@ import {createTerrain,createRoads} from './terrain';
 import {loadDistricts} from './geography';
 import {prepareHill} from './hill';
 import {createPlaces,places,gradePlaces} from './places';
+import {phone} from './phone';
 import {prepareArchitecture} from './places/prepare';
 import {godetSurface} from './places/godet';
 import {stationClock,stationSign,stationTrain} from './places/gare';
@@ -61,7 +62,7 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>Switzerland 
 </div>
 <div id="restore-hint" role="status" hidden></div>
 <aside class="settings panel hidden" id="settings-panel"><span class="tag">Explore your way</span><label>Navigation<select id="navigation"><option value="orbit">Orbit</option><option value="fly">Free flight</option></select></label><label>Quality<select id="quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option></select></label><label>Atmosphere<select id="weather"><option value="clear">Clear</option><option value="haze">Lake haze</option><option value="overcast">Overcast</option></select></label><label><span>Automatic tour</span><input type="checkbox" id="tour"></label><label><span>Fullscreen</span><input type="checkbox" id="fullscreen"></label><div class="divider"></div><span class="tag">Geographic layers</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${n}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}<p>Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.</p><p>First study: measured roofs, terrain and map features. Landmark detailing, night lights and seasonal weather are still in development.</p></aside><section class="controls panel"><div class="row"><div class="views"><button data-view="lake" class="active">Waterfront</button><button data-view="roofs">Old town</button><button data-view="port">Port</button></div><div class="time"><label for="time">Sun</label><input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div><div class="divider"></div><div class="row"><span class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Double-click to focus · H to hide</span></div></section><div class="status" id="status">Loading geographic data</div>`;
-const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:!phone,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
 document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin','<label>Date<input id="date" type="date" value="2026-06-21" aria-label="Swiss date"></label><label>Landmark<select id="landmark"><option value="">Choose a place</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">Railway station</option></select></label>');
 document.querySelector('#app')!.insertAdjacentHTML('beforeend','<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Sky: Poly Haven</div>');
@@ -103,7 +104,7 @@ const dateInput=document.querySelector<HTMLInputElement>('#date')!;
 const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,1,300000);camera.position.set(80,20,400);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.maxPolarAngle=Math.PI*.52;controls.minDistance=8;controls.maxDistance=25000;controls.target.set(-150,44,-170);
 const ambient=new THREE.HemisphereLight(0xc6dcf3,0x81735b,2);scene.add(ambient);
-const sun=new THREE.DirectionalLight(0xffe3b0,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1700,right:1700,top:1700,bottom:-1700,near:1,far:6500});sun.shadow.bias=-.0002;sun.shadow.normalBias=.6;scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xffe3b0,3);sun.castShadow=true;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);Object.assign(sun.shadow.camera,{left:-1700,right:1700,top:1700,bottom:-1700,near:1,far:6500});sun.shadow.bias=-.0002;sun.shadow.normalBias=.6;scene.add(sun,sun.target);
 const sky=new Sky();sky.scale.setScalar(90000);scene.add(sky);const skyU=sky.material.uniforms;skyU.turbidity.value=3;skyU.rayleigh.value=1.5;skyU.mieCoefficient.value=.005;skyU.mieDirectionalG.value=.82;
 const photoSky=photographicSky(scene,sky,renderer);
 function applySky(){photoSky.update(solarDirection(dateInput.value||'2026-06-21',+timeInput.value),document.querySelector<HTMLSelectElement>('#weather')!.value==='overcast');}
@@ -221,7 +222,7 @@ async function init(){try{
  layers.buildings=loadBuildings(district,geography,measured);
  const prepared=await architecture();
  const placesStart=performance.now();
- const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared);
+ const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,phone?()=>{renderer.shadowMap.needsUpdate=true;wake();}:undefined);
  performance.measure('city-places',{start:placesStart});
  const finishingStart=performance.now();
  // Keep the measured skyline and waterfront in the moving lake reflection.
@@ -546,6 +547,11 @@ const quality=document.querySelector<HTMLSelectElement>('#quality')!;
 const diagnostics=performancePanel(settingsPanel,renderer,quality);
 quality.options[0].text='Ultra';
 quality.options[2].text='Battery Saver';
+if(phone){
+ quality.value='low';
+ quality.dispatchEvent(new Event('change'));
+ window.addEventListener('city-photo',wake);
+}
 quality.parentElement!.insertAdjacentHTML('afterend','<label><span>Animate when still</span><input type="checkbox" id="continuous"></label>');
 const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
 const status=document.querySelector<HTMLElement>('#status')!;

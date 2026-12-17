@@ -1,3 +1,4 @@
+import {roadCanvas} from '../phone';
 import {type Geography} from '../geography';
 import {type Kit,type XY,iron,cream} from './kit';
 import {mappedSheet} from './streets';
@@ -5,10 +6,7 @@ import {front,sash} from './craft';
 
 type Path=number[][];
 function drawing(x:number,z:number,w:number,h:number,pixels:number){
- const canvas=document.createElement('canvas');
- canvas.width=w*pixels;canvas.height=h*pixels;
- const ctx=canvas.getContext('2d')!;
- ctx.setTransform(pixels,0,0,pixels,-x*pixels,-z*pixels);
+ const {canvas,ctx}=roadCanvas(w*pixels,h*pixels,pixels,-x*pixels,-z*pixels);
  ctx.lineJoin='round';ctx.lineCap='round';
  function line(path:Path,width:number,color:string,offset=0){
   ctx.beginPath();ctx.lineWidth=width;ctx.strokeStyle=color;

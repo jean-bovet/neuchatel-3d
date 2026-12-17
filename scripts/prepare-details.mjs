@@ -5,22 +5,12 @@ import {createHash} from 'node:crypto';
 import {Matrix3,Color} from 'three';
 import assert from 'node:assert/strict';
 
-// Keep live signs, flags, fountains and other custom objects in the viewer.
-const staticPlaces=[
- 'terreaux','nature','caves','ruechateau','puryest',
- 'latin','cadran',
- 'beaulac','casino','duerrenmatt','observatoire',
- 'canons','cercle','tourelle','passage','justice',
- 'harbour','osterwald','esplanade','seyon','rochette','balcons','rouge',
- 'borel','avenue','halles','poste','littorail','treille','vauseyon','hopital','pavillon',
- 'evole','pury','gare','temple','mah','montee','faubourglac','quais','marche',
- 'rivage','portplace','uni','cafebain','ofs','numa','utopie','clos','godet','hotelrue'
-];
 const read=name=>JSON.parse(readFileSync('public/data/'+name+'.json','utf8'));
 const server=await createServer({configFile:false,appType:'custom',server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
 try{
  const {loadDistricts}=await server.ssrLoadModule('/src/geography.ts');
  const {gradePlaces,makePlace}=await server.ssrLoadModule('/src/places/index.ts');
+ const {staticPlaces,unpackArchitecture}=await server.ssrLoadModule('/src/places/architecture.ts');
  const g=read('geography');
  await loadDistricts(g,read);
  g.coreTerrain=read('terrain-core').terrain;
@@ -30,7 +20,8 @@ try{
  g.surfaceAreaIds=new Set();
  gradePlaces(g);
 
- const chunks=[],shapes=[],templates=new Map(),byIdentity=new WeakMap();
+ const chunks=[],shapes=[],templates=new Map();
+ let byIdentity=new WeakMap();
  let bytes=0;
  function store(array){
   const data=Buffer.from(array.buffer,array.byteOffset,array.byteLength);
@@ -85,14 +76,16 @@ try{
   places[id]=encode(kit);
   originals.set(id,kit);
  }
- const header=Buffer.from(JSON.stringify({shapes,places}));
- const prefix=Buffer.alloc(Math.ceil((4+header.length)/8)*8);
- prefix.writeUInt32LE(header.length);
- header.copy(prefix,4);
- const archive=Buffer.concat([prefix,...chunks]);
+ function serialize(plans){
+  const header=Buffer.from(JSON.stringify({shapes,places:plans}));
+  const prefix=Buffer.alloc(Math.ceil((4+header.length)/8)*8);
+  prefix.writeUInt32LE(header.length);
+  header.copy(prefix,4);
+  return Buffer.concat([prefix,...chunks]);
+ }
+ const archive=serialize(places);
  const packed=gzipSync(archive);
  assert.ok(gunzipSync(packed).equals(archive));
- const {unpackArchitecture}=await server.ssrLoadModule('/src/places/architecture.ts');
  const decoded=unpackArchitecture(archive.buffer.slice(archive.byteOffset,archive.byteOffset+archive.length),[]);
  function verify(id,kit,prepared){
   for(const [kind,batch] of Object.entries(kit.batches)){
@@ -111,4 +104,18 @@ try{
  console.log(staticPlaces.length,'places',shapes.length,'templates',archive.length,'→',packed.length,'bytes');
  mkdirSync('.generated',{recursive:true});
  writeFileSync('.generated/architecture.pack',packed);
+
+ // Keep paving, trees and lamps available everywhere on a phone. The viewer
+ // generates building details only for places near the camera.
+ chunks.length=shapes.length=bytes=0;
+ templates.clear();byIdentity=new WeakMap();
+ const base={};
+ for(const [id,kit] of originals){
+  const {trees,lamps,ground}=kit;
+  base[id]={trees,lamps,batches:{},ground:ground&&encode(ground)};
+ }
+ const mobile=serialize(base);
+ const ground=unpackArchitecture(mobile.buffer.slice(mobile.byteOffset,mobile.byteOffset+mobile.length),[]);
+ for(const [id,kit] of originals)if(kit.ground)verify(id,kit.ground,ground[id].ground);
+ writeFileSync('.generated/ground.bin',mobile);
 }finally{await server.close()}

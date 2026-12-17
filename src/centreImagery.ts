@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {phone} from './phone';
 
 // The hill and terrain share one 4K texture. Ground and roofs also share
 // the centre image. Decode before WebGL upload, including the Y flip.
@@ -16,11 +17,29 @@ export function cityPhoto(url:string){
   texture.needsUpdate=true;
  };
  const fallback=()=>new THREE.ImageLoader().load(url,assign);
- if(typeof createImageBitmap==='function'){
+ if(phone){
+  // Decode one aerial at a time and release its full-size pixels before
+  // decoding the next. Preserve the usual HTML image upload orientation.
+  pending=pending.then(async()=>{
+   const image=new Image();
+   image.src=url;
+   await image.decode();
+   const ratio=Math.min(1,1024/Math.max(image.width,image.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.round(image.width*ratio);canvas.height=Math.round(image.height*ratio);
+   const context=canvas.getContext('2d');
+   if(!context)throw Error('Cannot resize aerial imagery');
+   context.drawImage(image,0,0,canvas.width,canvas.height);
+   image.removeAttribute('src');
+   texture.image=canvas;texture.needsUpdate=true;
+   window.dispatchEvent(new Event('city-photo'));
+  }).catch(error=>console.warn('Aerial unavailable',url,error));
+ }else if(typeof createImageBitmap==='function'){
   new THREE.ImageBitmapLoader().setOptions({imageOrientation:'flipY',premultiplyAlpha:'none'})
    .load(url,assign,undefined,fallback);
  }else fallback();
  return texture;
 }
+let pending=Promise.resolve();
 export const centreImagery=()=>cityPhoto('/data/centre.jpg');
 export const cityImagery=()=>cityPhoto('/data/orthophoto-4k.jpg');

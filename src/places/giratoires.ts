@@ -1,3 +1,4 @@
+import {roadCanvas} from '../phone';
 import * as T from 'three';
 import {roadSheet} from './ground';
 import {Kit} from './kit';
@@ -5,10 +6,7 @@ import {Kit} from './kit';
 // Trace in the 600-unit SWISSIMAGE reference frame, four units per metre.
 // Paint the connected junction once so shared areas have no coplanar seams.
 export function junction(k:Kit){
- const canvas=document.createElement('canvas');
- canvas.width=canvas.height=2400;
- const c=canvas.getContext('2d')!;
- c.scale(4,4);
+ const {canvas,ctx:c}=roadCanvas(2400,2400,4,0,0);
  const white='#eee9d7',asphalt='#626469',kerb='#c4c0b7';
  function fill(path:string,color:string){
   c.fillStyle=color;c.fill(new Path2D(path));

@@ -1,3 +1,15 @@
+// Keep live signs, flags, fountains and other custom objects in the viewer.
+export const staticPlaces=[
+ 'terreaux','nature','caves','ruechateau','puryest',
+ 'latin','cadran',
+ 'beaulac','casino','duerrenmatt','observatoire',
+ 'canons','cercle','tourelle','passage','justice',
+ 'harbour','osterwald','esplanade','seyon','rochette','balcons','rouge',
+ 'borel','avenue','halles','poste','littorail','treille','vauseyon','hopital','pavillon',
+ 'evole','pury','gare','temple','mah','montee','faubourglac','quais','marche',
+ 'rivage','portplace','uni','cafebain','ofs','numa','utopie','clos','godet','hotelrue'
+];
+
 // The production archive stores each unique shape once. Apply its baked
 // transforms in a worker, without allocating a Three.js object per piece.
 type Span=[number,number];

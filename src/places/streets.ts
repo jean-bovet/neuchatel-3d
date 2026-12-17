@@ -1,3 +1,4 @@
+import {roadCanvas} from '../phone';
 import * as T from 'three';
 import {sampleHeight,type Geography} from '../geography';
 import {finishSheet} from './ground';
@@ -24,10 +25,7 @@ export function stopSigns(k:Kit){
 // grid as the terrain. Every way belongs to exactly one pavement layer.
 function streetDistrict(g:Geography,name:string,left:number,north:number,w:number,h:number,
  lanes:number[],paths:number[],crossings:number[]){
- const canvas=document.createElement('canvas');
- canvas.width=w*5;canvas.height=h*5;
- const c=canvas.getContext('2d')!;
- c.setTransform(5,0,0,5,-left*5,-north*5);
+ const {canvas,ctx:c}=roadCanvas(w*5,h*5,5,-left*5,-north*5);
  const selected=g.roads.filter(r=>r.id&&[lanes,paths,crossings].some(set=>set.includes(r.id!))&&!g.surfaceAreaIds?.has(r.id));
  for(const r of selected)g.surfaceAreaIds?.add(r.id!);
  function stroke(ids:number[],width:number,colour:string,dash:number[]=[]){
@@ -83,10 +81,7 @@ export function centralStreets(g:Geography){
  const selected=g.roads.filter(r=>r.id&&!g.surfaceAreaIds?.has(r.id)&&
   (!r.tunnel||r.tunnel==='no')&&(!r.bridge||r.bridge==='no')&&
   r.points.every(([x,z])=>75<x&&x<645&&-250<z&&z<100)&&r.kind!=='steps');
- const canvas=document.createElement('canvas');
- canvas.width=3600;canvas.height=2250;
- const ctx=canvas.getContext('2d')!;
- ctx.setTransform(6,0,0,6,-360,1560);
+ const {canvas,ctx}=roadCanvas(3600,2250,6,-360,1560);
  const paths=selected.map(r=>{
   g.surfaceAreaIds?.add(r.id!);
   const count=(lanes as Record<number,number>)[r.id!]??0;

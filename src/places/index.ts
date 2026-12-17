@@ -1,7 +1,7 @@
 import type {Geography} from '../geography';
-import {Box3,type Object3D,type PerspectiveCamera} from 'three';
+import {Box3,Group,InstancedMesh,Mesh,type Object3D,type PerspectiveCamera} from 'three';
 import {Kit,type Maker} from './kit';
-import type {PreparedPlace} from './architecture';
+import {staticPlaces,type PreparedPlace} from './architecture';
 import {cloister} from './cloister';
 import views from '../stages.json';
 
@@ -83,21 +83,68 @@ export function makePlace(id:string,g:Geography){
  makers[id](kit);
  return kit;
 }
-export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared?:Record<string,PreparedPlace>){
+function signs(parent:Object3D,id:string,kit:Kit){
+ if(id==='chavannes')parent.add(shopSigns(kit));
+ if(id==='puryest')parent.add(shopLettering(kit));
+ if(id==='mah'||id==='rivage'||id==='passage'||id==='justice'||id==='caves')
+  parent.add(paintedDetails(id));
+}
+
+// Each generated place owns its merged meshes and sign textures. Keep the
+// measured city in the scene and retire only the decorative overlays.
+function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void){
+ const candidates=places.filter(view=>staticPlaces.includes(view.id));
+ const active=new Map<string,Group>();
+ let queued=0;
+ return (camera:PerspectiveCamera,moving:boolean)=>{
+  if(moving)return;
+  const {x,y,z}=camera.position;
+  const nearest=candidates.map(({id,target:[u,h,v]})=>{
+   const distance=Math.hypot(x-u,y-h,z-v);
+   return {id,distance:distance-(active.has(id)?18:0)};
+  }).filter(p=>p.distance<185).sort((a,b)=>a.distance-b.distance).slice(0,6);
+  for(const [id,group] of active){
+   if(nearest.some(p=>p.id===id))continue;
+   buildings.remove(group);active.delete(id);
+   group.traverse(object=>{
+    if(!(object instanceof Mesh))return;
+    object.geometry.dispose();
+    object.material.map?.dispose();
+    object.material.dispose();
+    if(object instanceof InstancedMesh)object.dispose();
+   });
+   refresh();
+  }
+  if(queued)return;
+  const next=nearest.find(p=>!active.has(p.id));
+  if(!next)return;
+  // Give the browser a chance to present each frame between generators.
+  queued=requestAnimationFrame(()=>{
+   queued=0;
+   const kit=makePlace(next.id,g),group=new Group();
+   signs(group,next.id,kit);
+   group.add(kit.build(next.id,night));
+   if(kit.close)group.add(kit.close.build(next.id+' fittings',night));
+   buildings.add(group);active.set(next.id,group);
+   refresh();
+  });
+ };
+}
+
+export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared?:Record<string,PreparedPlace>,refresh?:()=>void){
+ const update=refresh&&nearbyPlaces(g,buildings,night,refresh);
  const fine:{group:Object3D;box:Box3;near:boolean}[]=[];
  for(const view of places){
   if(!makers[view.id])continue;
   const start=performance.now();
   const baked=prepared?.[view.id];
   const kit=baked?new Kit(g,baked):makePlace(view.id,g);
-  if(view.id==='chavannes')buildings.add(shopSigns(kit));
-  if(view.id==='puryest')buildings.add(shopLettering(kit));
-  if(view.id==='mah'||view.id==='rivage'||view.id==='passage'||view.id==='justice'||view.id==='caves')
-   buildings.add(paintedDetails(view.id));
+  const deferred=update&&staticPlaces.includes(view.id);
+  if(!deferred)signs(buildings,view.id,kit);
   trees.push(...kit.trees);
   if(kit.ground)roads.add(kit.ground.build(view.id+' paving',night));
-  buildings.add(kit.build(view.id,night));
-  if(kit.close){
+  if(!deferred)buildings.add(kit.build(view.id,night));
+  if(!deferred&&kit.close){
    const group=kit.close.build(view.id+' fittings',night);
    fine.push({group,box:new Box3().setFromObject(group),near:true});
    buildings.add(group);
@@ -108,6 +155,7 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   performance.measure('city-place-'+view.id,{start});
  }
  return (camera:PerspectiveCamera,maximum:boolean,moving:boolean)=>{
+  update?.(camera,moving);
   const scale=Math.tan(camera.fov*Math.PI/360)/.445;
   for(const item of fine){
    const {group,box}=item;

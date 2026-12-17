@@ -1,3 +1,4 @@
+import {roadCanvas} from '../phone';
 import {Kit,type XY} from './kit';
 import {roadSheet} from './ground';
 import {front} from './craft';
@@ -10,10 +11,7 @@ const south:XY[]=[centre,[617.8,-295.1],[651.5,-245],[656,-238.4]];
 const branches:[XY[],number][]=[[west,13.6],[east,13.6],[south,7.5]];
 
 export function premierMars(k:Kit){
- const canvas=document.createElement('canvas');
- canvas.width=2700;canvas.height=1900;
- const c=canvas.getContext('2d')!;
- c.setTransform(10,0,0,10,-4800,4100);
+ const {canvas,ctx:c}=roadCanvas(2700,1900,10,-4800,4100);
  c.lineJoin='round';
  const stone='#c9c4b9',road='#65666a',white='#e3e0cd';
  function line(path:XY[],w:number,color:string,dash:number[]=[]){

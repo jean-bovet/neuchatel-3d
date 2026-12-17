@@ -33,6 +33,7 @@ try{
   if(!pack)await page.addInitScript(()=>Object.defineProperty(window,'DecompressionStream',{value:undefined}));
   await page.goto('http://127.0.0.1:4178/'+(pack?'':'?performance=1')+'#chateau');
   await page.waitForSelector('#startup',{state:'detached'});
+  assert.equal(await page.inputValue('#quality'),'balanced','desktop keeps its full default rendering');
   assert.equal(await page.locator('#app').evaluate(app=>app.inert),false);
   assert.equal(await page.locator('#network-warning').count(),0,'localhost is a secure context');
   assert.equal(await page.isChecked('#continuous'),false);
@@ -136,7 +137,10 @@ try{
     document.querySelector('#continuous').click();
     return neuchatel.renderer.info.render.frame;
    });
-   await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,optInFrame);
+   // One animation frame can contain many renderer passes and its first
+   // timestamp can precede the click. Wait for simulation time as well.
+   await page.waitForFunction(([frame,time])=>neuchatel.renderer.info.render.frame>frame+10&&
+    neuchatel.layers.water.material.uniforms.time.value>time,[optInFrame,paused]);
    assert.ok(await lakeTime()>paused,'ambient animation opt-in');
    assert.deepEqual((await capture()).actors,still.actors,'street poses changed during continuous rendering');
    await page.evaluate(()=>document.querySelector('#continuous').click());
@@ -230,9 +234,12 @@ try{
  assert.deepEqual(meshes[0],meshes[1]);
  // Exercise both fetch rejection and late stream errors in the same startup.
  const recovery=await browser.newPage({hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2});
+ const phoneAssets=[],phoneErrors=[];
+ recovery.on('pageerror',error=>phoneErrors.push(error.message));
  const retries=[];
  recovery.on('request',request=>{
   const path=new URL(request.url()).pathname;
+  if(path.startsWith('/assets/'))phoneAssets.push(path);
   if(['/data/geography.json','/data/buildings.bin'].includes(path))retries.push(path);
  });
  await recovery.route('**/geography.json.pack',route=>route.abort());
@@ -241,6 +248,10 @@ try{
  }));
  await recovery.goto('http://127.0.0.1:4178/');
  await recovery.waitForSelector('#startup',{state:'detached'});
+ assert.equal(await recovery.inputValue('#quality'),'low');
+ assert.ok(phoneAssets.some(path=>path.includes('/ground-')));
+ assert.ok(!phoneAssets.some(path=>path.includes('/architecture-')));
+ assert.equal(await recovery.evaluate(()=>!!neuchatel.layers.buildings.getObjectByName('caves solid')),false);
  assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json']);
  assert.equal(await recovery.evaluate(()=>neuchatel.layers.buildings.userData.count),cases[0][0]);
  await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
@@ -295,5 +306,18 @@ try{
  assert.equal(png.readUInt32BE(16),Math.floor(375*2560/812));
  assert.equal(png.readUInt32BE(20),2560);
  assert.deepEqual(await dimensions(),original);
+ await recovery.tap('#settings');
+ await recovery.selectOption('#navigation','orbit');
+ await recovery.tap('#settings');
+ for(const id of ['caves','gare','caves']){
+  await recovery.evaluate(id=>neuchatel.goTo(id),id);
+  await recovery.waitForFunction(id=>{
+   const group=neuchatel.layers.buildings;
+   return group.getObjectByName(id+' solid')!==undefined&&
+    !group.getObjectByName((id==='gare'?'caves':'gare')+' solid')&&
+    document.querySelector('#status').textContent.includes('At rest');
+  },id);
+ }
+ assert.deepEqual(phoneErrors,[]);
  await recovery.close();
 }finally{await browser.close();server.httpServer.close()}
