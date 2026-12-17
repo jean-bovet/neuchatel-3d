@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type {Geography} from './geography';
+import type {CameraGround} from './cameraGround';
 import {cityPhoto} from './centreImagery';
 import {buildRegionalMesh,type RegionalMesh} from './regionalMesh';
 
@@ -27,8 +28,9 @@ async function prepareRegional(near:Geography){
  }finally{worker?.terminate();}
 }
 
-export async function createDistantTerrain(near:Geography){
+export async function createDistantTerrain(near:Geography,ground:CameraGround){
  const meshData=await prepareRegional(near);
+ ground.add(meshData.grid,meshData.position);
  const {minX:x0,minZ:z0,width,depth}=near.terrain,x1=x0+width,z1=z0+depth;
  const aerial=cityPhoto('/data/regional-orthophoto.jpg');
  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,fog:true});

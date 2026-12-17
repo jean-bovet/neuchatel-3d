@@ -25,7 +25,8 @@ import {vineyardPaths,vineyards} from './places/vines';
 import {plantDistrict,streetLanterns,type District} from './district';
 import {lampsOn,treesOn} from './hillLight';
 import {buildingData,loadBuildings,buildingNight} from './buildings';
-import {sampleHeight,type Geography} from './geography';
+import type {Geography} from './geography';
+import {CameraGround} from './cameraGround';
 import {createFarel} from './farel';
 import {solarDirection,swissInstant} from './solar';
 import {createVegetation,foliageTime} from './vegetation';
@@ -179,6 +180,7 @@ function updateSun(){
  renderer.shadowMap.needsUpdate=true;applySky();
 }
 timeInput.oninput=updateSun;dateInput.onchange=updateSun;updateSun();
+const ground=new CameraGround();
 async function init(){try{
  checkpoint('data');
  startup.step('Loading and decoding city data');
@@ -206,8 +208,9 @@ async function init(){try{
  const west=westStreets(geography);
  const vinePaths=vineyardPaths(geography,plants.vineyards);
  // The worker can assemble the surrounding mountains while we build the city.
- const regionalTerrain=createDistantTerrain(geography);
- layers.terrain=createTerrain(geography);layers.terrain.add(hill.terrain);
+ const regionalTerrain=createDistantTerrain(geography,ground);
+ ground.add(geography.hill!,hill.terrain.geometry.attributes.position.array,true);
+ layers.terrain=createTerrain(geography,ground);layers.terrain.add(hill.terrain);
  geography.surfaceAreaIds.add(1349177644); // footway through the paved market
  for(const id of [45068587,45068588])geography.surfaceAreaIds.add(id); // garden paths on the Faubourg du Lac
  for(const id of [31131505,1149417967,1149417970])geography.surfaceAreaIds.add(id); // Rue des Chavannes
@@ -345,8 +348,16 @@ monumentMenu.onchange=()=>{
  history.replaceState(null,'','#'+key);
  previewMonument();
 };
-let transition:{name:string;start:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
-function goTo(name:string){wake();const v=views[name];tourInput.checked=false;controls.enabled=!fly;transition={name,start:performance.now(),from:camera.position.clone(),to:new THREE.Vector3(...v.position as [number,number,number]),targetFrom:controls.target.clone(),targetTo:new THREE.Vector3(...v.target as [number,number,number]),fovFrom:camera.fov,fovTo:v.fov||48};document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',(b as HTMLElement).dataset.view===name));}
+let transition:{name:string;start:number;arc:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
+function goTo(name:string){
+ wake();
+ const v=views[name],from=camera.position.clone(),to=new THREE.Vector3(...v.position as [number,number,number]);
+ tourInput.checked=false;controls.enabled=!fly;
+ transition={name,start:performance.now(),from,to,arc:ground.arc(from,to),
+  targetFrom:controls.target.clone(),targetTo:new THREE.Vector3(...v.target as [number,number,number]),
+  fovFrom:camera.fov,fovTo:v.fov||48};
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',(b as HTMLElement).dataset.view===name));
+}
 document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick=()=>{
  monumentMenu.value='';
  history.replaceState(null,'',location.pathname+location.search);
@@ -504,19 +515,13 @@ renderer.domElement.addEventListener('dblclick',e=>{const mouse=new THREE.Vector
 const marchPoint=new THREE.Vector3();
 function groundDistance(origin:THREE.Vector3,direction:THREE.Vector3){
  if(!ready)return;
- const clearance=(t:number)=>{marchPoint.copy(origin).addScaledVector(direction,t);return marchPoint.y-Math.max(.05,sampleHeight(geography,marchPoint.x,marchPoint.z,true));};
+ const clearance=(t:number)=>{marchPoint.copy(origin).addScaledVector(direction,t);return marchPoint.y-Math.max(.05,ground.height(marchPoint.x,marchPoint.z));};
  if(clearance(0)<=0)return;
  for(let near=0,far=1;near<controls.maxDistance;near=far,far+=Math.max(1,far*.02)){
   if(clearance(far)>0)continue;
   for(let i=0;i<12;i++){const mid=(near+far)/2;if(clearance(mid)>0)near=mid;else far=mid;}
   return far;
  }
-}
-// Camera height above the ground or the lake, inside the terrain grid.
-function groundClearance(){
- if(!ready)return;
- const t=geography.terrain,{x,y,z}=camera.position;
- if(x>t.minX&&x<t.minX+t.width&&z>t.minZ&&z<t.minZ+t.depth)return y-Math.max(.05,sampleHeight(geography,x,z,true));
 }
 // A pan carries the pivot along at its height, so after panning up a hill it can
 // end inside the slope. When the line of sight meets the ground before the pivot,
@@ -552,12 +557,10 @@ window.addEventListener('wheel',e=>{
  if(!step)return;
  camera.getWorldDirection(viewAxis);
  zoomStep.copy(zoomRay.ray.direction).multiplyScalar(step);
- const before=groundClearance();
  camera.position.add(zoomStep);
+ // Apply clearance before rebuilding the pivot so zoom keeps its heading.
+ ground.constrain(camera.position,false);
  controls.target.copy(camera.position).addScaledVector(viewAxis,THREE.MathUtils.clamp(pivotDistance-step,controls.minDistance,controls.maxDistance));
- // Zooming out toward the sky can head downhill; keep the camera above ground.
- const after=groundClearance();
- if(before!==undefined&&after!==undefined&&after<Math.min(1,before)){const lift=Math.min(1,before)-after;camera.position.y+=lift;controls.target.y+=lift;}
  liftPivot();
  wake();
 },{capture:true,passive:false});
@@ -713,9 +716,12 @@ function animate(now:number){
   if(layers.activity?.visible)fountainTime.value+=dt;
  }
  const arriving=transition&&now-transition.start>=2200&&['autobus','flaneurs','arret','pedalier','courses','regate','rame','voitures','virageauto'].includes(transition.name);
+ const scripted=!!transition||tourInput.checked;
  if(transition){
   const f=THREE.MathUtils.clamp((now-transition.start)/2200,0,1),s=f*f*(3-2*f);
-  camera.position.lerpVectors(transition.from,transition.to,s);controls.target.lerpVectors(transition.targetFrom,transition.targetTo,s);
+  camera.position.lerpVectors(transition.from,transition.to,s);
+  camera.position.y+=4*s*(1-s)*transition.arc;
+  controls.target.lerpVectors(transition.targetFrom,transition.targetTo,s);
   camera.fov=THREE.MathUtils.lerp(transition.fovFrom,transition.fovTo,s);camera.updateProjectionMatrix();camera.lookAt(controls.target);
   if(continuous.checked)activity?.cue(transition.name,waterMaterial.uniforms.time.value,(1-f)*2.2);
   if(f===1){transition=undefined;settledPivot.copy(controls.target);}
@@ -729,7 +735,6 @@ function animate(now:number){
   if(keys.has('KeyE'))desired.y+=1;if(keys.has('KeyQ'))desired.y-=1;
   if(desired.lengthSq()>0)desired.normalize().multiplyScalar(speed);
   velocity.lerp(desired,1-Math.exp(-dt*4));camera.position.addScaledVector(velocity,dt);
-  if(ready){const t=geography.terrain;const {x,z}=camera.position;if(x>t.minX&&x<t.minX+t.width&&z>t.minZ&&z<t.minZ+t.depth)camera.position.y=Math.max(camera.position.y,2,sampleHeight(geography,x,z)+2);}
   controls.target.copy(camera.position).addScaledVector(direction,100);
  }else if(!fly&&!tourInput.checked){
   velocity.set(0,0,0);
@@ -738,13 +743,7 @@ function animate(now:number){
   const {x,y,z}=camera.position,t=controls.target;
   const polar=Math.atan2(Math.hypot(x-t.x,z-t.z),y-t.y);
   controls.maxPolarAngle=Math.max(Math.PI*.52,polar+1e-8);
-  // Orbiting low around a distant pivot can swing the camera into a hillside.
-  // Keep at least 1 m above the height grid, or the clearance the camera already
-  // had: some street views sit just below the coarse grid and must not move.
-  const before=groundClearance();
   controls.update();
-  const after=groundClearance();
-  if(!transition&&before!==undefined&&after!==undefined&&after<Math.min(1,before)){camera.position.y+=Math.min(1,before)-after;camera.lookAt(controls.target);}
   // Once a pan comes to rest, make sure the pivot did not end inside a hill.
   if(transition)settledPivot.copy(controls.target);
   else if(controls.target.distanceToSquared(settledPivot)>1e-4&&controls.target.distanceToSquared(pivotLastFrame)<1e-6)liftPivot();
@@ -757,6 +756,13 @@ function animate(now:number){
   tourPath.getPoint(t,camera.position);
   tourTarget.getPoint(t,controls.target);
   camera.lookAt(controls.target);
+ }
+ const lift=ground.constrain(camera.position,scripted);
+ if(lift>0){
+  if(fly&&!scripted){
+   controls.target.y+=lift;
+   if(velocity.y<0)velocity.y=0;
+  }else camera.lookAt(controls.target);
  }
  if(arriving)until=now;
  activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);

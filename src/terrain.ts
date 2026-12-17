@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import type {CameraGround} from './cameraGround';
 import {litGround} from './cityLight';
 import {asphaltFinish} from './places/ground';
 import {inside} from './geography';
 import {centreImagery,cityImagery,cityPhoto} from './centreImagery';
 import {phone} from './phone';
 import {sampleHeight,type Geography,type TerrainGrid} from './geography';
-export function createTerrain(g:Geography){
+export function createTerrain(g:Geography,ground:CameraGround){
  const group=new THREE.Group();
  const texture=cityImagery();
  const material=new THREE.MeshStandardMaterial({map:texture,roughness:1});
@@ -56,6 +57,7 @@ export function createTerrain(g:Geography){
    const height=core?sampleHeight(g,x,z,true):t.waterMask?.[i]?Math.min(t.heights[i]-429,-.7):t.heights[i]-429;
    p.setXYZ(i,x,height,z);uv.setXY(i,(x+3000)/6000,1-(z+2500)/5000);
   }
+  ground.add(t,p.array);
   const inset=core?g.hill:g.coreTerrain;
   if(inset){
    const old=geo.index!,index:number[]=[];
