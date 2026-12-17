@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "benchmark:loading": "node scripts/benchmark-loading.mjs",
     "benchmark:navigation": "node scripts/benchmark-navigation.mjs",
     "predev": "node scripts/attribution.mjs && node scripts/prepare-details.mjs",
     "dev": "vite --host 127.0.0.1",

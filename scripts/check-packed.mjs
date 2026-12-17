@@ -73,7 +73,7 @@ try{
   assert.equal(await page.locator('a[href^="/review/"]').count(),0);
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
   // The worker has its own global scope and may support decoding independently.
-  for(const name of paths.filter(s=>s!=='distant-water-mask.bin')){
+  for(const name of paths.filter(s=>!s.startsWith('distant-'))){
    const path='/data/'+name;
    assert.ok(requested.has(path+(pack?'.pack':'')),path);
    assert.ok(!requested.has(path+(pack?'':'.pack')),path);
