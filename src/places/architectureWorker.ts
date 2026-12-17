@@ -8,7 +8,7 @@ async function prepare(){
  if(!response.ok||!response.body)throw Error('Missing architecture');
  const raw=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const transfer:ArrayBuffer[]=[];
- const places=unpackArchitecture(raw,transfer,self.name==='harbour');
+ const places=unpackArchitecture(raw,transfer);
  if(import.meta.env.VITE_PORT_PILOT==='1'&&self.name==='harbour'&&
     transfer.reduce((sum,b)=>sum+b.byteLength,0)>20_000_000)throw Error('Harbour buffer limit');
  const request=performance.getEntriesByName(response.url,'resource')[0] as PerformanceResourceTiming|undefined;

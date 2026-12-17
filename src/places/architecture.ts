@@ -29,7 +29,6 @@ interface Plan {
  rocks?:{matrices:Span;colors:Span};
 }
 export interface PreparedPlace {
- split?:[number,number];
  batches:Record<string,{position:Float32Array;normal:Int16Array;color:Uint16Array|Float32Array;index:Uint16Array|Uint32Array}>;
  trees:number[][];
  lamps:[number,number][];
@@ -37,7 +36,7 @@ export interface PreparedPlace {
  close?:PreparedPlace;
  rocks?:{matrices:Float32Array;colors:Float32Array};
 }
-export function unpackArchitecture(buffer:ArrayBuffer,transfer:ArrayBuffer[],stage=false){
+export function unpackArchitecture(buffer:ArrayBuffer,transfer:ArrayBuffer[]){
  const length=new DataView(buffer).getUint32(0,true),offset=Math.ceil((4+length)/8)*8;
  const header:{shapes:[Span,Span,(Span|null)?,Span?][];places:Record<string,Plan>}=
   JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,length)));
@@ -54,8 +53,6 @@ export function unpackArchitecture(buffer:ArrayBuffer,transfer:ArrayBuffer[],sta
    let first=0,next=0;
    // Shape id, affine transform (12), normal matrix (9), linear RGB (3).
    for(let j=0;j<a.length;j+=25){
-    if(stage&&kind==='solid'&&
-       !place.split&&first>=vertices/2)place.split=[first,next];
     const {p,n,c,indices:order}=shapes[a[j]];
     for(let i=0,k=first*3;i<p.length;i+=3,k+=3){
      const x=p[i],y=p[i+1],z=p[i+2];

@@ -209,9 +209,9 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   if(view.id==='avenue')roads.add(premierMars(kit));
   performance.measure('city-place-'+view.id,{start});
  }
- return (camera:PerspectiveCamera,maximum:boolean,moving:boolean,destination?:string,navigating=false)=>{
+ return (camera:PerspectiveCamera,maximum:boolean,moving:boolean,destination?:string)=>{
   if(update)update(camera,moving);
-  pilot?.(camera,maximum,moving,destination,navigating);
+  pilot?.(camera,maximum,moving,destination);
   const scale=Math.tan(camera.fov*Math.PI/360)/.445;
   for(const item of fine){
    const {group,box}=item;
