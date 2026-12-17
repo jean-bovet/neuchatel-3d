@@ -1,5 +1,6 @@
 // Keep live signs, flags, fountains and other custom objects in the viewer.
 export const staticPlaces=[
+ 'suchard','vallon','minaret','viaduc','funichaumont','tourchaumont','palafitte','piscines','pierrebot','coudre',
  'dames','promenade','ethno','denis','piaget','pourtales','botanique','conservatoire','patinoires','funiculaire',
  'pury13','tresor','croix','moulins','coq',
  'terreaux','nature','caves','ruechateau','puryest',

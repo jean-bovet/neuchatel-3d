@@ -45,7 +45,8 @@ try{
     'dupeyrou','temple','prison','canons','cercle','tourelle','uni','passage','justice',
     'gare','ofs','stade','beaulac','casino','duerrenmatt','observatoire',
     'terreaux','nature','caves','ruechateau','puryest','pury13','tresor','croix','moulins','coq',
-    'dames','promenade','ethno','denis','piaget','pourtales','botanique','conservatoire','patinoires','funiculaire'].every(id=>
+    'dames','promenade','ethno','denis','piaget','pourtales','botanique','conservatoire','patinoires','funiculaire',
+    'suchard','vallon','minaret','viaduc','funichaumont','tourchaumont','palafitte','piscines','pierrebot','coudre'].every(id=>
     group.getObjectByName(id+' solid')?.geometry.attributes.position.count>0)
     &&group.getObjectByName('Tour de Diesse · dials')?.count===4
     &&group.getObjectByName('Musée · lunette')?.material.map.isCanvasTexture;
