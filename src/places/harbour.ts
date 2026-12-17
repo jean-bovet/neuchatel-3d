@@ -105,13 +105,20 @@ function gangway(k:Kit){
 }
 
 export function harbourDecks(k:Kit){
- for(const [i,[a,b]] of axes.entries())front(k,a,b,L=>deck(k,L,i));
+ marina(k,true);
 }
 export function harbour(k:Kit){
  landing(k);
  portQuay(k);
+ marina(k,false);
+ const inside=insideLake(k);
+ for(const [x,z] of [[282,-1],[289,10],[296,21],[303,32],[310,43],[334.8,-48.3],[352,-60],[403,-91],[503,-73],[515,-81]])
+  if(!inside(x,z))k.trees.push([x,z,3.6]);
+ breakwater(k);
+}
+function insideLake(k:Kit){
  const lake=k.g.water.reduce((a,b)=>a.length>b.length?a:b);
- function inside(x:number,z:number){
+ return (x:number,z:number)=>{
   let yes=false;
   for(let i=0,j=lake.length-1;i<lake.length;j=i++){
    const a=lake[i],b=lake[j];
@@ -119,29 +126,44 @@ export function harbour(k:Kit){
   }
   return yes;
  }
- const occupied:XY[]=[];
+}
+function marina(k:Kit,simple:boolean){
+ const inside=insideLake(k),occupied:XY[]=[];
  for(const [i,[a,b]] of axes.entries())front(k,a,b,L=>{
   const dx=(a[0]-b[0])/L,dz=(a[1]-b[1])/L;
   const ramp=i>=7&&i<=9;
   const {width,offset}=deck(k,L,i);
-  if(ramp)gangway(k);
-  if(i<4)k.at([offset,0,0],0,()=>portStage(k,i,L-offset));
-  k.fine(local=>{
-   for(let u=.6+offset;u<L;u+=.44)local.box([u,.706,0],[.023,.016,width],0x837b68);
-  });
-  for(const s of [-1,1]){
-   k.box([(L+offset)/2,.44,width*.5*s],[L-offset,.18,.113],iron);
-   for(let u=ramp?16:i<4?offset+8.6:2.2;u<L;u+=4.2){
-    k.post([u,.768,width*.413*s],.059,.052,.15,iron,6);
-    k.box([u,.856,width*.413*s],[.33,.056,.082],iron);
+  if(simple){
+   // Approximate the paddle steamer at the same berth as portStage.
+   if(i===2)k.at([offset+24,0,-8.1],0,()=>{
+    k.box([1,.8,0],[44,1.7,6],cream);
+    k.box([-1,2.8,0],[31,2.3,4.6],glass);
+    k.box([-1,4,0],[33,.35,6],cream);
+    k.box([-6,5,0],[21,2,5],cream);
+    k.box([0,7,0],[2,6,2],0xdc9932);
+    k.box([0,9.5,0],[2,2,2],iron);
+    k.box([16,6,0],[.2,10,.2],iron);
+   });
+  }else{
+   if(ramp)gangway(k);
+   if(i<4)k.at([offset,0,0],0,()=>portStage(k,i,L-offset));
+   k.fine(local=>{
+    for(let u=.6+offset;u<L;u+=.44)local.box([u,.706,0],[.023,.016,width],0x837b68);
+   });
+   for(const s of [-1,1]){
+    k.box([(L+offset)/2,.44,width*.5*s],[L-offset,.18,.113],iron);
+    for(let u=ramp?16:i<4?offset+8.6:2.2;u<L;u+=4.2){
+     k.post([u,.768,width*.413*s],.059,.052,.15,iron,6);
+     k.box([u,.856,width*.413*s],[.33,.056,.082],iron);
+    }
    }
-  }
-  for(let u=1;u<L;u+=8.4){
-   if(u<offset||(i<4&&u<offset+8))continue;
-   for(const d of [-1,1])k.post([u,.15,d*width*.49],.15,.14,1.91,iron,8);
-   if((u<2&&!ramp)||u>L-9){
-    k.lamp(u,.7,0,2.6);
-    k.add(new T.TorusGeometry(.29,.077,6,16),[u,1.43,.14],0xcf5325);
+   for(let u=1;u<L;u+=8.4){
+    if(u<offset||(i<4&&u<offset+8))continue;
+    for(const d of [-1,1])k.post([u,.15,d*width*.49],.15,.14,1.91,iron,8);
+    if((u<2&&!ramp)||u>L-9){
+     k.lamp(u,.7,0,2.6);
+     k.add(new T.TorusGeometry(.29,.077,6,16),[u,1.43,.14],0xcf5325);
+    }
    }
   }
   for(let u=3;u<L-2;u+=4.2)for(const side of [-1,1]){
@@ -159,6 +181,13 @@ export function harbour(k:Kit){
    if(i===3||(i===2&&side<0)||(i<4&&u<offset+9)||(ramp&&u<14.7)){
     k.random();k.random();k.random();continue;
    }
+   if(simple){
+    k.random();k.random();
+    k.box([u,.36,side*(off+length*.45)],[beam*.86,.78,length*.9],0xf2efe4);
+    k.box([u,1.07,side*(off+length*.42)],[beam*.68,.65,length*.46],0x506781);
+    if(k.random()<.49)k.box([u,length*.65,side*(off+length*.56)],[.1,length*1.29,.1],cream);
+    continue;
+   }
    k.at([u,0,side*off],side>0?0:Math.PI,()=>hull(k,length,beam));
    if(i<4)for(const d of [-1,1]){
     const x=u+d*1.52;
@@ -167,9 +196,6 @@ export function harbour(k:Kit){
    }
   }
  });
- for(const [x,z] of [[282,-1],[289,10],[296,21],[303,32],[310,43],[334.8,-48.3],[352,-60],[403,-91],[503,-73],[515,-81]])
-  if(!inside(x,z))k.trees.push([x,z,3.6]);
- breakwater(k);
 }
 function deck(k:Kit,L:number,i:number){
  const width=i<4?3.5:1.8,offset=quayOffsets[i]??(i>=7&&i<=9?3:0);

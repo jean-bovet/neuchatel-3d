@@ -1,4 +1,4 @@
-import {Box3,Group,InstancedMesh,Mesh,type Object3D,type PerspectiveCamera} from 'three';
+import {Box3,Frustum,Group,InstancedMesh,Matrix4,Mesh,Quaternion,Vector3,type Object3D,type PerspectiveCamera} from 'three';
 import type {Geography} from '../geography';
 import type {PreparedPlace} from './architecture';
 import {Kit,type PlaceFinishes} from './kit';
@@ -13,15 +13,20 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
  const fittings=new Group();
  fittings.name='harbour fittings';
  parent.add(fallback,fittings);
- const box=new Box3();
- let main:Group|undefined,worker:Worker|undefined,frame=0,timer=0;
- let near=false,wanted=false,failed=false;
+ const box=new Box3(),bounds=new Box3().setFromObject(fallback);
+ const frustum=new Frustum(),projection=new Matrix4();
+ const eye=new Vector3(),rotation=new Quaternion();
+ const pause=Number(new URLSearchParams(location.search).get('portPause')??150);
+ let main:Group|undefined,worker:Worker|undefined,timer=0,alarm=0;
+ let pending:PreparedPlace|undefined,kit:Kit|undefined;
+ let near=false,failed=false,lastMove=0,fov=0;
  function stop(){
   worker?.terminate();
   worker=undefined;
   clearTimeout(timer);
-  cancelAnimationFrame(frame);
-  frame=0;
+  clearTimeout(alarm);
+  pending=undefined;
+  kit=undefined;
  }
  function retire(group:Object3D){
   group.removeFromParent();
@@ -49,35 +54,33 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
     const detail:PreparedPlace|undefined=data?.places?.harbour;
     if(!detail?.batches.solid||!detail.close?.batches.solid||!detail.rocks)return fail();
     stop();
-    // One merged group per animation frame. The next render uploads its
-    // buffers before the second group is attached.
-    frame=requestAnimationFrame(()=>{
-     const kit=new Kit(g,detail);
-     main=kit.build('harbour',night,pool);
-     parent.add(main);
-     fallback.visible=false;
-     refresh();
-     frame=requestAnimationFrame(()=>{
-      frame=0;
-      const group=kit.close!.build('harbour fittings',night,pool);
-      fittings.add(group);
-      box.setFromObject(group);
-      near=true;
-      refresh();
-      performance.measure('harbour-attached',{start});
-     });
-    });
+    pending=detail;
+    refresh();
    };
   }catch{fail();}
  }
- return (camera:PerspectiveCamera,maximum:boolean,moving:boolean)=>{
-  const {x,y,z}=camera.position;
-  const distance=Math.hypot(x-405,y,z+30);
-  const enter=phone?215:520;
-  if(distance>enter+(wanted?55:0)){
-   if(!wanted)return;
-   wanted=failed=false;
+ let started=0;
+ return (camera:PerspectiveCamera,maximum:boolean,moving:boolean,destination:string|undefined,navigating:boolean)=>{
+  const now=performance.now();
+  const scripted=destination!==undefined;
+  const explicit=scripted&&['harbour','port','pontons','portquay','portplace','portwater','portterrace'].includes(destination);
+  // Accumulate sub-threshold damping. Shadow redraws can mask the moving flag.
+  const changed=eye.distanceToSquared(camera.position)>.01||
+   Math.abs(rotation.dot(camera.quaternion))<.9999999||Math.abs(fov-camera.fov)>.03;
+  if(scripted||changed){
+   eye.copy(camera.position);
+   rotation.copy(camera.quaternion);
+   fov=camera.fov;
+   lastMove=now;
+  }
+  // Require a visible basin and a 7 m boat spanning roughly 2% of view height.
+  const span=2*bounds.distanceToPoint(camera.position)*Math.tan(camera.fov*Math.PI/360);
+  const visible=parent.visible&&span<(main?390:350)&&
+   frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)).intersectsBox(bounds);
+  if(!explicit&&(scripted||!visible||changed&&(moving||navigating))){
+   failed=false;
    stop();
+   if(visible&&!scripted)alarm=window.setTimeout(refresh,pause);
    if(main){
     retire(main);
     main=undefined;
@@ -87,8 +90,36 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
    }
    return;
   }
-  wanted=true;
-  if(!main&&!worker&&!frame&&!failed)request();
+  const remaining=lastMove+pause-now;
+  if(explicit||remaining<=0){
+   if(!main&&!pending&&!worker&&!failed){
+    started=now;
+    request();
+   }
+  }
+  if(scripted)return;
+  if(remaining>0){
+   clearTimeout(alarm);
+   alarm=window.setTimeout(refresh,Math.ceil(remaining));
+   return;
+  }
+  // Commit one group per actual city render, also when the viewer was asleep.
+  if(pending){
+   kit=new Kit(g,pending);
+   pending=undefined;
+   main=kit.build('harbour',night,pool);
+   parent.add(main);
+   fallback.visible=false;
+   refresh();
+  }else if(kit){
+   const group=kit.close!.build('harbour fittings',night,pool);
+   kit=undefined;
+   fittings.add(group);
+   box.setFromObject(group);
+   near=true;
+   refresh();
+   performance.measure('harbour-attached',{start:started});
+  }
   if(!phone&&fittings.children.length){
    const d=box.distanceToPoint(camera.position)*Math.tan(camera.fov*Math.PI/360)/.445;
    near=d<(near?240:215);

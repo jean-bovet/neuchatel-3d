@@ -303,7 +303,7 @@ async function init(){try{
  sceneDetail=(camera,moving,maximum)=>{
   trees(camera,moving,maximum);
   vegetation.updateCrowns(camera,moving&&!maximum);
-  fittings(camera,maximum,moving);
+  fittings(camera,maximum,moving,tourInput.checked?'':transition?.name,wasMoving);
  };
  setSeason(layers.vegetation,dateInput.value);
  await stage('Adding lights and street details','lights');
