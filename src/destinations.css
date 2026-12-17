@@ -36,7 +36,7 @@
 #destinations input::placeholder{color:#c8d4d1}
 #destinations footer{color:#bfd1d1;font-size:11px;text-align:center;padding-top:8px}
 .share-view{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:6px}
-.share-view button{font-size:14px;min-height:44px;padding:6px 10px}
+.share-view button{width:44px;height:44px;padding:0;display:grid;place-items:center}
 .share-view textarea{width:100%;resize:none}
 #options{flex:1;overflow:auto;overscroll-behavior:contain;padding:7px;scroll-padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-content:start;scrollbar-width:thin}
 #options[data-page=home]{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}

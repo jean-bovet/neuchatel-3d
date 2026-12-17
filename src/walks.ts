@@ -19,10 +19,12 @@ export function guidedWalks(views:object,menu:HTMLSelectElement){
   b.textContent=label;b.onclick=action;parent.append(b);return b;
  }
  function reset(open:boolean){
+  panel.hidden=import.meta.env.PROD&&!open;
   panel.replaceChildren();panel.classList.toggle('open',open);
  }
  function collapse(focus=false){
   reset(false);
+  if(panel.hidden)return;
   const b=button(active?labels.resume:labels.walks,()=>active?select(active):showMenu());
   if(focus)b.focus();
  }

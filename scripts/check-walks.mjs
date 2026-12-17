@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {createServer} from 'vite';
 
 const stages=JSON.parse(readFileSync('src/stages.json','utf8'));
 const town=['puryest','seyonbas','hallesouest','ruechateau'];
 const schools=['latin','promenade','terreaux'];
 if(stages.some(s=>s.id==='parcs'))schools.push('parcs');
-const server=await preview({preview:{host:'127.0.0.1',port:4193,strictPort:true}});
+const server=await createServer({server:{host:'127.0.0.1',port:4193,strictPort:true}});
+await server.listen();
 const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
 try{
  for(const locale of ['en','de','fr','it']){

@@ -24,6 +24,7 @@ async function open(lang,mobile,url=origin){
  });
  await page.goto(url);
  await page.waitForSelector('#startup',{state:'detached'});
+ assert.equal(await page.locator('#walks button:visible').count(),0);
  assert.equal(await page.getAttribute('html','lang'),lang);
  assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/addresses.json'))),false);
  return page;
@@ -53,6 +54,13 @@ try{
   const [from,to]=mobile?['fr','en']:['de','it'];
   const page=await open(from,mobile);
   await page.click('#browse-places');
+  const icons=page.locator('.share-view button');
+  assert.equal(await icons.count(),2);
+  for(const button of await icons.all()){
+   assert.ok(await button.getAttribute('aria-label'));
+   assert.equal(await button.textContent(),'');
+   assert.equal(await button.locator('svg').count(),1);
+  }
   await page.locator('#options button').filter({hasText:'Les Parcs · Les Valangines'}).click();
   await page.getByText('Les Parcs',{exact:true}).click();
   assert.ok(page.url().endsWith('#lesparcs'));

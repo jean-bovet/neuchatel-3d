@@ -31,22 +31,32 @@ export function shareView(snapshot:()=>Snapshot){
  manual.readOnly=true;
  manual.setAttribute('aria-label',findText('copy'));
  manual.hidden=true;
- share.textContent=findText('share');
- copy.textContent=findText('copy');
+ const paths={
+  share:'M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2',
+  copy:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19',
+  copied:'M4 12l5 5L20 6'
+ };
+ function icon(button:HTMLButtonElement,key:keyof typeof paths){
+  button.title=findText(key);
+  button.setAttribute('aria-label',button.title);
+  button.innerHTML=`<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+ }
+ icon(share,'share');
+ icon(copy,'copy');
  copy.setAttribute('aria-live','polite');
  if(navigator.share!==undefined)row.append(share);
  row.append(copy,manual);
  dialog.querySelector('footer')!.before(row);
  function reset(){
   manual.hidden=true;
-  copy.textContent=findText('copy');
+  icon(copy,'copy');
  }
  dialog.addEventListener('close',reset);
  async function write(url:string){
   reset();
   try{
    await navigator.clipboard.writeText(url);
-   copy.textContent=findText('copied');
+   icon(copy,'copied');
   }catch{
    manual.value=url;manual.hidden=false;manual.focus();manual.select();
   }
