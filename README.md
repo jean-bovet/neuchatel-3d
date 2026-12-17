@@ -30,6 +30,10 @@ npm run preview
 
 The tests load the production viewer with compressed and fallback data and check the downloadable source and credits. Serve `dist/` at the root of a domain. Paths such as `/data/` assume a root deployment.
 
+`npm test` also guards performance against the limits in `perf-budgets.json`. It checks the size of every built file and image, the files a desktop and a phone download at startup, and the draw calls, triangles, geometry and texture counts of a settled frame on two fixed views. It prints startup times and memory for information only, because they vary by machine. The browser checks need a GPU, so run `npm test` locally before merging to `main`. The Pages workflow repeats the size check alone.
+
+A check fails above its limit. Fix the regression, or record a new limit with `node scripts/check-budgets.mjs --update` or `node scripts/check-performance.mjs --update` and give the reason in the commit. Tighten the limits the same way in the commit that makes something smaller.
+
 The build prepares static architectural details and verifies their geometry against the live generators. A worker expands the compressed shapes during startup. The viewer falls back to live construction if the worker is unavailable or late. Add `?performance=1` to open the report and check **Prebuilt areas**. In development this also enables the archive generated at server startup. Restart the development server after changing geometry to refresh that archive. Ordinary development views use live construction.
 
 The build generates notices and a separate map-source download from the included data, TypeScript and Python sources. Review these inputs before distributing a modified build. Python preprocessing scripts document the data pipeline. Some steps require external downloads and local source caches. They are optional for viewing the city.

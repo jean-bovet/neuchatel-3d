@@ -55,6 +55,8 @@ jobs:
           for (const name of JSON.parse(readFileSync('src/packed.json','utf8')))
             assert(gunzipSync(read('data/' + name + '.pack')).equals(read('data/' + name)), name);
           JS
+      - name: Check size budgets
+        run: node scripts/check-budgets.mjs
       - name: Upload only the built site
         if: inputs.publish
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
