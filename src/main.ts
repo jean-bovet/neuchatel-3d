@@ -268,9 +268,9 @@ async function init(){try{
  layers.buildings=loadBuildings(district,geography,measured);
  const prepared=await architecture();
  const placesStart=performance.now();
- const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,phone?()=>{
+ const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,()=>{
   pipeline.sceneChanged();renderer.shadowMap.needsUpdate=true;wake();
- }:undefined);
+ },phone);
  performance.measure('city-places',{start:placesStart});
  const finishingStart=performance.now();
  // Keep the measured skyline and waterfront in the moving lake reflection.

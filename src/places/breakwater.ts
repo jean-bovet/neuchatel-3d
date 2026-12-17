@@ -26,6 +26,15 @@ function light(k:Kit,x:number,z:number,base:number,red:boolean){
  });
 }
 
+export function breakwaterGround(k:Kit){
+ walk(k,south,6.5,0xbab3a6,.382);
+ walk(k,south,3.42,0x878888,.413,'asphalt');
+ for(const path of [east,quay]){
+  walk(k,path,4.57,0xc7bcaa,.36);
+  walk(k,path,3.94,0x938f87,.384,'asphalt');
+ }
+}
+
 export function breakwater(k:Kit){
  const rocks=portRocks();
  const rock=new T.Object3D(),tint=new T.Color();
@@ -39,8 +48,7 @@ export function breakwater(k:Kit){
   const wet=y<.8;
   rocks.setColorAt(n,tint.setHSL(.076+k.random()*.05,.058+k.random()*.092,(wet?.104:.184)+k.random()*.19));
  };
- walk(k,south,6.5,0xbab3a6,.382);
- walk(k,south,3.42,0x878888,.413,'asphalt');
+ breakwaterGround(k);
  for(let i=1;i<south.length;i++){
   const a=south[i],b=south[i-1],length=Math.hypot(a[0]-b[0],a[1]-b[1]);
   const dx=(a[0]-b[0])/length,dz=(a[1]-b[1])/length;
@@ -65,8 +73,6 @@ export function breakwater(k:Kit){
   place(569+Math.sin(a)*r,1.88-.456*j+k.random()*.29,80+Math.cos(a)*r);
  }
  for(const path of [east,quay]){
-  walk(k,path,4.57,0xc7bcaa,.36);
-  walk(k,path,3.94,0x938f87,.384,'asphalt');
   for(let i=1;i<path.length;i++)front(k,path[i],path[i-1],L=>{
    const n=Math.ceil(L/1.34);
    for(let j=0;j<n;j++){

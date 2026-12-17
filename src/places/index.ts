@@ -27,6 +27,8 @@ import {duerrenmatt,observatoire} from './science';
 import {canons,cercle,union,passage,justice} from './historic';
 import {diesseTower} from './diesseTower';
 import {harbour} from './harbour';
+import {harbourPilot} from './harbourPilot';
+import {breakwaterGround} from './breakwater';
 import {restaurant,cafebain,restaurantGrade} from './restaurant';
 import {galets} from './galets';
 import {stopSigns} from './streets';
@@ -156,7 +158,7 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
    refresh();
   }
   if(queued)return;
-  const next=nearest.find(p=>!active.has(p.id));
+  const next=nearest.find(p=>!active.has(p.id)&&!(import.meta.env.VITE_PORT_PILOT==='1'&&p.id==='harbour'));
   if(!next)return;
   // Give the browser a chance to present each frame between generators.
   queued=requestAnimationFrame(()=>{
@@ -173,14 +175,24 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
  };
 }
 
-export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared?:Record<string,PreparedPlace>,refresh?:()=>void){
+export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared:Record<string,PreparedPlace>|undefined,refresh:()=>void,phone:boolean){
  const pool:PlaceFinishes=new Map();
- const update=refresh&&nearbyPlaces(g,buildings,night,refresh,pool);
+ const update=phone&&nearbyPlaces(g,buildings,night,refresh,pool);
+ let pilot:ReturnType<typeof harbourPilot>|undefined;
  const fine:{group:Object3D;box:Box3;near:boolean}[]=[];
  for(const view of places){
   if(!makers[view.id])continue;
   const start=performance.now();
   const baked=prepared?.[view.id];
+  if(import.meta.env.VITE_PORT_PILOT==='1'&&view.id==='harbour'){
+   pilot=harbourPilot(g,buildings,night,pool,phone,refresh);
+   const base=new Kit(g,baked);
+   if(!base.ground)breakwaterGround(base);
+   roads.add(base.ground!.build('harbour paving',night,pool));
+   trees.push(...base.trees);
+   performance.measure('city-place-harbour',{start});
+   continue;
+  }
   const kit=baked?new Kit(g,baked):makePlace(view.id,g);
   const deferred=update&&staticPlaces.includes(view.id);
   if(!deferred)signs(buildings,view.id,kit);
@@ -198,7 +210,8 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   performance.measure('city-place-'+view.id,{start});
  }
  return (camera:PerspectiveCamera,maximum:boolean,moving:boolean)=>{
-  update?.(camera,moving);
+  if(update)update(camera,moving);
+  pilot?.(camera,maximum,moving);
   const scale=Math.tan(camera.fov*Math.PI/360)/.445;
   for(const item of fine){
    const {group,box}=item;

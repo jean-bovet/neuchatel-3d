@@ -104,6 +104,9 @@ function gangway(k:Kit){
  });
 }
 
+export function harbourDecks(k:Kit){
+ for(const [i,[a,b]] of axes.entries())front(k,a,b,L=>deck(k,L,i));
+}
 export function harbour(k:Kit){
  landing(k);
  portQuay(k);
@@ -118,11 +121,9 @@ export function harbour(k:Kit){
  }
  const occupied:XY[]=[];
  for(const [i,[a,b]] of axes.entries())front(k,a,b,L=>{
-  const width=i<4?3.5:1.8,dx=(a[0]-b[0])/L,dz=(a[1]-b[1])/L;
+  const dx=(a[0]-b[0])/L,dz=(a[1]-b[1])/L;
   const ramp=i>=7&&i<=9;
-  const offset=quayOffsets[i]??(ramp?3:0);
-  k.box([(L+offset)/2,.29,0],[L-offset,.58,width],0x6c726d);
-  k.box([(L+offset)/2,.63,0],[L-offset,.14,width+.11],0xc4b69c);
+  const {width,offset}=deck(k,L,i);
   if(ramp)gangway(k);
   if(i<4)k.at([offset,0,0],0,()=>portStage(k,i,L-offset));
   k.fine(local=>{
@@ -169,4 +170,10 @@ export function harbour(k:Kit){
  for(const [x,z] of [[282,-1],[289,10],[296,21],[303,32],[310,43],[334.8,-48.3],[352,-60],[403,-91],[503,-73],[515,-81]])
   if(!inside(x,z))k.trees.push([x,z,3.6]);
  breakwater(k);
+}
+function deck(k:Kit,L:number,i:number){
+ const width=i<4?3.5:1.8,offset=quayOffsets[i]??(i>=7&&i<=9?3:0);
+ k.box([(L+offset)/2,.29,0],[L-offset,.58,width],0x6c726d);
+ k.box([(L+offset)/2,.63,0],[L-offset,.14,width+.11],0xc4b69c);
+ return {width,offset};
 }

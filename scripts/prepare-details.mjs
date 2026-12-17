@@ -90,10 +90,16 @@ try{
   if(kit.ground)result.ground=encode(kit.ground);
   return result;
  }
+ function reset(){
+  chunks.length=shapes.length=bytes=0;
+  templates.clear();attributes.clear();byIdentity=new WeakMap();
+ }
+ const pilot=process.env.VITE_PORT_PILOT==='1';
  const places={};
  for(const id of staticPlaces){
   const kit=makePlace(id,g);
-  places[id]=encode(kit);
+  const {trees,lamps,ground}=kit;
+  places[id]=pilot&&id==='harbour'?{trees,lamps,batches:{},ground:encode(ground)}:encode(kit);
   originals.set(id,kit);
  }
  function serialize(plans){
@@ -123,15 +129,39 @@ try{
   if(kit.close)verify(id,kit.close,prepared.close);
   if(kit.ground)verify(id,kit.ground,prepared.ground);
  }
- for(const [id,kit] of originals)verify(id,kit,decoded[id]);
+ for(const [id,kit] of originals){
+  if(pilot&&id==='harbour')verify(id,kit.ground,decoded[id].ground);
+  else verify(id,kit,decoded[id]);
+ }
  console.log(staticPlaces.length,'places',shapes.length,'templates',archive.length,'→',packed.length,'bytes');
  mkdirSync('.generated',{recursive:true});
  writeFileSync('.generated/architecture.pack',packed);
+ if(pilot){
+  reset();
+  const kit=originals.get('harbour');
+  const detail=encode({...kit,ground:undefined,trees:[],lamps:[]});
+  const raw=serialize({harbour:detail});
+  const compressed=gzipSync(raw,{level:9,memLevel:7});
+  const restored=gunzipSync(compressed);
+  assert.ok(restored.equals(raw));
+  const buffers=[];
+  const {harbour}=unpackArchitecture(restored.buffer.slice(restored.byteOffset,restored.byteOffset+restored.length),buffers);
+  verify('harbour',{...kit,ground:undefined},harbour);
+  const rocks=kit.details[0];
+  assert.deepEqual(harbour.rocks.matrices,rocks.instanceMatrix.array.slice(0,rocks.count*16));
+  assert.deepEqual(harbour.rocks.colors,rocks.instanceColor.array.slice(0,rocks.count*3));
+  const size=buffers.reduce((sum,b)=>sum+b.byteLength,0);
+  assert.ok(size<=20_000_000);
+  console.log('Harbour detail',size,'expanded bytes,',compressed.length,'packed');
+  writeFileSync('.generated/harbour.pack',compressed);
+ }else{
+  // Vite resolves asset URLs before eliminating the disabled worker path.
+  writeFileSync('.generated/harbour.pack',Buffer.alloc(0));
+ }
 
  // Keep paving, trees and lamps available everywhere on a phone. The viewer
  // generates building details only for places near the camera.
- chunks.length=shapes.length=bytes=0;
- templates.clear();attributes.clear();byIdentity=new WeakMap();
+ reset();
  const base={};
  for(const [id,kit] of originals){
   const {trees,lamps,ground}=kit;
