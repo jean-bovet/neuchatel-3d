@@ -21,6 +21,8 @@ On touchscreens, choose Free flight in Settings. Drag to look around, spread two
 
 ## Build and test
 
+After building, run `npm run benchmark:navigation` on a GPU to compare orbit, zoom and forward flight on desktop and an emulated phone. Each route warms up for 12 rendered frames and samples 60 more. Compare repeated runs on the same machine at the same render scale. The output includes FPS, 95th percentile frame time in milliseconds, mean triangles and draw calls per frame, and distinct scene materials. Phone navigation is capped at 30 FPS.
+
 ```sh
 npm run build
 npx playwright install chromium
