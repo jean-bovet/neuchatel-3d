@@ -47,6 +47,10 @@ try{
   }),'Terrain must remain complete for picking after rendering');
   assert.ok(await page.evaluate(()=>neuchatel.layers.buildings.getObjectByName('bcn solid')?.geometry.attributes.position.count>0));
   assert.ok(await page.evaluate(()=>{
+   const finish=id=>neuchatel.layers.buildings.getObjectByName(id+' solid').material;
+   return finish('halles')===finish('latin')&&finish('bcn')!==finish('latin')&&finish('gare')!==finish('latin');
+  }),'Only matching landmark finishes should share a material');
+  assert.ok(await page.evaluate(()=>{
    const group=neuchatel.layers.buildings;
    return ['halles','latin','poste','cadran','ville','rivage','rouge','mah',
     'dupeyrou','temple','prison','canons','cercle','tourelle','uni','passage','justice',
@@ -368,6 +372,7 @@ try{
  await recovery.tap('#settings');
  await recovery.selectOption('#navigation','orbit');
  await recovery.tap('#settings');
+ let stone;
  for(const id of ['caves','gare','caves']){
   await recovery.evaluate(id=>neuchatel.goTo(id),id);
   await recovery.waitForFunction(id=>{
@@ -376,6 +381,17 @@ try{
     !group.getObjectByName((id==='gare'?'caves':'gare')+' solid')&&
     document.querySelector('#status').textContent.includes('At rest');
   },id);
+  if(id==='caves'){
+   if(!stone)stone=await recovery.evaluateHandle(()=>{
+    const material=neuchatel.layers.buildings.getObjectByName('caves solid').material;
+    const state={material,disposed:false};
+    material.addEventListener('dispose',()=>{state.disposed=true;});
+    return state;
+   });
+   else assert.ok(await stone.evaluate(({material,disposed})=>!disposed&&
+    neuchatel.layers.buildings.getObjectByName('caves solid').material===material),
+    'Returning to a landmark should reuse the live shared material');
+  }
  }
  assert.deepEqual(phoneErrors,[]);
  await recovery.close();

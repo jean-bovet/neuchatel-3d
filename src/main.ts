@@ -228,7 +228,9 @@ async function init(){try{
  layers.buildings=loadBuildings(district,geography,measured);
  const prepared=await architecture();
  const placesStart=performance.now();
- const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,phone?()=>{renderer.shadowMap.needsUpdate=true;wake();}:undefined);
+ const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,phone?()=>{
+  pipeline.sceneChanged();renderer.shadowMap.needsUpdate=true;wake();
+ }:undefined);
  performance.measure('city-places',{start:placesStart});
  const finishingStart=performance.now();
  // Keep the measured skyline and waterfront in the moving lake reflection.
@@ -270,10 +272,15 @@ async function init(){try{
  activity.group.add(stationTrain(geography,buildingNight));
  activity.group.add(streetLanterns(geography));
  for(const [name,object] of Object.entries(layers))if(name!=='water')scene.add(object);
+ pipeline.sceneChanged();
  await stage('Compiling shaders and drawing the city','draw');
  renderer.shadowMap.needsUpdate=true;ready=true;
  previewMonument();
- void regionalTerrain.then(terrain=>{layers.distant=terrain;terrain.visible=document.querySelector<HTMLInputElement>('[data-layer="terrain"]')!.checked;scene.add(terrain);wake();}).catch(error=>console.error('Regional terrain could not load',error));
+ void regionalTerrain.then(terrain=>{
+  layers.distant=terrain;
+  terrain.visible=document.querySelector<HTMLInputElement>('[data-layer="terrain"]')!.checked;
+  scene.add(terrain);pipeline.sceneChanged();wake();
+ }).catch(error=>console.error('Regional terrain could not load',error));
  wake();
  }catch(error){startup.fail();console.error(error);}}
 void init();

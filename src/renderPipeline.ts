@@ -12,6 +12,18 @@ interface Options {excludeFromAO:()=>THREE.Object3D[]}
 /** Keep expensive geometry AO below the presentation resolution. */
 class CityAO extends GTAOPass {
  private readonly hidden:THREE.Object3D[]=[];
+ private excluded?:THREE.Object3D[];
+ invalidate(){this.excluded=undefined;}
+ private collectExclusions(){
+  const objects=this.exclusions();
+  // Include currently hidden layers so changing visibility needs no rescan.
+  this.scene.traverse(object=>{
+   if(!(object instanceof THREE.Mesh))return;
+   const material=object.material;
+   if(Array.isArray(material)?material.some(m=>m.transparent):material.transparent)objects.push(object);
+  });
+  return objects;
+ }
  resolutionScale=.5;
  constructor(scene:THREE.Scene,camera:THREE.PerspectiveCamera,private exclusions:()=>THREE.Object3D[]){
   super(scene,camera,1,1);
@@ -25,13 +37,9 @@ class CityAO extends GTAOPass {
  override setSize(width:number,height:number){super.setSize(Math.max(1,Math.round(width*(this.resolutionScale??.5))),Math.max(1,Math.round(height*(this.resolutionScale??.5))));}
  override render(renderer:THREE.WebGLRenderer,write:THREE.WebGLRenderTarget,read:THREE.WebGLRenderTarget,delta:number,mask:boolean){
   const hidden=this.hidden;
-  const exclude=(object:THREE.Object3D)=>{if(object.visible){hidden.push(object);object.visible=false;}};
-  for(const object of this.exclusions())exclude(object);
-  this.scene.traverseVisible(object=>{
-   if(!(object instanceof THREE.Mesh))return;
-   const material=object.material;
-   if(Array.isArray(material)?material.some(m=>m.transparent):material.transparent)exclude(object);
-  });
+  for(const object of this.excluded??=this.collectExclusions()){
+   if(object.visible){hidden.push(object);object.visible=false;}
+  }
   // A Reflector must not run onBeforeRender while MeshNormalMaterial overrides
   // the scene: its recursive render would replace the lake's colour reflection.
   try{super.render(renderer,write,read,delta,mask);}finally{
@@ -98,7 +106,7 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
   }
   try{composer.render();}finally{ao.enabled=detailed;bloom.enabled=glow;}
  }
- return {render,resize,setQuality,setNight,setEffects,
+ return {render,resize,setQuality,setNight,setEffects,sceneChanged:()=>ao.invalidate(),
   get renderScale(){return renderScale;},
   get quality(){return quality;},
   dispose(){renderPass.dispose();ao.dispose();bloom.dispose();antialias.dispose();output.dispose();composer.dispose();}

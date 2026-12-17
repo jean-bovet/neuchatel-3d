@@ -1,6 +1,6 @@
 import type {Geography} from '../geography';
 import {Box3,Group,InstancedMesh,Mesh,type Object3D,type PerspectiveCamera} from 'three';
-import {Kit,type Maker} from './kit';
+import {Kit,type PlaceFinishes,type Maker} from './kit';
 import {staticPlaces,type PreparedPlace} from './architecture';
 import {cloister} from './cloister';
 import views from '../stages.json';
@@ -105,7 +105,7 @@ function signs(parent:Object3D,id:string,kit:Kit){
 
 // Each generated place owns its merged meshes and sign textures. Keep the
 // measured city in the scene and retire only the decorative overlays.
-function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void){
+function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void,pool:PlaceFinishes){
  const candidates=places.filter(view=>staticPlaces.includes(view.id));
  const active=new Map<string,Group>();
  let queued=0;
@@ -119,11 +119,14 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   for(const [id,group] of active){
    if(nearest.some(p=>p.id===id))continue;
    buildings.remove(group);active.delete(id);
+   const retained=new Set(pool.values());
    group.traverse(object=>{
     if(!(object instanceof Mesh))return;
     object.geometry.dispose();
-    object.material.map?.dispose();
-    object.material.dispose();
+    if(!retained.has(object.material)){
+     object.material.map?.dispose();
+     object.material.dispose();
+    }
     if(object instanceof InstancedMesh)object.dispose();
    });
    refresh();
@@ -136,8 +139,8 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
    queued=0;
    const kit=makePlace(next.id,g),group=new Group();
    signs(group,next.id,kit);
-   group.add(kit.build(next.id,night));
-   if(kit.close)group.add(kit.close.build(next.id+' fittings',night));
+   group.add(kit.build(next.id,night,pool));
+   if(kit.close)group.add(kit.close.build(next.id+' fittings',night,pool));
    buildings.add(group);active.set(next.id,group);
    refresh();
   });
@@ -145,7 +148,8 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
 }
 
 export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared?:Record<string,PreparedPlace>,refresh?:()=>void){
- const update=refresh&&nearbyPlaces(g,buildings,night,refresh);
+ const pool:PlaceFinishes=new Map();
+ const update=refresh&&nearbyPlaces(g,buildings,night,refresh,pool);
  const fine:{group:Object3D;box:Box3;near:boolean}[]=[];
  for(const view of places){
   if(!makers[view.id])continue;
@@ -155,10 +159,10 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   const deferred=update&&staticPlaces.includes(view.id);
   if(!deferred)signs(buildings,view.id,kit);
   trees.push(...kit.trees);
-  if(kit.ground)roads.add(kit.ground.build(view.id+' paving',night));
-  if(!deferred)buildings.add(kit.build(view.id,night));
+  if(kit.ground)roads.add(kit.ground.build(view.id+' paving',night,pool));
+  if(!deferred)buildings.add(kit.build(view.id,night,pool));
   if(!deferred&&kit.close){
-   const group=kit.close.build(view.id+' fittings',night);
+   const group=kit.close.build(view.id+' fittings',night,pool);
    fine.push({group,box:new Box3().setFromObject(group),near:true});
    buildings.add(group);
   }

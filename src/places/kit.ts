@@ -14,6 +14,9 @@ export type Finish='solid'|'pane'|'glass'|'lamp'|'leaves'|'asphalt';
 export type Maker=(kit:Kit)=>void;
 const V=T.Vector3;
 
+// Only static places opt in. Vehicles customize their own shader uniforms.
+export type PlaceFinishes=Map<string,T.MeshStandardMaterial>;
+
 /** Local x is right and +z faces the viewer. Units are metres. */
 export class Kit {
  details:T.Object3D[]=[];
@@ -108,7 +111,7 @@ export class Kit {
    for(let i=0;i<3;i++)this.box([0,.67+i*.134,-.25-i*.029],[1.92,.106,.048],oak);
   });
  }
- build(name:string,night:{value:number}){
+ build(name:string,night:{value:number},pool?:PlaceFinishes){
   const group=new T.Group();group.name=name;
   if(this.details.length)group.add(...this.details);
   for(const kind of Object.keys(this.batches) as Finish[]){
@@ -120,11 +123,23 @@ export class Kit {
     for(const name of ['position','normal','color'] as const)
      geometry.setAttribute(name,new T.BufferAttribute(baked[name],3));
    }
+   const mesh=new T.Mesh(geometry,finish(name,kind,night,pool));
+   mesh.name=name+' '+kind;mesh.castShadow=!name.endsWith(' paving')&&(kind==='solid'||kind==='leaves');mesh.receiveShadow=true;
+   group.add(mesh);
+  }
+  return group;
+ }
+}
+
+function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes){
+   const paving=name.endsWith(' paving');
+   const limestone=['bcn','halles','latin','poste','cadran','ville','mah','dupeyrou','temple','uni','cercle','tourelle','justice','terreaux','nature','caves'].includes(name)&&kind==='solid';
+   const key=kind+(paving?'-paving':limestone?name==='bcn'?'-bank':'-stone':'');
+   const existing=pool?.get(key);
+   if(existing)return existing;
    const glazed=kind==='pane'||kind==='glass';
    const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:glazed?.25:.89});
    material.shadowSide=T.BackSide;
-   const paving=name.endsWith(' paving');
-   const limestone=['bcn','halles','latin','poste','cadran','ville','mah','dupeyrou','temple','uni','cercle','tourelle','justice','terreaux','nature','caves'].includes(name)&&kind==='solid';
    material.customProgramCacheKey=()=>'place-'+kind+paving+limestone;
    material.onBeforeCompile=s=>{
     s.uniforms.uDusk=night;
@@ -173,9 +188,6 @@ export class Kit {
       totalEmissiveRadiance+=windowSky(vPlace,inverseTransformDirection(normal,viewMatrix),uDusk);`);
    };
    if(paving)litGround(material);
-   const mesh=new T.Mesh(geometry,material);mesh.name=name+' '+kind;mesh.castShadow=!paving&&(kind==='solid'||kind==='leaves');mesh.receiveShadow=true;
-   group.add(mesh);
-  }
-  return group;
- }
+   pool?.set(key,material);
+   return material;
 }
