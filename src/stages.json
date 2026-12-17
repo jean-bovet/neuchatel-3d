@@ -1,4 +1,8 @@
 [
+ {"id":"puryest","name":"Place Pury · Vitrines","eye":[58,8.3,35],"target":[72,10,24],"fov":59,"hour":16,"stage":203},
+ {"id":"seyonbas","name":"Rue du Seyon · Boutiques","eye":[40,8.3,-53],"target":[36,9,-62],"fov":63,"hour":16,"stage":204},
+ {"id":"hallesouest","name":"Place des Halles · Cafés","eye":[-4,8.1,-44],"target":[-13,10,-51],"fov":62,"hour":10,"stage":205},
+ {"id":"ruechateau","name":"Rue du Château","eye":[-36,16,-133],"target":[-62,20,-137],"fov":62,"hour":15,"stage":206},
  {"id":"terreaux","name":"Collège des Terreaux","eye":[188,27,-274],"target":[199,24,-252],"fov":54,"hour":16,"stage":200},
  {"id":"passerelle","name":"Terreaux · Passerelle","eye":[209,19.6,-265],"target":[197,18,-253],"fov":66,"hour":16,"stage":200},
  {"id":"nature","name":"Muséum d’histoire naturelle","eye":[146,24,-295],"target":[158.5,25.6,-277],"fov":68,"hour":17,"stage":201},

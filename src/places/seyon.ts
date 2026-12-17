@@ -69,6 +69,7 @@ function display(k:Kit,x:number,w:number,paint:number,shop:number){
   k.box([u,2.71,.62],[.036,.402,.06],brass);
  }
 }
+export {walls as seyonWalls};
 function shopfront(k:Kit,L:number,id:number){
  const paint=fabric[id%fabric.length],door=1.39,w=(L-door-.44)/2;
  k.box([L/2,1.65,.165],[L,3.85,.2],paint);
@@ -77,6 +78,16 @@ function shopfront(k:Kit,L:number,id:number){
  k.box([L/2,1.65,.41],[door-.4,2.14,.06],glass,'pane');
  k.box([L/2+.39,1.45,.498],[.044,.51,.06],brass);
  k.box([L/2,3.48,.382],[L,.45,.47],paint);
+ for(const x of [.17,L-.17,(L-door)/2,(L+door)/2]){
+  k.box([x,1.66,.589],[.172,3.11,.207],paint);
+  k.box([x,1.66,.701],[.034,2.71,.023],brass);
+  for(const y of [.238,3.105])k.box([x,y,.6],[.25,.142,.28],cream);
+ }
+ for(const s of [-1,1]){
+  const x=L/2+s*(door+w)/2;
+  k.box([x,2.46,.642],[w-.26,.067,.09],0xffde9b,'lamp');
+  k.box([x,.55,.61],[w-.14,.19,.33],paint);
+ }
  for(const h of [3.22,3.71])k.box([L/2,h,.56],[L,.063,.19],brass);
  if(id%4!==2){
   const count=Math.ceil(L/.45);
