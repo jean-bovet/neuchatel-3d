@@ -40,7 +40,7 @@ function phase(rows,pace){
   tasks:tasks&&distribution(tasks),additions:distribution(additions),
   additionsAtLeast50:additions.filter(t=>t>=50).length};
  if(!pace)return result;
- const motion=[],rest=[],ticks=[],ends=[],arrival=[],scheduled=[];
+ const motion=[],rest=[],ticks=[],ends=[],arrival=[],scheduled=[],final=[];
  for(const row of rows){
   const moving=row.timing.filter(f=>f.moving);
   const last=moving.at(-1);
@@ -55,11 +55,13 @@ function phase(rows,pace){
   if(last&&settled.length){
    arrival.push(settled[0].end-last.end);
    scheduled.push(settled[0].end-row.start-2200);
+   final.push(settled.at(-1).end-row.start-2200);
   }
  }
  return {...result,motion:work(motion),submissionGap:distribution(ends),
   tickGap:distribution(ticks),deadlines:deadlines(ticks,pace),
-  arrival:{...work(rest),fromLast:distribution(arrival),afterDue:distribution(scheduled)}};
+  arrival:{...work(rest),fromLast:distribution(arrival),afterDue:distribution(scheduled),
+   finalAfterDue:distribution(final)}};
 }
 
 export function report({cadence,startup,stops,scenario,traffic}){
@@ -76,7 +78,10 @@ export function report({cadence,startup,stops,scenario,traffic}){
  result.warm=phase(legs.slice(8),pace);
  result.reversal=phase(stops.slice(-1),pace);
  // Reversal includes an extra 350 ms and a second command.
- if(pace)delete result.reversal.arrival.afterDue;
+ if(pace){
+  delete result.reversal.arrival.afterDue;
+  delete result.reversal.arrival.finalAfterDue;
+ }
  result.peakBytes=stops.at(-1).peak;
  result.retainedBytes=legs.at(-1).bytes;
  result.routeAdditionsAtLeast50=result.first.additionsAtLeast50+result.warm.additionsAtLeast50;

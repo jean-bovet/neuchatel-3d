@@ -46,11 +46,14 @@ test('no gaps across stops, settlement or reversal and no startup leakage',()=>{
  const input=fixture();
  input.stops[0].tasks=[[0,400]];
  input.stops[1].timing[0].tickTime=null;
+ input.stops[1].timing.push({moving:false,start:6350,end:6370});
  input.stops.at(-1).gaps=[170];
  const {startup,first,warm,reversal,routeAdditionsAtLeast50}=report(input);
  assert.equal(startup.tasks.max,400);
  assert.equal(first.tickGap.n,7);
  assert.equal(first.submissionGap.n,8);
+ assert.equal(first.arrival.afterDue.max,60);
+ assert.equal(first.arrival.finalAfterDue.max,170);
  assert.equal(warm.tickGap.n,32);
  assert.equal(warm.tasks.max,75);
  assert.equal(warm.motion.render.n,64);
