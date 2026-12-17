@@ -70,6 +70,59 @@ export function prison(k:Kit){
  for(const [x,z] of [[-236,-77],[-235,-66],[-234,-57],[-226,-56]])k.lamp(x,k.height(x,z)+.13,z,4.2);
 }
 
+// Interpreted polychrome sculpture above the existing fountain capitals.
+// Swiss inventory KGS 04079 (winged shield bearer) and 04081 (Justice).
+function griffin(k:Kit){
+ const gold=0xd6a244,wing=0x397168;
+ k.add(new T.SphereGeometry(.36,10,8).scale(.91,1.36,1),[0,4.05,-.08],gold);
+ k.bar([0,4.19,0],[0,4.77,.11],.24,gold,9,.16);
+ k.add(new T.SphereGeometry(.228,10,7),[0,4.81,.15],gold);
+ k.bar([0,4.82,.27],[0,4.74,.59],.119,0xb87823,6,.025);
+ k.bar([0,4.76,.56],[0,4.66,.54],.047,0xb87823,6,.01);
+ k.add(new T.SphereGeometry(.36,10,7).scale(.9,1.19,.29),[0,4.01,.38],0xa22b24);
+ for(const s of [-1,1]){
+  k.bar([s*.12,4.94,.12],[s*.18,5.16,.06],.075,gold,6,.013);
+  k.post([s*.139,4.85,.316],.036,.036,.056,iron,6);
+  k.bar([s*.21,4.25,0],[s*.3,4.15,.4],.083,gold);
+  k.bar([s*.21,3.98,-.09],[s*.28,3.58,.17],.11,gold);
+  k.bar([s*.25,3.59,.13],[s*.25,3.59,.31],.088,gold);
+  for(let i=0;i<8;i++){
+   const u=i/7;
+   k.bar([s*.18,4.08+.33*u,-.11],[s*(.88-.36*u),4.41+.94*u,-.36],
+    .106,i%2?wing:0x4f897e,6,.025);
+  }
+  k.bar([s*.21,4.37,-.11],[s*.52,5.35,-.36],.044,gold);
+  k.bar([0,4.04,.49],[s*.19,4.18,.47],.044,iron,5,.073);
+ }
+ k.bar([0,3.84,.483],[0,4.21,.49],.058,iron);
+}
+
+function ladyJustice(k:Kit){
+ const gold=0xe8b548,blue=0x315780;
+ k.post([0,4.05,0],.4,.16,.93,blue);
+ for(let i=0;i<12;i++)k.at([0,0,0],i*Math.PI/6,()=>{
+  k.bar([0,3.64,.365],[0,4.48,.155],.049,i%3?0x496c93:gold,5,.016);
+ });
+ k.post([0,4.68,0],.17,.253,.42,0x9d3430);
+ k.post([0,4.51,0],.19,.19,.082,gold);
+ k.add(new T.SphereGeometry(.18,10,8),[0,5.09,0],0xe7bf91);
+ k.post([0,5.1,0],.185,.185,.055,cream);
+ k.post([0,5.26,0],.17,.215,.147,gold);
+ for(const s of [-1,1]){
+  k.bar([s*.19,4.81,0],[s*.39,4.62,.09],.103,blue);
+  k.bar([s*.39,4.62,.09],[s*.62,4.98,.22],.071,cream);
+ }
+ k.bar([-.62,4.84,.22],[-.62,5.18,.22],.036,gold);
+ k.bar([-.79,5.13,.22],[-.45,5.13,.22],.035,gold);
+ k.bar([-.62,5.16,.22],[-.62,6.07,.22],.066,0xe0e3da,4,.008);
+ k.bar([.62,4.98,.22],[.72,5.26,.24],.021,gold);
+ k.bar([.32,5.19,.24],[1.12,5.19,.24],.02,gold);
+ for(const x of [.34,1.1]){
+  for(const s of [-1,1])k.bar([x,5.19,.24],[x+s*.156,4.76,.24],.011,gold,4);
+  k.post([x,4.73,.24],.059,.18,.092,gold,10);
+ }
+}
+
 export function banneret(k:Kit){
  // Survey fronts 99AC0B and E0CEBB. The coloured shutters and the stone
  // profile are interpreted from the old town reference across the fountain.
@@ -192,6 +245,8 @@ export function banneret(k:Kit){
     k.bar([s*.3,1.298,0],[s*.545,1.56,0],.022,iron);
     k.add(new T.TorusGeometry(.092,.017,6,16),[s*.408,1.485,0],gold);
    }
+   if(x===45.4)return ladyJustice(k);
+   if(x===-83.6)return griffin(k);
    if(x===95.2){
     k.add(new T.SphereGeometry(.45,12,8).scale(.83,1.42,.72),[0,4.08,0],gold);
     k.add(new T.IcosahedronGeometry(.42,1),[0,4.76,.08],0x9e7126);

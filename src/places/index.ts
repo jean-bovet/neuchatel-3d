@@ -7,6 +7,8 @@ import views from '../stages.json';
 
 import {halles} from './halles';
 import {pury} from './pury';
+import {pury13} from './purySouth';
+import {tresor,croix,moulins,coq} from './marketLanes';
 import {bank} from './bank';
 import {latin} from './latin';
 import {terreaux,nature,caves,gradeTerreaux} from './terreaux';
@@ -74,6 +76,7 @@ makers.bcn=bank;
 makers.latin=latin;
 Object.assign(makers,{terreaux,nature,caves});
 Object.assign(makers,{ruechateau,puryest:marketDetails});
+Object.assign(makers,{pury13,tresor,croix,moulins,coq});
 Object.assign(makers,{beaulac,casino,duerrenmatt,observatoire});
 Object.assign(makers,{canons,cercle,tourelle:union,passage,justice});
 makers.cadran=diesseTower;

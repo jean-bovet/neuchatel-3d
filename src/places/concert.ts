@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {type Kit,iron,cream,stone,oak,glass} from './kit';
-import {front,sash} from './craft';
+import {front,sash,cafe} from './craft';
 import {walk} from './ground';
 
 // Survey 0D193F, western theatre wall. The two street segments meet at the
@@ -38,12 +38,32 @@ export function concert(k:Kit){
    if(door){
     k.box([x,base+.053,.42],[2.24,.214,.76],stone);
     k.box([x,9.41,.852],[2.55,.113,1.24],bronze);
+    // Framed double doors under the glass marquee.
+    for(const side of [-1,1]){
+     const u=x+side*.47;
+     k.box([u,base+.48,.46],[.89,.89,.11],oak);
+     k.box([u,base+.49,.53],[.69,.65,.056],0x50372b);
+     k.box([u,base+.95,.49],[.89,.083,.12],bronze);
+     k.box([x+side*.91,(base+8.98)/2,.47],[.074,8.98-base,.11],bronze);
+    }
+    k.box([x,9.34,1.46],[2.59,.19,.11],0x802e32);
+    for(let i=-4;i<=4;i++)k.post([x+i*.275,9.22,1.44],.044,.063,.085,0xffdb99,6,'lamp');
     for(const d of [-1,1]){
      k.box([x+d*.124,base+1.12,.461],[.048,.41,.055],0xc2a058);
      k.bar([x+d*1.14,9.42,1.4],[x+d*1.14,10.13,.287],.026,iron);
     }
    }else k.box([x,start-.09,.41],[2.213,.198,.47],cream);
+   if(!door){
+    for(const s of [-1,1]){
+     k.box([x+s*.72,(start+8.96)/2,.41],[.39,8.96-start,.06],0x843b38);
+     k.box([x+s*.72,start+.76,.46],[.41,.084,.035],0xcba456);
+    }
+   }
    sash(k,x,12.92,.183,1.48,3.21);
+   for(const s of [-1,1]){
+    k.box([x+s*.91,12.98,.36],[.15,3.44,.24],stone);
+    k.box([x+s*.91,11.28,.43],[.26,.21,.33],cream);
+   }
    k.box([x,14.84,.316],[2.054,.195,.478],cream);
    for(const d of [-1,1])k.box([x+d*.691,14.63,.351],[.183,.32,.293],stone);
    if(j%3===2){
@@ -61,6 +81,7 @@ export function concert(k:Kit){
    for(let i=0;i<4;i++)k.box([x,base+1.721-i*.106,.46],[i===3?.46:.66,.04,.023],cream);
   }
  });
+ for(const [x,z] of [[172.6,-100],[171.1,-104],[167.6,-113]])cafe(k,x,z,1.23,0x873e39,.38);
  // Opposite front and west side of the upper street.
  for(const [a,b,c,d,top,n] of [[160.5,-114.9,169.4,-93.9,22.8,7],[140.2,-134.6,145.1,-119.4,21.2,5],[133.3,-155,138.5,-139.5,21.1,5]]){
   front(k,[a,b],[c,d],L=>{

@@ -44,7 +44,7 @@ try{
    return ['halles','latin','poste','cadran','ville','rivage','rouge','mah',
     'dupeyrou','temple','prison','canons','cercle','tourelle','uni','passage','justice',
     'gare','ofs','stade','beaulac','casino','duerrenmatt','observatoire',
-    'terreaux','nature','caves','ruechateau','puryest'].every(id=>
+    'terreaux','nature','caves','ruechateau','puryest','pury13','tresor','croix','moulins','coq'].every(id=>
     group.getObjectByName(id+' solid')?.geometry.attributes.position.count>0)
     &&group.getObjectByName('Tour de Diesse · dials')?.count===4
     &&group.getObjectByName('Musée · lunette')?.material.map.isCanvasTexture;

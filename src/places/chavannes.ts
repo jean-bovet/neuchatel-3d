@@ -43,14 +43,22 @@ function climb(k:Kit){
   for(let i=0;i<152;i++){
    const a=i*.5,b=a+.5,x=a+.25,y=level(x),z=axis(x);
    const angle=Math.atan2(level(b)-level(a),.5);
-   const slab=(offset:number,w:number,h:number,tone:number)=>{
+   const slab=(offset:number,w:number,h:number,tone:number,lift=0,skew=0)=>{
     // Shear the slab so the end faces stay vertical at changes of grade.
     const block=new T.BoxGeometry(b-a,h,w);
-    block.applyMatrix4(new T.Matrix4().makeShear(Math.tan(angle),axis(1)-axis(0),0,0,0,0));
-    p.add(block,[x,y-h/2,z+offset],tone,'asphalt');
+    block.applyMatrix4(new T.Matrix4().makeShear(Math.tan(angle),axis(1)-axis(0)+skew,0,0,0,0));
+    p.add(block,[x,y-h/2+lift,z+offset],tone,'asphalt');
    };
-   const paint=new T.Color(0x9baea6).lerp(new T.Color(0xaaaabd),T.MathUtils.smoothstep(x,21,47));
+   // Original interlocking bands inspired by the changing street murals.
+   // Reuse the sloping slabs so the paint follows the grade without a decal.
+   const palette=[0x16586b,0x309898,0xe9cb88,0xcb5238,0x963549,0x433956];
+   const band=Math.floor((x+1.1*Math.sin(.69*x))/1.6);
+   const paint=new T.Color(palette[band%palette.length]);
    slab(0,2.4,.23,paint.multiplyScalar(.95+k.random()*.1).getHex());
+   const start=.52*Math.sin(.55*a),end=.52*Math.sin(.55*b);
+   const offset=(start+end)/2,skew=(end-start)/(b-a);
+   slab(offset,.58,.024,palette[(band+2)%palette.length],.007,skew);
+   slab(-offset,.096,.024,0xffebbd,.014,-skew);
    for(const side of [-1,1]){
     slab(side*1.215,.076,.19,0x615d58);
     // Bed short granite setts in the edge of the painted central ramp.
