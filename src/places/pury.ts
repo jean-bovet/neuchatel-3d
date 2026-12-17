@@ -127,7 +127,8 @@ export function pury(k:Kit){
  boardingEdge(k,-18,19.63,-.387,49,-1);
  for(let i=0;i<15;i++)strip(k,[13+i,87.9],[13+i,91.2],.47,0xe8c650,.39);
  for(let i=0;i<9;i++)strip(k,[23+7*i,97-.4*i],[26+7*i,96.83-.4*i],.16,pale,.35);
- bus(k,8,26,-.39);bus(k,51,93,.058);
+ bus(k,8,26,-.39);
+ bus(k,51,93,.058+Math.PI); // Westbound beside the lakeside platform.
  overhead(k,8,26,-.39);overhead(k,51,93,.058);
  for(let i=0;i<11;i++)strip(k,[44+i*1.46,92.08-i*.084],[44.86+i*1.46,92.03-i*.084],.17,0xeac45f,.316);
  for(let i=0;i<7;i++)strip(k,[27.5+i*.95,87.89],[27.74+i*.95,90.85],.48,0xe8c44a,.41);
