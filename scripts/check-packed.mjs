@@ -263,8 +263,11 @@ try{
   const currentView=()=>page.evaluate(()=>[performance.timeOrigin,location.href,neuchatel.camera.position.toArray(),neuchatel.controls.target.toArray(),document.querySelector('#time').value]);
   const beforeCredits=await currentView();
   const credits=page.frameLocator('#credits-dialog iframe');
+  const source='https://github.com/jean-bovet/neuchatel-3d';
+  assert.equal(await page.getByRole('link',{name:'Source code'}).getAttribute('href'),source);
   await page.getByRole('link',{name:'Data credits'}).click();
   await credits.getByText(/Local · LV95/).waitFor();
+  assert.equal(await credits.getByRole('link',{name:'Source code'}).getAttribute('href'),source);
   await credits.locator('#regional').filter({hasText:'TINITALY'}).waitFor();
   assert.ok(await credits.locator('body').evaluate(body=>body.scrollWidth<=body.clientWidth));
   await page.screenshot({path:'test-results/credits-frame-'+colorScheme+'.png'});

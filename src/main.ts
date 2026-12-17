@@ -69,7 +69,7 @@ const renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
 document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin','<label>Date<input id="date" type="date" value="2026-06-21" aria-label="Swiss date"></label><label>Landmark<select id="landmark"><option value="">Choose a place</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">Railway station</option></select></label>');
 document.querySelector('#app')!.insertAdjacentHTML('beforeend','<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Sky: Poly Haven</div>');
-document.querySelector('.credits')!.insertAdjacentHTML('beforeend',' · <a href="/credits.html" aria-haspopup="dialog">Data credits</a>');
+document.querySelector('.credits')!.insertAdjacentHTML('beforeend','<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">Data credits</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">Source code</a></span>');
 const creditsLink=document.querySelector<HTMLAnchorElement>('.credits a[href="/credits.html"]')!;
 const creditsDialog=document.createElement('dialog');
 creditsDialog.id='credits-dialog';

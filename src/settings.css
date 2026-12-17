@@ -29,7 +29,8 @@ body:not(.ui-hidden) #restore-hint{display:none}
 #performance dd{margin:0;text-align:right}
 #performance dt:first-child,#performance dd:first-of-type{color:#eccd8c;font-weight:600}
 #performance .group{margin-top:6px;border-top:1px solid #ffffff30;padding-top:8px}
-.credits a[href="/credits.html"]{display:inline-block;white-space:nowrap;font-weight:600}
+.credits .project-links{display:inline-block;margin-left:10px;white-space:nowrap;font-weight:600}
+.project-links a{padding:3px}
 #credits-dialog{padding:0;border:1px solid #ffffff35;border-radius:18px;background:#14292c;color:#f5f3ec;width:min(760px,94vw);height:min(800px,88dvh);max-width:none;max-height:none;overflow:hidden;box-shadow:0 18px 70px #07161966}
 #credits-dialog[open]{display:flex;flex-direction:column}
 #credits-dialog::backdrop{background:#07161985}
@@ -37,7 +38,12 @@ body:not(.ui-hidden) #restore-hint{display:none}
 #credits-title{font:normal 26px Georgia,serif;margin:0}
 #credits-dialog button{width:44px;height:44px;padding:0;font-size:26px;line-height:1}
 #credits-dialog iframe{display:block;flex:1;min-height:0;width:100%;border:0;color-scheme:light dark}
-@media(max-width:600px){.controls{bottom:40px}.credits{right:12px;font-size:8.5px}}
+@media(max-width:610px),(pointer:coarse) and (max-height:500px){
+ .credits{right:12px;text-align:center;font-size:10px}
+ .credits .project-links{display:block;margin:0;font-size:12px;line-height:22px}
+ #app .controls{bottom:calc(56px + env(safe-area-inset-bottom))}
+ #settings-panel,#settings-panel.report-open{max-height:calc(100dvh - 122px - env(safe-area-inset-bottom))}
+}
 @media(max-width:800px){.status{display:none}}
 @media(max-width:600px){.settings{top:170px;max-height:calc(100vh - 380px)}.controls .row{justify-content:center}.views{justify-content:center}.time{max-width:330px}}
 .settings label:has(#landmark){display:grid;grid-template-columns:1fr;gap:6px}
