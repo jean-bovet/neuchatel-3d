@@ -17,9 +17,15 @@ export async function cityJson<T>(path:string):Promise<T>{
 export async function cityData(path:string){
  if(import.meta.env.PROD&&typeof DecompressionStream==='function'&&
     path.startsWith('/data/')&&packed.includes(path.slice(6))){
-  const response=await fetch(path+'.pack');
-  if(response.ok&&response.body&&!response.headers.get('content-type')?.includes('text/html')){
-   return new Response(response.body.pipeThrough(new DecompressionStream('gzip')));
+  try{
+   const response=await fetch(path+'.pack');
+   if(response.ok&&response.body&&!response.headers.get('content-type')?.includes('text/html')){
+    // Gzip errors can surface only when the last chunk is read.
+    const decoded=response.body.pipeThrough(new DecompressionStream('gzip'));
+    return new Response(await new Response(decoded).blob());
+   }
+  }catch{
+   // A failed transfer or damaged archive can still have a usable plain copy.
   }
  }
  return fetch(path);

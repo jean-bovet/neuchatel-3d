@@ -1,4 +1,5 @@
 import {chromium} from 'playwright';
+import {CatmullRomCurve3,Vector3} from 'three';
 import {preview} from 'vite';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -47,6 +48,7 @@ try{
     &&group.getObjectByName('Tour de Diesse · dials')?.count===4
     &&group.getObjectByName('Musée · lunette')?.material.map.isCanvasTexture;
   }),'Missing landmark geometry, clock or painted detail');
+  assert.equal(await page.locator('a[href^="/review/"]').count(),0);
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
   // The worker has its own global scope and may support decoding independently.
   for(const name of paths.filter(s=>s!=='distant-water-mask.bin')){
@@ -226,4 +228,72 @@ try{
  }
  assert.deepEqual(cases[0],cases[1]);
  assert.deepEqual(meshes[0],meshes[1]);
+ // Exercise both fetch rejection and late stream errors in the same startup.
+ const recovery=await browser.newPage({hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2});
+ const retries=[];
+ recovery.on('request',request=>{
+  const path=new URL(request.url()).pathname;
+  if(['/data/geography.json','/data/buildings.bin'].includes(path))retries.push(path);
+ });
+ await recovery.route('**/geography.json.pack',route=>route.abort());
+ await recovery.route('**/buildings.bin.pack',route=>route.fulfill({
+  body:readFileSync('dist/data/buildings.bin.pack').subarray(0,-8)
+ }));
+ await recovery.goto('http://127.0.0.1:4178/');
+ await recovery.waitForSelector('#startup',{state:'detached'});
+ assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json']);
+ assert.equal(await recovery.evaluate(()=>neuchatel.layers.buildings.userData.count),cases[0][0]);
+ await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+ // Advance one frame to Port, halfway through the four legs by waypoint.
+ const path=new CatmullRomCurve3([[80,20,400],[353,130,76],[950,150,460],[-800,1150,-1700]].map(p=>new Vector3(...p)),true);
+ const portTime=120000*path.getLengths(200)[100]/path.getLength();
+ const port=await recovery.evaluate(async elapsed=>{
+  const raf=window.requestAnimationFrame;
+  const start=performance.now();
+  window.requestAnimationFrame=callback=>raf(()=>callback(start+elapsed));
+  document.querySelector('#tour').click();
+  await new Promise(resolve=>raf(resolve));
+  window.requestAnimationFrame=raf;
+  return [neuchatel.camera.position.toArray(),neuchatel.controls.target.toArray()];
+ },portTime);
+ assert.ok(new Vector3(...port[0]).distanceTo(path.points[2])<1);
+ assert.ok(new Vector3(...port[1]).distanceTo(new Vector3(300,15,-40))<1);
+ await recovery.evaluate(()=>document.querySelector('#tour').click());
+ await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+ for(const colorScheme of ['light','dark']){
+  await recovery.emulateMedia({colorScheme});
+  await recovery.screenshot({path:`test-results/phone-${colorScheme}.png`});
+  await recovery.tap('#settings');
+  await recovery.selectOption('#navigation','fly');
+  await recovery.screenshot({path:`test-results/phone-settings-${colorScheme}.png`});
+  await recovery.tap('#settings');
+ }
+ const session=await recovery.context().newCDPSession(recovery);
+ const gesture=(type,...points)=>session.send('Input.dispatchTouchEvent',{
+  type,touchPoints:points.map(([x,y],id)=>({x,y,id}))
+ });
+ const pose=()=>recovery.evaluate(()=>[neuchatel.camera.position.toArray(),neuchatel.camera.quaternion.toArray()]);
+ const before=await pose();
+ await gesture('touchStart',[150,300]);
+ await gesture('touchMove',[200,300]);
+ await gesture('touchEnd');
+ assert.notDeepEqual((await pose())[1],before[1]);
+ await gesture('touchStart',[130,300],[230,300]);
+ await gesture('touchMove',[90,300],[270,300]);
+ const spread=await pose();
+ assert.ok(Math.abs(new Vector3(...spread[0]).distanceTo(new Vector3(...before[0]))-80)<1);
+ await gesture('touchMove',[90,240],[270,240]);
+ await gesture('touchEnd');
+ assert.ok(Math.abs((await pose())[0][1]-spread[0][1]-30)<1);
+ await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+ const dimensions=()=>recovery.evaluate(()=>[neuchatel.renderer.domElement.width,neuchatel.renderer.domElement.height]);
+ const original=await dimensions();
+ const download=recovery.waitForEvent('download');
+ await recovery.tap('#capture');
+ await (await download).saveAs('test-results/portrait.png');
+ const png=readFileSync('test-results/portrait.png');
+ assert.equal(png.readUInt32BE(16),Math.floor(375*2560/812));
+ assert.equal(png.readUInt32BE(20),2560);
+ assert.deepEqual(await dimensions(),original);
+ await recovery.close();
 }finally{await browser.close();server.httpServer.close()}

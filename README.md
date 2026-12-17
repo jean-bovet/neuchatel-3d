@@ -17,6 +17,8 @@ npm run dev
 
 Open [the city](http://127.0.0.1:5173/) or jump to [the Château](http://127.0.0.1:5173/#chateau). Drag to orbit, scroll to zoom, right-drag to pan and double-click to focus. Press H to toggle the controls or select Hide. A single tap or click brings them back. Dragging and zooming keep them hidden.
 
+On touchscreens, choose Free flight in Settings. Drag to look around, spread two fingers to fly forward or pinch to go back. Drag two fingers together to move sideways or change altitude.
+
 ## Build and test
 
 ```sh
