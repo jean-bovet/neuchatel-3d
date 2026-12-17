@@ -2,6 +2,23 @@ import * as T from 'three';
 import {type Kit,glass,cream,iron,oak,stone} from './kit';
 import {front} from './craft';
 import {clockHands} from './poste';
+import type {Geography} from '../geography';
+import {walk,sidewalk} from './ground';
+
+// Interpolate the two levels separately. The survey grid smears the
+// retaining wall into a grass slope across the lower lane.
+export function gradeTerreaux(g:Geography){
+ const t=g.coreTerrain!;
+ for(let i=0;i<t.heights.length;i++){
+  const x=t.minX+(i%t.columns)*t.width/(t.columns-1)-161.52;
+  const z=t.minZ+Math.floor(i/t.columns)*t.depth/(t.rows-1)+225.73;
+  const u=.82*x-.573*z,v=-.573*x-.82*z;
+  const weight=Math.min(1,u/5,(66-u)/5,(v+2)/2,(15-v)/2);
+  if(weight<=0)continue;
+  const low=12.87+.006*u,high=Math.min(17.1,13.1+.213*u);
+  t.heights[i]=T.MathUtils.lerp(t.heights[i],429+(v<9?low:high),weight);
+ }
+}
 
 const sandstone=0xc59e6e,plinth=0xc4b9a8;
 const cellarAxis=Math.atan2(27.87,-29.05);
@@ -14,6 +31,18 @@ export function cellarClock(){
  return clock;
 }
 export function caves(k:Kit){
+ sidewalk(k,[94.97,-275.8,124.02,-247.93],3.06,.34,0xb9aea0);
+ walk(k,[[102,-287],[108,-279],[115,-271],[129,-255],[132,-252]],10.8,0x686768,.36,'asphalt',.56);
+ walk(k,[[108,-279],[119,-280],[128,-282],[139,-283]],9.9,0x686768,.392,'asphalt',.56);
+ walk(k,[[129,-255],[127,-268],[127,-272],[129,-276],[134,-282]],10.1,0x686768,.421,'asphalt',.56);
+ // The triangular island between the three mapped road centrelines.
+ walk(k,[[117,-275],[122.6,-269]], [6.7,1.36],0xb9ab96,.465,'solid',.48);
+ for(let j=0;j<10;j++){
+  const x=112.54+j*.738,z=-265.82-j*.646;
+  walk(k,[[x,z],[x+2.03,z+2.32]],.487,0xf0c153,.502,'asphalt',.46);
+  walk(k,[[122.63+j,-272.31],[122.63+j,-269.32]],.49,0xf0c153,.501,'asphalt',.46);
+  walk(k,[[120.73,-275.23-j],[123.82,-275.72-j]],.49,0xf0c153,.5,'asphalt',.46);
+ }
  front(k,[94.97,-275.8],[124.02,-247.93],L=>{
   const m=L/2,wall=0xe1d9c4;
   k.box([m,21.94,.091],[L,14.96,.35],wall);
@@ -100,6 +129,22 @@ function bridge(k:Kit,x:number){
  for(let j=-3;j<=3;j++)k.box([x+j*.51,21.7,1.36],[.057,.123,2.6],iron);
 }
 export function terreaux(k:Kit){
+ const line=[161.52,-225.73,215.11,-263.18];
+ sidewalk(k,line,2.16,.32,0xc7bbab);
+ walk(k,[[158.72,-229.74],[212.31,-267.19]],6.28,0x807d78,.29,'asphalt',.32);
+ walk(k,[[160.31,-227.46],[213.9,-264.91]],.236,0xd2c9b7,.337);
+ front(k,[161.52,-225.73],[215.11,-263.18],L=>{
+  for(let i=0;i<33;i++){
+   const u=L*(i+.5)/33,h=Math.min(17.13,13.14+.213*(L-u));
+   k.box([u,(h+12)/2,9.93],[L/33+.01,h-12,4.33],0xb69e7c);
+   k.box([u,h+.1,9.94],[L/33-.017,.21,4.64],plinth);
+   k.box([u,h+.24,7.91],[L/33-.023,.17,.64],stone);
+   if(Math.abs(u-17.66)>1.86){
+    k.post([u,h+.79,7.97],.048,.048,1.03,iron,6);
+    for(const y of [.67,1.27])k.box([u,h+y,7.97],[L/33,.065,.075],iron);
+   }
+  }
+ });
  for(const [a,b,c,d,n,entry] of [
   [161.52,-225.73,195.97,-249.74,11,0],[195.74,-250.06,205.84,-257.17,3,1],
   [206.08,-256.84,215.11,-263.18,3,0],[215.2,-243.77,169.93,-210.87,15,0],
@@ -127,6 +172,11 @@ export function terreaux(k:Kit){
  });
 }
 export function nature(k:Kit){
+ walk(k,[[139.78,-281.53],[170.44,-300.22]],3.96,0xab9f8a,.265,'solid',.55);
+ walk(k,[[158.66,-276.54],[153.36,-285.24]],12.61,0xb9ab92,.298,'solid',.5);
+ sidewalk(k,[153.64,-273.18,163.7,-279.3],2,.352,0xcbbda7);
+ for(const wall of [[136.02,-271.19,148.84,-279.04],[165,-288.87,177.79,-296.67]])
+  sidewalk(k,wall,4.15,.31,0xbfb19d);
  // The lower central section on the south side stands forward of the upper wall.
  front(k,[180.97,-271.03],[157.41,-256.58],w=>{
   k.box([w/2,19.58,.12],[w,10.1,.29],0xd0ac7d);

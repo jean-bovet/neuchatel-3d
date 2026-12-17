@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {type Kit,cream,iron,stone,oak,glass,type XY} from './kit';
 import {front,sash} from './craft';
-import {walk} from './ground';
+import {walk,sidewalk} from './ground';
 import {seyonWalls} from './seyon';
 
 // Survey wall ends, eave, paint and shutter colour. The shop trades are
@@ -37,6 +37,7 @@ function board(k:Kit,x:number,y:number,z:number){
  for(let i=0;i<6;i++)k.box([x,y+1.08-i*.119,z+.091],[i%2?.39:.53,i?.014:.041,.012],cream);
 }
 export function ruechateau(k:Kit){
+ for(const wall of fronts)sidewalk(k,wall,1.81,.289,0xb8aa96);
  const route:XY[]=[[2.47,-143.13],[-35.73,-133.01],[-48.3,-131.8],[-62.68,-137.28],[-69.37,-140.6],[-80.94,-144.27]];
  walk(k,route,[7.4,8.2,11.8,10.3,9.6,7.7],0xb5a690,.215,'solid',.54);
  for(const s of [-1,1]){
@@ -80,6 +81,9 @@ export function ruechateau(k:Kit){
  });
 }
 export function marketDetails(k:Kit){
+ for(const wall of retail)sidewalk(k,wall,3.28,.309,0xb1a796);
+ for(const wall of cafes)sidewalk(k,wall,1.91,.268,0xb4a993);
+ for(const wall of seyonWalls)sidewalk(k,wall,1.74,.262,0xb6ab99);
  for(const [i,[a,b,c,d]] of retail.entries())front(k,[a,b],[c,d],L=>{
   const y=k.height((a+c)/2,(b+d)/2),n=Math.round(L/3.02),w=L/n;
   k.box([L/2,y+3.65,.442],[L,.56,.22],paint[i]);

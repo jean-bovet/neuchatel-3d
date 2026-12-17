@@ -87,6 +87,8 @@ Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury
 
 ### Rue des Terreaux
 
+The lower lane and upper terrace interpolate the local survey heights separately at the retaining wall. Kerbs, contact shading, crossing paint and paving patterns are schematic. The junction at Caves du Palais follows OpenStreetMap road centrelines.
+
 The [Collège des Terreaux](https://eoren.ch/centre-scolaire/centre-des-terreaux/), [Muséum d’histoire naturelle](https://commons.wikimedia.org/wiki/File:MNHN_Neuchatel_001.jpg) and [Caves du Palais](https://grard.ch/projet/reconversion-caves-du-palais/) use the surveyed building volumes. The school footbridge, window layouts, museum banners and cellar façade are visual approximations. Reference photography by Éorén, Chandres ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) and Serge Grard is excluded from the build.
 
 The façade study uses stepped window surrounds, shutter slats and carved stone profiles to suggest depth over intact surveyed walls. The profiles, colours and surface weathering are visual approximations.

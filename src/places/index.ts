@@ -9,7 +9,7 @@ import {halles} from './halles';
 import {pury} from './pury';
 import {bank} from './bank';
 import {latin} from './latin';
-import {terreaux,nature,caves} from './terreaux';
+import {terreaux,nature,caves,gradeTerreaux} from './terreaux';
 import {ruechateau,marketDetails,shopLettering} from './oldTown';
 import {beaulac,casino} from './lakeside';
 import {duerrenmatt,observatoire} from './science';
@@ -64,6 +64,7 @@ export function gradePlaces(g:Geography){
  g.surfaceAreaIds!.add(50675603);
  gradeEsplanade(g);
  stationGrade(g);
+ gradeTerreaux(g);
  evoleGrade(g);
 }
 const makers:Record<string,Maker>={cloister,halles,pury,harbour,dupeyrou,prison,banneret,osterwald,mah,numa,ville,temple,poste,portplace,seyon,marche,pavillon,gare,quais,rouge,utopie,esplanade,rivage,uni,ofs,stade,jardin,treille,giratoires,hotelrue,avenue,balcons,rochette,evole,vauseyon,chavannes};

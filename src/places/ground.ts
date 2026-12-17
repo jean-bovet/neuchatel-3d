@@ -51,6 +51,22 @@ export function strip(k:Kit,[x,z]:XY,[u,v]:XY,width:number,color:number,lift=.23
  geometry.computeVertexNormals();
  k.pavement.add(geometry,[0,0,0],color);
 }
+// Bake a short falloff into the paving at the foot of a wall. The first
+// endpoint is on the right as seen from the street, as in craft.front.
+export function sidewalk(k:Kit,[a,b,c,d]:number[],width:number,lift:number,colour:number){
+ const L=Math.hypot(a-c,b-d),dx=(a-c)/L,dz=(b-d)/L;
+ const g=new T.PlaneGeometry(L,1,Math.ceil(L/.65),6);
+ const p=g.attributes.position,tint=new T.Color(colour),rgb=new Float32Array(p.count*3);
+ for(let i=0;i<p.count;i++){
+  const u=p.getX(i)+L/2,v=width*(.5-p.getY(i))**1.5;
+  const x=c+dx*u-dz*v,z=d+dz*u+dx*v;
+  p.setXYZ(i,x,k.height(x,z)+lift,z);
+  const light=1-.68*Math.exp(-Math.max(0,v-.31)*2.35);
+  tint.clone().multiplyScalar(light).toArray(rgb,i*3);
+ }
+ g.setAttribute('color',new T.BufferAttribute(rgb,3));g.computeVertexNormals();
+ k.pavement.add(g,[0,0,0],colour);
+}
 export function walk(k:Kit,path:XY[],width:number|number[],c:number,h=.23,finish:'solid'|'asphalt'='solid',spacing=1.2,minLevel=-Infinity){
  // Share the cross section at each bend to avoid triangular holes between strips.
  if(Array.isArray(width)&&width.length!==path.length)throw Error('Expected one width per path point');
