@@ -1,4 +1,8 @@
 [
+ {"id":"terreaux","name":"Collège des Terreaux","eye":[188,27,-274],"target":[199,24,-252],"fov":54,"hour":16,"stage":200},
+ {"id":"passerelle","name":"Terreaux · Passerelle","eye":[209,19.6,-265],"target":[197,18,-253],"fov":66,"hour":16,"stage":200},
+ {"id":"nature","name":"Muséum d’histoire naturelle","eye":[146,24,-295],"target":[158.5,25.6,-277],"fov":68,"hour":17,"stage":201},
+ {"id":"caves","name":"Caves du Palais","eye":[130,20,-284],"target":[109.5,23,-262],"fov":53,"hour":10,"stage":202},
  {"id":"stationfront","name":"Gare de Neuchâtel · Entrée","eye":[570,56,-650],"target":[561,56,-668],"fov":68,"hour":13,"stage":193},
  {"id":"vitrage","name":"Tour de l’OFS · Façade","eye":[659,54,-697],"target":[681,78,-717],"fov":69,"hour":15,"stage":194},
  {"id":"xamax","name":"Maladière · Façade sud","eye":[1296,58,-396],"target":[1192,16,-519],"fov":43,"hour":12,"stage":195},

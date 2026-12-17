@@ -30,6 +30,7 @@ function lunette(c:CanvasRenderingContext2D){
  path('M34 -309 L107 -380 L147 -438 L164 -426 L135 -343 L77 -236Z','#eee3d4');
 }
 const axes={
+ caves:[109.495,-261.865,27.87,-29.05],
  mah:[524.3,-114.7,4,6],rivage:[11.85,161.5,-18.4,-2.5],
  passage:[258.03,-252.11,-11.34,6.84],justice:[-71.24,-130.87,-10.8,-12.8]
 };
@@ -43,14 +44,16 @@ export function paintedDetails(id:keyof typeof axes){
   const c=canvas.getContext('2d')!;
   if(label){
    c.font='98px Georgia, serif';c.textAlign='center';c.textBaseline='middle';
-   c.fillStyle='#ffdf98';c.fillText(label,512,77,989);
+   c.fillStyle=id==='caves'?'#8f3529':'#ffdf98';c.fillText(label,512,77,989);
   }else lunette(c);
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
   const plane=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshStandardMaterial({map,alphaTest:.45}));
   plane.position.set(0,y,z);plane.name=label??'Musée · lunette';
   group.add(plane);
  }
- if(id==='passage'){
+ if(id==='caves'){
+  panel(10.6,1.18,25.37,.55,'CAVES DU PALAIS');
+ }else if(id==='passage'){
   panel(3.74,.63,14.73,1.462,'Théâtre du Passage');
  }else if(id==='justice'){
   panel(3.42,.524,26.69,.98,'HÔTEL JUDICIAIRE');

@@ -79,6 +79,10 @@ The survey sets the main volumes. Glazing, the station canopy, stadium panels an
 - `#duerrenmatt` [Centre Dürrenmatt](https://www.nb.admin.ch/en/centre-duerrenmatt-neuchatel-en) · Swiss National Library
 - `#observatoire` [Observatoire cantonal](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_L%27Observatoire,_Le_Pavillon_Hirsch.JPG) · Sinenomine2 · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
+### Rue des Terreaux
+
+The [Collège des Terreaux](https://eoren.ch/centre-scolaire/centre-des-terreaux/), [Muséum d’histoire naturelle](https://commons.wikimedia.org/wiki/File:MNHN_Neuchatel_001.jpg) and [Caves du Palais](https://grard.ch/projet/reconversion-caves-du-palais/) use the surveyed building volumes. The school footbridge, window layouts, museum banners and cellar façade are visual approximations. Reference photography by Éorén, Chandres ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) and Serge Grard is excluded from the build.
+
 ## Inspiration
 
 Special thanks to [chchaoo’s Chicago Cityscape](https://github.com/chchaoo/chicago-cityscape). Its waterfront reflections, transitions between daylight and night, and procedural windows inspired this project. We studied its rendering techniques and developed the Neuchâtel renderer independently around Swiss survey data. [Perth Synthetic Reality](https://github.com/elcronos/perth-synthetic-reality) also informed the treatment of terrain and landmarks.

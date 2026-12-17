@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 
 // Keep live signs, flags, fountains and other custom objects in the viewer.
 const staticPlaces=[
+ 'terreaux','nature','caves',
  'latin','cadran',
  'beaulac','casino','duerrenmatt','observatoire',
  'canons','cercle','tourelle','passage','justice',

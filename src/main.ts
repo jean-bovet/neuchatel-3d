@@ -14,6 +14,7 @@ import {prepareArchitecture} from './places/prepare';
 import {godetSurface} from './places/godet';
 import {stationClock,stationSign,stationTrain} from './places/gare';
 import {postalClock} from './places/poste';
+import {cellarClock} from './places/terreaux';
 import {basilicaClocks} from './places/rouge';
 import {diesseClock} from './places/diesseTower';
 import {createMarket} from './places/marche';
@@ -114,7 +115,7 @@ const timeInput=document.querySelector<HTMLInputElement>('#time')!;
 timeInput.min='0';timeInput.max='23.95';timeInput.value='20.2';
 const postalTime=postalClock();
 const stationTime=stationClock();
-const towerClocks=[...basilicaClocks(),diesseClock()];
+const towerClocks=[...basilicaClocks(),diesseClock(),cellarClock()];
 function softenShadows(){
  // PCF radius is in texels. Avoid metre-wide blur on the overview map.
  const extent=sun.shadow.camera.right;
