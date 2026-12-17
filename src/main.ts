@@ -103,6 +103,8 @@ document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Tour des
 const dateInput=document.querySelector<HTMLInputElement>('#date')!;
 const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,1,300000);camera.position.set(80,20,400);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.maxPolarAngle=Math.PI*.52;controls.minDistance=8;controls.maxDistance=25000;controls.target.set(-150,44,-170);
+// Pan along the ground rather than the screen plane so the pivot keeps its height.
+controls.screenSpacePanning=false;
 const ambient=new THREE.HemisphereLight(0xc6dcf3,0x81735b,2);scene.add(ambient);
 const sun=new THREE.DirectionalLight(0xffe3b0,3);sun.castShadow=true;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);Object.assign(sun.shadow.camera,{left:-1700,right:1700,top:1700,bottom:-1700,near:1,far:6500});sun.shadow.bias=-.0002;sun.shadow.normalBias=.6;scene.add(sun,sun.target);
 const sky=new Sky();sky.scale.setScalar(90000);scene.add(sky);const skyU=sky.material.uniforms;skyU.turbidity.value=3;skyU.rayleigh.value=1.5;skyU.mieCoefficient.value=.005;skyU.mieDirectionalG.value=.82;
@@ -495,7 +497,70 @@ canvas.addEventListener('pointermove',e=>{
 document.querySelector<HTMLInputElement>('#fullscreen')!.onchange=async e=>{try{if((e.target as HTMLInputElement).checked)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();}catch{(e.target as HTMLInputElement).checked=false;}};
 document.addEventListener('fullscreenchange',()=>{document.querySelector<HTMLInputElement>('#fullscreen')!.checked=!!document.fullscreenElement;});
 const keys=new Set<string>();window.addEventListener('keydown',e=>{if((e.target as HTMLElement).matches('input,select,textarea'))return;keys.add(e.code);if(e.code==='KeyH'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)setHidden(!document.body.classList.contains('ui-hidden'));});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
-renderer.domElement.addEventListener('dblclick',e=>{const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const candidates:THREE.Object3D[]=[];for(const layer of Object.values(layers))if(layer.visible)layer.traverseVisible(child=>{if(child instanceof THREE.Mesh)candidates.push(child);});const hits=ray.intersectObjects(candidates,false);if(hits.length){controls.target.copy(hits[0].point);if(fly)camera.lookAt(hits[0].point);}});
+renderer.domElement.addEventListener('dblclick',e=>{const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const candidates:THREE.Object3D[]=[];for(const layer of Object.values(layers))if(layer.visible)layer.traverseVisible(child=>{if(child instanceof THREE.Mesh)candidates.push(child);});const hits=ray.intersectObjects(candidates,false);if(hits.length){controls.target.copy(hits[0].point);settledPivot.copy(hits[0].point);if(fly)camera.lookAt(hits[0].point);}});
+// Distance along a ray to the ground or the lake, read from the height grid
+// alone: microseconds, where a scene raycast takes tens of milliseconds.
+// Buildings are ignored. Undefined when the ray stays above ground.
+const marchPoint=new THREE.Vector3();
+function groundDistance(origin:THREE.Vector3,direction:THREE.Vector3){
+ if(!ready)return;
+ const clearance=(t:number)=>{marchPoint.copy(origin).addScaledVector(direction,t);return marchPoint.y-Math.max(.05,sampleHeight(geography,marchPoint.x,marchPoint.z,true));};
+ if(clearance(0)<=0)return;
+ for(let near=0,far=1;near<controls.maxDistance;near=far,far+=Math.max(1,far*.02)){
+  if(clearance(far)>0)continue;
+  for(let i=0;i<12;i++){const mid=(near+far)/2;if(clearance(mid)>0)near=mid;else far=mid;}
+  return far;
+ }
+}
+// Camera height above the ground or the lake, inside the terrain grid.
+function groundClearance(){
+ if(!ready)return;
+ const t=geography.terrain,{x,y,z}=camera.position;
+ if(x>t.minX&&x<t.minX+t.width&&z>t.minZ&&z<t.minZ+t.depth)return y-Math.max(.05,sampleHeight(geography,x,z,true));
+}
+// A pan carries the pivot along at its height, so after panning up a hill it can
+// end inside the slope. When the line of sight meets the ground before the pivot,
+// pull the pivot forward to that point. It stays on the view axis, so the picture
+// does not move. A pivot above the ground (on a roof or a tower) is kept.
+const viewAxis=new THREE.Vector3(),settledPivot=controls.target.clone(),pivotLastFrame=controls.target.clone();
+function liftPivot(){
+ camera.getWorldDirection(viewAxis);
+ const ground=groundDistance(camera.position,viewAxis);
+ if(ground!==undefined&&ground<camera.position.distanceTo(controls.target))controls.target.copy(camera.position).addScaledVector(viewAxis,Math.max(controls.minDistance,ground));
+ settledPivot.copy(controls.target);
+}
+// Zoom toward the cursor. The view keeps its direction and the pivot stays on
+// the view axis, getting closer as the camera does, so each step is a share of
+// the distance to the pivot (or to the ground under the cursor, when nearer).
+// Runs in the capture phase to replace the orbit controls' zoom toward the pivot.
+const zoomRay=new THREE.Raycaster(),zoomStep=new THREE.Vector3();
+window.addEventListener('wheel',e=>{
+ if(e.target!==canvas||fly||tourInput.checked||!controls.enabled)return;
+ e.preventDefault();e.stopImmediatePropagation();cancelTap();
+ if(transition)return;
+ // Same wheel scaling as the orbit controls; a trackpad pinch reports ctrlKey.
+ let delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);
+ if(e.ctrlKey&&!keys.has('ControlLeft')&&!keys.has('ControlRight'))delta*=10;
+ if(!delta)return;
+ const scale=Math.pow(.95,Math.abs(delta)*.01);
+ camera.updateMatrixWorld();
+ zoomRay.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
+ const pivotDistance=camera.position.distanceTo(controls.target);
+ const distance=Math.min(pivotDistance,groundDistance(camera.position,zoomRay.ray.direction)??Infinity);
+ let step=delta<0?Math.max(0,distance-Math.max(controls.minDistance,distance*scale)):distance-distance/scale;
+ if(step<0&&pivotDistance>=controls.maxDistance)step=0;
+ if(!step)return;
+ camera.getWorldDirection(viewAxis);
+ zoomStep.copy(zoomRay.ray.direction).multiplyScalar(step);
+ const before=groundClearance();
+ camera.position.add(zoomStep);
+ controls.target.copy(camera.position).addScaledVector(viewAxis,THREE.MathUtils.clamp(pivotDistance-step,controls.minDistance,controls.maxDistance));
+ // Zooming out toward the sky can head downhill; keep the camera above ground.
+ const after=groundClearance();
+ if(before!==undefined&&after!==undefined&&after<Math.min(1,before)){const lift=Math.min(1,before)-after;camera.position.y+=lift;controls.target.y+=lift;}
+ liftPivot();
+ wake();
+},{capture:true,passive:false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);pipeline.resize(innerWidth,innerHeight);});
 let frames=0,lastStats=0,lastFrame=0;const velocity=new THREE.Vector3();
 const tourInput=document.querySelector<HTMLInputElement>('#tour')!;
@@ -653,7 +718,7 @@ function animate(now:number){
   camera.position.lerpVectors(transition.from,transition.to,s);controls.target.lerpVectors(transition.targetFrom,transition.targetTo,s);
   camera.fov=THREE.MathUtils.lerp(transition.fovFrom,transition.fovTo,s);camera.updateProjectionMatrix();camera.lookAt(controls.target);
   if(continuous.checked)activity?.cue(transition.name,waterMaterial.uniforms.time.value,(1-f)*2.2);
-  if(f===1)transition=undefined;
+  if(f===1){transition=undefined;settledPivot.copy(controls.target);}
  }
  if(fly&&!transition&&!tourInput.checked){
   const direction=new THREE.Vector3();camera.getWorldDirection(direction);
@@ -673,7 +738,17 @@ function animate(now:number){
   const {x,y,z}=camera.position,t=controls.target;
   const polar=Math.atan2(Math.hypot(x-t.x,z-t.z),y-t.y);
   controls.maxPolarAngle=Math.max(Math.PI*.52,polar+1e-8);
+  // Orbiting low around a distant pivot can swing the camera into a hillside.
+  // Keep at least 1 m above the height grid, or the clearance the camera already
+  // had: some street views sit just below the coarse grid and must not move.
+  const before=groundClearance();
   controls.update();
+  const after=groundClearance();
+  if(!transition&&before!==undefined&&after!==undefined&&after<Math.min(1,before)){camera.position.y+=Math.min(1,before)-after;camera.lookAt(controls.target);}
+  // Once a pan comes to rest, make sure the pivot did not end inside a hill.
+  if(transition)settledPivot.copy(controls.target);
+  else if(controls.target.distanceToSquared(settledPivot)>1e-4&&controls.target.distanceToSquared(pivotLastFrame)<1e-6)liftPivot();
+  pivotLastFrame.copy(controls.target);
  }
  if(tourInput.checked&&tourPath&&tourTarget){
   // Travel at constant speed and aim at the matching point of the same leg.
