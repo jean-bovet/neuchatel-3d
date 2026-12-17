@@ -20,15 +20,33 @@
 #options button[aria-current]{background:#edd7ac;color:#162d32}
 @media(max-width:1420px){.status{display:none}}
 @media(max-width:860px){.controls .time{flex-basis:100%;max-width:none}.controls .views{display:grid;grid-template-columns:repeat(4,1fr)}}
-@media(max-width:610px){
- .controls:has(#browse-places){padding:10px;bottom:43px}
- .controls .views{grid-template-columns:repeat(3,1fr)}
- .controls .views button{padding:9px 2px;min-height:38px}
- #browse-places{grid-column:span 2}
- .controls .divider,.controls .row:last-child{display:none}
- .controls .row{gap:9px}
- #destinations{padding:14px}
- #options>div{grid-template-columns:repeat(2,minmax(0,1fr))}
- .settings{z-index:2;top:60px;max-height:calc(100dvh - 85px)}
-}
+#sun-toggle,#browse-places svg{display:none}
 @media(max-height:500px){.controls .divider,.controls .row:last-child,header{display:none}.controls .views button:nth-child(n+5):not(#browse-places){display:none}.controls .views{display:flex}.settings{z-index:2;top:55px;max-height:calc(100dvh - 65px)}}
+@media(max-width:610px),(pointer:coarse) and (max-height:500px){
+ header.panel p,.controls .divider,.controls .row:last-child,.controls .views [data-view],#browse-places span,.time output{display:none}
+ #app header.panel{padding:10px 14px;border-radius:15px}
+ .controls:has(#browse-places){
+  width:min(350px,calc(100% - 24px));bottom:calc(43px + env(safe-area-inset-bottom));
+  background:none;box-shadow:none;backdrop-filter:none;border:none;padding:0;pointer-events:none
+ }
+ .controls .row{justify-content:center;gap:9px}
+ .controls .views{display:flex;flex:0 0 auto}
+ #sun-toggle,#browse-places,.controls .time{
+  display:flex;align-items:center;gap:7px;padding:0 16px;min-height:46px;border-radius:25px;
+  font-size:15px;pointer-events:auto;box-shadow:0 3px 12px #07161940
+ }
+ #browse-places{text-transform:capitalize}
+ #browse-places svg{display:block}
+ #sun-toggle,.controls .time{background:#10272df2;font-variant-numeric:tabular-nums}
+ #sun-toggle[aria-expanded=true]{border-color:#eed4a3}
+ .controls svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #sun-toggle svg{color:#eed4a3}
+ .controls .time{position:absolute;bottom:56px;width:100%;gap:12px}
+ #sun-toggle[aria-expanded=false]+.time{display:none}
+ .time input{height:44px;margin:0}
+ .navigating :is(header,.top-actions,.controls){visibility:hidden}
+ .credits{bottom:calc(7px + env(safe-area-inset-bottom))}
+ #destinations{margin:auto auto 0;width:100%;max-width:100%;padding:14px 14px max(14px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+ .picker-head button{min-height:44px;min-width:44px}
+ #options>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
