@@ -7,8 +7,11 @@ import {resolve} from 'node:path';
 const server=await preview({build:{outDir:resolve(process.argv[2]??'dist')},
  preview:{host:'127.0.0.1',port:5397,strictPort:true}});
 const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
+const failures=[];
+// A probe build accepts all three pauses. A normal pilot always uses 150 ms.
+const pauses=process.argv[3]==='screen'?[0,150,250]:[150];
 try{
- for(const phone of [false,true])for(const pause of [0,150,250]){
+ for(const phone of [false,true])for(const pause of pauses){
   const page=await browser.newPage({locale:'en-US',hasTouch:phone,deviceScaleFactor:phone?2:1,
    viewport:phone?{width:375,height:812}:{width:1440,height:900}});
   let requests=0;
@@ -52,8 +55,8 @@ try{
     attached:performance.getEntriesByName('harbour-attached').map(e=>e.startTime-stopped)};
   });
   console.log({phone,pause,requests,...result});
-  assert.ok(result.fromStop!==null&&result.early===0);
-  assert.equal(requests,1);
+  if(result.fromStop===null||result.early||requests!==1)failures.push({phone,pause,requests,...result});
   await page.close();
  }
+ assert.deepEqual(failures,[]);
 }finally{await browser.close();await server.close();}
