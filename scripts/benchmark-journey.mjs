@@ -55,7 +55,7 @@ function install(){
   }).observe({type:'longtask',buffered:true});
  }
  const sizes=new WeakMap(),bound=new Map(),elements=new WeakMap(),base={};
- let vao=base,bytes=0,count=0,submitted=0,uploadMs=0;
+ let vao=base,bytes=0,count=0,submitted=0,uploadMs=0,peak=0;
  for(const key of ['bindVertexArray','bindBuffer','deleteBuffer','bufferData','bufferSubData']){
   const original=gl[key];
   gl[key]=function(...args){
@@ -75,6 +75,7 @@ function install(){
      src.byteLength-(args[i+2]||0)*(src.BYTES_PER_ELEMENT||1);
     if(key==='bufferData'&&buffer){
      bytes+=n-(sizes.get(buffer)??0);
+     peak=Math.max(peak,bytes);
      if(!sizes.has(buffer))count++;
      sizes.set(buffer,n);
     }
@@ -104,7 +105,7 @@ function install(){
  });
  const frames=[],drawn=Object.create(null);
  window.probe={frames,drawn,additions,tasks:PerformanceObserver.supportedEntryTypes.includes('longtask')?tasks:null,
-  buffers:()=>({bytes,count,submitted,uploadMs})};
+  buffers:()=>({bytes,count,submitted,uploadMs,peak})};
  // Hook before the first city frame. Record main-scene submissions, excluding paving and distant substitutes.
  let viewer;
  Object.defineProperty(window,'neuchatel',{get:()=>viewer,set(value){
@@ -114,13 +115,15 @@ function install(){
    const start=performance.now();
    const result=render.call(this,moving);
    const {calls,triangles}=renderer.info.render;
-   frames.push({start,moving,calls,triangles,scale:pipeline.renderScale});
+   const frame={start,moving,calls,triangles,scale:pipeline.renderScale,end:performance.now(),submitted};
+   frames.push(frame);
    if(!moving){
     const list=renderer.renderLists.get(scene,0);
     const now=performance.now();
     for(const items of [list.opaque,list.transmissive,list.transparent]){
      for(const {object} of items){
       const name=object.parent?.name;
+      if(name==='harbour'||name==='harbour fittings')frame[name]=(frame[name]??0)+1;
       if(name&&!name.includes(' '))drawn[name]??=now;
      }
     }
@@ -150,7 +153,10 @@ function sample({id,start}){
  const gaps=moving.slice(1).map((f,i)=>f.start-moving[i].start);
  const mean=k=>moving.length?moving.reduce((sum,f)=>sum+f[k],0)/moving.length:null;
  const detail=Object.fromEntries(Object.keys(areas).filter(k=>drawn[k]>=start).map(k=>[k,drawn[k]-start]));
- return {id,start,position:camera.position.toArray(),detail,areas,gaps,scale:mean('scale'),
+ const rest=frames.filter(f=>!f.moving&&f.start>=(moving.at(-1)?.start??start));
+ const complete=rest.find(f=>f.harbour&&f['harbour fittings']);
+ const full=complete?complete.end-rest[0].start:null;
+ return {id,start,full,rest:id==='harbour'?rest:undefined,position:camera.position.toArray(),detail,areas,gaps,scale:mean('scale'),
   additions:additions.filter(e=>e.start>=start),calls:mean('calls'),triangles:mean('triangles'),
   settled:frames.at(-1),tasks:tasks?.filter(([t])=>t>=start)??null,...buffers(),...renderer.info.memory};
 }
