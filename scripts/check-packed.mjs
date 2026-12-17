@@ -34,6 +34,11 @@ try{
   await page.goto('http://127.0.0.1:4178/'+(pack?'':'?performance=1')+'#chateau');
   await page.waitForSelector('#startup',{state:'detached'});
   assert.equal(await page.inputValue('#quality'),'balanced','desktop keeps its full default rendering');
+  assert.ok(await page.evaluate(()=>{
+   const buildings=neuchatel.layers.buildings;
+   return ['latin','halles','cadran','duerrenmatt','observatoire'].every(id=>
+    buildings.getObjectByName(id+' solid')&&!buildings.getObjectByName(id+' distant'));
+  }),'Desktop keeps the detailed landmarks at every distance');
   assert.equal(await page.locator('#app').evaluate(app=>app.inert),false);
   assert.equal(await page.locator('#network-warning').count(),0,'localhost is a secure context');
   assert.equal(await page.isChecked('#continuous'),false);
@@ -451,6 +456,19 @@ try{
     neuchatel.layers.buildings.getObjectByName('caves solid').material===material),
     'Returning to a landmark should reuse the live shared material');
   }
+ }
+ for(const view of ['latin','halles','cadran','duerrenmatt','observatoire','panorama']){
+  await recovery.evaluate(id=>neuchatel.goTo(id),view);
+  await recovery.waitForFunction(id=>{
+   const buildings=neuchatel.layers.buildings;
+   return (id==='panorama'?!buildings.getObjectByName('observatoire solid'):!!buildings.getObjectByName(id+' solid'))&&
+    document.querySelector('#status').textContent.includes('At rest');
+  },view);
+  assert.ok(await recovery.evaluate(()=>['latin','halles','cadran','duerrenmatt','observatoire'].every(id=>{
+   const buildings=neuchatel.layers.buildings,far=buildings.getObjectByName(id+' distant');
+   return far?.children.length===1&&far.children[0].geometry.index.count>0&&
+    far.visible===!buildings.getObjectByName(id+' solid');
+  })),view+' should show exactly one façade per landmark');
  }
  assert.deepEqual(phoneErrors,[]);
  await recovery.close();

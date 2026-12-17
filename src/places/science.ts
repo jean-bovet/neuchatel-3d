@@ -3,7 +3,7 @@ import {type Kit,type XY,glass,stone,cream,iron} from './kit';
 import {front,sash} from './craft';
 
 // Points sampled along the curved outer wall of the survey model.
-const arc:XY[]=[[-22.39,13.93],[-15.41,18.55],[-9.32,20.6],[-4.01,21.25],[-.79,21.16],[4.48,20.23],[9.5,18.35],[14.08,15.58],[16.02,13.97]];
+export const arc:XY[]=[[-22.39,13.93],[-15.41,18.55],[-9.32,20.6],[-4.01,21.25],[-.79,21.16],[4.48,20.23],[9.5,18.35],[14.08,15.58],[16.02,13.97]];
 function courses(k:Kit,w:number,top:number,base:number){
  k.box([w/2,(top+base)/2,0],[w,top-base,.36],0x504e49);
  for(let j=0;j<(top-base)/.246-1;j++){

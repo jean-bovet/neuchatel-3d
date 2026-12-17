@@ -17,6 +17,7 @@ import {palafitte,piscines} from './eastShore';
 import {tresor,croix,moulins,coq} from './marketLanes';
 import {bank} from './bank';
 import {latin} from './latin';
+import {distantFacades} from './distantFacades';
 import {terreaux,nature,caves,gradeTerreaux} from './terreaux';
 import {ruechateau,marketDetails,shopLettering} from './oldTown';
 import {beaulac,casino} from './lakeside';
@@ -108,6 +109,14 @@ function signs(parent:Object3D,id:string,kit:Kit){
 function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void,pool:PlaceFinishes){
  const candidates=places.filter(view=>staticPlaces.includes(view.id));
  const active=new Map<string,Group>();
+ const distant=new Map<string,Group>();
+ for(const [id,draw] of Object.entries(distantFacades)){
+  const kit=new Kit(g);
+  draw(kit);
+  const group=kit.build(id+' distant',night,pool);
+  distant.set(id,group);
+  buildings.add(group);
+ }
  let queued=0;
  return (camera:PerspectiveCamera,moving:boolean)=>{
   if(moving)return;
@@ -119,6 +128,8 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   for(const [id,group] of active){
    if(nearest.some(p=>p.id===id))continue;
    buildings.remove(group);active.delete(id);
+   const fallback=distant.get(id);
+   if(fallback)fallback.visible=true;
    const retained=new Set(pool.values());
    group.traverse(object=>{
     if(!(object instanceof Mesh))return;
@@ -142,6 +153,8 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
    group.add(kit.build(next.id,night,pool));
    if(kit.close)group.add(kit.close.build(next.id+' fittings',night,pool));
    buildings.add(group);active.set(next.id,group);
+   const fallback=distant.get(next.id);
+   if(fallback)fallback.visible=false;
    refresh();
   });
  };

@@ -77,15 +77,15 @@ function arcade(k:Kit,street:boolean){
   }
  }
 }
-export function latin(k:Kit){
+export function latin(k:Kit,drawWing=wing,drawArcade=arcade){
  k.at([197.63,0,27.62],Math.atan2(.5513,.8343),()=>{
-  k.at([0,0,24.28],0,()=>arcade(k,false));
-  k.at([0,0,0],Math.PI,()=>arcade(k,true));
+  k.at([0,0,24.28],0,()=>drawArcade(k,false));
+  k.at([0,0,0],Math.PI,()=>drawArcade(k,true));
   for(const s of [-1,1]){
-   k.at([22.5*s,0,24.28],0,()=>wing(k,28.36,7));
-   k.at([17.84*s,0,4.05],Math.PI,()=>wing(k,18.2,5));
-   k.at([31.81*s,0,0],Math.PI,()=>wing(k,9.74,3));
-   k.at([36.73*s,0,12.13],s*Math.PI/2,()=>wing(k,24.26,6));
+   k.at([22.5*s,0,24.28],0,()=>drawWing(k,28.36,7));
+   k.at([17.84*s,0,4.05],Math.PI,()=>drawWing(k,18.2,5));
+   k.at([31.81*s,0,0],Math.PI,()=>drawWing(k,9.74,3));
+   k.at([36.73*s,0,12.13],s*Math.PI/2,()=>drawWing(k,24.26,6));
   }
  });
 }
