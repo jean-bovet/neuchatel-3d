@@ -39,6 +39,8 @@ https://polyhaven.com/license
 
 The waterfront preview depicts © swisstopo and © OpenStreetMap contributors, with lighting from Poly Haven. Preserve visible data credits and any applicable image notices when sharing renders.
 
+The WebP thumbnails under public/places are renders of this viewer using the same survey, map and lighting sources. The Places dialog displays the credits alongside them.
+
 ## Libraries
 
 Three.js (MIT) and SunCalc (BSD-2-Clause) are bundled in the viewer. The build includes their full installed license texts in NOTICES.txt alongside this document and the regional provider credits.

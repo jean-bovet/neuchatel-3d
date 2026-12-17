@@ -29,59 +29,182 @@ export function destinations(menu:HTMLSelectElement){
  open.setAttribute('aria-haspopup','dialog');open.title='Find a place (/)';bar.append(open);
  const dialog=document.createElement('dialog');dialog.id='destinations';
  dialog.setAttribute('aria-labelledby','places-title');
- dialog.innerHTML=`<div class="picker-head"><h2 id="places-title">Explore Neuchâtel</h2><button aria-label="Close places">×</button></div>
- <input type="search" placeholder="Find a street, landmark or view" aria-label="Search places">
- <div id="place-count" role="status"></div><div id="options"></div>`;
+ dialog.innerHTML=`<div class="picker-head">
+  <button id="places-back" aria-label="Back" hidden>‹</button>
+  <div><h2 id="places-title" tabindex="-1"></h2><small></small></div>
+  <button aria-label="Close places">×</button></div>
+  <input type="search" placeholder="Search all ${names.size} views" aria-label="Search places">
+  <div id="options"></div>
+  <footer>© swisstopo · © OpenStreetMap contributors · Sky by Poly Haven</footer>`;
  document.body.append(dialog);
- const search=dialog.querySelector('input')!,list=dialog.querySelector<HTMLElement>('#options')!;
- const sections=new Map<string,string[]>();
- for(const id of names.keys()){
-  const label=groups.find(([,ids])=>ids.split(' ').includes(id))?.[0]??'More views';
-  if(!sections.has(label))sections.set(label,[]);
-  sections.get(label)!.push(id);
+ const search=dialog.querySelector('input')!;
+ const list=dialog.querySelector<HTMLElement>('#options')!;
+ const title=dialog.querySelector('h2')!;
+ const subtitle=dialog.querySelector('small')!;
+ const back=dialog.querySelector<HTMLButtonElement>('#places-back')!;
+ const covers=['chateau','roofs','port','gare','panorama'];
+ const highlights=['chateau','collegiale','roofs','port','lake','panorama'];
+ const pictures=new Set([...covers,...highlights,'courtyard','garden','portal','halles','chaumont']);
+ const areas=groups.map(([name,ids],i)=>({name,ids:ids.split(' '),cover:covers[i]}));
+ const places=Array.from(names,([id,name])=>{
+  const area=areas.find(a=>a.ids.includes(id));
+  // The gardens are labeled without the separator used by the other Château views.
+  const landmark=id==='garden'?'Château':name.split(' · ')[0];
+  return {id,name,area,landmark,terms:normalize([name,id,area?.name].join(' '))};
+ }).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+ type Place=typeof places[number];
+ type Area=typeof areas[number];
+ const sections=areas.map(area=>{
+  const members=places.filter(p=>p.area===area);
+  const landmarks=new Map<string,Place[]>();
+  for(const p of members){
+   if(!landmarks.has(p.landmark))landmarks.set(p.landmark,[]);
+   landmarks.get(p.landmark)!.push(p);
+  }
+  return {area,members,landmarks};
+ });
+ type Page={kind:'home'|'all'}|{kind:'area',area:Area}|{kind:'landmark',area:Area,name:string,views:Place[]};
+ const history:{page:Page,scroll:number}[]=[{page:{kind:'home'},scroll:0}];
+ let recent:Place[]=[];
+
+ function element<K extends keyof HTMLElementTagNameMap>(parent:HTMLElement,tag:K,text=''){
+  const node=document.createElement(tag);
+  node.textContent=text;parent.append(node);return node;
  }
- function filter(){
-  list.replaceChildren();let n=0;
-  const terms=normalize(search.value).split(/\s+/);
-  const current=bar.querySelector<HTMLButtonElement>('button.active')?.dataset.view||menu.value;
-  const labels=[...groups.map(g=>g[0]),'More views'];
-  // Rank the exact place key ahead of partial names in another section.
-  const exact=normalize(search.value);
-  if(names.has(exact))labels.sort((a,b)=>Number(sections.get(b)?.includes(exact)??false)-Number(sections.get(a)?.includes(exact)??false));
-  for(const label of labels){
-   const ids=(sections.get(label)??[]).filter(id=>{
-    const match=normalize([names.get(id),id,label].join(' '));
-    return terms.every(t=>match.includes(t));
-   }).sort((a,b)=>Number(b===terms[0])-Number(a===terms[0])||names.get(a)!.localeCompare(names.get(b)!,'fr'));
-   if(!ids.length)continue;
-   const title=document.createElement('h3');title.textContent=label;list.append(title);
-   const grid=document.createElement('div');list.append(grid);
-   for(const id of ids){
-    const b=document.createElement('button');b.textContent=names.get(id)!;b.dataset.place=id;
-    if(id===current)b.setAttribute('aria-current','location');
-    b.onclick=()=>{dialog.close();choose(id);};
-    grid.append(b);n++;
+ function action(parent:HTMLElement,label:string,run:()=>void,options:{image?:string,count?:string,detail?:string,style?:string,direct?:boolean}={}){
+  const button=element(parent,'button');
+  button.className=options.style??'place-row';
+  if(options.image&&pictures.has(options.image)){
+   const img=element(button,'img');img.alt='';img.src='/places/'+options.image+'.webp';
+  }
+  const name=element(button,'span',label);
+  if(options.detail)element(name,'small',options.detail);
+  if(options.count)element(button,'small',options.count);
+  element(button,'i',options.direct?'↗':'›').setAttribute('aria-hidden','true');
+  button.onclick=run;
+  return button;
+ }
+ function visit(parent:HTMLElement,p:Place,label=p.name,style='place-row',detail?:string){
+  const b=action(parent,label,()=>{
+   recent=[p,...recent.filter(r=>r!==p)].slice(0,3);
+   dismiss();choose(p.id);
+  },{image:style==='recent-place'?undefined:p.id,style,detail,direct:true});
+  b.dataset.place=p.id;
+  if(p.id===(bar.querySelector<HTMLButtonElement>('.active')?.dataset.view||menu.value))
+   b.setAttribute('aria-current','location');
+ }
+ function navigate(page:Page){
+  history.at(-1)!.scroll=list.scrollTop;
+  history.push({page,scroll:0});
+  render();title.focus({preventScroll:true});
+ }
+ function goBack(){
+  if(search.value)search.value='';
+  else if(history.length>1)history.pop();
+  render();title.focus({preventScroll:true});
+ }
+ function home(){
+  title.textContent='Explore Neuchâtel';
+  if(recent.length){
+   const strip=element(list,'div');strip.className='recent';
+   element(strip,'h3','Recent');
+   for(const p of recent)visit(strip,p,p.name,'recent-place');
+  }
+  const featured=element(list,'div');
+  element(featured,'h3','Highlights');
+  const tiles=element(featured,'div');tiles.className='place-tiles';
+  for(const id of highlights){
+   const p=places.find(p=>p.id===id);
+   if(!p)continue;
+   const area=areas.find(a=>a.name===p.name);
+   const views=sections.find(s=>s.area===p.area)?.landmarks.get(p.landmark);
+   const page:Page|undefined=area?{kind:'area',area}:p.area&&views&&views.length>1?
+    {kind:'landmark',area:p.area,name:p.landmark,views}:undefined;
+   if(page)action(tiles,p.name,()=>navigate(page),{style:'place-tile',image:id});
+   else visit(tiles,p,p.name,'place-tile');
+  }
+  const directory=element(list,'div');
+  element(directory,'h3','Explore by area');
+  for(const {area,members} of sections)
+   action(directory,area.name,()=>navigate({kind:'area',area}),{image:area.cover,count:String(members.length)});
+  action(directory,'All views',()=>navigate({kind:'all'}),{count:String(places.length)});
+ }
+ function areaPage(area:Area){
+  title.textContent=area.name;
+  const {landmarks}=sections.find(s=>s.area===area)!;
+  for(const multiple of [true,false]){
+   const rows=[...landmarks].filter(([,views])=>(views.length>1)===multiple);
+   if(!rows.length)continue;
+   element(list,'h3',multiple?'Places with several views':'Individual views');
+   for(const [name,views] of rows){
+    if(multiple)action(list,name,()=>navigate({kind:'landmark',area,name,views}),
+     {count:views.length+' views',image:views[0].id});
+    else visit(list,views[0]);
    }
   }
-  dialog.querySelector('#place-count')!.textContent=n?(n===1?'1 place':n+' places'):'No matches. Try a shorter name.';
-  list.scrollTop=0;
+ }
+ function render(restore=true){
+  const {page,scroll}=history.at(-1)!;
+  const query=normalize(search.value);
+  list.replaceChildren();
+  list.dataset.page=query?'search':page.kind;
+  back.hidden=history.length===1&&!search.value;
+  subtitle.textContent='';
+  if(query||page.kind==='all'){
+   title.textContent=query?'Search':'All '+places.length+' views';
+   const words=query.split(/\s+/);
+   const results=query?places.filter(p=>words.every(w=>p.terms.includes(w))):places;
+   if(query){
+    const rank=(p:Place)=>p.id===query?0:normalize(p.name).startsWith(query)?1:2;
+    results.sort((a,b)=>rank(a)-rank(b));
+    element(list,'h3',results.length?results.length+(results.length===1?' view':' views'):'No matches. Try a shorter name.').role='status';
+   }
+   for(const p of results)visit(list,p,p.name,'place-row',p.area?.name);
+  }else if(page.kind==='area')areaPage(page.area);
+  else if(page.kind==='landmark'){
+   title.textContent=page.name;
+   subtitle.textContent=page.area.name+' · '+page.views.length+' views';
+   const hero=page.views.find(p=>p.name===page.name&&pictures.has(p.id));
+   if(hero)visit(list,hero,'Overview','place-hero');
+   const rows=hero?element(list,'div'):list;
+   for(const p of page.views){
+    if(p===hero)continue;
+    const label=p.name===page.name?'Overview':p.id==='garden'?'Gardens':p.name.replace(page.name+' · ','');
+    visit(rows,p,label);
+   }
+  }else home();
+  list.scrollTop=query?(restore?searchScroll:0):scroll;
+ }
+ let searchScroll=0;
+ function dismiss(){
+  if(normalize(search.value))searchScroll=list.scrollTop;
+  else history.at(-1)!.scroll=list.scrollTop;
+  dialog.close();
  }
  open.onclick=()=>{
   document.querySelector('#settings-panel')!.classList.add('hidden');
   document.querySelector('#settings')!.setAttribute('aria-expanded','false');
-  search.value='';filter();dialog.showModal();
-  // Keep the keyboard out of the way until the user taps search on a phone.
+  dialog.showModal();render();
   if(!document.querySelector('#sun-toggle')!.getClientRects().length)search.focus();
+  else title.focus({preventScroll:true});
  };
- dialog.querySelector('button')!.onclick=()=>dialog.close();
- search.oninput=filter;
+ back.onclick=goBack;
+ dialog.querySelector<HTMLButtonElement>('[aria-label="Close places"]')!.onclick=dismiss;
+ dialog.oncancel=e=>{e.preventDefault();dismiss();};
+ search.oninput=()=>{
+  if(list.dataset.page!=='search')history.at(-1)!.scroll=list.scrollTop;
+  render(false);
+ };
  dialog.onclick=e=>{
   const r=dialog.getBoundingClientRect();
-  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
+  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dismiss();
  };
  dialog.onkeydown=e=>{
   e.stopPropagation();
-  if(e.key==='Enter'&&e.target===search){e.preventDefault();list.querySelector('button')?.click();}
+  if(e.key==='/'&&e.target!==search){e.preventDefault();search.focus();}
+  if(e.key==='Enter'&&e.target===search&&normalize(search.value)){
+   e.preventDefault();list.querySelector('button')?.click();
+  }
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
    e.preventDefault();
    const opts=Array.from(list.querySelectorAll('button'));
@@ -91,7 +214,7 @@ export function destinations(menu:HTMLSelectElement){
  };
  window.addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!dialog.open&&!(e.target as HTMLElement).matches('input,select,textarea')){
-   e.preventDefault();document.body.classList.remove('ui-hidden');open.click();
+   e.preventDefault();document.body.classList.remove('ui-hidden');open.click();search.focus();
   }
  });
 }

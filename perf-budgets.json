@@ -1,7 +1,7 @@
 {
  "build": {
   "bytes": {
-   "NOTICES.txt": 8367,
+   "NOTICES.txt": 8542,
    "assets/README.md": 1857,
    "assets/architecture.pack": 10297177,
    "assets/architectureWorker.js": 2383,
@@ -9,7 +9,7 @@
    "assets/ground.pack": 2411007,
    "assets/ground.bin": 4273246,
    "assets/hochberg-gabd.jpg": 1262489,
-   "assets/index.css": 11047,
+   "assets/index.css": 13383,
    "assets/index.js": 1259370,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
@@ -78,11 +78,23 @@
    "phone/data/serrieres.webp": 310854,
    "phone/data/toits.webp": 400495,
    "phone/data/vauseyon.webp": 318410,
+   "places/chateau.webp": 38265,
+   "places/chaumont.webp": 994,
+   "places/collegiale.webp": 37590,
+   "places/courtyard.webp": 2930,
+   "places/garden.webp": 2952,
+   "places/gare.webp": 2428,
+   "places/halles.webp": 3403,
+   "places/lake.webp": 7508,
+   "places/panorama.webp": 3254,
+   "places/port.webp": 13699,
+   "places/portal.webp": 2699,
+   "places/roofs.webp": 15635,
    "(total)": 97462336
   },
   "gzip": {
    "assets/architectureWorker.js": 1265,
-   "assets/index.css": 3276,
+   "assets/index.css": 3868,
    "assets/index.js": 425151,
    "assets/terrainWorker.js": 28186,
    "credits.html": 2477,
@@ -116,7 +128,19 @@
    "phone/data/roulant.webp": 786432,
    "phone/data/serrieres.webp": 786432,
    "phone/data/toits.webp": 944128,
-   "phone/data/vauseyon.webp": 786432
+   "phone/data/vauseyon.webp": 786432,
+   "places/chateau.webp": 200720,
+   "places/chaumont.webp": 12160,
+   "places/collegiale.webp": 200720,
+   "places/courtyard.webp": 12160,
+   "places/garden.webp": 12160,
+   "places/gare.webp": 12160,
+   "places/halles.webp": 12160,
+   "places/lake.webp": 76160,
+   "places/panorama.webp": 76160,
+   "places/port.webp": 200720,
+   "places/portal.webp": 12160,
+   "places/roofs.webp": 76160
   }
  },
  "startup": {
