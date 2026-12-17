@@ -35,7 +35,6 @@ jobs:
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import { readFileSync, readdirSync, lstatSync } from 'node:fs';
-          import { gunzipSync } from 'node:zlib';
           const read = name => readFileSync('dist/' + name);
           let bytes = 0;
           for (const name of readdirSync('dist', {recursive:true})) {
@@ -52,9 +51,8 @@ jobs:
           for (const path of ['LICENSE','node_modules/three/LICENSE','node_modules/suncalc/LICENSE','public/data/REGIONAL_CREDITS.txt'])
             assert(notices.includes(readFileSync(path,'utf8').trim()), path);
           assert(JSON.parse(read('map-source.json')).files['public/data/geography.json'].roads.length);
-          for (const name of JSON.parse(readFileSync('src/packed.json','utf8')))
-            assert(gunzipSync(read('data/' + name + '.pack')).equals(read('data/' + name)), name);
           JS
+          node scripts/pack-data.mjs --verify
       - name: Check size budgets
         run: node scripts/check-budgets.mjs
       - name: Upload only the built site

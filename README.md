@@ -25,6 +25,10 @@ For Free flight, change Navigation in Settings. On touchscreens, drag to look ar
 
 ## Build and test
 
+After building, `npm run benchmark:loading` compares first and return visits on a local origin. It simulates a phone on 4G (12 Mbps, 80 ms request delay) and desktop Wi-Fi (80 Mbps, 20 ms). It expires cache entries immediately, supports ETag revalidation and checks that unchanged archives avoid repeat requests. Times are milliseconds until the viewer reports visibility. Bytes count response bodies served, including partial transfers. These are comparative local measurements.
+
+The build stores elevation differences in centimetres and building coordinates in millimetres, with references for repeated vertices and one colour per building surface. It decodes the archives and checks every grid and building byte against the original data. Vite hashes the compressed files so the viewer can reuse cached copies until their contents change. The plain files remain available for recovery. When a desktop architecture download times out, the viewer remembers the archive path and a one-hour retry deadline in local storage and generates the same geometry locally. Storage is optional.
+
 After building, run `npm run benchmark:navigation` on a GPU to compare orbit, zoom and forward flight on desktop and an emulated phone. Each route warms up for 12 rendered frames and samples 60 more. Compare repeated runs on the same machine at the same render scale. The output includes FPS, 95th percentile frame time in milliseconds, mean triangles and draw calls per frame, and distinct scene materials. Phone navigation is capped at 30 FPS.
 
 ```sh

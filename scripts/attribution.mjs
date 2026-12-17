@@ -28,6 +28,7 @@ for (const [root, pattern] of [
 }
 inputs['scripts/prepare-details.mjs']=read('scripts/prepare-details.mjs');
 inputs['scripts/pack-data.mjs']=read('scripts/pack-data.mjs');
+inputs['scripts/map-encoding.mjs']=read('scripts/map-encoding.mjs');
 writeFileSync('public/map-source.json', JSON.stringify({
   attribution:'© OpenStreetMap contributors, ODbL 1.0. © swisstopo. See notices for scope.',
   notices:read('public/NOTICES.txt'), files:inputs

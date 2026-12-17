@@ -23,7 +23,7 @@ function clip(polygon:Point[],axis:0|2,boundary:number,keepLess:boolean):Point[]
 
 export async function buildRegionalMesh(near:Geography){
  const manifest:{terrain:DistantGrid}=await fetch('/data/distant-terrain.json').then(r=>{if(!r.ok)throw Error('Distant terrain manifest missing');return r.json();});
- const t=manifest.terrain,[buffer,maskBuffer]=await Promise.all([fetch(t.heightsUrl).then(r=>r.arrayBuffer()),cityData(t.waterMaskUrl).then(r=>{if(!r.ok)throw Error('Regional lake mask missing');return r.arrayBuffer();})]);
+ const t=manifest.terrain,[buffer,maskBuffer]=await Promise.all([cityData(t.heightsUrl).then(r=>r.arrayBuffer()),cityData(t.waterMaskUrl).then(r=>{if(!r.ok)throw Error('Regional lake mask missing');return r.arrayBuffer();})]);
  const heights=new Float32Array(buffer),waterMask=new Uint8Array(maskBuffer);
  if(heights.length!==t.columns*t.rows)throw Error('Distant terrain sample count mismatch');
  if(waterMask.length!==heights.length)throw Error('Distant lake mask sample count mismatch');

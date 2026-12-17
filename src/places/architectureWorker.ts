@@ -1,7 +1,7 @@
 import {unpackArchitecture} from './architecture';
 
 async function prepare(){
- const response=await fetch(new URL('../../.generated/architecture.pack',import.meta.url));
+ const response=await fetch(new URL('../../.generated/architecture.pack',import.meta.url),{cache:'force-cache'});
  if(!response.ok||!response.body)throw Error('Missing architecture');
  const raw=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const transfer:ArrayBuffer[]=[];

@@ -2,5 +2,5 @@
  "geography.json", "terrain-core.json", "historic-surfaces.json", "district.json",
  "buildings-manifest.json", "buildings.bin", "landmarks.json", "vegetation.json",
  "hill.json", "hill-heights.bin", "roulant.json", "serrieres.json", "vauseyon.json",
- "bellevaux.json", "shore-distance.bin", "distant-water-mask.bin"
+ "bellevaux.json", "shore-distance.bin", "distant-water-mask.bin", "distant-heights.bin"
 ]
