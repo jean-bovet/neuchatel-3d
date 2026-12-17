@@ -24,7 +24,8 @@ export function destinations(menu:HTMLSelectElement){
   const b=document.createElement('button');b.type='button';b.dataset.view=id;
   b.textContent=names.get(id)!;b.onclick=()=>choose(id);bar.append(b);
  }
- const open=document.createElement('button');open.id='browse-places';open.textContent='All places';
+ const open=document.createElement('button');open.id='browse-places';
+ open.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>All </span>places`;
  open.setAttribute('aria-haspopup','dialog');open.title='Find a place (/)';bar.append(open);
  const dialog=document.createElement('dialog');dialog.id='destinations';
  dialog.setAttribute('aria-labelledby','places-title');
@@ -68,7 +69,9 @@ export function destinations(menu:HTMLSelectElement){
  open.onclick=()=>{
   document.querySelector('#settings-panel')!.classList.add('hidden');
   document.querySelector('#settings')!.setAttribute('aria-expanded','false');
-  search.value='';filter();dialog.showModal();search.focus();
+  search.value='';filter();dialog.showModal();
+  // Keep the keyboard out of the way until the user taps search on a phone.
+  if(!document.querySelector('#sun-toggle')!.getClientRects().length)search.focus();
  };
  dialog.querySelector('button')!.onclick=()=>dialog.close();
  search.oninput=filter;

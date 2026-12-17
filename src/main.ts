@@ -174,12 +174,32 @@ function updateSun(){
  photoSky.veil.value.copy(fog);
  photoSky.mist.value=(haze?.75:overcast?.53:.35)*(.42+.58*daylight);
  const clockText=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(swissInstant(dateInput.value||'2026-06-21',h));
- document.querySelector('#clock')!.textContent=clockText;const [hours,minutes]=clockText.split(':').map(Number);timeInput.value=String(hours+minutes/60);
+ document.querySelector('#clock')!.textContent=clockText;
+ document.querySelector('#sun-toggle span')!.textContent=clockText;
+ timeInput.setAttribute('aria-valuetext',clockText);
+ const [hours,minutes]=clockText.split(':').map(Number);timeInput.value=String(hours+minutes/60);
  postalTime.setTime(hours+minutes/60);
  for(const clock of towerClocks)clock.setTime(hours+minutes/60);
  stationTime.setTime(hours+minutes/60);
  renderer.shadowMap.needsUpdate=true;applySky();
 }
+const sunButton=document.createElement('button');
+sunButton.id='sun-toggle';
+sunButton.setAttribute('aria-expanded','false');
+sunButton.setAttribute('aria-controls','time');
+sunButton.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span></span>`;
+sunButton.setAttribute('aria-labelledby','sun-label sun-toggle');
+document.querySelector('label[for=time]')!.id='sun-label';
+timeInput.parentElement!.before(sunButton);
+const sunOpen=()=>sunButton.getAttribute('aria-expanded')==='true';
+const closeSun=()=>sunButton.setAttribute('aria-expanded','false');
+sunButton.onclick=()=>sunButton.setAttribute('aria-expanded',String(!sunOpen()));
+document.addEventListener('pointerdown',e=>{
+ if(sunOpen()&&!(e.target as Element).closest('#sun-toggle,.time'))closeSun();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&sunOpen()){closeSun();sunButton.focus();}
+});
 timeInput.oninput=updateSun;dateInput.onchange=updateSun;updateSun();
 const ground=new CameraGround();
 async function init(){try{
@@ -399,6 +419,25 @@ hideButton.onclick=()=>{
 // A browser may synthesize a click after a drag. Track the entire gesture
 // without intercepting pointer capture or changing the camera controls.
 const canvas=renderer.domElement;
+// Keep temporary gesture hiding independent of the explicit Hide command.
+const contacts=new Map<number,PointerEvent>();
+canvas.addEventListener('pointerdown',e=>{
+ if(sunButton.getClientRects().length)contacts.set(e.pointerId,e);
+});
+canvas.addEventListener('pointermove',e=>{
+ const start=contacts.get(e.pointerId);
+ if(start&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>7)
+  document.body.classList.add('navigating');
+});
+function finishGesture(e:PointerEvent){
+ if(contacts.delete(e.pointerId)&&!contacts.size)document.body.classList.remove('navigating');
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'] as const)
+ window.addEventListener(type,finishGesture);
+window.addEventListener('blur',()=>{
+ contacts.clear();
+ document.body.classList.remove('navigating');
+});
 canvas.addEventListener('pointerdown',e=>{
  tap=document.body.classList.contains('ui-hidden')&&e.isPrimary&&e.button===0?e:undefined;
 });

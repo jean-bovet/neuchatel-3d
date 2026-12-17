@@ -173,6 +173,8 @@ try{
    await page.keyboard.press('h');
    assert.ok(await page.getByRole('button',{name:'Save a screenshot'}).isVisible());
    assert.equal(await page.locator('.views [data-view="panorama"]').count(),0);
+   assert.ok(await page.locator('#sun-toggle').isHidden());
+   assert.ok(await page.locator('#time').isVisible());
    await page.click('#browse-places');
    await page.getByRole('searchbox').fill('Banque Cantonale');
    await page.click('[data-place="bcn"]');
@@ -326,6 +328,16 @@ try{
  for(const colorScheme of ['light','dark']){
   await recovery.emulateMedia({colorScheme});
   await recovery.screenshot({path:`test-results/phone-${colorScheme}.png`});
+  assert.ok(await recovery.locator('.views [data-view]').first().isHidden());
+  assert.ok(await recovery.locator('#time').isHidden());
+  await recovery.tap('#sun-toggle');
+  await recovery.locator('#time').press('ArrowRight');
+  assert.equal(await recovery.textContent('#sun-toggle'),await recovery.textContent('#clock'));
+  await recovery.screenshot({path:`test-results/phone-sun-${colorScheme}.png`});
+  await recovery.tap('#browse-places');
+  assert.ok(await recovery.locator('#time').isHidden());
+  await recovery.screenshot({path:`test-results/phone-places-${colorScheme}.png`});
+  await recovery.tap('.picker-head button');
   await recovery.tap('#settings');
   await recovery.selectOption('#navigation','fly');
   await recovery.screenshot({path:`test-results/phone-settings-${colorScheme}.png`});
@@ -339,7 +351,9 @@ try{
  const before=await pose();
  await gesture('touchStart',[150,300]);
  await gesture('touchMove',[200,300]);
+ await recovery.waitForSelector('#sun-toggle',{state:'hidden'});
  await gesture('touchEnd');
+ await recovery.waitForSelector('#sun-toggle',{state:'visible'});
  assert.notDeepEqual((await pose())[1],before[1]);
  await gesture('touchStart',[130,300],[230,300]);
  await gesture('touchMove',[90,300],[270,300]);
@@ -361,6 +375,12 @@ try{
  await recovery.tap('#settings');
  await recovery.selectOption('#navigation','orbit');
  await recovery.tap('#settings');
+ // Choosing a place moves the camera, so do it after the fixed-distance flight checks.
+ await recovery.tap('#browse-places');
+ await recovery.getByRole('searchbox').fill('roofs');
+ await recovery.tap('[data-place="roofs"]');
+ assert.ok(await recovery.locator('#destinations').isHidden());
+ assert.ok(await recovery.locator('[data-view="roofs"].active').count());
  for(const id of ['caves','gare','caves']){
   await recovery.evaluate(id=>neuchatel.goTo(id),id);
   await recovery.waitForFunction(id=>{
