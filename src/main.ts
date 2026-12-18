@@ -285,6 +285,16 @@ async function init(){try{
   const detail=layers.buildings.getObjectByName(name);
   if(detail)reflectionExtras.push(detail);
  }
+ // Landmark detail far from the camera is too small to read in a moving
+ // reflection, yet drawing it again nearly doubled those frames. The
+ // measured city, trees and boats stay. Phone groups are already nearby.
+ if(!phone){
+  const groups=new Map(layers.buildings.children.map(group=>[group.name,group]));
+  for(const {id,target} of places){
+   const group=groups.get(id);
+   if(group&&!reflectionExtras.includes(group))reflectionPlaces.push({group,target:new THREE.Vector3().fromArray(target)});
+  }
+ }
  layers.buildings.add(postalTime.dial);
  for(const clock of towerClocks)layers.buildings.add(clock.dial);
  layers.buildings.add(stationSign());
@@ -781,12 +791,19 @@ const mirrorEye=new THREE.Vector3(),mirrorRotation=new THREE.Quaternion();
 let mirrorFov=0,wasMoving=false;
 let movingMirror=false;
 const reflectionExtras:THREE.Object3D[]=[];
+const reflectionPlaces:{group:THREE.Object3D;target:THREE.Vector3}[]=[];
 const restoreMirror:THREE.Object3D[]=[];
 const mirror=water.onBeforeRender;
 water.onBeforeRender=function(...args){
  if(!reflectionDue)return;
- if(movingMirror)for(const o of reflectionExtras)if(o.visible){
-  restoreMirror.push(o);o.visible=false;
+ if(movingMirror){
+  for(const o of reflectionExtras)if(o.visible){
+   restoreMirror.push(o);o.visible=false;
+  }
+  const reach=(350*.445/Math.tan(camera.fov*Math.PI/360))**2;
+  for(const {group,target} of reflectionPlaces)if(group.visible&&camera.position.distanceToSquared(target)>reach){
+   restoreMirror.push(group);group.visible=false;
+  }
  }
  try{mirror.apply(this,args);}finally{
   for(const o of restoreMirror)o.visible=true;
