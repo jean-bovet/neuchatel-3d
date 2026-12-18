@@ -244,6 +244,14 @@
    }
   }
  },
+ "phoneSkies": {
+  "bytes": {
+   "phone/assets/belfast_sunset_puresky_2k.webp": 82429,
+   "phone/assets/kloppenheim_06_puresky_2k.webp": 123276,
+   "phone/assets/qwantani_night_puresky_2k.webp": 159628
+  },
+  "startupBytes": 12700000
+ },
  "render": {
   "desktop": {
    "lake": {

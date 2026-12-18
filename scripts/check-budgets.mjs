@@ -1,6 +1,6 @@
 import {readFileSync,readdirSync,lstatSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
-import {budgets,gate,fail,report,stable,update} from './budgets.mjs';
+import {budgets,gate,fail,report,stable,update,phoneSkies} from './budgets.mjs';
 
 // Sizes of the built site. No browser: this also runs in the Pages workflow.
 function dimensions(name,data){
@@ -38,6 +38,13 @@ for(const entry of readdirSync('dist',{recursive:true}).sort()){
 }
 bytes['(total)']=Object.values(bytes).reduce((a,b)=>a+b,0);
 const build=budgets.build??={};
+if(phoneSkies){
+ for(const [name,limit] of Object.entries(budgets.phoneSkies.bytes)){
+  if(!(name in bytes))fail('Missing phone sky: '+name);
+  build.bytes[name]=limit;
+  build.pixels[name]=2048*1024;
+ }
+}
 build.bytes=gate('Built file bytes',bytes,.02,build.bytes);
 build.gzip=gate('Compressed script bytes',gzip,.02,build.gzip);
 build.pixels=gate('Image pixels',pixels,0,build.pixels);

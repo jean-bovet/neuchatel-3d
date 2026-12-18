@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {readFileSync,statSync,mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {budgets,gate,fail,report,stable,update} from './budgets.mjs';
+import {budgets,gate,fail,report,stable,update,phoneSkies,phoneSkyStartup,unexpectedDownloads} from './budgets.mjs';
 
 // Clean startups on a desktop and a phone. Counts that depend only on the
 // code and data are gated. Timings and heap vary by machine and are printed.
@@ -53,11 +53,12 @@ try{
    assert.ok(!names.some(name=>name.startsWith('phone/')));
   }
   const bytes=files.reduce((sum,file)=>sum+statSync('dist/'+file).size,0);
-  const known=startup[device]??={};
+  const compact=device==='phone'&&phoneSkies;
+  const known=compact?phoneSkyStartup(startup.phone):(startup[device]??={});
   if(update)known.files=names;
   else{
-   for(const name of names)if(!known.files?.includes(name))fail(`Startup files · ${device}: ${name} is a new download`);
-   for(const name of known.files??[])if(!names.includes(name))console.log(`Can tighten · Startup files · ${device}: ${name} is no longer downloaded`);
+   for(const problem of unexpectedDownloads(names,known.files??[],compact))fail(`Startup files · ${device}: ${problem}`);
+   if(!compact)for(const name of known.files??[])if(!names.includes(name))console.log(`Can tighten · Startup files · ${device}: ${name} is no longer downloaded`);
   }
   known.limits=gate(`Startup · ${device}`,{files:files.length,bytes},.02,known.limits);
 
