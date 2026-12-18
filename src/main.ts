@@ -706,9 +706,9 @@ if(phone){
 quality.parentElement!.insertAdjacentHTML('afterend',`<label><span>${t('Animate when still')}</span><input type="checkbox" id="continuous"></label>`);
 const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
 const status=document.querySelector<HTMLElement>('#status')!;
-let request=0,until=0,nextAmbient=0,dirty=false;
+let request=0,until=0,nextAmbient=0,dirty=false,contextLost=false;
 function schedule(){
- if(ready&&!document.hidden&&!request)request=requestAnimationFrame(animate);
+ if(ready&&!contextLost&&!document.hidden&&!request)request=requestAnimationFrame(animate);
 }
 function wake(){
  dirty=true;
@@ -723,6 +723,31 @@ function wake(){
  schedule();
 }
 controls.addEventListener('change',wake);
+renderer.domElement.addEventListener('webglcontextlost',()=>{
+ contextLost=true;
+ cancelAnimationFrame(request);request=0;
+ // Three replaces its caches on restore, but their dispose listeners stay on
+ // scene objects. Release those bindings while the old context is still lost.
+ // The CPU data remains available for the next render.
+ scene.traverse(object=>{
+  if(!(object instanceof THREE.Mesh))return;
+  object.geometry.dispose();
+  if(object instanceof THREE.InstancedMesh)object.dispose();
+  for(const material of Array.isArray(object.material)?object.material:[object.material]){
+   material.map?.dispose();
+   material.dispose();
+  }
+ });
+ pipeline.dispose();
+ sun.shadow.dispose();
+ photoSky.releaseLighting();
+});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{
+ contextLost=false;
+ sun.shadow.needsUpdate=renderer.shadowMap.needsUpdate=true;
+ applySky();
+ wake();
+});
 for(const event of ['input','change','resize'])
  window.addEventListener(event,wake,{capture:true,passive:true});
 renderer.domElement.addEventListener('dblclick',wake);
