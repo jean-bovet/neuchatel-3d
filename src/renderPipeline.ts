@@ -58,27 +58,38 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
  composer.addPass(renderPass);composer.addPass(ao);composer.addPass(bloom);composer.addPass(antialias);composer.addPass(output);
  let quality:Quality='balanced',occlusionEnabled=true,bloomEnabled=true;
  let width=renderer.getSize(new THREE.Vector2()).x,height=renderer.getSize(new THREE.Vector2()).y,pixelRatio=renderer.getPixelRatio();
- let renderScale=1,budget=2400000,next=budget,lastMove=0,sampleStart=0,samples=0;
+ let renderScale=1,budget=2400000,next=budget,calm=20,pace=Infinity,strained=false,lastMove=0,sampleStart=0,samples=0,late=0;
  // Keep the canvas at its presentation size. Only the intermediate scene
  // buffers change resolution, and only after sustained differences in pace.
- function navigationScale(moving:boolean){
+ // `now` is the display's frame time. The time a frame starts to draw varies
+ // too much to tell whether it missed a refresh.
+ function navigationScale(moving:boolean,now:number){
   if(!moving||quality==='high'){
    lastMove=0;
    return 1;
   }
-  const now=performance.now();
   // Resizing the buffers costs a late frame. A larger budget waits for the
   // next gesture, whose first frame resizes anyway. A smaller one is relief
   // and applies at once.
   if(!lastMove)budget=next;
   if(!lastMove||now-lastMove>500){
-   sampleStart=now;samples=0;
-  }else if(++samples>=8&&now-sampleStart>=450){
-   const ms=(now-sampleStart)/samples;
-   const limit=quality==='low'?1300000:3600000;
-   if(ms>35)budget=next=Math.max(950000,budget*.72);
-   else if(ms<20)next=Math.min(limit,budget*1.2);
-   samples=0;sampleStart=now;
+   sampleStart=now;samples=late=0;
+  }else{
+   // A frame that misses a refresh arrives a whole refresh later. The
+   // shortest interval seen is the pace to hold: a browser may cap frames
+   // at 30 Hz, and low quality draws every other refresh on purpose.
+   const gap=now-lastMove;
+   pace=Math.min(pace,gap);
+   if(gap>Math.max(quality==='low'?42:25,pace*1.4))late++;
+   if(++samples>=8&&now-sampleStart>=450){
+    const ms=(now-sampleStart)/samples;
+    // Several late frames in half a second: fewer pixels at once. A larger
+    // budget is tried again only after some ten seconds of smooth movement,
+    // so a passing overload is not kept for the whole visit.
+    if(late>=samples*.15){budget=next=Math.max(950000,budget*.72);calm=0;strained=true;}
+    else if(ms<20&&++calm>20)next=Math.min(quality==='low'?1300000:3600000,budget*1.2);
+    samples=late=0;sampleStart=now;
+   }
   }
   lastMove=now;
   const pixels=width*height*pixelRatio*pixelRatio;
@@ -86,7 +97,7 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
  }
  function resize(w:number,h:number,ratio=renderer.getPixelRatio()){
   width=w;height=h;pixelRatio=ratio;
-  lastMove=0;renderScale=1;budget=next=quality==='low'?1300000:2400000;
+  lastMove=0;renderScale=1;budget=next=quality==='low'?1300000:2400000;calm=20;pace=Infinity;strained=false;
   // Avoid multiplying export dimensions by the display ratio during restore.
   if(ratio>1){composer.setSize(w,h);composer.setPixelRatio(ratio);}
   else{composer.setPixelRatio(ratio);composer.setSize(w,h);}
@@ -95,8 +106,8 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
  function setEffects(effects:{occlusion:boolean;bloom:boolean}){occlusionEnabled=effects.occlusion;bloomEnabled=effects.bloom;ao.enabled=occlusionEnabled&&quality!=='low';bloom.enabled=bloomEnabled&&quality!=='low';}
  function setNight(value:number){const n=THREE.MathUtils.clamp(value,0,1);bloom.strength=THREE.MathUtils.lerp(.08,.23,n);bloom.threshold=THREE.MathUtils.lerp(2.5,.9,n);}
  resize(width,height,pixelRatio);
- function render(moving=false){
-  const scale=navigationScale(moving);
+ function render(moving=false,now=performance.now()){
+  const scale=navigationScale(moving,now);
   if(scale!==renderScale){
    renderScale=scale;
    composer.setPixelRatio(pixelRatio*scale);
@@ -112,7 +123,7 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
  }
  return {render,resize,setQuality,setNight,setEffects,sceneChanged:()=>ao.invalidate(),
   // A frame left undrawn during a gesture must not count as a slow one.
-  pause(){sampleStart=performance.now();samples=0;},
+  pause(now:number){sampleStart=now;samples=late=0;if(lastMove)lastMove=now;},
   // Request programs before the first lake reflection needs their uniforms.
   // Compile for the linear scene pass, leaving the active target unchanged.
   prewarm:import.meta.env.VITE_PHONE_SKIES==='1'?(layers:THREE.Object3D[])=>{
@@ -123,6 +134,8 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
    }finally{renderer.setRenderTarget(target);}
   }:undefined,
   get renderScale(){return renderScale;},
+  // Frames have arrived late on this display since its last resize.
+  get strained(){return strained;},
   get quality(){return quality;},
   dispose(){renderPass.dispose();ao.dispose();bloom.dispose();antialias.dispose();output.dispose();composer.dispose();}
  };

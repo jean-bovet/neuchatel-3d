@@ -156,6 +156,33 @@ try{
    assert.equal(await lakeTime(),paused,'navigation advanced ambient motion');
    await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
    assert.equal(await page.evaluate(()=>neuchatel.pipeline.renderScale),1);
+   // The moving resolution follows late frames, judged on given frame times.
+   const governor=await page.evaluate(()=>{
+    const {pipeline}=neuchatel;
+    let t=performance.now()+1e4;
+    const gesture=(gaps,frames=60)=>{
+     for(let i=0;i<frames;i++)pipeline.render(true,t+=gaps[i%gaps.length]);
+     const scale=pipeline.renderScale;
+     pipeline.render(false);
+     t+=1000;
+     return scale;
+    };
+    const fresh=()=>pipeline.resize(innerWidth,innerHeight);
+    const smooth=[1000/60],result={};
+    fresh();result.steady=gesture(smooth);
+    fresh();result.capped=gesture([1000/30]);result.easy=pipeline.strained;
+    fresh();result.late=gesture([1000/60,1000/60,1000/30]);result.strained=pipeline.strained;
+    for(let i=0;i<5;i++)result.held=gesture(smooth);
+    for(let i=0;i<10;i++)result.recovered=gesture(smooth);
+    fresh();
+    return result;
+   });
+   assert.ok(governor.steady<1,'test window too small to lower the moving resolution');
+   assert.equal(governor.capped,governor.steady,'a 30 Hz display lowered the resolution');
+   assert.ok(governor.late<governor.steady*.9,'late frames kept the resolution');
+   assert.deepEqual([governor.easy,governor.strained],[false,true],'the lake hold follows late frames');
+   assert.equal(governor.held,governor.late,'resolution rose again at once');
+   assert.ok(governor.recovered>governor.late,'resolution never recovered');
    assert.ok(await page.evaluate(()=>neuchatel.layers.vegetation.children
     .filter(o=>o.name==='Deciduous trees'||o.name==='Conifers')
     .every(o=>o.geometry.index.count===240)),'all canopy sprays restored at rest');

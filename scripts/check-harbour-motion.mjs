@@ -31,9 +31,9 @@ try{
    const {camera,controls,pipeline,renderer,scene}=neuchatel;
    const render=pipeline.render;
    let stopped,draw,rest;
-   pipeline.render=function(moving){
+   pipeline.render=function(moving,...rest){
     const start=performance.now();
-    const value=render.call(this,moving);
+    const value=render.call(this,moving,...rest);
     if(stopped&&!moving){
      rest??=start;
      const list=renderer.renderLists.get(scene,0).opaque;

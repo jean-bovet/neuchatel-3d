@@ -120,9 +120,9 @@ function install(){
  Object.defineProperty(window,'neuchatel',{get:()=>viewer,set(value){
   viewer=value;
   const {pipeline,renderer,scene}=value,render=pipeline.render;
-  pipeline.render=function(moving){
+  pipeline.render=function(moving,...rest){
    const start=performance.now();
-   const result=render.call(this,moving);
+   const result=render.call(this,moving,...rest);
    const {calls,triangles}=renderer.info.render;
    const frame={start,moving,calls,triangles,scale:pipeline.renderScale,end:performance.now(),submitted,tickTime};
    frames.push(frame);

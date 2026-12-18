@@ -579,9 +579,13 @@ document.querySelector<HTMLButtonElement>('#capture')!.onclick=()=>{
   renderer.setDrawingBufferSize(size.x,size.y,ratio);
   pipeline.resize(size.x,size.y,ratio);
   water.getRenderTarget().setSize(reflectionSize,reflectionSize);
+  mirrorFov=0;
  }
 };
-document.querySelector<HTMLSelectElement>('#quality')!.onchange=e=>{const q=(e.target as HTMLSelectElement).value as 'low'|'balanced'|'high';renderer.setPixelRatio(q==='high'?Math.min(devicePixelRatio,2):q==='low'?1:Math.min(devicePixelRatio,1.5));const size=q==='high'?1536:q==='low'?512:1024;water.getRenderTarget().setSize(size,size);pipeline.setQuality(q);pipeline.resize(innerWidth,innerHeight);};
+// The view angle of the last lake reflection. A resized reflection target is
+// empty: zero the angle to redraw it.
+let mirrorFov=0;
+document.querySelector<HTMLSelectElement>('#quality')!.onchange=e=>{const q=(e.target as HTMLSelectElement).value as 'low'|'balanced'|'high';renderer.setPixelRatio(q==='high'?Math.min(devicePixelRatio,2):q==='low'?1:Math.min(devicePixelRatio,1.5));const size=q==='high'?1536:q==='low'?512:1024;water.getRenderTarget().setSize(size,size);mirrorFov=0;pipeline.setQuality(q);pipeline.resize(innerWidth,innerHeight);};
 document.querySelector<HTMLSelectElement>('#weather')!.onchange=updateSun;
 document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(c=>c.onchange=()=>{if(c.dataset.layer==='shadows')renderer.shadowMap.enabled=c.checked;else if(layers[c.dataset.layer!])layers[c.dataset.layer!].visible=c.checked;if(c.dataset.layer==='terrain'&&layers.distant)layers.distant.visible=c.checked;renderer.shadowMap.needsUpdate=true;});
 document.querySelectorAll<HTMLInputElement>('[data-effect]').forEach(c=>c.onchange=()=>{pipeline.setEffects({occlusion:document.querySelector<HTMLInputElement>('[data-effect="occlusion"]')!.checked,bloom:document.querySelector<HTMLInputElement>('[data-effect="bloom"]')!.checked});scene.fog=document.querySelector<HTMLInputElement>('[data-effect="haze"]')!.checked?distanceFog:null;});
@@ -788,7 +792,7 @@ document.addEventListener('visibilitychange',()=>{
 // together for nearby poses, then refresh immediately on the settled frame.
 let reflectionDue=true,lastReflection=-Infinity;
 const mirrorEye=new THREE.Vector3(),mirrorRotation=new THREE.Quaternion();
-let mirrorFov=0,wasMoving=false;
+let wasMoving=false;
 let movingMirror=false;
 const reflectionExtras:THREE.Object3D[]=[];
 const reflectionPlaces:{group:THREE.Object3D;target:THREE.Vector3}[]=[];
@@ -835,18 +839,24 @@ function renderCity(now:number,scripted=false,requested=true){
  updateShadowExtent(now,navigating);
  // Nothing new to show: leave the last moving frame on screen.
  if(holding&&!changed&&!requested&&!continuous.checked&&!renderer.shadowMap.needsUpdate){
-  pipeline.pause();
+  pipeline.pause(now);
   return true;
  }
  const elapsed=performance.now()-lastReflection;
- const movedFar=camera.position.distanceToSquared(mirrorEye)>Math.max(4,camera.position.y*.08)**2||
-  Math.abs(mirrorRotation.dot(camera.quaternion))<.99965||Math.abs(mirrorFov-camera.fov)>1;
+ // People watch the city, not the water. Where frames have arrived late, a
+ // drag by hand keeps the reflection it has, which stays anchored to the
+ // lake, until the view has travelled or turned far. Flights refresh it as
+ // before, and so does the settled frame.
+ const byHand=pipeline.strained&&!scripted&&now-lastManual<settleDelay;
+ const [reach,turn]=byHand?[Math.max(60,camera.position.y*.5),.985]:[Math.max(4,camera.position.y*.08),.99965];
+ const movedFar=camera.position.distanceToSquared(mirrorEye)>reach**2||
+  Math.abs(mirrorRotation.dot(camera.quaternion))<turn||Math.abs(mirrorFov-camera.fov)>1;
  reflectionDue=renderer.shadowMap.needsUpdate||quality.value==='high'||
-  (navigating?(!wasMoving||movedFar||elapsed>=40):(wasMoving||changed||!continuous.checked||now<until||elapsed>=100));
+  (navigating?(movedFar||!byHand&&(!wasMoving||elapsed>=40)):(wasMoving||changed||!continuous.checked||now<until||elapsed>=100));
  wasMoving=navigating;
  sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high',moving);
  movingMirror=navigating;
- try{pipeline.render(moving);}finally{movingMirror=false;}
+ try{pipeline.render(moving,now);}finally{movingMirror=false;}
  return moving;
 }
 function animate(now:number){
