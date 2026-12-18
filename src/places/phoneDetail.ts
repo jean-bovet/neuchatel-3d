@@ -40,8 +40,8 @@ export function phoneDetail(refresh:()=>void){
    return;
   }
  }
- function retain(places:{id:string}[]){
-  if(job&&!places.some(p=>p.id===job))stop();
+ function retain(places:()=>{id:string}[]){
+  if(job&&!places().some(p=>p.id===job))stop();
  }
- return {stop,take,retain};
+ return {take,retain};
 }

@@ -149,7 +149,9 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   // near both the present camera and its destination. Manual movement has
   // no known endpoint, so wait for the first stationary frame.
   if(detail&&(manual||to&&flight!==to)){
-   detail.stop();
+   // A pan (or the last damping frame after arrival) can leave the same
+   // site in range. Keep its pending buffers, but never attach in motion.
+   detail.retain(()=>manual?select(camera.position):[]);
    cancelAnimationFrame(queued);
    queued=0;
    if(manual)return;
@@ -176,7 +178,7 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   }
   const arrival=to&&select(to);
   const wanted=arrival?nearest.filter(p=>arrival.some(q=>q.id===p.id)):nearest;
-  detail?.retain(wanted);
+  detail?.retain(()=>wanted);
   if(queued)return;
   let prepared:PreparedPlace|null|undefined;
   const next=wanted.find(p=>{
