@@ -45,8 +45,27 @@ try{
    const panel=await page.locator('#settings-panel').boundingBox();
    assert.ok(panel.y+panel.height<=credits.y,lang+' settings overlap credits');
    await shot(colorScheme+'-settings');
-   await page.click('#show-performance');
+   // Each tab label stays on one line, whichever tab is selected.
+   const tabsFit=async()=>assert.ok(await page.locator('#settings-panel [role=tab]').evaluateAll(tabs=>tabs.every(tab=>{
+    const range=document.createRange();range.selectNodeContents(tab);
+    return range.getClientRects().length===1&&tab.scrollWidth<=tab.clientWidth;
+   })),lang+' tab label is clipped or wrapped');
+   await tabsFit();
+   await page.click('#tab-graphics');
+   await tabsFit();
+   assert.ok(await page.locator('#pane-graphics').evaluate(p=>p.scrollWidth<=p.clientWidth));
+   await shot(colorScheme+'-graphics');
+   await page.click('#tab-performance');
+   await tabsFit();
    assert.ok(await page.locator('#performance').evaluate(p=>p.scrollWidth<=p.clientWidth));
+   assert.ok(await page.locator('#performance :is(.tiles span,.actions button)').evaluateAll(labels=>labels.every(label=>{
+    const range=document.createRange();range.selectNodeContents(label);
+    return range.getClientRects().length===1&&label.scrollWidth<=label.clientWidth;
+   })),lang+' performance label is clipped or wrapped');
+   await page.locator('#performance details').evaluateAll(groups=>groups.forEach(group=>{group.open=true;}));
+   await shot(colorScheme+'-performance');
+   await page.locator('#performance details').evaluateAll(groups=>groups.forEach(group=>{group.open=false;}));
+   await shot(colorScheme+'-performance-folded');
    // The movement test takes over the screen until it ends or is stopped.
    await page.click('#movement-test');
    const pill=page.locator('#test-pill');
@@ -61,7 +80,7 @@ try{
    await pill.waitFor({state:'detached'});
    assert.ok(await page.locator('#app').evaluate(app=>!app.inert));
    assert.ok(await page.locator('#performance [role=status]').innerText());
-   await page.click('#show-performance');
+   await page.click('#tab-scene');
    await page.click('#settings');
    await page.click('#browse-places');
    await page.locator('#options img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));

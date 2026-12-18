@@ -70,13 +70,18 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzer
  </button>
 </div>
 <div id="restore-hint" role="status" hidden></div>
-<aside class="settings panel hidden" id="settings-panel"><span class="tag">${t('Explore your way')}</span><label>${t('Navigation')}<select id="navigation"><option value="orbit">${t('Map')}</option><option value="fly">${t('Free flight')}</option></select></label>
-<label>${t('Quality')}<select id="quality"><option value="high">Ultra</option><option value="balanced" selected>${t('Balanced')}</option><option value="low">${t("Battery Saver")}</option></select></label>
+<aside class="settings panel hidden" id="settings-panel"><div role="tablist" aria-label="${t('Settings')}">${['Scene','Graphics','Performance'].map((name,i)=>`<button type="button" role="tab" id="tab-${name.toLowerCase()}" aria-controls="${i<2?'pane-':''}${name.toLowerCase()}" aria-selected="${!i}">${t(name)}</button>`).join('')}</div>
+<section id="pane-scene" role="tabpanel" aria-labelledby="tab-scene"><label>${t('Landmark')}<select id="landmark"><option value="">${t('Choose a place')}</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">${t('Railway station')}</option></select></label>
+<label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label>
+<label>${t('Navigation')}<select id="navigation"><option value="orbit">${t('Map')}</option><option value="fly">${t('Free flight')}</option></select></label>
 <label>${t('Atmosphere')}<select id="weather"><option value="clear">${t('Clear')}</option><option value="haze">${t('Lake haze')}</option><option value="overcast">${t('Overcast')}</option></select></label>
 <label><span>${t('Automatic tour')}</span><input type="checkbox" id="tour"></label>
-<label><span>${t('Fullscreen')}</span><input type="checkbox" id="fullscreen"></label>
-<div class="divider"></div><span class="tag">${t('Geographic layers')}</span>${['Terrain','Buildings','Roads','Water','Vegetation','Shadows'].map(n=>`<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>
-`).join('')}<p>${t('Measured buildings © swisstopo · Terrain © swisstopo · Map data © OpenStreetMap contributors.')}</p><p></p></aside><section class="controls"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
+<label><span>${t('Fullscreen')}</span><input type="checkbox" id="fullscreen"></label><p></p></section>
+<section id="pane-graphics" role="tabpanel" aria-labelledby="tab-graphics" hidden><label>${t('Quality')}<select id="quality"><option value="high">Ultra</option><option value="balanced" selected>${t('Balanced')}</option><option value="low">${t("Battery Saver")}</option></select></label>
+<label><span>${t('Animate when still')}</span><input type="checkbox" id="continuous"></label>
+<span class="tag">${t('Layers')}</span>${['Terrain','Buildings','Roads','Water','Vegetation','Activity'].map(n=>`<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}
+<span class="tag">${t('Effects')}</span>${[['Sun shadows','layer="shadows'],['Contact shadows','effect="occlusion'],['Bloom','effect="bloom'],['Distance haze','effect="haze']].map(([n,data])=>`<label><span>${t(n)}</span><input type="checkbox" data-${data}" checked></label>`).join('')}</section>
+<section id="performance" role="tabpanel" aria-labelledby="tab-performance" hidden></section></aside><section class="controls"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
 <button data-view="roofs">${t('Old town')}</button>
 <button data-view="port">${t('Port')}</button>
 </div><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
@@ -84,7 +89,6 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzer
 // The composer handles antialiasing. Photo export copies the frame synchronously.
 const renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
-document.querySelector('#settings-panel')!.insertAdjacentHTML('afterbegin',`<label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label><label>${t('Landmark')}<select id="landmark"><option value="">${t('Choose a place')}</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">${t('Railway station')}</option></select></label>`);
 document.querySelector('#app')!.insertAdjacentHTML('beforeend',`<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t("Sky: Poly Haven")}</div>`);
 document.querySelector('.credits')!.insertAdjacentHTML('beforeend',`<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">${t('Data credits')}</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">${t('Source code')}</a></span>`);
 const creditsLink=document.querySelector<HTMLAnchorElement>('.credits a[href="/credits.html"]')!;
@@ -107,16 +111,8 @@ creditsDialog.addEventListener('keydown',e=>e.stopPropagation());
 creditsDialog.onclick=e=>{
  if(e.target===creditsDialog)creditsDialog.close();
 };
-document.querySelector('[data-layer="vegetation"]')!.parentElement!.insertAdjacentHTML('afterend',`<label><span>${t('Activity')}</span><input type="checkbox" data-layer="activity" checked></label>`);
-const firstLayer=document.querySelector('[data-layer]')!.parentElement!;
-const debugLayers=document.createElement('details');debugLayers.innerHTML=`<summary>${t('Geographic layers')}</summary>`;firstLayer.before(debugLayers);
-if(debugLayers.previousElementSibling?.matches('.tag'))debugLayers.previousElementSibling.remove();
-document.querySelectorAll('[data-layer]').forEach(input=>debugLayers.append(input.parentElement!));
-document.querySelector('[data-layer="shadows"]')!.parentElement!.querySelector('span')!.textContent=t('Sun shadows');
-debugLayers.insertAdjacentHTML('beforeend',`<label><span>${t('Contact shadows')}</span><input type="checkbox" data-effect="occlusion" checked></label><label><span>${t('Bloom')}</span><input type="checkbox" data-effect="bloom" checked></label><label><span>${t('Distance haze')}</span><input type="checkbox" data-effect="haze" checked></label>`);
-const settingsHeading=document.querySelector('#settings-panel > .tag')!;document.querySelector('#settings-panel')!.prepend(settingsHeading);
 const touch=matchMedia('(pointer: coarse)').matches;
-const navigationHelp=document.querySelector('#settings-panel p:last-child')!;
+const navigationHelp=document.querySelector('#pane-scene p')!;
 function showNavigationHelp(flying:boolean){
  navigationHelp.textContent=flying
   ?(touch?t('Drag to look around. Spread two fingers to fly forward or pinch to go back. Drag with two fingers to move sideways or change altitude.'):t('Drag to look around. Use W/A/S/D to move, Q to descend and E to rise. Hold Shift to travel faster.'))
@@ -479,11 +475,21 @@ const settingsButton=document.querySelector<HTMLButtonElement>('#settings')!;
 settingsButton.onclick=()=>{
  const open=!settingsPanel.classList.toggle('hidden');
  settingsButton.setAttribute('aria-expanded',String(open));
- if(open){
-  if(settingsPanel.classList.contains('report-open'))settingsPanel.querySelector('#show-performance')!.scrollIntoView({block:'start'});
-  else settingsPanel.scrollTop=0;
- }
 };
+// Scene, Graphics and Performance: one tab shows at a time.
+const tabs=Array.from(settingsPanel.querySelectorAll<HTMLElement>('[role=tab]'));
+tabs.forEach((tab,i)=>{
+ tab.onclick=()=>tabs.forEach(other=>{
+  other.setAttribute('aria-selected',String(other===tab));
+  document.getElementById(other.getAttribute('aria-controls')!)!.hidden=other!==tab;
+ });
+ tab.onkeydown=e=>{
+  const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+  if(!step)return;
+  const next=tabs[(i+step+tabs.length)%tabs.length];
+  next.focus();next.click();
+ };
+});
 const hint=document.querySelector<HTMLElement>('#restore-hint')!;
 let hintTimer:number,tap:PointerEvent|undefined;
 function setHidden(hidden:boolean){
@@ -727,14 +733,13 @@ function updateShadowExtent(now:number,moving:boolean){
  renderer.shadowMap.needsUpdate=true;
 }
 const quality=document.querySelector<HTMLSelectElement>('#quality')!;
-const diagnostics=performancePanel(settingsPanel,renderer,quality,
+const diagnostics=performancePanel(settingsPanel.querySelector<HTMLElement>('#performance')!,renderer,quality,
  async(say,stop)=>(await import('./benchmark')).movementTest({renderer,pipeline,water,goTo,saver:()=>quality.value==='low'},say,stop));
 if(phone){
  quality.value='low';
  quality.dispatchEvent(new Event('change'));
  window.addEventListener('city-photo',wake);
 }
-quality.parentElement!.insertAdjacentHTML('afterend',`<label><span>${t('Animate when still')}</span><input type="checkbox" id="continuous"></label>`);
 const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
 const status=document.querySelector<HTMLElement>('#status')!;
 let request=0,until=0,nextAmbient=0,dirty=false,contextLost=false;

@@ -64,25 +64,22 @@ function downloads(end:number){
  return result;
 }
 
-export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,quality:HTMLSelectElement,
+/** Fill the Performance tab of the settings: three key figures, the two
+ * actions, then every figure folded by topic. */
+export function performancePanel(panel:HTMLElement,renderer:WebGLRenderer,quality:HTMLSelectElement,
  movementTest:(say:(text:string)=>void,stop:AbortSignal)=>Promise<string[][]>){
- const toggle=document.createElement('button');
- toggle.id='show-performance';
- toggle.type='button';
- toggle.textContent=t('Performance');
- toggle.setAttribute('aria-controls','performance');
- toggle.setAttribute('aria-expanded','false');
- const panel=document.createElement('section');
- panel.hidden=true;
- panel.id='performance';
- panel.innerHTML=`<button type="button">${t('Copy report')}</button>
-  <button type="button" id="movement-test">${t('Run movement test')}</button>
-  <label><span>${t('Use less memory')}</span><input type="checkbox" data-switch="city-less-memory"${lessMemory?' checked':''}></label>
-  <label><span>${t('Wait for the building pack')}</span><input type="checkbox" data-switch="city-patient-pack"${patientPack?' checked':''}></label>
+ const settings=panel.parentElement!,tab=document.querySelector<HTMLElement>('#tab-performance')!;
+ panel.innerHTML=`<div class="tiles">${['Startup','FPS','Triangles'].map(name=>`<div><b></b><span>${t(name)}</span></div>`).join('')}</div>
+  <div class="actions"><button type="button" id="movement-test">${t('Run test')}</button><button type="button" id="copy-report">${t('Copy report')}</button></div>
   <div role="status"></div><textarea hidden readonly aria-label="${t('Performance report')}"></textarea>
-   <dl></dl><p>${t('Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.')}</p>`;
- settings.append(toggle,panel);
- const list=panel.querySelector('dl')!,message=panel.querySelector('div')!,manual=panel.querySelector('textarea')!;
+  ${['Startup','Buildings','Downloads','Rendering','Movement test','Experiments'].map(name=>`<details><summary><span>${t(name)}</span><b></b></summary><dl></dl></details>`).join('')}
+  <p>${t('Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.')}</p>`;
+ const groups=Array.from(panel.querySelectorAll('details')),tiles=panel.querySelectorAll('.tiles b');
+ const experiments=groups[5],note=panel.querySelector(':scope>p')!;
+ experiments.insertAdjacentHTML('beforeend',`<label><span>${t('Use less memory')}</span><input type="checkbox" data-switch="city-less-memory"${lessMemory?' checked':''}></label>
+  <label><span>${t('Wait for the building pack')}</span><input type="checkbox" data-switch="city-patient-pack"${patientPack?' checked':''}></label>
+  <p>${t('Changing one reloads the page.')}</p>`);
+ const message=panel.querySelector<HTMLElement>('[role=status]')!,manual=panel.querySelector('textarea')!;
  const startup:string[][]=[];
  let fps=0,tested:string[][]=[];
  // A switch applies from the next load: reload, and come back to this panel.
@@ -102,30 +99,44 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
   const lost=graphicsLost();
   const {calls,triangles}=renderer.info.render;
   const canvas=renderer.domElement;
-  const rows=[...startup,['Quality',quality.selectedOptions[0].text],
+  const lang=document.documentElement.lang;
+  // The startup figures arrive as one list: steps, building details, downloads.
+  const from=(key:string)=>{const at=startup.findIndex(row=>row[0]===key);return at<0?startup.length:at;};
+  const details=from('Walls and roofs'),loading=from('Resource loading');
+  const rendering=[['Quality',quality.selectedOptions[0].text],
    ['Render size',canvas.width+' × '+canvas.height],['Last active FPS',fps?String(fps):'Move to sample'],
    ['Draw calls',calls.toLocaleString()],['Triangles',triangles.toLocaleString()],
-   ['Use less memory',lessMemory?'On':'Off'],['Wait for the building pack',patientPack?'On':'Off'],
-   ...pack(),['Graphics lost',lost.count?lost.count+' · '+new Date(lost.last).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'}):'0'],
-   ...tested];
-  list.replaceChildren();
-  for(const [key,value] of rows){
-   const label=document.createElement('dt'),number=document.createElement('dd');
-   if(key==='Resource loading'||key==='Quality'||key==='Walls and roofs'||key==='Use less memory'||key==='Movement test')label.className=number.className='group';
-   if(key==='Movement test')label.id='movement-result';
-   label.textContent=t(key);number.textContent=t(value);list.append(label,number);
-  }
-  return ['Neuchâtel 3D · '+t('Performance'),t(window.isSecureContext?'Secure context':'Insecure context'),...rows.map(([key,value])=>t(key)+'  '+t(value)),panel.querySelector('p')!.textContent].join('\n');
+   ['Graphics lost',lost.count?lost.count+' · '+new Date(lost.last).toLocaleString(lang,{dateStyle:'short',timeStyle:'short'}):'0']];
+  const switches=[['Use less memory',lessMemory?'On':'Off'],['Wait for the building pack',patientPack?'On':'Off']];
+  const value=(rows:string[][],key:string)=>rows.find(row=>row[0]===key)?.[1]??'';
+  // Each topic: its rows, and the one figure shown beside its name. That
+  // figure's own row is left out of the list below it.
+  const topics:[rows:string[][],summary:string,lifted?:string][]=[
+   [startup.slice(0,details),value(startup,'First frame'),'First frame'],
+   [startup.slice(details,loading),value(startup,'Buildings')],
+   [startup.slice(loading),value(startup,'Transferred'),'Transferred'],
+   [rendering,rendering[0][1],'Quality'],
+   [tested,tested[0]?.[1]??'Not run','Movement test'],
+   [pack(),`${+lessMemory+ +patientPack} / 2`]
+  ];
+  topics.forEach(([rows,summary,lifted],i)=>{
+   const list=groups[i].querySelector('dl')!;
+   groups[i].querySelector('summary b')!.textContent=t(summary);
+   list.replaceChildren();
+   for(const [key,text] of rows){
+    if(key===lifted)continue;
+    const label=document.createElement('dt'),number=document.createElement('dd');
+    label.textContent=t(key);number.textContent=t(text);list.append(label,number);
+   }
+  });
+  [value(startup,'First frame')||'–',fps?String(fps):'–',
+   triangles.toLocaleString(lang,{notation:'compact',maximumFractionDigits:1})].forEach((text,i)=>{tiles[i].textContent=text;});
+  const rows=[...startup,...rendering,...switches,...pack(),...tested];
+  return ['Neuchâtel 3D · '+t('Performance'),t(window.isSecureContext?'Secure context':'Insecure context'),...rows.map(([key,text])=>t(key)+'  '+t(text)),note.textContent].join('\n');
  }
- function show(open:boolean){
-  toggle.setAttribute('aria-expanded',String(open));
-  settings.classList.toggle('report-open',open);
-  panel.hidden=!open;
-  message.textContent='';manual.hidden=true;
-  if(open)refresh();
-  if(open)toggle.scrollIntoView({block:'start'});
- }
- toggle.onclick=()=>show(panel.hidden);
+ const visible=()=>!!panel.offsetParent;
+ // Opening the tab starts from fresh figures and no old message.
+ tab.addEventListener('click',()=>{message.textContent='';manual.hidden=true;refresh();});
  const run=panel.querySelector<HTMLButtonElement>('#movement-test')!;
  run.onclick=async()=>{
   run.disabled=true;manual.hidden=true;message.textContent='';
@@ -164,9 +175,9 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
   app.inert=false;
   run.disabled=false;run.focus();
   refresh();
-  list.querySelector('#movement-result')?.scrollIntoView({block:'start'});
+  if(tested.length){groups[4].open=true;groups[4].scrollIntoView({block:'start'});}
  };
- panel.querySelector('button')!.onclick=async()=>{
+ panel.querySelector<HTMLElement>('#copy-report')!.onclick=async()=>{
   const report=refresh();
   try{
    await navigator.clipboard.writeText(report);
@@ -189,13 +200,15 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
     sessionStorage.removeItem('city-show-performance');
    }catch{ /* Storage is optional. */ }
    if(returning||new URLSearchParams(location.search).get('performance')==='1'){
-    settings.classList.remove('hidden');
-    show(true);
-   }else if(!panel.hidden)refresh();
+    if(settings.classList.contains('hidden'))document.querySelector<HTMLElement>('#settings')!.click();
+    tab.click();
+    // Back from a reload that one of the two switches asked for.
+    if(returning){experiments.open=true;experiments.scrollIntoView({block:'nearest'});}
+   }else if(visible())refresh();
   },
   sample(value:number){
    fps=value;
-   if(!panel.hidden&&!settings.classList.contains('hidden'))refresh();
+   if(visible())refresh();
   }
  };
 }

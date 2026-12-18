@@ -113,15 +113,20 @@ try{
   if(pack){
    await page.click('#settings');
    assert.ok(await page.isHidden('#hide'));
-   await page.locator('#show-performance').scrollIntoViewIfNeeded();
-   await page.screenshot({path:'test-results/settings-footer.png'});
-   await page.click('#show-performance');
+   assert.ok(await page.isHidden('#performance'));
+   await page.click('#tab-graphics');
+   assert.ok(await page.isVisible('#quality')&&await page.isHidden('#landmark'));
+   await page.screenshot({path:'test-results/settings-graphics.png'});
+   await page.click('#tab-performance');
   }
-  assert.equal(await page.locator('#show-performance').getAttribute('aria-expanded'),'true');
-  assert.ok(await page.locator('#performance button:first-of-type').isVisible());
-  assert.ok(await page.locator('#performance button:first-of-type').evaluate(button=>button.getBoundingClientRect().bottom<=button.closest('aside').getBoundingClientRect().bottom));
+  assert.equal(await page.getAttribute('#settings','aria-expanded'),'true');
+  assert.equal(await page.locator('#tab-performance').getAttribute('aria-selected'),'true');
+  assert.ok(await page.isHidden('#pane-scene')&&await page.isHidden('#pane-graphics'));
+  assert.ok(await page.locator('#copy-report').isVisible());
+  assert.ok(await page.locator('#copy-report').evaluate(button=>button.getBoundingClientRect().bottom<=button.closest('aside').getBoundingClientRect().bottom));
+  assert.match(await page.innerText('#performance .tiles'),/\d\s*(ms|s)\b/);
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
-  await page.click('#performance button:first-of-type');
+  await page.click('#copy-report');
   const report=await page.locator('#performance textarea').inputValue();
   assert.match(report,pack?/Prebuilt areas\s+[1-9]\d*/:/Prebuilt areas\s+0/);
   assert.match(report,/Local details\s+\d/);

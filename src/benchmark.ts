@@ -113,7 +113,7 @@ export async function movementTest({renderer,pipeline,water,goTo,saver}:Viewer,s
   const memory=(performance as Performance&{memory?:{usedJSHeapSize:number}}).memory;
   rows.unshift(['Movement test',`${total} / ${frameCount} ${t('late')}`]);
   rows.push(['Display',`${Math.round(1000/refresh)} Hz · ${canvas.width} × ${canvas.height}`]);
-  if(debug)rows.push(['Graphics',String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))]);
+  if(debug)rows.push(['Graphics chip',String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))]);
   // Chrome only, and only the page's scripts. No browser reports graphics memory.
   if(memory)rows.push(['Script memory',Math.round(memory.usedJSHeapSize/1048576)+' MB']);
   return rows;
