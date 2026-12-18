@@ -64,7 +64,7 @@ function downloads(end:number){
 }
 
 export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,quality:HTMLSelectElement,
- movementTest:(say:(text:string)=>void)=>Promise<string[][]>){
+ movementTest:(say:(text:string)=>void,stop:AbortSignal)=>Promise<string[][]>){
  const toggle=document.createElement('button');
  toggle.id='show-performance';
  toggle.type='button';
@@ -108,16 +108,41 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
  toggle.onclick=()=>show(panel.hidden);
  const run=panel.querySelector<HTMLButtonElement>('#movement-test')!;
  run.onclick=async()=>{
-  run.disabled=true;manual.hidden=true;
-  const say=(text:string)=>{message.textContent=text+'\n'+t('About one minute. Keep this window in front and leave it alone.');};
-  say(t('Testing'));
+  run.disabled=true;manual.hidden=true;message.textContent='';
+  // The test takes over the screen: the city alone, a pill with its
+  // progress, and no control, pointer or key that could move the view.
+  const app=document.querySelector<HTMLElement>('#app')!,stop=new AbortController();
+  const pill=document.createElement('div');
+  pill.id='test-pill';
+  pill.innerHTML=`<span role="status"><b>${t('Movement test')}</b><i></i></span><button type="button">${t('Stop')}</button>`;
+  const progress=pill.querySelector('i')!,button=pill.querySelector('button')!;
+  const say=(text:string)=>{progress.textContent=text;};
+  const key=(e:KeyboardEvent)=>{
+   e.stopImmediatePropagation();
+   if(e.key==='Escape')stop.abort();
+   else if(!pill.contains(e.target as Node)&&!e.metaKey&&!e.ctrlKey)e.preventDefault();
+  };
+  say('');
+  button.onclick=()=>stop.abort();
+  addEventListener('keydown',key,true);addEventListener('keyup',key,true);
+  app.inert=true;
+  document.body.classList.add('testing');
+  document.body.append(pill);
+  button.focus();
+  // A phone that locks its screen would end the test.
+  const awake=await navigator.wakeLock?.request('screen').catch(()=>undefined);
   try{
-   tested=await movementTest(say);
+   tested=await movementTest(say,stop.signal);
    message.textContent=t('Test finished');
   }catch{
-   message.textContent=t('Test stopped. Keep this window in front and try again.');
+   message.textContent=t(stop.signal.aborted?'Test stopped':'Test stopped. Keep this window in front and try again.');
   }
-  run.disabled=false;
+  awake?.release().catch(()=>{});
+  removeEventListener('keydown',key,true);removeEventListener('keyup',key,true);
+  pill.remove();
+  document.body.classList.remove('testing');
+  app.inert=false;
+  run.disabled=false;run.focus();
   refresh();
   list.querySelector('#movement-result')?.scrollIntoView({block:'start'});
  };

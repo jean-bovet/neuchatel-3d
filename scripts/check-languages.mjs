@@ -47,7 +47,20 @@ try{
    await shot(colorScheme+'-settings');
    await page.click('#show-performance');
    assert.ok(await page.locator('#performance').evaluate(p=>p.scrollWidth<=p.clientWidth));
-   assert.ok(await page.locator('#movement-test').isVisible());
+   // The movement test takes over the screen until it ends or is stopped.
+   await page.click('#movement-test');
+   const pill=page.locator('#test-pill');
+   await pill.locator('span').filter({hasText:'1 / 3'}).waitFor();
+   assert.ok(await page.locator('#settings-panel').isHidden(),lang+' settings cover the movement test');
+   assert.ok(await page.locator('#app').evaluate(app=>app.inert));
+   const box=await pill.boundingBox(),text=pill.locator('span');
+   assert.ok(box.x>=0&&box.x+box.width<=page.viewportSize().width,lang+' test pill is clipped');
+   assert.ok(await text.evaluate(span=>span.scrollWidth<=span.clientWidth),lang+' test progress is clipped');
+   await shot(colorScheme+'-movement-test');
+   await page.keyboard.press('Escape');
+   await pill.waitFor({state:'detached'});
+   assert.ok(await page.locator('#app').evaluate(app=>!app.inert));
+   assert.ok(await page.locator('#performance [role=status]').innerText());
    await page.click('#show-performance');
    await page.click('#settings');
    await page.click('#browse-places');
