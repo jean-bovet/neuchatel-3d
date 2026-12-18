@@ -76,13 +76,14 @@ try{
     const {scene,renderer,pipeline}=neuchatel;
     // One complete settled frame: scene, lake reflection and effects.
     pipeline.render();
+    // Uploaded size: a released array keeps its type and count, not its data.
     const buffers=new Set(),textures=new Set();
     const keep=value=>{if(value?.isTexture&&value.image?.width)textures.add(value);};
     scene.traverse(object=>{
      const geometry=object.geometry;
      if(geometry){
       for(const attribute of [...Object.values(geometry.attributes),geometry.index])
-       if(attribute)buffers.add((attribute.data??attribute).array.buffer);
+       if(attribute)buffers.add(attribute.data??attribute);
      }
      for(const material of [object.material].flat()){
       if(!material)continue;
@@ -92,7 +93,7 @@ try{
     });
     keep(scene.environment);keep(scene.background);
     let geometryBytes=0,texturePixels=0;
-    for(const buffer of buffers)geometryBytes+=buffer.byteLength;
+    for(const buffer of buffers)geometryBytes+=buffer.count*(buffer.stride??buffer.itemSize)*buffer.array.BYTES_PER_ELEMENT;
     for(const texture of textures)texturePixels+=texture.image.width*texture.image.height;
     const {calls,triangles}=renderer.info.render;
     return {drawCalls:calls,triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,

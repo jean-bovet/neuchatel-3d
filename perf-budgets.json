@@ -5,7 +5,7 @@
    "data/addresses.json": 62756,
    "assets/README.md": 1857,
    "assets/architecture.pack": 10297177,
-   "assets/architectureWorker.js": 2406,
+   "assets/architectureWorker.js": 2700,
    "assets/benchmark.js": 3200,
    "assets/belfast_sunset_puresky_2k.hdr": 4654469,
    "assets/bellevaux.json.pack": 24958,
@@ -22,7 +22,7 @@
    "assets/historic-surfaces.json.pack": 2508,
    "assets/hochberg-gabd.jpg": 1262489,
    "assets/index.css": 15750,
-   "assets/index.js": 1305500,
+   "assets/index.js": 1309500,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/landmarks.json.pack": 91403,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
@@ -96,7 +96,7 @@
    "(total)": 97993552
   },
   "gzip": {
-   "assets/architectureWorker.js": 1280,
+   "assets/architectureWorker.js": 1400,
    "assets/benchmark.js": 1660,
    "assets/index.css": 4320,
    "assets/index.js": 441593,

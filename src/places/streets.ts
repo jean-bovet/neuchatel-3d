@@ -2,6 +2,7 @@ import {roadCanvas} from '../phone';
 import * as T from 'three';
 import {sampleHeight,type Geography} from '../geography';
 import {finishSheet} from './ground';
+import {releaseImageAfterUpload} from '../releaseCopies';
 import lanes from './lanes.json';
 import {hotelJunction} from './hotelrue';
 import {type Kit,iron,cream} from './kit';
@@ -128,7 +129,7 @@ export function centralStreets(g:Geography){
 export function mappedSheet(g:Geography,canvas:HTMLCanvasElement,name:string,
  left:number,north:number,width:number,depth:number,step:number,
  u=left,v=north,w=width,h=depth){
- const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+ const map=releaseImageAfterUpload(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
  const mat=new T.MeshStandardMaterial({map,roughness:.93,alphaTest:.43,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  finishSheet(mat);
  const geo=new T.PlaneGeometry(width,depth,width/step,depth/step);geo.rotateX(-Math.PI/2);

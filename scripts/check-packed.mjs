@@ -128,6 +128,11 @@ try{
   for(const label of ['First frame','Resource loading','JSON decoding','Buildings','Last active FPS','Draw calls','Triangles'])
    assert.ok(report.includes(label),label);
   assert.doesNotMatch(report,/https?:|NaN|undefined/);
+  // The two start-up switches are on, and the report says what they did.
+  assert.match(report,/Use less memory\s+On/);
+  assert.match(report,/Wait for the building pack\s+On/);
+  assert.match(report,/Graphics lost\s+0/);
+  if(pack)assert.match(report,/Building pack\s+Used · \d/);
   await page.click('#settings');
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
   if(pack){

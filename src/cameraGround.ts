@@ -1,4 +1,5 @@
 import type {TerrainGrid} from './geography';
+import {keepArray} from './releaseCopies';
 
 type Grid=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'|'columns'|'rows'>;
 type Point={x:number;y:number;z:number};
@@ -33,6 +34,7 @@ export class CameraGround {
  private lastY=NaN;
 
  add(grid:Grid,xyz:ArrayLike<number>,shiftedRows=false){
+  keepArray(xyz);
   this.grids.push({grid,xyz,shiftedRows});
   this.grids.sort((a,b)=>a.grid.width/(a.grid.columns-1)-b.grid.width/(b.grid.columns-1));
   this.x=NaN;

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import {phone} from './phone';
+import {releaseImageAfterUpload} from './releaseCopies';
+import {lessMemory} from './switches';
 
 // The hill and terrain share one 4K texture. Ground and roofs also share
 // the centre image. Decode before WebGL upload, including the Y flip.
@@ -11,8 +13,18 @@ export function cityPhoto(url:string){
  texture.name=url;
  texture.colorSpace=THREE.SRGBColorSpace;
  texture.anisotropy=8;
+ // Aerial photos (and the Hochberg façade photo) are seldom drawn much smaller
+ // than their own pixels, and anisotropic filtering covers the slanted views.
+ // Without mipmaps they look the same on screenshots, a little crisper at most,
+ // and the graphics chip keeps a quarter less memory for them.
+ // Road canvases keep theirs: their painted lines flicker at grazing angles.
+ if(lessMemory){
+  texture.generateMipmaps=false;
+  texture.minFilter=THREE.LinearFilter;
+ }
+ releaseImageAfterUpload(texture);
  photos.set(url,texture);
- const assign=(image:ImageBitmap|HTMLImageElement)=>{
+ const assign=(image:ImageBitmap|HTMLImageElement|HTMLCanvasElement)=>{
   texture.image=image;
   texture.needsUpdate=true;
  };
@@ -38,7 +50,7 @@ export function cityPhoto(url:string){
    if(!context)throw Error('Cannot resize aerial imagery');
    context.drawImage(image,0,0,canvas.width,canvas.height);
    image.removeAttribute('src');
-   texture.image=canvas;texture.needsUpdate=true;
+   assign(canvas);
   }).then(()=>{window.dispatchEvent(new Event('city-photo'));})
    .catch(error=>console.warn('Aerial unavailable',url,error));
  }else if(typeof createImageBitmap==='function'){

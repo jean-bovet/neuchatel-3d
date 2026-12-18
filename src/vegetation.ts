@@ -31,7 +31,7 @@ function streetClearance(g:Geography){
  });
 }
 function inside(x:number,z:number,p:number[][]){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
-export function createVegetation(g:Geography,data:Vegetation,buildings:{buildings:Bounds[]},treeTemplates:THREE.BufferGeometry[]){
+export function createVegetation(g:Geography,data:Vegetation,buildings:{buildings:Bounds[]}){
  const occupied=new Map<string,number[][]>();
  for(const {bounds:b} of buildings.buildings){for(let x=Math.floor((b[0]-3)/30);x<=Math.floor((b[3]+3)/30);x++)for(let z=Math.floor((b[2]-3)/30);z<=Math.floor((b[5]+3)/30);z++){const key=`${x},${z}`;if(!occupied.has(key))occupied.set(key,[]);occupied.get(key)!.push(b);}}
  const hitsBuilding=(x:number,z:number)=>(occupied.get(`${Math.floor(x/30)},${Math.floor(z/30)}`)||[]).some(b=>x>b[0]-3&&x<b[3]+3&&z>b[2]-3&&z<b[5]+3);
@@ -78,7 +78,6 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   // Thin the sprays across all heights, keeping the same outline and tint.
   const far=full.clone();
   far.setIndex(Array.from(full.index!.array).filter((_,i)=>Math.floor(i/6)%2===0));
-  treeTemplates.push(full,far);
   return {full,far};
  });
  // Local batches let the frustum discard entire hillsides behind the camera.

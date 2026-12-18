@@ -16,20 +16,21 @@ export function storyPicker({data,buffer}:{data:BuildingManifest,buffer:ArrayBuf
  function nearest(camera:PerspectiveCamera,x:number,y:number,limit:number){
   caster.setFromCamera(new Vector2(x,y),camera);
   const ray=caster.ray;
-  let result:BuildingRecord|undefined;
-  for(const building of data.buildings){
-   box.min.fromArray(building.bounds);box.max.fromArray(building.bounds,3);
+  let building:BuildingRecord|undefined;
+  for(const record of data.buildings){
+   box.min.fromArray(record.bounds);box.max.fromArray(record.bounds,3);
    if(!ray.intersectsBox(box))continue;
    for(const key of ['walls','roofs'] as const){
-    const {firstVertex,vertexCount}=building.meshes[key],v=vertices[key];
+    const {firstVertex,vertexCount}=record.meshes[key],v=vertices[key];
     for(let i=3*firstVertex;i<3*(firstVertex+vertexCount);i+=9){
      if(!ray.intersectTriangle(a.fromArray(v,i),b.fromArray(v,i+3),c.fromArray(v,i+6),false,hit))continue;
      const distance=ray.origin.distanceTo(hit);
-     if(distance<limit){limit=distance;result=building;}
+     if(distance<limit){limit=distance;building=record;}
     }
    }
   }
-  return result&&limit<(groundDistance(ray.origin,ray.direction)??Infinity)?result:undefined;
+  const ground=groundDistance(ray.origin,ray.direction)??Infinity;
+  return {building:building&&limit<ground?building:undefined,distance:Math.min(limit,ground)};
  }
  // Street views look between façades. Sample both sides in a square
  // projection so that the featured shells are independent of screen width.
@@ -38,13 +39,21 @@ export function storyPicker({data,buffer}:{data:BuildingManifest,buffer:ArrayBuf
   const view=views[id],camera=new PerspectiveCamera(view.fov,1);
   camera.position.fromArray(view.position);camera.lookAt(new Vector3().fromArray(view.target));camera.updateMatrixWorld();
   for(const x of [0,-.6,.6]){
-   const building=nearest(camera,x,0,Math.max(25,camera.position.distanceTo(new Vector3().fromArray(view.target))*1.5));
+   const {building}=nearest(camera,x,0,Math.max(25,camera.position.distanceTo(new Vector3().fromArray(view.target))*1.5));
    if(building)featured.set(building,id);
   }
  }
- return (camera:PerspectiveCamera,x:number,y:number)=>{
-  const building=nearest(camera,x,y,Infinity);
-  return building&&featured.get(building);
+ return {
+  pick(camera:PerspectiveCamera,x:number,y:number){
+   const {building}=nearest(camera,x,y,Infinity);
+   return building&&featured.get(building);
+  },
+  // The first surveyed wall or roof, ground or lake along the ray. It reads
+  // the survey data, not the drawn geometry, which keeps no page copy.
+  surface(camera:PerspectiveCamera,x:number,y:number){
+   const {distance}=nearest(camera,x,y,Infinity);
+   return Number.isFinite(distance)?caster.ray.at(distance,new Vector3()):undefined;
+  }
  };
 }
 

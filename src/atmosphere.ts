@@ -143,13 +143,5 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
   const previous=environmentTarget;environmentTarget=pmrem.fromScene(lightingScene,0,1,100000,{size:128});
   scene.environment=environmentTarget.texture;scene.environmentRotation.set(0,0,0);scene.environmentIntensity=THREE.MathUtils.lerp(.35,.12,nightMix);previous?.dispose();
  }
- function releaseLighting(){
-  revision++;
-  environmentTarget?.dispose();
-  environmentTarget=undefined;
-  scene.environment=null;
-  pmrem.dispose();
-  maps.forEach(map=>map.dispose());
- }
- return {update,mesh,veil,mist,releaseLighting};
+ return {update,mesh,veil,mist};
 }

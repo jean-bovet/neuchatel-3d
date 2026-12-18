@@ -4,7 +4,7 @@ import {checkpoint,performancePanel} from './performance';
 import * as THREE from 'three';
 import {destinations} from './destinations';
 import {frameLocation,neighbourhoods} from './addressSearch';
-import {readView,shareView} from './shareView';
+import {readView,shareView,viewLink} from './shareView';
 import {guidedWalks} from './walks';
 import {onStoryTap,storyPicker} from './storyPicking';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -13,6 +13,8 @@ import {Sky} from 'three/addons/objects/Sky.js';
 import {photographicSky} from './atmosphere';
 import {createWater} from './water';
 import {createTerrain,createRoads} from './terrain';
+import {releaseArraysAfterUpload} from './releaseCopies';
+import {graphicsLost} from './switches';
 import {loadDistricts} from './geography';
 import {loadHill,prepareHill} from './hill';
 import {createPlaces,places,gradePlaces} from './places';
@@ -136,7 +138,6 @@ const water=createWater(wake);scene.add(water);const waterMaterial=water.materia
 // The boat and tram views are framed at this instant.
 waterMaterial.uniforms.time.value=4;
 const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let ready=false;
-const treeTemplates:THREE.BufferGeometry[]=[];
 const pipeline=createRenderPipeline(renderer,scene,camera,{excludeFromAO:()=>[water,sky,photoSky.mesh,...(layers.distant?[layers.distant]:[]),...(layers.vegetation?layers.vegetation.children.filter(c=>c.userData.excludeFromAO):[])]});
 let activity:ReturnType<typeof createActivity>|undefined;
 let regionalCredits='';
@@ -274,6 +275,8 @@ async function init(){try{
  const prepared=await architecture();
  const placesStart=performance.now();
  const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,()=>{
+  // Places come and go near the camera. Mark them before their first frame.
+  releaseArraysAfterUpload(layers.buildings);releaseArraysAfterUpload(layers.roads);
   pipeline.sceneChanged();renderer.shadowMap.needsUpdate=true;wake();
  },phone,()=>transition?.to);
  performance.measure('city-places',{start:placesStart});
@@ -311,10 +314,10 @@ async function init(){try{
  views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
  performance.measure('city-finishing',{start:finishingStart});
  await stage('Planting trees and vineyards','trees');
- const vegetation=createVegetation(geography,plants,measured.data,treeTemplates);
+ const vegetation=createVegetation(geography,plants,measured.data);
  layers.vegetation=vegetation;
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
- const trees=plantDistrict(district,geography,layers.vegetation,treeTemplates);
+ const trees=plantDistrict(district,geography,layers.vegetation);
  sceneDetail=(camera,moving,maximum,inMotion)=>{
   trees(camera,moving,maximum);
   vegetation.updateCrowns(camera,moving&&!maximum);
@@ -326,20 +329,25 @@ async function init(){try{
  activity.group.add(createMarket(geography,buildingNight));
  activity.group.add(stationTrain(geography,buildingNight));
  activity.group.add(streetLanterns(geography));
- for(const [name,object] of Object.entries(layers))if(name!=='water')scene.add(object);
+ for(const [name,object] of Object.entries(layers))if(name!=='water'){
+  releaseArraysAfterUpload(object);
+  scene.add(object);
+ }
  pipeline.sceneChanged();
  await stage('Compiling shaders and drawing the city','draw');
  renderer.shadowMap.needsUpdate=true;ready=true;
  walks=guidedWalks(views,monumentMenu);
- const pick=storyPicker(measured,views,walks.stops,groundDistance);
+ const picker=storyPicker(measured,views,walks.stops,groundDistance);
+ surface=picker.surface;
  cancelPick=onStoryTap(canvas,()=>!map.quickZoom&&layers.buildings.visible&&!tourInput.checked&&!document.body.classList.contains('ui-hidden'),(x,y)=>{
-  const id=pick(camera,x,y);
+  const id=picker.pick(camera,x,y);
   if(id)walks.show(id);
  });
  previewMonument();
  void regionalTerrain.then(terrain=>{
   layers.distant=terrain;
   terrain.visible=document.querySelector<HTMLInputElement>('[data-layer="terrain"]')!.checked;
+  releaseArraysAfterUpload(terrain);
   scene.add(terrain);pipeline.sceneChanged();wake();
  }).catch(error=>console.error('Regional terrain could not load',error));
  wake();
@@ -435,6 +443,7 @@ monumentMenu.onchange=()=>{
 };
 let transition:{name:string;start:number;arc:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
 let walks:ReturnType<typeof guidedWalks>,cancelPick:()=>void;
+let surface:ReturnType<typeof storyPicker>['surface']|undefined;
 function goTo(name:string,v=views[name]){
  cancelPick?.();
  const story=walks?.view(name);
@@ -462,8 +471,9 @@ destinations(monumentMenu,(x,z,wide,id)=>{
  locate(x,z,wide);
 });
 const weather=document.querySelector<HTMLSelectElement>('#weather')!;
-shareView(()=>({position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,
- date:dateInput.value||'2026-06-21',hour:+timeInput.value,weather:weather.value}));
+const currentView=()=>({position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,
+ date:dateInput.value||'2026-06-21',hour:+timeInput.value,weather:weather.value});
+shareView(currentView);
 const settingsPanel=document.querySelector<HTMLElement>('#settings-panel')!;
 const settingsButton=document.querySelector<HTMLButtonElement>('#settings')!;
 settingsButton.onclick=()=>{
@@ -633,7 +643,8 @@ canvas.addEventListener('pointermove',e=>{
 document.querySelector<HTMLInputElement>('#fullscreen')!.onchange=async e=>{try{if((e.target as HTMLInputElement).checked)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();}catch{(e.target as HTMLInputElement).checked=false;}};
 document.addEventListener('fullscreenchange',()=>{document.querySelector<HTMLInputElement>('#fullscreen')!.checked=!!document.fullscreenElement;});
 const keys=new Set<string>();window.addEventListener('keydown',e=>{if((e.target as HTMLElement).matches('input,select,textarea'))return;keys.add(e.code);if(e.code==='KeyH'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)setHidden(!document.body.classList.contains('ui-hidden'));});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
-renderer.domElement.addEventListener('dblclick',e=>{if(!fly)return;const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const candidates:THREE.Object3D[]=[];for(const layer of Object.values(layers))if(layer.visible)layer.traverseVisible(child=>{if(child instanceof THREE.Mesh)candidates.push(child);});const hits=ray.intersectObjects(candidates,false);if(hits.length){controls.target.copy(hits[0].point);settledPivot.copy(hits[0].point);if(fly)camera.lookAt(hits[0].point);}});
+// Fly mode: look at the double-clicked wall, roof, ground or lake.
+renderer.domElement.addEventListener('dblclick',e=>{if(!fly)return;const point=surface?.(camera,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);if(point){controls.target.copy(point);settledPivot.copy(point);camera.lookAt(point);}});
 // Distance along a ray to the ground or the lake, read from the height grid
 // alone: microseconds, where a scene raycast takes tens of milliseconds.
 // Buildings are ignored. Undefined when the ray stays above ground.
@@ -745,40 +756,20 @@ function wake(){
 controls.addEventListener('change',wake);
 renderer.domElement.addEventListener('webglcontextlost',()=>{
  contextLost=true;
+ graphicsLost(true);
  cancelAnimationFrame(request);request=0;
- // Three replaces its caches on restore, but their dispose listeners stay on
- // scene objects. Release those bindings while the old context is still lost.
- // The CPU data remains available for the next render.
- const materials=new Set<THREE.Material>();
- // Alternate tree detail levels can be detached from every mesh at loss.
- const geometries=new Set(treeTemplates);
- const release=(object:THREE.Object3D)=>{
-  if(!(object instanceof THREE.Mesh))return;
-  geometries.add(object.geometry);
-  if(object instanceof THREE.InstancedMesh)object.dispose();
-  for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);
- };
- scene.traverse(release);
- // Prewarmed terrain and streets can have programs before they join the scene.
- if(import.meta.env.VITE_PHONE_SKIES==='1'&&phone&&!ready)
-  for(const layer of Object.values(layers))if(!layer.parent)layer.traverse(release);
- for(const geometry of geometries)geometry.dispose();
- // Include imagery injected by onBeforeCompile as well as ordinary maps.
- for(const material of materials){
-  const {uniforms}=renderer.properties.get(material) as {uniforms?:Record<string,THREE.IUniform>};
-  for(const {value} of Object.values(uniforms??{}))if(value?.isTexture&&!value.isRenderTargetTexture)value.dispose();
-  material.dispose();
- }
- water.getRenderTarget().dispose();
- pipeline.dispose();
- sun.shadow.dispose();
- photoSky.releaseLighting();
 });
+// Geometry and photos keep no page copy once on the graphics chip, so a
+// restored context starts again: reload at the same view (the share link
+// keeps the place, date, hour and weather). At most once in ten seconds.
 renderer.domElement.addEventListener('webglcontextrestored',()=>{
- contextLost=false;
- sun.shadow.needsUpdate=renderer.shadowMap.needsUpdate=true;
- applySky();
- wake();
+ if(ready)history.replaceState(null,'',viewLink(currentView()));
+ let last=0;
+ try{last=Number(sessionStorage.getItem('context-reload'))||0;}catch{ /* Storage can be off. */ }
+ setTimeout(()=>{
+  try{sessionStorage.setItem('context-reload',String(Date.now()));}catch{ /* Storage can be off. */ }
+  location.reload();
+ },Math.max(0,last+10000-Date.now()));
 });
 for(const event of ['input','change','resize'])
  window.addEventListener(event,wake,{capture:true,passive:true});

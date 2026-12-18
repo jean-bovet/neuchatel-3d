@@ -1,4 +1,4 @@
-import {Box3,Frustum,Group,InstancedMesh,Matrix4,Mesh,Quaternion,Vector3,type Object3D,type PerspectiveCamera} from 'three';
+import {Box3,BufferAttribute,Frustum,Group,InstancedMesh,Matrix4,Mesh,Quaternion,Vector3,type Object3D,type PerspectiveCamera} from 'three';
 import type {Geography} from '../geography';
 import type {PreparedPlace} from './architecture';
 import {Kit,type PlaceFinishes} from './kit';
@@ -6,16 +6,17 @@ import {harbourDecks} from './harbour';
 
 // Attribute and index storage, including the capacity of the instanced rocks.
 function meshBytes(...groups:Group[]){
- const buffers=new Set<ArrayBufferLike>();
+ // Uploaded size: a released array keeps its type and count, not its data.
+ const attributes=new Set<BufferAttribute>();
  for(const group of groups)group.traverse(o=>{
   if(!(o instanceof Mesh))return;
   const instances=o instanceof InstancedMesh?[o.instanceMatrix,o.instanceColor]:[];
   for(const attr of [...Object.values(o.geometry.attributes),o.geometry.index,...instances]){
-   if(attr?.array)buffers.add(attr.array.buffer);
+   if(attr instanceof BufferAttribute)attributes.add(attr);
   }
  });
  let bytes=0;
- for(const buffer of buffers)bytes+=buffer.byteLength;
+ for(const a of attributes)bytes+=a.count*a.itemSize*a.array.BYTES_PER_ELEMENT;
  return bytes;
 }
 

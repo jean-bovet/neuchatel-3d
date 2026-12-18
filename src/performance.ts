@@ -1,5 +1,6 @@
 import {t} from './locale';
 import type {WebGLRenderer} from 'three';
+import {graphicsLost,lessMemory,patientPack,setSwitch} from './switches';
 
 const phases:Record<string,string>={
  viewer:'Viewer startup',graphics:'Graphics setup',data:'City data',
@@ -76,22 +77,41 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
  panel.id='performance';
  panel.innerHTML=`<button type="button">${t('Copy report')}</button>
   <button type="button" id="movement-test">${t('Run movement test')}</button>
+  <label><span>${t('Use less memory')}</span><input type="checkbox" data-switch="city-less-memory"${lessMemory?' checked':''}></label>
+  <label><span>${t('Wait for the building pack')}</span><input type="checkbox" data-switch="city-patient-pack"${patientPack?' checked':''}></label>
   <div role="status"></div><textarea hidden readonly aria-label="${t('Performance report')}"></textarea>
    <dl></dl><p>${t('Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.')}</p>`;
  settings.append(toggle,panel);
  const list=panel.querySelector('dl')!,message=panel.querySelector('div')!,manual=panel.querySelector('textarea')!;
  const startup:string[][]=[];
  let fps=0,tested:string[][]=[];
+ // A switch applies from the next load: reload, and come back to this panel.
+ panel.querySelectorAll<HTMLInputElement>('[data-switch]').forEach(input=>input.onchange=()=>{
+  setSwitch(input.dataset.switch as Parameters<typeof setSwitch>[0],input.checked);
+  try{sessionStorage.setItem('city-show-performance','1');}catch{ /* Storage is optional. */ }
+  location.reload();
+ });
+ // What became of the prepared building pack at start-up (not used on phones).
+ function pack(){
+  const wait=performance.getEntriesByName('city-architecture-wait','measure')[0] as PerformanceMeasure|undefined;
+  if(!wait)return [];
+  const {used,keep}=wait.detail as {used:boolean;keep:boolean};
+  return [['Building pack',t(used?'Used':keep?'Ready for the next visit':'Skipped')+' · '+duration(wait.duration)]];
+ }
  function refresh(){
+  const lost=graphicsLost();
   const {calls,triangles}=renderer.info.render;
   const canvas=renderer.domElement;
   const rows=[...startup,['Quality',quality.selectedOptions[0].text],
    ['Render size',canvas.width+' × '+canvas.height],['Last active FPS',fps?String(fps):'Move to sample'],
-   ['Draw calls',calls.toLocaleString()],['Triangles',triangles.toLocaleString()],...tested];
+   ['Draw calls',calls.toLocaleString()],['Triangles',triangles.toLocaleString()],
+   ['Use less memory',lessMemory?'On':'Off'],['Wait for the building pack',patientPack?'On':'Off'],
+   ...pack(),['Graphics lost',lost.count?lost.count+' · '+new Date(lost.last).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'}):'0'],
+   ...tested];
   list.replaceChildren();
   for(const [key,value] of rows){
    const label=document.createElement('dt'),number=document.createElement('dd');
-   if(key==='Resource loading'||key==='Quality'||key==='Walls and roofs'||key==='Movement test')label.className=number.className='group';
+   if(key==='Resource loading'||key==='Quality'||key==='Walls and roofs'||key==='Use less memory'||key==='Movement test')label.className=number.className='group';
    if(key==='Movement test')label.id='movement-result';
    label.textContent=t(key);number.textContent=t(value);list.append(label,number);
   }
@@ -163,7 +183,12 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
    const decode=performance.getEntriesByName('city-json-decode').reduce((sum,e)=>sum+e.duration,0);
    startup.push(['First frame',duration(start)],...Array.from(timings,([key,ms])=>[key,duration(ms)]),
     ...buildingBreakdown(),...downloads(start),['JSON decoding',duration(decode)]);
-   if(new URLSearchParams(location.search).get('performance')==='1'){
+   let returning=false;
+   try{
+    returning=sessionStorage.getItem('city-show-performance')==='1';
+    sessionStorage.removeItem('city-show-performance');
+   }catch{ /* Storage is optional. */ }
+   if(returning||new URLSearchParams(location.search).get('performance')==='1'){
     settings.classList.remove('hidden');
     show(true);
    }else if(!panel.hidden)refresh();

@@ -3,7 +3,7 @@ import {findText} from './findLocale';
 type Pose={position:number[],target:number[],fov:number};
 type Snapshot=Pose&{date:string,hour:number,weather:string};
 
-function link({position,target,fov,date,hour,weather}:Snapshot){
+export function viewLink({position,target,fov,date,hour,weather}:Snapshot){
  const numbers=[...position,...target,fov,hour].map(n=>n.toFixed(8).replace(/\.?0+$/,''));
  return location.origin+location.pathname+'#v1/'+[...numbers,date,weather].join(',');
 }
@@ -61,9 +61,9 @@ export function shareView(snapshot:()=>Snapshot){
    manual.value=url;manual.hidden=false;manual.focus();manual.select();
   }
  }
- copy.onclick=()=>write(link(snapshot()));
+ copy.onclick=()=>write(viewLink(snapshot()));
  share.onclick=async()=>{
-  const url=link(snapshot());
+  const url=viewLink(snapshot());
   reset();
   try{await navigator.share({url});}
   catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))copy.focus();}

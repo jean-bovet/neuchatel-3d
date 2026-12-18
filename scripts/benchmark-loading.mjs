@@ -1,7 +1,8 @@
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
-import {readFileSync,readdirSync,statSync} from 'node:fs';
-import {extname} from 'node:path';
+import {readFileSync,readdirSync,statSync,mkdtempSync,rmSync} from 'node:fs';
+import {extname,join} from 'node:path';
+import {tmpdir} from 'node:os';
 import {setTimeout as delayMs} from 'node:timers/promises';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -47,11 +48,15 @@ const tick=setInterval(()=>{
  }
 },10);
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
 try{
  for(const [profile,rate,delay,phone] of [['4G',12,80,true],['Wi-Fi',80,20,false]]){
   mbps=rate;latency=delay;
-  const context=await browser.newContext(phone?{hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2}:{viewport:{width:1440,height:900}});
+  // A new profile on disk, as in a real browser. An incognito context keeps
+  // its cache in memory and refuses an entry as large as the building pack.
+  const dir=mkdtempSync(join(tmpdir(),'neuchatel-loading-'));
+  const context=await chromium.launchPersistentContext(dir,{args:['--use-angle=metal','--enable-gpu'],
+   ...(phone?{hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2}:{viewport:{width:1440,height:900}})});
+  try{
   for(const visit of ['cold','return']){
    requests=bytes=0;archives.clear();
    const page=await context.newPage(),errors=[];
@@ -76,6 +81,6 @@ try{
    }
    await page.close();
   }
-  await context.close();
+  }finally{await context.close();rmSync(dir,{recursive:true,force:true});}
  }
-}finally{clearInterval(tick);await browser.close();server.close();}
+}finally{clearInterval(tick);server.close();}

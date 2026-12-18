@@ -154,8 +154,8 @@ function sample({id,start}){
   const area=areas[o.parent?.name?.split(' ')[0]];
   if(!area||!o.geometry)return;
   for(const a of [...Object.values(o.geometry.attributes),o.geometry.index,o.instanceMatrix,o.instanceColor]){
-   const buffer=a?.array?.buffer;
-   if(buffer&&!seen.has(buffer)){area.bytes+=buffer.byteLength;seen.add(buffer);}
+   // Uploaded size: a released array keeps its type and count, not its data.
+   if(a?.array&&!seen.has(a)){area.bytes+=a.count*(a.itemSize??a.data.stride)*a.array.BYTES_PER_ELEMENT;seen.add(a);}
   }
  });
  const moving=frames.filter(f=>f.moving&&f.start>=start);
