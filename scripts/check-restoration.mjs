@@ -29,6 +29,27 @@ try{
   await rest();
   await check('Gare');
   for(let cycle=0;cycle<2;cycle++){
+   // The reduced conifer template leaves the scene when motion ends.
+   const full=await page.evaluate(()=>{
+    const count=neuchatel.scene.getObjectByName('Conifers').geometry.index.count;
+    neuchatel.goTo('harbour');
+    return count;
+   });
+   await page.waitForFunction(full=>{
+    const tree=neuchatel.layers.vegetation.children.find(o=>o.name==='Conifers'&&o.geometry.index.count<full);
+    if(!tree)return false;
+    window.releasedCrown=false;
+    tree.geometry.addEventListener('dispose',function released(){
+     window.releasedCrown=true;
+     this.removeEventListener('dispose',released);
+    });
+    return true;
+   },full);
+   await rest();
+   await page.evaluate(()=>neuchatel.goTo('gare'));
+   await rest();
+   assert.ok(await page.evaluate(full=>neuchatel.layers.vegetation.children
+    .every(o=>o.name!=='Conifers'||o.geometry.index.count===full),full),'Full crowns at rest');
    const previous=await page.evaluate(()=>{
     const {renderer,scene}=neuchatel;
     renderer.domElement.addEventListener('webglcontextlost',()=>{
@@ -43,6 +64,7 @@ try{
     neuchatel.renderer.info.render.calls>0,previous);
    await rest();
    await check('Idle recovery');
+   assert.ok(await page.evaluate(()=>window.releasedCrown),'Detached crown released on loss');
    await page.evaluate(()=>neuchatel.scene.getObjectByName('city-walls').geometry.dispose());
    await check('Wall disposal');
    await page.evaluate(()=>neuchatel.pipeline.render(false));

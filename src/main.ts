@@ -136,6 +136,7 @@ const water=createWater(wake);scene.add(water);const waterMaterial=water.materia
 // The boat and tram views are framed at this instant.
 waterMaterial.uniforms.time.value=4;
 const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let ready=false;
+const treeTemplates:THREE.BufferGeometry[]=[];
 const pipeline=createRenderPipeline(renderer,scene,camera,{excludeFromAO:()=>[water,sky,photoSky.mesh,...(layers.distant?[layers.distant]:[]),...(layers.vegetation?layers.vegetation.children.filter(c=>c.userData.excludeFromAO):[])]});
 let activity:ReturnType<typeof createActivity>|undefined;
 let regionalCredits='';
@@ -296,10 +297,10 @@ async function init(){try{
  views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
  performance.measure('city-finishing',{start:finishingStart});
  await stage('Planting trees and vineyards','trees');
- const vegetation=createVegetation(geography,plants,measured.data);
+ const vegetation=createVegetation(geography,plants,measured.data,treeTemplates);
  layers.vegetation=vegetation;
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
- const trees=plantDistrict(district,geography,layers.vegetation);
+ const trees=plantDistrict(district,geography,layers.vegetation,treeTemplates);
  sceneDetail=(camera,moving,maximum)=>{
   trees(camera,moving,maximum);
   vegetation.updateCrowns(camera,moving&&!maximum);
@@ -730,12 +731,15 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{
  // scene objects. Release those bindings while the old context is still lost.
  // The CPU data remains available for the next render.
  const materials=new Set<THREE.Material>();
+ // Alternate tree detail levels can be detached from every mesh at loss.
+ const geometries=new Set(treeTemplates);
  scene.traverse(object=>{
   if(!(object instanceof THREE.Mesh))return;
-  object.geometry.dispose();
+  geometries.add(object.geometry);
   if(object instanceof THREE.InstancedMesh)object.dispose();
   for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);
  });
+ for(const geometry of geometries)geometry.dispose();
  // Include imagery injected by onBeforeCompile as well as ordinary maps.
  for(const material of materials){
   const {uniforms}=renderer.properties.get(material) as {uniforms?:Record<string,THREE.IUniform>};
