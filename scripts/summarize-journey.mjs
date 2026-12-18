@@ -22,9 +22,9 @@ function summarize(rows){
 }
 const lines=readFileSync(0,'utf8').trim().split('\n');
 for(const line of lines){
- const {phone,version,scenario,traffic,startup,stops}=JSON.parse(line);
+ const {phone,version,scenario,traffic,startup,stops,cpuRate=1}=JSON.parse(line);
  const first=stops[0],files=Object.values(traffic);
- console.log(version,phone?'touch':'desktop',scenario,{
+ console.log(version,cpuRate===4?'touch-4x diagnostic':phone?'touch':'desktop',scenario,{
   body:sum(files.map(r=>r.body)),diskRequested:sum(files.map(r=>r.disk)),failed:sum(files.map(r=>r.failed)),
   visible:round(startup.visible),prepared:startup.prepared,places:round(startup.measures['city-places']),
   detail:first.id in first.detail?round(first.detail[first.id]):null,uploadMs:round(first.uploadMs),submitted:first.submitted,

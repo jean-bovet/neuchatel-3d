@@ -46,3 +46,23 @@ for(const path of [...aerials.map(name=>'data/'+name),'assets/hochberg-gabd.jpg'
   .webp({quality:92}).toFile('dist/phone/'+path.replace(/\.jpg$/,'.webp'));
  assert.ok(Math.max(width,height)<=1024,path);
 }
+
+// Phone experiment only. Store twelve stops in an opaque WebP, retaining
+// the panorama resolution and radiance above white for reflections and bloom.
+if(process.env.VITE_PHONE_SKIES==='1'){
+ const {HDRLoader}=await import('three/addons/loaders/HDRLoader.js');
+ const {FloatType}=await import('three');
+ const loader=new HDRLoader().setDataType(FloatType);
+ for(const name of readdirSync('dist/assets').filter(n=>n.endsWith('_puresky_2k.hdr'))){
+  const {data,width,height}=loader.parse(readFileSync('dist/assets/'+name).buffer);
+  const rgb=Buffer.alloc(width*height*3);
+  for(let i=0,j=0;i<data.length;i++){
+   if(i%4===3)continue;
+   const value=Math.round(Math.log2(1+8*data[i])*255/12);
+   if(!(value>=0&&value<=255))throw Error('Sky radiance outside encoding range: '+name);
+   rgb[j++]=value;
+  }
+  await sharp(rgb,{raw:{width,height,channels:3}}).webp({quality:100,smartSubsample:true})
+   .toFile('dist/phone/assets/'+name.replace(/\.hdr$/,'.webp'));
+ }
+}

@@ -33,7 +33,7 @@ class Parts {
  }
 }
 
-export function plantDistrict(data:District,g:Geography,group:THREE.Object3D){
+export function plantDistrict(data:District,g:Geography,group:THREE.Object3D,treeTemplates:THREE.BufferGeometry[]){
  const flowers=new Parts(),random=randomSequence(4251);
  // Keep all sprays of one tree together, even when it straddles a cell edge.
  const cells=new Map<string,{wood:Parts;leaves:Parts}>();
@@ -103,6 +103,7 @@ export function plantDistrict(data:District,g:Geography,group:THREE.Object3D){
  const bark=new THREE.MeshStandardMaterial({roughness:1});
  const full=createCanopyGeometry(),medium=createCanopyGeometry(false,20),far=createCanopyGeometry(false,12);
  const limbs=new THREE.CylinderGeometry(.54,1,1,7),thin=new THREE.CylinderGeometry(.54,1,1,4,1,true);
+ treeTemplates.push(full,medium,far,limbs,thin);
  const patches=Array.from(cells.values(),({leaves,wood})=>{
   const canopy=leaves.build('Terrace foliage',full,foliage);
   const branches=wood.build('Terrace branches',limbs,bark);

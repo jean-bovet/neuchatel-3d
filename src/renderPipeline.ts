@@ -107,6 +107,15 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
   try{composer.render();}finally{ao.enabled=detailed;bloom.enabled=glow;}
  }
  return {render,resize,setQuality,setNight,setEffects,sceneChanged:()=>ao.invalidate(),
+  // Request programs before the first lake reflection needs their uniforms.
+  // Compile for the linear scene pass, leaving the active target unchanged.
+  prewarm:import.meta.env.VITE_PHONE_SKIES==='1'?(layers:THREE.Object3D[])=>{
+   const target=renderer.getRenderTarget();
+   try{
+    renderer.setRenderTarget(composer.readBuffer);
+    for(const layer of layers)renderer.compile(layer,camera,scene);
+   }finally{renderer.setRenderTarget(target);}
+  }:undefined,
   get renderScale(){return renderScale;},
   get quality(){return quality;},
   dispose(){renderPass.dispose();ao.dispose();bloom.dispose();antialias.dispose();output.dispose();composer.dispose();}

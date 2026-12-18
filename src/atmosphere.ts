@@ -1,5 +1,35 @@
 import * as THREE from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
+import {phone} from './phone';
+
+const compactSkies=import.meta.env.PROD&&import.meta.env.VITE_PHONE_SKIES==='1'&&phone;
+
+// Undo pack-data's logarithmic encoding before filtering or blending.
+// Match HDRLoader's linear half-float texture, including its orientation.
+async function phoneSky(name:string){
+ const image=await new THREE.ImageLoader().loadAsync('/phone/assets/'+name+'.webp');
+ const {naturalWidth:width,naturalHeight:height}=image;
+ if(width!==2048||height!==1024)throw Error('Invalid sky size');
+ const canvas=document.createElement('canvas');
+ canvas.width=width;canvas.height=height;
+ const context=canvas.getContext('2d');
+ if(!context)throw Error('Sky decode failed');
+ context.drawImage(image,0,0);
+ const pixels=context.getImageData(0,0,width,height).data;
+ canvas.width=0;
+ const linear=Uint16Array.from({length:256},(_,i)=>THREE.DataUtils.toHalfFloat((2**(i*12/255)-1)/8));
+ const data=new Uint16Array(pixels.length),opaque=THREE.DataUtils.toHalfFloat(1);
+ for(let i=0;i<data.length;i+=4){
+  data[i]=linear[pixels[i]];data[i+1]=linear[pixels[i+1]];data[i+2]=linear[pixels[i+2]];
+  data[i+3]=opaque;
+ }
+ const texture=new THREE.DataTexture(data,width,height,THREE.RGBAFormat,THREE.HalfFloatType);
+ texture.colorSpace=THREE.LinearSRGBColorSpace;
+ texture.minFilter=texture.magFilter=THREE.LinearFilter;
+ texture.flipY=true;
+ texture.needsUpdate=true;
+ return texture;
+}
 
 /** Photographic sky blending, with the panorama's bright sun aligned in azimuth. */
 export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,renderer:THREE.WebGLRenderer){
@@ -52,7 +82,9 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
  function load(index:number){
   const pending=loading.get(index);
   if(pending)return pending;
-  const request=new HDRLoader().loadAsync(`/assets/${names[index]}.hdr`).then(texture=>{
+  const original=()=>new HDRLoader().loadAsync(`/assets/${names[index]}.hdr`);
+  const source=compactSkies?phoneSky(names[index]).catch(original):original();
+  const request=source.then(texture=>{
    texture.mapping=THREE.EquirectangularReflectionMapping;
    const {data,width}=texture.image as {data:Uint16Array;width:number};
    let peak=-Infinity,brightest=0;
@@ -69,6 +101,7 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
  }
  let lastDirection=new THREE.Vector3(0,1,0),lastOvercast=false,lastMist=-1;
  function update(direction:THREE.Vector3,overcast:boolean){
+  if(renderer.getContext().isContextLost())return;
   if(environmentTarget&&lastMist===mist.value&&lastOvercast===overcast&&lastDirection.equals(direction))return;
   lastMist=mist.value;
   lastDirection=direction.clone();lastOvercast=overcast;
@@ -90,6 +123,11 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
     if(current!==revision)return;
     lastMist=-1;
     mesh.visible=false;fallback.visible=true;
+    if(compactSkies){
+     scene.environment=null;
+     environmentTarget?.dispose();
+     environmentTarget=undefined;
+    }
     console.warn('Photographic sky unavailable. Using the procedural sky.');
    });
    return;
@@ -105,5 +143,13 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
   const previous=environmentTarget;environmentTarget=pmrem.fromScene(lightingScene,0,1,100000,{size:128});
   scene.environment=environmentTarget.texture;scene.environmentRotation.set(0,0,0);scene.environmentIntensity=THREE.MathUtils.lerp(.35,.12,nightMix);previous?.dispose();
  }
- return {update,mesh,veil,mist};
+ function releaseLighting(){
+  revision++;
+  environmentTarget?.dispose();
+  environmentTarget=undefined;
+  scene.environment=null;
+  pmrem.dispose();
+  maps.forEach(map=>map.dispose());
+ }
+ return {update,mesh,veil,mist,releaseLighting};
 }

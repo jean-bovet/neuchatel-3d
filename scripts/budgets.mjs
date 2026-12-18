@@ -1,10 +1,13 @@
-import {readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 
 // One committed file holds every limit. A check fails above its limit and
 // reports when a limit has become loose enough to tighten.
 const path='perf-budgets.json';
-export const update=process.argv.includes('--update');
 export const budgets=JSON.parse(readFileSync(path,'utf8'));
+export const update=process.argv.includes('--update');
+export const phoneSkies=process.env.VITE_PHONE_SKIES==='1';
+if(update&&(phoneSkies||Object.keys(budgets.phoneSkies.bytes).some(path=>existsSync('dist/'+path))))
+ throw Error('Rebuild without VITE_PHONE_SKIES before updating default budgets');
 export const save=()=>writeFileSync(path,JSON.stringify(budgets,null,1)+'\n');
 export const withHeadroom=(value,share)=>Math.ceil(value*(1+share));
 
@@ -12,6 +15,19 @@ export const withHeadroom=(value,share)=>Math.ceil(value*(1+share));
 export const stable=name=>name.startsWith('assets/')?name.replace(/-[\w-]{8}(?=\.\w+$)/,''):name;
 
 const failures=[],loose=[];
+// Only the two daytime panoramas change on first load. Night stays on demand.
+export function phoneSkyStartup(standard){
+ const replace=new Set(['assets/belfast_sunset_puresky_2k.hdr','assets/kloppenheim_06_puresky_2k.hdr']);
+ const files=standard.files.map(name=>replace.has(name)?'phone/'+name.replace(/\.hdr$/,'.webp'):name);
+ return {files,limits:{...standard.limits,bytes:Math.min(standard.limits.bytes,budgets.phoneSkies.startupBytes)}};
+}
+
+export function unexpectedDownloads(names,expected,strict){
+ const problems=[];
+ for(const name of names)if(!expected.includes(name))problems.push(name+' is a new download');
+ if(strict)for(const name of expected)if(!names.includes(name))problems.push(name+' was not downloaded');
+ return problems;
+}
 /** Compare measured values with their limits, or record new limits. */
 export function gate(section,measured,headroom,limits={}){
  if(update)return Object.fromEntries(Object.entries(measured).map(([key,value])=>[key,withHeadroom(value,headroom)]));

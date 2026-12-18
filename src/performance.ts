@@ -57,7 +57,7 @@ function downloads(end:number){
  if(navigation)result.push(['Page response',duration(navigation.responseEnd)]);
  if(slowest){
   const path=new URL(slowest.name,location.href).pathname;
-  const kind=path.endsWith('.hdr')?'sky':path.endsWith('.js')?'script':path.includes('/data/')?'map':'asset';
+  const kind=path.endsWith('.hdr')||(import.meta.env.VITE_PHONE_SKIES==='1'&&path.endsWith('_puresky_2k.webp'))?'sky':path.endsWith('.js')?'script':path.includes('/data/')?'map':'asset';
   result.push(['Slowest '+kind,duration(slowest.duration)]);
  }
  return result;

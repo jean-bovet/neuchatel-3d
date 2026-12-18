@@ -5,8 +5,6 @@ import {centreImagery,cityPhoto} from './centreImagery';
 // Original procedural material study. Geometry remains the measured source mesh.
 // The loader supplies building-level attributes so adjoining triangles agree.
 const vertexDeclarations = `
-attribute float aBuildingBase;
-attribute float aBuildingHeight;
 attribute float aBuildingSeed;
 varying vec2 vFacade;
 varying vec3 vArchitecturePosition;
@@ -310,12 +308,12 @@ export function createCityMaterial(
       shader.fragmentShader='uniform sampler2D uRoofPhoto, uOldTown;\n'+shader.fragmentShader;
     }
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${vertexDeclarations}`)
+      .replace('#include <common>', `#include <common>\n${vertexDeclarations}${roof?'':'attribute float aBuildingBase;'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vArchitecturePosition = position;
 vFacade = uv;
 vArchitectureNormal = normal;
-vBuilding = vec3(aBuildingBase, aBuildingHeight, aBuildingSeed);`);
+vBuilding = vec3(${roof?'0.0':'aBuildingBase'}, 0.0, aBuildingSeed);`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${fragmentDeclarations}\n${glazing}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${roof ? roofColor : wallColor}`);

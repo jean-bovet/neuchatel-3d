@@ -136,6 +136,7 @@ const water=createWater(wake);scene.add(water);const waterMaterial=water.materia
 // The boat and tram views are framed at this instant.
 waterMaterial.uniforms.time.value=4;
 const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let ready=false;
+const treeTemplates:THREE.BufferGeometry[]=[];
 const pipeline=createRenderPipeline(renderer,scene,camera,{excludeFromAO:()=>[water,sky,photoSky.mesh,...(layers.distant?[layers.distant]:[]),...(layers.vegetation?layers.vegetation.children.filter(c=>c.userData.excludeFromAO):[])]});
 let activity:ReturnType<typeof createActivity>|undefined;
 let regionalCredits='';
@@ -264,6 +265,10 @@ async function init(){try{
  layers.roads.add(...west,...vinePaths);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
+ // Water, terrain and streets are ready. Overlap their shader requests with
+ // building construction, but skip this if sky lighting is still pending.
+ if(import.meta.env.PROD&&import.meta.env.VITE_PHONE_SKIES==='1'&&phone&&scene.environment)
+  pipeline.prewarm?.(Object.values(layers));
  await stage('Preparing buildings and landmarks','buildings');
  layers.buildings=loadBuildings(district,geography,measured);
  const prepared=await architecture();
@@ -296,10 +301,10 @@ async function init(){try{
  views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
  performance.measure('city-finishing',{start:finishingStart});
  await stage('Planting trees and vineyards','trees');
- const vegetation=createVegetation(geography,plants,measured.data);
+ const vegetation=createVegetation(geography,plants,measured.data,treeTemplates);
  layers.vegetation=vegetation;
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
- const trees=plantDistrict(district,geography,layers.vegetation);
+ const trees=plantDistrict(district,geography,layers.vegetation,treeTemplates);
  sceneDetail=(camera,moving,maximum,inMotion)=>{
   trees(camera,moving,maximum);
   vegetation.updateCrowns(camera,moving&&!maximum);
@@ -706,9 +711,9 @@ if(phone){
 quality.parentElement!.insertAdjacentHTML('afterend',`<label><span>${t('Animate when still')}</span><input type="checkbox" id="continuous"></label>`);
 const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
 const status=document.querySelector<HTMLElement>('#status')!;
-let request=0,until=0,nextAmbient=0,dirty=false;
+let request=0,until=0,nextAmbient=0,dirty=false,contextLost=false;
 function schedule(){
- if(ready&&!document.hidden&&!request)request=requestAnimationFrame(animate);
+ if(ready&&!contextLost&&!document.hidden&&!request)request=requestAnimationFrame(animate);
 }
 function wake(){
  dirty=true;
@@ -723,6 +728,43 @@ function wake(){
  schedule();
 }
 controls.addEventListener('change',wake);
+renderer.domElement.addEventListener('webglcontextlost',()=>{
+ contextLost=true;
+ cancelAnimationFrame(request);request=0;
+ // Three replaces its caches on restore, but their dispose listeners stay on
+ // scene objects. Release those bindings while the old context is still lost.
+ // The CPU data remains available for the next render.
+ const materials=new Set<THREE.Material>();
+ // Alternate tree detail levels can be detached from every mesh at loss.
+ const geometries=new Set(treeTemplates);
+ const release=(object:THREE.Object3D)=>{
+  if(!(object instanceof THREE.Mesh))return;
+  geometries.add(object.geometry);
+  if(object instanceof THREE.InstancedMesh)object.dispose();
+  for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);
+ };
+ scene.traverse(release);
+ // Prewarmed terrain and streets can have programs before they join the scene.
+ if(import.meta.env.VITE_PHONE_SKIES==='1'&&phone&&!ready)
+  for(const layer of Object.values(layers))if(!layer.parent)layer.traverse(release);
+ for(const geometry of geometries)geometry.dispose();
+ // Include imagery injected by onBeforeCompile as well as ordinary maps.
+ for(const material of materials){
+  const {uniforms}=renderer.properties.get(material) as {uniforms?:Record<string,THREE.IUniform>};
+  for(const {value} of Object.values(uniforms??{}))if(value?.isTexture&&!value.isRenderTargetTexture)value.dispose();
+  material.dispose();
+ }
+ water.getRenderTarget().dispose();
+ pipeline.dispose();
+ sun.shadow.dispose();
+ photoSky.releaseLighting();
+});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{
+ contextLost=false;
+ sun.shadow.needsUpdate=renderer.shadowMap.needsUpdate=true;
+ applySky();
+ wake();
+});
 for(const event of ['input','change','resize'])
  window.addEventListener(event,wake,{capture:true,passive:true});
 renderer.domElement.addEventListener('dblclick',wake);
