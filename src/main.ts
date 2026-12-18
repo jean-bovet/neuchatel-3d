@@ -798,15 +798,29 @@ water.onBeforeRender=function(...args){
 const previousView=new THREE.Matrix4(),previousProjection=new THREE.Matrix4();
 let sceneDetail:((camera:THREE.PerspectiveCamera,moving:boolean,maximum:boolean,inMotion?:boolean)=>void)|undefined;
 let hillLayers:((land:boolean,streets:boolean)=>void)|undefined;
-function renderCity(now:number){
+// A slow drag or a short pause leaves frames without a camera change. Keep
+// the moving view through them, then draw the settled view once. Switching
+// on every such frame resized the scene buffers twice per pointer event.
+const settleDelay=200;
+let lastManual=-Infinity;
+function renderCity(now:number,scripted=false,requested=true){
  hillLayers?.(layers.terrain.visible,layers.roads.visible);
  camera.updateMatrixWorld();
  const changed=!previousView.equals(camera.matrixWorld)||!previousProjection.equals(camera.projectionMatrix);
  previousView.copy(camera.matrixWorld);
  previousProjection.copy(camera.projectionMatrix);
- const moving=!firstFrame&&(!!transition||tourInput.checked||changed&&now<until);
+ const input=changed&&now<until;
+ // Flights and jumps settle on their first still frame, as before.
+ if(input&&!scripted)lastManual=now;
+ const holding=!firstFrame&&!input&&now-lastManual<settleDelay;
+ const moving=!firstFrame&&(!!transition||tourInput.checked||input)||holding;
  const navigating=moving&&quality.value!=='high';
  updateShadowExtent(now,navigating);
+ // Nothing new to show: leave the last moving frame on screen.
+ if(holding&&!changed&&!requested&&!continuous.checked&&!renderer.shadowMap.needsUpdate){
+  pipeline.pause();
+  return true;
+ }
  const elapsed=performance.now()-lastReflection;
  const movedFar=camera.position.distanceToSquared(mirrorEye)>Math.max(4,camera.position.y*.08)**2||
   Math.abs(mirrorRotation.dot(camera.quaternion))<.99965||Math.abs(mirrorFov-camera.fov)>1;
@@ -832,6 +846,7 @@ function animate(now:number){
   nextAmbient=0;
   if(quality.value==='low'&&now-lastFrame<31){request=requestAnimationFrame(animate);return;}
  }
+ const requested=dirty;
  dirty=false;
  const dt=Math.max(0,Math.min((now-lastFrame)/1000,ambientOnly?.1:.05));
  lastFrame=now;
@@ -868,7 +883,11 @@ function animate(now:number){
   const {x,y,z}=camera.position,t=controls.target;
   const polar=Math.atan2(Math.hypot(x-t.x,z-t.z),y-t.y);
   controls.maxPolarAngle=Math.max(Math.PI*.52,polar+1e-8);
+  // The pose solver reports this frame's own gesture as a change. That view
+  // is drawn below, so it must not request one more frame.
+  const pending=dirty;
   controls.update();
+  dirty=pending;
   // Once a pan comes to rest, make sure the pivot did not end inside a hill.
   if(transition)settledPivot.copy(controls.target);
   else if(controls.target.distanceToSquared(settledPivot)>1e-4&&controls.target.distanceToSquared(pivotLastFrame)<1e-6)liftPivot();
@@ -894,7 +913,7 @@ function animate(now:number){
  activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);
  lampsOn.value=layers.activity?.visible?buildingNight.value:0;
  treesOn.value=layers.vegetation?.visible?1:0;
- const movingFrame=renderCity(now);frames++;
+ const movingFrame=renderCity(now,scripted,requested);frames++;
  if(firstFrame){
   firstFrame=false;
   checkpoint('first-frame');

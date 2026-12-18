@@ -58,7 +58,7 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
  composer.addPass(renderPass);composer.addPass(ao);composer.addPass(bloom);composer.addPass(antialias);composer.addPass(output);
  let quality:Quality='balanced',occlusionEnabled=true,bloomEnabled=true;
  let width=renderer.getSize(new THREE.Vector2()).x,height=renderer.getSize(new THREE.Vector2()).y,pixelRatio=renderer.getPixelRatio();
- let renderScale=1,budget=2400000,lastMove=0,sampleStart=0,samples=0;
+ let renderScale=1,budget=2400000,next=budget,lastMove=0,sampleStart=0,samples=0;
  // Keep the canvas at its presentation size. Only the intermediate scene
  // buffers change resolution, and only after sustained differences in pace.
  function navigationScale(moving:boolean){
@@ -67,13 +67,17 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
    return 1;
   }
   const now=performance.now();
+  // Resizing the buffers costs a late frame. A larger budget waits for the
+  // next gesture, whose first frame resizes anyway. A smaller one is relief
+  // and applies at once.
+  if(!lastMove)budget=next;
   if(!lastMove||now-lastMove>500){
    sampleStart=now;samples=0;
   }else if(++samples>=8&&now-sampleStart>=450){
    const ms=(now-sampleStart)/samples;
    const limit=quality==='low'?1300000:3600000;
-   if(ms>35)budget=Math.max(950000,budget*.72);
-   else if(ms<20)budget=Math.min(limit,budget*1.2);
+   if(ms>35)budget=next=Math.max(950000,budget*.72);
+   else if(ms<20)next=Math.min(limit,budget*1.2);
    samples=0;sampleStart=now;
   }
   lastMove=now;
@@ -82,7 +86,7 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
  }
  function resize(w:number,h:number,ratio=renderer.getPixelRatio()){
   width=w;height=h;pixelRatio=ratio;
-  lastMove=0;renderScale=1;budget=quality==='low'?1300000:2400000;
+  lastMove=0;renderScale=1;budget=next=quality==='low'?1300000:2400000;
   // Avoid multiplying export dimensions by the display ratio during restore.
   if(ratio>1){composer.setSize(w,h);composer.setPixelRatio(ratio);}
   else{composer.setPixelRatio(ratio);composer.setSize(w,h);}
@@ -107,6 +111,8 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
   try{composer.render();}finally{ao.enabled=detailed;bloom.enabled=glow;}
  }
  return {render,resize,setQuality,setNight,setEffects,sceneChanged:()=>ao.invalidate(),
+  // A frame left undrawn during a gesture must not count as a slow one.
+  pause(){sampleStart=performance.now();samples=0;},
   // Request programs before the first lake reflection needs their uniforms.
   // Compile for the linear scene pass, leaving the active target unchanged.
   prewarm:import.meta.env.VITE_PHONE_SKIES==='1'?(layers:THREE.Object3D[])=>{
