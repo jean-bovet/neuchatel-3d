@@ -63,7 +63,8 @@ function downloads(end:number){
  return result;
 }
 
-export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,quality:HTMLSelectElement){
+export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,quality:HTMLSelectElement,
+ movementTest:(say:(text:string)=>void)=>Promise<string[][]>){
  const toggle=document.createElement('button');
  toggle.id='show-performance';
  toggle.type='button';
@@ -74,22 +75,24 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
  panel.hidden=true;
  panel.id='performance';
  panel.innerHTML=`<button type="button">${t('Copy report')}</button>
+  <button type="button" id="movement-test">${t('Run movement test')}</button>
   <div role="status"></div><textarea hidden readonly aria-label="${t('Performance report')}"></textarea>
    <dl></dl><p>${t('Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.')}</p>`;
  settings.append(toggle,panel);
  const list=panel.querySelector('dl')!,message=panel.querySelector('div')!,manual=panel.querySelector('textarea')!;
  const startup:string[][]=[];
- let fps=0;
+ let fps=0,tested:string[][]=[];
  function refresh(){
   const {calls,triangles}=renderer.info.render;
   const canvas=renderer.domElement;
   const rows=[...startup,['Quality',quality.selectedOptions[0].text],
    ['Render size',canvas.width+' × '+canvas.height],['Last active FPS',fps?String(fps):'Move to sample'],
-   ['Draw calls',calls.toLocaleString()],['Triangles',triangles.toLocaleString()]];
+   ['Draw calls',calls.toLocaleString()],['Triangles',triangles.toLocaleString()],...tested];
   list.replaceChildren();
   for(const [key,value] of rows){
    const label=document.createElement('dt'),number=document.createElement('dd');
-   if(key==='Resource loading'||key==='Quality'||key==='Walls and roofs')label.className=number.className='group';
+   if(key==='Resource loading'||key==='Quality'||key==='Walls and roofs'||key==='Movement test')label.className=number.className='group';
+   if(key==='Movement test')label.id='movement-result';
    label.textContent=t(key);number.textContent=t(value);list.append(label,number);
   }
   return ['Neuchâtel 3D · '+t('Performance'),t(window.isSecureContext?'Secure context':'Insecure context'),...rows.map(([key,value])=>t(key)+'  '+t(value)),panel.querySelector('p')!.textContent].join('\n');
@@ -103,6 +106,21 @@ export function performancePanel(settings:HTMLElement,renderer:WebGLRenderer,qua
   if(open)toggle.scrollIntoView({block:'start'});
  }
  toggle.onclick=()=>show(panel.hidden);
+ const run=panel.querySelector<HTMLButtonElement>('#movement-test')!;
+ run.onclick=async()=>{
+  run.disabled=true;manual.hidden=true;
+  const say=(text:string)=>{message.textContent=text+'\n'+t('About one minute. Keep this window in front and leave it alone.');};
+  say(t('Testing'));
+  try{
+   tested=await movementTest(say);
+   message.textContent=t('Test finished');
+  }catch{
+   message.textContent=t('Test stopped. Keep this window in front and try again.');
+  }
+  run.disabled=false;
+  refresh();
+  list.querySelector('#movement-result')?.scrollIntoView({block:'start'});
+ };
  panel.querySelector('button')!.onclick=async()=>{
   const report=refresh();
   try{

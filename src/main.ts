@@ -716,7 +716,8 @@ function updateShadowExtent(now:number,moving:boolean){
  renderer.shadowMap.needsUpdate=true;
 }
 const quality=document.querySelector<HTMLSelectElement>('#quality')!;
-const diagnostics=performancePanel(settingsPanel,renderer,quality);
+const diagnostics=performancePanel(settingsPanel,renderer,quality,
+ async say=>(await import('./benchmark')).movementTest({renderer,pipeline,water,goTo},say));
 if(phone){
  quality.value='low';
  quality.dispatchEvent(new Event('change'));

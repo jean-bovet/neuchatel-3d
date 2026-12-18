@@ -47,6 +47,7 @@ try{
    await shot(colorScheme+'-settings');
    await page.click('#show-performance');
    assert.ok(await page.locator('#performance').evaluate(p=>p.scrollWidth<=p.clientWidth));
+   assert.ok(await page.locator('#movement-test').isVisible());
    await page.click('#show-performance');
    await page.click('#settings');
    await page.click('#browse-places');

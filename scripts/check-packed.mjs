@@ -118,10 +118,10 @@ try{
    await page.click('#show-performance');
   }
   assert.equal(await page.locator('#show-performance').getAttribute('aria-expanded'),'true');
-  assert.ok(await page.locator('#performance button').isVisible());
-  assert.ok(await page.locator('#performance button').evaluate(button=>button.getBoundingClientRect().bottom<=button.closest('aside').getBoundingClientRect().bottom));
+  assert.ok(await page.locator('#performance button:first-of-type').isVisible());
+  assert.ok(await page.locator('#performance button:first-of-type').evaluate(button=>button.getBoundingClientRect().bottom<=button.closest('aside').getBoundingClientRect().bottom));
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
-  await page.click('#performance button');
+  await page.click('#performance button:first-of-type');
   const report=await page.locator('#performance textarea').inputValue();
   assert.match(report,pack?/Prebuilt areas\s+[1-9]\d*/:/Prebuilt areas\s+0/);
   assert.match(report,/Local details\s+\d/);

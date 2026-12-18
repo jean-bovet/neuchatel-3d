@@ -23,6 +23,7 @@ body:not(.ui-hidden) #restore-hint{display:none}
 #show-performance:hover,#show-performance:focus-visible,#show-performance[aria-expanded=true]{color:#f2dfb2}
 #performance{margin-top:10px;font-size:12px}
 #performance button{margin:8px 0;width:100%}
+#performance [role=status]{white-space:pre-line}
 #performance textarea{width:100%;height:110px;font-size:12px}
 #performance dl{display:grid;grid-template-columns:minmax(0,1fr) fit-content(50%);overflow-wrap:anywhere;gap:6px 10px;font-variant-numeric:tabular-nums}
 #performance dd{margin:0;text-align:right}
