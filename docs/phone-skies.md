@@ -1,15 +1,15 @@
 # Phone sky experiment · #34 and #30
 
-Keep disabled. The experiment saves 41.15% of a complete cold visit and makes
-Gare visible about 3.46 seconds earlier. It misses seven seconds on all five
-slow runs, and the longest startup task increased in every slow cold pair.
-Check transient decode memory, colour and responsiveness on real phones before
-considering rollout. The measurements below use a Mac, with no device results.
+Keep disabled pending checks of transient decode memory, colour and
+responsiveness on real phones. All measurements here use a Mac. The initial
+experiment reduced traffic but increased the longest cold startup task.
+The follow-up below schedules shader requests earlier.
 
 ## Reproduce
 
-Run `npm ci`, then `VITE_PHONE_SKIES=1 npm run build` and
-`node scripts/check-phone-skies.mjs`. Restore the default with `npm run build`.
+Run `npm ci`, then `VITE_PHONE_SKIES=1 npm run build`,
+`VITE_PHONE_SKIES=1 npm test` and `node scripts/check-phone-skies.mjs`.
+Restore the default with `npm run build` and verify with `npm test`.
 Only production phones use the compact panoramas. Keep the port pilot and
 landmark shader experiment off. The build converts the three CC0 Poly Haven
 panoramas to 2048 × 1024 WebP, encoding linear radiance as log₂(1 + 8L) / 12.
@@ -17,6 +17,8 @@ The viewer inverts that mapping into half floats before blending and generating
 the lighting environment. A missing or undecodable image retries the original
 HDR, then falls back to the procedural sky. The second format adds temporary
 canvas and pixel buffers. It does not reduce final texture resolution.
+
+## First experiment · compact skies
 
 Baseline a798505 (index-Cr8vyP_i.js), candidate e4eb06b (index-CNEGNYzV.js).
 Run the same benchmark-journey.mjs from 2369bf3 with `links touch` in each
@@ -78,9 +80,9 @@ fell 35.3%. Both trace returns served zero bytes.
 
 ## Checks
 
-The default build passed npm test. With the flag enabled npm test stops at
-six missing size and pixel budgets. The separate performance check reports
-two new phone startup paths. No gates changed. The focused check passed
+The default build passed npm test. At e4eb06b the enabled test stopped at
+six missing size and pixel budgets. The separate performance check reported
+two new phone startup paths. The focused check passed
 including missing WebP, missing night HDR and daylight recovery. Total absolute
 RGB radiance error divided by source energy was 2.38–2.76% across the skies.
 
@@ -89,3 +91,77 @@ sky, water reflections, lighting transitions and credits. Mean absolute phone
 RGB differences were 0.23–0.35 on a 255 scale. Desktop requested original HDRs
 and matched default draw calls and triangles on Lake and Panorama. These
 checks do not rule out banding, browser colour differences or device stalls.
+
+## Follow-up · first reflection
+
+Chromium timeline and CPU samples put the worst cold task in the first
+animation callback, inside the lake reflection. In a second diagnostic,
+wrappers timed WebGL calls. Both versions queried 39 standard material
+programs on that frame. The original skies were still downloading, so
+the initial programs lacked environment maps. With the compact skies,
+the environment was already ready near 3 s, well before first draw.
+The programs included environment lighting. The WebGL program status
+queries can wait for the driver. These wall times do not measure GPU time.
+
+| Single instrumented slow visit | First frame task (ms) | All program log queries (ms) | Standard materials only (ms) | Texture subimage calls (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 322 | 205 | 187 | 20 |
+| Compact | 362 | 240 | 224 | 34 |
+| Compact, terrain requested early | 375 | 237 | 221 | 36 |
+| Compact, water, terrain and streets requested early | 339 | 208 | 194 | 35 |
+
+The largest observed difference was program setup. Texture uploads also
+varied. Tracing adds overhead and single samples cannot partition the
+regression precisely. Sky decoding finished outside the stall. Moving it
+later would put the first frame's lighting at risk. Instead the phone
+requests nine programs after assembling roads, before building construction.
+It uses the linear render target, restores the previous target, retains
+shader diagnostics and skips the work when the environment is unavailable.
+
+### Five fresh pairs
+
+The same harness and alternating order compared a798505 with 4228e8f
+(index-Bbfys_s2.js). Each side used its own fixed production copy.
+Only the harness's usual probes ran during comparisons. Traces were collected
+separately. Other studies used the lock between runs. The earlier compact
+series ran at a different time, so comparisons with it are descriptive.
+
+| Slow Gare, ms except counts | Original | Follow-up | Median paired change [range] |
+| --- | ---: | ---: | ---: |
+| Visible | 10491 [10408–10514] | 7046 [7006–7056] | −3435 [−3492 to −3362] |
+| Gare detail | 12409 [12315–12428] | 8963 [8933–8989] | −3420 [−3495 to −3352] |
+| Last observed submission | 17744 [17719–17803] | 11333 [11259–11363] | −6470 [−6504 to −6380] |
+| Longest task | 289 [284–302] | 283 [266–287] | −16 [−18 to 0] |
+| Tasks over 50 ms | 11 [9–11] | 8 [7–8] | −3 [−4 to −1] |
+| Tasks over 100 ms | 4 [4–5] | 5 [4–5] | +1 [0 to +1] |
+| Warm visibility | 1498 [1472–1558] | 1385 [1356–1399] | −116 [−161 to −93] |
+
+The five worst-task differences were −16, −16, −6, 0 and −18 ms. Street
+setup crossed 100 ms in four candidate runs and one original run. The
+candidate reduced stalls over 50 ms but shifted work into this earlier
+stage. Local cold visibility improved by 68 ms at the paired median, while
+the longest task changed by +5 [−2 to +7] ms. Ground failures still produced
+tasks up to 754 ms. The five slow visits missed seven seconds by 6–56 ms.
+
+Every slow cold visit served 21,375,619 → 12,580,683 bytes (−41.14%).
+All warm visits served zero. An extra complete slow trace of the follow-up
+served 8,142,491 bytes by visibility and 4,438,192 later. It reached visibility
+at 7152 ms and finished serving the final aerial at 11334 ms. The full
+transfer improvement holds. The effect on the longest task is modest and
+does not establish a reduction in stalls on a physical phone.
+
+### Verification
+
+Default and enabled builds passed their full suites. The opt-in limits
+cover three named images at 2048 × 1024 with 2% byte headroom and require
+the two daytime substitutions within a 12,700,000-byte phone startup.
+Default, desktop, total site and render limits remain intact. Negative tests
+reject the original HDRs, a missing replacement, eager night and unrelated
+downloads. The default size check also rejects the three optional images
+without opt-in. Updating default limits requires a default build.
+
+Eight phone Lake captures in light and dark matched the earlier compact
+build pixel for pixel across the four times. The recovery test passed.
+Desktop retained original skies and draw counts. Phone Lake used 51
+programs against a limit of 52, up from 49. The enabled script is
+1,303,240 bytes against 1,303,242. Both margins are small.
