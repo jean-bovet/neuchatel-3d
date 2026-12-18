@@ -9,11 +9,11 @@ const compactSkies=import.meta.env.PROD&&import.meta.env.VITE_PHONE_SKIES==='1'&
 async function phoneSky(name:string){
  const image=await new THREE.ImageLoader().loadAsync('/phone/assets/'+name+'.webp');
  const {naturalWidth:width,naturalHeight:height}=image;
- if(width!==2048||height!==1024)throw Error('Unexpected panorama dimensions');
+ if(width!==2048||height!==1024)throw Error('Invalid sky size');
  const canvas=document.createElement('canvas');
  canvas.width=width;canvas.height=height;
  const context=canvas.getContext('2d');
- if(!context)throw Error('Cannot decode panorama');
+ if(!context)throw Error('Sky decode failed');
  context.drawImage(image,0,0);
  const pixels=context.getImageData(0,0,width,height).data;
  canvas.width=0;

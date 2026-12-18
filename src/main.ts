@@ -264,6 +264,10 @@ async function init(){try{
  layers.roads.add(...west,...vinePaths);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
+ // Water, terrain and streets are ready. Overlap their shader requests with
+ // building construction, but skip this if sky lighting is still pending.
+ if(import.meta.env.PROD&&import.meta.env.VITE_PHONE_SKIES==='1'&&phone&&scene.environment)
+  pipeline.prewarm?.(Object.values(layers));
  await stage('Preparing buildings and landmarks','buildings');
  layers.buildings=loadBuildings(district,geography,measured);
  const prepared=await architecture();
