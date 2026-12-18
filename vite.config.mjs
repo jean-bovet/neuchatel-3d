@@ -35,6 +35,10 @@ export default defineConfig({
     return {code:code.replace(/(const (?:fragmentDeclarations|wallColor|roofColor)\s*=\s*)`([^`$\\]*)`/g,
      (_,prefix,source)=>prefix+JSON.stringify(compactShader(source))),map:null};
    }
+   if(id.endsWith('/src/water.ts')){
+    return {code:code.replace(/(material\.fragmentShader\s*=\s*)`([^`$\\]*)`/,
+     (_,prefix,source)=>prefix+JSON.stringify(compactShader(source))),map:null};
+   }
    if(id.endsWith('/three/build/three.module.js')||id.includes('/three/examples/jsm/shaders/')){
     const chunks=code.replace(/^(var \w+ = )(".*\\n.*");$/gm,(_,prefix,value)=>
      prefix+JSON.stringify(compactShader(JSON.parse(value)))+';');

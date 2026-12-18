@@ -244,6 +244,10 @@
    }
   }
  },
+ "phoneDetail": {
+  "bytes": 165961,
+  "gzip": 47857
+ },
  "phoneSkies": {
   "bytes": {
    "phone/assets/belfast_sunset_puresky_2k.webp": 82429,

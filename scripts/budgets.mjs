@@ -1,4 +1,4 @@
-import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
 
 // One committed file holds every limit. A check fails above its limit and
 // reports when a limit has become loose enough to tighten.
@@ -6,6 +6,8 @@ const path='perf-budgets.json';
 export const budgets=JSON.parse(readFileSync(path,'utf8'));
 export const update=process.argv.includes('--update');
 export const phoneSkies=process.env.VITE_PHONE_SKIES==='1';
+export const phoneDetail=process.env.VITE_PHONE_DETAIL==='1';
+export const detailScript='assets/phoneWorker.js';
 if(update&&(phoneSkies||Object.keys(budgets.phoneSkies.bytes).some(path=>existsSync('dist/'+path))))
  throw Error('Rebuild without VITE_PHONE_SKIES before updating default budgets');
 export const save=()=>writeFileSync(path,JSON.stringify(budgets,null,1)+'\n');
@@ -13,6 +15,9 @@ export const withHeadroom=(value,share)=>Math.ceil(value*(1+share));
 
 // Vite adds a content hash to the files it emits under assets/.
 export const stable=name=>name.startsWith('assets/')?name.replace(/-[\w-]{8}(?=\.\w+$)/,''):name;
+if(update&&(phoneDetail||existsSync('dist/assets')&&
+ readdirSync('dist/assets').some(name=>stable('assets/'+name)===detailScript)))
+ throw Error('Rebuild without VITE_PHONE_DETAIL before updating default budgets');
 
 const failures=[],loose=[];
 // Only the two daytime panoramas change on first load. Night stays on demand.
