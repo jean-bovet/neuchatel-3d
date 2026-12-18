@@ -729,15 +729,20 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{
  // Three replaces its caches on restore, but their dispose listeners stay on
  // scene objects. Release those bindings while the old context is still lost.
  // The CPU data remains available for the next render.
+ const materials=new Set<THREE.Material>();
  scene.traverse(object=>{
   if(!(object instanceof THREE.Mesh))return;
   object.geometry.dispose();
   if(object instanceof THREE.InstancedMesh)object.dispose();
-  for(const material of Array.isArray(object.material)?object.material:[object.material]){
-   material.map?.dispose();
-   material.dispose();
-  }
+  for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);
  });
+ // Include imagery injected by onBeforeCompile as well as ordinary maps.
+ for(const material of materials){
+  const {uniforms}=renderer.properties.get(material) as {uniforms?:Record<string,THREE.IUniform>};
+  for(const {value} of Object.values(uniforms??{}))if(value?.isTexture&&!value.isRenderTargetTexture)value.dispose();
+  material.dispose();
+ }
+ water.getRenderTarget().dispose();
  pipeline.dispose();
  sun.shadow.dispose();
  photoSky.releaseLighting();

@@ -48,6 +48,13 @@ try{
    await page.evaluate(()=>neuchatel.pipeline.render(false));
    await check('Wall reupload');
   }
+  // Quality changes resize the lake reflection and retire its old framebuffer.
+  await page.locator('#quality').selectOption('high',{force:true});
+  await rest();
+  await check('Reflection resize');
+  await page.locator('#quality').selectOption(phone?'low':'balanced',{force:true});
+  await rest();
+  await check('Default quality');
   // Leaving Gare evicts local details on touch devices.
   for(const id of ['harbour','serrieres','gare']){
    await page.evaluate(id=>neuchatel.goTo(id),id);
