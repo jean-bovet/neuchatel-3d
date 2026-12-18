@@ -114,7 +114,8 @@ function signs(parent:Object3D,id:string,kit:Kit){
 
 // Each generated place owns its merged meshes and sign textures. Keep the
 // measured city in the scene and retire only the decorative overlays.
-function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void,pool:PlaceFinishes){
+type Flight=()=>PerspectiveCamera['position']|undefined;
+function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void,pool:PlaceFinishes,destination:Flight){
  const candidates=places.filter(view=>staticPlaces.includes(view.id));
  // An overview can sit outside the normal radius, and dense streets can
  // lose their shops to groups retained from the previous camera position.
@@ -132,16 +133,30 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   distant.set(id,group);
   buildings.add(group);
  }
- let queued=0;
- return (camera:PerspectiveCamera,moving:boolean)=>{
-  if(moving)return;
-  const {x,y,z}=camera.position;
+ function select({x,y,z}:PerspectiveCamera['position']){
   const focus=anchors.find(({eye:[a,b,c]})=>Math.hypot(x-a,y-b,z-c)<15);
-  const nearest=candidates.map(({id,target:[u,h,v]})=>{
+  return candidates.map(({id,target:[u,h,v]})=>{
    if(focus?.groups.includes(id))return {id,distance:-Infinity};
    const distance=Math.hypot(x-u,y-h,z-v);
    return {id,distance:distance-(active.has(id)?18:0)};
   }).filter(p=>p.distance<185).sort((a,b)=>a.distance-b.distance).slice(0,6);
+ }
+ let queued=0;
+ let flight:PerspectiveCamera['position']|undefined;
+ return (camera:PerspectiveCamera,moving:boolean,manual:boolean)=>{
+  const to=detail?destination():undefined;
+  // Shadow redraws can request full detail mid-flight. Only admit places
+  // near both the present camera and its destination. Manual movement has
+  // no known endpoint, so wait for the first stationary frame.
+  if(detail&&(manual||to&&flight!==to)){
+   detail.stop();
+   cancelAnimationFrame(queued);
+   queued=0;
+   if(manual)return;
+  }
+  flight=to;
+  if(moving)return;
+  const nearest=select(camera.position);
   for(const [id,group] of active){
    if(nearest.some(p=>p.id===id))continue;
    buildings.remove(group);active.delete(id);
@@ -159,10 +174,12 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
    });
    refresh();
   }
-  detail?.retain(nearest);
+  const arrival=to&&select(to);
+  const wanted=arrival?nearest.filter(p=>arrival.some(q=>q.id===p.id)):nearest;
+  detail?.retain(wanted);
   if(queued)return;
   let prepared:PreparedPlace|null|undefined;
-  const next=nearest.find(p=>{
+  const next=wanted.find(p=>{
    if(active.has(p.id)||(import.meta.env.VITE_PORT_PILOT==='1'&&p.id==='harbour'))return false;
    prepared=detail?.take(p.id);
    return prepared!==null;
@@ -171,6 +188,7 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   // Give the browser a chance to present each frame between generators.
   queued=requestAnimationFrame(()=>{
    queued=0;
+   if(detail&&destination()!==to)return;
    const kit=prepared?new Kit(g,prepared):makePlace(next.id,g),group=new Group();
    signs(group,next.id,kit);
    group.add(kit.build(next.id,night,pool));
@@ -183,9 +201,9 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
  };
 }
 
-export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared:Record<string,PreparedPlace>|undefined,refresh:()=>void,phone:boolean){
+export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared:Record<string,PreparedPlace>|undefined,refresh:()=>void,phone:boolean,destination:Flight){
  const pool:PlaceFinishes=new Map();
- const update=phone&&nearbyPlaces(g,buildings,night,refresh,pool);
+ const update=phone&&nearbyPlaces(g,buildings,night,refresh,pool,destination);
  let pilot:ReturnType<typeof harbourPilot>|undefined;
  const fine:{group:Object3D;box:Box3;near:boolean}[]=[];
  for(const view of places){
@@ -220,8 +238,8 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   if(view.id==='avenue')roads.add(premierMars(kit));
   performance.measure('city-place-'+view.id,{start});
  }
- return (camera:PerspectiveCamera,maximum:boolean,moving:boolean,destination?:string)=>{
-  if(update)update(camera,moving);
+ return (camera:PerspectiveCamera,maximum:boolean,moving:boolean,destination?:string,inMotion=false)=>{
+  if(update)update(camera,moving,inMotion&&destination===undefined);
   pilot?.(camera,maximum,moving,destination);
   const scale=Math.tan(camera.fov*Math.PI/360)/.445;
   for(const item of fine){

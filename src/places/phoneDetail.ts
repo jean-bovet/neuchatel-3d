@@ -3,49 +3,45 @@ import type {PreparedPlace} from './architecture';
 // Keep at most one extra set of buffers until the next nearby-place update.
 // Only that update may schedule attachment, after rechecking the camera.
 export function phoneDetail(refresh:()=>void){
- const failed=new Set<string>();
- let pending:{id:string;worker:Worker;timer:number;place?:PreparedPlace}|undefined;
+ // Both generators use the same script. After a load or execution failure,
+ // keep using local construction for this page instead of retrying it.
+ let failed=false,job:string|undefined,worker:Worker|undefined,timer:number;
+ let ready:PreparedPlace|undefined;
  function stop(){
-  if(!pending)return;
-  clearTimeout(pending.timer);
-  pending.worker.terminate();
-  pending=undefined;
- }
- function retain(nearest:{id:string}[]){
-  if(pending&&!nearest.some(p=>p.id===pending?.id))stop();
+  clearTimeout(timer);
+  worker?.terminate();
+  worker=ready=job=undefined;
  }
  // null means wait for the worker, undefined selects live construction.
  function take(id:string):PreparedPlace|null|undefined{
-  if((id!=='osterwald'&&id!=='esplanade')||failed.has(id))return;
-  if(pending){
-   if(pending.id!==id||!pending.place)return null;
-   const place=pending.place;
-   stop();
+  if(failed||id!=='osterwald'&&id!=='esplanade')return;
+  if(job){
+   if(id!==job||!ready)return null;
+   const place=ready;
+   job=ready=undefined;
    return place;
   }
   try{
-   const worker=new Worker(new URL('./architectureWorker.ts',import.meta.url),{type:'module',name:id});
+   const task=worker=new Worker(new URL('./phoneWorker.ts',import.meta.url),{type:'module',name:id});
+   job=id;
    function finish(place?:PreparedPlace){
-    if(pending?.worker!==worker)return;
-    if(place){
-     clearTimeout(pending.timer);
-     worker.terminate();
-     pending.place=place;
-    }else{
-     failed.add(id);
-     stop();
-    }
+    if(worker!==task)return;
+    stop();
+    if(place?.batches){ready=place;job=id;}
+    else failed=true;
     refresh();
    }
-   pending={id,worker,timer:window.setTimeout(()=>finish(),4000)};
-   worker.onmessage=event=>finish(event.data?.places?.[id]);
-   worker.onmessageerror=()=>finish();
-   worker.onerror=event=>{event.preventDefault();finish();};
+   timer=window.setTimeout(()=>finish(),4000);
+   task.onmessage=event=>finish(event.data);
+   task.onmessageerror=task.onerror=(event:Event)=>{event.preventDefault();finish();};
    return null;
   }catch{
-   failed.add(id);
+   failed=true;
    return;
   }
  }
- return {retain,take};
+ function retain(places:{id:string}[]){
+  if(job&&!places.some(p=>p.id===job))stop();
+ }
+ return {stop,take,retain};
 }

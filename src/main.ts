@@ -270,7 +270,7 @@ async function init(){try{
  const placesStart=performance.now();
  const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,()=>{
   pipeline.sceneChanged();renderer.shadowMap.needsUpdate=true;wake();
- },phone);
+ },phone,()=>transition?.to);
  performance.measure('city-places',{start:placesStart});
  const finishingStart=performance.now();
  // Keep the measured skyline and waterfront in the moving lake reflection.
@@ -300,10 +300,10 @@ async function init(){try{
  layers.vegetation=vegetation;
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
  const trees=plantDistrict(district,geography,layers.vegetation);
- sceneDetail=(camera,moving,maximum)=>{
+ sceneDetail=(camera,moving,maximum,inMotion)=>{
   trees(camera,moving,maximum);
   vegetation.updateCrowns(camera,moving&&!maximum);
-  fittings(camera,maximum,moving,tourInput.checked?'':transition?.name);
+  fittings(camera,maximum,moving,tourInput.checked?'':transition?.name,inMotion);
  };
  setSeason(layers.vegetation,dateInput.value);
  await stage('Adding lights and street details','lights');
@@ -754,7 +754,7 @@ water.onBeforeRender=function(...args){
  mirrorEye.copy(camera.position);mirrorRotation.copy(camera.quaternion);mirrorFov=camera.fov;
 };
 const previousView=new THREE.Matrix4(),previousProjection=new THREE.Matrix4();
-let sceneDetail:ReturnType<typeof plantDistrict>|undefined;
+let sceneDetail:((camera:THREE.PerspectiveCamera,moving:boolean,maximum:boolean,inMotion?:boolean)=>void)|undefined;
 let hillLayers:((land:boolean,streets:boolean)=>void)|undefined;
 function renderCity(now:number){
  hillLayers?.(layers.terrain.visible,layers.roads.visible);
@@ -771,7 +771,7 @@ function renderCity(now:number){
  reflectionDue=renderer.shadowMap.needsUpdate||quality.value==='high'||
   (navigating?(!wasMoving||movedFar||elapsed>=40):(wasMoving||changed||!continuous.checked||now<until||elapsed>=100));
  wasMoving=navigating;
- sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high');
+ sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high',moving);
  movingMirror=navigating;
  try{pipeline.render(moving);}finally{movingMirror=false;}
  return moving;

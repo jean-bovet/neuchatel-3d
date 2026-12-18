@@ -30,7 +30,7 @@ export class Kit {
   draw(local);
  }
  get pavement():Kit{return this.ground??=new Kit(this.g);}
- private batches:Record<Finish,Batch>={solid:new Batch(),pane:new Batch(),glass:new Batch(),lamp:new Batch(),leaves:new Batch(),asphalt:new Batch()};
+ readonly batches:Record<Finish,Batch>={solid:new Batch(),pane:new Batch(),glass:new Batch(),lamp:new Batch(),leaves:new Batch(),asphalt:new Batch()};
  private basis=new T.Matrix4();
  private seed=737;
  get solidVertexCount(){return this.batches.solid.vertexCount;}

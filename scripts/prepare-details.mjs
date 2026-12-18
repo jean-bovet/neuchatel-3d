@@ -159,26 +159,14 @@ try{
   writeFileSync('.generated/harbour.pack',Buffer.alloc(0));
  }
 
- // The phone ground archive already owns paving, trees and lamp registration.
- for(const id of ['osterwald','esplanade']){
-  const path='.generated/'+id+'.pack';
-  if(process.env.VITE_PHONE_DETAIL!=='1'){
-   writeFileSync(path,Buffer.alloc(0));
-   continue;
+ if(process.env.VITE_PHONE_DETAIL==='1'){
+  const {generateDetail}=await server.ssrLoadModule('/src/places/generateDetail.ts');
+  for(const id of ['osterwald','esplanade']){
+   const {place,transfer}=generateDetail(id);
+   const transferred=structuredClone(place,{transfer});
+   assert.ok(transfer.every(b=>b.byteLength===0));
+   verify(id,{...originals.get(id),ground:undefined},transferred);
   }
-  reset();
-  const detail={...originals.get(id),ground:undefined,trees:[],lamps:[]};
-  const raw=serialize({[id]:encode(detail)});
-  const compressed=gzipSync(raw,{level:9,memLevel:7});
-  const restored=gunzipSync(compressed);
-  assert.ok(restored.equals(raw));
-  const buffers=[];
-  const decoded=unpackArchitecture(restored.buffer.slice(restored.byteOffset,restored.byteOffset+restored.length),buffers);
-  const transferred=structuredClone(decoded,{transfer:buffers});
-  assert.ok(buffers.every(b=>b.byteLength===0));
-  verify(id,detail,transferred[id]);
-  console.log(id,restored.length,'archive bytes,',compressed.length,'packed');
-  writeFileSync(path,compressed);
  }
 
  // Keep paving, trees and lamps available everywhere on a phone. The viewer

@@ -10,11 +10,22 @@ function compactShader(source){
  }).join('\n');
 }
 
+let phoneDetail=false;
 // Three embeds the SMAA area lookup table in the pass. Keep it inline so
 // antialiasing never needs another request. Every channel is shader data.
 export default defineConfig({
  build:{minify:'terser',terserOptions:{ecma:2022,module:true,compress:{passes:2}}},
  plugins:[{
+  // Vite emits workers before tree shaking, even from a disabled branch.
+  name:'optional-phone-detail',
+  apply:'build',
+  enforce:'pre',
+  configResolved(config){phoneDetail=config.env.VITE_PHONE_DETAIL==='1';},
+  load(id){
+   if(!phoneDetail&&id.endsWith('/places/phoneDetail.ts'))
+    return 'export const phoneDetail=undefined';
+  }
+ },{
   name:'three-shaders',
   apply:'build',
   async transform(code,id){

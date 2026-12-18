@@ -3,13 +3,16 @@ import {lampsOn} from './hillLight';
 
 // One metre per texel covers the station, centre and western approaches.
 // Red is the land footprint, green the longer streak on the water.
-const w=4096,h=2048,bytes=new Uint8Array(w*h*2);
+// The ground archive registers lamps on the page. Geometry workers and
+// the archive generator only need the lamp meshes, never a 16 MiB light map.
+const w=4096,h=2048,bytes=new Uint8Array(typeof document==='undefined'?0:w*h*2);
 const field=new T.DataTexture(bytes,w,h,T.RGFormat);
 const originX=2304,originZ=1408;
 const uvScale=`vec2(${w}.,${h}.)`,offset=`vec2(${originX}.5,${originZ}.5)`;
 field.minFilter=field.magFilter=T.LinearFilter;
 field.needsUpdate=true;
 export function registerLamp(x:number,z:number){
+ if(!bytes.length)return;
  const u=x+originX,v=z+originZ;
  for(let j=Math.max(0,Math.floor(v)-32);j<=Math.min(h-1,v+32);j++){
   for(let i=Math.max(0,Math.floor(u)-13);i<=Math.min(w-1,u+13);i++){
