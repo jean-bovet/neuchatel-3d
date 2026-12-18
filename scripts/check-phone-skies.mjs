@@ -66,6 +66,52 @@ try{
   assert.deepEqual(errors,[]);
   await page.close();
  }
+ // Lose the context during the initial blend. Exercise both orderings of
+ // the outstanding image response and the browser's restoration event.
+ for(const finishWhileLost of [true,false]){
+  const page=await browser.newPage({hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2});
+  const requests=[],errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{
+   if(m.type()==='error'||/INVALID_|does not belong/.test(m.text()))errors.push(m.text());
+  });
+  let resume;
+  const held=new Promise(resolve=>{resume=resolve;});
+  await page.route('**/*_puresky_2k.*',async route=>{
+   const path=new URL(route.request().url()).pathname;
+   requests.push(path);
+   if(path.includes('belfast'))await held;
+   await route.continue();
+  });
+  await page.goto(server.resolvedUrls.local[0]+'#lake',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.neuchatel?.ready&&neuchatel.layers.distant&&neuchatel.renderer.info.render.calls>0);
+  assert.equal(requests.length,2);
+  await page.evaluate(()=>{
+   const {renderer}=neuchatel;
+   renderer.domElement.addEventListener('webglcontextlost',()=>window.lost=true,{once:true});
+   renderer.domElement.addEventListener('webglcontextrestored',()=>window.restored=true,{once:true});
+   renderer.forceContextLoss();
+  });
+  await page.waitForFunction(()=>window.lost);
+  if(finishWhileLost){
+   resume();
+   // The held image is the last pending Three loader item.
+   await page.waitForFunction(()=>performance.getEntriesByName('city-assets-loaded').length>0);
+   assert.ok(await page.evaluate(()=>neuchatel.renderer.getContext().isContextLost()&&!neuchatel.scene.environment));
+  }
+  await page.evaluate(()=>neuchatel.renderer.forceContextRestore());
+  await page.waitForFunction(()=>window.restored);
+  if(!finishWhileLost)resume();
+  await page.waitForFunction(()=>neuchatel.scene.environment&&neuchatel.renderer.info.render.calls>0&&
+   neuchatel.scene.children.some(o=>o.visible&&o.material?.uniforms?.blend?.value>0&&o.material.uniforms.blend.value<1)&&
+   document.querySelector('#status').textContent.includes('At rest'));
+  assert.equal(await page.evaluate(()=>neuchatel.renderer.getContext().getError()),0);
+  assert.equal(requests.length,2);
+  assert.ok(requests.every(path=>path.endsWith('.webp')));
+  assert.deepEqual(errors,[]);
+  console.log('Compact sky recovery passed, image completed '+(finishWhileLost?'during loss':'after restoration'));
+  await page.close();
+ }
 }finally{
  await browser.close();
  await server.close();

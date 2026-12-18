@@ -163,5 +163,41 @@ without opt-in. Updating default limits requires a default build.
 Eight phone Lake captures in light and dark matched the earlier compact
 build pixel for pixel across the four times. The recovery test passed.
 Desktop retained original skies and draw counts. Phone Lake used 51
-programs against a limit of 52, up from 49. The enabled script is
+programs against a limit of 52, up from 49. The enabled script at 4228e8f was
 1,303,240 bytes against 1,303,242. Both margins are small.
+
+## Combined build with context recovery
+
+The local merge of 627890a and 3b53e45 keeps compact skies off by default.
+Run the commands above for each build, plus `node scripts/check-restoration.mjs`
+for both and `node --test scripts/*.test.mjs` for deterministic checks.
+The compact sky check also holds a panorama request across WebGL loss.
+It finishes the request during loss and after restoration in separate visits.
+Both must recover lighting and redraw without refetching either panorama.
+
+The initial enabled script exceeded its limit by 788 bytes. The production
+build now compacts three static building shader literals, preserving their
+tokens. The main script and the same two workers remain. No limit changed.
+
+| Script size in bytes | Default | Enabled | Limit |
+| --- | ---: | ---: | ---: |
+| Built | 1,301,219 | 1,302,268 | 1,303,242 |
+| Gzip | 433,775 | 434,205 | 441,593 |
+
+One descriptive `links touch` pair used 3b53e45 (index-Ki1v3zn9.js) and the
+enabled combined build (index-C9XPuzYg.js). At 12 Mbit/s, Gare visibility
+moved from 10,493 to 7,044 ms and first detail from 12,422 to 8,988 ms.
+Complete cold transfers fell from 21,376,409 to 12,579,711 bytes (41.15%).
+Both warm visits served zero body bytes. The longest task changed from
+288 to 272 ms. Counts over 50 ms went from 11 to 8 and over 100 ms from
+4 to 5. The street task took 100 and 112 ms respectively. This pair checks
+the combination and cannot isolate the effect of shader scheduling.
+
+Keep early compilation **inside the disabled experiment only**. In the
+five follow-up pairs above, the sum of time beyond 100 ms in each long task
+fell by a paired median of 20 ms (range −56 to +11), despite one more task
+crossing that threshold at the median. This exploratory measure and the
+shorter peak support retaining the trial, but the extra work in street
+setup and two additional Lake programs matter on slower devices. The
+previous experiments were separate comparisons against the original build.
+Neither isolates scheduling on its own or establishes device responsiveness.

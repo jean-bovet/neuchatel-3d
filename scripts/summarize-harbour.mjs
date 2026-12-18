@@ -10,8 +10,8 @@ const rows=new Map();
 for(const path of process.argv.slice(2)){
  const variant=basename(path).split('-')[0];
  for(const line of readFileSync(path,'utf8').trim().split('\n').filter(Boolean)){
-  const {phone,scenario,traffic,startup,stops}=JSON.parse(line);
-  const key=[phone?'touch':'desktop',scenario,variant].join(' ');
+  const {phone,scenario,traffic,startup,stops,cpuRate=1}=JSON.parse(line);
+  const key=[cpuRate===4?'touch-4x-diagnostic':phone?'touch':'desktop',scenario,variant].join(' ');
   const first=stops[0];
   const stats={visible:startup.visible,prepared:startup.prepared,
    body:mb(sum(Object.values(traffic).map(f=>f.body))),

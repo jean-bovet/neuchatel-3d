@@ -5,6 +5,11 @@ import {extname} from 'node:path';
 import {setTimeout as wait} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 
+const [selection='all',profile='both']=process.argv.slice(2);
+assert.ok(['all','route','links'].includes(selection));
+assert.ok(['both','desktop','touch','touch-4x'].includes(profile));
+const cpuRate=profile==='touch-4x'?4:1;
+
 // Run from the checkout under test, even when importing this script from another.
 // Like benchmark-loading, meter response bodies across the whole origin (workers too).
 const files=new Map(),types={'.html':'text/html','.js':'text/javascript','.css':'text/css',
@@ -91,13 +96,17 @@ function install(){
  // The phone appends a wrapper group during a dedicated animation callback.
  // Time that entire callback, without modifying the builders or their order.
  const additions=[],raf=requestAnimationFrame;
+ let tickTime=null;
  window.requestAnimationFrame=callback=>raf.call(window,time=>{
   const children=window.neuchatel?.layers.buildings?.children;
-  const before=children?.length,start=performance.now();
+  const before=children?.length,index=frames.length,start=performance.now();
+  tickTime=time;
   try{return callback(time);}
   finally{
+   tickTime=null;
+   const ms=performance.now()-start;
+   if(frames.length>index)frames[index].callbackMs=ms;
    if(children&&children.length>before){
-    const ms=performance.now()-start;
     const names=children.slice(before).flatMap(group=>group.children.map(o=>o.name)).filter(Boolean);
     additions.push({start,ms,names});
    }
@@ -115,7 +124,7 @@ function install(){
    const start=performance.now();
    const result=render.call(this,moving);
    const {calls,triangles}=renderer.info.render;
-   const frame={start,moving,calls,triangles,scale:pipeline.renderScale,end:performance.now(),submitted};
+   const frame={start,moving,calls,triangles,scale:pipeline.renderScale,end:performance.now(),submitted,tickTime};
    frames.push(frame);
    if(!moving){
     const list=renderer.renderLists.get(scene,0);
@@ -158,6 +167,8 @@ function sample({id,start}){
  const full=complete?complete.end-rest[0].start:null;
  const cache=performance.getEntriesByType('mark').filter(e=>/^harbour-(cached|reused|expired)$/.test(e.name)&&e.startTime>=start);
  return {id,start,full,cache,rest:id==='harbour'?rest:undefined,position:camera.position.toArray(),detail,areas,gaps,scale:mean('scale'),
+  timing:frames.filter(f=>f.start>=start).map(({start,end,moving,tickTime,callbackMs})=>
+   ({start,end,moving,tickTime,callbackMs})),
   additions:additions.filter(e=>e.start>=start),calls:mean('calls'),triangles:mean('triangles'),
   settled:frames.at(-1),tasks:tasks?.filter(([t])=>t>=start)??null,...buffers(),...renderer.info.memory};
 }
@@ -165,6 +176,10 @@ function sample({id,start}){
 async function visit(context,phone,scenario,id,loops){
  traffic={};
  const page=await context.newPage(),errors=[];
+ if(cpuRate!==1){
+  const session=await context.newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate',{rate:cpuRate});
+ }
  page.on('pageerror',e=>{console.error(e.message);errors.push(e.message);});
  await page.addInitScript(install);
  await page.goto('http://127.0.0.1:'+server.address().port+'/#'+id,{timeout:90000});
@@ -180,6 +195,13 @@ async function visit(context,phone,scenario,id,loops){
   prepared:performance.getEntriesByName('city-architecture')[0]?.detail.count??0
  }));
  const stops=[await page.evaluate(sample,{id,start:0})];
+ // Sample unloaded rAF independently of the viewer's low-quality limiter.
+ const cadence=await page.evaluate(async()=>{
+  const ticks=[];
+  for(let i=0;i<31;i++)ticks.push(await new Promise(resolve=>requestAnimationFrame(resolve)));
+  return {quality:document.querySelector('#quality').value,
+   intervals:ticks.slice(1).map((t,i)=>t-ticks[i])};
+ });
  async function leg(id,reverse=false){
   const start=await page.evaluate(async({id,reverse})=>{
    for(const k of Object.keys(probe.drawn))delete probe.drawn[k];
@@ -202,16 +224,15 @@ async function visit(context,phone,scenario,id,loops){
  assert.deepEqual(errors,[]);
  assert.ok(stops[0].settled);
  if(mode==='fail')assert.ok(Object.values(traffic).some(r=>r.failed));
- console.log(JSON.stringify({phone,scenario,version:context.browser().version(),startup,traffic,stops}));
+ console.log(JSON.stringify({phone,scenario,version:context.browser().version(),startup,traffic,stops,cadence,cpuRate}));
  await page.close();
 }
 
-const selection=process.argv[2]??'all';
-assert.ok(['all','route','links'].includes(selection));
 const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
 try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  for(const phone of [false,true]){
+  if(profile!=='both'&&phone!==profile.startsWith('touch'))continue;
   const options=phone?{hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2}:{viewport:{width:1440,height:900}};
   for(mode of ['local','slow','fail']){
    if(selection==='route'&&mode!=='local')continue;

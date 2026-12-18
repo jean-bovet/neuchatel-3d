@@ -101,6 +101,7 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
  }
  let lastDirection=new THREE.Vector3(0,1,0),lastOvercast=false,lastMist=-1;
  function update(direction:THREE.Vector3,overcast:boolean){
+  if(renderer.getContext().isContextLost())return;
   if(environmentTarget&&lastMist===mist.value&&lastOvercast===overcast&&lastDirection.equals(direction))return;
   lastMist=mist.value;
   lastDirection=direction.clone();lastOvercast=overcast;
@@ -142,5 +143,13 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
   const previous=environmentTarget;environmentTarget=pmrem.fromScene(lightingScene,0,1,100000,{size:128});
   scene.environment=environmentTarget.texture;scene.environmentRotation.set(0,0,0);scene.environmentIntensity=THREE.MathUtils.lerp(.35,.12,nightMix);previous?.dispose();
  }
- return {update,mesh,veil,mist};
+ function releaseLighting(){
+  revision++;
+  environmentTarget?.dispose();
+  environmentTarget=undefined;
+  scene.environment=null;
+  pmrem.dispose();
+  maps.forEach(map=>map.dispose());
+ }
+ return {update,mesh,veil,mist,releaseLighting};
 }
