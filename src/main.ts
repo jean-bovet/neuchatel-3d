@@ -962,4 +962,4 @@ function animate(now:number){
   status.textContent=t('At rest');
  }
 }
-Object.assign(window,{neuchatel:{scene,camera,controls,renderer,pipeline,layers,goTo,get ready(){return ready;}}});
+Object.assign(window,{neuchatel:{scene,camera,controls,renderer,pipeline,layers,goTo,groundDistance,get ready(){return ready;}}});

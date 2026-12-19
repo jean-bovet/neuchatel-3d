@@ -9,6 +9,8 @@ const point=(e:MouseEvent)=>new Vector2(e.clientX,e.clientY);
 const wrap=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle));
 const center=()=>new Vector2(innerWidth/2,innerHeight/2);
 const clamp=MathUtils.clamp;
+// Closest approach of a zoom to the ground under the pointer, in metres.
+const nearest=2;
 
 export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,controls:OrbitControls,
  ground:CameraGround,groundDistance:(origin:Vector3,direction:Vector3)=>number|undefined,
@@ -25,7 +27,25 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   button.onclick=()=>{if(controls.enabled){begin();run();}};
   panel.append(button);return button;
  }
- const north=tool(t('Face north'),'',()=>animateTo(0,pose().phi));
+ // A click on the compass faces north. A drag on it turns and tilts the map,
+ // like Option-drag on the map itself, and must not end as a click.
+ let compass:Point|undefined,turned=false;
+ const north=tool(t('Face north'),'',()=>{if(!turned)animateTo(0,pose().phi);});
+ north.style.touchAction='none';
+ north.addEventListener('pointerdown',e=>{
+  if(!controls.enabled||e.button)return;
+  north.setPointerCapture(e.pointerId);compass=point(e);turned=false;
+ });
+ north.addEventListener('pointermove',e=>{
+  if(!compass)return;
+  const p=point(e),delta=p.clone().sub(compass);
+  if(!turned&&delta.length()<4)return;
+  if(!turned)begin();
+  turned=true;compass=p;
+  rotate(-delta.x*.006,-delta.y*.005);
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'] as const)
+  north.addEventListener(type,()=>{compass=undefined;});
  north.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true"><text x="16" y="10" text-anchor="middle">N</text><path fill="#ff927b" d="M16 11 10 22 16 19 22 22Z"/><path fill="#f6f2e8" d="M16 20 10 23 16 30 22 23Z"/></svg>`;
  const dial=north.querySelector('svg')!;
  let lastTilt=Math.PI/3;
@@ -77,25 +97,60 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   }
   shift(delta);
  }
+ // Scale the distance to the ground under the pointer, so that point stays
+ // under the pointer and the camera can always come down to it. The pivot is
+ // then put back on the ground at the centre of the view: left where a zoom
+ // off-centre carries it, it drifts into the air and holds the camera there.
  function zoom(at:Point,factor:number){
-  const dir=direction(at),depth=range();
-  const distance=Math.min(depth,groundDistance(position,dir)??Infinity);
-  const step=clamp(distance*(1-factor),depth-maxDistance,Math.max(0,distance-minDistance));
+  const axis=camera.getWorldDirection(new Vector3()),depth=range();
+  let dir=direction(at),distance=groundDistance(position,dir);
+  // Over the sky there is nothing to hold: zoom on the centre of the view,
+  // lowered to the ground ahead when it looks above the horizon too. On the
+  // way out, lower a shallow ray as well. Followed exactly, it would drag the
+  // camera backwards along the street instead of raising it.
+  const sky=distance===undefined,out=factor>1;
+  if(sky)dir=axis.clone();
+  const slope=(out?.25:.1)*Math.hypot(dir.x,dir.z);
+  if(sky||(out&&dir.y>-slope)){
+   dir.y=Math.min(dir.y,-slope);dir.normalize();
+   distance=groundDistance(position,dir);
+  }
+  distance??=depth;
+  // Facing a bank at eye height, the ground ahead is a step away. Leave it
+  // at a useful pace all the same.
+  if(out)distance=Math.max(distance,10);
+  // Stop just above that ground on the way in and at the ceiling on the way
+  // out. Neither limit depends on the pivot, which a level view leaves far away.
+  const climb=Math.max(0,maxDistance-position.y)/(-dir.y*distance);
+  const scale=clamp(factor,Math.min(1,nearest/distance),1+climb);
+  const step=distance*(1-scale);
   if(!step)return;
-  const axis=camera.getWorldDirection(new Vector3());
   position.addScaledVector(dir,step);ground.constrain(position,false);
-  target.copy(position).addScaledVector(axis,depth-step);
+  const seat=groundDistance(position,axis)??depth*scale;
+  target.copy(position).addScaledVector(axis,clamp(seat,minDistance,maxDistance));
   wake();
  }
  function orient(theta:number,phi:number){
   const offset=new Spherical(range(),phi,theta);
   position.setFromSpherical(offset).add(target);
-  ground.constrain(position,false);
+  // On the ground, carry the pivot up with the camera so the view pitches in
+  // place. Lifting the camera alone lengthens the range on every step, and a
+  // tilt at street level then slides backwards instead of looking up.
+  target.y+=ground.constrain(position,false);
   camera.lookAt(target);wake();
  }
  function rotate(turn:number,tilt:number){
   const {theta,phi}=pose();
-  orient(theta+turn,clamp(phi+tilt,.0001,Math.max(phi,Math.PI/2-.01)));
+  const level=Math.max(phi,Math.PI/2-.01),past=phi+tilt-level;
+  orient(theta+turn,clamp(phi+tilt,.0001,level));
+  // Level with the pivot is not the ground when the pivot is far away or on
+  // higher ground. Once the view is level, the rest of the gesture lowers the
+  // camera and its pivot together until it stands on the ground.
+  const room=position.y-ground.minimum(position.x,position.z);
+  if(past>0&&room>0){
+   const drop=Math.min(room,past*(2*room+5));
+   position.y-=drop;target.y-=drop;
+  }
  }
  let motion:{start:number,theta:number,phi:number,turn:number,tilt:number}|undefined;
  const speed=new Vector2();
@@ -238,17 +293,26 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   if(!controls.enabled||e.timeStamp-lastTouch<600)return;
   begin();zoom(point(e),e.altKey?2:.5);
  });
- // Trackpad swipes and mouse wheels share the wheel API. Keep the choice
- // stable through a burst, including its small momentum events.
- let lastWheel=-Infinity,swipe=false;
+ // Trackpad swipes and mouse wheels share the wheel API, and no browser says
+ // which device sent an event. Keep the choice stable through a burst,
+ // including its small momentum events.
+ // macOS reports a notched wheel in pixels, like a trackpad. Its slowest notch
+ // is always this exact value and faster ones are fractions, where a trackpad
+ // sends whole pixels and usually some sideways movement.
+ const notch=4.000244140625;
+ let lastWheel=-Infinity,swipe=false,mouse=false;
  canvas.addEventListener('wheel',e=>{
   if(!controls.enabled)return;
   e.preventDefault();begin();
   const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);
-  if(e.timeStamp-lastWheel>180)swipe=e.deltaMode===0&&(!!e.deltaX||Math.abs(delta)<50||!Number.isInteger(delta));
+  if(e.deltaMode===0&&!e.deltaX&&(Math.abs(delta)===notch||(mouse&&!Number.isInteger(delta)))){mouse=true;swipe=false;}
+  else if(e.timeStamp-lastWheel>180){
+   mouse=false;
+   swipe=e.deltaMode===0&&(!!e.deltaX||Math.abs(delta)<50||!Number.isInteger(delta));
+  }
   lastWheel=e.timeStamp;
   if(e.shiftKey)rotate(0,(delta||e.deltaX)*.004);
-  else if(e.ctrlKey)zoom(point(e),Math.exp(clamp(delta*.01,-1,1)));
+  else if(e.ctrlKey||mouse)zoom(point(e),Math.exp(clamp(delta*.01,-1,1)));
   else if(swipe)pan(center(),center().sub(new Vector2(e.deltaX,delta)));
   else zoom(point(e),Math.exp(clamp(delta*.0018,-1,1)));
  },{passive:false});
@@ -266,12 +330,14 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   },{passive:false});
  }
  window.addEventListener('keydown',e=>{
-  if(!controls.enabled||e.ctrlKey||e.metaKey||e.altKey||(e.target as Element).closest('input,select,textarea,dialog'))return;
+  if(!controls.enabled||e.ctrlKey||e.metaKey||(e.target as Element).closest('input,select,textarea,dialog'))return;
   const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
   const dy=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
-  if(!dx&&!dy&&!['+','=','-'].includes(e.key))return;
+  // Option with the left and right arrows turns the map, as in Apple Maps.
+  if(e.altKey?!dx:!dx&&!dy&&!['+','=','-'].includes(e.key))return;
   e.preventDefault();begin();
-  if(!dx&&!dy)zoom(center(),e.key==='-'?1.25:.8);
+  if(e.altKey)rotate(dx*.12,0);
+  else if(!dx&&!dy)zoom(center(),e.key==='-'?1.25:.8);
   else if(e.shiftKey)rotate(dx*.12,-dy*.1);
   else pan(center(),center().sub(new Vector2(dx*60,dy*60)));
  });

@@ -60,7 +60,8 @@ export class CameraGround {
   return 0;
  }
 
- private minimum(x:number,z:number){
+ // Lowest camera height allowed over this spot.
+ minimum(x:number,z:number){
   return Math.max(2,this.height(x,z)+1.8);
  }
 
