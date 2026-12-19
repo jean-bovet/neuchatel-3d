@@ -116,7 +116,7 @@ const navigationHelp=document.querySelector('#pane-scene p')!;
 function showNavigationHelp(flying:boolean){
  navigationHelp.textContent=flying
   ?(touch?t('Drag to look around. Spread two fingers to fly forward or pinch to go back. Drag with two fingers to move sideways or change altitude.'):t('Drag to look around. Use W/A/S/D to move, Q to descend and E to rise. Hold Shift to travel faster.'))
-  :(touch?t('Drag to move. Pinch to zoom, twist to rotate or slide two fingers up or down to tilt. Double-tap and drag to zoom with one hand.'):t('Drag to move. Scroll or pinch to zoom. Option-drag (Alt) or right-drag to rotate or tilt. Use the arrow keys to move, or hold Shift with the arrows to rotate and tilt.'));
+  :(touch?t('Drag to move. Pinch to zoom, twist to rotate or slide two fingers up or down to tilt. Double-tap and drag to zoom with one hand.'):t('Drag to move. Scroll or pinch to zoom. Option-drag (Alt), right-drag or drag the compass to rotate or tilt. Use the arrow keys to move. Hold Shift with the arrows to rotate and tilt, or Option to rotate.'));
 }
 showNavigationHelp(false);
 document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Tour des Prisons','prisons'),3);
