@@ -31,7 +31,7 @@ The viewer shows 3,863 buildings, the terrain and aerial imagery from Swiss surv
 
 It runs in English, French, German and Italian, following the browser language.
 
-[Jean Bovet](https://jean-bovet.ch/) created it with the help of GPT Astra 6.3, an AI coding model from OpenAI. Jean chose the places and compared each view with the real city. The code was written with the model.
+[Jean Bovet](https://jean-bovet.ch/) created it with the help of two AI coding models, GPT Astra 6.3 from OpenAI and Claude from Anthropic. Jean chose the places and compared each view with the real city. The code was written with the models.
 
 ## Run locally
 
