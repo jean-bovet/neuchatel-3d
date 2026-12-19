@@ -4,7 +4,7 @@ Explore the waterfront and old town of Neuchâtel, Switzerland, in your browser.
 
 **[neuchatel-3d.ch](https://neuchatel-3d.ch/)**
 
-![The old town of Neuchâtel below the Château](docs/old-town.jpg)
+[![Neuchâtel seen from above the lake: the quays, the old town and the Château](docs/neuchatel.jpg)](https://neuchatel-3d.ch/#v1/265,150,370,15,15,-15,46,15.5,2026-06-21,clear)
 
 © swisstopo · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Regional elevation sources](public/data/REGIONAL_CREDITS.txt) · Skies by [Poly Haven](public/assets/README.md)
 
@@ -31,7 +31,7 @@ The viewer shows 3,863 buildings, the terrain and aerial imagery from Swiss surv
 
 It runs in English, French, German and Italian, following the browser language.
 
-Jean Bovet created it with the help of GPT Astra 6.3, an AI coding model from OpenAI. Jean chose the places and compared each view with the real city. The code was written with the model.
+[Jean Bovet](https://jean-bovet.ch/) created it with the help of GPT Astra 6.3, an AI coding model from OpenAI. Jean chose the places and compared each view with the real city. The code was written with the model.
 
 ## Run locally
 
