@@ -54,6 +54,18 @@ try{
    });
    return complete;
   }),'Terrain must remain complete for picking after rendering');
+  assert.ok(await page.evaluate(()=>{
+   const {roads,terrain}=neuchatel.layers;
+   const sheet=roads.getObjectByName('Bellevaux streets');
+   const mesh=sheet?.getObjectByName('Bellevaux pavements');
+   if(!mesh||!terrain.children.some(t=>t.geometry===sheet.geometry))return false;
+   const g=mesh.geometry;
+   if(!g.isInstancedBufferGeometry||!Number.isFinite(g.instanceCount)||g.instanceCount<1)return false;
+   const buffers=[g.index,...Object.values(g.attributes)];
+   const bytes=buffers.reduce((size,a)=>size+a.count*a.itemSize*a.array.BYTES_PER_ELEMENT,0);
+   return bytes<500000&&g.attributes.startPoint.count===g.instanceCount&&
+    g.attributes.endPoint.count===g.instanceCount&&mesh.material.isMeshStandardMaterial;
+  }),'Bellevaux shares the terrain and keeps the complete instanced pavement under 0.5 MB');
   assert.ok(await page.evaluate(()=>neuchatel.layers.buildings.getObjectByName('bcn solid')?.geometry.attributes.position.count>0));
   assert.ok(await page.evaluate(()=>{
    const buildings=neuchatel.layers.buildings;

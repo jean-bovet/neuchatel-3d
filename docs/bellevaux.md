@@ -16,6 +16,19 @@ Short dashed triangles on Rue Emile-Argand and Rue Jaquet-Droz approximate the m
 
 The existing asphalt texture encodes paint coverage in its colour channels. The shader sharpens the edges nearby and uses filtered coverage farther away. The markings add no new mesh or texture.
 
+## Geometry memory
+
+The asphalt uses the terrain's buffers with separate texture coordinates computed by the material. A 17 mm offset keeps the surface above the ground. Each of the 8,725 pavement segments uses the same 14 vertices and eight triangles. Each end stores four floats for the position and distance along the street, plus four signed millimetre values for the width vector, rise and skirt. The colour and contact-shadow passes reconstruct the same shape.
+
+| Extra buffer bytes over the original viewer | Marked pilot | Shared geometry |
+| --- | ---: | ---: |
+| Asphalt grid | 1,180,992 | 0 |
+| Pavements, including all instances | 3,110,720 | 419,352 |
+| Approach subdivisions | 106,920 | 106,920 |
+| Total | 4,398,632 | 526,272 |
+
+The desktop and emulated phone builds saved 3,872,360 bytes each at the junction. The comparison counts each unique vertex and index buffer once, including the instance attributes. It excludes textures, driver overhead and temporary allocations. Each additional pavement segment costs 48 bytes. Texture resolution and geometry outside the pilot are unchanged.
+
 ## Visual checks
 
 Compare Rue Emile-Argand at Chemin du Bois-de-Foux from above, Avenue de Bellevaux looking uphill at street level, and Avenue du Mail facing northeast. Check the boundary where the normal road strips resume. Inspect the same views at dusk and on a narrow display. The source image still shows trees and shadows beside the modelled roads.

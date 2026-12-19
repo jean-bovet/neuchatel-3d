@@ -12,14 +12,17 @@ interface Options {excludeFromAO:()=>THREE.Object3D[]}
 /** Keep expensive geometry AO below the presentation resolution. */
 class CityAO extends GTAOPass {
  private readonly hidden:THREE.Object3D[]=[];
+ private readonly customNormals=new Map<THREE.Mesh,THREE.Material|THREE.Material[]>();
  private excluded?:THREE.Object3D[];
  invalidate(){this.excluded=undefined;}
  private collectExclusions(){
+  this.customNormals.clear();
   const objects=this.exclusions();
   // Include currently hidden layers so changing visibility needs no rescan.
   this.scene.traverse(object=>{
    if(!(object instanceof THREE.Mesh))return;
    const material=object.material;
+   if(object.userData.contactNormals)this.customNormals.set(object,material);
    if(Array.isArray(material)?material.some(m=>m.transparent):material.transparent)objects.push(object);
   });
   return objects;
@@ -42,7 +45,10 @@ class CityAO extends GTAOPass {
   }
   // A Reflector must not run onBeforeRender while MeshNormalMaterial overrides
   // the scene: its recursive render would replace the lake's colour reflection.
+  // The default normal override only sees the undeformed profile.
+  for(const mesh of this.customNormals.keys())mesh.material=mesh.userData.contactNormals;
   try{super.render(renderer,write,read,delta,mask);}finally{
+   for(const [mesh,material] of this.customNormals)mesh.material=material;
    for(const object of hidden)object.visible=true;
    hidden.length=0;
   }

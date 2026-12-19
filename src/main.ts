@@ -246,12 +246,13 @@ async function init(){try{
  hillLayers=hill.setLayers;
  const streetPlan=gradePlaces(geography);
  const west=westStreets(geography);
- const bellevaux=bellevauxStreets(geography,streetPlan);
  const vinePaths=vineyardPaths(geography,plants.vineyards);
  // The worker can assemble the surrounding mountains while we build the city.
  const regionalTerrain=createDistantTerrain(geography,ground);
  ground.add(geography.hill!,hill.terrain.geometry.attributes.position.array,true);
- layers.terrain=createTerrain(geography,ground);layers.terrain.add(hill.terrain);
+ const {group:landscape,districts}=createTerrain(geography,ground);
+ layers.terrain=landscape;landscape.add(hill.terrain);
+ const bellevaux=bellevauxStreets(streetPlan,districts.get(streetPlan.tile)!);
  geography.surfaceAreaIds.add(1349177644); // footway through the paved market
  for(const id of [45068587,45068588])geography.surfaceAreaIds.add(id); // garden paths on the Faubourg du Lac
  for(const id of [31131505,1149417967,1149417970])geography.surfaceAreaIds.add(id); // Rue des Chavannes

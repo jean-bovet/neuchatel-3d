@@ -32,7 +32,7 @@ export function litGround(material:T.MeshStandardMaterial){
   Object.assign(shader.uniforms,{streetField:{value:field},streetNight:lampsOn});
   shader.vertexShader='varying vec2 streetUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
-    streetUV=(position.xz+${offset})/${uvScale};
+    streetUV=(transformed.xz+${offset})/${uvScale};
   `);
   shader.fragmentShader='varying vec2 streetUV;uniform sampler2D streetField;uniform float streetNight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
     #include <emissivemap_fragment>

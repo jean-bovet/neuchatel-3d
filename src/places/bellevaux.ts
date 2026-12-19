@@ -1,8 +1,8 @@
 import {ORIGIN,sampleGrid,type Geography,type TerrainGrid} from '../geography';
 import {phone,roadCanvas} from '../phone';
-import {mappedSheet} from './streets';
-import {streetMesh} from '../terrain';
-import {finishSheet} from './ground';
+import * as T from 'three';
+import {sheetMaterial} from './streets';
+import {Pavements} from './pavements';
 
 type Street={points:number[][],width:number,walk:number};
 
@@ -68,7 +68,7 @@ export function gradeBellevaux(g:Geography){
  return {streets,tile};
 }
 
-export function bellevauxStreets(g:Geography,{streets,tile}:ReturnType<typeof gradeBellevaux>){
+export function bellevauxStreets({streets,tile}:ReturnType<typeof gradeBellevaux>,terrain:T.BufferGeometry){
  const {minX:x,minZ:z,width:w,depth:h}=tile;
  const {canvas,ctx}=roadCanvas(w*5,h*5,5,-x*5,-z*5);
  ctx.lineJoin='round';
@@ -93,16 +93,21 @@ export function bellevauxStreets(g:Geography,{streets,tile}:ReturnType<typeof gr
  ctx.rotate(-.144);
  ctx.fillStyle='rgba(228,221,193,.66)';
  for(let i=0;i<8;i++)ctx.fillRect((i-3.5)*1.65-.12,-2.85,.24,5.7);
- const sheet=mappedSheet(g,canvas,'Bellevaux streets',x,z,w,h,2);
  // Use the red channel above the asphalt tone for paint coverage.
  // Sharpen only near the camera. Distant lines use filtered coverage.
- sheet.material.customProgramCacheKey=()=>'bellevaux-paint';
- finishSheet(sheet.material,`
+ const material=sheetMaterial(canvas,`
   float coverage=clamp((diffuseColor.r-2.*diffuseColor.g+diffuseColor.b)*1.16,0.,1.);
   float nearPaint=smoothstep(${phone?'.19,.92':'.32,.72'},coverage);
   float ink=mix(nearPaint,.47*coverage,smoothstep(.04,.32,length(fwidth(roadXZ))));
   if(coverage>.01)diffuseColor.rgb=mix(vec3(.123,.13,.125),vec3(.65,.63,.55),ink);
  `);
+ material.customProgramCacheKey=()=>'bellevaux-paint';
+ // Remap the existing city-wide UVs to the pilot tile.
+ material.map!.repeat.set(6000/w,5000/h);
+ material.map!.offset.set(-(x+3000)/w,(z+h-2500)/h);
+ const sheet=new T.Mesh(terrain,material);
+ sheet.name='Bellevaux streets';sheet.receiveShadow=true;
+ sheet.position.y=.017;
  sheet.add(walks);
  return sheet;
 }
@@ -183,7 +188,7 @@ function sidewalks(tile:TerrainGrid,streets:Street[],ctx:CanvasRenderingContext2
   if(!road[i+w])next.set(i+1+w,i+w);
   if(!road[i-1])next.set(i+w,i);
  }
- const positions:number[]=[],colors:number[]=[],edges:number[]=[],indices:number[]=[];
+ const paving=new Pavements();
  ctx.beginPath();
  for(const start of next.keys()){
   let loop:number[][]=[];
@@ -210,18 +215,18 @@ function sidewalks(tile:TerrainGrid,streets:Street[],ctx:CanvasRenderingContext2
    return [x/count,z/count,size/count];
   });
   ctx.moveTo(loop[0][0],loop[0][1]);
-  let along=0,previous=-1;
+  let along=0;
+  paving.breakPath();
   for(let i=0;i<=n;i+=2){
    const [x,z,walk]=loop[i%n];
    ctx.lineTo(x,z);
    const [a,b]=loop[(i+n-3)%n],[c,d]=loop[(i+3)%n];
    const len=Math.hypot(d-b,c-a)||1,nx=(d-b)/len,nz=(a-c)/len;
    const edge=Math.min(x-minX,z-minZ,minX+width-x,minZ+depth-z);
-   if(edge<0){previous=-1;continue;}
+   if(edge<0){paving.breakPath();continue;}
    if(i)along+=Math.hypot(x-loop[i-2][0],z-loop[i-2][1]);
    const cut=(s:number)=>drive[Math.floor((z+nz*s-north)*scale)*w+Math.floor((x+nx*s-left)*scale)];
    const rise=.014+.106*Math.min(1,edge/3)*(1-Math.max(cut(0),cut(walk))/255);
-   const base=positions.length/3;
    // Follow the same diagonal as the two-metre ground triangles.
    function height(s:number){
     const px=x+s*nx,pz=z+s*nz;
@@ -231,26 +236,14 @@ function sidewalks(tile:TerrainGrid,streets:Street[],ctx:CanvasRenderingContext2
     const k=row*tile.columns+col,f=u-col,g=v-row,H=tile.heights,L=tile.columns;
     const level=f+g<1?H[k]*(1-f-g)+H[k+1]*f+H[k+L]*g:
      H[k+L+1]*(f+g-1)+H[k+1]*(1-g)+H[k+L]*(1-f);
-    return level-ORIGIN[2]+.017;
+    return level-ORIGIN[2];
    }
-   const level=height(0),back=height(walk);
-   function vertex(s:number,y:number,tone:number,top=false){
-    positions.push(x+s*nx,level+y,z+s*nz);
-    colors.push(tone,tone*.92,tone*.79);
-    edges.push(top?s+.001:0,along);
-   }
-   vertex(0,-.05,.075);vertex(0,rise,.26);
-   vertex(0,rise,.32,true);vertex(.24,rise,.32,true);vertex(walk,rise,.32,true);
-   vertex(walk,rise,.22);vertex(walk,Math.min(0,back-level)-.12,.07);
-   if(previous>=0)for(const j of [0,2,3,5]){
-    const p=previous+j,q=base+j;
-    indices.push(p,q,p+1,q,q+1,p+1);
-   }
-   previous=base;
+   const level=height(0);
+   paving.add(x,level,z,along,nx*walk,nz*walk,rise,Math.min(0,height(walk)-level)-.12);
   }
   ctx.closePath();
  }
- const mesh=streetMesh(positions,colors,edges,indices);
+ const mesh=paving.mesh();
  mesh.name='Bellevaux pavements';
  return mesh;
 }

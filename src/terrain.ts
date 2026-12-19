@@ -9,6 +9,7 @@ import {centreImagery,cityImagery,cityPhoto} from './centreImagery';
 import {sampleHeight,type Geography,type TerrainGrid} from './geography';
 export function createTerrain(g:Geography,ground:CameraGround){
  const group=new THREE.Group();
+ const districts=new Map<TerrainGrid,THREE.BufferGeometry>();
  const texture=cityImagery();
  const material=new THREE.MeshStandardMaterial({map:texture,roughness:1});
  const centre=centreImagery();
@@ -74,6 +75,7 @@ export function createTerrain(g:Geography,ground:CameraGround){
   geo.computeVertexNormals();
   geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
   if(t!==g.terrain&&t!==g.coreTerrain){
+   districts.set(t,geo);
    const mesh=new THREE.Mesh(geo,surface);mesh.receiveShadow=true;trimTerrain(mesh);group.add(mesh);
    return;
   }
@@ -113,7 +115,7 @@ export function createTerrain(g:Geography,ground:CameraGround){
   litGround(local);local.customProgramCacheKey=()=>'district';
   grid(tile,true,local);
  }
- grid(g.terrain,false);if(g.coreTerrain)grid(g.coreTerrain,true);return group;
+ grid(g.terrain,false);if(g.coreTerrain)grid(g.coreTerrain,true);return {group,districts};
 }
 // Intersect the two offset edges once per vertex. A bounded mitre keeps
 // short switchbacks from developing spikes at acute turns.
@@ -184,22 +186,21 @@ export function createRoads(g:Geography){
    }
   }
  }
- return streetMesh(positions,colors,edges);
-}
-
-export function streetMesh(positions:number[],colors:number[],edges:number[],indices?:number[]){
  const geo=new THREE.BufferGeometry();
- if(indices)geo.setIndex(indices);
  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
  geo.computeVertexNormals();
  geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
+ return streetMesh(geo);
+}
+
+export function streetMesh(geo:THREE.BufferGeometry){
  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));
  mesh.material.customProgramCacheKey=()=>'street-surface';
  mesh.material.onBeforeCompile=s=>{
   s.vertexShader='attribute vec2 edgeMetres;varying vec4 vStreet;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
-   vStreet=vec4(position.xz,edgeMetres);`);
+   vStreet=vec4(transformed.xz,edgeMetres);`);
   s.fragmentShader='varying vec4 vStreet;\n'+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec2 st=vStreet.xy;
