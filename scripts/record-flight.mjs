@@ -11,7 +11,7 @@ import {dirname,resolve} from 'node:path';
 //
 //   node scripts/record-flight.mjs --out ~/Movies/neuchatel.mp4
 //   node scripts/record-flight.mjs --out ~/Movies/neuchatel-tall.mp4 --size 1080x1920
-//   node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --at 0.27 --hour 15.5
+//   node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --eye 265,150,370 --target 15,15,-15 --fov 46 --hour 15.5 --date 2026-06-21
 //   node scripts/record-flight.mjs --still docs/chateau.jpg --size 960x600 --place chateau
 //   node scripts/record-flight.mjs --still view.jpg --eye 437,50,-313 --target 402,8,-358 --fov 56
 //   node scripts/record-flight.mjs --sheet /tmp/flight --size 640x360
