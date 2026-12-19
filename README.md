@@ -8,6 +8,23 @@ Explore the waterfront and old town of Neuchâtel, Switzerland, in your browser.
 
 © swisstopo · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Regional elevation sources](public/data/REGIONAL_CREDITS.txt) · Skies by [Poly Haven](public/assets/README.md)
 
+## Six places
+
+Select a picture to open the place in the viewer.
+
+<table>
+<tr>
+<td width="33%"><a href="https://neuchatel-3d.ch/#chateau"><img src="docs/chateau.jpg" alt="Château"></a><br>Château</td>
+<td width="33%"><a href="https://neuchatel-3d.ch/#collegiale"><img src="docs/collegiale.jpg" alt="Collégiale"></a><br>Collégiale</td>
+<td width="33%"><a href="https://neuchatel-3d.ch/#halles"><img src="docs/halles.jpg" alt="Place des Halles"></a><br>Place des Halles</td>
+</tr>
+<tr>
+<td width="33%"><a href="https://neuchatel-3d.ch/#pury"><img src="docs/pury.jpg" alt="Place Pury"></a><br>Place Pury</td>
+<td width="33%"><a href="https://neuchatel-3d.ch/#dupeyrou"><img src="docs/dupeyrou.jpg" alt="Palais DuPeyrou"></a><br>Palais DuPeyrou</td>
+<td width="33%"><a href="https://neuchatel-3d.ch/#esplanade"><img src="docs/esplanade.jpg" alt="Esplanade du Mont-Blanc"></a><br>Esplanade du Mont-Blanc</td>
+</tr>
+</table>
+
 ## Run locally
 
 The viewer and credits use the first supported browser language (English, French, German or Italian), falling back to English. Change your browser’s language order and reload to switch. Place names and the regional provider statement retain their original spelling.
@@ -57,15 +74,16 @@ The build generates notices and a separate map-source download from the included
 
 ## Record a fly-through
 
-After building, `scripts/record-flight.mjs` records a fixed flight from the lake to the Château, from late afternoon into dusk. It draws every frame on its own clock, so the video is smooth on any machine and the same flight can be recorded again as the city changes. Video needs [ffmpeg](https://ffmpeg.org/) on the PATH. Write videos outside the project.
+After building, `scripts/record-flight.mjs` records a fixed flight: along the quays from the Esplanade du Mont-Blanc, around the harbour, then over the old town to the Château, from late afternoon into dusk. It draws every frame on its own clock, so the video is smooth on any machine and the same flight can be recorded again as the city changes. Video needs [ffmpeg](https://ffmpeg.org/) on the PATH. Write videos outside the project.
 
 ```sh
+node scripts/record-flight.mjs --watch
 node scripts/record-flight.mjs --out ~/Movies/neuchatel.mp4
 node scripts/record-flight.mjs --out ~/Movies/neuchatel-tall.mp4 --size 1080x1920
 node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --at 0.27 --hour 15.5
 ```
 
-The last command renders the link preview image. Each frame carries the data credits, and the video ends on a card with the full source statement.
+`--watch` plays the flight in a browser window at its real speed, to judge the route before recording. The last command renders the link preview image, and `--place chateau` renders one of the viewer's own places instead. Each frame carries the data credits, and the video ends on a card with the full source statement.
 
 ## What is measured
 

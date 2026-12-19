@@ -12,29 +12,47 @@ import {dirname,resolve} from 'node:path';
 //   node scripts/record-flight.mjs --out ~/Movies/neuchatel.mp4
 //   node scripts/record-flight.mjs --out ~/Movies/neuchatel-tall.mp4 --size 1080x1920
 //   node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --at 0.27 --hour 15.5
+//   node scripts/record-flight.mjs --still docs/chateau.jpg --size 960x600 --place chateau
+//   node scripts/record-flight.mjs --still view.jpg --eye 437,50,-313 --target 402,8,-358 --fov 56
 //   node scripts/record-flight.mjs --sheet /tmp/flight --size 640x360
+//   node scripts/record-flight.mjs --watch
+//
+// --watch opens a browser window and plays the flight over and over at its
+// real speed, to judge the route before recording. Close the window to stop.
 //
 // Video needs ffmpeg on the PATH (or its path in FFMPEG). Write videos outside
 // the project: they are large and do not belong in the repository.
 const args=process.argv.slice(2);
 const option=(name,fallback)=>{const i=args.indexOf('--'+name);return i<0?fallback:args[i+1];};
 const home=path=>path?.replace(/^~(?=\/)/,process.env.HOME);
-const out=home(option('out')),still=home(option('still')),sheet=home(option('sheet'));
-if(!out&&!still&&!sheet){console.error('Give --out video.mp4, --still image.jpg or --sheet folder');process.exit(1);}
-const [width,height]=option('size','1920x1080').split('x').map(Number);
-const fps=+option('fps',30),seconds=+option('seconds',28),at=+option('at',.3);
+const out=home(option('out')),still=home(option('still')),sheet=home(option('sheet')),watch=args.includes('--watch');
+if(!out&&!still&&!sheet&&!watch){console.error('Give --out video.mp4, --still image.jpg, --sheet folder or --watch');process.exit(1);}
+const [width,height]=option('size',watch?'1280x720':'1920x1080').split('x').map(Number);
+const fps=+option('fps',30),seconds=+option('seconds',40),at=+option('at',.3);
 const date=option('date','2026-09-24'),port=+option('port',4187);
 // Twice the pixels in each direction, reduced on capture, for clean edges.
-const oversample=+option('oversample',2);
+const oversample=watch?1:+option('oversample',2);
+// A still may show one of the viewer's own places instead of the flight.
+const place=option('place');
+// Or its own camera, in the same metres as the flight below.
+const numbers=name=>option(name)?.split(',').map(Number);
+const view=option('eye')&&{eye:numbers('eye'),target:numbers('target'),fov:+option('fov',40)};
 
 // East, up and south of the viewer's origin, in metres. Each row is where the
 // camera is and what it looks at. The flight passes through them in order.
 const flight=[
- {eye:[680,9,350],target:[420,14,-40]},
- {eye:[575,22,215],target:[390,8,-50]},
- {eye:[420,46,150],target:[230,10,-10]},
- {eye:[235,70,185],target:[60,14,20]},
- {eye:[95,96,95],target:[-60,36,-110]},
+ // Off the Esplanade du Mont-Blanc, then east along the quays.
+ {eye:[-30,13,340],target:[-27,8,150]},
+ {eye:[20,18,285],target:[40,8,140]},
+ {eye:[160,22,255],target:[230,8,110]},
+ {eye:[330,28,230],target:[390,6,40]},
+ // Around the harbour, from the lake side to the town side.
+ {eye:[500,34,190],target:[410,6,-10]},
+ {eye:[610,38,40],target:[410,6,-25]},
+ {eye:[545,72,-125],target:[380,8,-20]},
+ // West over the old town and around the Château.
+ {eye:[330,72,-60],target:[150,20,-30]},
+ {eye:[150,92,10],target:[-40,34,-110]},
  {eye:[25,104,-45],target:[-122,48,-198]},
  {eye:[-70,112,-330],target:[-128,50,-196]},
  {eye:[-250,104,-330],target:[-110,44,-150]}
@@ -46,7 +64,7 @@ const stillHour=option('hour');
 const credit='© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven';
 
 const server=await preview({preview:{host:'127.0.0.1',port,strictPort:true}});
-const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
+const browser=await chromium.launch({headless:!watch,args:['--use-angle=metal','--enable-gpu']});
 let encoder;
 try{
  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:oversample,locale:'en-GB'});
@@ -56,23 +74,25 @@ try{
  await rest();
  await page.waitForLoadState('networkidle');
 
- await page.evaluate(({flight,hours,date,credit,width,height})=>{
+ await page.evaluate(({flight,hours,date,credit,width,height,watch,seconds})=>{
   const {camera,controls}=neuchatel;
   const set=(selector,change)=>{const e=document.querySelector(selector);change(e);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};
   document.body.classList.add('ui-hidden');
   // The page's own clock, advanced by the script one frame at a time.
   let clock=performance.now();
   const pending=new Map();let handle=1e6;
-  performance.now=()=>clock;
-  window.requestAnimationFrame=callback=>{pending.set(++handle,callback);return handle;};
-  window.cancelAnimationFrame=id=>pending.delete(id);
+  if(!watch){
+   performance.now=()=>clock;
+   window.requestAnimationFrame=callback=>{pending.set(++handle,callback);return handle;};
+   window.cancelAnimationFrame=id=>pending.delete(id);
+  }
   const draw=ms=>{
    clock+=ms;
    const due=[...pending.values()];pending.clear();
    if(!due.length)window.dispatchEvent(new Event('resize'));
    for(const callback of due)callback(clock);
   };
-  set('#quality',e=>e.value='high');
+  set('#quality',e=>e.value=watch?'balanced':'high');
   set('#continuous',e=>e.checked=true);
   set('#weather',e=>e.value='clear');
   set('#date',e=>e.value=date);
@@ -86,11 +106,11 @@ try{
    return b.map((_,k)=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(-a[k]+3*b[k]-3*c[k]+d[k])*t*t*t));
   };
   const ease=u=>{const e=.12;return u<e?u*u/(2*e*(1-e)):u>1-e?1-(1-u)*(1-u)/(2*e*(1-e)):(u-e/2)/(1-e);};
-  const pose=(progress,fixedHour)=>{
+  const pose=(progress,fixedHour,view)=>{
    const u=ease(progress);
-   camera.position.fromArray(point('eye',u));
-   controls.target.fromArray(point('target',u));
-   camera.fov=40;camera.updateProjectionMatrix();
+   camera.position.fromArray(view?.eye??point('eye',u));
+   controls.target.fromArray(view?.target??point('target',u));
+   camera.fov=view?.fov??40;camera.updateProjectionMatrix();
    camera.lookAt(controls.target);
    time.value=String(fixedHour??hours[0]+(hours[1]-hours[0])*progress);
    time.dispatchEvent(new Event('input',{bubbles:true}));
@@ -134,28 +154,45 @@ try{
    ctx.globalAlpha=1;
   };
   window.flight={pose,draw,paint,frame};
- },{flight,hours,date,credit,width,height});
+  if(watch){
+   // Play at real speed, hold the last view, then start again.
+   const start=performance.now();
+   const play=now=>{pose(Math.min(1,(now-start)/1000%(seconds+3)/seconds));requestAnimationFrame(play);};
+   requestAnimationFrame(play);
+  }
+ },{flight,hours,date,credit,width,height,watch,seconds});
+ if(watch){
+  console.log('Playing the flight. Close the browser window to stop.');
+  await page.waitForEvent('close',{timeout:0});
+ }else{
+
 
  const regional=await page.evaluate(async()=>{
   const text=await (await fetch('/data/REGIONAL_CREDITS.txt')).text();
   return text.match(/Bundesamt[\s\S]*?(?=\n\nVertical|$)/)?.[0]||text;
  });
  // Draw a frame, give streamed detail a moment of real time, and read it.
- const capture=(progress,{card=0,type='image/jpeg',settle=0,hour,quality=.96}={})=>page.evaluate(async({progress,card,type,settle,regional,step,hour,quality})=>{
+ const capture=(progress,{card=0,type='image/jpeg',settle=0,hour,quality=.96,place,view}={})=>page.evaluate(async({progress,card,type,settle,regional,step,hour,quality,place,view})=>{
   const pause=ms=>new Promise(done=>setTimeout(done,ms));
-  flight.pose(progress,hour);
-  for(let i=0;i<settle;i++){flight.draw(0);await pause(120);flight.pose(progress,hour);}
+  if(place){
+   // Let the viewer fly to its own view of the place and come to rest.
+   neuchatel.goTo(place);
+   for(let i=0;i<40;i++){flight.draw(100);await pause(80);}
+  }else{
+   flight.pose(progress,hour,view);
+   for(let i=0;i<settle;i++){flight.draw(0);await pause(120);flight.pose(progress,hour,view);}
+  }
   flight.draw(step);
   flight.paint(card,regional);
   return flight.frame.toDataURL(type,quality).split(',')[1];
- },{progress,card,type,settle,regional,step:1000/fps,hour,quality});
+ },{progress,card,type,settle,regional,step:1000/fps,hour,quality,place,view});
 
  // Visit the route once so every place on it has its detail in memory.
- for(let i=0;i<=24;i++)await capture(i/24,{settle:3});
+ if(!place&&!view)for(let i=0;i<=24;i++)await capture(i/24,{settle:3});
 
  if(still){
   mkdirSync(dirname(resolve(still)),{recursive:true});
-  const data=Buffer.from(await capture(at,{settle:8,quality:.86,hour:stillHour?+stillHour:undefined,type:/\.png$/.test(still)?'image/png':'image/jpeg'}),'base64');
+  const data=Buffer.from(await capture(at,{settle:view?14:8,quality:.86,place,view,hour:stillHour?+stillHour:undefined,type:/\.png$/.test(still)?'image/png':'image/jpeg'}),'base64');
   writeFileSync(still,data);
   console.log('Still',still,(data.length/1e3).toFixed(0),'KB');
  }
@@ -182,6 +219,7 @@ try{
   encoder.stdin.end();
   await finished;
   console.log('\rVideo',out);
+ }
  }
 }finally{
  await browser.close();
