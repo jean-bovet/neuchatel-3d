@@ -6,9 +6,9 @@ The pilot covers residential and service roads on the 380 × 280 m Bellevaux ter
 
 The extract does not specify lane widths or pavement materials. The two avenues use an estimated 6.2 m carriageway with 1.45 m footways on each side. Other residential streets use 5.26 m and 1.12 m respectively. Drives use 3.4 m without footways. The pale bars on Avenue de Bellevaux follow the image approximately. Their purpose is uncertain. No separate crossing or lane inventory was available.
 
-The renderer samples the original centreline at intervals of at most nine metres and interpolates the grade. It levels the cross-section and blends back to the hillside within three metres of the outer edge. This is an approximation on the two-metre terrain grid. The last ten metres of the tile retain progressively more of the original relief to meet neighbouring terrain.
+The renderer samples the original centreline at intervals of at most nine metres and interpolates the grade. It levels the cross-section with an extra 1.7 m beside pavements for the outer terrain triangles, then blends back to the hillside over three metres. This is an approximation on the two-metre terrain grid. The last ten metres of the tile retain progressively more of the original relief to meet neighbouring terrain.
 
-One road layer follows the same triangles as the ground. Successive passes join the paving, kerbs, gutters and asphalt across the network. Kerbs and paving joints are drawn on the surface. They have no vertical faces. Turning Roads off reveals the aerial image on the adjusted terrain. The pilot leaves footpaths, retaining walls and tree cover outside the road surface unchanged.
+The main carriageways share a quarter-metre mask. Two smoothing passes round the boundary of the joined roads. The asphalt, kerb face and paving all follow that boundary. A separate pavement mesh stands 12 cm above the road and drops to about 1.4 cm at service entrances and tile edges. These dimensions and turning curves are visual estimates. The existing street shader draws the paving joints along the curves. Turning Roads off reveals the aerial image on the adjusted terrain. Footpaths, retaining walls and trees are outside this pilot.
 
 ## Visual checks
 

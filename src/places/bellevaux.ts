@@ -1,6 +1,7 @@
 import {ORIGIN,sampleGrid,type Geography,type TerrainGrid} from '../geography';
 import {roadCanvas} from '../phone';
 import {mappedSheet} from './streets';
+import {streetMesh} from '../terrain';
 
 type Street={points:number[][],width:number,walk:number};
 
@@ -10,7 +11,9 @@ function grade(t:TerrainGrid,streets:Street[]){
  const original={...t,heights:t.heights.slice()};
  const nearest=new Float32Array(t.heights.length).fill(Infinity);
  for(const {points,width,walk} of streets){
-  const radius=width/2+walk;
+  // Leave room for the terrain triangles straddling the outside edge.
+  // Otherwise a steep bank can pierce the new pavement between samples.
+  const radius=width/2+walk+(walk?1.7:0);
   for(let n=1;n<points.length;n++){
    const [a,b]=points[n-1],[c,d]=points[n],dx=c-a,dz=d-b;
    const length2=dx*dx+dz*dz;
@@ -68,30 +71,130 @@ export function bellevauxStreets(g:Geography,{streets,tile}:ReturnType<typeof gr
  const {minX:x,minZ:z,width:w,depth:h}=tile;
  const {canvas,ctx}=roadCanvas(w*5,h*5,5,-x*5,-z*5);
  ctx.lineJoin='round';
- // Complete each pass across the network so a kerb never cuts a junction.
- function pass(color:string,extra:number|'walk',slabs=false){
-  ctx.strokeStyle=color;
-  ctx.lineCap=slabs?'butt':'round';
-  ctx.setLineDash(slabs?[.77,.035]:[]);
-  for(const {points,width,walk} of streets){
-   if(!walk&&(extra==='walk'||extra>0))continue;
-   ctx.lineWidth=width+2*(extra==='walk'?walk:extra);
-   ctx.beginPath();
-   for(const [a,b] of points)ctx.lineTo(a,b);
-   ctx.stroke();
-  }
+ const walks=sidewalks(tile,streets,ctx);
+ ctx.fillStyle='#626563';
+ ctx.fill('evenodd');
+ ctx.strokeStyle='#484b49';
+ ctx.lineWidth=.44;
+ ctx.stroke();
+ ctx.lineCap='round';
+ ctx.strokeStyle=ctx.fillStyle;
+ for(const {points,width,walk} of streets)if(!walk){
+  ctx.lineWidth=width;
+  ctx.beginPath();
+  for(const [a,b] of points)ctx.lineTo(a,b);
+  ctx.stroke();
  }
- pass('#5e5952','walk');
- pass('#969083','walk',true);
- pass('#575550',.31);
- pass('#b8b2a3',.23);
- pass('#414344',0);
- pass('#626563',-.26);
  // Faded transverse markings visible in SWISSIMAGE. Their purpose
  // is uncertain, so preserve the pale paint and approximate spacing.
  ctx.translate(1469.5,-946.05);
  ctx.rotate(-.144);
  ctx.fillStyle='rgba(228,221,193,.66)';
  for(let i=0;i<8;i++)ctx.fillRect((i-3.5)*1.65-.12,-2.85,.24,5.7);
- return mappedSheet(g,canvas,'Bellevaux streets',x,z,w,h,2);
+ const sheet=mappedSheet(g,canvas,'Bellevaux streets',x,z,w,h,2);
+ sheet.add(walks);
+ return sheet;
+}
+
+// Trace the union once, including closed blocks. Keep asphalt on the right
+// so the same outward normal works on both sides and around traffic islands.
+function sidewalks(tile:TerrainGrid,streets:Street[],ctx:CanvasRenderingContext2D){
+ const {minX,minZ,width,depth}=tile;
+ const scale=4,pad=10,left=minX-pad,north=minZ-pad;
+ const w=(width+2*pad)*scale,h=(depth+2*pad)*scale;
+ const road=new Uint8Array(w*h),drive=new Uint8Array(w*h);
+ for(const {points,width,walk} of streets){
+  for(let i=1;i<points.length;i++){
+   const [a,b]=points[i-1],[c,d]=points[i],dx=c-a,dz=d-b;
+   const length2=dx*dx+dz*dz||1;
+   const x0=Math.max(1,Math.floor((Math.min(a,c)-4-left)*scale));
+   const z0=Math.max(1,Math.floor((Math.min(b,d)-4-north)*scale));
+   for(let j=z0;j<h-1&&north+j/scale<Math.max(b,d)+4;j++){
+    for(let k=x0;k<w-1&&left+k/scale<Math.max(a,c)+4;k++){
+     const u=left+(k+.5)/scale-a,v=north+(j+.5)/scale-b;
+     const t=Math.max(0,Math.min(1,(u*dx+v*dz)/length2));
+     const gap=Math.hypot(u-t*dx,v-t*dz)-width/2,index=j*w+k;
+     if(walk&&gap<=0)road[index]=Math.round(walk*100);
+     if(!walk&&gap<1)drive[index]=Math.max(drive[index],Math.min(1,1-gap)*255);
+    }
+   }
+  }
+ }
+ const next=new Map<number,number>();
+ for(let i=w;i<road.length-w;i++)if(road[i]){
+  if(!road[i-w])next.set(i,i+1);
+  if(!road[i+1])next.set(i+1,i+1+w);
+  if(!road[i+w])next.set(i+1+w,i+w);
+  if(!road[i-1])next.set(i+w,i);
+ }
+ const positions:number[]=[],colors:number[]=[],edges:number[]=[],indices:number[]=[];
+ ctx.beginPath();
+ for(const start of next.keys()){
+  let loop:number[][]=[];
+  let key=start;
+  while(next.has(key)){
+   const i=key;
+   key=next.get(i)!;
+   next.delete(i);
+   loop.push([left+i%w/scale,north+Math.floor(i/w)/scale,
+    Math.max(road[i],road[i-1],road[i-w],road[i-w-1])/100]);
+  }
+  const n=loop.length;
+  if(n<20)continue;
+  // Two moving averages round the inside corners and remove grid steps.
+  // A wider road has a larger turning radius.
+  for(const factor of [2.9,2.1])loop=loop.map(([,,walk],i)=>{
+   const r=Math.round(walk*factor*scale);
+   let x=0,z=0,size=0;
+   for(let j=-r;j<=r;j++){
+    const p=loop[(i+j+n)%n];
+    x+=p[0];z+=p[1];size+=p[2];
+   }
+   const count=2*r+1;
+   return [x/count,z/count,size/count];
+  });
+  ctx.moveTo(loop[0][0],loop[0][1]);
+  let along=0,previous=-1;
+  for(let i=0;i<=n;i+=2){
+   const [x,z,walk]=loop[i%n];
+   ctx.lineTo(x,z);
+   const [a,b]=loop[(i+n-3)%n],[c,d]=loop[(i+3)%n];
+   const len=Math.hypot(d-b,c-a)||1,nx=(d-b)/len,nz=(a-c)/len;
+   const edge=Math.min(x-minX,z-minZ,minX+width-x,minZ+depth-z);
+   if(edge<0){previous=-1;continue;}
+   if(i)along+=Math.hypot(x-loop[i-2][0],z-loop[i-2][1]);
+   const cut=(s:number)=>drive[Math.floor((z+nz*s-north)*scale)*w+Math.floor((x+nx*s-left)*scale)];
+   const rise=.014+.106*Math.min(1,edge/3)*(1-Math.max(cut(0),cut(walk))/255);
+   const base=positions.length/3;
+   // Follow the same diagonal as the two-metre ground triangles.
+   function height(s:number){
+    const px=x+s*nx,pz=z+s*nz;
+    const u=(px-minX)/2,v=(pz-minZ)/2;
+    const col=Math.max(0,Math.min(tile.columns-2,Math.floor(u)));
+    const row=Math.max(0,Math.min(tile.rows-2,Math.floor(v)));
+    const k=row*tile.columns+col,f=u-col,g=v-row,H=tile.heights,L=tile.columns;
+    const level=f+g<1?H[k]*(1-f-g)+H[k+1]*f+H[k+L]*g:
+     H[k+L+1]*(f+g-1)+H[k+1]*(1-g)+H[k+L]*(1-f);
+    return level-ORIGIN[2]+.017;
+   }
+   const level=height(0),back=height(walk);
+   function vertex(s:number,y:number,tone:number,top=false){
+    positions.push(x+s*nx,level+y,z+s*nz);
+    colors.push(tone,tone*.92,tone*.79);
+    edges.push(top?s+.001:0,along);
+   }
+   vertex(0,-.05,.075);vertex(0,rise,.26);
+   vertex(0,rise,.32,true);vertex(.24,rise,.32,true);vertex(walk,rise,.32,true);
+   vertex(walk,rise,.22);vertex(walk,Math.min(0,back-level)-.12,.07);
+   if(previous>=0)for(const j of [0,2,3,5]){
+    const p=previous+j,q=base+j;
+    indices.push(p,q,p+1,q,q+1,p+1);
+   }
+   previous=base;
+  }
+  ctx.closePath();
+ }
+ const mesh=streetMesh(positions,colors,edges,indices);
+ mesh.name='Bellevaux pavements';
+ return mesh;
 }

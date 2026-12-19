@@ -184,7 +184,15 @@ export function createRoads(g:Geography){
    }
   }
  }
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+ return streetMesh(positions,colors,edges);
+}
+
+export function streetMesh(positions:number[],colors:number[],edges:number[],indices?:number[]){
+ const geo=new THREE.BufferGeometry();
+ if(indices)geo.setIndex(indices);
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
  geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));
  mesh.material.customProgramCacheKey=()=>'street-surface';
