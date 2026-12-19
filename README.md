@@ -2,6 +2,8 @@
 
 Explore the waterfront and old town of Neuchâtel, Switzerland, in your browser. Fly from the harbour to the Château, follow the shoreline or watch the evening light move across the Jura.
 
+**[neuchatel-3d.ch](https://neuchatel-3d.ch/)**
+
 ![The Neuchâtel waterfront](docs/waterfront.jpg)
 
 © swisstopo · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Regional elevation sources](public/data/REGIONAL_CREDITS.txt) · Skies by [Poly Haven](public/assets/README.md)
@@ -52,6 +54,18 @@ A check fails above its limit. Fix the regression, or record a new limit with `n
 The build prepares static architectural details and verifies their geometry against the live generators. A worker expands the compressed shapes during startup. The viewer falls back to live construction if the worker is unavailable or late. Add `?performance=1` to open the report and check **Prebuilt areas**. In development this also enables the archive generated at server startup. Restart the development server after changing geometry to refresh that archive. Ordinary development views use live construction.
 
 The build generates notices and a separate map-source download from the included data, TypeScript and Python sources. Review these inputs before distributing a modified build. Python preprocessing scripts document the data pipeline. Some steps require external downloads and local source caches. They are optional for viewing the city.
+
+## Record a fly-through
+
+After building, `scripts/record-flight.mjs` records a fixed flight from the lake to the Château, from late afternoon into dusk. It draws every frame on its own clock, so the video is smooth on any machine and the same flight can be recorded again as the city changes. Video needs [ffmpeg](https://ffmpeg.org/) on the PATH. Write videos outside the project.
+
+```sh
+node scripts/record-flight.mjs --out ~/Movies/neuchatel.mp4
+node scripts/record-flight.mjs --out ~/Movies/neuchatel-tall.mp4 --size 1080x1920
+node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --at 0.27 --hour 15.5
+```
+
+The last command renders the link preview image. Each frame carries the data credits, and the video ends on a card with the full source statement.
 
 ## What is measured
 
@@ -117,6 +131,16 @@ The lower lane and upper terrace interpolate the local survey heights separately
 The [Collège des Terreaux](https://eoren.ch/centre-scolaire/centre-des-terreaux/), [Muséum d’histoire naturelle](https://commons.wikimedia.org/wiki/File:MNHN_Neuchatel_001.jpg) and [Caves du Palais](https://grard.ch/projet/reconversion-caves-du-palais/) use the surveyed building volumes. The school footbridge, window layouts, museum banners and cellar façade are visual approximations. Reference photography by Éorén, Chandres ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) and Serge Grard is excluded from the build.
 
 The façade study uses stepped window surrounds, shutter slats and carved stone profiles to suggest depth over intact surveyed walls. The profiles, colours and surface weathering are visual approximations.
+
+## How it was built
+
+Jean Bovet created Neuchâtel 3D with the help of GPT Astra 6.3, an AI coding model from OpenAI. Jean chose the places, compared each view with the real city and decided when it was good enough. The code was written with the model under that direction.
+
+A few rules kept the result honest:
+
+- **Measured first.** Buildings, terrain and imagery come from Swiss survey data and keep their surveyed positions and heights. What the survey does not record, such as windows, stonework and planting, is drawn from references and named as an approximation under [What is measured](#what-is-measured).
+- **Checked by machine.** Every change runs against the tests and the size and speed limits described under [Build and test](#build-and-test), in a real browser.
+- **Written independently.** Other 3D cities were studied for ideas. None of their code, shaders or assets is used.
 
 ## Inspiration
 

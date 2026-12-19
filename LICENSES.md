@@ -41,6 +41,8 @@ https://polyhaven.com/license
 
 The waterfront preview depicts © swisstopo and © OpenStreetMap contributors, with lighting from Poly Haven. Preserve visible data credits and any applicable image notices when sharing renders.
 
+The link preview (public/share.jpg) and videos recorded with scripts/record-flight.mjs are renders of this viewer using the same survey, map and lighting sources. They carry the data credits in the picture. The closing card of a video adds the frieze credit and the regional source statement.
+
 The WebP thumbnails under public/places are renders of this viewer using the same survey, map and lighting sources. The Places dialog displays the credits alongside them.
 
 ## Libraries

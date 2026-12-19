@@ -1,7 +1,7 @@
 {
  "build": {
   "bytes": {
-   "NOTICES.txt": 8933,
+   "NOTICES.txt": 9350,
    "data/addresses.json": 62756,
    "assets/README.md": 1857,
    "assets/architecture.pack": 10297177,
@@ -67,7 +67,7 @@
    "data/vauseyon.json": 189621,
    "data/vauseyon.webp": 920489,
    "data/vegetation.json": 120005,
-   "index.html": 6537,
+   "index.html": 7581,
    "map-source.json": 11411598,
    "phone/assets/hochberg-gabd.webp": 167444,
    "phone/data/bellevaux.webp": 316819,
@@ -93,6 +93,7 @@
    "places/port.webp": 13699,
    "places/portal.webp": 2699,
    "places/roofs.webp": 15635,
+   "share.jpg": 177580,
    "(total)": 97993552
   },
   "gzip": {
@@ -102,7 +103,7 @@
    "assets/index.js": 441593,
    "assets/terrainWorker.js": 29149,
    "credits.html": 5647,
-   "index.html": 2929
+   "index.html": 3232
   },
   "pixels": {
    "assets/belfast_sunset_puresky_2k.hdr": 2097152,
@@ -144,7 +145,8 @@
    "places/panorama.webp": 76160,
    "places/port.webp": 200720,
    "places/portal.webp": 12160,
-   "places/roofs.webp": 76160
+   "places/roofs.webp": 76160,
+   "share.jpg": 756000
   }
  },
  "startup": {
