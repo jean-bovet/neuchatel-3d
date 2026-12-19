@@ -1,6 +1,7 @@
 import type {Geography} from '../geography';
 import {Box3,Group,InstancedMesh,Mesh,type Object3D,type PerspectiveCamera} from 'three';
 import {Kit,type PlaceFinishes,type Maker} from './kit';
+import {gradeBellevaux} from './bellevaux';
 import {staticPlaces,type PreparedPlace} from './architecture';
 import {cloister} from './cloister';
 import views from '../stages.json';
@@ -80,6 +81,7 @@ export function gradePlaces(g:Geography){
  stationGrade(g);
  gradeTerreaux(g);
  evoleGrade(g);
+ return gradeBellevaux(g);
 }
 const makers:Record<string,Maker>={cloister,halles,pury,harbour,dupeyrou,prison,banneret,osterwald,mah,numa,ville,temple,poste,portplace,seyon,marche,pavillon,gare,quais,rouge,utopie,esplanade,rivage,uni,ofs,stade,jardin,treille,giratoires,hotelrue,avenue,balcons,rochette,evole,vauseyon,chavannes};
 Object.assign(makers,{montee,hopital,faubourglac,regional,clos,coteau,borel,littorail,godet,restaurant,galets,cafebain});

@@ -29,6 +29,7 @@ import {diesseClock} from './places/diesseTower';
 import {createMarket} from './places/marche';
 import {centralStreets,terreaux,ecluse} from './places/streets';
 import {westStreets} from './places/west';
+import {bellevauxStreets} from './places/bellevaux';
 import {vineyardPaths,vineyards} from './places/vines';
 import {plantDistrict,streetLanterns,type District} from './district';
 import {lampsOn,treesOn} from './hillLight';
@@ -243,8 +244,9 @@ async function init(){try{
  water.geometry.dispose();water.geometry=new THREE.ShapeGeometry(shape);
  const hill=prepareHill(geography,district,hillData);
  hillLayers=hill.setLayers;
- gradePlaces(geography);
+ const streetPlan=gradePlaces(geography);
  const west=westStreets(geography);
+ const bellevaux=bellevauxStreets(geography,streetPlan);
  const vinePaths=vineyardPaths(geography,plants.vineyards);
  // The worker can assemble the surrounding mountains while we build the city.
  const regionalTerrain=createDistantTerrain(geography,ground);
@@ -259,7 +261,7 @@ async function init(){try{
  const ecluseRoad=ecluse(geography);
  const bayRoad=godetSurface(geography);
  layers.roads=createRoads(geography);
- layers.roads.add(...west,...vinePaths);
+ layers.roads.add(...west,...vinePaths,bellevaux);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
  // Water, terrain and streets are ready. Overlap their shader requests with

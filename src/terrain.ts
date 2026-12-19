@@ -155,7 +155,11 @@ export function createRoads(g:Geography){
    const local=Math.abs(from[0])<1100&&Math.abs(from[1])<1000;
    const start=chainage;
    chainage+=length;
-   const steps=Math.max(1,Math.ceil(length/(local?3.1:10)));
+   // Keep the approach shorter than the three-metre overlap where a
+   // road crosses the Bellevaux sheet, including on steep slopes.
+   const approach=g.districts?.some(t=>t.name==='bellevaux'&&
+    (inside(t,from[0],from[1],-12)||inside(t,to[0],to[1],-12)));
+   const steps=Math.max(1,Math.ceil(length/(approach?2:local?3.1:10)));
    for(let step=0;step<steps;step++){
     const point=(s:number)=>[THREE.MathUtils.lerp(from[0],to[0],s/steps),THREE.MathUtils.lerp(from[1],to[1],s/steps)];
     const a=point(step),b=point(step+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;
