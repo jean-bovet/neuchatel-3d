@@ -39,7 +39,7 @@ https://creativecommons.org/licenses/by-sa/3.0/
 Poly Haven distributes the three sky panoramas under CC0 1.0. See public/assets/README.md for authors, original files and hashes.
 https://polyhaven.com/license
 
-The waterfront preview depicts © swisstopo and © OpenStreetMap contributors, with lighting from Poly Haven. Preserve visible data credits and any applicable image notices when sharing renders.
+The old town preview depicts © swisstopo and © OpenStreetMap contributors, with lighting from Poly Haven. Preserve visible data credits and any applicable image notices when sharing renders.
 
 The link preview (public/share.jpg), the pictures of places under docs/ and videos recorded with scripts/record-flight.mjs are renders of this viewer using the same survey, map and lighting sources. They carry the data credits in the picture. The closing card of a video adds the frieze credit and the regional source statement.
 

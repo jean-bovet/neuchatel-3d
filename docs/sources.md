@@ -1,0 +1,64 @@
+# What is measured
+
+Places searches locally. The first search loads a single address index (62 kB, about 23 kB gzipped). The index covers 3,435 existing official entrances on 231 streets in 2000 Neuchâtel. Coverage is approximate. We keep points within 3 m of a modelled building’s bounding box with walls, rounded to metres. Buildings and addresses can differ in date. Neighbourhoods use existing views or approximate centres along the corresponding street.
+
+To regenerate, pass the [swisstopo LV95 CSV archive](https://data.geo.admin.ch/ch.swisstopo.amtliches-gebaeudeadressverzeichnis/amtliches-gebaeudeadressverzeichnis_ch/amtliches-gebaeudeadressverzeichnis_ch_2056.csv.zip) stored outside the project to `python3 scripts/addresses.py` and save stdout as `public/data/addresses.json`. Check coverage and update the date in [LICENSES.md](../LICENSES.md).
+
+The viewer renders 3,863 buildings using Swiss survey geometry. It processes LV95 coordinates in metres and renders east, up and south relative to E 2,561,200, N 1,204,500 and 429 m LN02. The detailed area covers part of the city. Façade details, planting, traffic, water and atmospheric effects include artistic approximations.
+
+The [Banque Cantonale at Place Pury](http://127.0.0.1:5173/#bcn) follows the swissBUILDINGS3D shell. The entrance, balconies, gates and planting are interpretations of the [square façade](https://www.rtn.ch/rtn/Actualite/Region/20240626-Un-projet-pour-des-entreprises-neuchateloises-plus-durables.html) and [lake façade](https://www.bcn.ch/la-bcn/actualites-et-medias/actualites/la-bcn-releve-ses-conditions-dinteret). The photographs are not bundled.
+
+## Landmark views
+
+The following views use swissBUILDINGS3D for the main volumes. Windows, stonework, clocks, planting and sculpture are visual estimates from the linked references. The museum lunette is an original sketch. Photographs stay outside the viewer and its downloads.
+
+| View fragment | Visual reference |
+| --- | --- |
+| `#maison`, `#oriel` | [Maison des Halles](https://www.neuchatelville.ch/sortir-et-decouvrir/visiter-neuchatel/edifices-remarquables/) |
+| `#latin`, `#bibliotheque` | [Collège Latin](https://www.rfj.ch/Htdocs/Images/Pictures/1756402.jpg) and [entrance](https://www.neuchatelville.ch/fileadmin/_processed_/1/6/csm_Photo_Lucas_Vuitel__3__65455a1f94.jpg) |
+| `#posteface` | [Hôtel des Postes](https://flatfox.ch/fr/flat/hotel-des-postes-2000-neuchatel/619138/) |
+| `#cadran` | [Tour de Diesse](https://www.photos-neuch.net/Neuch/diesse_hiver.html) |
+| `#ville`, `#fronton` | [Hôtel de Ville](https://www.j3l.ch/en/P34086/things-to-do/culture-museums/guided-city-tour/guided-tours-of-the-town-hall) |
+| `#hotel` | [Hôtel Beau-Rivage](https://www.rtn.ch/rtn/Actualite/Region/20260605-Beau-Rivage-le-sentiment-que-le-vaisseau-amiral-de-l-hotellerie-neuchateloise-se-saborde.html) |
+| `#eglise` | [Basilique Notre-Dame, FOFQ](https://commons.wikimedia.org/wiki/File:%C3%89glise_Notre-Dame_2.jpg) ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) |
+| `#museeface` | [Musée d’art et d’histoire](https://dominikgehl.com/neuchatel-mahn) |
+
+## Historic buildings
+
+The walls follow the survey. Roof ornaments, window spacing, planting and signage are approximations from the linked views. The courthouse view shows the cantonal court on Rue du Pommier.
+
+- `#salon` [Hôtel DuPeyrou](https://commons.wikimedia.org/wiki/File:H%C3%B4tel_du_Peyrou_-_fa%C3%A7ade_sud.jpg) · Nfriedli · CC0
+- `#temple` [Temple du Bas](https://www.eren.ch/neuchatel/culture/patrimoine-architectural/temple-du-bas/) · Paroisse de Neuchâtel
+- `#rempart` [Tour des Prisons](https://www.neuchatelville.ch/fantastique/batiments) · Ville de Neuchâtel
+- `#canons` [Maison des Chanoines](https://commons.wikimedia.org/wiki/File:Haus_der_Kanoniker.JPG) · Heddielise · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- `#cercle` [Cercle National](https://aasn-archi.ch/projets/cercle-national/) · Reto Duriet · AASN
+- `#tourelle` [Hôtel de l’Union commerciale](https://commons.wikimedia.org/wiki/File:L%E2%80%99Union_Commerciale_-_Neuch%C3%A2tel_(4871741621).jpg) · Yannick Bammert · CC BY 2.0
+- `#universite` [Université de Neuchâtel](https://www.unine.ch/campus/heures-douverture/) · Université de Neuchâtel
+- `#passage` [Théâtre du Passage](https://www.local.ch/fr/d/neuchatel/2000/theatre/theatre-du-passage-Z7-NJsn9QrcgrCPsPfbnjQ) · Benoît Frachebourg
+- `#justice` [Hôtel judiciaire](https://www.photos-neuch.net/Neuch/vb_judiciaire.html) · Photos Neuchâtel
+
+## Modern landmarks
+
+The survey sets the main volumes. Glazing, the station canopy, stadium panels and scoreboard, terraces, stone cladding and dome details are interpretations. The observatory view focuses on Pavillon Hirsch.
+
+- `#stationfront` [Gare de Neuchâtel](https://www.rtn.ch/rtn/Actualite/Region/20201019-Debut-des-travaux-en-gare-de-Neuchatel.html) · RTN
+- `#ofs` [Tour de l’OFS](https://dominikgehl.com/neuchatel-tour-ofs) · Dominik Gehl
+- `#stade` [Stade de la Maladière](https://www.neuchatelville.ch/medias/actualites/detail/les-autorites-neuchateloises-autorisent-yverdon-sport-a-demarrer-sa-saison-de-super-league-au-stade-de-la-maladiere) · Ville de Neuchâtel
+- `#beaulac` [Hôtel Beaulac](https://beaulac.ch/) · Hôtel Beaulac
+- `#casino` [Casino de Neuchâtel](https://www.casino-neuchatel.ch/infos-pratiques/) · Casino Neuchâtel
+- `#duerrenmatt` [Centre Dürrenmatt](https://www.nb.admin.ch/en/centre-duerrenmatt-neuchatel-en) · Swiss National Library
+- `#observatoire` [Observatoire cantonal](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_L%27Observatoire,_Le_Pavillon_Hirsch.JPG) · Sinenomine2 · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+
+Garden flowers, the shapes of individual crowns and groups of low shrubs around hillside trees are procedural approximations.
+
+## Old town streets
+
+Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
+
+## Rue des Terreaux
+
+The lower lane and upper terrace interpolate the local survey heights separately at the retaining wall. Kerbs, contact shading, crossing paint and paving patterns are schematic. The junction at Caves du Palais follows OpenStreetMap road centrelines.
+
+The [Collège des Terreaux](https://eoren.ch/centre-scolaire/centre-des-terreaux/), [Muséum d’histoire naturelle](https://commons.wikimedia.org/wiki/File:MNHN_Neuchatel_001.jpg) and [Caves du Palais](https://grard.ch/projet/reconversion-caves-du-palais/) use the surveyed building volumes. The school footbridge, window layouts, museum banners and cellar façade are visual approximations. Reference photography by Éorén, Chandres ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) and Serge Grard is excluded from the build.
+
+The façade study uses stepped window surrounds, shutter slats and carved stone profiles to suggest depth over intact surveyed walls. The profiles, colours and surface weathering are visual approximations.
