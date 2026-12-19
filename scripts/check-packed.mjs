@@ -130,6 +130,9 @@ try{
   const report=await page.locator('#performance textarea').inputValue();
   assert.match(report,pack?/Prebuilt areas\s+[1-9]\d*/:/Prebuilt areas\s+0/);
   assert.match(report,/Local details\s+\d/);
+  // The first draw is split into its parts, and programs were prepared in it.
+  assert.match(report,/First draw · Shaders\s+\d[\d.]* m?s · [1-9]/);
+  assert.match(report,/First draw · Longest call\s+\S/);
   for(const label of ['First frame','Resource loading','JSON decoding','Buildings','Last active FPS','Draw calls','Triangles'])
    assert.ok(report.includes(label),label);
   assert.doesNotMatch(report,/https?:|NaN|undefined/);
