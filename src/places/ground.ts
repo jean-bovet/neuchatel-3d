@@ -17,12 +17,12 @@ export const asphaltFinish=`
  diffuseColor.rgb*=1.+grit*.27*(1.-smoothstep(.025,.11,footprint))
   +tarmac*(-.14+.038*wear*(1.-smoothstep(.18,.86,footprint)));`;
 
-export function finishSheet(mat:T.MeshStandardMaterial){
+export function finishSheet(mat:T.MeshStandardMaterial,paint=''){
  mat.onBeforeCompile=s=>{
   s.vertexShader='varying vec2 roadXZ;\n'+s.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\nroadXZ=position.xz;');
   s.fragmentShader='varying vec2 roadXZ;\n'+s.fragmentShader.replace('#include <map_fragment>',
-   '#include <map_fragment>\n'+asphaltFinish);
+   '#include <map_fragment>\n'+paint+asphaltFinish);
  };
  litGround(mat);
 }

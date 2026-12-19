@@ -10,6 +10,12 @@ The renderer samples the original centreline at intervals of at most nine metres
 
 The main carriageways share a quarter-metre mask. Two smoothing passes round the boundary of the joined roads. The asphalt, kerb face and paving all follow that boundary. A separate pavement mesh stands 12 cm above the road and drops to about 1.4 cm at service entrances and tile edges. These dimensions and turning curves are visual estimates. The existing street shader draws the paving joints along the curves. Turning Roads off reveals the aerial image on the adjusted terrain. Footpaths, retaining walls and trees are outside this pilot.
 
+## Road paint
+
+Short dashed triangles on Rue Emile-Argand and Rue Jaquet-Droz approximate the markings visible in SWISSIMAGE. They do not establish right of way. Dashed centre lines on Avenue de Bellevaux and Avenue du Mail are illustrative, with gaps at the mapped side roads and the existing transverse bars. Other residential streets keep their unmarked stretches.
+
+The existing asphalt texture encodes paint coverage in its colour channels. The shader sharpens the edges nearby and uses filtered coverage farther away. The markings add no new mesh or texture.
+
 ## Visual checks
 
 Compare Rue Emile-Argand at Chemin du Bois-de-Foux from above, Avenue de Bellevaux looking uphill at street level, and Avenue du Mail facing northeast. Check the boundary where the normal road strips resume. Inspect the same views at dusk and on a narrow display. The source image still shows trees and shadows beside the modelled roads.

@@ -1,7 +1,8 @@
 import {ORIGIN,sampleGrid,type Geography,type TerrainGrid} from '../geography';
-import {roadCanvas} from '../phone';
+import {phone,roadCanvas} from '../phone';
 import {mappedSheet} from './streets';
 import {streetMesh} from '../terrain';
+import {finishSheet} from './ground';
 
 type Street={points:number[][],width:number,walk:number};
 
@@ -85,6 +86,7 @@ export function bellevauxStreets(g:Geography,{streets,tile}:ReturnType<typeof gr
   for(const [a,b] of points)ctx.lineTo(a,b);
   ctx.stroke();
  }
+ markings(ctx,streets);
  // Faded transverse markings visible in SWISSIMAGE. Their purpose
  // is uncertain, so preserve the pale paint and approximate spacing.
  ctx.translate(1469.5,-946.05);
@@ -92,8 +94,62 @@ export function bellevauxStreets(g:Geography,{streets,tile}:ReturnType<typeof gr
  ctx.fillStyle='rgba(228,221,193,.66)';
  for(let i=0;i<8;i++)ctx.fillRect((i-3.5)*1.65-.12,-2.85,.24,5.7);
  const sheet=mappedSheet(g,canvas,'Bellevaux streets',x,z,w,h,2);
+ // Use the red channel above the asphalt tone for paint coverage.
+ // Sharpen only near the camera. Distant lines use filtered coverage.
+ sheet.material.customProgramCacheKey=()=>'bellevaux-paint';
+ finishSheet(sheet.material,`
+  float coverage=clamp((diffuseColor.r-2.*diffuseColor.g+diffuseColor.b)*1.16,0.,1.);
+  float nearPaint=smoothstep(${phone?'.19,.92':'.32,.72'},coverage);
+  float ink=mix(nearPaint,.47*coverage,smoothstep(.04,.32,length(fwidth(roadXZ))));
+  if(coverage>.01)diffuseColor.rgb=mix(vec3(.123,.13,.125),vec3(.65,.63,.55),ink);
+ `);
  sheet.add(walks);
  return sheet;
+}
+
+function markings(ctx:CanvasRenderingContext2D,streets:Street[]){
+ ctx.save();
+ ctx.lineCap='butt';
+ // A soft shoulder spans adjacent texels even on diagonal strokes.
+ // Keep green and blue at the asphalt colour for the paint shader.
+ function line(points:number[][]){
+  ctx.beginPath();
+  for(const [x,z] of points)ctx.lineTo(x,z);
+  // Widen the coverage on half-resolution phone canvases.
+  ctx.lineWidth=phone?.74:.5;ctx.strokeStyle='#a96563';ctx.stroke();
+  ctx.lineWidth=phone?.35:.225;ctx.strokeStyle='#ff6563';ctx.stroke();
+ }
+ // Illustrative centre dashes on the two wider avenues. Keep the dash
+ // rhythm through bends but leave junction mouths and existing bars clear.
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(1310,-1110,380,280);
+ for(const [x,z,r] of [[1469.5,-946,8],[1641,-1002,6],[1525,-955,4],[1651,-906,4]]){
+  ctx.moveTo(x+r,z);
+  ctx.arc(x,z,r,0,Math.PI*2);
+ }
+ ctx.clip('evenodd');
+ ctx.setLineDash([2.8,4.2]);
+ for(const street of streets)if(street.width===6.2)line(street.points);
+ ctx.restore();
+ // SWISSIMAGE shows short dashed triangles at these two junctions.
+ // Fit the arms to the modelled carriageways, without assuming priority.
+ function junction(corners:number[][],arms:number[][]){
+  for(const [i,p] of corners.entries()){
+   for(const q of [corners[(i+1)%3],arms[i]]){
+    const length=Math.hypot(p[0]-q[0],p[1]-q[1]);
+    const half=length/(2*Math.round(length/(q===arms[i]?2:1.5)));
+    ctx.setLineDash([half,half]);
+    ctx.lineDashOffset=-half/2;
+    line([p,q]);
+   }
+  }
+ }
+ junction([[1482.42,-1029.3],[1478.9,-1025.7],[1485.45,-1024.4]],
+  [[1482.5,-1037],[1470,-1024.77],[1494.4,-1019.55]]);
+ junction([[1437.6,-892.4],[1441.35,-885.3],[1444.2,-887.45]],
+  [[1431,-898.1],[1443.55,-876.3],[1453.5,-883.66]]);
+ ctx.restore();
 }
 
 // Trace the union once, including closed blocks. Keep asphalt on the right
