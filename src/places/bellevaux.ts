@@ -11,6 +11,11 @@ type Bounds=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'>;
 // Approximate outward bearings in the east/south plane from SWISSIMAGE.
 const crossings=[[-1565.3,672.72,-1.99],[-1543.41,679.84,-.42],
  [-1563.12,698.47,2.27],[-1576.81,694.46,2.72]];
+// Maillefer / Beauregard / Caille. OSM nodes 4698120158, 631505848,
+// 631505847 and 631505850. Move the north bars inside the inset seam.
+// Outward road directions and side-road yield lines estimated from SWISSIMAGE.
+const maillefer=[[-1543.4,473.8,-1.41],[-1547.28,496.01,1.75],
+ [-1552.4,482.95,2.90],[-1534.66,481.14,-.035]];
 type Plan={name:string,tile:TerrainGrid,bounds:Bounds,streets:Street[],openings:number[][]};
 
 // Sample the original centreline before adjusting any heights. A survey
@@ -195,6 +200,22 @@ export function streetSheet(plan:Plan,terrain:T.BufferGeometry){
      white=max(white,1.-smoothstep(-aa,aa,abs(line)-.085));`:''}
    }`}).join('')}
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.65,.63,.55),white);
+  }
+  if(abs(roadXZ.x+1544.)<15.&&abs(roadXZ.y-484.)<16.){
+   float aa=clamp(pixelSize*.45,.01,.45);
+   ${maillefer.map(([x,z,a],i)=>`{
+    vec2 d=vec2(${Math.cos(a)},${Math.sin(a)});
+    vec2 p=roadXZ-vec2(${x},${z});
+    float u=dot(p,d),v=dot(p,vec2(-d.y,d.x));
+    float edge=max(abs(u)-1.6,abs(v)-${i<2?'2.78':'2.46'});
+    float bar=abs(mod(v+.38,.76)-.38)-.21;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.67,.065),1.-smoothstep(-aa,aa,max(edge,bar)));
+    ${i<2?'':`
+     float teeth=max(abs(v+1.29)-1.18,max(abs(u+2.43)-.26,
+      abs(mod(v+.3,.6)-.3)-.43*(u+2.69)));
+     float line=max(abs(v)-.075,abs(u+3.28)-1.38);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.7,.62),1.-smoothstep(-aa,aa,min(teeth,line)));`}
+   }`).join('')}
   }`;
  const material=sheetMaterial(roadMask(ctx),`
   float code=diffuseColor.r*255.;
@@ -256,6 +277,7 @@ function markings(ctx:CanvasRenderingContext2D,{name,streets,openings,bounds}:Pl
   }
   ctx.clip('evenodd');
   const gaps=new Set(openings.map(([x,z])=>x+','+z));
+  if(name==='roulant')for(const [x,z] of maillefer)gaps.add(x+','+z);
   // Count incident legs so a way split at a bend keeps its centre line.
   const legs=new Map<string,number>();
   for(const {points,walk} of streets)if(walk)points.forEach((p,i)=>{
@@ -317,6 +339,7 @@ function markings(ctx:CanvasRenderingContext2D,{name,streets,openings,bounds}:Pl
 // Trace the union once, including closed blocks. Keep asphalt on the right
 // so the same outward normal works on both sides and around traffic islands.
 function sidewalks({tile,streets,openings,name,bounds}:Plan,ctx:CanvasRenderingContext2D){
+ const ramps=[...crossings,...maillefer];
  const {minX,minZ,width,depth}=bounds;
  const step=tile.width/(tile.columns-1);
  const scale=4,pad=10,left=minX-pad,north=minZ-pad;
@@ -385,7 +408,7 @@ function sidewalks({tile,streets,openings,name,bounds}:Plan,ctx:CanvasRenderingC
    if(i)along+=Math.hypot(x-loop[i-2][0],z-loop[i-2][1]);
    const cut=(s:number)=>drive[Math.floor((z+nz*s-north)*scale)*w+Math.floor((x+nx*s-left)*scale)];
    let ramp=Math.min(1,edge/3);
-   if(name==='roulant')for(const [cx,cz,a] of crossings){
+   if(name==='roulant')for(const [cx,cz,a] of ramps){
     if(Math.hypot(x-cx,z-cz)<5.5){
      const along=Math.abs((x-cx)*Math.cos(a)+(z-cz)*Math.sin(a));
      ramp=Math.min(ramp,Math.max(0,along-1.6));
