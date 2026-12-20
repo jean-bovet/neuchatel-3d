@@ -82,7 +82,14 @@ export function gradeStreets(g:Geography){
   // Leave a break in the kerb at connections to untreated streets.
   const nodes=new Set(streets.flatMap(s=>s.points.map(String)));
   for(const r of g.roads)if(!ids.includes(r.id!)&&!/foot|path|steps/.test(r.kind)){
-   for(const p of r.points)if(nodes.has(String(p)))openings.push(p);
+   for(const [i,p] of r.points.entries())if(nodes.has(String(p))){
+    // Place a service opening on the driveway side only.
+    if(r.kind==='service'){
+     const [x,z]=r.points[i+1]??r.points[i-1];
+     const k=3/(Math.hypot(x-p[0],z-p[1])||1);
+     openings.push([p[0]+(x-p[0])*k,p[1]+(z-p[1])*k,2.4]);
+    }else openings.push(p);
+   }
   }
   grade(tile,streets);
   plans.push({name,tile,streets,bounds,openings});
@@ -94,7 +101,8 @@ export function gradeStreets(g:Geography){
  ],{minX:-1564,minZ:470,width:354,depth:222});
  district('serrieres',[
   157637743, // Rue des Troncs
- ],{minX:-2330,minZ:770,width:306,depth:114});
+  35536365, // Rue du Pain-Blanc
+ ],{minX:-2330,minZ:770,width:328,depth:152});
  return plans;
 }
 
@@ -292,7 +300,7 @@ function sidewalks({tile,streets,openings,name}:Plan,ctx:CanvasRenderingContext2
    const [a,b]=loop[(i+n-3)%n],[c,d]=loop[(i+3)%n];
    const len=Math.hypot(d-b,c-a)||1,nx=(d-b)/len,nz=(a-c)/len;
    const edge=Math.min(x-minX,z-minZ,minX+width-x,minZ+depth-z);
-   if(edge<0||openings.some(([a,b])=>Math.hypot(x-a,z-b)<4.6)){paving.breakPath();continue;}
+   if(edge<0||openings.some(([a,b,r=4.6])=>Math.hypot(x-a,z-b)<r)){paving.breakPath();continue;}
    if(i)along+=Math.hypot(x-loop[i-2][0],z-loop[i-2][1]);
    const cut=(s:number)=>drive[Math.floor((z+nz*s-north)*scale)*w+Math.floor((x+nx*s-left)*scale)];
    const rise=.014+.106*Math.min(1,edge/3)*(1-Math.max(cut(0),cut(walk))/255);
