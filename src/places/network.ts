@@ -31,13 +31,13 @@ function side(p:Point,s:number){
 
 // Outside the high-resolution insets a city-sized mask would be mostly
 // empty. Batch road ribbons instead and reuse the pilot kerb profile.
-export type Audit=(id:number,kind:'network'|'legacy',length:number)=>void;
+export type Audit=(id:number,kind:'network'|'legacy',length:number,start:number)=>void;
 export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit){
  const {positions,colors,edges,indices}=batch;
  const ways=new Map<number,Way>(),nodes=new Map<string,Arm[]>(),radii=new Map<string,number>();
  const paving=new Pavements();
  const excluded=(r:Road,x:number,z:number)=>partialCentre(r.id!,x,z)||
-  (!protectedWest.has(r.id!)&&g.districts?.some(t=>inside(t,x,z,1.5)));
+  (!protectedWest.has(r.id!)&&g.districts?.some(t=>inside(t,x,z,3)));
  for(const road of g.roads){
   const {points,kind,id}=road;
   if(!id||points.length<2||road.bridge&&road.bridge!=='no'||road.tunnel&&road.tunnel!=='no')continue;
@@ -45,11 +45,12 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   if(g.surfaceAreaIds?.has(id)||protectedCentre.has(id)||id===31976953||
      customWest.has(id)||paintedEast.has(id))continue;
   const major=/^(primary|secondary|tertiary)$/.test(kind);
-  const width=major?(kind==='tertiary'?3:3.5):kind==='residential'?2.63:kind==='service'?1.7:kind==='motorway'?3.5:2.1;
+  const avenue=id===39727171||id===974776889;
+  const width=avenue?3.1:major?(kind==='tertiary'?3:3.5):kind==='residential'?2.63:kind==='service'?1.7:kind==='motorway'?3.5:2.1;
   const dist=[0];
   for(let i=1;i<points.length;i++)dist.push(dist[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
   const closed=String(points[0])===String(points.at(-1));
-  const walk=closed||noWalkEast.has(id)||protectedWest.has(id)||!major&&!/^(residential|living_street)$/.test(kind)?0:major?1.42:1.12;
+  const walk=closed||noWalkEast.has(id)||protectedWest.has(id)||!major&&!/^(residential|living_street)$/.test(kind)?0:avenue?1.45:major?1.42:1.12;
   const paint=major&&!closed&&!centreGaps.has(id)&&!undividedEast.has(id)&&!protectedWest.has(id);
   const way:Way={road,width,walk,paint,dist,offset:roadOffsets(points,width),cuts:[[],[]],gaps:[],breaks:new Set(dist)};
   ways.set(id,way);
@@ -105,6 +106,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    const run=a.way.walk&&b.way.walk?Math.min(2.8,Math.max(0,(Math.PI-angle)*1.7)):0;
    const ta=setback(a,b),tb=setback(b,a);
    const start=cut(a,1,ta+run),end=cut(b,-1,tb+run);
+   if(angle<1.1&&[a,b].some(arm=>arm.way.road.id===33487161)&&[a,b].some(arm=>arm.way.road.id===39727171))continue;
    if(!a.way.walk||!b.way.walk||angle<.45||angle>3.05)continue;
    const cx=center.x+Math.cos(a.angle)*ta-Math.sin(a.angle)*a.way.width;
    const cz=center.z+Math.sin(a.angle)*ta+Math.cos(a.angle)*a.way.width;
@@ -129,37 +131,63 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
   const falaises=road.id===40189254||road.id===706206931;
-  const ridge=falaises||road.id===26211758;
+  const ridge=falaises||road.id===26211758||road.id===1589223028;
   const lift=ridge?.065:0;
   for(let i=1;i<dist.length;i++){
    const span=dist[i]-dist[i-1];
    const [x,z]=road.points[i];
    const count=Math.ceil(span/(ridge?1.8:Math.abs(x)<1100&&Math.abs(z)<1000?2.6:4.6));
-   for(let j=1;j<count;j++)breaks.add(dist[i-1]+span*j/count);
+   for(let j=0;j<count;j++){
+    const d=dist[i-1]+span*j/count;
+    if(j)breaks.add(d);
+    // Follow the grade change at an inset and overlap its diagonal edges.
+    const p=sample(w,d);
+    if(g.districts?.some(t=>inside(t,p.x,p.z,-8)&&!inside(t,p.x,p.z,9))){
+     const n=Math.ceil(span/count);
+     for(let k=1;k<n;k++)breaks.add(d+span/count*k/n);
+    }
+   }
   }
   const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));
-  const middle=falaises||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
+  const middle=ridge||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
   const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
-  let last=-1,painted=false;
+  // On planar ground the side vertices already describe the crown.
+  // Share each row across both spans so transitions never leave a crack.
+  const crown=(p:Point)=>middle&&(w.paint||ridge||
+   Math.abs(y(p.x,p.z)-(y(p.x+p.nx,p.z+p.nz)+y(p.x-p.nx,p.z-p.nz))/2)>.015);
+  let last=-1,painted=false,previousCrown=false;
   for(let i=1;i<samples.length;i++){
    const p=samples[i-1],q=samples[i];
    if(!usable(p,q)){last=-1;continue;}
-   audit?.(road.id!,'network',q.d-p.d);
+   audit?.(road.id!,'network',q.d-p.d,p.d);
    const paint=w.paint&&!gaps.some(d=>Math.abs((p.d+q.d)/2-d)<5);
-   const row=(p:Point)=>{
+   const row=(p:Point,hasCrown:boolean)=>{
     const k=vertex(side(p,1),paint?-10+w.width:0,lift);
-    if(middle)vertex(p,paint?-10:0,lift);
+    if(hasCrown)vertex(p,paint?-10:0,lift);
     vertex(side(p,-1),paint?-10-w.width:0,lift);
     return k;
    };
-   const a=last<0||painted!==paint?row(p):last,b=row(q);
-   indices.push(a,b,a+1,b,b+1,a+1);
-   if(middle)indices.push(a+1,b+1,a+2,b+1,b+2,a+2);
-   last=b;painted=paint;
+   const fresh=last<0||painted!==paint;
+   const ca=fresh?crown(p):previousCrown,cb=crown(q);
+   const a=fresh?row(p,ca):last,b=row(q,cb);
+   if(cb&&!ca)indices.push(a,b,b+1,a,b+1,a+1,a+1,b+1,b+2);
+   else{
+    indices.push(a,b,a+1,b,b+1,a+1);
+    if(ca)indices.push(a+1,b+1,a+2);
+    if(cb)indices.push(b+1,b+2,a+2);
+   }
+   last=b;painted=paint;previousCrown=cb;
   }
   if(!w.walk)continue;
   for(const s of [-1,1]){
    const cuts=w.cuts[s>0?1:0];
+   // Bel-Air and Bellevaux merge almost parallel across the inset edge.
+   // Leave the shared throat free of facing kerbs on both approaches.
+   if(road.id===33487161&&s<0)cuts.push([dist.at(-1)!-14,dist.at(-1)!]);
+   if(road.id===39727171&&s>0){
+    const at=dist[road.points.findIndex(([x,z])=>x===1307.43&&z===-919.98)];
+    if(at!==undefined)cuts.push([at-13,at+1]);
+   }
    paving.breakPath();
    let connected=false;
    for(let i=1;i<samples.length;i++){

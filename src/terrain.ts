@@ -189,7 +189,7 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
     const edge=(s:number,axis:number)=>THREE.MathUtils.lerp(offsets[i-1][axis],offsets[i][axis],s/steps);
     const nx=edge(step,0),nz=edge(step,1),mx=edge(step+1,0),mz=edge(step+1,1);
     const pts=[[a[0]+nx,a[1]+nz],[a[0]-nx,a[1]-nz],[b[0]+mx,b[1]+mz],[b[0]-mx,b[1]-mz]];
-    audit?.(road.id!,'legacy',l);
+    audit?.(road.id!,'legacy',l,start+head+step*l);
     quad();
     for(let j=0;j<4;j++){
      const [x,z]=pts[j];positions.push(x,sampleHeight(g,x,z)+.18,z);
