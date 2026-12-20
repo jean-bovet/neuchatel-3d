@@ -4,11 +4,8 @@
 export const protectedCentre=new Set<number>([
  // Premier-Mars roundabout, split approaches and Université stop (avenue.ts).
  706206933,1315025728,625279388,625279389,625279391,1315025726,1315025725,321474664,
- // Littoral carriageways and parking alongside the junction in giratoires.ts.
- // The connecting Pierre-à-Mazel lanes are already listed in eastRoads.ts.
- 29247663,948727029,948727030,948727031,1166227666,
- // Three residential axes and crossing surrounding the Église Rouge.
- 32538643,132076362,32538647,
+ // Residential axes surrounding the Église Rouge.
+ 32538643,132076362,
  // Place Pury bus platforms, forecourt and access lanes (pury.ts).
  266377644,1314965775,886346845,57691602,741258292,1469217997,1126010588,
  // These two are already cut at the edge of the Godet junction in terrain.ts.
@@ -19,8 +16,7 @@ export const protectedCentre=new Set<number>([
 // Limits include room for the apron at the end of each street.
 export function partialCentre(id:number,x:number,z:number){
  return (id===26700102&&x<357)       // faubourgs.ts, Faubourg de l’Hôpital
-  ||(id===37299398&&z< -236)         // avenue.ts, Pourtalès
-  ||(id===203326959&&x<1372);        // giratoires.ts, Pierre-à-Mazel
+  ||(id===37299398&&z< -236);        // avenue.ts, Pourtalès
 }
 
 // The local extract has no travel directions. Avoid drawing an opposing

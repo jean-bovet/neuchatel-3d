@@ -4,7 +4,7 @@ import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
 import {crossingRamp} from './crossings';
 import {protectedCentre,partialCentre,centreGaps} from './centralRoads';
-import {undividedEast,noWalkEast,paintedEast} from './eastRoads';
+import {undividedEast,noWalkEast,onMazelSheet} from './eastRoads';
 import {protectedWest,customWest} from './westRoads';
 
 type Road=Geography['roads'][number];
@@ -43,7 +43,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   if(!id||points.length<2||road.bridge&&road.bridge!=='no'||road.tunnel&&road.tunnel!=='no')continue;
   if(!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))continue;
   if(g.surfaceAreaIds?.has(id)||protectedCentre.has(id)||id===31976953||
-     customWest.has(id)||paintedEast.has(id))continue;
+     customWest.has(id))continue;
   const major=/^(primary|secondary|tertiary)$/.test(kind);
   const width=major?(kind==='tertiary'?3:3.5):kind==='residential'?2.63:kind==='service'?1.7:kind==='motorway'?3.5:2.1;
   const dist=[0];
@@ -145,7 +145,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    const p=samples[i-1],q=samples[i];
    if(!usable(p,q)){last=-1;continue;}
    audit?.(road.id!,'network',q.d-p.d);
-   const paint=w.paint&&!gaps.some(d=>Math.abs((p.d+q.d)/2-d)<5);
+   const paint=w.paint&&!onMazelSheet(road.id!,(p.x+q.x)/2)&&!gaps.some(d=>Math.abs((p.d+q.d)/2-d)<5);
    const row=(p:Point)=>{
     const k=vertex(side(p,1),paint?-10+w.width:0,lift);
     if(middle)vertex(p,paint?-10:0,lift);
@@ -164,7 +164,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    let connected=false;
    for(let i=1;i<samples.length;i++){
     const p=samples[i-1],q=samples[i],d=(p.d+q.d)/2;
-    if(!usable(p,q)||cuts.some(([a,b])=>d>=a&&d<=b)){
+    if(!usable(p,q)||onMazelSheet(road.id!,(p.x+q.x)/2)||cuts.some(([a,b])=>d>=a&&d<=b)){
      paving.breakPath();connected=false;continue;
     }
     if(!connected)curb(side(p,s),w.walk);
