@@ -15,21 +15,21 @@ const paired=[
 ];
 
 // Inside the existing hand-painted Pierre-à-Mazel / Gibraltar junction.
-const painted=[234866478,240451944,948710416,1166227658,1166227659,
- 1166227662,1166227663,1166227665,1245038652];
+export const paintedEast=new Set([234866478,240451944,948710416,1166227658,1166227659,
+ 1166227662,1166227663,1166227665,1245038652]);
 
 // A circular centreline does not separate two opposing traffic lanes.
 const circles=[30692002,35479272,35683188,37299711,37300808,37549719,
  40027608,147519419,240451386,240451945,694340507,694341694,866753925,1160822019];
 
 export const undividedEast=new Set<number>([
- ...paired,...painted,...circles,
+ ...paired,...circles,
  // Narrow or branching stretches of Acacias, Mulets and Chaumont.
  33143317,35780312,32479115,32479119,55684558
 ]);
 
 export const noWalkEast=new Set<number>([
- ...paired,...painted,...circles,
+ ...paired,...circles,
  // Wooded sections of Chaumont, Fenin and the route to Valangin.
  55684558,144833466,33163758,375524289,33163759
 ]);

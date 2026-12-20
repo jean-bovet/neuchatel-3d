@@ -3,7 +3,7 @@ import {inside,type Geography} from '../geography';
 import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
 import {protectedCentre,partialCentre,centreGaps} from './centralRoads';
-import {undividedEast,noWalkEast} from './eastRoads';
+import {undividedEast,noWalkEast,paintedEast} from './eastRoads';
 import {protectedWest,customWest} from './westRoads';
 
 type Road=Geography['roads'][number];
@@ -42,7 +42,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   if(!id||points.length<2||road.bridge&&road.bridge!=='no'||road.tunnel&&road.tunnel!=='no')continue;
   if(!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))continue;
   if(g.surfaceAreaIds?.has(id)||protectedCentre.has(id)||id===31976953||
-     customWest.has(id)||(undividedEast.has(id)&&noWalkEast.has(id)))continue;
+     customWest.has(id)||paintedEast.has(id))continue;
   const major=/^(primary|secondary|tertiary)$/.test(kind);
   const width=major?(kind==='tertiary'?3:3.5):kind==='residential'?2.63:kind==='service'?1.7:kind==='motorway'?3.5:2.1;
   const dist=[0];
@@ -62,9 +62,9 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   });
  }
  const y=(x:number,z:number)=>ground.height(x,z)+.115;
- function vertex(p:Point,stripe=0){
+ function vertex(p:Point,stripe=0,lift=0){
   const i=positions.length/3;
-  positions.push(p.x,y(p.x,p.z),p.z);
+  positions.push(p.x,y(p.x,p.z)+lift,p.z);
   colors.push(.122,.13,.125);
   edges.push(stripe,p.d);
   return i;
@@ -124,13 +124,18 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  }
  for(const w of ways.values()){
   const {road,dist,breaks,gaps}=w;
+  // The paired carriageways above the Falaises tunnel cross a steep
+  // terrain seam. Sample both halves and keep the old strip clearance.
+  const falaises=road.id===40189254||road.id===706206931;
+  const lift=falaises?.065:0;
   for(let i=1;i<dist.length;i++){
    const span=dist[i]-dist[i-1];
    const [x,z]=road.points[i];
-   const count=Math.ceil(span/(Math.abs(x)<1100&&Math.abs(z)<1000?2.6:4.6));
+   const count=Math.ceil(span/(falaises?1.8:Math.abs(x)<1100&&Math.abs(z)<1000?2.6:4.6));
    for(let j=1;j<count;j++)breaks.add(dist[i-1]+span*j/count);
   }
   const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));
+  const middle=falaises||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
   const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
   let last=-1,painted=false;
   for(let i=1;i<samples.length;i++){
@@ -139,14 +144,14 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    audit?.(road.id!,'network',q.d-p.d);
    const paint=w.paint&&!gaps.some(d=>Math.abs((p.d+q.d)/2-d)<5);
    const row=(p:Point)=>{
-    const k=vertex(side(p,1),paint?-10+w.width:0);
-    if(w.width>2.1)vertex(p,paint?-10:0);
-    vertex(side(p,-1),paint?-10-w.width:0);
+    const k=vertex(side(p,1),paint?-10+w.width:0,lift);
+    if(middle)vertex(p,paint?-10:0,lift);
+    vertex(side(p,-1),paint?-10-w.width:0,lift);
     return k;
    };
    const a=last<0||painted!==paint?row(p):last,b=row(q);
    indices.push(a,b,a+1,b,b+1,a+1);
-   if(w.width>2.1)indices.push(a+1,b+1,a+2,b+1,b+2,a+2);
+   if(middle)indices.push(a+1,b+1,a+2,b+1,b+2,a+2);
    last=b;painted=paint;
   }
   if(!w.walk)continue;
