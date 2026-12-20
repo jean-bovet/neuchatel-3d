@@ -3,6 +3,7 @@ import {glazing} from '../glazing';
 import {registerLamp,litGround} from '../cityLight';
 import {Batch,cylinder,unitBox} from './batch';
 import {asphaltFinish} from './ground';
+import {crossingUniform,crossingPaint} from './crossings';
 import {sampleHeight,type Geography} from '../geography';
 import type {PreparedPlace} from './architecture';
 import {portRocks} from './portRocks';
@@ -166,6 +167,7 @@ function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes
      #include <color_fragment>
      vec2 roadXZ=vPlace.xz;
      ${asphaltFinish}
+     if(tarmac>.5){${crossingPaint}}
     `);
     else if(paving)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
@@ -194,6 +196,7 @@ function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes
      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       totalEmissiveRadiance+=windowSky(vPlace,inverseTransformDirection(normal,viewMatrix),uDusk);`);
    };
+   if(kind==='asphalt')crossingUniform(material);
    if(paving)litGround(material);
    pool?.set(key,material);
    return material;

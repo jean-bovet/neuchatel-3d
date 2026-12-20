@@ -4,6 +4,7 @@ import * as T from 'three';
 import {sheetMaterial} from './streets';
 import {Pavements} from './pavements';
 import {westRoads} from './westRoads';
+import {crossingRamp} from './crossings';
 
 type Street={points:number[][],width:number,walk:number};
 type Bounds=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'>;
@@ -407,7 +408,7 @@ function sidewalks({tile,streets,openings,name,bounds}:Plan,ctx:CanvasRenderingC
    if(edge<0||openings.some(([a,b,r=4.6])=>Math.hypot(x-a,z-b)<r)){paving.breakPath();continue;}
    if(i)along+=Math.hypot(x-loop[i-2][0],z-loop[i-2][1]);
    const cut=(s:number)=>drive[Math.floor((z+nz*s-north)*scale)*w+Math.floor((x+nx*s-left)*scale)];
-   let ramp=Math.min(1,edge/3);
+   let ramp=Math.min(crossingRamp(x,z),edge/3);
    if(name==='roulant')for(const [cx,cz,a] of ramps){
     if(Math.hypot(x-cx,z-cz)<5.5){
      const along=Math.abs((x-cx)*Math.cos(a)+(z-cz)*Math.sin(a));

@@ -2,6 +2,7 @@ import * as T from 'three';
 import type {Kit,XY} from './kit';
 import {litGround} from '../cityLight';
 import {releaseImageAfterUpload} from '../releaseCopies';
+import {crossingUniform,crossingPaint} from './crossings';
 
 // One world-scale finish for painted junctions and terrain-following strips.
 // Preserve the light stone, grass and crossing paint in mixed road sheets.
@@ -22,8 +23,9 @@ export function finishSheet(mat:T.MeshStandardMaterial,paint=''){
   s.vertexShader='varying vec2 roadXZ;\n'+s.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\nroadXZ=position.xz;');
   s.fragmentShader='varying vec2 roadXZ;\n'+s.fragmentShader.replace('#include <map_fragment>',
-   '#include <map_fragment>\n'+paint+asphaltFinish);
+   '#include <map_fragment>\n'+paint+asphaltFinish+crossingPaint);
  };
+ crossingUniform(mat);
  litGround(mat);
 }
 

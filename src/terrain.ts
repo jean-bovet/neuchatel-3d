@@ -7,6 +7,7 @@ import {nearbyPavements} from './places/pavements';
 import {partialCentre} from './places/centralRoads';
 import {litGround} from './cityLight';
 import {asphaltFinish} from './places/ground';
+import {crossingUniform,crossingPaint} from './places/crossings';
 import {inside} from './geography';
 import {centreImagery,cityImagery,cityPhoto} from './centreImagery';
 import {sampleHeight,type Geography,type TerrainGrid} from './geography';
@@ -242,7 +243,9 @@ export function streetMesh(geo:THREE.BufferGeometry){
     float stripe=max(abs(vStreet.z+10.)-.085,abs(mod(vStreet.w,7.)-3.5)-1.4);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.66,.59),detail*(1.-smoothstep(-aa,aa,stripe)));
    }
-   if(vStreet.z>0.){
+   if(vStreet.z<=0.){
+    ${crossingPaint}
+   }else{
     float kerb=1.-smoothstep(.205,.225+pixel,vStreet.z);
     float joint=1.-smoothstep(.005,.028+pixel,abs(vStreet.z-.245));
     // Lay stone courses parallel to each road, including around bends.
@@ -254,5 +257,6 @@ export function streetMesh(geo:THREE.BufferGeometry){
     diffuseColor.rgb*=1.+.26*kerb+detail*(.12*tint-.32*seam-.46*joint);
    }`);
  };
+ crossingUniform(mesh.material);
  litGround(mesh.material);mesh.receiveShadow=true;return mesh;
 }

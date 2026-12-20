@@ -1,0 +1,128 @@
+"""Check the whole road extract and print the derived TypeScript crossing table.
+
+Run with a local Overpass JSON response as the argument. Keep this input outside
+the site. Query on overpass.osm.ch, 2026-12-20, © OpenStreetMap contributors.
+[out:json];(node[highway=crossing](46.975,6.89,47.02,6.97);
+way[footway=crossing](46.975,6.89,47.02,6.97););out body;
+"""
+import collections
+import json
+import math
+from pathlib import Path
+import sys
+from pyproj import Transformer
+
+root = Path(__file__).resolve().parents[1]
+roads = {r['id']: r for r in json.loads((root/'public/data/geography.json').read_text())['roads']}
+elements = json.loads(Path(sys.argv[1]).read_text())['elements']
+nodes = {e['id']: e for e in elements if e['type'] == 'node'}
+ways = [e for e in elements if e['type'] == 'way']
+paths = {n: w for w in ways for n in w['nodes'] if n in nodes}
+project = Transformer.from_crs(4326, 2056, always_xy=True)
+
+# Preserve custom street canvases, including split islands under one stripe
+# group, the Maillefer junction and the four Port-Roulant roundabout arms.
+existing = {
+    286911083,286912543,292812270,415651491,417674798,417676043,417676047,
+    417796980,417796981,417796982,417796983,417796986,417796997,417796998,
+    417797000,423833225,423833229,423833236,423833237,423833247,479319643,
+    558599457,559340679,559824140,585140904,3775718786,3775731677,5903929606,
+    7319628889,7319628890,7319628891,8078932509,8781435890,8899216400,
+    9162521192,9197580489,10770438011,12168991059,
+    285588880,10847127695,10847132513,10847132514,568342345,
+    1989148,539911000,539911006,539911008,4698120158,631505847,631505848,631505850,
+    309276965,416076745  # station ramp, gare.ts
+}
+
+
+def evidence(tags):
+    marking, kind = tags.get('crossing:markings'), tags.get('crossing')
+    if marking in ('no', 'tactile_paving', 'surface') or kind in ('unmarked', 'informal'):
+        return 'no stripes'
+    if marking in ('zebra', 'yes') or kind in ('marked', 'zebra'):
+        return 'paint'
+    return 'unspecified'
+
+
+widths = dict(primary=3.5, secondary=3.5, tertiary=3, residential=2.63,
+              unclassified=2.1, living_street=2.1, service=1.7)
+by_point = collections.defaultdict(list)
+for road in roads.values():
+    if road['kind'] not in widths and not road['kind'].endswith('_link'):
+        continue
+    if road['tunnel'] not in ('', 'no'):
+        continue
+    for index, point in enumerate(road['points']):
+        by_point[tuple(point)].append((road['id'], index))
+
+table = []
+stats = collections.Counter()
+locations = []
+
+
+def add(p):
+    if p not in by_point:
+        nearest = min(by_point, key=lambda q: math.dist(p, q))
+        if math.dist(p, nearest) > 1.5:
+            raise ValueError(('check road alignment', p, nearest))
+        p = nearest
+    # Select the larger carriageway at a split. Widths and angles are
+    # estimates from the same centreline classes as the street renderer.
+    i, j = max(by_point[p], key=lambda pair: widths.get(roads[pair[0]]['kind'], 2.1))
+    road = roads[i]
+    pts = road['points']
+    a, b = pts[max(0, j-1)], pts[min(len(pts)-1, j+1)]
+    length = math.dist(a, b)
+    radius = widths.get(road['kind'], 2.1) - .16
+    table.append([*p, round((b[0]-a[0])*radius/length, 2), round((b[1]-a[1])*radius/length, 2)])
+
+
+for key, n in nodes.items():
+    e, north = project.transform(n['lon'], n['lat'])
+    pos = round(e-2561200, 2), round(1204500-north, 2)
+    status = evidence(n['tags'])
+    if status == 'unspecified' and key in paths:
+        status = evidence(paths[key]['tags'])
+    if status == 'paint':
+        locations.append(pos)
+        if key in existing:
+            status = 'custom'
+        elif key in (783381213, 12167187155):
+            # Both carriageways share a single crosswalk here. Use one
+            # continuous set of bars along the crossing footway.
+            status = 'paired start'
+            table.append([-882.17,-370.12,3.66,-2.18] if key == 783381213
+                         else [-1504.77,25.95,5.24,-2.13])
+        elif key in (783381647, 12167187156):
+            status = 'paired end'
+        elif key == 434695020:  # keep paint on the surface side of the portal
+            table.append([2353.15,-1703.65,2.41,.53])
+        elif key == 8783749675:  # Place Pury bus lane modelled at nine metres
+            table.append([21.3,89.16,-1.54,4.02])
+        else:
+            add(pos)
+    stats[status] += 1
+
+for w in ways:
+    if nodes.keys() & set(w['nodes']) or evidence(w['tags']) != 'paint':
+        continue
+    points = roads[w['id']]['points']
+    # Detached half-crossings at pedestrian refuges usually stop a metre
+    # short of the mapped centre. Count them only once.
+    if min(math.dist(q, p) for p in points for q in locations) < 3.2:
+        stats['refuge or duplicate'] += 1
+        continue
+    if w['id'] == 948721163:  # Pierre-à-Mazel double roundabout
+        stats['custom way'] += 1
+        continue
+    add(next(tuple(p) for p in points if tuple(p) in by_point))
+    stats['additional way'] += 1
+
+assert len({tuple(row[:2]) for row in table}) == len(table)
+print(len(by_point), 'road vertices checked.', dict(stats), file=sys.stderr)
+print('// Generated by scripts/crossings.py from OpenStreetMap, ODbL 1.0.')
+print('// Local east, south, and road tangent scaled by crossing half-span in metres.')
+print('export const zebras=[')
+for row in sorted(table):
+    print(' '+json.dumps(row, separators=(',', ':'))+',')
+print('];')

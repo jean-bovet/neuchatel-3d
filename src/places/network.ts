@@ -2,6 +2,7 @@ import type {CameraGround} from '../cameraGround';
 import {inside,type Geography} from '../geography';
 import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
+import {crossingRamp} from './crossings';
 import {protectedCentre,partialCentre,centreGaps} from './centralRoads';
 import {undividedEast,noWalkEast,paintedEast} from './eastRoads';
 import {protectedWest,customWest} from './westRoads';
@@ -69,7 +70,8 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   edges.push(stripe,p.d);
   return i;
  }
- function curb(p:Point,width:number,rise=.12){
+ function curb(p:Point,width:number){
+  const rise=.018+.102*crossingRamp(p.x,p.z);
   const scale=width/(Math.hypot(p.nx,p.nz)||1);
   const dx=p.nx*scale,dz=p.nz*scale,h=y(p.x,p.z);
   // Positive back heights lift the outer edge on uphill banks.
