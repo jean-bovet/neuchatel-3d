@@ -1,4 +1,5 @@
 import {chromium} from 'playwright';
+import {RedFormat,UnsignedByteType} from 'three';
 import {preview} from 'vite';
 import {readFileSync,statSync,mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -66,6 +67,12 @@ try{
    const at=name=>Math.round(performance.getEntriesByName(name)[0]?.startTime);
    return [at('city-first-frame'),at('city-visible'),Math.round(performance.memory.usedJSHeapSize/1e6)];
   });
+  const mask=await page.evaluate(()=>{
+   const t=neuchatel.layers.roads.getObjectByName('Bellevaux streets').material.map;
+   return [t.format,t.type,t.generateMipmaps,t.image.width,t.image.height];
+  });
+  assert.deepEqual(mask,[RedFormat,UnsignedByteType,true,...(device==='phone'?[950,700]:[1900,1400])],
+   'Keep the single-channel road mask at full device resolution');
   console.log(`${device}: ${files.length} files, ${(bytes/1e6).toFixed(1)} MB · not gated: first frame ${timing[0]} ms, visible ${timing[1]} ms, heap ${timing[2]} MB`);
 
   for(const view of views){

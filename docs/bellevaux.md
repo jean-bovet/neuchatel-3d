@@ -14,7 +14,18 @@ The main carriageways share a quarter-metre mask. Two smoothing passes round the
 
 Short dashed triangles on Rue Emile-Argand and Rue Jaquet-Droz approximate the markings visible in SWISSIMAGE. They do not establish right of way. Dashed centre lines on Avenue de Bellevaux and Avenue du Mail are illustrative, with gaps at the mapped side roads and the existing transverse bars. Other residential streets keep their unmarked stretches.
 
-The existing asphalt texture encodes paint coverage in its colour channels. The shader sharpens the edges nearby and uses filtered coverage farther away. The markings add no new mesh or texture.
+The road texture stores one unsigned byte per pixel. Zero is outside the road, 96 represents the gutter, 128 represents asphalt and higher values encode paint coverage. The shader restores the colours, sharpens the edges nearby and uses filtered coverage farther away. The markings add no new mesh or texture.
+
+## Texture memory
+
+The road canvas is temporary. Packing it into an R8 texture replaces the previous four-channel sRGB texture at the same resolution. The conversion needs a temporary pixel readback during loading. These figures count the WebGL texture levels, excluding driver padding, temporary allocations and other layers.
+
+| Device | Resolution | Levels | Previous bytes | R8 bytes |
+| --- | --- | ---: | ---: | ---: |
+| Desktop | 1900 × 1400 | 11 | 14,185,276 | 3,546,319 |
+| Phone | 950 × 700 | 10 | 3,545,276 | 886,319 |
+
+Each level halves both dimensions, rounding down to a minimum of one pixel. The performance check guards the format, dimensions and mipmap setting on both devices.
 
 ## Geometry memory
 

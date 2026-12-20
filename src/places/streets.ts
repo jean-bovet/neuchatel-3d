@@ -125,8 +125,10 @@ export function centralStreets(g:Geography){
  return mappedSheet(g,canvas,'Central streets and crossings',58,-262,608,376,4,60,-260,600,375);
 }
 
-export function sheetMaterial(canvas:HTMLCanvasElement,paint=''){
- const map=releaseImageAfterUpload(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+export function sheetMaterial(source:HTMLCanvasElement|T.DataTexture,paint=''){
+ const map=source instanceof T.DataTexture?source:new T.CanvasTexture(source);
+ if(map instanceof T.CanvasTexture)map.colorSpace=T.SRGBColorSpace;
+ releaseImageAfterUpload(map);map.anisotropy=8;
  const mat=new T.MeshStandardMaterial({map,roughness:.93,alphaTest:.43,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  finishSheet(mat,paint);
  return mat;

@@ -68,6 +68,25 @@ export function gradeBellevaux(g:Geography){
  return {streets,tile};
 }
 
+// One byte per pixel, including at reduced mip levels. The first half
+// encodes the road footprint and gutter, the rest encodes white paint.
+function roadMask(ctx:CanvasRenderingContext2D){
+ const {width,height}=ctx.canvas;
+ const pixels=ctx.getImageData(0,0,width,height).data;
+ const mask=new Uint8Array(width*height);
+ // Convert the painted red channel to linear coverage before filtering.
+ const codes=Uint8ClampedArray.from({length:256},(_,r)=>r<=98?
+  96+(r-72)*32/26:128+127*Math.max(0,1.16*(Math.pow((r/255+.055)/1.055,2.4)-.136)));
+ for(let i=0,j=0;i<mask.length;i++,j+=4){
+  if(pixels[j+3])mask[i]=Math.round(codes[pixels[j]]*pixels[j+3]/255);
+ }
+ ctx.canvas.width=0;
+ const map=new T.DataTexture(mask,width,height,T.RedFormat);
+ map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
+ map.generateMipmaps=true;map.flipY=true;map.needsUpdate=true;
+ return map;
+}
+
 export function bellevauxStreets({streets,tile}:ReturnType<typeof gradeBellevaux>,terrain:T.BufferGeometry){
  const {minX:x,minZ:z,width:w,depth:h}=tile;
  const {canvas,ctx}=roadCanvas(w*5,h*5,5,-x*5,-z*5);
@@ -93,12 +112,15 @@ export function bellevauxStreets({streets,tile}:ReturnType<typeof gradeBellevaux
  ctx.rotate(-.144);
  ctx.fillStyle='rgba(228,221,193,.66)';
  for(let i=0;i<8;i++)ctx.fillRect((i-3.5)*1.65-.12,-2.85,.24,5.7);
- // Use the red channel above the asphalt tone for paint coverage.
- // Sharpen only near the camera. Distant lines use filtered coverage.
- const material=sheetMaterial(canvas,`
-  float coverage=clamp((diffuseColor.r-2.*diffuseColor.g+diffuseColor.b)*1.16,0.,1.);
+ const material=sheetMaterial(roadMask(ctx),`
+  float code=diffuseColor.r*255.;
+  diffuseColor.a=clamp(code/112.,0.,1.);
+  diffuseColor.rgb=mix(vec3(.065,.07,.067),vec3(.122,.13,.125),clamp((code-96.)/32.,0.,1.));
+  float coverage=max(0.,(code-128.)/127.);
   float nearPaint=smoothstep(${phone?'.19,.92':'.32,.72'},coverage);
   float ink=mix(nearPaint,.47*coverage,smoothstep(.04,.32,length(fwidth(roadXZ))));
+  // The transverse bars are faded, without the sharp white dash edges.
+  if(abs(roadXZ.x-1469.5)<7.&&abs(roadXZ.y+946.)<4.)ink=coverage*1.5;
   if(coverage>.01)diffuseColor.rgb=mix(vec3(.123,.13,.125),vec3(.65,.63,.55),ink);
  `);
  material.customProgramCacheKey=()=>'bellevaux-paint';
