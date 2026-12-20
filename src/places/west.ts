@@ -44,7 +44,8 @@ function grade(g:Geography,route:Path,elevations:number[],radius:number){
 
 const upper:XY[]=[[-556.1,101.6],[-533.5,80.2],[-526.8,73.9],[-513.4,61.8],[-499.6,49.5],[-489.2,39.7],[-470.3,20.6],[-452.9,8.3],[-436.6,1.1],[-417.8,-3.9],[-399.6,-6.5],[-346.2,-7.8],[-333.1,-9.6],[-328.3,-10.3],[-317.7,-13.2]];
 const lower:XY[]=[[-499.6,49.5],[-496.7,52.7],[-459.4,92.9],[-446.7,106.6]];
-const closAxis:XY[]=[[-2267,989],[-2237,975.6],[-2206.5,963.8],[-2131.5,934.8],[-2127.2,933],[-2069.6,907.1],[-2049.2,898.5],[-2010,884]];
+const closAxis:XY[]=[[-2267,989],[-2237,975.6],[-2206.5,963.8],[-2131.5,934.8],[-2127.2,933],[-2069.6,907.1],[-2049.2,898.5],
+ [-2029.1,890.77],[-2006.05,882.42],[-1977.98,871.41],[-1963.41,865.84],[-1958.09,863.52],[-1951.18,859.93]];
 export function westStreets(g:Geography){
  grade(g,upper.slice(1,10),[11.95,11.67,11.03,10.56,10.23,9.59,9.14,8.8,8.48],5.1);
  grade(g,lower,[10.56,10.49,4.86,4.29],4.8);
@@ -85,7 +86,9 @@ export function westStreets(g:Geography){
   const x=-495+i*.73,z=56.7-i*.69;
   line([[x-1.22,z-1.31],[x+1.22,z+1.31]],.47,'#e6b848');
  }
- const s=drawing(-2280,868,284,148,5);
+ // Reuse the unused west margin for the two OSM 157638320 crossings
+ // at the bridge end. Keep the same sampling density.
+ const s=drawing(-2244,850,300,140,5);
  // The inset now rounds the service entrance. Start at the parking bays.
  s.ctx.lineCap='butt';
  s.line(closAxis.slice(1),13.8,'#9e998f');
@@ -104,7 +107,7 @@ export function westStreets(g:Geography){
   s.ctx.setLineDash([]);
  }
  return [mappedSheet(g,canvas,'Évole and Régional',-570,-42,268,172,4),
-  mappedSheet(g,s.canvas,'Rue du Clos-de-Serrières',-2280,868,284,148,2)];
+  mappedSheet(g,s.canvas,'Rue du Clos-de-Serrières',-2244,850,300,140,2)];
 }
 
 // Span the grade with low stone bases and metal guard rails.
