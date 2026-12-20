@@ -5,6 +5,7 @@ import {finishSheet} from './ground';
 import {releaseImageAfterUpload} from '../releaseCopies';
 import lanes from './lanes.json';
 import {hotelJunction} from './hotelrue';
+import {centreSurfaces} from './centralRoads';
 import {type Kit,iron,cream} from './kit';
 
 export function stopSigns(k:Kit){
@@ -79,6 +80,7 @@ export function ecluse(g:Geography){
 // Draw curb, asphalt and paint in successive passes so connected ways share
 // their junctions. Match the survey grid's diagonals to prevent floating roads.
 export function centralStreets(g:Geography){
+ for(const id of centreSurfaces)g.surfaceAreaIds?.add(id);
  const selected=g.roads.filter(r=>r.id&&!g.surfaceAreaIds?.has(r.id)&&
   (!r.tunnel||r.tunnel==='no')&&(!r.bridge||r.bridge==='no')&&
   r.points.every(([x,z])=>75<x&&x<645&&-250<z&&z<100)&&r.kind!=='steps');

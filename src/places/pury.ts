@@ -12,7 +12,7 @@ export function pury(k:Kit){
  for(let i=0;i<11;i++)strip(k,[40,20+i*4],[62,19+i*4],.17,pale,.28);
  for(const d of [-1,1])strip(k,[62+d*.15,8],[75+d*.15,56],.107,0x645d54,.266);
  walk(k,[[19,95],[34,56],[39,41],[43,28],[45,4]],9,road,.29,'asphalt');
- walk(k,[[-22,18],[37,42]],12,road,.3,'asphalt',1.5);
+ walk(k,[[-23.6,17.35],[37,42]],12,road,.3,'asphalt',1.5);
  walk(k,[[18,98],[87,94]],11,road,.28,'asphalt');
  platform(k,[51,96.09],[87,94],-1);
  platform(k,[5,29],[37,42],1);

@@ -3,7 +3,7 @@ import {inside,type Geography} from '../geography';
 import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
 import {crossingRamp} from './crossings';
-import {protectedCentre,partialCentre,centreGaps} from './centralRoads';
+import {protectedCentre,partialCentre,centreGaps,centreApproach,onPourtalesSheet,centreSetbacks} from './centralRoads';
 import {undividedEast,noWalkEast,paintedEast} from './eastRoads';
 import {protectedWest,customWest} from './westRoads';
 
@@ -38,7 +38,8 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  const paving=new Pavements();
  const excluded=(r:Road,x:number,z:number)=>partialCentre(r.id!,x,z)||
   (!protectedWest.has(r.id!)&&g.districts?.some(t=>inside(t,x,z,1.5)));
- for(const road of g.roads){
+ for(const source of g.roads){
+  const road=centreApproach(source);
   const {points,kind,id}=road;
   if(!id||points.length<2||road.bridge&&road.bridge!=='no'||road.tunnel&&road.tunnel!=='no')continue;
   if(!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))continue;
@@ -137,9 +138,10 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    const count=Math.ceil(span/(ridge?1.8:Math.abs(x)<1100&&Math.abs(z)<1000?2.6:4.6));
    for(let j=1;j<count;j++)breaks.add(dist[i-1]+span*j/count);
   }
+  centreSetbacks(road.id!,dist.at(-1)!,w.cuts,breaks);
   const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));
   const middle=falaises||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
-  const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
+  const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!onPourtalesSheet(road.id!,(p.z+q.z)/2)&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
   let last=-1,painted=false;
   for(let i=1;i<samples.length;i++){
    const p=samples[i-1],q=samples[i];
