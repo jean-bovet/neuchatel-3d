@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {sampleGrid,type Geography,type TerrainGrid} from './geography';
 import {hillGround} from './hillGround';
 import {groundLight} from './hillLight';
+import {releaseImageAfterUpload} from './releaseCopies';
 import type {District} from './district';
 
 type Path=number[][];
@@ -117,11 +118,31 @@ function construction(data:Hill){
  return mesh;
 }
 
+// The PNG stores material IDs. Decode a strip at a time so extracting
+// the red channel never requires a second full-size RGBA canvas.
+async function hillPaving(){
+ const image=await new THREE.ImageLoader().loadAsync('/data/hill-paving.png');
+ const {width,height}=image;
+ const ids=new Uint8Array(width*height);
+ const canvas=document.createElement('canvas');
+ canvas.width=width;canvas.height=128;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ if(!ctx)throw Error('Cannot read hill paving');
+ for(let y=0;y<height;y+=canvas.height){
+  const h=Math.min(canvas.height,height-y);
+  ctx.drawImage(image,0,y,width,h,0,0,width,h);
+  const pixels=ctx.getImageData(0,0,width,h).data;
+  for(let i=0;i<width*h;i++)ids[y*width+i]=pixels[i*4];
+ }
+ canvas.width=0;
+ return releaseImageAfterUpload(new THREE.DataTexture(ids,width,height,THREE.RedFormat));
+}
+
 export function loadHill(){
  return Promise.all([
   cityJson<Hill>('/data/hill.json'),
   cityData('/data/hill-heights.bin').then(r=>r.arrayBuffer()),
-  new THREE.TextureLoader().loadAsync('/data/hill-paving.png')
+  hillPaving()
  ]);
 }
 export function prepareHill(g:Geography,district:District,[data,buffer,map]:Awaited<ReturnType<typeof loadHill>>){

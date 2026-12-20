@@ -265,7 +265,7 @@ async function init(){try{
  const bayRoad=godetSurface(geography);
  const roadNetwork=createRoads(geography,ground);
  layers.roads=roadNetwork;
- layers.roads.add(westBridges(geography));
+ layers.roads.add(westBridges(geography,ground));
  layers.roads.add(...west,...vinePaths,...sheets);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));

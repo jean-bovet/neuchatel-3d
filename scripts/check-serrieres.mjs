@@ -60,14 +60,16 @@ try{
  // Check the lower road on either side of its centreline, including
  // where the coarse terrain used to rise to meet the elevated deck.
  const lane=g.roads.find(r=>r.id===158080366).points.slice(-4);
- const paving=parts[1].getObjectByName('vallon paving solid');
+ // The lower lane now uses the asphalt batch. Cast below the upper deck
+ // and require the lower road grade so water cannot count as pavement.
  for(let i=1;i<lane.length;i++){
   const [x,z]=lane[i-1],[u,v]=lane[i],length=Math.hypot(u-x,v-z);
   for(let j=1;j<length;j++)for(const d of [-2,0,2]){
    const a=x+((u-x)*j-(v-z)*d)/length,b=z+((v-z)*j+(u-x)*d)/length;
    down.ray.origin.set(a,20,b);
-   const hit=down.intersectObject(paving)[0];
-   assert.ok(hit&&hit.point.y>ground.height(a,b),'Terrain crossing the lower lane');
+   const hit=down.intersectObject(surface)[0];
+   assert.ok(hit&&hit.point.y>=13.6&&hit.point.y<=16.6&&hit.point.y>ground.height(a,b),
+    `Lower lane at ${a},${b}: road ${hit?.point.y}, ground ${ground.height(a,b)}`);
   }
  }
 }finally{await server.close()}

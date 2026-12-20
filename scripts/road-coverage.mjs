@@ -7,7 +7,40 @@ import {createServer} from 'vite';
 const read=name=>readFileSync(new URL('../public/data/'+name,import.meta.url));
 const json=name=>JSON.parse(read(name+'.json'));
 const g=json('geography');
-const sheets=new Map(),lengths=new Map();
+const sheets=new Map(),lengths=new Map(),spans=new Map();
+function interval(id,start,end){
+ if(!spans.has(id))spans.set(id,[]);
+ spans.get(id).push([start,end]);
+}
+
+// Clip the centreline to the actual paint bounds. A street can have a
+// sheet in one district and several disjoint strips outside its edges.
+function sheetIntervals(id,points,{minX,minZ,width,depth}){
+ let distance=0;
+ for(let i=1;i<points.length;i++){
+  const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z;
+  const len=Math.hypot(dx,dz);
+  let lo=0,hi=1;
+  for(const [offset,delta,size] of [[minX-x,dx,width],[minZ-z,dz,depth]]){
+   if(!delta){
+    if(offset>0||offset+size<0)hi=0;
+    continue;
+   }
+   const a=offset/delta,b=(offset+size)/delta;
+   lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
+  }
+  if(hi>lo)interval(id,distance+lo*len,distance+hi*len);
+  distance+=len;
+ }
+}
+function uncovered(id,length){
+ let end=0,gap=0;
+ for(const [a,b] of (spans.get(id)??[]).sort((a,b)=>a[0]-b[0])){
+  gap+=Math.max(0,a-end);
+  end=Math.max(end,b);
+ }
+ return gap+Math.max(0,length-end);
+}
 const server=await createServer({configFile:false,appType:'custom',
  server:{middlewareMode:true,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
 try{
@@ -27,7 +60,9 @@ try{
  const heights=read('hill-heights.bin');
  g.hill.heights=Array.from(new Uint16Array(heights.buffer,heights.byteOffset,heights.length/2),y=>429+y/1000);
  g.surfaceAreaIds=new Set([...json('historic-surfaces').polygons.map(p=>p.id),...g.hill.replaced]);
+ const ids=new Map(g.roads.map(r=>[r.points,r.id]));
  for(const plan of gradePlaces(g))for(const {points} of plan.streets){
+  sheetIntervals(ids.get(points),points,plan.bounds);
   if(!sheets.has(points))sheets.set(points,[]);
   sheets.get(points).push(plan.name);
  }
@@ -40,7 +75,8 @@ try{
  terreaux(g);
  ecluse(g);
  godetSurface(g);
- createRoads(g,{height:(x,z)=>sampleHeight(g,x,z,true)},(id,kind,d)=>{
+ createRoads(g,{height:(x,z)=>sampleHeight(g,x,z,true)},(id,kind,d,start)=>{
+  interval(id,start,start+d);
   if(!lengths.has(id))lengths.set(id,{network:0,legacy:0});
   lengths.get(id)[kind]+=d;
  });
@@ -53,7 +89,11 @@ try{
 // Pilot sheets already in the release before #46, in addition to Bellevaux.
 const pilot=new Set([27654157,36136023,40705398,866038021,30571428,30573024,44680235,
  157637743,35536365,149115307,1067619084,39350388]);
-const decks=new Set([30571427,462387173,1291294360]);
+// Dedicated bridge geometry in westBridges, vauseyon and serrieresWater.
+const decks=new Set([30571427,462387173,1291294360,24515324,35431629,40704995,1150178131,
+ 43141410,43141411,32479118,32479120,32904659,561253701,43806808,389763314,
+ 43967774,43967776,43805006,1130942662,1485128221,1150178133,235892147,967635173]);
+const {minX,minZ,width,depth}=g.terrain;
 function location(points){
  const dist=[0];
  for(let i=1;i<points.length;i++)dist.push(dist[i-1]+Math.hypot(
@@ -71,13 +111,16 @@ const rows=g.roads.map(({id,name,kind,bridge,tunnel,points})=>{
  const street=/^(primary|secondary|tertiary|residential|living_street|unclassified)$/.test(kind);
  const group=street?'Street':/^(service|motorway|.*_link)$/.test(kind)?'Other motor':'Other';
  const newSheet=plans.some(plan=>plan!=='Bellevaux'&&!pilot.has(id));
- const treatment=decks.has(id)?'New deck':newSheet?'New sheet':
+ const outside=points.every(([x])=>x<minX)||points.every(([x])=>x>minX+width)||
+  points.every(([,z])=>z<minZ)||points.every(([,z])=>z>minZ+depth);
+ const treatment=decks.has(id)?'Deck':newSheet?'New sheet':
   network?'New ribbon':plans.length?'Pilot sheet':
   g.surfaceAreaIds.has(id)||id===31976953?'Custom':
-  tunnel&&tunnel!=='no'?'Tunnel':bridge&&bridge!=='no'?'Bridge':
+  tunnel&&tunnel!=='no'?'Tunnel':bridge&&bridge!=='no'?(outside?'Off-grid bridge':'Bridge'):
   legacy?'Legacy':'Untracked';
  return {id,name,kind,group,sector,treatment,plans:plans.join('|'),bridge,tunnel,
-  metres:m.toFixed(1),network_m:network.toFixed(1),legacy_m:legacy.toFixed(1),x:Math.round(x),z:Math.round(z)};
+  metres:m.toFixed(1),network_m:network.toFixed(1),legacy_m:legacy.toFixed(1),x:Math.round(x),z:Math.round(z),
+  outside_strips_and_sheets_m:spans.has(id)?uncovered(id,m).toFixed(2):''};
 });
 if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Duplicate way IDs');
 const motor=rows.filter(r=>r.group!=='Other');
@@ -90,9 +133,13 @@ console.table(Object.fromEntries(['West','Centre','North','East'].map(s=>[s,coun
  .concat([['All',counts(motor)],['Streets only',counts(motor.filter(r=>r.group==='Street'))]])));
 console.log('Streets exclude service roads, motorways and links. Custom means reserved for separate geometry.');
 console.log('New sheets take priority over ribbons. A pilot sheet with a new approach counts as a new ribbon.');
-const missing=motor.filter(r=>r.treatment==='Untracked');
+const missing=motor.filter(r=>r.treatment==='Untracked'||r.treatment==='Bridge'||+r.legacy_m>0);
+const joins=motor.filter(r=>r.plans&&+r.network_m>0);
+const gaps=joins.filter(r=>+r.outside_strips_and_sheets_m>.05);
+console.log('Sheet and strip joins:',joins.length,'ways. Centreline gaps over 5 cm:',gaps.map(r=>r.id));
+if(gaps.length)process.exitCode=1;
 if(missing.length){
- console.error('Unaccounted motor ways',missing.map(r=>r.id));
+ console.error('Unaccounted or legacy motor ways',missing.map(r=>r.id));
  process.exitCode=1;
 }
 if(process.argv[2]){

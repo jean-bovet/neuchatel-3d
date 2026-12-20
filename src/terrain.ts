@@ -4,7 +4,6 @@ import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
 import {network,type Audit} from './places/network';
 import {nearbyPavements} from './places/pavements';
-import {partialCentre} from './places/centralRoads';
 import {litGround} from './cityLight';
 import {asphaltFinish} from './places/ground';
 import {crossingUniform,crossingPaint} from './places/crossings';
@@ -147,7 +146,7 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
  }
  for(const road of g.roads||[]){
   if(road.id===31976953)continue; // Rue de la Treille has a full-width surface.
-  if(road.id!==undefined&&g.surfaceAreaIds?.has(road.id))continue;
+  if(road.id!==undefined&&(ways.has(road.id)||g.surfaceAreaIds?.has(road.id)))continue;
   if((road.tunnel&&road.tunnel!=='no')||(road.bridge&&road.bridge!=='no'))continue;
   if(road.points.length<2)continue;
   const walking=/foot|path|pedestrian|steps/.test(road.kind);
@@ -158,8 +157,6 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
   let chainage=0;
   const pavement=/^(primary|secondary|tertiary|residential|living_street)$/.test(road.kind);
   for(let i=1;i<road.points.length;i++){
-   // The painted junction sheet takes over at the service lane.
-   if((road.id===35431604&&i>3)||(road.id===32795527&&i<=2))continue;
    // The terminal segments meet the mapped Halles polygon at existing nodes.
    if((road.id===27654532&&i===road.points.length-1)||(road.id===31976948&&i===1))continue;
    // The Vieux-Châtel steps end at the kerb before the centreline node.
@@ -182,14 +179,13 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
     };
     const a=point(step),b=point(step+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;
     if(g.districts?.some(tile=>inside(tile,a[0],a[1],3)))continue;
-    if(ways.has(road.id!)&&!partialCentre(road.id!,(a[0]+b[0])/2,(a[1]+b[1])/2))continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.
     if(road.id===1396034731&&Math.hypot((a[0]+b[0])/2+104.08,(a[1]+b[1])/2+747)<3)continue;
     const edge=(s:number,axis:number)=>THREE.MathUtils.lerp(offsets[i-1][axis],offsets[i][axis],s/steps);
     const nx=edge(step,0),nz=edge(step,1),mx=edge(step+1,0),mz=edge(step+1,1);
     const pts=[[a[0]+nx,a[1]+nz],[a[0]-nx,a[1]-nz],[b[0]+mx,b[1]+mz],[b[0]-mx,b[1]-mz]];
-    audit?.(road.id!,'legacy',l);
+    audit?.(road.id!,'legacy',l,start+head+step*l);
     quad();
     for(let j=0;j<4;j++){
      const [x,z]=pts[j];positions.push(x,sampleHeight(g,x,z)+.18,z);

@@ -1,11 +1,12 @@
 import * as T from 'three';
 import {sampleHeight,type Geography} from '../geography';
-import {streetMesh} from '../terrain';
+import type {CameraGround} from '../cameraGround';
+import {roadOffsets,streetMesh} from '../terrain';
 import {packColors,packNormals} from '../vertexStorage';
 
 // OSM bridge axes, with approximate slab depths, pavements and parapets.
 // Interpolate the two graded banks instead of sampling the valley below.
-export function westBridges(g:Geography):T.Object3D{
+export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
  const positions:number[]=[],colors:number[]=[],edges:number[]=[],indices:number[]=[];
  function span(a:number[],b:number[],width:number,flare:number){
   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
@@ -59,6 +60,97 @@ export function westBridges(g:Geography):T.Object3D{
  const north=road(462387173).at(-1)!,south=road(865754561).at(-2)!;
  const [x,z]=road(1314529700)[0];
  span([x-4,z+2],[(north[0]+south[0])/2-3,(north[1]+south[1])/2+1.4],3,2.6);
+
+ // Other mapped motor spans inside the city grid. Keep the custom Tivoli,
+ // Suchard and Vauseyon structures separate. Use the approach widths and
+ // only continue the centre stripe on divided approaches.
+ function deck(points:number[][],width:number,walk:number,paint=false,level=false,banks?:[number,number]){
+  // Sample the banks densely enough to clear triangles on the steep
+  // Pont Noir approaches. Keep the mapped bends between them.
+  const axis=[points[0]],dist=[0];
+  for(let i=1;i<points.length;i++){
+   const [x,z]=points[i-1],[a,b]=points[i];
+   const span=Math.hypot(x-a,z-b),steps=Math.ceil(span/(banks&&walk?.65:4));
+   for(let j=1;j<=steps;j++){
+    axis.push([x+(a-x)*j/steps,z+(b-z)*j/steps]);
+    dist.push(dist.at(-1)!+span/steps);
+   }
+  }
+  const offset=roadOffsets(axis,1);
+  // Match the actual approach end sections at skew abutments.
+  if(banks){
+   offset[0]=roadOffsets(road(banks[0]).slice(-2),1)[0];
+   offset[axis.length-1]=roadOffsets(road(banks[1]).slice(0,2),1)[0];
+  }
+  const length=dist.at(-1)!;
+  const height=([x,z]:number[])=>ground.height(x,z)+.115;
+  const start=height(points[0]),end=level?start:height(points.at(-1)!);
+  // Each profile segment shares its corners along the span, but keeps
+  // independent normals across the kerb, fascia and soffit.
+  const outer=width+walk,depth=width<2?.42:.78;
+  function position(i:number,f:number,h:number){
+   const [x,z]=axis[i],[nx,nz]=offset[i],d=dist[i];
+   const y=start+(end-start)*d/length;
+   // Match the asphalt crossfall at the banks, then level the deck.
+   // Keep the pavement on the slab even over a masked water cell.
+   const edge=T.MathUtils.clamp(f,-width,width);
+   const terrain=ground.height(x+nx*edge,z+nz*edge)+.115;
+   const bank=d<=length/2?0:axis.length-1;
+   const [a,b]=axis[bank],[u,v]=offset[bank];
+   const delta=ground.height(a+u*edge,b+v*edge)-ground.height(a,b);
+   const blend=level&&bank?0:1-Math.min(1,Math.abs(d-dist[bank])/Math.min(banks&&walk?1:8,length/2));
+   const base=Math.max(terrain,y+delta*blend);
+   positions.push(x+nx*f,base+h,z+nz*f);
+  }
+  function strip(left:number,h:number,right:number,k:number,color:number,road=false){
+   const tint=new T.Color(color);
+   for(let i=0;i<axis.length;i++){
+    const j=positions.length/3;
+    for(const side of [0,1]){
+     const f=side?right:left;
+     position(i,f,side?k:h);
+     colors.push(tint.r,tint.g,tint.b);
+     edges.push(road&&paint?f-10:0,dist[i]);
+    }
+    if(i)indices.push(j-2,j-1,j,j,j-1,j+1);
+   }
+  }
+  // Match the transverse samples of the two steep bank approaches.
+  // Otherwise a straight chord between kerb and crown leaves a slit.
+  const halves=banks?7:1;
+  for(let j=-halves;j<halves;j++){
+   strip(width*j/halves,0,width*(j+1)/halves,0,0x626564,true);
+  }
+  for(const s of [-1,1]){
+   const a=s*width,b=s*outer;
+   if(walk){
+    strip(a,0,a,.12,0xc5bfb4);
+    strip(a,.12,b,.12,0xada79c);
+   }
+   strip(b,walk?.12:0,b,-depth,0x938e83);
+  }
+  strip(outer,-depth,0,-depth,0x827f76);
+  strip(0,-depth,-outer,-depth,0x827f76);
+  for(const i of [0,axis.length-1]){
+   const j=positions.length/3;
+   for(const f of [-outer,0,outer])for(const h of [0,-depth]){
+    position(i,f,h);colors.push(.27,.26,.24);edges.push(0,0);
+   }
+   for(const a of [j,j+2])indices.push(a,a+1,a+2,a+2,a+1,a+3);
+  }
+ }
+ deck(road(43141410),3.5,1.42,true,false,[865754582,43141409]);
+ deck(road(43141411),3,1.42);
+ deck(road(32479118),3,1.42);
+ deck(road(32479120),3,1.42,true);
+ for(const id of [32904659,561253701])deck(road(id),2.63,1.12);
+ for(const id of [43806808,389763314])deck(road(id),2.1,0);
+ deck(road(43967774),3.5,0,false,false,[373755398,43967775]);
+ deck(road(43967776),3.5,0,false,false,[77228241,43967777]);
+ for(const id of [43805006,1130942662,1485128221])deck(road(id),1.7,0);
+ deck(road(1150178133),1.7,0,false,true);
+ // Casse-Bras changes way ID mid-span. Share one grade and mitre.
+ deck([...road(235892147),...road(967635173).slice(1)],1.7,0);
  const geo=new T.BufferGeometry();
  geo.setIndex(indices);
  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
@@ -67,6 +159,6 @@ export function westBridges(g:Geography):T.Object3D{
  geo.computeVertexNormals();
  geo.setAttribute('normal',new T.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
  const mesh=streetMesh(geo);
- mesh.name='Maillefer and Parcs decks';
+ mesh.name='Road bridge decks';
  return mesh;
 }
