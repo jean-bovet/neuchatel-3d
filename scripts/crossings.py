@@ -83,6 +83,11 @@ for key, n in nodes.items():
     status = evidence(n['tags'])
     if status == 'unspecified' and key in paths:
         status = evidence(paths[key]['tags'])
+    # Yellow bars visible on the swisstopo SWISSIMAGE orthophoto at
+    # Oriette, Vauseyon, Mille-Boilles and Saars. The OSM nodes omit
+    # crossing:markings. Keep the other unspecified points unpainted.
+    if status == 'unspecified' and key in (558599467,4577875371,8069690949,8069690962,12926744611):
+        status = 'paint'
     if status == 'paint':
         locations.append(pos)
         if key in existing:
@@ -103,6 +108,9 @@ for key, n in nodes.items():
             table.append([597.25,-792.63,3.44,-1.72])
         elif key == 2709313031:  # Edouard-Desor, modelled width 7.29 m
             table.append([954.15,-412.26,1.43,3.17])
+        elif key in (4577875371, 8069690949):
+            # The same straight footway crosses two diverging lanes.
+            table.append([*pos,1.27,2.81])
         else:
             add(pos)
     stats[status] += 1

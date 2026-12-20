@@ -136,7 +136,9 @@ export class Kit {
 function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes){
    const paving=name.endsWith(' paving');
    const limestone=['bcn','halles','latin','poste','cadran','ville','mah','dupeyrou','temple','uni','cercle','tourelle','justice','terreaux','nature','caves'].includes(name)&&kind==='solid';
-   const key=kind+(paving?'-paving':limestone?name==='bcn'?'-bank':'-stone':'');
+   // The Vauseyon motorway spans several crossings on the streets below.
+   const deck=name==='vauseyon paving'&&kind==='asphalt';
+   const key=kind+(deck?'-deck':paving?'-paving':limestone?name==='bcn'?'-bank':'-stone':'');
    const existing=pool?.get(key);
    if(existing)return existing;
    const glazed=kind==='pane'||kind==='glass';
@@ -145,6 +147,10 @@ function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes
    material.customProgramCacheKey=()=>'place-'+kind+paving+limestone;
    material.onBeforeCompile=s=>{
     s.uniforms.uDusk=night;
+    if(kind==='asphalt'){
+     s.uniforms.allowCrossings={value:!deck};
+     s.fragmentShader='uniform bool allowCrossings;\n'+s.fragmentShader;
+    }
     s.vertexShader='varying vec3 vPlace;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPlace='+(glazed?'(modelMatrix*vec4(position,1.)).xyz':'position')+';');
     if(limestone)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
@@ -167,7 +173,7 @@ function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes
      #include <color_fragment>
      vec2 roadXZ=vPlace.xz;
      ${asphaltFinish}
-     if(tarmac>.5){${crossingPaint}}
+     if(allowCrossings&&tarmac>.5){${crossingPaint}}
     `);
     else if(paving)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
