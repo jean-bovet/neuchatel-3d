@@ -92,6 +92,9 @@ export function gradeStreets(g:Geography){
   36136023, // Grise-Pierre
   40705398, // Rue de l’Évole
  ],{minX:-1564,minZ:470,width:354,depth:222});
+ district('serrieres',[
+  157637743, // Rue des Troncs
+ ],{minX:-2330,minZ:770,width:306,depth:114});
  return plans;
 }
 
@@ -116,7 +119,7 @@ function roadMask(ctx:CanvasRenderingContext2D){
 
 export function streetSheet(plan:Plan,terrain:T.BufferGeometry){
  const {streets,name,bounds:{minX:x,minZ:z,width:w,depth:h}}=plan;
- const scale=name==='Bellevaux'?5:4;
+ const scale=name==='Bellevaux'?5:name==='roulant'?4:3;
  const {ctx}=roadCanvas(w*scale,h*scale,scale,-x*scale,-z*scale);
  ctx.lineJoin='round';
  const walks=sidewalks(plan,ctx);
