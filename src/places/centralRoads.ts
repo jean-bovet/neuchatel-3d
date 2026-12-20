@@ -1,4 +1,11 @@
 import type {Geography} from '../geography';
+import type {XY} from './kit';
+
+// Share the axes of the custom paving with its raised edges.
+export const hopitalAxis:XY[]=[[204.33,-179.95],[235,-192],[255,-202],[276,-214],[334.33,-247.51],[344.52,-253.6],[353.83,-260.44]];
+export const desor:XY[]=[[925,-478],[973,-372]];
+export const breguet:XY[]=[[951,-418],[1041,-456]];
+export const puryLane:XY[]=[[19,95],[34,56],[39,41],[43,28],[45,4]];
 
 // These ways already have full-width, terrain-following asphalt. Register
 // them with the other custom streets so neither strip pass draws them again.
