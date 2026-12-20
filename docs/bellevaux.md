@@ -1,6 +1,8 @@
-# Bellevaux road pilot
+# Bellevaux roads
 
-The pilot covers residential and service roads on the 380 × 280 m Bellevaux terrain tile. It uses the existing OpenStreetMap centrelines in `geography.json`, swisstopo heights and the SWISSIMAGE aerial image in `bellevaux.webp`. See [data rights](../LICENSES.md).
+Bellevaux was the first neighbourhood to receive graded roads with raised pavements. The same approach now covers the other neighbourhoods, as summarised under “Reusable road rendering” in [AGENTS.md](../AGENTS.md). This note records the Bellevaux measurements and the memory comparison that led to it.
+
+The work covers residential and service roads on the 380 × 280 m Bellevaux terrain tile. It uses the existing OpenStreetMap centrelines in `geography.json`, swisstopo heights and the SWISSIMAGE aerial image in `bellevaux.webp`. See [data rights](../LICENSES.md).
 
 ## Interpretation
 
@@ -8,7 +10,7 @@ The extract does not specify lane widths or pavement materials. The two avenues 
 
 The renderer samples the original centreline at intervals of at most nine metres and interpolates the grade. It levels the cross-section with an extra 1.7 m beside pavements for the outer terrain triangles, then blends back to the hillside over three metres. This is an approximation on the two-metre terrain grid. The last ten metres of the tile retain progressively more of the original relief to meet neighbouring terrain.
 
-The main carriageways share a quarter-metre mask. Two smoothing passes round the boundary of the joined roads. The asphalt, kerb face and paving all follow that boundary. A separate pavement mesh stands 12 cm above the road and drops to about 1.4 cm at service entrances and tile edges. These dimensions and turning curves are visual estimates. The existing street shader draws the paving joints along the curves. Turning Roads off reveals the aerial image on the adjusted terrain. Footpaths, retaining walls and trees are outside this pilot.
+The main carriageways share a quarter-metre mask. Two smoothing passes round the boundary of the joined roads. The asphalt, kerb face and paving all follow that boundary. A separate pavement mesh stands 12 cm above the road and drops to about 1.4 cm at service entrances and tile edges. These dimensions and turning curves are visual estimates. The existing street shader draws the paving joints along the curves. Turning Roads off reveals the aerial image on the adjusted terrain. Footpaths, retaining walls and trees were outside this work. They were added later for the whole city.
 
 ## Road paint
 
@@ -31,14 +33,14 @@ Each level halves both dimensions, rounding down to a minimum of one pixel. The 
 
 The asphalt uses the terrain's buffers with separate texture coordinates computed by the material. A 17 mm offset keeps the surface above the ground. Each of the 8,725 pavement segments uses the same 14 vertices and eight triangles. Each end stores four floats for the position and distance along the street, plus four signed millimetre values for the width vector, rise and skirt. The colour and contact-shadow passes reconstruct the same shape.
 
-| Extra buffer bytes over the original viewer | Marked pilot | Shared geometry |
+| Extra buffer bytes over the original viewer | First version | Shared geometry |
 | --- | ---: | ---: |
 | Asphalt grid | 1,180,992 | 0 |
 | Pavements, including all instances | 3,110,720 | 419,352 |
 | Approach subdivisions | 106,920 | 106,920 |
 | Total | 4,398,632 | 526,272 |
 
-The desktop and emulated phone builds saved 3,872,360 bytes each at the junction. The comparison counts each unique vertex and index buffer once, including the instance attributes. It excludes textures, driver overhead and temporary allocations. Each additional pavement segment costs 48 bytes. Texture resolution and geometry outside the pilot are unchanged.
+The desktop and emulated phone builds saved 3,872,360 bytes each at the junction. The comparison counts each unique vertex and index buffer once, including the instance attributes. It excludes textures, driver overhead and temporary allocations. Each additional pavement segment costs 48 bytes. Texture resolution and geometry outside the tile were unchanged.
 
 ## Visual checks
 

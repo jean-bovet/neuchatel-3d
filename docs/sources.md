@@ -6,6 +6,21 @@ To regenerate, pass the [swisstopo LV95 CSV archive](https://data.geo.admin.ch/c
 
 The viewer renders 3,863 buildings using Swiss survey geometry. It processes LV95 coordinates in metres and renders east, up and south relative to E 2,561,200, N 1,204,500 and 429 m LN02. The detailed area covers part of the city. Façade details, planting, traffic, water and atmospheric effects include artistic approximations.
 
+## Place notes
+
+Each note records the measurements, interpretations and references for one place.
+
+- [Bellevaux roads](bellevaux.md)
+- [Gare de Neuchâtel](gare.md)
+- [La Maladière](maladiere.md)
+- [Collège du Mail](le-mail.md)
+- [Le Port](le-port.md)
+- [Les Parcs and Valangines](les-parcs.md)
+- [Place Pury](place-pury.md)
+- [Serrières](serrieres.md)
+
+The other places are described below.
+
 The [Banque Cantonale at Place Pury](http://127.0.0.1:5173/#bcn) follows the swissBUILDINGS3D shell. The entrance, balconies, gates and planting are interpretations of the [square façade](https://www.rtn.ch/rtn/Actualite/Region/20240626-Un-projet-pour-des-entreprises-neuchateloises-plus-durables.html) and [lake façade](https://www.bcn.ch/la-bcn/actualites-et-medias/actualites/la-bcn-releve-ses-conditions-dinteret). The photographs are not bundled.
 
 ## Landmark views
