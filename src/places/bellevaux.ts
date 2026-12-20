@@ -87,7 +87,8 @@ export function gradeStreets(g:Geography){
  }
  district('roulant',[
   27654157, // Rue de Port-Roulant
- ],{minX:-1564,minZ:536,width:308,depth:156});
+  36136023, // Grise-Pierre
+ ],{minX:-1564,minZ:470,width:308,depth:222});
  return plans;
 }
 
@@ -167,7 +168,12 @@ function markings(ctx:CanvasRenderingContext2D,{name,streets,openings,bounds}:Pl
  if(name!=='Bellevaux'){
   ctx.beginPath();
   ctx.rect(bounds.minX,bounds.minZ,bounds.width,bounds.depth);
-  for(const [x,z] of openings){
+  const gaps=[...openings];
+  // Keep the main road dashes clear of side street mouths.
+  for(const street of streets)if(street.width===6){
+   for(const p of street.points)if(streets.some(s=>s.width<6&&s.points.some(q=>String(p)===String(q))))gaps.push(p);
+  }
+  for(const [x,z] of gaps){
    ctx.moveTo(x+6,z);ctx.arc(x,z,6,0,Math.PI*2);
   }
   ctx.clip('evenodd');
