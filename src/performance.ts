@@ -1,7 +1,7 @@
 import {t} from './locale';
 import type {WebGLRenderer} from 'three';
 import {graphicsLost,lessMemory,patientPack,setSwitch} from './switches';
-import {firstDrawRows} from './firstDraw';
+import {firstDrawRows,freshShaders} from './firstDraw';
 
 const phases:Record<string,string>={
  viewer:'Viewer startup',graphics:'Graphics setup',data:'City data',
@@ -205,7 +205,7 @@ export function performancePanel(panel:HTMLElement,renderer:WebGLRenderer,qualit
     returning=sessionStorage.getItem('city-show-performance')==='1';
     sessionStorage.removeItem('city-show-performance');
    }catch{ /* Storage is optional. */ }
-   if(returning||new URLSearchParams(location.search).get('performance')==='1'){
+   if(returning||freshShaders||new URLSearchParams(location.search).get('performance')==='1'){
     if(settings.classList.contains('hidden'))document.querySelector<HTMLElement>('#settings')!.click();
     tab.click();
     // Back from a reload that one of the two switches asked for.

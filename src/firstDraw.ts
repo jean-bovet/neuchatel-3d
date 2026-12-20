@@ -17,11 +17,39 @@ const spent=kinds.map(()=>0),made=kinds.map(()=>0);
 let began=0,frame=0,ended=0,early=0,longest=0,longestKind=0;
 let restore:(()=>void)|undefined;
 
+/** A test link, `?shaders=fresh`: every shader differs a little on each
+ * load, so no cache holds it and the device prepares it from scratch, as
+ * on its very first visit. The picture stays the same: a vertex moves by
+ * a billionth of the view, and no pixel meets the added test. */
+export const freshShaders=new URLSearchParams(location.search).get('shaders')==='fresh';
+export function prepareShadersFromScratch(gl:WebGLRenderingContext|WebGL2RenderingContext){
+ const salt=1+Math.floor(Math.random()*9e5),source=gl.shaderSource,create=gl.createShader;
+ // Asking the context for a shader's kind would make it wait for the
+ // shaders before it, so the kind is noted when the shader is created.
+ const vertices=new WeakSet<WebGLShader>();
+ gl.createShader=function(type:GLenum){
+  const shader=create.call(gl,type);
+  if(shader&&type===gl.VERTEX_SHADER)vertices.add(shader);
+  return shader;
+ };
+ gl.shaderSource=function(shader:WebGLShader,text:string){
+  const vertex=vertices.has(shader);
+  // The shader's own main runs first, under another name.
+  const at=text.startsWith('#version')?text.indexOf('\n')+1:0;
+  const ending=vertex?`gl_Position.x+=gl_Position.w*${(salt*1e-12).toExponential(6)};`
+   :`if(gl_FragCoord.x<-${1e6+salt}.0)discard;`;
+  source.call(gl,shader,text.slice(0,at)+'#define main freshMain\n'+text.slice(at)+
+   `\n#undef main\nvoid main(){freshMain();${ending}}\n`);
+ };
+}
+
 export function watchFirstDraw(gl:WebGLRenderingContext|WebGL2RenderingContext){
- const target=gl as unknown as Record<string,unknown>,wrapped:string[]=[];
+ const target=gl as unknown as Record<string,unknown>,wrapped:(()=>void)[]=[];
  for(const name in gl){
   const call=target[name];
   if(typeof call!=='function')continue;
+  // The test link has already replaced one call: that one is put back.
+  const replaced=Object.hasOwn(target,name);
   const kind=kindOf(name),counts=counted.test(name);
   try{
    target[name]=function(...values:unknown[]){
@@ -34,11 +62,11 @@ export function watchFirstDraw(gl:WebGLRenderingContext|WebGL2RenderingContext){
      if(time>longest){longest=time;longestKind=kind;}
     }
    };
-   wrapped.push(name);
+   wrapped.push(()=>{if(replaced)target[name]=call;else delete target[name];});
   }catch{ /* A context that refuses the wrapper is drawn unmeasured. */ }
  }
  began=performance.now();
- restore=()=>{for(const name of wrapped)delete target[name];};
+ restore=()=>{for(const undo of wrapped)undo();};
 }
 /** The first frame starts: what came before was preparation and waiting. */
 export function firstDrawFrame(){
@@ -58,6 +86,7 @@ export function firstDrawRows(duration:(ms:number)=>string){
   ['Before the frame',duration(Math.max(0,frame-began-early))],
   ...kinds.map((name,i)=>[name,duration(spent[i])+(i<4?' · '+made[i].toLocaleString():'')]),
   ['Scene work',duration(Math.max(0,ended-frame-(calls-early)))],
-  ['Longest call',t(kinds[longestKind])+' · '+duration(longest)]
+  ['Longest call',t(kinds[longestKind])+' · '+duration(longest)],
+  ...(freshShaders?[['Shaders from scratch','On']]:[])
  ];
 }
