@@ -1,5 +1,26 @@
 import assert from 'node:assert/strict';
 
+// Survey points are centres of half-metre cells. Store two unsigned grid
+// indices and the two decimetre measurements in six bytes. Separate low
+// and high bytes by column so gzip can exploit locality across each tile.
+export function encodePlants(source){
+ const {survey,...plants}=JSON.parse(source);
+ const n=survey.length;
+ const bytes=Buffer.alloc(4+6*n);
+ bytes.writeUInt32LE(n);
+ survey.forEach((row,i)=>{
+  const mapped=row.length!==4;
+  const [x,z,h,r]=mapped?[0,row[0],row[1]??0,row[2]??0]:row;
+  const fields=[mapped?65535:2*x+5999.5,mapped?z:2*z+4999.5,Math.round(h*10)*100+Math.round(r*10)];
+  fields.forEach((v,k)=>{
+   assert.ok(Number.isInteger(v)&&v>=0&&v<=65535);
+   bytes[4+i+2*k*n]=v&255;
+   bytes[4+i+(2*k+1)*n]=v>>8;
+  });
+ });
+ return Buffer.concat([bytes,Buffer.from(JSON.stringify(plants))]);
+}
+
 function writer(){
  const bytes=[];
  function write(n){

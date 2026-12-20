@@ -150,6 +150,7 @@ export function streetLanterns(g:Geography){
 }
 
 export function dressHouses(data:District,night:{value:number}){
+ const trim=new Parts();
  const solid=new Parts(),slats=new Parts(),windows=new Parts(),lit=new Parts(),random=randomSequence(127);
  const palette=[0x405e59,0x556b54,0x75483e,0x586875,0x73533e,0x395550];
  const stone=0xd4be94,wood=0xf2e9d5,iron=0x383930;
@@ -167,16 +168,16 @@ export function dressHouses(data:District,night:{value:number}){
     part(p,0,-.144,.122,1.39,.096,.267,0xb49c75);
     part(p,0,1.84,.147,1.46,.184,.31,stone);
     part(p,0,1.965,.17,1.54,.066,.37,0xe2cba0);
-    part(p,0,.88,.124,.067,1.75,.07,wood);
-    for(const h of [.43,.88,1.33])part(p,0,h,.117,1.06,.036,.05,wood);
+    part(p,0,.88,.124,.067,1.75,.07,wood,trim);
+    for(const h of [.43,.88,1.33])part(p,0,h,.117,1.06,.036,.05,wood,trim);
     for(const s of [-1,1]){
      part(p,s*.615,.88,.133,.137,1.79,.285,stone);
-     part(p,s*.525,.88,.113,.049,1.75,.108,wood);
+     part(p,s*.525,.88,.113,.049,1.75,.108,wood,trim);
      if(!p[3])continue;
      part(p,s*.962,.88,.079,.518,1.74,.105,0x302e26);
      for(const edge of [-1,1])part(p,s*.962+edge*.23,.88,.125,.067,1.78,.127,shutter);
      for(const dy of [.07,.88,1.69])part(p,s*.962,dy,.144,.407,.146,.089,shutter);
-     for(const dy of [.085,1.675])part(p,s*.964,dy,.20,.45,.035,.029,iron);
+     for(const dy of [.085,1.675])part(p,s*.964,dy,.20,.45,.035,.029,iron,trim);
      // Only the outward face of each louvre is visible against its backing.
      const tilt=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.62,angle,0,'YXZ'));
      const finish=new THREE.Color(shutter).multiplyScalar(1.36);
@@ -230,6 +231,17 @@ export function dressHouses(data:District,night:{value:number}){
    totalEmissiveRadiance+=windowSky(panePosition,inverseTransformDirection(normal,viewMatrix),uEvening);
    totalEmissiveRadiance+=vec3(1.,.54,.196)*uEvening*1.65*uOccupied;`);
  };
- group.add(solid.build('Sills, shutters and entrances',box,paint),windows.build('Casements',box,glass),lit.build('Evening windows',box,glow));
- return group;
+ // Tail instances are 3–7 cm wide. Keep the full bounds even when omitted.
+ const coarse=solid.matrices.length;
+ solid.matrices.push(...trim.matrices);
+ solid.colors.push(...trim.colors);
+ const frames=solid.build('Sills, shutters and entrances',box,paint);
+ frames.computeBoundingSphere();
+ const full=frames.count;
+ const updateTrim=(camera:THREE.PerspectiveCamera,maximum:boolean)=>{
+  const distance=frames.boundingSphere!.distanceToPoint(camera.position)*Math.tan(camera.fov*Math.PI/360);
+  frames.count=maximum||distance<(frames.count===full?100:90)?full:coarse;
+ };
+ group.add(frames,windows.build('Casements',box,glass),lit.build('Evening windows',box,glow));
+ return {group,updateTrim};
 }

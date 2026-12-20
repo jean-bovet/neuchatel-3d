@@ -5,13 +5,18 @@ type LandmarkKind='collegiale'|'chateau'|'prisons';
 /** Photographic surface studies on the unchanged, measured monument shells. */
 export function landmarkMaterial(kind:LandmarkKind,roof:boolean,night:{value:number}) {
  const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:roof?(kind==='collegiale'?.43:.78):.94,side:THREE.DoubleSide});
- material.customProgramCacheKey=()=>`neuchatel-${kind}-${roof?'roof':'wall'}-2`;
+ // One program for all six surfaces. These branches are uniform per draw.
+ material.customProgramCacheKey=()=>'monument';
  material.onBeforeCompile=shader=>{
+  shader.uniforms.monument={value:kind==='collegiale'?0:kind==='chateau'?1:2};
+  shader.uniforms.roof={value:roof};
   shader.uniforms.uLandmarkNight=night;
   shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
 varying vec3 vMonumentPosition;varying vec3 vMonumentNormal;`).replace('#include <begin_vertex>',`#include <begin_vertex>
 vMonumentPosition=position;vMonumentNormal=normal;`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+uniform int monument;
+uniform bool roof;
 uniform float uLandmarkNight;varying vec3 vMonumentPosition;varying vec3 vMonumentNormal;
 float monumentHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float weathering(vec2 p){
@@ -28,13 +33,11 @@ vec3 monumentStone(vec3 p,vec3 n,bool rubble){
  float detail=1.-smoothstep(.3,1.2,max(aa.x,aa.y)),grain=monumentHash(floor(cell));
  vec3 masonry=mix(vec3(.23,.22,.18),vec3(.37,.35,.28),grain);
  float footprint=max(fwidth(uv.x),fwidth(uv.y));
- // Pale lime in the joints of rough masonry, darker beds on dressed stone.
  float beds=1.-smoothstep(.004,.016+footprint,min(f.y,1.-f.y)*(rubble?.28:.38));
  float pores=weathering(uv*vec2(34.,61.))*(1.-smoothstep(.008,.033,footprint));
  if(rubble)return mix(masonry*(1.+(grain-.5)*.16*detail+pores*.24),
                       vec3(.47,.42,.32),max(joints,beds)*.64*detail);
- // Interpret Hauterive stone as honey and pale buff courses. Average the
- // block tint and filter the fine patina as each feature falls below a pixel.
+ // Filter Hauterive stone tint and patina below one pixel.
  float blockTint=.5+(grain-.5)*detail;
  vec3 limestone=mix(vec3(.53,.326,.112),vec3(.74,.566,.295),blockTint);
  float patina=weathering(uv*.53)*.19+pores*.25
@@ -53,9 +56,16 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
  float joint=max(1.-smoothstep(.025,.025+aa.x,min(f.x,1.-f.x)),1.-smoothstep(.03,.03+aa.y,min(f.y,1.-f.y)));
  float variation=monumentHash(floor(tile));return color*(1.+((variation-.5)*.32-joint*.33+.21*(f.y-.5))*detail+.13*weathering(tile*.12));
 }`);
-  let color:string;
-  if(kind==='collegiale')color=roof?`bool spire=abs(n.y)<.38&&p.y>67.8;diffuseColor.rgb=spire?monumentStone(p,n,false):monumentTiles(p,n,true);`:`diffuseColor.rgb=monumentStone(p,n,false);`;
-  else if(kind==='chateau')color=roof?`diffuseColor.rgb=monumentTiles(p,n,false);`:`
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  vec3 p=vMonumentPosition,n=normalize(vMonumentNormal);
+  if(monument==0){
+    bool spire=abs(n.y)<.38&&p.y>67.8;
+    diffuseColor.rgb=roof&&!spire?monumentTiles(p,n,true):monumentStone(p,n,false);
+  }else if(monument==2){
+    if(p.y>(roof?47.:38.))diffuseColor.rgb=monumentStone(p,n,true);
+    else diffuseColor.rgb=roof?monumentTiles(p,n,false):vec3(.57,.49,.34);
+  }else if(roof)diffuseColor.rgb=monumentTiles(p,n,false);
+  else{
     vec2 wall=vec2(dot(p.xz,vec2(-n.z,n.x)),p.y);
     float age=.075*weathering(wall*.8)+.055*weathering(wall*vec2(6.,.55))+.075*weathering(wall*21.);
     diffuseColor.rgb=vec3(.82,.79,.7)*(1.+age);
@@ -67,21 +77,20 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
     float tower=step(20.35,court.x)*step(court.x,25.25)*step(-.9,court.y)*step(court.y,4.3);
     vec3 blocks=monumentStone(p+vec3(weathering(wall*2.)*.24,weathering(wall*4.)*.076,0.),n,true);
     blocks*=vec3(1.31,1.12,.88)*(1.+.34*weathering(wall*11.)+.16*weathering(wall*2.));
-    diffuseColor.rgb=mix(diffuseColor.rgb,blocks,max(wing,tower));`;
-  else color=roof?`diffuseColor.rgb=monumentTiles(p,n,false);if(p.y>47.)diffuseColor.rgb=monumentStone(p,n,true);`:`diffuseColor.rgb=p.y>38.?monumentStone(p,n,true):vec3(.57,.49,.34);`;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-vec3 p=vMonumentPosition;vec3 n=normalize(vMonumentNormal);${color}`);
-  if(kind!=='prisons')shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    // Broad overlapping beams on the lower walls taper towards the cornice.
+    diffuseColor.rgb=mix(diffuseColor.rgb,blocks,max(wing,tower));
+  }`);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  if(monument!=2){
     vec2 along=vec2(-n.z,n.x);
     float bay=dot(p.xz,along);
-    float altitude=max(0.,p.y-${kind==='collegiale'?'42.':'32.'});
+    float altitude=max(0.,p.y-(monument==0?42.:32.));
     float band=abs(fract(bay/7.1+.2)-.5)*7.1;
     float beam=exp(-pow(band/(.88+.24*altitude),2.));
     float wash=(.21+.79*beam)*exp(-altitude*.066);
-    ${kind==='collegiale'? `wash+=.29*exp(-abs(p.y-64.)*.081);`:''}
-    ${roof?'wash*=abs(n.y)<.38?.85:.09;':''}
-    totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.47)*wash*uLandmarkNight*1.09;`);
+    if(monument==0)wash+=.29*exp(-abs(p.y-64.)*.081);
+    if(roof)wash*=abs(n.y)<.38?.85:.09;
+    totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.47)*wash*uLandmarkNight*1.09;
+  }`);
  };
  return material;
 }

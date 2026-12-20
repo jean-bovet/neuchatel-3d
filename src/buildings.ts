@@ -169,12 +169,13 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
  group.add(createLandmarks(landmarkData.landmarks,geometry,buildingNight));
  const houses=performance.now();
  performance.measure('city-landmarks',{start:landmarks,end:houses});
- group.add(dressHouses(district,buildingNight));
+ const joinery=dressHouses(district,buildingNight);
+ group.add(joinery.group);
  const chimneys=performance.now();
  performance.measure('city-joinery',{start:houses,end:chimneys});
  group.add(chimneyStacks(data.buildings,geometry.roofs,new Set([...district.houses,...landmarkData.landmarks].map(item=>item.id))));
  performance.measure('city-chimneys',{start:chimneys});
  group.userData.landmarks=landmarkData.landmarks;
  group.userData.count=data.buildings.length;
- return group;
+ return {group,updateTrim:joinery.updateTrim};
 }

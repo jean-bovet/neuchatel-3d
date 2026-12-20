@@ -2,6 +2,22 @@
 // grids and the original per-triangle vertex order for flat shading.
 export const grids=['geography.json','terrain-core.json','roulant.json','serrieres.json','vauseyon.json','bellevaux.json'];
 
+// Inverse of encodePlants. The original JSON remains the offline fallback.
+export function unpackPlants(bytes:Uint8Array){
+ const n=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(0,true);
+ const plants=JSON.parse(new TextDecoder().decode(bytes.subarray(4+6*n)));
+ const field=(i:number)=>bytes[i]+256*bytes[i+n];
+ const survey:number[][]=[];
+ for(let i=4;i<4+n;i++){
+  const x=field(i),z=field(i+2*n),size=field(i+4*n);
+  const row=x===65535?[z]:[(x-5999.5)/2,(z-4999.5)/2];
+  if(size)row.push(Math.floor(size/100)/10,size%100/10);
+  survey.push(row);
+ }
+ plants.survey=survey;
+ return plants;
+}
+
 function reader(bytes:Uint8Array){
  let offset=0;
  function read(){

@@ -14,14 +14,17 @@ class CityAO extends GTAOPass {
  private readonly hidden:THREE.Object3D[]=[];
  private readonly customNormals=new Map<THREE.Mesh,THREE.Material|THREE.Material[]>();
  private excluded?:THREE.Object3D[];
+ private readonly facadeDetails:THREE.Mesh[]=[];
  invalidate(){this.excluded=undefined;}
  private collectExclusions(){
   this.customNormals.clear();
+  this.facadeDetails.length=0;
   const objects=this.exclusions();
   // Include currently hidden layers so changing visibility needs no rescan.
   this.scene.traverse(object=>{
    if(!(object instanceof THREE.Mesh))return;
    const material=object.material;
+   if(object.userData.facadeDetail)this.facadeDetails.push(object);
    if(object.userData.contactNormals)this.customNormals.set(object,material);
    if(Array.isArray(material)?material.some(m=>m.transparent):material.transparent)objects.push(object);
   });
@@ -42,6 +45,19 @@ class CityAO extends GTAOPass {
   const hidden=this.hidden;
   for(const object of this.excluded??=this.collectExclusions()){
    if(object.visible){hidden.push(object);object.visible=false;}
+  }
+  // The half-resolution normal pass still sees the measured building shells.
+  // Skip distant fittings only here, keeping colour and reflections intact.
+  if(this.resolutionScale===.5&&renderer.domElement.height<=1440){
+   const reach=250*.445/Math.tan((this.camera as THREE.PerspectiveCamera).fov*Math.PI/360);
+   for(const mesh of this.facadeDetails){
+    if(!mesh.visible)continue;
+    const geometry=mesh.geometry;
+    if(!geometry.boundingSphere)geometry.computeBoundingSphere();
+    if(geometry.boundingSphere!.distanceToPoint(this.camera.position)>reach){
+     hidden.push(mesh);mesh.visible=false;
+    }
+   }
   }
   // A Reflector must not run onBeforeRender while MeshNormalMaterial overrides
   // the scene: its recursive render would replace the lake's colour reflection.
@@ -132,13 +148,13 @@ export function createRenderPipeline(renderer:THREE.WebGLRenderer,scene:THREE.Sc
   pause(now:number){sampleStart=now;samples=late=0;if(lastMove)lastMove=now;},
   // Request programs before the first lake reflection needs their uniforms.
   // Compile for the linear scene pass, leaving the active target unchanged.
-  prewarm:import.meta.env.VITE_PHONE_SKIES==='1'?(layers:THREE.Object3D[])=>{
+  prewarm(layers:THREE.Object3D[]){
    const target=renderer.getRenderTarget();
    try{
     renderer.setRenderTarget(composer.readBuffer);
     for(const layer of layers)renderer.compile(layer,camera,scene);
    }finally{renderer.setRenderTarget(target);}
-  }:undefined,
+  },
   get renderScale(){return renderScale;},
   // Frames have arrived late on this display since its last resize.
   get strained(){return strained;},

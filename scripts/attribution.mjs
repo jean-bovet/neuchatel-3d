@@ -18,6 +18,8 @@ for (const [root, pattern] of [
     const name = entry.replaceAll('\\', '/');
     if (!pattern.test(name)) continue;
     const path = root + '/' + name;
+    // The diagnostics panel and its timing controls contain no map inputs.
+    if (root==='src' && /^(performance|firstDraw|switches)\.ts$/.test(name)) continue;
     if (/\.(png|bin)$/.test(name)) {
       if (/^(shore-distance|hill-heights|distant-water-mask|hill-paving)\./.test(name))
         inputs[path] = {base64:readFileSync(path, 'base64')};
@@ -30,6 +32,6 @@ inputs['scripts/prepare-details.mjs']=read('scripts/prepare-details.mjs');
 inputs['scripts/pack-data.mjs']=read('scripts/pack-data.mjs');
 inputs['scripts/map-encoding.mjs']=read('scripts/map-encoding.mjs');
 writeFileSync('public/map-source.json', JSON.stringify({
-  attribution:'© OpenStreetMap contributors, ODbL 1.0. © swisstopo. See notices for scope.',
+  attribution:'© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including swissSURFACE3D 2025 for city trees. See notices for scope.',
   notices:read('public/NOTICES.txt'), files:inputs
 }));

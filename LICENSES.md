@@ -23,7 +23,9 @@ OpenStreetMap contributions include the following features under public/data and
 
 The scripts directory includes the geographic transformations. Extracts were clipped, projected to LV95, and converted to local metres or raster masks. The release includes the actual derived data because live map queries can change. Swiss measurements, textures and original visual approximations in mixed files retain their separate terms.
 
-## Swiss buildings, terrain and imagery
+## Swiss buildings, terrain, vegetation and imagery
+
+City trees in vegetation.json use 22 swissSURFACE3D 2025 tiles (© swisstopo) and mapped trunks (ODbL). See scripts/city-trees.py.
 
 Street names, house numbers and entrance points in public/data/addresses.json are from the [Official directory of building addresses](https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses), © swisstopo, 17 December 2026. The local extract uses the same free geodata terms below. Neighbourhood shortcuts are editorial viewpoints, not administrative boundaries.
 

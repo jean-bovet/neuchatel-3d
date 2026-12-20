@@ -101,8 +101,9 @@ try{
   }
   const result=await page.evaluate(()=>{
    const n=neuchatel;
-   return [n.layers.buildings.userData.count,n.layers.vegetation.userData.districtTrees,n.layers.distant.children.length];
+   return [n.layers.buildings.userData.count,n.layers.vegetation.userData.districtTrees,n.layers.distant.children.length,n.layers.vegetation.userData.count];
   });
+  assert.ok(result[3]>57000,'City survey should populate the full terrain');
   cases.push(result);
   // Check the complete viewer too. Some generators add extra pieces after
   // construction, outside the build-time geometry verification.
@@ -208,9 +209,13 @@ try{
    assert.deepEqual([governor.easy,governor.strained],[false,true],'the lake hold follows late frames');
    assert.equal(governor.held,governor.late,'resolution rose again at once');
    assert.ok(governor.recovered>governor.late,'resolution never recovered');
-   assert.ok(await page.evaluate(()=>neuchatel.layers.vegetation.children
-    .filter(o=>o.name==='Deciduous trees'||o.name==='Conifers')
-    .every(o=>o.geometry.index.count===240)),'all canopy sprays restored at rest');
+   assert.ok(await page.evaluate(()=>{
+    const {camera,layers:{vegetation}}=neuchatel;
+    const crowns=vegetation.children.filter(o=>o.name==='Deciduous trees'||o.name==='Conifers');
+    const settled=crowns.map(o=>o.geometry);
+    vegetation.updateCrowns(camera,false);
+    return crowns.some(o=>o.geometry.index.count===24)&&crowns.every((o,i)=>o.geometry===settled[i]);
+   }),'canopy detail restored by distance at rest');
    const settled=await capture();
    await page.waitForTimeout(300);
    assert.equal((await capture()).frame,settled.frame,'flight stopped rendering at full quality');
@@ -406,11 +411,12 @@ try{
  recovery.on('request',request=>{
   const path=new URL(request.url()).pathname;
   phoneAssets.push(path);
-  if(['/data/geography.json','/data/terrain-core.json','/data/buildings.bin'].includes(path))retries.push(path);
+  if(['/data/geography.json','/data/terrain-core.json','/data/buildings.bin','/data/vegetation.json'].includes(path))retries.push(path);
  });
  await recovery.route('**/phone/data/centre.webp',route=>route.fulfill({body:'invalid image'}));
  await recovery.route('**/ground-*.pack',route=>route.fulfill({body:'invalid gzip'}));
  await recovery.route('**'+packPath('geography.json'),route=>route.abort());
+ await recovery.route('**'+packPath('vegetation.json'),route=>route.fulfill({body:gzipSync('bad')}));
  await recovery.route('**'+packPath('terrain-core.json'),route=>route.fulfill({body:gzipSync('invalid grid')}));
  await recovery.route('**'+packPath('buildings.bin'),route=>route.fulfill({
   body:readFileSync('dist'+packPath('buildings.bin')).subarray(0,-8)
@@ -424,7 +430,8 @@ try{
  assert.ok(phoneAssets.includes('/phone/data/centre.webp')&&phoneAssets.includes('/data/centre.jpg'));
  assert.ok(!phoneAssets.some(path=>path.includes('/architecture-')));
  assert.equal(await recovery.evaluate(()=>!!neuchatel.layers.buildings.getObjectByName('caves solid')),false);
- assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json','/data/terrain-core.json']);
+ assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json','/data/terrain-core.json','/data/vegetation.json']);
+ assert.equal(await recovery.evaluate(()=>neuchatel.layers.vegetation.userData.count),cases[0][3]);
  assert.equal(await recovery.evaluate(()=>neuchatel.layers.buildings.userData.count),cases[0][0]);
  await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
  // Advance one frame to Port, halfway through the four legs by waypoint.

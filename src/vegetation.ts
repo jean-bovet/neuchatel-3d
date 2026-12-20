@@ -1,40 +1,82 @@
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {phone} from './phone';
 import {sampleHeight,type Geography} from './geography';
 import {createCanopyGeometry,createLeafTexture,leafLight} from './foliageGeometry';
 import {lawn as jardin} from './places/jardinData';
 
 export const foliageTime={value:0};
-interface Vegetation {forests:number[][][];trees:number[][];vineyards:number[][][]}
+// Four intersecting sprays retain a silhouette from above and at street
+// level. Use the inner part of the same leaf map for denser coverage.
+function distantCrown(){
+ const cards=[0,1,2,3].map(i=>{
+  const card=new THREE.PlaneGeometry(1.52,1.62);
+  if(i===3)card.rotateX(-Math.PI/2);
+  else card.rotateY(i*Math.PI/3);
+  const {uv,position:p}=card.attributes;
+  const tint=new THREE.BufferAttribute(new Float32Array(12),3);
+  for(let j=0;j<4;j++){
+   uv.setXY(j,.14+.72*uv.getX(j),.14+.72*uv.getY(j));
+   const h=.5+.55*p.getY(j);
+   tint.setXYZ(j,.51+h*.81,.63+h*.57,.55+h*.424);
+  }
+  return card.setAttribute('color',tint);
+ });
+ return mergeGeometries(cards);
+}
+
+// One unit-height scaffold per tree, including forks in the nearest tier.
+function scaffold(){
+ const stem=new THREE.CylinderGeometry(.015,.025,.58,5,1,true).translate(0,.27,0);
+ const limbs=[0,1,2].map(j=>{
+  const angle=j*2.0944,r=.14+.022*j;
+  const v=new THREE.Vector3(Math.cos(angle)*r,.242+j*.023,Math.sin(angle)*r);
+  const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());
+  return new THREE.CylinderGeometry(.005,.015,v.length(),5,1,true)
+   .applyQuaternion(q).translate(v.x/2,.286+.042*j+v.y/2,v.z/2);
+ });
+ return {stem,branched:mergeGeometries([stem,...limbs])};
+}
+interface Vegetation {survey?:number[][];forests:number[][][];trees:number[][];vineyards:number[][][]}
 interface Bounds {bounds:number[]}
 // Exclude generated trees along the mapped right of way. Actual tree points
 // take precedence over these estimated widths. Grid buckets limit startup cost.
-function streetClearance(g:Geography){
+function spatialIndex(){
  const cells=new Map<number,number[][]>();
+ const cell=(v:number)=>Math.floor(v/32);
  const key=(x:number,z:number)=>x*65536+z;
+ return {
+  insert(x:number,z:number,u:number,v:number,r:number,item:number[]){
+   for(let a=cell(Math.min(x,u)-r);a<=cell(Math.max(x,u)+r);a++)
+    for(let b=cell(Math.min(z,v)-r);b<=cell(Math.max(z,v)+r);b++){
+     const id=key(a,b);
+     if(!cells.has(id))cells.set(id,[]);
+     cells.get(id)!.push(item);
+    }
+  },
+  at:(x:number,z:number)=>cells.get(key(cell(x),cell(z)))
+ };
+}
+function streetClearance(g:Geography){
+ const streets=spatialIndex();
  for(const road of g.roads){
   if((road.tunnel&&road.tunnel!=='no')||(road.bridge&&road.bridge!=='no'))continue;
   const r=/path|steps|footway|cycleway/.test(road.kind)?1.65:/primary|secondary|trunk/.test(road.kind)?6.3:3.7;
   for(let i=1;i<road.points.length;i++){
    const [x,z]=road.points[i-1],[u,v]=road.points[i];
-   const part=[x,z,u-x,v-z,r*r];
-   for(let a=Math.floor((Math.min(x,u)-r)/32);a<=Math.floor((Math.max(x,u)+r)/32);a++)
-    for(let b=Math.floor((Math.min(z,v)-r)/32);b<=Math.floor((Math.max(z,v)+r)/32);b++){
-     const cell=key(a,b);
-     if(!cells.has(cell))cells.set(cell,[]);
-     cells.get(cell)!.push(part);
-    }
+   streets.insert(x,z,u,v,r,[x,z,u-x,v-z,r*r]);
   }
  }
- return (x:number,z:number)=>cells.get(key(Math.floor(x/32),Math.floor(z/32)))?.some(([a,b,u,v,r])=>{
+ return (x:number,z:number)=>streets.at(x,z)?.some(([a,b,u,v,r])=>{
   const t=THREE.MathUtils.clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
   return (x-a-u*t)**2+(z-b-v*t)**2<r;
  });
 }
 function inside(x:number,z:number,p:number[][]){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
 export function createVegetation(g:Geography,data:Vegetation,buildings:{buildings:Bounds[]}){
- const occupied=new Map<string,number[][]>();
- for(const {bounds:b} of buildings.buildings){for(let x=Math.floor((b[0]-3)/30);x<=Math.floor((b[3]+3)/30);x++)for(let z=Math.floor((b[2]-3)/30);z<=Math.floor((b[5]+3)/30);z++){const key=`${x},${z}`;if(!occupied.has(key))occupied.set(key,[]);occupied.get(key)!.push(b);}}
- const hitsBuilding=(x:number,z:number)=>(occupied.get(`${Math.floor(x/30)},${Math.floor(z/30)}`)||[]).some(b=>x>b[0]-3&&x<b[3]+3&&z>b[2]-3&&z<b[5]+3);
+ const occupied=spatialIndex();
+ for(const {bounds:b} of buildings.buildings)occupied.insert(b[0],b[2],b[3],b[5],3,b);
+ const hitsBuilding=(x:number,z:number)=>occupied.at(x,z)?.some(b=>x>b[0]-3&&x<b[3]+3&&z>b[2]-3&&z<b[5]+3);
  let seed=71;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  const locations:number[][]=[];const used=new Set<string>();
  // The esplanade's mapped planters and promenade have their own scaled crowns.
@@ -44,19 +86,40 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   (x>107&&x<281&&Math.abs((x-116)*.54346+(z-194)*.83945+17.68)<5.1)||
   (x>-69&&x<99&&z>(x<1?130:175-x*.055)&&z<193)||
   (x>385&&x<690&&z<-182&&z>-440&&inside(x,z,jardin));
- const onStreet=streetClearance(g);
- function add(x:number,z:number,forest=false,mapped=false){
-  const t=g.terrain;
-  if(x<t.minX||z<t.minZ||x>t.minX+t.width||z>t.minZ+t.depth||managedPlanting(x,z)||hitsBuilding(x,z))return;
-  if(!mapped&&onStreet(x,z))return;
+ const onStreet=streetClearance(g),t=g.terrain;
+ // Leave a tree spacing around measured crowns, including between peaks
+ // in woods. Only fill gaps large enough for an estimated adult tree.
+ const measured=spatialIndex();
+ function reserve(x:number,z:number,r:number){
+  const gap=r+8;
+  measured.insert(x,z,x,z,gap,[x,z,gap*gap]);
+ }
+ const covered=(x:number,z:number)=>measured.at(x,z)?.some(([a,b,r])=>(x-a)**2+(z-b)**2<r);
+ function add(x:number,z:number,forest=false,mapped=false,height=0,radius=0){
+  if(x<t.minX||z<t.minZ||x>t.minX+t.width||z>t.minZ+t.depth||managedPlanting(x,z))return;
+  // Reviewed peaks already passed the roof and road masks. Rectangular
+  // bounds would remove real courtyard trees inside the surrounding blocks.
+  if(!height&&hitsBuilding(x,z))return;
+  if(!mapped&&(onStreet(x,z)||covered(x,z)))return;
   const key=`${Math.round(x/5)},${Math.round(z/5)}`;
-  if(used.has(key))return;
+  if(!height&&used.has(key))return;
   const y=sampleHeight(g,x,z,true);
   if(y<.6)return;
-  used.add(key);locations.push([x,y,z,forest?1:0]);
+  used.add(key);locations.push([x,y,z,forest?1:0,height,radius]);
  }
- for(const [x,z] of data.trees)add(x,z,false,true);
- for(const poly of [...g.parks||[],...data.forests]){const forest=data.forests.includes(poly);const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const minX=Math.max(g.terrain.minX,Math.min(...xs)),maxX=Math.min(g.terrain.minX+g.terrain.width,Math.max(...xs));const minZ=Math.max(g.terrain.minZ,Math.min(...zs)),maxZ=Math.min(g.terrain.minZ+g.terrain.depth,Math.max(...zs));const step=forest?19:14;for(let x=minX;x<maxX;x+=step)for(let z=minZ;z<maxZ;z+=step){const px=x+random()*step,pz=z+random()*step;if(locations.length<26000&&inside(px,pz,poly))add(px,pz,forest);}}
+ // Rows contain either a new position and dimensions, a mapped index
+ // and dimensions, or just an index reserved for a handcrafted tree.
+ const mapped=data.trees.slice();
+ for(const row of data.survey||[]){
+  const [i,h,r]=row;
+  const [x,z,height,radius]=row.length===4?row:[...data.trees[i],h,r];
+  if(row.length!==4)delete mapped[i];
+  reserve(x,z,radius||4);
+  if(height)add(x,z,false,true,height,radius);
+ }
+ mapped.forEach(([x,z])=>add(x,z,false,true));
+ const limit=locations.length+26000;
+ for(const poly of [...g.parks||[],...data.forests]){const forest=data.forests.includes(poly);const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const minX=Math.max(t.minX,Math.min(...xs)),maxX=Math.min(t.minX+t.width,Math.max(...xs));const minZ=Math.max(t.minZ,Math.min(...zs)),maxZ=Math.min(t.minZ+t.depth,Math.max(...zs));const step=forest?19:14;for(let x=minX;x<maxX;x+=step)for(let z=minZ;z<maxZ;z+=step){const px=x+random()*step,pz=z+random()*step;if(locations.length<limit&&inside(px,pz,poly))add(px,pz,forest);}}
  const group=new THREE.Group(),dummy=new THREE.Object3D();
  const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,map:createLeafTexture(),alphaTest:.4,side:THREE.DoubleSide,vertexColors:true});
  material.onBeforeCompile=s=>{s.uniforms.uFoliageTime=foliageTime;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uFoliageTime;').replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -77,58 +140,58 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   full.setAttribute('color',tint);
   // Thin the sprays across all heights, keeping the same outline and tint.
   const far=full.clone();
-  far.setIndex(Array.from(full.index!.array).filter((_,i)=>Math.floor(i/6)%2===0));
+  far.setIndex(Array.from(full.index!.array).filter((_,i)=>Math.floor(i/6)%(phone?5:2)===0));
   return {full,far};
  });
  // Local batches let the frustum discard entire hillsides behind the camera.
  const cells=new Map<string,{kind:number;count:number}>();
+ // Wider batches reduce draw calls on small screens. Switch those batches
+ // to the next detail tier earlier to offset the larger visible area.
+ const patchSize=phone?680:480;
  const patchKeys=locations.map(([x,,z],i)=>{
-  const kind=species[i],key=kind+'/'+Math.floor(x/480)+'/'+Math.floor(z/480);
+  const kind=species[i],key=kind+'/'+Math.floor(x/patchSize)+'/'+Math.floor(z/patchSize);
   const cell=cells.get(key)??{kind,count:0};
   cell.count++;cells.set(key,cell);
   return key;
  });
+ const distant=distantCrown(),{stem,branched}=scaffold();
+ const bark=new THREE.MeshStandardMaterial({color:0x6d604e});
  const patches=new Map(Array.from(cells,([key,{kind,count}])=>{
   const {full,far}=templates[kind];
   const crown=new THREE.InstancedMesh(full,material,count);
   crown.name=kind?'Conifers':'Deciduous trees';
   crown.count=0;crown.castShadow=true;crown.userData.excludeFromAO=true;
-  group.add(crown);
-  return [key,{crown,full,far}] as const;
+  const trunks=new THREE.InstancedMesh<THREE.BufferGeometry>(stem,bark,count);
+  trunks.castShadow=trunks.receiveShadow=true;
+  group.add(crown,trunks);
+  return [key,{crown,trunks,full,far}] as const;
  }));
- const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.3,1,5),new THREE.MeshStandardMaterial({color:0x6d604e}),locations.length);
- const forked=locations.map(([x,,z,forest])=>!forest&&x>-1200&&x<1590&&z> -876&&z<299);
- const forks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.34,1,1,5,1,true),trunks.material,forked.filter(Boolean).length*3);
- forks.name='Park tree branches';forks.count=0;
- const axis=new THREE.Vector3(0,1,0),limb=new THREE.Vector3(),branch=new THREE.Object3D();
- locations.forEach(([x,y,z,forest],i)=>{
+ const box=templates[0].full.boundingBox!,extent=box.getSize(new THREE.Vector3());
+ locations.forEach(([x,y,z,forest,height,radius],i)=>{
   // A position seed keeps adjacent trees stable when editing a path.
   seed=(Math.imul(Math.round(x*10),73856093)^Math.imul(Math.round(z*10),19349663))>>>0;
-  const h=(forest?11:7)+random()*(forest?10:7);
-  const kind=species[i],{crown}=patches.get(patchKeys[i])!,index=crown.count++;
+  const h=height||(forest?11:7)+random()*(forest?10:7);
+  const kind=species[i],{crown,trunks}=patches.get(patchKeys[i])!,index=crown.count++;
   // Illustrative forms, not a botanical inventory. Keep neighbouring
   // groups related, with a mix of spreading planes and upright lime trees.
   const plane=!kind&&Math.sin(x*.065+z*.031)+random()>.36;
-  const spread=kind?.23:plane?.405+random()*.095:.295+random()*.085;
+  const spread=radius?radius/h:kind?.23:plane?.405+random()*.095:.295+random()*.085;
   const rise=kind?.53:plane?.30+random()*.069:.37+random()*.096;
   dummy.rotation.y=random()*Math.PI*2;
   dummy.position.set(x,y+h*(kind?.61:plane?.68:.72),z);
   dummy.scale.set(h*spread,h*rise,h*spread*(.78+random()*.33));
+  if(height){
+   // Fit the actual template to the survey envelope, keeping the lower
+   // crown at the fork and reusing the same transform for all LODs.
+   dummy.scale.set(2*radius/extent.x,.62*h/extent.y,2*radius/extent.z);
+   dummy.position.y=y+h-box.max.y*dummy.scale.y;
+  }
   dummy.updateMatrix();crown.setMatrixAt(index,dummy.matrix);
   const hue=(kind?.339:plane?.226:.194)+random()*.045;
   crown.setColorAt(index,new THREE.Color().setHSL(hue,kind?.31:.36+random()*.18,
    (kind?.135:plane?.201:.224)+random()*.079));
-  dummy.position.y=y+h*.28-.12;dummy.scale.set(h*.084,h*.56+.24,h*.084);
-  dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
-  if(forked[i])for(let j=0;j<3;j++){
-   const angle=dummy.rotation.y+j*2.0944+i*.131;
-   const r=h*spread*(.41+.07*j);
-   limb.set(Math.cos(angle)*r,h*(.242+j*.023),Math.sin(angle)*r);
-   branch.position.set(x,y+h*(.286+.042*j),z).addScaledVector(limb,.5);
-   branch.scale.set(.015*h,limb.length(),.015*h);
-   branch.quaternion.setFromUnitVectors(axis,limb.normalize());
-   branch.updateMatrix();forks.setMatrixAt(forks.count++,branch.matrix);
-  }
+  dummy.position.y=y;dummy.scale.setScalar(h);
+  dummy.updateMatrix();trunks.setMatrixAt(index,dummy.matrix);
  });
  // Keep the forest edges irregular without moving any surveyed trees.
  // Small groups reuse the moving-view crown geometry and light model.
@@ -139,7 +202,7 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   if(!forest||y<38||Math.sin(x*.28+z*.11)<.33)continue;
   for(let i=0;i<3&&undergrowth.count<1800;i++){
    const a=x+z+i*.87,u=x+Math.sin(a)*4,v=z+Math.cos(a)*4;
-   if(onStreet(u,v)||hitsBuilding(u,v)||managedPlanting(u,v))continue;
+   if(covered(u,v)||onStreet(u,v)||hitsBuilding(u,v)||managedPlanting(u,v))continue;
    const r=1.26+.58*Math.cos(u*2+v);
    dummy.position.set(u,sampleHeight(g,u,v,true)+r*.41,v);
    dummy.rotation.y=a;dummy.scale.set(1.6*r,r,1.24*r);dummy.updateMatrix();
@@ -148,17 +211,22 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   }
  }
  if(undergrowth.count)group.add(undergrowth);
- for(const {crown} of patches.values())crown.computeBoundingSphere();
+ for(const {crown,trunks} of patches.values()){
+  // Spheres overlap the next block on rectangular patches. Use the
+  // nearest edge of the actual trees for detail, spheres for culling.
+  crown.computeBoundingBox();
+  crown.computeBoundingSphere();
+  trunks.computeBoundingSphere();
+ }
  function updateCrowns(camera:THREE.PerspectiveCamera,moving:boolean){
-  const scale=Math.tan(camera.fov*Math.PI/360)/.445;
-  for(const {crown,full,far} of patches.values()){
-   const distance=crown.boundingSphere!.distanceToPoint(camera.position)*scale;
-   crown.geometry=moving&&distance>(crown.geometry===far?185:225)?far:full;
+  const scale=Math.tan(camera.fov*Math.PI/360)/.445*(phone?1.9:1);
+  for(const {crown,trunks,full,far} of patches.values()){
+   const distance=crown.boundingBox!.distanceToPoint(camera.position)*scale;
+   crown.geometry=distance>(moving?470:760)?distant:distance>(moving?95:210)?far:full;
+   trunks.visible=distance<(moving?330:500);
+   trunks.geometry=crown.geometry===full?branched:stem;
   }
  }
- // Keep the canopy shadow connected to the ground even with occlusion off.
- trunks.castShadow=true;
- trunks.receiveShadow=forks.receiveShadow=true;
- group.add(trunks,forks);group.userData.count=locations.length;
+ group.userData.count=locations.length;
  return Object.assign(group,{updateCrowns});
 }

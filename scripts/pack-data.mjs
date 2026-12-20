@@ -3,13 +3,13 @@ import sharp from 'sharp';
 import {gzipSync,gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-import {encodeGrid,encodeBuildings} from './map-encoding.mjs';
+import {encodeGrid,encodeBuildings,encodePlants} from './map-encoding.mjs';
 import {stable} from './budgets.mjs';
 
 // Static preview hosts do not have to set Content-Encoding. The viewer
 // streams the compressed payload and retains the original files as fallback.
 const server=await createServer({configFile:false,server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
-const {grids,unpackGrid,unpackBuildings}=await server.ssrLoadModule('/src/transport.ts');
+const {grids,unpackGrid,unpackBuildings,unpackPlants}=await server.ssrLoadModule('/src/transport.ts');
 await server.close();
 const prepare=process.argv.includes('--prepare');
 const root=prepare?'public':'dist';
@@ -23,13 +23,14 @@ let total=0,transferred=0;
 for(const name of names){
  const source=readFileSync(root+'/data/'+name);
  if(prepare){
-  const data=grids.includes(name)?encodeGrid(source):name==='buildings.bin'?encodeBuildings(source,manifest):source;
+  const data=name==='vegetation.json'?encodePlants(source):grids.includes(name)?encodeGrid(source):name==='buildings.bin'?encodeBuildings(source,manifest):source;
   writeFileSync(dir+'/'+name+'.pack',gzipSync(data,{level:9}));
  }
  const file=prepare?name+'.pack':files.find(f=>stable('assets/'+f)==='assets/'+name+'.pack');
  assert.ok(file,name);
  const packed=readFileSync(dir+'/'+file),decoded=gunzipSync(packed);
  if(grids.includes(name))assert.deepEqual(unpackGrid(name,decoded),JSON.parse(source),name);
+ else if(name==='vegetation.json')assert.deepEqual(unpackPlants(decoded),JSON.parse(source),name);
  else if(name==='buildings.bin')assert.ok(Buffer.from(unpackBuildings(decoded)).equals(source),name);
  else assert.ok(decoded.equals(source),name);
  total+=source.length;transferred+=packed.length;

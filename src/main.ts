@@ -252,7 +252,7 @@ async function init(){try{
  // The worker can assemble the surrounding mountains while we build the city.
  const regionalTerrain=createDistantTerrain(geography,ground);
  ground.add(geography.hill!,hill.terrain.geometry.attributes.position.array,true);
- const {group:landscape,districts}=createTerrain(geography,ground);
+ const {group:landscape,districts}=createTerrain(geography,ground,plants);
  layers.terrain=landscape;landscape.add(hill.terrain);
  const sheets=streetPlan.map(plan=>streetSheet(plan,districts.get(plan.tile)!));
  geography.surfaceAreaIds.add(1349177644); // footway through the paved market
@@ -272,9 +272,10 @@ async function init(){try{
  // Water, terrain and streets are ready. Overlap their shader requests with
  // building construction, but skip this if sky lighting is still pending.
  if(import.meta.env.PROD&&import.meta.env.VITE_PHONE_SKIES==='1'&&phone&&scene.environment)
-  pipeline.prewarm?.(Object.values(layers));
+  pipeline.prewarm(Object.values(layers));
  await stage('Preparing buildings and landmarks','buildings');
- layers.buildings=loadBuildings(district,geography,measured);
+ const buildings=loadBuildings(district,geography,measured);
+ layers.buildings=buildings.group;
  const prepared=await architecture();
  const placesStart=performance.now();
  const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,()=>{
@@ -322,6 +323,7 @@ async function init(){try{
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
  const trees=plantDistrict(district,geography,layers.vegetation);
  sceneDetail=(camera,moving,maximum,inMotion)=>{
+  buildings.updateTrim(camera,maximum);
   roadNetwork.updatePavements(camera.position);
   trees(camera,moving,maximum);
   vegetation.updateCrowns(camera,moving&&!maximum);
@@ -861,6 +863,16 @@ function renderCity(now:number,scripted=false,requested=true){
   (navigating?(movedFar||!byHand&&(!wasMoving||elapsed>=40)):(wasMoving||changed||!continuous.checked||now<until||elapsed>=100));
  wasMoving=navigating;
  sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high',moving);
+ if(firstFrame){
+  // Queue the first view's shaders together before any draw waits for linking.
+  const visible=new THREE.Group();
+  const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  layers.buildings.updateMatrixWorld();
+  layers.buildings.traverseVisible(o=>{
+   if(o instanceof THREE.Mesh&&frustum.intersectsObject(o))visible.children.push(o);
+  });
+  pipeline.prewarm([visible]);
+ }
  movingMirror=navigating;
  try{pipeline.render(moving,now);}finally{movingMirror=false;}
  return moving;

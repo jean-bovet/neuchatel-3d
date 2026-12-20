@@ -71,11 +71,11 @@ try{
    const {roads,terrain,water}=neuchatel.layers;
    const hill=terrain.getObjectByName('Hill relief').material.map;
    const junction=roads.getObjectByName('Pierre-à-Mazel').material;
-   return [water.getRenderTarget().samples,...[hill,junction.map,junction.roadTint].map(t=>
+   return [water.getRenderTarget().samples,...[terrain.userData.groundCover,hill,junction.map,junction.roadTint].map(t=>
     [t.format,t.type,t.generateMipmaps,t.image.width,t.image.height])];
   });
   const scale=device==='phone'?.5:1;
-  assert.deepEqual(pilot,[0,[RedFormat,UnsignedByteType,false,3136,2176],
+  assert.deepEqual(pilot,[0,[RedFormat,UnsignedByteType,false,2000,1340],[RedFormat,UnsignedByteType,false,3136,2176],
    [RGFormat,UnsignedByteType,true,2400*scale,1920*scale],
    [RGFormat,UnsignedByteType,true,1200*scale,960*scale]]);
   const sizes={'Bellevaux':[1900,1400],roulant:[1064,784],serrieres:[760,560],vauseyon:[760,560],
@@ -120,6 +120,7 @@ try{
      }
     });
     keep(scene.environment);keep(scene.background);
+    keep(neuchatel.layers.terrain.userData.groundCover);
     let geometryBytes=0,texturePixels=0;
     for(const buffer of buffers)geometryBytes+=buffer.count*(buffer.stride??buffer.itemSize)*buffer.array.BYTES_PER_ELEMENT;
     for(const texture of textures)texturePixels+=texture.image.width*texture.image.height;

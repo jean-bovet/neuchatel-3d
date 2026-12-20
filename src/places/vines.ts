@@ -4,8 +4,7 @@ import {Kit,type XY,stone,cream,iron,oak,glass} from './kit';
 import {front,sash} from './craft';
 import {mappedSheet} from './streets';
 
-// These two enclosed parcels are on the 20 m city grid, beyond the centre
-// and local insets. Follow the actual triangle, including on steep edges.
+// Match the 20 m grid triangles outside the insets.
 function ground(g:Geography,x:number,z:number){
  const t=g.terrain;
  const u=(x-t.minX)/20,v=(z-t.minZ)/20,i=Math.floor(u),j=Math.floor(v);
@@ -14,28 +13,41 @@ function ground(g:Geography,x:number,z:number){
  return (a+b<=1?shared+(1-a-b)*h[k]:h[k+1]*(1-b)+h[k+t.columns]*(1-a)+(a+b-1)*h[k+t.columns+1])-429;
 }
 
+// First mapped corner of each verified quadrilateral.
+function parcel([[x,z]]:number[][]){
+ return x===-1139.22&&z===400.71?1:x===-2493.2&&z===1081.58?2:x===2160.51&&z===-1724.08?3:0;
+}
+
+// Share inferred row spacing and alignment with the painted beds.
+function trellis([a,b,c,d]:number[][]){
+ const mix=(p:number[],q:number[],f:number):XY=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];
+ const rows=Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/2);
+ return Array.from({length:rows},(_,i)=>{
+  const t=(i+.5)/rows;
+  return [mix(a,b,t),mix(d,c,t)];
+ });
+}
+
 export function vineyards(g:Geography,parcels:number[][][],night:{value:number}){
  const result=new T.Group();
+ const foliage=new T.IcosahedronGeometry(1,1),material=new T.MeshStandardMaterial({roughness:.91});
  for(const polygon of parcels){
-  // Identify by mapped coordinates, independently of export order.
-  const evole=polygon.some(([x,z])=>Math.hypot(x+1139.22,z-400.71)<.1);
-  const west=polygon.some(([x,z])=>Math.hypot(x+2493.2,z-1081.58)<.1);
-  if(!evole&&!west)continue;
+  if(!parcel(polygon))continue;
   const k=new Kit(g);
-  const [a,b,c,d]=polygon;
-  const mix=(p:number[],q:number[],f:number):XY=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];
-  const rows=Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/2);
+  const [a,,,d]=polygon,rows=trellis(polygon);
   const length=Math.hypot(d[0]-a[0],d[1]-a[1]);
   const count=Math.floor((length-2)/1.08);
-  const leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({roughness:.91}),rows*count);
+  const leaves=new T.InstancedMesh(foliage,material,rows.length*count);
   leaves.name='Vine foliage';leaves.castShadow=true;
   const obj=new T.Object3D(),color=new T.Color();
-  for(let r=0;r<rows;r++){
-   const f=(r+.5)/rows,p=mix(a,b,f),q=mix(d,c,f);
+  for(const [r,[p,q]] of rows.entries()){
+   const point=(s:number)=>{
+    const t=(1+s*(length-2))/length,x=p[0]+(q[0]-p[0])*t,z=p[1]+(q[1]-p[1])*t;
+    return [x,z,ground(g,x,z)];
+   };
    const yaw=Math.atan2(p[1]-q[1],q[0]-p[0]);
    for(let i=0;i<count;i++){
-    const [x,z]=mix(p,q,(1+(i+.5)*(length-2)/count)/length);
-    const y=ground(g,x,z);
+    const [x,z,y]=point((i+.5)/count);
     obj.position.set(x,y+1.13+.12*k.random(),z);
     obj.rotation.set(.16*k.random(),yaw,.54*(k.random()-.5));
     obj.scale.set(.74,.5+k.random()*.29,.29+k.random()*.14);
@@ -46,10 +58,10 @@ export function vineyards(g:Geography,parcels:number[][][],night:{value:number})
    }
    const spans=Math.ceil(length/4);
    for(let i=0;i<=spans;i++){
-    const [x,z]=mix(p,q,(1+i*(length-2)/spans)/length),y=ground(g,x,z);
+    const [x,z,y]=point(i/spans);
     k.post([x,y+.8,z],.057,.045,1.93,0x78563c,6);
     if(i===0)continue;
-    const [u,v]=mix(p,q,(1+(i-1)*(length-2)/spans)/length),w=ground(g,u,v);
+    const [u,v,w]=point((i-1)/spans);
     for(const h of [.61,1.33])k.bar([x,y+h,z],[u,w+h,v],.016,iron,4);
    }
   }
@@ -59,17 +71,14 @@ export function vineyards(g:Geography,parcels:number[][][],night:{value:number})
 }
 
 function beds(ctx:CanvasRenderingContext2D,polygon:number[][]){
- const [a,b,c,d]=polygon;
  ctx.beginPath();
  for(const [x,z] of polygon)ctx.lineTo(x,z);
  ctx.fillStyle='#7b874e';ctx.fill();
  ctx.lineWidth=.52;ctx.strokeStyle='#b5a077';ctx.stroke();
- const rows=Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/2);
- for(let i=0;i<rows;i++){
-  const t=(i+.5)/rows;
+ for(const [p,q] of trellis(polygon)){
   ctx.beginPath();
-  ctx.moveTo(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);
-  ctx.lineTo(d[0]+(c[0]-d[0])*t,d[1]+(c[1]-d[1])*t);
+  ctx.moveTo(...p);
+  ctx.lineTo(...q);
   ctx.lineWidth=.85;ctx.strokeStyle='#816d4f';ctx.stroke();
  }
 }
@@ -82,8 +91,8 @@ export function vineyardPaths(g:Geography,parcels:number[][][]){
  const verge=west.getContext('2d')!;
  verge.setTransform(4,0,0,4,2630*4,-990*4);
  for(const polygon of parcels){
-  if(polygon.some(([x,z])=>Math.hypot(x+1139.22,z-400.71)<.1))beds(ctx,polygon);
-  if(polygon.some(([x,z])=>Math.hypot(x+2493.2,z-1081.58)<.1))beds(verge,polygon);
+  if(parcel(polygon)===1)beds(ctx,polygon);
+  if(parcel(polygon)===2)beds(verge,polygon);
  }
  ctx.beginPath();
  for(const [x,z] of [[-1110,400],[-1092,390],[-1081,409],[-1100,417]])ctx.lineTo(x,z);

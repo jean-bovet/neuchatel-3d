@@ -22,7 +22,7 @@
    "assets/historic-surfaces.json.pack": 2508,
    "assets/hochberg-gabd.jpg": 1262489,
    "assets/index.css": 17200,
-   "assets/index.js": 1363000,
+   "assets/index.js": 1364000,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/landmarks.json.pack": 91403,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
@@ -32,7 +32,7 @@
    "assets/terrain-core.json.pack": 154524,
    "assets/terrainWorker.js": 96232,
    "assets/vauseyon.json.pack": 25930,
-   "assets/vegetation.json.pack": 21085,
+   "assets/vegetation.json.pack": 300000,
    "credits.html": 13272,
    "data/REGIONAL_CREDITS.txt": 1105,
    "data/REGIONAL_IMAGERY.md": 1295,
@@ -66,9 +66,9 @@
    "data/toits.webp": 2431448,
    "data/vauseyon.json": 189621,
    "data/vauseyon.webp": 920489,
-   "data/vegetation.json": 120005,
+   "data/vegetation.json": 1730000,
    "index.html": 7581,
-   "map-source.json": 11488000,
+   "map-source.json": 13095000,
    "phone/assets/hochberg-gabd.webp": 167444,
    "phone/data/bellevaux.webp": 316819,
    "phone/data/centre.webp": 179372,
@@ -94,13 +94,13 @@
    "places/portal.webp": 2699,
    "places/roofs.webp": 15635,
    "share.jpg": 199000,
-   "(total)": 97993552
+   "(total)": 100300000
   },
   "gzip": {
    "assets/architectureWorker.js": 1400,
    "assets/benchmark.js": 1660,
    "assets/index.css": 4600,
-   "assets/index.js": 461000,
+   "assets/index.js": 462100,
    "assets/terrainWorker.js": 29149,
    "credits.html": 5647,
    "index.html": 3232
@@ -269,16 +269,16 @@
     "textures": 71,
     "programs": 78,
     "geometryBytes": 368608448,
-    "texturePixels": 102203548
+    "texturePixels": 104883548
    },
    "panorama": {
     "drawCalls": 1548,
     "triangles": 18699033,
     "geometries": 598,
-    "textures": 89,
+    "textures": 90,
     "programs": 91,
     "geometryBytes": 368597906,
-    "texturePixels": 102203548
+    "texturePixels": 104883548
    }
   },
   "phone": {
@@ -289,7 +289,7 @@
     "textures": 33,
     "programs": 52,
     "geometryBytes": 209784843,
-    "texturePixels": 44293102
+    "texturePixels": 46973102
    },
    "panorama": {
     "drawCalls": 379,
@@ -298,7 +298,7 @@
     "textures": 45,
     "programs": 61,
     "geometryBytes": 209774301,
-    "texturePixels": 44293102
+    "texturePixels": 46973102
    }
   }
  }

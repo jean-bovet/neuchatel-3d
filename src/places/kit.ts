@@ -3,6 +3,7 @@ import {glazing} from '../glazing';
 import {registerLamp,litGround} from '../cityLight';
 import {Batch,cylinder,unitBox} from './batch';
 import {asphaltFinish} from './ground';
+import {groundCover,tint} from '../green';
 import {crossingUniform,crossingPaint} from './crossings';
 import {sampleHeight,type Geography} from '../geography';
 import type {PreparedPlace} from './architecture';
@@ -126,6 +127,8 @@ export class Kit {
     geometry.setAttribute('color',new T.BufferAttribute(baked.color,3,baked.color instanceof Uint16Array));
    }
    const mesh=new T.Mesh(geometry,finish(name,kind,night,pool));
+   // These batches use world coordinates, including their bounding spheres.
+   if(pool&&!name.endsWith(' paving')&&(kind==='solid'||kind==='pane'||kind==='glass'))mesh.userData.facadeDetail=true;
    mesh.name=name+' '+kind;mesh.castShadow=!name.endsWith(' paving')&&(kind==='solid'||kind==='leaves');mesh.receiveShadow=true;
    group.add(mesh);
   }
@@ -169,11 +172,20 @@ function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes
      diffuseColor.rgb*=1.+stone*(visible*((block-.5)*.095-.19*(1.-bed.x*bed.y))
       +.19*(pores-.5)*(1.-smoothstep(.012,.045,length(fwidth(p))))-.035);
     `);
+    if(paving)s.fragmentShader=groundCover+s.fragmentShader;
     if(kind==='asphalt')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
      vec2 roadXZ=vPlace.xz;
      ${asphaltFinish}
      if(allowCrossings&&tarmac>.5){${crossingPaint}}
+     ${paving?`
+     if(${tint(0x758f45,true)}||${tint(0x778d46,true)})
+      diffuseColor.rgb=turf(vColor.rgb,roadXZ,footprint,1.);
+     else if(${tint(0x66573d)})
+      diffuseColor.rgb=looseGround(vColor.rgb,roadXZ,footprint,0.);
+     else if(${tint(0xbdae93)})
+      diffuseColor.rgb=looseGround(vColor.rgb,roadXZ,footprint,1.);
+     `:''}
     `);
     else if(paving)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
@@ -191,7 +203,14 @@ function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes
      vec2 inset=smoothstep(vec2(.008),vec2(.043)+pixel*.53,edge);
      float seam=1.-inset.x*inset.y;
      float bevel=(1.-inset.y)*sign(.5-fract(paver.y));
-     diffuseColor.rgb*=1.+visible*((noise-.5)*.19-.36*seam+.105*bevel);
+     // Esplanade beds (#6b894a) and Jardin walks (#c7bda8) use the same
+     // geometry batch as paving. Skip the joints on these two finishes.
+     float span=length(fwidth(vPlace.xz));
+     if(${tint(0x6b894a)})
+      diffuseColor.rgb=turf(diffuseColor.rgb,vPlace.xz,span,1.);
+     else if(${tint(0xc7bda8)})
+      diffuseColor.rgb=looseGround(diffuseColor.rgb,vPlace.xz,span,1.);
+     else diffuseColor.rgb*=1.+visible*((noise-.5)*.19-.36*seam+.105*bevel);
      if(upright)diffuseColor.rgb*=mix(vec3(.36,.4,.32),vec3(1.),smoothstep(.23,.89,vPlace.y+.12*noise));
     `);
     s.fragmentShader='varying vec3 vPlace;uniform float uDusk;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>

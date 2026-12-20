@@ -31,20 +31,20 @@ try{
   await ready();
   await rest();
   await check('Gare');
-  // The reduced conifer template is first drawn while moving, after the
-  // city's arrays were marked for release, and leaves when motion ends.
-  const full=await page.evaluate(()=>{
-   const count=neuchatel.scene.getObjectByName('Conifers').geometry.index.count;
-   neuchatel.goTo('harbour');
-   return count;
-  });
-  await page.waitForFunction(full=>neuchatel.layers.vegetation.children
-   .some(o=>o.name==='Conifers'&&o.geometry.index.count<full),full);
+  // Visit another set of patches after static vertex arrays were released.
+  const tiers=()=>page.evaluate(()=>neuchatel.layers.vegetation.children
+   .filter(o=>o.name==='Deciduous trees'||o.name==='Conifers')
+   .map(o=>o.geometry.index.count));
+  const gare=await tiers();
+  assert.ok(gare.includes(240)&&gare.includes(24),'Near and distant crowns at rest');
+  await page.evaluate(()=>neuchatel.goTo('harbour'));
+  await page.waitForFunction(previous=>neuchatel.layers.vegetation.children
+   .filter(o=>o.name==='Deciduous trees'||o.name==='Conifers')
+   .some((o,i)=>o.geometry.index.count!==previous[i]),gare);
   await rest();
   await page.evaluate(()=>neuchatel.goTo('gare'));
   await rest();
-  assert.ok(await page.evaluate(full=>neuchatel.layers.vegetation.children
-   .every(o=>o.name!=='Conifers'||o.geometry.index.count===full),full),'Full crowns at rest');
+  assert.deepEqual(await tiers(),gare,'Same crown detail after returning to Gare');
   await check('Crowns');
   const before=await page.evaluate(()=>neuchatel.camera.position.toArray());
   const reloaded=page.waitForEvent('load');

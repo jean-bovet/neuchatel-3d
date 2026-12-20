@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import {grids,unpackGrid,unpackBuildings} from './transport';
+import {grids,unpackGrid,unpackBuildings,unpackPlants} from './transport';
 
 // Vite fingerprints the compressed bytes. Only these immutable URLs can
 // safely reuse an expired HTTP cache entry, including in the terrain worker.
@@ -8,11 +8,12 @@ const packs=import.meta.glob<string>('../.generated/maps/*.pack',{eager:true,que
 // Time parsing independently of network transfer and streaming decompression.
 export async function cityJson<T>(path:string):Promise<T>{
  const name=path.slice(6);
- if(grids.includes(name)){
-  const grid=await readPack(path,bytes=>unpackGrid(name,bytes));
+ const structured=grids.includes(name)||name==='vegetation.json';
+ if(structured){
+  const grid=await readPack(path,name==='vegetation.json'?unpackPlants:bytes=>unpackGrid(name,bytes));
   if(grid)return grid;
  }
- const response=grids.includes(name)?await fetch(path):await cityData(path);
+ const response=structured?await fetch(path):await cityData(path);
  if(!response.ok)throw Error('Missing city data for '+path);
  const text=await response.text();
  const start=performance.now();

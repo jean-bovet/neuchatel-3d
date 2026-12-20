@@ -28,19 +28,18 @@ export default defineConfig({
  },{
   name:'three-shaders',
   apply:'build',
+  enforce:'pre',
   async transform(code,id){
    // Only static GLSL literals. Leave interpolations, escaped strings and
    // exact-match shader replacement patterns untouched.
-   if(id.endsWith('/src/buildingMaterials.ts')){
-    return {code:code.replace(/(const (?:fragmentDeclarations|wallColor|roofColor)\s*=\s*)`([^`$\\]*)`/g,
+   if(id.includes('/src/')&&id.endsWith('.ts')){
+    const literal=/(const (?:fragmentDeclarations|wallColor|roofColor|glazing|groundCover|vegetatedGround|asphaltFinish|crossingPaint)\s*=\s*|fragmentShader\s*[:=]\s*|\.replace\('#include <\w+>',\s*)`([^`$\\]*)`/g;
+    return {code:code.replace(literal,
      (_,prefix,source)=>prefix+JSON.stringify(compactShader(source))),map:null};
    }
-   if(id.endsWith('/src/water.ts')){
-    return {code:code.replace(/(material\.fragmentShader\s*=\s*)`([^`$\\]*)`/,
-     (_,prefix,source)=>prefix+JSON.stringify(compactShader(source))),map:null};
-   }
-   if(id.endsWith('/three/build/three.module.js')||id.includes('/three/examples/jsm/shaders/')){
-    const chunks=code.replace(/^(var \w+ = )(".*\\n.*");$/gm,(_,prefix,value)=>
+   if(id.endsWith('/three/build/three.module.js')||id.includes('/three/examples/jsm/shaders/')||id.endsWith('/three/examples/jsm/objects/Sky.js')){
+    // Three exports the complete shaders as const vertex$N / fragment$N.
+    const chunks=code.replace(/^((?:var \w+|const (?:vertex|fragment)(?:\$\d+)?) = )(".*\\n.*");$/gm,(_,prefix,value)=>
      prefix+JSON.stringify(compactShader(JSON.parse(value)))+';');
     return {code:chunks.replace(/\/\* glsl \*\/`([^`]*)`/g,(match,source)=>
      source.includes('${')?match:'`'+compactShader(source)+'`'),map:null};
