@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import {packColors,packNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
+import {network,type Audit} from './places/network';
+import {nearbyPavements} from './places/pavements';
+import {partialCentre} from './places/centralRoads';
 import {litGround} from './cityLight';
 import {asphaltFinish} from './places/ground';
 import {inside} from './geography';
@@ -132,8 +135,9 @@ export function roadOffsets(points:number[][],width:number){
   return [(a[0]+b[0])*scale,(a[1]+b[1])*scale];
  });
 }
-export function createRoads(g:Geography){
+export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
  const positions:number[]=[],colors:number[]=[],edges:number[]=[],indices:number[]=[];
+ const {ways,mesh,radii}=network(g,ground,{positions,colors,edges,indices},audit);
  // Share just the diagonal of each quad. Keep independent normals and
  // paving coordinates across road edges, bends and changes of material.
  function quad(){
@@ -170,17 +174,24 @@ export function createRoads(g:Geography){
    // road crosses a street sheet, including on steep slopes.
    const approach=g.districts?.some(t=>(t.name==='bellevaux'||g.streetApproaches?.has(road.id!))&&
     (inside(t,from[0],from[1],-12)||inside(t,to[0],to[1],-12)));
+   const head=walking?radii.get(String(from))??0:0,tail=walking?radii.get(String(to))??0:0;
+   if(length<=head+tail)continue;
    const steps=Math.max(1,Math.ceil(length/(approach?2:local?3.1:10)));
    for(let step=0;step<steps;step++){
-    const point=(s:number)=>[THREE.MathUtils.lerp(from[0],to[0],s/steps),THREE.MathUtils.lerp(from[1],to[1],s/steps)];
+    const point=(s:number)=>{
+     const t=(head+(length-head-tail)*s/steps)/length;
+     return [THREE.MathUtils.lerp(from[0],to[0],t),THREE.MathUtils.lerp(from[1],to[1],t)];
+    };
     const a=point(step),b=point(step+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;
     if(g.districts?.some(tile=>inside(tile,a[0],a[1],3)))continue;
+    if(ways.has(road.id!)&&!partialCentre(road.id!,(a[0]+b[0])/2,(a[1]+b[1])/2))continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.
     if(road.id===1396034731&&Math.hypot((a[0]+b[0])/2+104.08,(a[1]+b[1])/2+747)<3)continue;
     const edge=(s:number,axis:number)=>THREE.MathUtils.lerp(offsets[i-1][axis],offsets[i][axis],s/steps);
     const nx=edge(step,0),nz=edge(step,1),mx=edge(step+1,0),mz=edge(step+1,1);
     const pts=[[a[0]+nx,a[1]+nz],[a[0]-nx,a[1]-nz],[b[0]+mx,b[1]+mz],[b[0]-mx,b[1]-mz]];
+    audit?.(road.id!,'legacy',l);
     quad();
     for(let j=0;j<4;j++){
      const [x,z]=pts[j];positions.push(x,sampleHeight(g,x,z)+.18,z);
@@ -209,7 +220,9 @@ export function createRoads(g:Geography){
  geo.computeVertexNormals();
  geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
  geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
- return streetMesh(geo);
+ const roads=streetMesh(geo);
+ roads.add(mesh);
+ return Object.assign(roads,{updatePavements:nearbyPavements(mesh)});
 }
 
 export function streetMesh(geo:THREE.BufferGeometry){
@@ -226,6 +239,12 @@ export function streetMesh(geo:THREE.BufferGeometry){
    vec2 roadXZ=st;
    ${asphaltFinish}
    float detail=1.-smoothstep(.075,.42,pixel);
+   // Negative transverse coordinates flag a divided paintable ribbon.
+   if(vStreet.z<0.){
+    float aa=max(.01,pixel*.38);
+    float stripe=max(abs(vStreet.z+10.)-.085,abs(mod(vStreet.w,7.)-3.5)-1.4);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.66,.59),detail*(1.-smoothstep(-aa,aa,stripe)));
+   }
    if(vStreet.z>0.){
     float kerb=1.-smoothstep(.205,.225+pixel,vStreet.z);
     float joint=1.-smoothstep(.005,.028+pixel,abs(vStreet.z-.245));

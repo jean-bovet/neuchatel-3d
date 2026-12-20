@@ -1,0 +1,170 @@
+import type {CameraGround} from '../cameraGround';
+import {inside,type Geography} from '../geography';
+import {roadOffsets} from '../terrain';
+import {Pavements} from './pavements';
+import {protectedCentre,partialCentre,centreGaps} from './centralRoads';
+import {undividedEast,noWalkEast} from './eastRoads';
+import {protectedWest,customWest} from './westRoads';
+
+type Road=Geography['roads'][number];
+type Arm={angle:number,way:Way,at:number,dir:number};
+type Way={road:Road,width:number,walk:number,paint:boolean,dist:number[],offset:number[][],
+ cuts:number[][][],gaps:number[],breaks:Set<number>};
+type Point={x:number,z:number,nx:number,nz:number,d:number};
+type Batch={positions:number[],colors:number[],edges:number[],indices:number[]};
+
+// Use distance along the complete way so a short OSM segment at a corner
+// doesn't restart the stripe pattern or shorten a pavement setback.
+function sample(w:Way,d:number):Point{
+ const {dist,offset,road:{points}}=w;
+ let i=1;
+ while(i<dist.length-1&&d>dist[i])i++;
+ const t=(d-dist[i-1])/(dist[i]-dist[i-1]||1);
+ const lerp=(a:number[][],j:number)=>a[i-1][j]+t*(a[i][j]-a[i-1][j]);
+ return {x:lerp(points,0),z:lerp(points,1),nx:lerp(offset,0),nz:lerp(offset,1),d};
+}
+
+function side(p:Point,s:number){
+ return {x:p.x+s*p.nx,z:p.z+s*p.nz,nx:p.nx*s,nz:p.nz*s,d:p.d};
+}
+
+// Outside the high-resolution insets a city-sized mask would be mostly
+// empty. Batch road ribbons instead and reuse the pilot kerb profile.
+export type Audit=(id:number,kind:'network'|'legacy',length:number)=>void;
+export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit){
+ const {positions,colors,edges,indices}=batch;
+ const ways=new Map<number,Way>(),nodes=new Map<string,Arm[]>(),radii=new Map<string,number>();
+ const paving=new Pavements();
+ const excluded=(r:Road,x:number,z:number)=>partialCentre(r.id!,x,z)||
+  (!protectedWest.has(r.id!)&&g.districts?.some(t=>inside(t,x,z,1.5)));
+ for(const road of g.roads){
+  const {points,kind,id}=road;
+  if(!id||points.length<2||road.bridge&&road.bridge!=='no'||road.tunnel&&road.tunnel!=='no')continue;
+  if(!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))continue;
+  if(g.surfaceAreaIds?.has(id)||protectedCentre.has(id)||id===31976953||
+     customWest.has(id)||(undividedEast.has(id)&&noWalkEast.has(id)))continue;
+  const major=/^(primary|secondary|tertiary)$/.test(kind);
+  const width=major?(kind==='tertiary'?3:3.5):kind==='residential'?2.63:kind==='service'?1.7:kind==='motorway'?3.5:2.1;
+  const dist=[0];
+  for(let i=1;i<points.length;i++)dist.push(dist[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+  const closed=String(points[0])===String(points.at(-1));
+  const walk=closed||noWalkEast.has(id)||protectedWest.has(id)||!major&&!/^(residential|living_street)$/.test(kind)?0:major?1.42:1.12;
+  const paint=major&&!closed&&!centreGaps.has(id)&&!undividedEast.has(id)&&!protectedWest.has(id);
+  const way:Way={road,width,walk,paint,dist,offset:roadOffsets(points,width),cuts:[[],[]],gaps:[],breaks:new Set(dist)};
+  ways.set(id,way);
+  points.forEach(([x,z],i)=>{
+   const key=String(points[i]),arms=nodes.get(key)??[];
+   for(const dir of [-1,1]){
+    const q=points[i+dir];
+    if(q&&Math.abs(dist[i+dir]-dist[i])>.02)arms.push({angle:Math.atan2(q[1]-z,q[0]-x),way,at:dist[i],dir});
+   }
+   nodes.set(key,arms);
+  });
+ }
+ const y=(x:number,z:number)=>ground.height(x,z)+.115;
+ function vertex(p:Point,stripe=0){
+  const i=positions.length/3;
+  positions.push(p.x,y(p.x,p.z),p.z);
+  colors.push(.122,.13,.125);
+  edges.push(stripe,p.d);
+  return i;
+ }
+ function curb(p:Point,width:number,rise=.12){
+  const scale=width/(Math.hypot(p.nx,p.nz)||1);
+  const dx=p.nx*scale,dz=p.nz*scale,h=y(p.x,p.z);
+  // Positive back heights lift the outer edge on uphill banks.
+  const delta=y(p.x+dx,p.z+dz)-h;
+  paving.add(p.x,h,p.z,p.d,dx,dz,rise,delta>.06?delta:Math.min(-.16,delta-.16));
+ }
+ function cut(a:Arm,s:number,length:number){
+  const {way:w,at,dir}=a;
+  const end=Math.max(0,Math.min(w.dist.at(-1)!,at+dir*length));
+  w.cuts[s*dir>0?1:0].push([Math.min(at,end),Math.max(at,end)]);
+  w.breaks.add(end);
+  return side(sample(w,end),s*dir);
+ }
+ // Sort the arms around a shared node. Each adjacent pair contributes
+ // one rounded corner, never a strip of pavement across the junction.
+ for(const [key,arms] of nodes){
+  if(!arms.length)continue;
+  const first=arms[0],center=sample(first.way,first.at);
+  if(excluded(first.way.road,center.x,center.z))continue;
+  radii.set(key,Math.max(...arms.map(a=>a.way.width)));
+  if(arms.length<2||arms.length===2&&arms[0].way===arms[1].way)continue;
+  arms.sort((a,b)=>a.angle-b.angle);
+  if(arms.filter(a=>a.way.road.kind!=='service').length>2)for(const {way,at} of arms)way.gaps.push(at);
+  for(let i=0;i<arms.length;i++){
+   const a=arms[i],b=arms[(i+1)%arms.length];
+   const angle=b.angle-a.angle+(i===arms.length-1?Math.PI*2:0);
+   if(angle>Math.PI+.15||angle<.08)continue;
+   const sin=Math.max(.15,Math.sin(angle)),cos=Math.cos(angle);
+   const setback=(u:Arm,v:Arm)=>Math.min(10,Math.max(0,(v.way.width+u.way.width*cos)/sin));
+   if(!a.way.walk&&!b.way.walk)continue;
+   const run=a.way.walk&&b.way.walk?Math.min(2.8,Math.max(0,(Math.PI-angle)*1.7)):0;
+   const ta=setback(a,b),tb=setback(b,a);
+   const start=cut(a,1,ta+run),end=cut(b,-1,tb+run);
+   if(!a.way.walk||!b.way.walk||angle<.45||angle>3.05)continue;
+   const cx=center.x+Math.cos(a.angle)*ta-Math.sin(a.angle)*a.way.width;
+   const cz=center.z+Math.sin(a.angle)*ta+Math.cos(a.angle)*a.way.width;
+   if(Math.hypot(start.x-cx,start.z-cz)>5||Math.hypot(end.x-cx,end.z-cz)>5)continue;
+   const origin=vertex(center);
+   paving.breakPath();
+   let prev=start,along=0;
+   for(let j=0;j<=6;j++){
+    const t=j/6,u=1-t;
+    const x=u*u*start.x+2*u*t*cx+t*t*end.x,z=u*u*start.z+2*u*t*cz+t*t*end.z;
+    along+=Math.hypot(x-prev.x,z-prev.z);
+    const p={x,z,nx:u*start.nx+t*end.nx,nz:u*start.nz+t*end.nz,d:along};
+    const k=vertex(p);
+    if(j)indices.push(origin,k,k-1);
+    curb(p,u*a.way.walk+t*b.way.walk);
+    prev=p;
+   }
+  }
+ }
+ for(const w of ways.values()){
+  const {road,dist,breaks,gaps}=w;
+  for(let i=1;i<dist.length;i++){
+   const span=dist[i]-dist[i-1];
+   const [x,z]=road.points[i];
+   const count=Math.ceil(span/(Math.abs(x)<1100&&Math.abs(z)<1000?2.6:4.6));
+   for(let j=1;j<count;j++)breaks.add(dist[i-1]+span*j/count);
+  }
+  const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));
+  const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
+  let last=-1,painted=false;
+  for(let i=1;i<samples.length;i++){
+   const p=samples[i-1],q=samples[i];
+   if(!usable(p,q)){last=-1;continue;}
+   audit?.(road.id!,'network',q.d-p.d);
+   const paint=w.paint&&!gaps.some(d=>Math.abs((p.d+q.d)/2-d)<5);
+   const row=(p:Point)=>{
+    const k=vertex(side(p,1),paint?-10+w.width:0);
+    if(w.width>2.1)vertex(p,paint?-10:0);
+    vertex(side(p,-1),paint?-10-w.width:0);
+    return k;
+   };
+   const a=last<0||painted!==paint?row(p):last,b=row(q);
+   indices.push(a,b,a+1,b,b+1,a+1);
+   if(w.width>2.1)indices.push(a+1,b+1,a+2,b+1,b+2,a+2);
+   last=b;painted=paint;
+  }
+  if(!w.walk)continue;
+  for(const s of [-1,1]){
+   const cuts=w.cuts[s>0?1:0];
+   paving.breakPath();
+   let connected=false;
+   for(let i=1;i<samples.length;i++){
+    const p=samples[i-1],q=samples[i],d=(p.d+q.d)/2;
+    if(!usable(p,q)||cuts.some(([a,b])=>d>=a&&d<=b)){
+     paving.breakPath();connected=false;continue;
+    }
+    if(!connected)curb(side(p,s),w.walk);
+    curb(side(q,s),w.walk);connected=true;
+   }
+  }
+ }
+ const mesh=paving.mesh();
+ mesh.name='Street pavements';
+ return {ways,mesh,radii};
+}

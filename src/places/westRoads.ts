@@ -2,10 +2,13 @@ import type {Geography} from '../geography';
 
 // These exceptions apply only within the insets. Several ways continue
 // outside them, where the ordinary strips must still meet the tile edge.
-export const protectedWest=new Set<number>([
+export const customWest=new Set<number>([
  // Clos-de-Serrières parking, paths and yellow crossing (west.ts), then
  // the channel-side lane and decks at different heights (serrieresWater.ts).
  157638320,866038023,158080366,1150178131,40704995,1541264841,
+]);
+export const protectedWest=new Set<number>([
+ ...customWest,
  // Port-Roulant divided waterfront road and motorway portals.
  31799905,37323359,706206935,1150168677,1150175695,1125466657,
  37323361,1343526362,1343526363,1469473710,

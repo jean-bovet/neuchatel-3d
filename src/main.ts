@@ -263,7 +263,8 @@ async function init(){try{
  const stationRoad=terreaux(geography);
  const ecluseRoad=ecluse(geography);
  const bayRoad=godetSurface(geography);
- layers.roads=createRoads(geography);
+ const roadNetwork=createRoads(geography,ground);
+ layers.roads=roadNetwork;
  layers.roads.add(westBridges(geography));
  layers.roads.add(...west,...vinePaths,...sheets);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
@@ -321,6 +322,7 @@ async function init(){try{
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
  const trees=plantDistrict(district,geography,layers.vegetation);
  sceneDetail=(camera,moving,maximum,inMotion)=>{
+  roadNetwork.updatePavements(camera.position);
   trees(camera,moving,maximum);
   vegetation.updateCrowns(camera,moving&&!maximum);
   fittings(camera,maximum,moving,tourInput.checked?'':transition?.name,inMotion);
