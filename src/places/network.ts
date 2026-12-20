@@ -4,7 +4,8 @@ import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
 import {crossingRamp} from './crossings';
 import {protectedCentre,partialCentre,centreGaps} from './centralRoads';
-import {undividedEast,noWalkEast,onMazelSheet} from './eastRoads';
+import {undividedEast,noWalkEast,onMazelSheet,littoral} from './eastRoads';
+import {eastKerbs} from './eastKerbs';
 import {protectedWest,customWest} from './westRoads';
 
 type Road=Geography['roads'][number];
@@ -128,8 +129,8 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   const {road,dist,breaks,gaps}=w;
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
-  const falaises=road.id===40189254||road.id===706206931;
-  const ridge=falaises||road.id===26211758;
+  const crease=road.id===40189254||road.id===706206931||littoral.has(road.id!);
+  const ridge=crease||road.id===26211758;
   const lift=ridge?.065:0;
   for(let i=1;i<dist.length;i++){
    const span=dist[i]-dist[i-1];
@@ -138,7 +139,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    for(let j=1;j<count;j++)breaks.add(dist[i-1]+span*j/count);
   }
   const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));
-  const middle=falaises||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
+  const middle=crease||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
   const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
   let last=-1,painted=false;
   for(let i=1;i<samples.length;i++){
@@ -172,6 +173,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    }
   }
  }
+ eastKerbs(g,paving,ways);
  const mesh=paving.mesh();
  mesh.name='Street pavements';
  return {ways,mesh,radii};

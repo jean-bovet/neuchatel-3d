@@ -14,16 +14,26 @@ const paired=[
  1314965767,1318436541,33142159,72475519
 ];
 
+// The four axes beside the covered parking cross a terrain crease.
+export const littoral=new Set([29247663,948727029,948727030,948727031]);
+
 // Keep the asphalt connections at the edges of the painted junction and
 // the church block. Their wider custom surfaces supply the visible kerbs.
 const inset=[234866478,240451944,948710416,1166227658,1166227659,
  1166227662,1166227663,1166227665,1166227666,1245038652,
- 29247663,948727029,948727030,948727031,32538647];
+ ...littoral,32538647];
 
 // First mapped node clear of the east edge of the junction sheet.
 export function onMazelSheet(id:number,x:number){
  return id===203326959&&x<1371.68;
 }
+
+// Centre, rotation and span in the junction's four-units-per-metre frame.
+// Keep the painted bars and the dropped kerbs on the same axes.
+export const mazelCrossings=[
+ [110,324,.68,34],[91,416,-.37,21],[430,379,1.15,31],
+ [468,364,1.15,30],[480,239,-.55,37]
+];
 
 // A circular centreline does not separate two opposing traffic lanes.
 const circles=[30692002,35479272,35683188,37299711,37300808,37549719,
