@@ -3,6 +3,7 @@ import {phone,roadCanvas} from '../phone';
 import * as T from 'three';
 import {sheetMaterial} from './streets';
 import {Pavements} from './pavements';
+import {westRoads} from './westRoads';
 
 type Street={points:number[][],width:number,walk:number};
 type Bounds=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'>;
@@ -82,8 +83,10 @@ export function gradeStreets(g:Geography){
   for(const r of g.roads)if(ids.includes(r.id!)){
    if(tile===g.coreTerrain)g.surfaceAreaIds!.add(r.id!);
    else g.streetApproaches!.add(r.id!);
-   const avenue=r.kind==='tertiary';
-   streets.push({points:r.points,width:r.id===866038021?7.4:avenue?6:5.26,walk:avenue?1.35:1.12});
+   const avenue=/^(primary|secondary|tertiary)$/.test(r.kind);
+   const service=r.kind==='service';
+   streets.push({points:r.points,width:service?3.4:r.id===866038021?7.4:avenue?6:5.26,
+    walk:service?0:avenue?1.35:1.12});
   }
   // Leave a break in the kerb at connections to untreated streets.
   const nodes=new Set(streets.flatMap(s=>s.points.map(String)));
@@ -114,16 +117,10 @@ export function gradeStreets(g:Geography){
   grade(tile,streets);
   plans.push({name,tile,streets,bounds,openings});
  }
- district('roulant',[
-  27654157, // Rue de Port-Roulant
-  36136023, // Grise-Pierre
-  40705398, // Rue de l’Évole
-  866038021,30571428,30573024,44680235, // Roundabout and remaining approaches
- ],{minX:-1590,minZ:470,width:380,depth:264});
- district('serrieres',[
-  157637743, // Rue des Troncs
-  35536365, // Rue du Pain-Blanc
- ],{minX:-2330,minZ:770,width:328,depth:152});
+ for(const t of g.districts!){
+  const ids=g.roads.filter(r=>westRoads(t.name,r)&&!g.surfaceAreaIds?.has(r.id!)).map(r=>r.id!);
+  if(ids.length)district(t.name,ids,t,t);
+ }
  district('Charles-Knapp',[149115307,1067619084],{minX:-118,minZ:-870,width:216,depth:140},g.coreTerrain!);
  district('Vieux-Châtel',[39350388],{minX:782,minZ:-658,width:108,depth:80},g.coreTerrain!);
  return plans;
@@ -150,7 +147,7 @@ function roadMask(ctx:CanvasRenderingContext2D){
 
 export function streetSheet(plan:Plan,terrain:T.BufferGeometry){
  const {streets,name,bounds:{minX:x,minZ:z,width:w,depth:h}}=plan;
- const scale=name==='Bellevaux'?5:name==='roulant'?3.5:3;
+ const scale=name==='Bellevaux'?5:name==='roulant'?2.8:name==='serrieres'||name==='vauseyon'?2:3;
  const {ctx}=roadCanvas(w*scale,h*scale,scale,-x*scale,-z*scale);
  ctx.lineJoin='round';
  const walks=sidewalks(plan,ctx);
@@ -257,15 +254,23 @@ function markings(ctx:CanvasRenderingContext2D,{name,streets,openings,bounds}:Pl
    ctx.moveTo(-1538.35,684.96);
    ctx.arc(-1560.35,684.96,22,0,Math.PI*2);
   }
-  const gaps=[...openings];
-  // Keep the main road dashes clear of side street mouths.
-  for(const street of streets)if(street.width===6){
-   for(const p of street.points)if(streets.some(s=>s.width<6&&s.points.some(q=>String(p)===String(q))))gaps.push(p);
-  }
-  for(const [x,z] of gaps){
-   ctx.moveTo(x+6,z);ctx.arc(x,z,6,0,Math.PI*2);
-  }
   ctx.clip('evenodd');
+  const gaps=new Set(openings.map(([x,z])=>x+','+z));
+  // Count incident legs so a way split at a bend keeps its centre line.
+  const legs=new Map<string,number>();
+  for(const {points,walk} of streets)if(walk)points.forEach((p,i)=>{
+   const key=String(p);
+   legs.set(key,(legs.get(key)??0)+(i&&i<points.length-1?2:1));
+  });
+  for(const street of streets)if(street.width===6){
+   for(const p of street.points)if((legs.get(String(p))??0)>2)gaps.add(String(p));
+  }
+  for(const gap of gaps){
+   const [x,z]=gap.split(',').map(Number);
+   if(x<bounds.minX-6||x>bounds.minX+bounds.width+6||z<bounds.minZ-6||z>bounds.minZ+bounds.depth+6)continue;
+   ctx.beginPath();ctx.rect(bounds.minX,bounds.minZ,bounds.width,bounds.depth);
+   ctx.moveTo(x+6,z);ctx.arc(x,z,6,0,Math.PI*2);ctx.clip('evenodd');
+  }
   ctx.setLineDash([2.8,4.2]);
   for(const street of streets)if(street.width===6)line(street.points);
   ctx.restore();
