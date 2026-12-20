@@ -27,11 +27,21 @@ const origins:Record<string,[number,number]>={
  roulant:[-1590,470],serrieres:[-2330,770],vauseyon:[-1770,-30]
 };
 
-// Rue des Usines joins the upstream retaining slab here. The quay and
-// lower lane are already modelled above the channel bed in serrieresWater.
+// Seven metres into the long straight the bank levels out across the
+// carriageway. Hand off to the raised upstream retaining slab there.
+export const usinesJoint=[-2004.09,729.64];
 export function usinesApproach(r:Geography['roads'][number]){
  const end=r.points.findIndex(([x,z])=>x===-2006.81&&z===723.19);
- return end<1?r:{...r,points:r.points.slice(0,end+1)};
+ return end<1?r:{...r,points:[...r.points.slice(0,end+1),usinesJoint]};
+}
+
+// The last metres beside the Pont Noir and Louis-Perrier decks cross
+// steep triangles in the river banks. Follow them up to the deck edge.
+export function sampleBridgeBank(id:number,length:number,breaks:Set<number>){
+ const start=id===43967775||id===43967777||id===43141409;
+ if(!start&&id!==373755398&&id!==77228241&&id!==865754582)return;
+ for(let d=.5;d<Math.min(14,length);d+=.5)breaks.add(start?d:length-d);
+ return start?0:length;
 }
 
 export function westRoads(name:string,r:Geography['roads'][number]):boolean{

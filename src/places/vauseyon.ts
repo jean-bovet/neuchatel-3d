@@ -7,9 +7,15 @@ export function vauseyon(k:Kit){
   const points=road.id===24515324?[...road.points].reverse():road.points;
   const path=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)));
   const length=path.getLength();
+  // Ease the fixed viaduct grade onto the two banks. Stop exactly at
+  // the mapped portal, before the underground continuation.
+  const north=k.height(points[0][0],points[0][1])+.115;
+  const portal=points.at(-1)!;
+  const south=k.height(portal[0],portal[1])+.115;
   const at=(s:number,lateral:number,lift:number):P=>{
    const t=s/length,p=path.getPointAt(t),d=path.getTangentAt(t);
-   const y=80.7-9.6*t;
+   const y=80.7-9.6*t+(north-80.7)*(1-T.MathUtils.smoothstep(s,0,54))
+    +(south-71.1)*T.MathUtils.smoothstep(s,length-24,length);
    return [p.x-d.z*lateral,y+lift,p.z+d.x*lateral];
   };
   const n=Math.ceil(length/3);

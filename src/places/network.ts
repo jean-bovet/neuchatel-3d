@@ -7,7 +7,7 @@ import {centreKerbs} from './centreKerbs';
 import {centreGaps,centreApproach,onPourtalesSheet,centreSetbacks} from './centralRoads';
 import {undividedEast,noWalkEast,onMazelSheet,littoral} from './eastRoads';
 import {eastKerbs} from './eastKerbs';
-import {protectedWest,customWest,usinesApproach} from './westRoads';
+import {protectedWest,customWest,usinesApproach,sampleBridgeBank} from './westRoads';
 
 type Road=Geography['roads'][number];
 type Arm={angle:number,way:Way,at:number,dir:number};
@@ -154,6 +154,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    }
   }
   centreSetbacks(road.id!,dist.at(-1)!,w.cuts,breaks);
+  const bank=sampleBridgeBank(road.id!,dist.at(-1)!,breaks);
   const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));
   const middle=ridge||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
   const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
@@ -161,12 +162,26 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // Share each row across both spans so transitions never leave a crack.
   const crown=(p:Point)=>middle&&(w.paint||ridge||
    Math.abs(y(p.x,p.z)-(y(p.x+p.nx,p.z+p.nz)+y(p.x-p.nx,p.z-p.nz))/2)>.015);
-  let last=-1,painted=false,previousCrown=false;
+  let last=-1,painted=false,previousCrown=false,bankRow=-1;
   for(let i=1;i<samples.length;i++){
    const p=samples[i-1],q=samples[i];
-   if(!usable(p,q)){last=-1;continue;}
+   if(!usable(p,q)){last=bankRow=-1;continue;}
    audit?.(road.id!,'network',q.d-p.d,p.d);
    const paint=w.paint&&!onMazelSheet(road.id!,(p.x+q.x)/2)&&!gaps.some(d=>Math.abs((p.d+q.d)/2-d)<5);
+   // The banks also cut diagonally across the lanes. Sample across
+   // those few metres at the same spacing as along the road.
+   if(bank!==undefined&&Math.abs((p.d+q.d)/2-bank)<14){
+    const row=(p:Point)=>{
+     const first=positions.length/3;
+     for(let j=7;j>=-7;j--)vertex(side(p,j/7),paint?-10+w.width*j/7:0);
+     return first;
+    };
+    const a=bankRow<0||painted!==paint?row(p):bankRow,b=row(q);
+    for(let j=0;j<14;j++)indices.push(a+j,b+j,a+j+1,b+j,b+j+1,a+j+1);
+    bankRow=b;last=-1;painted=paint;
+    continue;
+   }
+   bankRow=-1;
    const row=(p:Point,hasCrown:boolean)=>{
     const k=vertex(side(p,1),paint?-10+w.width:0,lift);
     if(hasCrown)vertex(p,paint?-10:0,lift);
