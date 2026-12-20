@@ -170,6 +170,11 @@ function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes
     else if(paving)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
      vec2 paver=mat2(.94,.342,-.342,.94)*vPlace.xz/vec2(.42,.26);
+     // Use the same batched paving finish on vertical quay faces.
+     // Project staggered courses along the wall instead of down its top.
+     vec3 face=abs(cross(dFdx(vPlace),dFdy(vPlace)));
+     bool upright=face.y<.05*max(face.x,face.z);
+     if(upright)paver=vec2(face.x>face.z?vPlace.z:vPlace.x,vPlace.y)/vec2(1.12,.43);
      vec2 pixel=max(fwidth(paver),vec2(.001));
      paver.x+=.5*mod(floor(paver.y),2.);
      float noise=fract(sin(dot(floor(paver),vec2(12.9898,78.233)))*43758.5453);
@@ -179,6 +184,7 @@ function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes
      float seam=1.-inset.x*inset.y;
      float bevel=(1.-inset.y)*sign(.5-fract(paver.y));
      diffuseColor.rgb*=1.+visible*((noise-.5)*.19-.36*seam+.105*bevel);
+     if(upright)diffuseColor.rgb*=mix(vec3(.36,.4,.32),vec3(1.),smoothstep(.23,.89,vPlace.y+.12*noise));
     `);
     s.fragmentShader='varying vec3 vPlace;uniform float uDusk;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       totalEmissiveRadiance+=uDusk*${kind==='lamp'?'vec3(4.,2.14,.65)':kind==='pane'?'vec3(.63,.35,.15)':'diffuseColor.rgb*vec3(.14,.09,.048)'};

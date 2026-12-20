@@ -84,6 +84,8 @@ try{
   const result={batches,trees:kit.trees,lamps:kit.lamps};
   for(const detail of kit.details){
    assert.equal(detail.name,'Port riprap');
+   assert.ok(detail.count<=detail.instanceMatrix.count&&detail.count<=detail.instanceColor.count,
+    'Port rocks exceed the allocated instance buffers');
    result.rocks={matrices:store(detail.instanceMatrix.array.slice(0,detail.count*16)),colors:store(detail.instanceColor.array.slice(0,detail.count*3))};
   }
   if(kit.close)result.close=encode(kit.close);

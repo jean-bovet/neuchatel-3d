@@ -135,4 +135,80 @@ export function breakwater(k:Kit){
  front(k,[567.8,78.4],[562.1,78.4],L=>{
   k.box([L*.5,2.778,0],[L,.292,3.21],0x898884);
  });
+ westEntrance(k,place);
+}
+
+// Follow the lake outline, including the rounded ends. The four-metre
+// elevation grid slopes into the water on these narrow walls. Use level
+// decks, with heights and fittings estimated from the survey and photos.
+function westEntrance(k:Kit,rock:(x:number,y:number,z:number)=>void){
+ const shore=k.g.water.reduce((a,b)=>a.length>b.length?a:b);
+ const node=([x,z]:XY)=>shore.findIndex(p=>p[0]===x&&p[1]===z);
+ const edge=(from:XY,to:XY)=>{
+  const a=node(from),b=node(to);
+  if(a<0||b<=a||b-a>40)throw Error('Check jetty endpoints against the updated lake outline');
+  return shore.slice(a,b+1) as XY[];
+ };
+ const fork:XY=[397.8,78.85],join:XY=[401.37,75.89];
+ const main=[...edge([331.97,74.27],fork),...edge(join,[342.22,76.53])];
+ const arm=edge(fork,join);
+ const spur:XY[]=[...edge([472.46,-9.27],[462.29,18.36]),[467,11],[470,4],[475,-5]];
+
+ function rail(x:number,y:number,z:number,L:number){
+  for(const h of [.47,.96])k.box([x+L/2,y+h,z],[L,.055,.058],0xa5a9a7);
+  const n=Math.ceil(L/2);
+  for(let i=0;i<=n;i++)k.box([x+i*L/n,y+.47,z],[.065,.99,.065],iron);
+ }
+ function jetty(path:XY[],level:number,sides:number){
+  const outline=new T.Shape(path.map(([x,z])=>new T.Vector2(x,-z)));
+  const wall=new T.ExtrudeGeometry(outline,{depth:level+.55,bevelEnabled:false});
+  k.pavement.add(wall.rotateX(-Math.PI/2),[0,-.55,0],0x9b9383);
+  const deck=new T.ShapeGeometry(outline).rotateX(-Math.PI/2);
+  k.pavement.add(deck,[0,level+.018,0],0x939290,'asphalt');
+  for(let i=1;i<=sides;i++){
+   const [x,z]=path[i-1],dx=path[i][0]-x,dz=path[i][1]-z;
+   front(k,path[i],path[i-1],L=>{
+    const high=path===main&&i<10||path===spur&&i>1&&i<14;
+    const h=high?.5:.105;
+    // Split the parapet at the open landward end of the metal platform.
+    const start=path===main&&i===9?5.8:0,end=L;
+    k.box([(start+end)/2,level+h/2-.1,-.12],[end-start+.15,h+.2,.46],0xb5a994);
+    k.box([(start+end)/2,level+h,-.12],[end-start+.14,.12,.535],0xdad0bd);
+    if(L>6&&path!==arm&&!high)rail(0,level+.1,-.15,L);
+    if(path===arm&&L>10&&dz<0)rail(0,level+.1,-.15,L);
+    const n=Math.ceil(L/1.55);
+    for(let j=0;j<n;j++)for(let row=0;row<2;row++){
+     const t=(j+.5)/n,d=(.59+row*1.23)/L;
+     rock(x+t*dx-d*dz,.16-row*.72,z+t*dz+d*dx);
+    }
+   });
+  }
+ }
+ jetty(main,3.18,main.length-1);
+ jetty(arm,1.52,arm.length-1);
+ jetty(spur,2.47,spur.length-2);
+ // Retain the surveyed platform (swissBUILDINGS3D AE690DB2) as the
+ // deck. Fit the frame to its measured edges and descend from the quay.
+ k.at([367.209,2.164,89.758],.391,()=>{
+  k.box([0,-.125,3.13],[5.86,.24,6.26],0x788186);
+  for(let i=0;i<6;i++)k.box([0,.95-i*.172,1.18+i*.297],[5.55,.17,.304],0xbcb8a9);
+  for(const s of [-1,1]){
+   for(const z of [2.84,6.08])k.post([s*2.77,-1.26,z],.131,.131,2.52,iron,8);
+   k.at([s*2.78,0,2.85],-Math.PI/2,()=>rail(0,0,0,3.27));
+   k.post([s*2.78,1.48,1.06],.041,.041,1.04,iron,6);
+   k.bar([s*2.78,2,1.06],[s*2.78,.96,2.85],.039,cream,6);
+  }
+  rail(-2.78,0,6.12,5.56);
+ });
+ for(const x of [370,377,384,391])k.bench(x,3.2,86.5-(x-364)*.385,.37);
+ for(const [x,z] of [[358,84.7],[388,74.2],[457,11.9]])k.lamp(x,x<400?3.2:2.49,z,3.7);
+ k.post([399,3.46,71],.58,.51,.54,cream);
+ k.post([399,8.32,71],.094,.044,9.62,0xaaaeb0);
+ k.box([398.46,12.56,71],[1.08,.69,.023],0xe9b740);
+ // Slim unstriped entrance light on the low outer arm.
+ k.post([427.2,1.85,94.6],1.28,.97,.64,0xb0a998,16);
+ k.post([427.2,3.46,94.6],.242,.121,2.67,cream);
+ k.post([427.2,4.84,94.6],.41,.41,.14,iron);
+ k.post([427.2,5.17,94.6],.174,.174,.57,0xfff7d3,8,'lamp');
+ k.post([427.2,5.55,94.6],.28,.08,.22,iron);
 }
