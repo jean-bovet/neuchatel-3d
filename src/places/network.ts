@@ -6,7 +6,7 @@ import {crossingRamp} from './crossings';
 import {centreGaps,centreApproach,onPourtalesSheet,centreSetbacks} from './centralRoads';
 import {undividedEast,noWalkEast,onMazelSheet,littoral} from './eastRoads';
 import {eastKerbs} from './eastKerbs';
-import {protectedWest,customWest} from './westRoads';
+import {protectedWest,customWest,usinesApproach} from './westRoads';
 
 type Road=Geography['roads'][number];
 type Arm={angle:number,way:Way,at:number,dir:number};
@@ -40,7 +40,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  const excluded=(r:Road,x:number,z:number)=>
   (!protectedWest.has(r.id!)&&g.districts?.some(t=>inside(t,x,z,3)));
  for(const source of g.roads){
-  const road=centreApproach(source);
+  const road=source.id===158080366?usinesApproach(source):centreApproach(source);
   const {points,kind,id}=road;
   if(!id||points.length<2||road.bridge&&road.bridge!=='no'||road.tunnel&&road.tunnel!=='no')continue;
   if(!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))continue;

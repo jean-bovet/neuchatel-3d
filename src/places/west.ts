@@ -49,7 +49,8 @@ const closAxis:XY[]=[[-2267,989],[-2237,975.6],[-2206.5,963.8],[-2131.5,934.8],[
 export function westStreets(g:Geography){
  grade(g,upper.slice(1,10),[11.95,11.67,11.03,10.56,10.23,9.59,9.14,8.8,8.48],5.1);
  grade(g,lower,[10.56,10.49,4.86,4.29],4.8);
- for(const id of [43141412,27654156,962056970,1541266537])g.surfaceAreaIds?.add(id);
+ // The last 7.8 m of Clos are already on the raised Tivoli abutment.
+ for(const id of [43141412,27654156,962056970,1541266537,157638320])g.surfaceAreaIds?.add(id);
  const {canvas,line,ctx}=drawing(-570,-42,268,172,6);
  // Workshop courtyard below the Régional apartments.
  ctx.fillStyle='#a7a094';ctx.beginPath();

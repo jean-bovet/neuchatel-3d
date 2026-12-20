@@ -77,7 +77,7 @@ function channel(k:Kit){
     rail.fence(side*2.6,.08,(centre+2.15)/rail.length,1);
    }else rail.fence(side*2.6,.08);
   }
-  quay.slab(6.75,7.8,0,5,0x87817a);
+  quay.slab(6.75,7.8,0,5,0x636765,0,1,true);
   quay.slab(3.88,1.94,.07,.24,0xb6a88f);
   quay.slab(4.86,.19,.086,.22,cream);
   quay.slab(-5.4,5.12,0,5,0xa69782);
@@ -100,15 +100,15 @@ function channel(k:Kit){
  const lane=alignment([[-1950,819.5,16.39],[-1933.44,837.43,15],[-1921.47,852.73,13.93],[-1917.69,857.32,13.71]]);
  for(let i=1;i<lane.length;i++){
   const road=span(paving,lane[i-1],lane[i]);
-  road.slab(0,7.6,0,5,0x87817a);
+  road.slab(0,7.6,0,5,0x636765,0,1,true);
   road.slab(-3,1.68,.07,.22,0xb6a88f);
   road.slab(3.96,.52,1.05,5,0x968571);
   road.slab(3.96,.68,1.21,.18,cream);
  }
- const upper=alignment([[-2006.81,723.19,21.85],[-1987.93,767.94,18.92],[-1985,773,18.71]]);
+ const upper=alignment([[-2006.81,723.19,k.height(-2006.81,723.19)+.115],[-1987.93,767.94,18.92],[-1985,773,18.71]]);
  for(let i=1;i<upper.length;i++){
   const approach=span(paving,upper[i-1],upper[i]);
-  approach.slab(0,8.5,0,7,0x87817a);
+  approach.slab(0,8.5,0,7,0x636765,0,1,true);
   approach.slab(-3.28,1.85,.08,.28,0xb6a88f);
   approach.slab(4.45,.64,1.18,6,0x928574);
   approach.slab(4.45,.8,1.34,.18,cream);
