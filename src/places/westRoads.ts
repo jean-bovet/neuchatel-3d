@@ -5,7 +5,7 @@ import type {Geography} from '../geography';
 export const customWest=new Set<number>([
  // Clos-de-Serrières parking, paths and yellow crossing (west.ts), then
  // the channel-side lane and decks at different heights (serrieresWater.ts).
- 157638320,158080366,1150178131,40704995,1541264841,
+ 157638320,1150178131,40704995,1541264841,
 ]);
 export const protectedWest=new Set<number>([
  ...customWest,
@@ -27,9 +27,16 @@ const origins:Record<string,[number,number]>={
  roulant:[-1590,470],serrieres:[-2330,770],vauseyon:[-1770,-30]
 };
 
+// Rue des Usines joins the upstream retaining slab here. The quay and
+// lower lane are already modelled above the channel bed in serrieresWater.
+export function usinesApproach(r:Geography['roads'][number]){
+ const end=r.points.findIndex(([x,z])=>x===-2006.81&&z===723.19);
+ return end<1?r:{...r,points:r.points.slice(0,end+1)};
+}
+
 export function westRoads(name:string,r:Geography['roads'][number]):boolean{
  const origin=origins[name];
- if(!origin||r.id===undefined||protectedWest.has(r.id))return false;
+ if(!origin||r.id===undefined||r.id===158080366||protectedWest.has(r.id))return false;
  if((r.bridge&&r.bridge!=='no')||(r.tunnel&&r.tunnel!=='no'))return false;
  if(!/^(primary|secondary|tertiary|residential|living_street|unclassified|service)$/.test(r.kind))return false;
  // A way can pass through both Roulant and Vauseyon. Test each segment,
