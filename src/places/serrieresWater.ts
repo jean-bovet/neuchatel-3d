@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {type Kit,type P,iron,cream,stone} from './kit';
 import {river} from './serrieresGrade';
+import {usinesJoint} from './westRoads';
 
 // Chainage increases downstream. Positive offsets point toward the lane.
 type Section={x:number,z:number,y:number,nx:number,nz:number};
@@ -21,13 +22,13 @@ function span(k:Kit,a:Section,b:Section){
   const mix=(u:number,v:number)=>u+t*(v-u);
   return [mix(a.x+d*a.nx,b.x+d*b.nx),mix(a.y,b.y)+h,mix(a.z+d*a.nz,b.z+d*b.nz)];
  }
- function slab(d:number,w:number,top:number,depth:number,color:number,from=0,to=1,asphalt=false){
+ function slab(d:number,w:number,top:number,depth:number,color:number,from=0,to=1,asphalt?:Kit){
   const geo=new T.BoxGeometry(),p=geo.attributes.position;
   for(let i=0;i<p.count;i++){
    p.setXYZ(i,...point(p.getX(i)>0?to:from,d+p.getZ(i)*w,top+(p.getY(i)-.5)*depth));
   }
   geo.computeVertexNormals();
-  if(asphalt)k.pavement.add(geo,[0,0,0],color,'asphalt');
+  if(asphalt)asphalt.add(geo,[0,0,0],color,'asphalt');
   else k.add(geo,[0,0,0],color);
  }
  function fence(d:number,h:number,from=0,to=1){
@@ -77,7 +78,7 @@ function channel(k:Kit){
     rail.fence(side*2.6,.08,(centre+2.15)/rail.length,1);
    }else rail.fence(side*2.6,.08);
   }
-  quay.slab(6.75,7.8,0,5,0x636765,0,1,true);
+  quay.slab(6.75,7.8,0,5,0x636765,0,1,paving);
   quay.slab(3.88,1.94,.07,.24,0xb6a88f);
   quay.slab(4.86,.19,.086,.22,cream);
   quay.slab(-5.4,5.12,0,5,0xa69782);
@@ -100,15 +101,16 @@ function channel(k:Kit){
  const lane=alignment([[-1950,819.5,16.39],[-1933.44,837.43,15],[-1921.47,852.73,13.93],[-1917.69,857.32,13.71]]);
  for(let i=1;i<lane.length;i++){
   const road=span(paving,lane[i-1],lane[i]);
-  road.slab(0,7.6,0,5,0x636765,0,1,true);
+  road.slab(0,7.6,0,5,0x636765,0,1,paving);
   road.slab(-3,1.68,.07,.22,0xb6a88f);
   road.slab(3.96,.52,1.05,5,0x968571);
   road.slab(3.96,.68,1.21,.18,cream);
  }
- const upper=alignment([[-2006.81,723.19,k.height(-2006.81,723.19)+.115],[-1987.93,767.94,18.92],[-1985,773,18.71]]);
+ const [x,z]=usinesJoint;
+ const upper=alignment([[x,z,k.height(x,z)+.115],[-1987.93,767.94,18.92],[-1985,773,18.71]]);
  for(let i=1;i<upper.length;i++){
   const approach=span(paving,upper[i-1],upper[i]);
-  approach.slab(0,8.5,0,7,0x636765,0,1,true);
+  approach.slab(0,8.5,0,7,0x636765,0,1,paving);
   approach.slab(-3.28,1.85,.08,.28,0xb6a88f);
   approach.slab(4.45,.64,1.18,6,0x928574);
   approach.slab(4.45,.8,1.34,.18,cream);
@@ -130,7 +132,7 @@ function bridges(k:Kit){
  const [a,b]=alignment([[-1876.32,826.25,26.7],[-1941.30,854.79,27.4]]);
  const road=span(k,a,b);
  road.slab(0,11.4,-.05,1.55,0xb4aa96);
- road.slab(0,7.5,0,.18,0x55585a,0,1,true);
+ road.slab(0,7.5,0,.18,0x55585a,0,1,k.pavement);
  for(let i=1;i<14;i++)road.slab(0,.13,.016,.03,cream,i/14-.02,i/14+.02);
  for(const s of [-1,1]){
   road.slab(s*4.75,2.05,.14,.42,0xb9b09e);
@@ -145,7 +147,7 @@ function bridges(k:Kit){
   [[-1941.30,854.79,27.4],[-1958.09,863.52,27.46]]]){
   const [p,q]=alignment([start,end]),approach=span(k,p,q);
   approach.slab(0,11.4,-.18,16,0xa99579);
-  approach.slab(0,7.5,-.01,.2,0x55585a,0,1,true);
+  approach.slab(0,7.5,-.01,.2,0x55585a,0,1,k.pavement);
   for(const s of [-1,1])approach.slab(s*4.75,2.05,.14,.42,0xb9b09e);
  }
 }
