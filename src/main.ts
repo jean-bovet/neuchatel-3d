@@ -29,7 +29,7 @@ import {diesseClock} from './places/diesseTower';
 import {createMarket} from './places/marche';
 import {centralStreets,terreaux,ecluse} from './places/streets';
 import {westStreets} from './places/west';
-import {bellevauxStreets} from './places/bellevaux';
+import {streetSheet} from './places/bellevaux';
 import {vineyardPaths,vineyards} from './places/vines';
 import {plantDistrict,streetLanterns,type District} from './district';
 import {lampsOn,treesOn} from './hillLight';
@@ -252,7 +252,7 @@ async function init(){try{
  ground.add(geography.hill!,hill.terrain.geometry.attributes.position.array,true);
  const {group:landscape,districts}=createTerrain(geography,ground);
  layers.terrain=landscape;landscape.add(hill.terrain);
- const bellevaux=bellevauxStreets(streetPlan,districts.get(streetPlan.tile)!);
+ const sheets=streetPlan.map(plan=>streetSheet(plan,districts.get(plan.tile)!));
  geography.surfaceAreaIds.add(1349177644); // footway through the paved market
  for(const id of [45068587,45068588])geography.surfaceAreaIds.add(id); // garden paths on the Faubourg du Lac
  for(const id of [31131505,1149417967,1149417970])geography.surfaceAreaIds.add(id); // Rue des Chavannes
@@ -262,7 +262,7 @@ async function init(){try{
  const ecluseRoad=ecluse(geography);
  const bayRoad=godetSurface(geography);
  layers.roads=createRoads(geography);
- layers.roads.add(...west,...vinePaths,bellevaux);
+ layers.roads.add(...west,...vinePaths,...sheets);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
  // Water, terrain and streets are ready. Overlap their shader requests with

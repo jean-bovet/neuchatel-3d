@@ -5,6 +5,8 @@ import {sheetMaterial} from './streets';
 import {Pavements} from './pavements';
 
 type Street={points:number[][],width:number,walk:number};
+type Bounds=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'>;
+type Plan={name:string,tile:TerrainGrid,bounds:Bounds,streets:Street[],openings:number[][]};
 
 // Sample the original centreline before adjusting any heights. A two-metre
 // survey cell can include both a lane and the steep bank beside it.
@@ -46,7 +48,7 @@ function grade(t:TerrainGrid,streets:Street[]){
  }
 }
 
-export function gradeBellevaux(g:Geography){
+export function gradeStreets(g:Geography){
  const tile=g.districts!.find(t=>t.name==='bellevaux')!;
  const {minX:x,minZ:z,width:w,depth:h}=tile;
  const streets:Street[]=[];
@@ -65,7 +67,28 @@ export function gradeBellevaux(g:Geography){
   streets.push({points:r.points,width:service?3.4:avenue?6.2:5.26,walk:service?0:avenue?1.45:1.12});
  }
  grade(tile,streets);
- return {streets,tile};
+ const plans:Plan[]=[{name:'Bellevaux',streets,tile,bounds:tile,openings:[]}];
+ // Keep one cropped mask per neighbourhood. Widths and paint are
+ // illustrative, following the existing OSM road classes and SWISSIMAGE.
+ function district(name:string,ids:number[],bounds:Bounds){
+  const tile=g.districts!.find(t=>t.name===name)!;
+  const streets:Street[]=[],openings:number[][]=[];
+  for(const r of g.roads)if(ids.includes(r.id!)){
+   const avenue=r.kind==='tertiary';
+   streets.push({points:r.points,width:avenue?6:5.26,walk:avenue?1.35:1.12});
+  }
+  // Leave a break in the kerb at connections to untreated streets.
+  const nodes=new Set(streets.flatMap(s=>s.points.map(String)));
+  for(const r of g.roads)if(!ids.includes(r.id!)&&!/foot|path|steps/.test(r.kind)){
+   for(const p of r.points)if(nodes.has(String(p)))openings.push(p);
+  }
+  grade(tile,streets);
+  plans.push({name,tile,streets,bounds,openings});
+ }
+ district('roulant',[
+  27654157, // Rue de Port-Roulant
+ ],{minX:-1564,minZ:536,width:308,depth:156});
+ return plans;
 }
 
 // One byte per pixel, including at reduced mip levels. The first half
@@ -87,11 +110,12 @@ function roadMask(ctx:CanvasRenderingContext2D){
  return map;
 }
 
-export function bellevauxStreets({streets,tile}:ReturnType<typeof gradeBellevaux>,terrain:T.BufferGeometry){
- const {minX:x,minZ:z,width:w,depth:h}=tile;
- const {canvas,ctx}=roadCanvas(w*5,h*5,5,-x*5,-z*5);
+export function streetSheet(plan:Plan,terrain:T.BufferGeometry){
+ const {streets,name,bounds:{minX:x,minZ:z,width:w,depth:h}}=plan;
+ const scale=name==='Bellevaux'?5:4;
+ const {ctx}=roadCanvas(w*scale,h*scale,scale,-x*scale,-z*scale);
  ctx.lineJoin='round';
- const walks=sidewalks(tile,streets,ctx);
+ const walks=sidewalks(plan,ctx);
  ctx.fillStyle='#626563';
  ctx.fill('evenodd');
  ctx.strokeStyle='#484b49';
@@ -105,13 +129,7 @@ export function bellevauxStreets({streets,tile}:ReturnType<typeof gradeBellevaux
   for(const [a,b] of points)ctx.lineTo(a,b);
   ctx.stroke();
  }
- markings(ctx,streets);
- // Faded transverse markings visible in SWISSIMAGE. Their purpose
- // is uncertain, so preserve the pale paint and approximate spacing.
- ctx.translate(1469.5,-946.05);
- ctx.rotate(-.144);
- ctx.fillStyle='rgba(228,221,193,.66)';
- for(let i=0;i<8;i++)ctx.fillRect((i-3.5)*1.65-.12,-2.85,.24,5.7);
+ markings(ctx,plan);
  const material=sheetMaterial(roadMask(ctx),`
   float code=diffuseColor.r*255.;
   diffuseColor.a=clamp(code/112.,0.,1.);
@@ -124,17 +142,17 @@ export function bellevauxStreets({streets,tile}:ReturnType<typeof gradeBellevaux
   if(coverage>.01)diffuseColor.rgb=mix(vec3(.123,.13,.125),vec3(.65,.63,.55),ink);
  `);
  material.customProgramCacheKey=()=>'bellevaux-paint';
- // Remap the existing city-wide UVs to the pilot tile.
+ // Remap the existing city-wide UVs to the street mask.
  material.map!.repeat.set(6000/w,5000/h);
  material.map!.offset.set(-(x+3000)/w,(z+h-2500)/h);
  const sheet=new T.Mesh(terrain,material);
- sheet.name='Bellevaux streets';sheet.receiveShadow=true;
+ sheet.name=name+' streets';sheet.receiveShadow=true;
  sheet.position.y=.017;
  sheet.add(walks);
  return sheet;
 }
 
-function markings(ctx:CanvasRenderingContext2D,streets:Street[]){
+function markings(ctx:CanvasRenderingContext2D,{name,streets,openings,bounds}:Plan){
  ctx.save();
  ctx.lineCap='butt';
  // A soft shoulder spans adjacent texels even on diagonal strokes.
@@ -145,6 +163,18 @@ function markings(ctx:CanvasRenderingContext2D,streets:Street[]){
   // Widen the coverage on half-resolution phone canvases.
   ctx.lineWidth=phone?.74:.5;ctx.strokeStyle='#a96563';ctx.stroke();
   ctx.lineWidth=phone?.35:.225;ctx.strokeStyle='#ff6563';ctx.stroke();
+ }
+ if(name!=='Bellevaux'){
+  ctx.beginPath();
+  ctx.rect(bounds.minX,bounds.minZ,bounds.width,bounds.depth);
+  for(const [x,z] of openings){
+   ctx.moveTo(x+6,z);ctx.arc(x,z,6,0,Math.PI*2);
+  }
+  ctx.clip('evenodd');
+  ctx.setLineDash([2.8,4.2]);
+  for(const street of streets)if(street.width===6)line(street.points);
+  ctx.restore();
+  return;
  }
  // Illustrative centre dashes on the two wider avenues. Keep the dash
  // rhythm through bends but leave junction mouths and existing bars clear.
@@ -177,11 +207,16 @@ function markings(ctx:CanvasRenderingContext2D,streets:Street[]){
  junction([[1437.6,-892.4],[1441.35,-885.3],[1444.2,-887.45]],
   [[1431,-898.1],[1443.55,-876.3],[1453.5,-883.66]]);
  ctx.restore();
+ // Faded transverse markings visible in SWISSIMAGE.
+ ctx.translate(1469.5,-946.05);
+ ctx.rotate(-.144);
+ ctx.fillStyle='rgba(228,221,193,.66)';
+ for(let i=0;i<8;i++)ctx.fillRect((i-3.5)*1.65-.12,-2.85,.24,5.7);
 }
 
 // Trace the union once, including closed blocks. Keep asphalt on the right
 // so the same outward normal works on both sides and around traffic islands.
-function sidewalks(tile:TerrainGrid,streets:Street[],ctx:CanvasRenderingContext2D){
+function sidewalks({tile,streets,openings,name}:Plan,ctx:CanvasRenderingContext2D){
  const {minX,minZ,width,depth}=tile;
  const scale=4,pad=10,left=minX-pad,north=minZ-pad;
  const w=(width+2*pad)*scale,h=(depth+2*pad)*scale;
@@ -245,7 +280,7 @@ function sidewalks(tile:TerrainGrid,streets:Street[],ctx:CanvasRenderingContext2
    const [a,b]=loop[(i+n-3)%n],[c,d]=loop[(i+3)%n];
    const len=Math.hypot(d-b,c-a)||1,nx=(d-b)/len,nz=(a-c)/len;
    const edge=Math.min(x-minX,z-minZ,minX+width-x,minZ+depth-z);
-   if(edge<0){paving.breakPath();continue;}
+   if(edge<0||openings.some(([a,b])=>Math.hypot(x-a,z-b)<4.6)){paving.breakPath();continue;}
    if(i)along+=Math.hypot(x-loop[i-2][0],z-loop[i-2][1]);
    const cut=(s:number)=>drive[Math.floor((z+nz*s-north)*scale)*w+Math.floor((x+nx*s-left)*scale)];
    const rise=.014+.106*Math.min(1,edge/3)*(1-Math.max(cut(0),cut(walk))/255);
@@ -266,6 +301,6 @@ function sidewalks(tile:TerrainGrid,streets:Street[],ctx:CanvasRenderingContext2
   ctx.closePath();
  }
  const mesh=paving.mesh();
- mesh.name='Bellevaux pavements';
+ mesh.name=name+' pavements';
  return mesh;
 }
