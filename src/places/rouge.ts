@@ -1,8 +1,9 @@
 import * as T from 'three';
-import {type Kit,cream,iron,oak} from './kit';
+import {type Kit,type XY,cream,iron,oak} from './kit';
 import {front} from './craft';
 import {strip,walk} from './ground';
 import {postalClock} from './poste';
+import {desor,breguet} from './centralRoads';
 
 const red=0xae4c35,rust=0x7e3026,light=0xd06b4d,slate=0x202c43;
 const faces=[
@@ -142,10 +143,13 @@ export function rouge(k:Kit){
  strip(k,[951,-441],[941,-461],9.5,0xb4a995,.226);
  strip(k,[951,-453],[936,-446],8.33,0xb9ad98,.245);
  // Follow the residential street axes around the church block.
- for(const [a,b,c,d] of [[925,-478,973,-372],[951,-418,1041,-456],[1065,-398,1014,-518]]){
-  strip(k,[a,b],[c,d],12.58,0xb1a894,.247);
-  walk(k,[[a,b],[c,d]],7.29,0x686b6c,.329,'asphalt',1.5);
+ const streets:XY[][]=[desor,breguet,[[1065,-398],[1014,-518]]];
+ for(const axis of streets){
+  strip(k,axis[0],axis[1],12.58,0xb1a894,.247);
+  walk(k,axis,7.29,0x686b6c,.329,'asphalt',1.5);
  }
+ // Match the western Breguet ribbon across the Desor sidewalk.
+ walk(k,[[944,-415.47],[950.55,-418.5]],5.26,0x686b6c,.29,'asphalt');
  for(let i=0;i<8;i++){
   const x=959+i*7.9,z=-432-i*3.39;
   k.at([x,k.height(x,z)+.34,z],.405,()=>{

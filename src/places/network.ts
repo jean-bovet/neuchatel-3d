@@ -3,6 +3,7 @@ import {inside,type Geography} from '../geography';
 import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
 import {crossingRamp} from './crossings';
+import {centreKerbs} from './centreKerbs';
 import {protectedCentre,partialCentre,centreGaps,centreApproach,onPourtalesSheet,centreSetbacks} from './centralRoads';
 import {undividedEast,noWalkEast,paintedEast} from './eastRoads';
 import {protectedWest,customWest} from './westRoads';
@@ -36,7 +37,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  const {positions,colors,edges,indices}=batch;
  const ways=new Map<number,Way>(),nodes=new Map<string,Arm[]>(),radii=new Map<string,number>();
  const paving=new Pavements();
- const excluded=(r:Road,x:number,z:number)=>partialCentre(r.id!,x,z)||
+ const excluded=(r:Road,x:number,z:number)=>partialCentre(r.id!,x,z)||onPourtalesSheet(r.id!,z)||
   (!protectedWest.has(r.id!)&&g.districts?.some(t=>inside(t,x,z,1.5)));
  for(const source of g.roads){
   const road=centreApproach(source);
@@ -53,6 +54,8 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   const walk=closed||noWalkEast.has(id)||protectedWest.has(id)||!major&&!/^(residential|living_street)$/.test(kind)?0:major?1.42:1.12;
   const paint=major&&!closed&&!centreGaps.has(id)&&!undividedEast.has(id)&&!protectedWest.has(id);
   const way:Way={road,width,walk,paint,dist,offset:roadOffsets(points,width),cuts:[[],[]],gaps:[],breaks:new Set(dist)};
+  // Taper from the 13.6 m painted avenue to the narrower Faubourg du Lac junction.
+  if(id===321474664)way.offset[0]=way.offset[0].map(v=>v*6.8/width);
   ways.set(id,way);
   points.forEach(([x,z],i)=>{
    const key=String(points[i]),arms=nodes.get(key)??[];
@@ -141,7 +144,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   centreSetbacks(road.id!,dist.at(-1)!,w.cuts,breaks);
   const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));
   const middle=falaises||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
-  const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!onPourtalesSheet(road.id!,(p.z+q.z)/2)&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
+  const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
   let last=-1,painted=false;
   for(let i=1;i<samples.length;i++){
    const p=samples[i-1],q=samples[i];
@@ -174,6 +177,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    }
   }
  }
+ centreKerbs(paving,ground);
  const mesh=paving.mesh();
  mesh.name='Street pavements';
  return {ways,mesh,radii};

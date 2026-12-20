@@ -2,6 +2,7 @@ import * as T from 'three';
 import {type Kit,iron,stone} from './kit';
 import {strip,walk} from './ground';
 import {platform} from './puryPlatforms';
+import {puryLane} from './centralRoads';
 export function pury(k:Kit){
  const road=0x757471,pale=0xc2b8a7;
  // Fill to the shop thresholds on both sides of the pavilion.
@@ -11,7 +12,7 @@ export function pury(k:Kit){
  for(let i=0;i<7;i++)strip(k,[40+i*3.45,18],[41+i*3.45,63],.16,pale,.27);
  for(let i=0;i<11;i++)strip(k,[40,20+i*4],[62,19+i*4],.17,pale,.28);
  for(const d of [-1,1])strip(k,[62+d*.15,8],[75+d*.15,56],.107,0x645d54,.266);
- walk(k,[[19,95],[34,56],[39,41],[43,28],[45,4]],9,road,.29,'asphalt');
+ walk(k,puryLane,9,road,.29,'asphalt');
  walk(k,[[-23.6,17.35],[37,42]],12,road,.3,'asphalt',1.5);
  walk(k,[[18,98],[87,94]],11,road,.28,'asphalt');
  platform(k,[51,96.09],[87,94],-1);

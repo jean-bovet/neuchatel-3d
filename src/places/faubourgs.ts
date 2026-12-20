@@ -2,6 +2,7 @@ import {Kit,type XY,stone,cream,iron,oak,glass} from './kit';
 import {front,sash} from './craft';
 import {surface} from './jardin';
 import {walk} from './ground';
+import {hopitalAxis as axis} from './centralRoads';
 
 const lime=[0xe4c794,0xdcc3a4,0xcaba93,0xf0d9b0,0xbec3ac];
 const shutters=[0x40594a,0x6a4740,0x364b55,0x495844,0x55463d];
@@ -66,11 +67,14 @@ export function hopital(k:Kit){
   [320.94,-234.44,334.56,-242.21,6.13,21.14,5,0]
  ];
  for(const wall of walls)residence(k,wall);
- const axis:XY[]=[[204.33,-179.95],[235,-192],[255,-202],[276,-214],[334,-248],[345,-254],[353.83,-260.44]];
  // The service loop meets this short approach at both ends. Keep the
  // mouths open, including the mapped crossing at the Hôtel-de-Ville end.
  walk(k,[[178.02,-171.91],[184.98,-172.67],[187.24,-173.46],axis[0]],5.32,0x686868,.32,'asphalt');
  walk(k,axis,11.4,0xbfb29d,.25,'asphalt');
+ // Continue the three mapped access roads across the wide paving.
+ walk(k,[axis[0],[206.13,-173.95]],3.67,0x646668,.31,'asphalt');
+ walk(k,[axis[4],[337.7,-242.42]],5.9,0x646668,.31,'asphalt');
+ walk(k,[axis[5],[340.01,-259.12]],3.4,0x646668,.31,'asphalt');
  walk(k,axis,5.75,0xe3d5b9,.29,'asphalt');
  walk(k,axis,5.32,0x686868,.32,'asphalt');
  for(const [x,z] of [[245,-201],[264,-211.6],[282,-222],[302,-233.3],[323,-246],[340,-256]]){
