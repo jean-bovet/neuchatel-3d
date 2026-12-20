@@ -1,5 +1,5 @@
 import {chromium} from 'playwright';
-import {RedFormat,UnsignedByteType} from 'three';
+import {RedFormat,RGFormat,UnsignedByteType} from 'three';
 import {preview} from 'vite';
 import {readFileSync,statSync,mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -67,6 +67,17 @@ try{
    const at=name=>Math.round(performance.getEntriesByName(name)[0]?.startTime);
    return [at('city-first-frame'),at('city-visible'),Math.round(performance.memory.usedJSHeapSize/1e6)];
   });
+  const pilot=await page.evaluate(()=>{
+   const {roads,terrain,water}=neuchatel.layers;
+   const hill=terrain.getObjectByName('Hill relief').material.map;
+   const junction=roads.getObjectByName('Pierre-à-Mazel').material;
+   return [water.getRenderTarget().samples,...[hill,junction.map,junction.roadTint].map(t=>
+    [t.format,t.type,t.generateMipmaps,t.image.width,t.image.height])];
+  });
+  const scale=device==='phone'?.5:1;
+  assert.deepEqual(pilot,[0,[RedFormat,UnsignedByteType,false,3136,2176],
+   [RGFormat,UnsignedByteType,true,2400*scale,1920*scale],
+   [RGFormat,UnsignedByteType,true,1200*scale,960*scale]]);
   const sizes={'Bellevaux':[1900,1400],roulant:[1064,784],serrieres:[760,560],vauseyon:[760,560],
    'Charles-Knapp':[648,420],'Vieux-Châtel':[324,240]};
   const masks=await page.evaluate(names=>{
