@@ -115,6 +115,7 @@ export function harbour(k:Kit){
  breakwater(k);
 }
 export function harbourTrees(k:Kit){
+ k.trees.push([464,61,3.4],[625,29,3.6],[640,24,4.1]);
  const inside=insideLake(k);
  for(const [x,z] of [[282,-1],[289,10],[296,21],[303,32],[310,43],[334.8,-48.3],[352,-60],[403,-91],[503,-73],[515,-81]])
   if(!inside(x,z))k.trees.push([x,z,3.6]);

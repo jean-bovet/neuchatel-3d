@@ -146,6 +146,10 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
  let queued=0;
  let flight:PerspectiveCamera['position']|undefined;
  return (camera:PerspectiveCamera,moving:boolean,manual:boolean)=>{
+  // The eastern entrance is beyond the ferry basin's detail radius.
+  const {x,y,z}=camera.position,nearBank=Math.hypot(x-570,y,z-55)<240;
+  const bank=distant.get('harbour');
+  if(bank)bank.visible=!active.has('harbour')&&nearBank;
   const to=detail?destination():undefined;
   // Shadow redraws can request full detail mid-flight. Only admit places
   // near both the present camera and its destination. Manual movement has
@@ -165,7 +169,7 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
    if(nearest.some(p=>p.id===id))continue;
    buildings.remove(group);active.delete(id);
    const fallback=distant.get(id);
-   if(fallback)fallback.visible=true;
+   if(fallback)fallback.visible=fallback!==bank||nearBank;
    const retained=new Set(pool.values());
    group.traverse(object=>{
     if(!(object instanceof Mesh))return;
