@@ -31,6 +31,7 @@ import {createMarket} from './places/marche';
 import {centralStreets,terreaux,ecluse} from './places/streets';
 import {westStreets} from './places/west';
 import {streetSheet} from './places/bellevaux';
+import {westBridges} from './places/westBridges';
 import {vineyardPaths,vineyards} from './places/vines';
 import {plantDistrict,streetLanterns,type District} from './district';
 import {lampsOn,treesOn} from './hillLight';
@@ -263,6 +264,7 @@ async function init(){try{
  const ecluseRoad=ecluse(geography);
  const bayRoad=godetSurface(geography);
  layers.roads=createRoads(geography);
+ layers.roads.add(westBridges(geography));
  layers.roads.add(...west,...vinePaths,...sheets);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
  layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
