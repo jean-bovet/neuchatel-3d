@@ -81,7 +81,6 @@ export function gradeStreets(g:Geography){
  grade(tile,streets);
  const plans:Plan[]=[{name:'Bellevaux',streets,tile,bounds:tile,openings:[]}];
  g.streetApproaches=new Set();
- g.streetMouths=new Map();
  // Keep one cropped mask per neighbourhood. Widths and paint are
  // illustrative, following the existing OSM road classes and SWISSIMAGE.
  function district(name:string,ids:number[],bounds:Bounds,tile:TerrainGrid=g.districts!.find(t=>t.name===name)!){
@@ -103,21 +102,7 @@ export function gradeStreets(g:Geography){
      const [x,z]=r.points[i+1]??r.points[i-1];
      const k=3/(Math.hypot(x-p[0],z-p[1])||1);
      openings.push([p[0]+(x-p[0])*k,p[1]+(z-p[1])*k,2.4]);
-    }else{
-     openings.push(p);
-     // Open the facing sidewalk of the old strip at a T junction.
-     if(tile===g.coreTerrain&&i>0&&i<r.points.length-1){
-      for(const {points} of streets){
-       const q=String(points[0])===String(p)?points[1]:
-        String(points.at(-1))===String(p)?points.at(-2):undefined;
-       if(!q)continue;
-       const k=4/(Math.hypot(q[0]-p[0],q[1]-p[1])||1);
-       const cuts=g.streetMouths!.get(r.id!)??[];
-       cuts.push([p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]);
-       g.streetMouths!.set(r.id!,cuts);
-      }
-     }
-    }
+    }else openings.push(p);
    }
   }
   grade(tile,streets);
@@ -169,6 +154,29 @@ export function streetSheet(plan:Plan,terrain:T.BufferGeometry){
   ctx.beginPath();
   for(const [a,b] of points)ctx.lineTo(a,b);
   ctx.stroke();
+ }
+ // Approximate bounds of the open parking rows south of service way
+ // 51571978, from the Bellevaux SWISSIMAGE inset. Avoid the tree strip,
+ // southern building and eastern hedge. Keep the aisle open to the drive.
+ // The second row follows the open parking beside Port-Roulant's
+ // service road in roulant.webp. Bay spacing is illustrative.
+ if(name==='Bellevaux'||name==='roulant'){
+  ctx.save();
+  const east=name==='Bellevaux';
+  if(east){
+   ctx.fillRect(1427,-857,6,9);
+   ctx.translate(1417,-850);
+   ctx.rotate(-.07);
+  }else{
+   ctx.translate(-1324,673);
+   ctx.rotate(-.81);
+  }
+  ctx.fillRect(0,0,east?25:60,east?19:10);
+  ctx.fillStyle='#eee';
+  if(east){
+   for(let i=1;i<7;i++)for(const x of [0,10,20])ctx.fillRect(x,i*2.65,5,.34);
+  }else for(let i=1;i<23;i++)ctx.fillRect(i*2.6,0,.55,5);
+  ctx.restore();
  }
  markings(ctx,plan);
  // Keep the yellow stripes sharp on both devices without a colour texture.

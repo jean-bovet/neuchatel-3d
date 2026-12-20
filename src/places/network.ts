@@ -2,6 +2,8 @@ import type {CameraGround} from '../cameraGround';
 import {inside,type Geography} from '../geography';
 import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
+import {citySteps} from './citySteps';
+import {retaining} from './retaining';
 import {crossingRamp} from './crossings';
 import {centreKerbs} from './centreKerbs';
 import {centreGaps,centreApproach,onPourtalesSheet,centreSetbacks} from './centralRoads';
@@ -76,13 +78,23 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   edges.push(stripe,p.d);
   return i;
  }
- function curb(p:Point,width:number){
+ // Retain the downhill edge on exposed banks. Follow the same breaks
+ // as the kerb, keeping the stone cap clear of junctions and crossings.
+ const banks:number[][]=[];
+ let previous:number[]=[];
+ function curb(p:Point,width:number,join?:boolean){
   const rise=.018+.102*crossingRamp(p.x,p.z);
   const scale=width/(Math.hypot(p.nx,p.nz)||1);
   const dx=p.nx*scale,dz=p.nz*scale,h=y(p.x,p.z);
   // Positive back heights lift the outer edge on uphill banks.
   const delta=y(p.x+dx,p.z+dz)-h;
   paving.add(p.x,h,p.z,p.d,dx,dz,rise,delta>.06?delta:Math.min(-.16,delta-.16));
+  if(join!==undefined){
+   const drop=rise>.11?-delta:0;
+   const edge=[p.x+dx,p.z+dz,h,p.d,dx/width,dz/width,drop];
+   if(join&&Math.max(drop,previous[6])>=.5)banks.push(previous,edge);
+   previous=edge;
+  }
  }
  function cut(a:Arm,s:number,length:number){
   const {way:w,at,dir}=a;
@@ -220,13 +232,21 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     if(!usable(p,q)||onMazelSheet(road.id!,(p.x+q.x)/2)||cuts.some(([a,b])=>d>=a&&d<=b)){
      paving.breakPath();connected=false;continue;
     }
-    if(!connected)curb(side(p,s),w.walk);
-    curb(side(q,s),w.walk);connected=true;
+    if(!connected)curb(side(p,s),w.walk,false);
+    curb(side(q,s),w.walk,true);connected=true;
    }
   }
  }
  eastKerbs(g,paving,ways);
  centreKerbs(paving,ground);
+ for(let i=0;i<banks.length;i++){
+  if(!(i%2))paving.breakPath();
+  const [x,z,h,d,n,m,drop]=banks[i];
+  const cap=drop>=.5&&banks[i+(i%2?1:-1)]===banks[i];
+  paving.add(x-n*.22,h-.26,z-m*.22,d,n*.26,m*.26,cap?.5:.34,-Math.max(.1,drop));
+ }
+ citySteps(g,ground,paving,radii);
+ retaining(ground,paving);
  const mesh=paving.mesh();
  mesh.name='Street pavements';
  return {ways,mesh,radii};

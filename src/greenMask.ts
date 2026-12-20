@@ -34,6 +34,21 @@ export function coverField(g:Geography,plants:Planting){
  }
  ctx.fillStyle='black';
  for(const r of plants.forests){path(r);ctx.fill();}
+ // Inset field margins traced from bundled SWISSIMAGE orthophoto-4k.jpg.
+ // The two midtones encode estimated swath directions, not crop species.
+ for(const r of [
+  [[-2988,-2488],[-2811,-2488],[-2773,-2416],[-2988,-2318]],
+  [[-2787,-2488],[-2604,-2488],[-2595,-2480],[-2757,-2414]],
+  [[-2988,-2296],[-2592,-2462],[-2567,-2343],[-2988,-2139]],
+  [[-2988,-2102],[-2730,-2135],[-2540,-2197],[-2535,-2224],[-2391,-2289],[-2383,-2076],[-2546,-2017],[-2988,-1954]],
+  [[-2366,-2293],[-2106,-2407],[-2111,-2235],[-2204,-2182],[-2274,-2213],[-2312,-2096],[-2359,-2084]],
+  [[1206,-1801],[1430,-1939],[1657,-2044],[1668,-1986],[1406,-1882],[1230,-1775]],
+  [[1689,-2048],[1787,-2048],[1853,-2070],[1868,-2040],[1698,-1992]],
+  [[1772,-2071],[1992,-2232],[2020,-2206],[1896,-2125]]
+ ]){
+  ctx.fillStyle=r[0][1]===-2488?'#6c6c6c':'#949494';
+  path(r);ctx.fill();
+ }
  // Clear approximate corridors before filtering. Narrow paths and tracks
  // also have separate geometry. Do not clear the land above tunnels.
  ctx.fillStyle=ctx.strokeStyle='#808080';

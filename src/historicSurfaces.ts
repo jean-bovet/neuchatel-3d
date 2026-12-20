@@ -5,7 +5,11 @@ import {sampleHeight,type Geography} from './geography';
 export interface HistoricSurface {id:number;name:string;points:number[][];material:string;materialEvidence:string}
 
 /** Actual mapped squares and courtyards, draped at a useful paving scale. */
-export function createHistoricSurfaces(g:Geography,surfaces:HistoricSurface[]){
+export function createHistoricSurfaces(g:Geography,surfaces:Pick<HistoricSurface,'id'|'points'|'material'>[]){
+ // Closed OSM pedestrian area in geography.json. The continuous light
+ // finish is inferred from the central SWISSIMAGE crop, not a survey tag.
+ const plaza=g.roads.find(r=>r.id===31144326);
+ if(plaza)surfaces=[...surfaces,{id:31144326,points:plaza.points,material:'paving'}];
  const groups=new Map<string,number[]>();
  function addTriangle(a:THREE.Vector2,b:THREE.Vector2,c:THREE.Vector2,out:number[],depth=0){
   const edges=[a.distanceToSquared(b),b.distanceToSquared(c),c.distanceToSquared(a)],longest=Math.max(...edges);

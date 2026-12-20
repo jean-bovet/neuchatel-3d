@@ -33,6 +33,7 @@ import {westStreets} from './places/west';
 import {streetSheet} from './places/bellevaux';
 import {westBridges} from './places/westBridges';
 import {vineyardPaths,vineyards} from './places/vines';
+import {fieldRows} from './places/fieldRows';
 import {plantDistrict,streetLanterns,type District} from './district';
 import {lampsOn,treesOn} from './hillLight';
 import {buildingData,loadBuildings,buildingNight} from './buildings';
@@ -268,7 +269,12 @@ async function init(){try{
  layers.roads.add(westBridges(geography,ground));
  layers.roads.add(...west,...vinePaths,...sheets);
  layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
- layers.roads.add(hill.group,createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id))));
+ const squares=createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id)));
+ layers.roads.add(hill.group,squares);
+ // Ground-level strips and inland paving sit behind the shoreline in the
+ // small lake reflection. Leave bridges and other child meshes visible.
+ mirrorPaving.push(roadNetwork.material);
+ squares.children.forEach(o=>mirrorPaving.push((o as THREE.Mesh<THREE.BufferGeometry,THREE.Material>).material));
  // Water, terrain and streets are ready. Overlap their shader requests with
  // building construction, but skip this if sky lighting is still pending.
  if(import.meta.env.PROD&&import.meta.env.VITE_PHONE_SKIES==='1'&&phone&&scene.environment)
@@ -321,12 +327,19 @@ async function init(){try{
  const vegetation=createVegetation(geography,plants,measured.data);
  layers.vegetation=vegetation;
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
+ const crops=fieldRows(geography,plants,measured.data.buildings,ground);
+ layers.vegetation.add(...crops);
  const trees=plantDistrict(district,geography,layers.vegetation);
  sceneDetail=(camera,moving,maximum,inMotion)=>{
   buildings.updateTrim(camera,maximum);
   roadNetwork.updatePavements(camera.position);
   trees(camera,moving,maximum);
   vegetation.updateCrowns(camera,moving&&!maximum);
+  for(const mesh of crops){
+   const distance=mesh.geometry.boundingBox!.distanceToPoint(camera.position);
+   mesh.visible=distance<1350;
+   mesh.geometry.setDrawRange(0,distance<180?Infinity:mesh.geometry.index!.count*.8);
+  }
   fittings(camera,maximum,moving,tourInput.checked?'':transition?.name,inMotion);
  };
  setSeason(layers.vegetation,dateInput.value);
@@ -806,8 +819,11 @@ const reflectionExtras:THREE.Object3D[]=[];
 const reflectionPlaces:{group:THREE.Object3D;target:THREE.Vector3}[]=[];
 const restoreMirror:THREE.Object3D[]=[];
 const mirror=water.onBeforeRender;
+const mirrorPaving:THREE.Material[]=[];
 water.onBeforeRender=function(...args){
  if(!reflectionDue)return;
+ const omitPaving=phone&&quality.value==='low'&&!movingMirror;
+ if(omitPaving)for(const m of mirrorPaving)m.visible=false;
  if(movingMirror){
   for(const o of reflectionExtras)if(o.visible){
    restoreMirror.push(o);o.visible=false;
@@ -818,6 +834,7 @@ water.onBeforeRender=function(...args){
   }
  }
  try{mirror.apply(this,args);}finally{
+  if(omitPaving)for(const m of mirrorPaving)m.visible=true;
   for(const o of restoreMirror)o.visible=true;
   restoreMirror.length=0;
  }

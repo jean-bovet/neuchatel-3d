@@ -78,6 +78,13 @@ export const vegetatedGround=`
   }
   diffuseColor.rgb=mix(ground,finish,(.57+.19*bank+.2*max(lawn,mapped))*leaf*closeUp);
  }
+ // Reuse the neutral band of the park mask and retain aerial colour.
+ if(metres.y< -1700.&&abs(abs(field)-20.)<1.&&pixel<3.){
+  float crossRow=dot(metres,field>0.?vec2(.39,.92):vec2(.92,-.39));
+  float straw=clumps(metres*1.6)*(1.-smoothstep(.12,.65,pixel));
+  float swath=.11*sin(crossRow*1.12)+.32*straw;
+  diffuseColor.rgb*=1.+swath*(1.-smoothstep(1.,3.,pixel))*smoothstep(.006,.036,ground.g-ground.b);
+ }
 `;
 // Match existing batch colours within Uint16 packing error. Jardin and
 // Faubourgs modulate brightness per vertex, so compare chromaticity there.

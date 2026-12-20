@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import {packColors,packNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
+import {railBeds} from './rail';
 import {network,type Audit} from './places/network';
+import {pathStyle} from './places/paths';
 import {nearbyPavements} from './places/pavements';
 import {litGround} from './cityLight';
 import {groundCover,rives,vegetatedGround} from './green';
@@ -136,34 +138,22 @@ export function roadOffsets(points:number[][],width:number){
  });
 }
 export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
+ g.surfaceAreaIds?.add(31144326); // Rue de l'Hôpital, filled by historicSurfaces.
  const positions:number[]=[],colors:number[]=[],edges:number[]=[],indices:number[]=[];
  const {ways,mesh,radii}=network(g,ground,{positions,colors,edges,indices},audit);
- // Share just the diagonal of each quad. Keep independent normals and
- // paving coordinates across road edges, bends and changes of material.
- function quad(){
-  const i=positions.length/3;
-  indices.push(i,i+1,i+2,i+2,i+1,i+3);
- }
- // Open track clear of crossings and the steep western bank.
- type Track=Omit<Geography['roads'][number],'kind'>&{layer?:string};
- const tracks=((g as Geography&{railFeatures?:Track[]}).railFeatures??[])
-  .filter(r=>!r.layer&&(r.id===23083814||r.id===1150956390))
-  .map(r=>({...r,kind:'rail',points:r.points.filter(([x])=>x>=1986&&x<=2032)}));
- for(const road of (g.roads||[]).concat(tracks)){
-  const rail=road.kind==='rail';
+ railBeds(g,ground,{positions,colors,edges,indices},roadOffsets);
+ for(const road of (g.roads||[])){
   if(road.id===31976953)continue; // Rue de la Treille has a full-width surface.
   if(road.id!==undefined&&(ways.has(road.id)||g.surfaceAreaIds?.has(road.id)))continue;
   if((road.tunnel&&road.tunnel!=='no')||(road.bridge&&road.bridge!=='no'))continue;
   if(road.points.length<2)continue;
-  const walking=/foot|path|pedestrian|steps/.test(road.kind);
-  const width=rail?1.85:walking?1:/primary|secondary/.test(road.kind)?3.5:road.kind==='tertiary'?3:road.kind==='residential'?2.63:2.1;
-  // Inferred finishes for the Évole lookout loops and cycleway.
-  const loop=road.id===44680836||road.id===44680837;
-  const color=new THREE.Color(loop?0xbca786:walking?0xa9a39a:0x646868);
+  const path=pathStyle(road);
+  const walking=path||road.kind==='steps';
+  // The network and street sheets already own all motor pavements.
+  const width=path?.width??(walking?1:2.1);
+  const color=new THREE.Color(path?.color??(walking?0xa9a39a:0x646868));
   const offsets=roadOffsets(road.points,width);
-  const mouths=g.streetMouths?.get(road.id!);
   let chainage=0;
-  const pavement=/^(primary|secondary|tertiary|residential|living_street)$/.test(road.kind);
   for(let i=1;i<road.points.length;i++){
    // The terminal segments meet the mapped Halles polygon at existing nodes.
    if((road.id===27654532&&i===road.points.length-1)||(road.id===31976948&&i===1))continue;
@@ -177,44 +167,44 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
    // road crosses a street sheet, including on steep slopes.
    const approach=g.districts?.some(t=>(t.name==='bellevaux'||g.streetApproaches?.has(road.id!))&&
     (inside(t,from[0],from[1],-12)||inside(t,to[0],to[1],-12)));
-   const head=walking?radii.get(String(from))??0:0,tail=walking?radii.get(String(to))??0:0;
+   // Sheet roads have no network node radius.
+   const head=walking?radii.get(String(from))??(i===1?path?.setback??0:0):0;
+   const tail=walking?radii.get(String(to))??0:0;
    if(length<=head+tail)continue;
-   const steps=Math.max(1,Math.ceil(length/(approach||rail?2:local?3.1:10)));
+   // The switchbacks and the approach to the footbridge cross sharp
+   // changes in grade along AND across the path. Sample the actual ground
+   // triangles every 35 cm along and ~40 cm across, sharing adjacent edges.
+   const across=path?.fine?4:1;
+   const steps=Math.ceil(length/(path?.fine ? .35 : path?.inset?1:approach?2:local||path?.cycle?3.1:10));
+   let previous=-1;
    for(let step=0;step<steps;step++){
     const point=(s:number)=>{
      const t=(head+(length-head-tail)*s/steps)/length;
      return [THREE.MathUtils.lerp(from[0],to[0],t),THREE.MathUtils.lerp(from[1],to[1],t)];
     };
-    const a=point(step),b=point(step+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;
-    if(g.districts?.some(tile=>inside(tile,a[0],a[1],3)))continue;
+    const a=point(step),b=point(step+1),l=(length-head-tail)/steps;if(l<.01)continue;
+    if(!path?.inset&&g.districts?.some(tile=>inside(tile,a[0],a[1],3)))continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.
     if(road.id===1396034731&&Math.hypot((a[0]+b[0])/2+104.08,(a[1]+b[1])/2+747)<3)continue;
     const edge=(s:number,axis:number)=>THREE.MathUtils.lerp(offsets[i-1][axis],offsets[i][axis],s/steps);
     const nx=edge(step,0),nz=edge(step,1),mx=edge(step+1,0),mz=edge(step+1,1);
-    const pts=[[a[0]+nx,a[1]+nz],[a[0]-nx,a[1]-nz],[b[0]+mx,b[1]+mz],[b[0]-mx,b[1]-mz]];
-    if(!rail)audit?.(road.id!,'legacy',l,start+head+step*l);
-    quad();
-    for(let j=0;j<4;j++){
-     const [x,z]=pts[j];positions.push(x,rail?ground.height(x,z)+.09:sampleHeight(g,x,z)+.18,z);
+    audit?.(road.id!,'legacy',l,start+head+step*l);
+    // Share rows only within an uninterrupted span. Keep ordinary walks
+    // below asphalt (+.115 m). Lift the separate inset trails and cycle
+    // tracks a little higher over creases in the terrain.
+    const reuse=path&&previous===step-1&&step>0;
+    const stride=across+1,first=positions.length/3-(reuse?stride:0);
+    for(let n=first;n<first+across;n++)indices.push(n,n+1,n+stride,n+stride,n+1,n+stride+1);
+    previous=step;
+    for(let row=reuse?1:0;row<2;row++)for(let k=0;k<=across;k++){
+     const j=row*2+k/across,side=1-2*k/across;
+     const x=row?b[0]+side*mx:a[0]+side*nx,z=row?b[1]+side*mz:a[1]+side*nz;
+     positions.push(x,path?ground.height(x,z)+((path.cycle||path.inset) ? .16 : .08):sampleHeight(g,x,z)+.18,z);
      if(road.id===43141407&&i>=7&&i<=14)colors.push(.22,.095,.065);
      else colors.push(color.r,color.g,color.b);
-     // Centre both single-span tracks on zero, with ends at ±26 m.
      const s=step+(j>>1);
-     edges.push(loop ? .245+j%2*2 : rail ? 30+j%2*3.7 : 0,rail ? 52*s/steps-26 : start+l*s);
-    }
-    if(pavement&&local)for(const sign of [1,-1]){
-     if(mouths?.some(([x,z])=>Math.hypot((a[0]+b[0]+sign*(nx+mx))/2-x,
-      (a[1]+b[1]+sign*(nz+mz))/2-z)<3.2))continue;
-     const depth=road.kind==='residential'?1.26:1.53;
-     quad();
-     for(let j=0;j<4;j++){
-      const s=sign*(1+(j%2?depth:-.055)/width);
-      const x=j<2?a[0]+nx*s:b[0]+mx*s,z=j<2?a[1]+nz*s:b[1]+mz*s;
-      positions.push(x,sampleHeight(g,x,z)+.14,z);
-      colors.push(.425,.398,.347);
-      edges.push(j%2?depth+.055:.001,start+length*(step+(j<2?0:1))/steps);
-     }
+     edges.push(path?.paved ? .245+j%2*2*width : 0, start+(path?head:0)+l*s);
     }
    }
   }
@@ -239,7 +229,7 @@ export function streetMesh(geo:THREE.BufferGeometry){
    #include <begin_vertex>
    vStreet=vec4(transformed.xz,edgeMetres);`);
   // Negative for paint, positive for paving, 30+ for inferred track detail.
-  // Dither the last twelve metres into the imagery in the opaque pass.
+  // Dither the ballast shoulders and ends into the underlying aerial image.
   s.fragmentShader='varying vec4 vStreet;\n'+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec2 roadXZ=vStreet.xy;
@@ -252,11 +242,15 @@ export function streetMesh(geo:THREE.BufferGeometry){
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.66,.59),detail*(1.-smoothstep(-aa,aa,stripe)));
    }
    if(z>29.){
-    float x=abs(z-31.85);
-    float fade=smoothstep(14.,26.,abs(w)+.6*x);
-    if(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))<fade)discard;
-    detail*=1.-fade;
-    diffuseColor.rgb*=1.4+detail*(2.*(1.-smoothstep(.04,.06+pixel,abs(x-.72)))-step(x,1.25)*step(mod(w,.62),.23)*.8);
+    float x=abs(z-31.78),aa=max(.008,pixel*.32);
+    float coverage=vColor.r*(1.-smoothstep(1.39,1.78,x));
+    if(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=coverage)discard;
+    float tie=max(x-1.29,abs(mod(w,.62)-.31)-.115);
+    float rail=abs(x-.7175);
+    vec3 bed=vec3(.174,.157,.132)*(1.+grit*detail*.72);
+    bed=mix(bed,vec3(.084,.066,.052),detail*(1.-smoothstep(-aa,aa,tie)));
+    bed=mix(bed,vec3(.10,.056,.036),detail*(1.-smoothstep(.072-aa,.072+aa,rail)));
+    diffuseColor.rgb=mix(bed,vec3(.61,.58,.52),detail*(1.-smoothstep(.037-aa,.037+aa,rail)));
    }else if(z<=0.){
     ${crossingPaint}
    }else{
