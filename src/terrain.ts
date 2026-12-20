@@ -4,7 +4,6 @@ import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
 import {network,type Audit} from './places/network';
 import {nearbyPavements} from './places/pavements';
-import {partialCentre} from './places/centralRoads';
 import {litGround} from './cityLight';
 import {asphaltFinish} from './places/ground';
 import {crossingUniform,crossingPaint} from './places/crossings';
@@ -182,7 +181,7 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
     };
     const a=point(step),b=point(step+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;
     if(g.districts?.some(tile=>inside(tile,a[0],a[1],3)))continue;
-    if(ways.has(road.id!)&&!partialCentre(road.id!,(a[0]+b[0])/2,(a[1]+b[1])/2))continue;
+    if(ways.has(road.id!))continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.
     if(road.id===1396034731&&Math.hypot((a[0]+b[0])/2+104.08,(a[1]+b[1])/2+747)<3)continue;

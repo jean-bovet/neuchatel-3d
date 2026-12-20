@@ -2,6 +2,7 @@ import {roadCanvas} from '../phone';
 import * as T from 'three';
 import {roadSheet} from './ground';
 import {Kit} from './kit';
+import {mazelCrossings} from './eastRoads';
 
 // Trace in the 600-unit SWISSIMAGE reference frame, four units per metre.
 // Paint the connected junction once so shared areas have no coplanar seams.
@@ -47,7 +48,7 @@ export function junction(k:Kit){
   disc(x,y,r+1,white);disc(x,y,r,kerb);disc(x,y,r-3,'#6c7740');
   c.setLineDash([7,7]);c.lineWidth=.74;c.strokeStyle=white;c.beginPath();c.arc(x,y,r+16,0,Math.PI*2);c.stroke();
  }
- for(const [x,y,a,w] of [[110,324,.68,34],[91,416,-.37,21],[430,379,1.15,31],[468,364,1.15,30],[480,239,-.55,37]]){
+ for(const [x,y,a,w] of mazelCrossings){
   c.save();c.translate(x,y);c.rotate(a);
   c.fillStyle='#e4c95f';
   for(let i=0;i<7;i++)c.fillRect(-8,-w/2+i*w/7,16,w/14);

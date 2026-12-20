@@ -11,13 +11,6 @@ export const centreSurfaces=[
  266377644,1314965775,886346845,57691602,741258292,1469217997,1126010588
 ];
 
-export const protectedCentre=new Set<number>([
- // Littoral carriageways and parking alongside the junction in giratoires.ts.
- // The connecting Pierre-à-Mazel lanes are already listed in eastRoads.ts.
- 29247663,948727029,948727030,948727031,1166227666,
- 32538647
-]);
-
 // Clip at source nodes before computing offsets, lengths and junction arms.
 // Leave the original geography intact for routing and the painted surfaces.
 export function centreApproach(road:Geography['roads'][number]){
@@ -36,10 +29,6 @@ export function centreApproach(road:Geography['roads'][number]){
 // asphalt and kerbs are already drawn up to the junction by avenue.ts.
 export function onPourtalesSheet(id:number,z:number){
  return id===37299398&&z< -238.39;
-}
-
-export function partialCentre(id:number,x:number,_z:number){
- return id===203326959&&x<1372; // giratoires.ts, Pierre-à-Mazel
 }
 
 // Pavement setbacks at junctions whose other arms live on a painted sheet.
