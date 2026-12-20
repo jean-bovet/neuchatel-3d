@@ -138,6 +138,9 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   const crease=road.id===40189254||road.id===706206931||littoral.has(road.id!);
   const ridge=crease||road.id===26211758||road.id===1589223028;
   const lift=ridge?.065:0;
+  // At Mont-Riant and Mail the diagonal edge cuts through a steep bank.
+  // Use the same cross-sections as a bridge abutment just around the join.
+  const seam=road.id===374020233?-1110:road.id===974776889?-830:undefined;
   for(let i=1;i<dist.length;i++){
    const span=dist[i]-dist[i-1];
    const [x,z]=road.points[i];
@@ -148,7 +151,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     // Follow the grade change at an inset and overlap its diagonal edges.
     const p=sample(w,d);
     if(g.districts?.some(t=>inside(t,p.x,p.z,-8)&&!inside(t,p.x,p.z,9))){
-     const n=Math.ceil(span/count);
+     const n=Math.ceil(span/count*(seam!==undefined&&Math.abs(p.z-seam)<14?3:1));
      for(let k=1;k<n;k++)breaks.add(d+span/count*k/n);
     }
    }
@@ -170,7 +173,8 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    const paint=w.paint&&!onMazelSheet(road.id!,(p.x+q.x)/2)&&!gaps.some(d=>Math.abs((p.d+q.d)/2-d)<5);
    // The banks also cut diagonally across the lanes. Sample across
    // those few metres at the same spacing as along the road.
-   if(bank!==undefined&&Math.abs((p.d+q.d)/2-bank)<14){
+   if(bank!==undefined&&Math.abs((p.d+q.d)/2-bank)<14||
+      seam!==undefined&&Math.abs((p.z+q.z)/2-seam)<7){
     const row=(p:Point)=>{
      const first=positions.length/3;
      for(let j=7;j>=-7;j--)vertex(side(p,j/7),paint?-10+w.width*j/7:0);
