@@ -91,7 +91,8 @@ export function gradeStreets(g:Geography){
      const k=3/(Math.hypot(x-p[0],z-p[1])||1);
      openings.push([p[0]+(x-p[0])*k,p[1]+(z-p[1])*k,2.4]);
     }else{
-     openings.push(p);
+     // Leave the roundabout and its yellow crossing clear.
+     openings.push(r.id===866038021?[...p,13.5]:p);
      // Open the facing sidewalk of the old strip at a T junction.
      if(tile===g.coreTerrain&&i>0&&i<r.points.length-1){
       for(const {points} of streets){
@@ -163,6 +164,12 @@ export function streetSheet(plan:Plan,terrain:T.BufferGeometry){
   ctx.stroke();
  }
  markings(ctx,plan);
+ if(name==='roulant'){
+  // End squarely just before the mapped crossing (way 1541238798).
+  ctx.translate(-1541.15,678.75);
+  ctx.rotate(-.448);
+  ctx.clearRect(-22,-12,22,24);
+ }
  const material=sheetMaterial(roadMask(ctx),`
   float code=diffuseColor.r*255.;
   diffuseColor.a=clamp(code/112.,0.,1.);
