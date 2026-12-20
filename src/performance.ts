@@ -1,6 +1,7 @@
 import {t} from './locale';
 import type {WebGLRenderer} from 'three';
 import {graphicsLost,lessMemory,patientPack,setSwitch} from './switches';
+import {firstDrawRows} from './firstDraw';
 
 const phases:Record<string,string>={
  viewer:'Viewer startup',graphics:'Graphics setup',data:'City data',
@@ -72,10 +73,10 @@ export function performancePanel(panel:HTMLElement,renderer:WebGLRenderer,qualit
  panel.innerHTML=`<div class="tiles">${['Startup','FPS','Triangles'].map(name=>`<div><b></b><span>${t(name)}</span></div>`).join('')}</div>
   <div class="actions"><button type="button" id="movement-test">${t('Run test')}</button><button type="button" id="copy-report">${t('Copy report')}</button></div>
   <div role="status"></div><textarea hidden readonly aria-label="${t('Performance report')}"></textarea>
-  ${['Startup','Buildings','Downloads','Rendering','Movement test','Experiments'].map(name=>`<details><summary><span>${t(name)}</span><b></b></summary><dl></dl></details>`).join('')}
+  ${['Startup','First draw','Buildings','Downloads','Rendering','Movement test','Experiments'].map(name=>`<details><summary><span>${t(name)}</span><b></b></summary><dl></dl></details>`).join('')}
   <p>${t('Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.')}</p>`;
  const groups=Array.from(panel.querySelectorAll('details')),tiles=panel.querySelectorAll('.tiles b');
- const experiments=groups[5],note=panel.querySelector(':scope>p')!;
+ const testGroup=groups[5],experiments=groups[6],note=panel.querySelector(':scope>p')!;
  experiments.insertAdjacentHTML('beforeend',`<label><span>${t('Use less memory')}</span><input type="checkbox" data-switch="city-less-memory"${lessMemory?' checked':''}></label>
   <label><span>${t('Wait for the building pack')}</span><input type="checkbox" data-switch="city-patient-pack"${patientPack?' checked':''}></label>
   <p>${t('Changing one reloads the page.')}</p>`);
@@ -100,9 +101,10 @@ export function performancePanel(panel:HTMLElement,renderer:WebGLRenderer,qualit
   const {calls,triangles}=renderer.info.render;
   const canvas=renderer.domElement;
   const lang=document.documentElement.lang;
-  // The startup figures arrive as one list: steps, building details, downloads.
+  // The startup figures arrive as one list: steps, the parts of the first
+  // draw, building details, downloads.
   const from=(key:string)=>{const at=startup.findIndex(row=>row[0]===key);return at<0?startup.length:at;};
-  const details=from('Walls and roofs'),loading=from('Resource loading');
+  const details=from('Walls and roofs'),loading=from('Resource loading'),draw=Math.min(from('Before the frame'),details);
   const rendering=[['Quality',quality.selectedOptions[0].text],
    ['Render size',canvas.width+' × '+canvas.height],['Last active FPS',fps?String(fps):'Move to sample'],
    ['Draw calls',calls.toLocaleString()],['Triangles',triangles.toLocaleString()],
@@ -112,7 +114,8 @@ export function performancePanel(panel:HTMLElement,renderer:WebGLRenderer,qualit
   // Each topic: its rows, and the one figure shown beside its name. That
   // figure's own row is left out of the list below it.
   const topics:[rows:string[][],summary:string,lifted?:string][]=[
-   [startup.slice(0,details),value(startup,'First frame'),'First frame'],
+   [startup.slice(0,draw),value(startup,'First frame'),'First frame'],
+   [startup.slice(draw,details),value(startup,'First draw')],
    [startup.slice(details,loading),value(startup,'Buildings')],
    [startup.slice(loading),value(startup,'Transferred'),'Transferred'],
    [rendering,rendering[0][1],'Quality'],
@@ -131,7 +134,9 @@ export function performancePanel(panel:HTMLElement,renderer:WebGLRenderer,qualit
   });
   [value(startup,'First frame')||'–',fps?String(fps):'–',
    triangles.toLocaleString(lang,{notation:'compact',maximumFractionDigits:1})].forEach((text,i)=>{tiles[i].textContent=text;});
-  const rows=[...startup,...rendering,...switches,...pack(),...tested];
+  // In the copied text the parts of the first draw carry its name.
+  const named=startup.map(([key,text],i)=>[i>=draw&&i<details?t('First draw')+' · '+t(key):key,text]);
+  const rows=[...named,...rendering,...switches,...pack(),...tested];
   return ['Neuchâtel 3D · '+t('Performance'),t(window.isSecureContext?'Secure context':'Insecure context'),...rows.map(([key,text])=>t(key)+'  '+t(text)),note.textContent].join('\n');
  }
  const visible=()=>!!panel.offsetParent;
@@ -175,7 +180,7 @@ export function performancePanel(panel:HTMLElement,renderer:WebGLRenderer,qualit
   app.inert=false;
   run.disabled=false;run.focus();
   refresh();
-  if(tested.length){groups[4].open=true;groups[4].scrollIntoView({block:'start'});}
+  if(tested.length){testGroup.open=true;testGroup.scrollIntoView({block:'start'});}
  };
  panel.querySelector<HTMLElement>('#copy-report')!.onclick=async()=>{
   const report=refresh();
@@ -192,7 +197,8 @@ export function performancePanel(panel:HTMLElement,renderer:WebGLRenderer,qualit
   complete(){
    checkpoint('visible');
    const decode=performance.getEntriesByName('city-json-decode').reduce((sum,e)=>sum+e.duration,0);
-   startup.push(['First frame',duration(start)],...Array.from(timings,([key,ms])=>[key,duration(ms)]),
+   startup.push(['First frame',duration(start)],
+    ...Array.from(timings,([key,ms])=>[key,duration(ms)]),...firstDrawRows(duration),
     ...buildingBreakdown(),...downloads(start),['JSON decoding',duration(decode)]);
    let returning=false;
    try{

@@ -1,6 +1,7 @@
 import {t} from './locale';
 import {cityJson} from './cityData';
 import {checkpoint,performancePanel} from './performance';
+import {watchFirstDraw,firstDrawFrame,firstDrawDone} from './firstDraw';
 import * as THREE from 'three';
 import {destinations} from './destinations';
 import {frameLocation,neighbourhoods} from './addressSearch';
@@ -333,6 +334,7 @@ async function init(){try{
   scene.add(object);
  }
  pipeline.sceneChanged();
+ watchFirstDraw(renderer.getContext());
  await stage('Compiling shaders and drawing the city','draw');
  renderer.shadowMap.needsUpdate=true;ready=true;
  walks=guidedWalks(views,monumentMenu);
@@ -940,9 +942,11 @@ function animate(now:number){
  activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);
  lampsOn.value=layers.activity?.visible?buildingNight.value:0;
  treesOn.value=layers.vegetation?.visible?1:0;
+ if(firstFrame)firstDrawFrame();
  const movingFrame=renderCity(now,scripted,requested);frames++;
  if(firstFrame){
   firstFrame=false;
+  firstDrawDone();
   checkpoint('first-frame');
   startup.finish();
   requestAnimationFrame(()=>diagnostics.complete());
