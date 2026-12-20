@@ -21,13 +21,14 @@ function span(k:Kit,a:Section,b:Section){
   const mix=(u:number,v:number)=>u+t*(v-u);
   return [mix(a.x+d*a.nx,b.x+d*b.nx),mix(a.y,b.y)+h,mix(a.z+d*a.nz,b.z+d*b.nz)];
  }
- function slab(d:number,w:number,top:number,depth:number,color:number,from=0,to=1){
+ function slab(d:number,w:number,top:number,depth:number,color:number,from=0,to=1,asphalt=false){
   const geo=new T.BoxGeometry(),p=geo.attributes.position;
   for(let i=0;i<p.count;i++){
    p.setXYZ(i,...point(p.getX(i)>0?to:from,d+p.getZ(i)*w,top+(p.getY(i)-.5)*depth));
   }
   geo.computeVertexNormals();
-  k.add(geo,[0,0,0],color);
+  if(asphalt)k.pavement.add(geo,[0,0,0],color,'asphalt');
+  else k.add(geo,[0,0,0],color);
  }
  function fence(d:number,h:number,from=0,to=1){
   const count=Math.ceil(length*(to-from)/1.85);
@@ -129,7 +130,7 @@ function bridges(k:Kit){
  const [a,b]=alignment([[-1876.32,826.25,26.7],[-1941.30,854.79,27.4]]);
  const road=span(k,a,b);
  road.slab(0,11.4,-.05,1.55,0xb4aa96);
- road.slab(0,7.5,0,.18,0x55585a);
+ road.slab(0,7.5,0,.18,0x55585a,0,1,true);
  for(let i=1;i<14;i++)road.slab(0,.13,.016,.03,cream,i/14-.02,i/14+.02);
  for(const s of [-1,1]){
   road.slab(s*4.75,2.05,.14,.42,0xb9b09e);
@@ -141,10 +142,10 @@ function bridges(k:Kit){
   road.slab(0,11,-1.45,1.22,stone,t-.034,t+.034);
  }
  for(const [start,end] of [[[-1862,819.8,27.18],[-1876.32,826.25,26.7]],
-  [[-1941.30,854.79,27.4],[-1951.18,859.93,27.56]]]){
+  [[-1941.30,854.79,27.4],[-1958.09,863.52,27.46]]]){
   const [p,q]=alignment([start,end]),approach=span(k,p,q);
   approach.slab(0,11.4,-.18,16,0xa99579);
-  approach.slab(0,11.4,-.01,.2,0x55585a);
+  approach.slab(0,7.5,-.01,.2,0x55585a,0,1,true);
   for(const s of [-1,1])approach.slab(s*4.75,2.05,.14,.42,0xb9b09e);
  }
 }
