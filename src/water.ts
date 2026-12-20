@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import {lightWater} from './cityLight';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 export function createWater(onReady:()=>void){
- const water=new Reflector(new THREE.PlaneGeometry(90000,90000),{textureWidth:1024,textureHeight:1024,clipBias:.004});
+ // Ripple distortion already filters the reflected view. Keep its full
+ // resolution without a separate multisampled colour and depth buffer.
+ const water=new Reflector(new THREE.PlaneGeometry(90000,90000),{textureWidth:1024,textureHeight:1024,clipBias:.004,multisample:0});
  water.rotation.x=-Math.PI/2;water.position.y=.05;
  const material=water.material as THREE.ShaderMaterial;
  material.fog=true;
