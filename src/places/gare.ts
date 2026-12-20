@@ -213,10 +213,11 @@ export function montee(k:Kit){
  }
 }
 export function quais(k:Kit){
- strip(k,[461,-719],[612,-795],8.11,0xa99e8c,.295);
+ // Batch the verge, road and divider in the same station paving mesh.
+ walk(k,[[461,-719],[612,-795]],8.11,0xa99e8c,.295,'asphalt',1.5);
  walk(k,[[462,-725],[614,-801]],8.08,0x777676,.441,'asphalt',1.5);
  for(let j=0;j<22;j++)if(j!==19&&j!==20)
-  strip(k,[463+j*6.8,-725-j*3.4],[466+j*6.8,-726.5-j*3.4],.178,cream,.49);
+  walk(k,[[463+j*6.8,-725-j*3.4],[466+j*6.8,-726.5-j*3.4]],.178,cream,.49,'asphalt',1.5);
  k.at([540,0,-694],angle,()=>{
   k.box([0,49.86,-26.55],[210,.55,46.83],0x68635e);
   // Rail pairs follow OSM track axes and extend over the straight platform section.
