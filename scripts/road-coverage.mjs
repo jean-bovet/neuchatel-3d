@@ -89,7 +89,11 @@ try{
 // Pilot sheets already in the release before #46, in addition to Bellevaux.
 const pilot=new Set([27654157,36136023,40705398,866038021,30571428,30573024,44680235,
  157637743,35536365,149115307,1067619084,39350388]);
-const decks=new Set([30571427,462387173,1291294360]);
+// Dedicated bridge geometry in westBridges, vauseyon and serrieresWater.
+const decks=new Set([30571427,462387173,1291294360,24515324,35431629,40704995,1150178131,
+ 43141410,43141411,32479118,32479120,32904659,561253701,43806808,389763314,
+ 43967774,43967776,43805006,1130942662,1485128221,1150178133,235892147,967635173]);
+const {minX,minZ,width,depth}=g.terrain;
 function location(points){
  const dist=[0];
  for(let i=1;i<points.length;i++)dist.push(dist[i-1]+Math.hypot(
@@ -107,10 +111,12 @@ const rows=g.roads.map(({id,name,kind,bridge,tunnel,points})=>{
  const street=/^(primary|secondary|tertiary|residential|living_street|unclassified)$/.test(kind);
  const group=street?'Street':/^(service|motorway|.*_link)$/.test(kind)?'Other motor':'Other';
  const newSheet=plans.some(plan=>plan!=='Bellevaux'&&!pilot.has(id));
- const treatment=decks.has(id)?'New deck':newSheet?'New sheet':
+ const outside=points.every(([x])=>x<minX)||points.every(([x])=>x>minX+width)||
+  points.every(([,z])=>z<minZ)||points.every(([,z])=>z>minZ+depth);
+ const treatment=decks.has(id)?'Deck':newSheet?'New sheet':
   network?'New ribbon':plans.length?'Pilot sheet':
   g.surfaceAreaIds.has(id)||id===31976953?'Custom':
-  tunnel&&tunnel!=='no'?'Tunnel':bridge&&bridge!=='no'?'Bridge':
+  tunnel&&tunnel!=='no'?'Tunnel':bridge&&bridge!=='no'?(outside?'Off-grid bridge':'Bridge'):
   legacy?'Legacy':'Untracked';
  return {id,name,kind,group,sector,treatment,plans:plans.join('|'),bridge,tunnel,
   metres:m.toFixed(1),network_m:network.toFixed(1),legacy_m:legacy.toFixed(1),x:Math.round(x),z:Math.round(z),
@@ -127,13 +133,13 @@ console.table(Object.fromEntries(['West','Centre','North','East'].map(s=>[s,coun
  .concat([['All',counts(motor)],['Streets only',counts(motor.filter(r=>r.group==='Street'))]])));
 console.log('Streets exclude service roads, motorways and links. Custom means reserved for separate geometry.');
 console.log('New sheets take priority over ribbons. A pilot sheet with a new approach counts as a new ribbon.');
-const missing=motor.filter(r=>r.treatment==='Untracked');
+const missing=motor.filter(r=>r.treatment==='Untracked'||r.treatment==='Bridge'||+r.legacy_m>0);
 const joins=motor.filter(r=>r.plans&&+r.network_m>0);
 const gaps=joins.filter(r=>+r.outside_strips_and_sheets_m>.05);
 console.log('Sheet and strip joins:',joins.length,'ways. Centreline gaps over 5 cm:',gaps.map(r=>r.id));
 if(gaps.length)process.exitCode=1;
 if(missing.length){
- console.error('Unaccounted motor ways',missing.map(r=>r.id));
+ console.error('Unaccounted or legacy motor ways',missing.map(r=>r.id));
  process.exitCode=1;
 }
 if(process.argv[2]){
