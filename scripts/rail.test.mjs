@@ -2,7 +2,123 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {railBeds} from '../src/rail.ts';
+import {railBeds,platformAxes,stationAngle,railCut,eastCut,rimHeight} from '../src/rail.ts';
+
+test('east yard sidings join their through ways at interior nodes',()=>{
+ const g=JSON.parse(readFileSync(new URL('../public/data/geography.json',import.meta.url)));
+ const batch={positions:[],indices:[],edges:[],colors:[]},rows=[];
+ railBeds(g,{height:x=>50+.002*(x-850)},batch,p=>p.map(()=>[.8,1.59]),(a,b)=>rows.push(a,b));
+ for(const [x,z] of [[893.19,-934.73],[911.98,-941.53]]){
+  const joins=rows.filter(s=>Math.hypot(s.x-x,s.z-z)<.001);
+  assert.equal(joins.length,3);
+  assert.equal(new Set(joins.map(s=>s.y)).size,1);
+ }
+ assert.ok(rows.some(s=>Math.hypot(s.x-839.19,s.z+913.97)<.001));
+});
+
+test('mapped approaches cross all reviewed spans without rails in tunnels or over the authored viaduct',()=>{
+ const g=JSON.parse(readFileSync(new URL('../public/data/geography.json',import.meta.url)));
+ const batch={positions:[],indices:[],edges:[],colors:[]};
+ const segments=[],spans=[],points=new Map();
+ const key=([x,z])=>x.toFixed(2)+','+z.toFixed(2);
+ const ground={height:()=>40};
+ railBeds(g,ground,batch,p=>p.map(()=>[0,1.78]),(a,b)=>{
+  segments.push([a,b]);
+  for(const s of [a,b])points.set(key([s.x,s.z]),s);
+  if(a.deck&&b.deck)spans.push([a,b]);
+ });
+ let length=0;
+ for(const t of g.railFeatures){
+  const p=t.points;
+  if(t.bridge&&![32030604,37214847].includes(t.id)){
+   for(const end of [p[0],p.at(-1)])assert.ok(points.get(key(end))?.deck,t.id);
+   for(let i=1;i<p.length;i++)length+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
+  }
+  if(t.tunnel||[32030604,37214847].includes(t.id)){
+   const [x,z]=p[0],[u,v]=p.at(-1);
+   assert.ok(!segments.some(([a])=>Math.hypot(a.x-(x+u)/2,a.z-(z+v)/2)<1.5),t.id);
+  }
+ }
+ assert.ok(Math.abs(spans.reduce((n,[a,b])=>n+b.d-a.d,0)-length)<.01);
+});
+
+test('east branch fits below the short road bridge and across the next railway bridge',()=>{
+ const g=JSON.parse(readFileSync(new URL('../public/data/geography.json',import.meta.url)));
+ function sample(t,x,z){
+  const u=(x-t.minX)*(t.columns-1)/t.width,v=(z-t.minZ)*(t.rows-1)/t.depth;
+  if(u<0||v<0||u>=t.columns-1||v>=t.rows-1){
+   assert.notEqual(t,g.terrain);
+   return sample(g.terrain,x,z);
+  }
+  const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*t.columns+i,h=t.heights;
+  return (a+b<=1?h[k]*(1-a-b)+h[k+1]*a+h[k+t.columns]*b:
+   h[k+t.columns+1]*(a+b-1)+h[k+1]*(1-b)+h[k+t.columns]*(1-a))-429;
+ }
+ const t=railCut(g,{height:(x,z)=>sample(g.terrain,x,z)},eastCut);
+ const height=(x,z)=>sample(t,x,z);
+ const batch={positions:[],indices:[],edges:[],colors:[]},rows=[];
+ const railFeatures=g.railFeatures.filter(t=>[32479117,1222936422,32479116,37300263,37300262].includes(t.id));
+ let pathCrossings=0;
+ railBeds({...g,railFeatures},{height},batch,p=>p.map(()=>[-.64,-1.66]),(a,b)=>{
+  if(a.x>1870&&a.x<1910)rows.push(a);
+  if((a.x-2267)*(b.x-2267)<0)pathCrossings++;
+  assert.ok(Math.abs(a.y-b.y)<=.034*(b.d-a.d)+1e-6);
+ });
+ const under=rows.filter(a=>Math.abs(a.x-1895)<4);
+ assert.equal(pathCrossings,1,'continuous beside the eastern path');
+ assert.ok(under.length>=3);
+ for(const a of under){
+  assert.ok(a.y>height(a.x,a.z));
+  const surface=rimHeight(a.x,a.z,height(a.x,a.z))+.115;
+  assert.ok(a.y+4.75<surface-.78);
+ }
+ for(const [x,z] of g.roads.find(r=>r.id===32479118).points)
+  assert.equal(rimHeight(x,z,36),rimHeight(x,z,48));
+});
+
+test('Vauseyon cutting reaches both surface tracks and retains the grid boundary',()=>{
+ const g=JSON.parse(readFileSync(new URL('../public/data/geography.json',import.meta.url)));
+ const t=railCut(g,{height:()=>62});
+ for(let i=0;i<t.heights.length;i++){
+  const row=Math.floor(i/t.columns),col=i%t.columns;
+  if(!row||!col||col===t.columns-1||row===t.rows-1)assert.equal(t.heights[i],491);
+  const x=t.minX+col*2,z=t.minZ+row*2;
+  if(z<148&&Math.abs(x+1014.08+.472*(z-127.19))<5.5)assert.equal(t.heights[i],491);
+ }
+ for(const line of g.railFeatures.filter(t=>[32115122,37214846].includes(t.id))){
+  for(const [x,z] of line.points){
+   const h=t.heights[Math.round((z-t.minZ)/2)*t.columns+Math.round((x-t.minX)/2)];
+   assert.ok(h>=475&&h<476);
+  }
+ }
+});
+
+test('a bridge above the track and a terrain depression do not split the bed',()=>{
+ const {positions:p}=build([track],[{bridge:'yes',kind:'primary',points:[[0,-30],[0,30]]}],
+  x=>Math.abs(x)<9?7:10);
+ assert.equal(p.length,41*12);
+ for(let i=12;i<p.length;i+=12){
+  assert.ok(Math.abs(p[i+4]-p[i-8])<=.034*3+1e-6);
+  assert.ok(p[i+4]>=p[i+1]);
+ }
+});
+
+test('six approaches at each end meet the platform rails and contact wires',()=>{
+ const g=JSON.parse(readFileSync(new URL('../public/data/geography.json',import.meta.url)));
+ const batch={positions:[],indices:[],edges:[],colors:[]};
+ const ends=[],c=Math.cos(stationAngle),s=Math.sin(stationAngle);
+ railBeds(g,{height:()=>50},batch,p=>p.map(()=>[1.78*s,1.78*c]),(a,b)=>{
+  for(const {x,y,z} of [a,b]){
+   const u=c*(x-540)-s*(z+694),v=s*(x-540)+c*(z+694);
+   if(Math.abs(Math.abs(u)-105)<1e-5){
+    assert.ok(Math.abs(y+6.404-56.84)<1e-5);
+    ends.push([Math.sign(u),v]);
+   }
+  }
+ });
+ for(const side of [-1,1])for(const axis of platformAxes)
+  assert.equal(ends.filter(([d,v])=>side===d&&Math.abs(axis-v)<1e-5).length,1);
+});
 
 const track={id:1,points:[[-60,0],[60,0]]};
 function build(railFeatures,roads=[],height=()=>10){

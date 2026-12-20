@@ -1,14 +1,106 @@
-import type {Geography} from './geography';
+import type {Geography,TerrainGrid} from './geography';
 import type {CameraGround} from './cameraGround';
 
 type Track={points:number[][],id:number,layer?:string,tunnel?:string,bridge?:string,covered?:string};
 type Batch={positions:number[],indices:number[],edges:number[],colors:number[]};
-type Section={x:number,z:number,d:number,left:number,right:number,nx:number,nz:number,y:number,top?:number[]};
+export type Section={x:number,z:number,d:number,left:number,right:number,nx:number,nz:number,y:number,fan?:boolean,flat?:boolean,deck?:boolean};
+export type Span=(a:Section,b:Section)=>void;
 const tagged=(s?:string)=>s&&s!=='no'&&s!=='0';
+
+export const stationAngle=Math.atan2(67.3,135.7);
+export const platformAxes=[-6.54,-11.35,-21.19,-26.38,-36.38,-40.79];
+const C=Math.cos(stationAngle),S=Math.sin(stationAngle);
+const along=(x:number,z:number)=>C*(x-540)-S*(z+694);
+const across=(x:number,z:number)=>S*(x-540)+C*(z+694);
+const at=(u:number,v:number)=>[540+C*u+S*v,-694-S*u+C*v];
+
+// The outer 20 m grid interpolates straight over the Vauseyon cutting.
+// Replace complete cells. At the edge keep the original triangle heights.
+export const cutting={minX:-1230,minZ:110,width:240,depth:260};
+export const eastCut={minX:1450,minZ:-1430,width:660,depth:280};
+// Carry the same road plane through the two approach meshes, kerbs and
+// bridge. Smoothly return to the survey away from the cut.
+export function rimHeight(x:number,z:number,ground:number){
+ if(Math.abs(x-1895)>32||Math.abs(z+1331)>32)return ground;
+ const t=Math.max(0,Math.min(1,(32-Math.hypot(x-1895,z+1331))/17));
+ return ground+(43.35+.025*(z+1331)-ground)*t*t*(3-2*t);
+}
+export function railCut(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGround,'height'>,area=cutting):TerrainGrid{
+ const west=area===cutting,step=west?2:2.5;
+ const {minX,minZ,width,depth}=area,columns=width/step+1,rows=depth/step+1;
+ const heights:number[]=[];
+ const lines=g.railFeatures?.filter(t=>west?t.id===32115122||t.id===37214846:
+  t.id===1222936422||t.points.some(([x,z])=>x>minX&&x<1750&&z>minZ&&z<minZ+depth))??[];
+ for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
+  const x=minX+step*i,z=minZ+step*j,h=ground.height(x,z);
+  let distance=10,branch=false;
+  for(const {points,id} of lines)for(let k=1;k<points.length;k++){
+   const [u,v]=points[k-1],dx=points[k][0]-u,dz=points[k][1]-v;
+   if(x<Math.min(u,u+dx)-10||x>Math.max(u,u+dx)+10||z<Math.min(v,v+dz)-10||z>Math.max(v,v+dz)+10)continue;
+   const a=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
+   const lower=id===1222936422||id===32479117||id===35567625;
+   const d=Math.hypot(x-u-a*dx,z-v-a*dz)-(lower&&x<1700?1.5:0);
+   if(d<distance){distance=d;branch=lower}
+  }
+  // Station reference levels are 475.09 and 475.66 m LN02. Leave
+  // the tunnel crown intact beyond the mapped southwest portal.
+  const edge=Math.min(x-minX,minX+width-x,z-minZ,minZ+depth-z);
+  // Leave a bench behind the retaining faces so triangles between
+  // samples cannot break through the masonry at the toe of the wall.
+  const widening=Math.min(1,Math.max(0,(75-Math.abs(x-1895))/24));
+  // Preserve the uphill kerb of Chemin de la Caille. Signed distance
+  // from the two straight reaches of way 36136125 at their bend.
+  const road=west?(z<149?.904*(x+1024.31)+.427*(z-148.87):.869*(x+1024.31)+.496*(z-148.87)):0;
+  const weight=west?Math.min((7.5-distance)/2.5,(z-116)/4,edge/3,Math.max((road-5.8)/1.4,(z-185)/8)):
+   Math.min(branch&&x>1700?(4.8+widening*1.65-distance)/1.5:(6-distance)/2.5,edge/20,branch?1:(1750-x)/50);
+  // The Bern line descends separately under the two road decks.
+  const profile=west?46.1+.002*(z-120):branch?35.5+Math.max(.034*(1895-x),.016*(x-1895)):48.5;
+  const bank=west?h:rimHeight(x,z,h);
+  heights.push(429+bank+Math.max(0,Math.min(1,weight))*(profile-bank));
+ }
+ return {...area,columns,rows,heights};
+}
+
+// The six modelled tracks are straight for 210 m. Clip the through ways
+// there, easing out to the mapped fan before its first switch node.
+// Preserve distinct OSM ways even when two switches share an endpoint.
+export function approaches(tracks:Track[]){
+ const west=[32113640,35567917,1219093734,1219093733,49695772,32113634];
+ const east=[1219093726,1219093727,32113628,33828813,1219093732,1219093731];
+ return tracks.flatMap(t=>{
+  const side=west.includes(t.id)?-1:1,index=(side<0?west:east).indexOf(t.id);
+  if(index<0)return [t];
+  const p=t.points.filter(([x,z])=>side*along(x,z)>105);
+  if(!p.length)return [];
+  if(side*along(p[0][0],p[0][1])>side*along(p.at(-1)![0],p.at(-1)![1]))p.reverse();
+  const v=platformAxes[index],end=p.findIndex(([x,z])=>side*along(x,z)>123);
+  p.splice(0,end<0?p.length-1:end);
+  const [x,z]=p[0],l=side*along(x,z)-105,w=across(x,z);
+  const points=[at(side*105,v)];
+  const count=Math.max(6,Math.ceil(l));
+  for(let i=1;i<count;i++){
+   const q=i/count;
+   points.push(at(side*(105+q*l),v+(w-v)*q*q*(2-q)));
+  }
+  return [{...t,points:points.concat(p)}];
+ });
+}
 
 // Join degree-two OSM endpoints before computing mitres and sleeper phase.
 // Leave turnouts separate so a branch cannot pull the main line sideways.
 function routes(tracks:Track[]){
+ // A siding can meet an interior OSM node. Split there first so the
+ // junction shares its grade instead of tripping the parallel-bed guard.
+ const joints=new Set(tracks.flatMap(t=>[String(t.points[0]),String(t.points.at(-1))]));
+ tracks=tracks.flatMap(t=>{
+  const pieces:Track[]=[];
+  let start=0;
+  for(let i=1;i<t.points.length;i++)if(i===t.points.length-1||joints.has(String(t.points[i]))){
+   pieces.push({...t,points:t.points.slice(start,i+1)});
+   start=i;
+  }
+  return pieces;
+ });
  const ends=new Map<string,Track[]>(),remaining=new Set(tracks);
  for(const t of tracks)for(const p of [t.points[0],t.points.at(-1)!]){
   const key=String(p);
@@ -37,7 +129,7 @@ function routes(tracks:Track[]){
 
 // Local metre coordinates from geography.json. Widths and clearance margins
 // are inferred. Index streets and already accepted beds in 32 m cells.
-function clearance(){
+export function clearance(){
  const cells=new Map<number,number[][]>();
  const key=(x:number,z:number)=>Math.floor(x/32)*1024+Math.floor(z/32);
  function add(a:number[],b:number[],radius:number){
@@ -61,61 +153,79 @@ function clearance(){
 }
 
 export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGround,'height'>,
- batch:Batch,offsets:(p:number[][],w:number)=>number[][]){
+ batch:Batch,offsets:(p:number[][],w:number)=>number[][],span?:Span){
  const {positions,indices,colors,edges}=batch;
  const {add,blocked}=clearance(),tile=g.terrain;
- for(const {kind,points,tunnel} of g.roads){
-  if(tagged(tunnel))continue;
-  const radius=/foot|steps|path|pedestrian/.test(kind)?3:/primary|secondary|tertiary|motorway/.test(kind)?7:5;
+ for(const {kind,points,tunnel,bridge,id} of g.roads){
+  if(tagged(tunnel)||tagged(bridge))continue;
+  // Pedestrian crossing at Les Deurres. The street stops before the
+  // running rails, only the walking link continues across the track.
+  if(id===85262926)continue;
+  // The eastern path terminates 2.33 m from the track, leaving room
+  // for its half-metre end cap beside the ballast. The yard footpath
+  // 1314736903 passes 2.98 m from the axis, outside a 2.9 m envelope.
+  const radius=id===44115980?3.7:id===119830283?2.3:id===1314736903?2.9:/foot|steps|path|pedestrian/.test(kind)?3:
+   /primary|secondary|tertiary|motorway/.test(kind)?7:kind==='residential'?4.55:5;
   for(let i=1;i<points.length;i++)add(points[i-1],points[i],radius);
  }
  // The extract omits covered tags. These four ways intersect surveyed
  // swissBUILDINGS3D roof triangles at their centreline (1 m sampling).
- const tracks=(g.railFeatures??[]).filter(t=>t.points.length>1&&!tagged(t.bridge)&&!tagged(t.tunnel)&&
-  !tagged(t.layer)&&!tagged(t.covered)&&![35567691,339995837,683905515,683905516].includes(t.id));
- const lines=routes(tracks).map(p=>{
+ // Approximate minimum rail levels from the adjoining banks and the
+ // roads below. Only build reviewed spans, never infer a deck from layer.
+ const levels=new Map([
+  [26253735,49.45],[35434221,49.45],[35434223,49.45],
+  [49689312,49.85],[49689313,49.85],[49689314,49.85],
+  [43805002,46.2],[43805004,46.2],[32479116,39.5],[37300262,32.2],
+  [37300268,53.8],[37300270,53.8],[49771175,29.3],
+  [1150954568,46.6],[1150954570,46.6],[1150954583,53.3],[1150954585,53.3]
+ ]);
+ const bridges=new Map<string,number>(),abutments=new Set<string>();
+ const tracks=(g.railFeatures??[]).filter(t=>{
+  if(t.points.length<2||tagged(t.tunnel)||tagged(t.covered))return false;
+  if(tagged(t.bridge)){
+   if(t.id===32030604||t.id===37214847){
+    // The authored three-arch viaduct already carries both tracks.
+    abutments.add(String(t.points[0]));
+    abutments.add(String(t.points.at(-1)));
+   }
+   const h=levels.get(t.id);
+   if(!h)return false;
+   for(let i=1;i<t.points.length;i++){
+    bridges.set(t.points[i-1]+';'+t.points[i],h);
+    bridges.set(t.points[i]+';'+t.points[i-1],h);
+   }
+   return true;
+  }
+  return !tagged(t.layer)&&![35567691,339995837,683905515,683905516].includes(t.id);
+ });
+ const lines=routes(approaches(tracks)).map(p=>{
   const d=[0];
   for(let i=1;i<p.length;i++)d.push(d[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
   return {p,d,length:d.at(-1)!};
  }).sort((a,b)=>b.length-a.length);
+ const beds=clearance(),nodes=new Map<string,number>();
+ for(const {p} of lines)for(const end of [p[0],p.at(-1)!])
+  nodes.set(String(end),(nodes.get(String(end))??0)+1);
+ const runs:Section[][]=[];
  for(const {p,d} of lines){
   const normal=offsets(p,1.78);
+  const spans:{start:number,end:number,h:number}[]=[];
+  for(let i=1;i<p.length;i++){
+   const h=bridges.get(p[i-1]+';'+p[i]);
+   if(h)spans.push({start:d[i-1],end:d[i],h});
+  }
+  const switchEnds=nodes.get(String(p[0]))!>1||nodes.get(String(p.at(-1)))!>1;
   let run:Section[]=[];
   function flush(){
-   if(run.length&&run.at(-1)!.d-run[0].d>=15){
-    let last=0;
-    for(let i=0;i<run.length;i++){
-     const {x,z,nx,nz,left,right,d,top}=run[i],k=positions.length/3;
-     // Both colours store the same distance fade in the red channel.
-     const fade=Math.min(1,(d-run[0].d)/6,(run.at(-1)!.d-d)/6);
-     const vertex=(s:number,h:number)=>{
-      positions.push(x+nx*s,h,z+nz*s);
-      colors.push(fade,0,0);
-      edges.push(31.78-s*1.78,d);
-     };
-     vertex(1,left+.065);
-     if(top||run[i-1]?.top||run[i+1]?.top||Math.abs(left-right)>.22){
-      // Split the adjacent flat row too, so a diagonal never cuts
-      // through the raised track from the downhill ballast shoulder.
-      vertex(.56,(top?.[0]??(.78*left+.22*right+.065))+.025);
-      vertex(-.56,(top?.[1]??(.22*left+.78*right+.065))+.025);
-     }
-     vertex(-1,right+.065);
-     if(i){
-      // Connect two or four vertices per row. Fan out from the opposite
-      // shoulder at transitions, sharing the same outer edge throughout.
-      const end=positions.length/3-1;
-      let a=last,b=k;
-      while(a<k-1||b<end){
-       if(b===end||a<k-1&&edges[2*(a+1)]<=edges[2*(b+1)]){
-        indices.push(a,a+1,b);a++;
-       }else{
-        indices.push(b,a,b+1);b++;
-       }
-      }
-      add([run[i-1].x,run[i-1].z],[x,z],3.58);
-     }
-     last=k;
+   if(run.length>1){
+    const first=run[0],last=run.at(-1)!,distance=last.d-first.d;
+    // Reject sustained cliffs. Short dips and banks can instead be
+    // supported on an embankment, without following the road below.
+    if(run.some(s=>s.fan||s.deck)||((distance>=15||switchEnds)&&
+      Math.abs(first.y-last.y)<.09*distance&&run.some(s=>Math.abs(s.left-s.right)<.8))){
+     runs.push(run);
+     for(let i=1;i<run.length;i++)
+      beds.add([run[i-1].x,run[i-1].z],[run[i].x,run[i].z],3.12);
     }
    }
    run=[];
@@ -132,37 +242,88 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
     const mix=(a:number[][],k:number)=>a[i-1][k]*(1-t)+a[i][k]*t;
     const x=mix(p,0),z=mix(p,1),nx=mix(normal,0),nz=mix(normal,1);
     const u=x-tile.minX,v=z-tile.minZ;
+    const station=Math.abs(along(x,z)),vStation=across(x,z);
+    const distance=d[i-1]+length*t;
+    if(station>=105-1e-6&&station<=248&&vStation<-3&&vStation>-44){
+     const left=ground.height(x+nx,z+nz),right=ground.height(x-nx,z-nz);
+     // Share one grade across switches. The western ramp falls several
+     // metres below the railway, so carry the bed on retaining faces.
+     const y=50.436+(station-105)*(along(x,z)<0?-.001:.0013);
+     run.push({x,z,d:distance,nx,nz,left,right,y,fan:true});
+     continue;
+    }
+    const deck=spans.find(b=>distance>=b.start-1e-6&&distance<=b.end+1e-6);
+    // Continue under the short eastern road overpass and up to the
+    // north portal of the Vauseyon tunnel beside its surface footpath.
+    const approach=deck||spans.some(b=>distance>=b.start-9&&distance<=b.end+9)||
+     Math.abs(x-1895)<12&&Math.abs(z+1331)<7||Math.abs(x+976)<5&&Math.abs(z-69)<5;
     // Keep the authored Gare bed, platforms and approaches clear.
     if(Math.min(u,v,tile.width-u,tile.depth-v)<3||
-      (Math.abs(.896*(x-540)-.444*(z+694))<109&&Math.abs(.444*(x-540)+.896*(z+694)+26)<28)||
-      blocked(x,z)){flush();continue;}
+      (station<105&&Math.abs(vStation+26)<28)||
+      (!approach&&blocked(x,z))){flush();continue;}
     const left=ground.height(x+nx,z+nz),right=ground.height(x-nx,z-nz);
-    const y=ground.height(x,z),previous=run.at(-1),distance=d[i-1]+length*t;
-    let top:number[]|undefined;
-    if(Math.min(left,right,y)<1){flush();continue;}
-    if(crest||Math.abs(left-right)>.32||Math.abs((left+right)/2-y)>.025||
-      previous&&Math.abs(left-right-previous.left+previous.right)>.12){
-     // Where the terrain grid straddles a bank, support the gauge on a
-     // narrower bench. Limit cant to ~9 cm between rails and tie both
-     // shoulders back to measured ground within a 0.78 m horizontal run.
-     const l=ground.height(x+.56*nx,z+.56*nz),r=ground.height(x-.56*nx,z-.56*nz);
-     top=[Math.max(l,r-.126,y-.025)+.075,Math.max(r,l-.126,y-.025)+.075];
-     if(Math.abs(left-right)>.72||Math.max(top[0]-left,top[1]-right)>.52||
-       Math.max(left-top[0],right-top[1])>.12||Math.abs((l+r)/2-y)>.13){
-      flush();continue;
-     }
+    const y=ground.height(x,z),previous=run.at(-1);
+    if(!approach&&(Math.min(left,right,y)<1||(!switchEnds&&beds.blocked(x,z)))){flush();continue;}
+    if(previous&&!approach&&blocked((x+previous.x)/2,(z+previous.z)/2))flush();
+    // Fit the gauge, not the downhill shoulder. Check the middle of
+    // each chord as well, where it can cross a terrain triangle edge.
+    const floor=(a:number,b:number)=>Math.max(ground.height(a,b),
+     ground.height(a+.76*nx,b+.76*nz),ground.height(a-.76*nx,b-.76*nz));
+    let level=Math.max(floor(x,z)+.12,deck?.h??0);
+    if(j===0&&abutments.has(String(p[i-1]))||j===steps&&abutments.has(String(p[i])))level=46.995;
+    if(previous&&run.length){
+     const mid=floor((x+previous.x)/2,(z+previous.z)/2)+.095;
+     const lift=Math.max(0,mid-(previous.y+level)/2);
+     if(!previous.fan)previous.y+=lift;
+     level+=lift;
     }
-    if(previous){
-     const a=previous.top?(previous.top[0]+previous.top[1])/2:(previous.left+previous.right)/2+.065;
-     const b=top?(top[0]+top[1])/2:(left+right)/2+.065;
-     const mid=ground.height((x+previous.x)/2,(z+previous.z)/2);
-     if(Math.max(Math.abs(b-a),Math.abs(y-previous.y))>.085*(distance-previous.d)||
-      Math.abs(mid-(y+previous.y)/2)>.045||mid>(a+b)/2-.02||
-      blocked((x+previous.x)/2,(z+previous.z)/2))flush();
-    }
-    run.push({x,z,nx,nz,left,right,d:distance,top,y});
+    const flat=!crest&&Math.abs(left-right)<.01&&Math.abs(left-y)<.01;
+    run.push({x,z,nx,nz,left,right,d:distance,y:level,flat,deck:!!deck});
    }
   }
   flush();
+ }
+
+ // The smallest supporting profile with a bounded grade is the upper
+ // envelope of cones from the sampled heights. Two linear scans suffice
+ // on each path. Share levels at mapped turnout nodes between passes.
+ const junction=new Map<string,number>();
+ const key=(s:Section)=>s.x.toFixed(3)+','+s.z.toFixed(3);
+ for(let pass=0;pass<3;pass++)for(const run of runs){
+  for(let side=0;side<2;side++){
+   run.reverse();
+   const first=run[0];
+   first.y=Math.max(first.y,junction.get(key(first))??0);
+   for(let i=1;i<run.length;i++){
+    const a=run[i-1],b=run[i];
+    b.y=Math.max(b.y,a.y-.034*Math.abs(b.d-a.d));
+   }
+   const last=run.at(-1)!;
+   junction.set(key(last),Math.max(last.y,junction.get(key(last))??0));
+  }
+ }
+ for(const run of runs){
+  const compact=run.every(s=>s.flat&&!s.deck&&Math.abs(s.y-s.left-.12)<.01);
+  let last=0;
+  for(let i=0;i<run.length;i++){
+   const row=run[i],{x,z,nx,nz,left,right,d,y}=row,k=positions.length/3;
+   const vertex=(s:number,h:number)=>{
+    positions.push(x+nx*s,h,z+nz*s);
+    const retaining=row.deck||y-h>.55;
+    colors.push(compact?Math.min(1,(d-run[0].d)/6,(run.at(-1)!.d-d)/6):1,retaining?1:0,0);
+    edges.push(31.78-s*1.78,d);
+   };
+   vertex(1,row.deck?y-.05:left+.065);
+   if(!compact){
+    vertex(.76,y);
+    vertex(-.76,y);
+   }
+   vertex(-1,row.deck?y-.05:right+.065);
+   if(i){
+    for(let a=last,b=k;a<k-1;a++,b++)indices.push(a,a+1,b,b,a+1,b+1);
+    span?.(run[i-1],row);
+   }
+   last=k;
+  }
  }
 }

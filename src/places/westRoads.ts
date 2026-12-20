@@ -38,8 +38,13 @@ export function usinesApproach(r:Geography['roads'][number]){
 // The last metres beside the Pont Noir and Louis-Perrier decks cross
 // steep triangles in the river banks. Follow them up to the deck edge.
 export function sampleBridgeBank(id:number,length:number,breaks:Set<number>){
- const start=id===43967775||id===43967777||id===43141409;
- if(!start&&id!==373755398&&id!==77228241&&id!==865754582)return;
+ // The road above the Vauseyon cutting also follows a steep bank.
+ if(id===36136125){
+  for(let d=.5;d<Math.min(60,length);d+=.5)breaks.add(d);
+  return 0;
+ }
+ const start=id===43967775||id===43967777||id===43141409||id===32479119;
+ if(!start&&id!==373755398&&id!==77228241&&id!==865754582&&id!==32479115)return;
  for(let d=.5;d<Math.min(14,length);d+=.5)breaks.add(start?d:length-d);
  return start?0:length;
 }

@@ -57,6 +57,22 @@ float lawnCoverage(vec2 p){
 export const vegetatedGround=`
  vec3 ground=diffuseColor.rgb;
  float pixel=length(fwidth(metres));
+ // Steep cut faces would stretch a single aerial pixel across the
+ // entire wall. Blend in scrub and gravel only behind the approaches.
+ vec2 yard=metres-vec2(1618.,-1244.);
+ float gravel=(1.-smoothstep(60.,100.,abs(yard.x)))*(1.-smoothstep(32.,48.,abs(yard.y+.4*yard.x)));
+ if(bank>.01||gravel>0.){
+  float west=min(distance(metres,vec2(-1545.,114.)),distance(metres,vec2(-1006.,141.)));
+  float east=min(distance(metres,vec2(1618.,-1244.)),distance(metres,vec2(1895.,-1331.)));
+  float weight=1.-smoothstep(26.,57.,min(west,east));
+  if(weight+gravel>0.){
+   float grain=clumps(metres*.64)+.34*clumps(metres*3.7);
+   vec3 soil=mix(vec3(.14,.18,.086),vec3(.18,.15,.107),smoothstep(.35,.93,bank));
+   ground=mix(ground,soil*(.87+.4*grain),weight*smoothstep(.06,.62,bank));
+   ground=mix(ground,vec3(.15,.141,.114)*(.91+.34*grain),gravel*smoothstep(.08,.24,ground.r));
+   diffuseColor.rgb=ground;
+  }
+ }
  float field=texture2D(cover,(metres+vec2(3000.,2500.))/vec2(6000.,4020.)).r*255.-128.;
  float park=smoothstep(30.,118.,field),wood=smoothstep(30.,118.,-field);
  float mapped=max(park,wood);

@@ -6,6 +6,7 @@ import {strip,walk} from './ground';
 import {clockHands} from './poste';
 import {hall,westClock,westHands} from './gareHall';
 import {cab,halfGauge,platforms,railTop} from './garePlatforms';
+import {platformAxes,stationAngle as angle} from '../rail';
 import type {XY} from './kit';
 
 const slate=0x495157,metal=0x817e74,white=0xeee9db;
@@ -131,7 +132,6 @@ export function stationSign(){
  return sign;
 }
 
-const angle=Math.atan2(67.3,135.7);
 // OSM 1455328104 and 1455328103. Crossfall is kept separate from the
 // railway embankment, which is up to six metres above this ramp.
 const pitch=Math.atan2(40.56,109.82),cos=Math.cos(pitch),sin=Math.sin(pitch);
@@ -221,7 +221,7 @@ export function quais(k:Kit){
  k.at([540,0,-694],angle,()=>{
   k.box([0,49.86,-26.55],[210,.55,46.83],0x68635e);
   // Rail pairs follow OSM track axes and extend over the straight platform section.
-  for(const z of [-6.54,-11.35,-21.19,-26.38,-36.38,-40.79]){
+  for(const z of platformAxes){
    k.box([0,50.13,z],[210,.137,3.51],0x77736b);
    for(let i=-104;i<105;i+=.72)k.box([i,50.24,z],[.218,.12,2.58],0x574d41);
    for(const d of [-halfGauge,halfGauge]){
@@ -236,7 +236,7 @@ export function quais(k:Kit){
    for(const h of [57.41,58.09])k.box([u,h,-26.69],[.169,.133,46.2],slate);
    for(let j=0;j<23;j++)k.bar([u,57.41,-3.68-j*2],[u,58.09,-5.68-j*2],.049,slate,5);
   }
-  for(const z of [-6.54,-11.35,-21.19,-26.38,-36.38,-40.79])k.box([0,56.84,z],[210,.031,.037],iron);
+  for(const z of platformAxes)k.box([0,56.84,z],[210,.031,.037],iron);
  });
 }
 

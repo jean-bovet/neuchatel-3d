@@ -1,5 +1,6 @@
 import type {CameraGround} from '../cameraGround';
 import {inside,type Geography} from '../geography';
+import {rimHeight} from '../rail';
 import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
 import {citySteps} from './citySteps';
@@ -70,7 +71,12 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    nodes.set(key,arms);
   });
  }
- const y=(x:number,z:number)=>ground.height(x,z)+.115;
+ // The road approaches meet the short overpass at the original rim,
+ // not the newly resolved railway floor beneath the deck.
+ const y=(x:number,z:number)=>{
+  const h=ground.height(x,z);
+  return (Math.abs(x-1895)<12&&Math.abs(z+1331)<10?Math.max(h,rimHeight(x,z,h)):h)+.115;
+ };
  function vertex(p:Point,stripe=0,lift=0){
   const i=positions.length/3;
   positions.push(p.x,y(p.x,p.z)+lift,p.z);
@@ -185,7 +191,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    const paint=w.paint&&!onMazelSheet(road.id!,(p.x+q.x)/2)&&!gaps.some(d=>Math.abs((p.d+q.d)/2-d)<5);
    // The banks also cut diagonally across the lanes. Sample across
    // those few metres at the same spacing as along the road.
-   if(bank!==undefined&&Math.abs((p.d+q.d)/2-bank)<14||
+   if(bank!==undefined&&Math.abs((p.d+q.d)/2-bank)<(road.id===36136125?60:14)||
       seam!==undefined&&Math.abs((p.z+q.z)/2-seam)<7){
     const row=(p:Point)=>{
      const first=positions.length/3;

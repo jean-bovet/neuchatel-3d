@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import {packColors,packNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {railBeds} from './rail';
+import {cutting,eastCut,railBeds,railCut} from './rail';
+import {railDetails} from './railDetails';
 import {network,type Audit} from './places/network';
 import {pathStyle} from './places/paths';
 import {nearbyPavements} from './places/pavements';
@@ -66,7 +67,7 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
    p.setXYZ(i,x,height,z);uv.setXY(i,(x+3000)/6000,1-(z+2500)/5000);
   }
   ground.add(t,p.array);
-  const inset=core?g.hill:g.coreTerrain;
+  const inset=core?g.hill:t===g.terrain?g.coreTerrain:undefined;
   if(inset){
    const old=geo.index!,index:number[]=[];
    for(let i=0;i<old.count;i+=3){
@@ -74,6 +75,7 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
     const x=(p.getX(a)+p.getX(b)+p.getX(d))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(d))/3;
     if(x>inset.minX&&x<inset.minX+inset.width&&z>inset.minZ&&z<inset.minZ+inset.depth)continue;
     if(!core&&g.districts?.some(tile=>inside(tile,x,z)))continue;
+    if(!core&&(inside(cutting,x,z)||inside(eastCut,x,z)))continue;
     index.push(a,b,d);
    }
    geo.setIndex(index);
@@ -121,7 +123,10 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
   finish(local,'');local.customProgramCacheKey=()=>'district';
   grid(tile,true,local);
  }
- grid(g.terrain,false);if(g.coreTerrain)grid(g.coreTerrain,true);return {group,districts};
+ grid(g.terrain,false);
+ for(const area of [cutting,eastCut])grid(railCut(g,ground,area),false);
+ if(g.coreTerrain)grid(g.coreTerrain,true);
+ return {group,districts};
 }
 // Intersect the two offset edges once per vertex. A bounded mitre keeps
 // short switchbacks from developing spikes at acute turns.
@@ -142,7 +147,9 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
  g.surfaceAreaIds?.add(31144326); // Rue de l'Hôpital, filled by historicSurfaces.
  const positions:number[]=[],colors:number[]=[],edges:number[]=[],indices:number[]=[];
  const {ways,mesh,radii}=network(g,ground,{positions,colors,edges,indices},audit);
- railBeds(g,ground,{positions,colors,edges,indices},roadOffsets);
+ const railway=railDetails(g,ground);
+ railBeds(g,ground,{positions,colors,edges,indices},roadOffsets,railway.span);
+ const showWires=railway.finish();
  for(const road of (g.roads||[])){
   if(road.id===31976953)continue; // Rue de la Treille has a full-width surface.
   if(road.id!==undefined&&(ways.has(road.id)||g.surfaceAreaIds?.has(road.id)))continue;
@@ -218,10 +225,11 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
  geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
  geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
  const roads=streetMesh(geo);
- roads.add(mesh);
+ roads.add(mesh,railway.group);
  const pavements=nearbyPavements(mesh),furniture=streetFurniture(g,ground,roads);
  return Object.assign(roads,{updatePavements(eye:THREE.Vector3){
   pavements(eye);
+  showWires(eye);
   furniture(eye);
  }});
 }
@@ -247,10 +255,11 @@ export function streetMesh(geo:THREE.BufferGeometry){
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.66,.59),detail*(1.-smoothstep(-aa,aa,stripe)));
    }
    if(z>29.){
+    detail=1.-smoothstep(.11,.56,pixel);
     float x=abs(z-31.78),aa=max(.008,pixel*.32);
-    float coverage=vColor.r*(1.-smoothstep(1.39,1.78,x));
+    float coverage=vColor.r*(1.-(1.-vColor.g)*smoothstep(1.39,1.78,x));
     if(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=coverage)discard;
-    float tie=max(x-1.29,abs(mod(w,.62)-.31)-.115);
+    float tie=max(x-1.29,abs(mod(w,.72)-.36)-.109);
     float rail=abs(x-.7175);
     vec3 bed=vec3(.174,.157,.132)*(1.+grit*detail*.72);
     bed=mix(bed,vec3(.084,.066,.052),detail*(1.-smoothstep(-aa,aa,tie)));

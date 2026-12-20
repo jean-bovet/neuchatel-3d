@@ -25,6 +25,40 @@ train belongs to Activity and has no connection to moving traffic.
 
 ## Visual references
 
+The two fans follow the OSM ways in geography.json. The straight platform
+ends ease back to the mapped turnouts. Rail height, ballast shoulders,
+sleeper phase, contact heights and transverse supports are inferred.
+The [station photograph](https://c.nau.ch/i/oDwwp/680/sbb.jpg) and the
+bundled SWISSIMAGE station inset informed the appearance. No photograph
+from the news site is bundled. The switches are static visual approximations.
+
+Beyond the station, the open track profile uses an inferred 34 ‰ grade
+limit, lifted above terrain samples at the centre, both sides of the gauge
+and between rows. Ballast shoulders return to the original ground. This can
+overestimate rail height on steep banks. Road decks and tunnels are treated
+as separate levels. The Vauseyon approach replaces whole 20 m terrain cells
+with a 2 m inset. Its floor follows both OSM axes and an estimated grade
+between the [published station heights](https://www.schienenverkehr-schweiz.ch/Strecken/Bahnstrecke_Neuchatel_-_Buttes_und_Pontarlier).
+The cutting width and side slopes are inferred.
+
+An eastern 2.5 m inset separates the two railway grades under the road
+bridges. The shorter crossing shares an inferred 2.5% road plane with
+its kerbs and approaches, blended into the survey over the next 17 m.
+The longer span has an inferred 1.25 m camber. The 17 additional
+railway decks use local minimum levels estimated from adjoining banks
+and roads, independent of the existing two-track Serrières viaduct.
+The five visible arched openings and the short eastern concrete cover
+are illustrations of mapped tunnel ends. There is no interior routing.
+Wing walls, ballast shoulders, parapets and masonry are illustrative.
+One canopy intersecting the Vauseyon retaining face is omitted.
+Shared track nodes split the eastern turnouts at the mapped switches.
+The [Gibet line description](https://www.dokumentationszentrum-eisenbahnforschung.org/neuchatel-lachaux-de-fonds-lelocle)
+and [Bern line diagram](https://www.schienenverkehr-schweiz.ch/Strecken/Bahnstrecke_Bern_-_Neuenburg)
+help distinguish the branches. The [Vauseyon works photograph](https://media.arcinfo.ch/media/image/105/nf_medium_16_9/chantier-cff-15798.jpg)
+shows the narrow corridor and a cantilever. Supports, clearances, wire
+heights and the choice of electrified sidings are visual estimates only.
+The separate Littorail alignment and train are unchanged.
+
 These Wikimedia Commons photographs informed original geometry and lettering.
 No photographs are included in the viewer or its downloads.
 

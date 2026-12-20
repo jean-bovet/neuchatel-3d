@@ -101,6 +101,8 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
  }
  const covered=(x:number,z:number)=>measured.at(x,z)?.some(([a,b,r])=>(x-a)**2+(z-b)**2<r);
  function add(x:number,z:number,forest=false,mapped=false,height=0,radius=0){
+  // A surveyed crown centroid falls inside the Vauseyon retaining wall.
+  if(Math.hypot(x+1019.25,z-147.75)<.1)return;
   if(x<t.minX||z<t.minZ||x>t.minX+t.width||z>t.minZ+t.depth||managedPlanting(x,z))return;
   // Reviewed peaks already passed the roof and road masks. Rectangular
   // bounds would remove real courtyard trees inside the surrounding blocks.

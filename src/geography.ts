@@ -5,7 +5,7 @@ export interface Geography {hill?:TerrainGrid}
 export interface Geography {districts?:(TerrainGrid & {name:string})[]}
 export interface Geography {streetApproaches?:Set<number>}
 export const districtNames=['roulant','serrieres','vauseyon','bellevaux'];
-export function inside(t:TerrainGrid,x:number,z:number,margin=0){
+export function inside(t:Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'>,x:number,z:number,margin=0){
  return Math.min(x-t.minX,t.minX+t.width-x,z-t.minZ,t.minZ+t.depth-z)>margin;
 }
 export async function loadDistricts(g:Geography,read=(name:string)=>cityJson<TerrainGrid>('/data/'+name+'.json')){
