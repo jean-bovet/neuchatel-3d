@@ -165,7 +165,7 @@ export function createRoads(g:Geography){
    chainage+=length;
    // Keep the approach shorter than the three-metre overlap where a
    // road crosses a street sheet, including on steep slopes.
-   const approach=g.districts?.some(t=>(t.name==='bellevaux'||road.id===36136023)&&
+   const approach=g.districts?.some(t=>(t.name==='bellevaux'||g.streetApproaches?.has(road.id!))&&
     (inside(t,from[0],from[1],-12)||inside(t,to[0],to[1],-12)));
    const steps=Math.max(1,Math.ceil(length/(approach?2:local?3.1:10)));
    for(let step=0;step<steps;step++){

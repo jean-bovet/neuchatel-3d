@@ -3,6 +3,7 @@ import {channelBed,channelInset} from './places/serrieresGrade';
 export const ORIGIN = [2561200,1204500,429] as const;
 export interface Geography {hill?:TerrainGrid}
 export interface Geography {districts?:(TerrainGrid & {name:string})[]}
+export interface Geography {streetApproaches?:Set<number>}
 export const districtNames=['roulant','serrieres','vauseyon','bellevaux'];
 export function inside(t:TerrainGrid,x:number,z:number,margin=0){
  return Math.min(x-t.minX,t.minX+t.width-x,z-t.minZ,t.minZ+t.depth-z)>margin;

@@ -68,12 +68,14 @@ export function gradeStreets(g:Geography){
  }
  grade(tile,streets);
  const plans:Plan[]=[{name:'Bellevaux',streets,tile,bounds:tile,openings:[]}];
+ g.streetApproaches=new Set();
  // Keep one cropped mask per neighbourhood. Widths and paint are
  // illustrative, following the existing OSM road classes and SWISSIMAGE.
  function district(name:string,ids:number[],bounds:Bounds){
   const tile=g.districts!.find(t=>t.name===name)!;
   const streets:Street[]=[],openings:number[][]=[];
   for(const r of g.roads)if(ids.includes(r.id!)){
+   g.streetApproaches!.add(r.id!);
    const avenue=r.kind==='tertiary';
    streets.push({points:r.points,width:avenue?6:5.26,walk:avenue?1.35:1.12});
   }
@@ -88,7 +90,8 @@ export function gradeStreets(g:Geography){
  district('roulant',[
   27654157, // Rue de Port-Roulant
   36136023, // Grise-Pierre
- ],{minX:-1564,minZ:470,width:308,depth:222});
+  40705398, // Rue de l’Évole
+ ],{minX:-1564,minZ:470,width:354,depth:222});
  return plans;
 }
 
