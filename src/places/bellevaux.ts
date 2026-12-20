@@ -120,6 +120,7 @@ export function gradeStreets(g:Geography){
   35536365, // Rue du Pain-Blanc
  ],{minX:-2330,minZ:770,width:328,depth:152});
  district('Charles-Knapp',[149115307,1067619084],{minX:-118,minZ:-870,width:216,depth:140},g.coreTerrain!);
+ district('Vieux-Châtel',[39350388],{minX:782,minZ:-658,width:108,depth:80},g.coreTerrain!);
  return plans;
 }
 

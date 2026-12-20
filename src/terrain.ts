@@ -160,6 +160,8 @@ export function createRoads(g:Geography){
    if(road.id===156799908&&road.points[i-1][0]<-2340)continue;
    // The terminal segments meet the mapped Halles polygon at existing nodes.
    if((road.id===27654532&&i===road.points.length-1)||(road.id===31976948&&i===1))continue;
+   // The Vieux-Châtel steps end at the kerb before the centreline node.
+   if(road.id===215311995&&i===road.points.length-1)continue;
    const from=road.points[i-1],to=road.points[i],length=Math.hypot(to[0]-from[0],to[1]-from[1]);
    const local=Math.abs(from[0])<1100&&Math.abs(from[1])<1000;
    const start=chainage;
