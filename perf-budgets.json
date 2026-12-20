@@ -4,7 +4,7 @@
    "NOTICES.txt": 9350,
    "data/addresses.json": 62756,
    "assets/README.md": 1857,
-   "assets/architecture.pack": 10297177,
+   "assets/architecture.pack": 10343000,
    "assets/architectureWorker.js": 2700,
    "assets/benchmark.js": 3200,
    "assets/belfast_sunset_puresky_2k.hdr": 4654469,
@@ -100,7 +100,7 @@
    "assets/architectureWorker.js": 1400,
    "assets/benchmark.js": 1660,
    "assets/index.css": 4600,
-   "assets/index.js": 445800,
+   "assets/index.js": 446300,
    "assets/terrainWorker.js": 29149,
    "credits.html": 5647,
    "index.html": 3232
