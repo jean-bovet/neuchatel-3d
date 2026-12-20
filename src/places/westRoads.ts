@@ -5,7 +5,7 @@ import type {Geography} from '../geography';
 export const customWest=new Set<number>([
  // Clos-de-Serrières parking, paths and yellow crossing (west.ts), then
  // the channel-side lane and decks at different heights (serrieresWater.ts).
- 157638320,866038023,158080366,1150178131,40704995,1541264841,
+ 157638320,158080366,1150178131,40704995,1541264841,
 ]);
 export const protectedWest=new Set<number>([
  ...customWest,

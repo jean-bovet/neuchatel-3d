@@ -92,12 +92,6 @@ export function vineyardPaths(g:Geography,parcels:number[][][]){
  ctx.lineWidth=2.25;ctx.strokeStyle='#c4b69b';ctx.stroke();
  ctx.lineJoin='round';
  for(const road of g.roads){
-  if(road.id===156799908){
-   verge.beginPath();
-   for(const [x,z] of road.points)verge.lineTo(x,z);
-   verge.lineWidth=10.4;verge.strokeStyle='#b6afa2';verge.stroke();
-   verge.lineWidth=7.2;verge.strokeStyle='#66696a';verge.stroke();
-  }
   if(![1125452026,1125452027,1541266531].includes(road.id??0))continue;
   g.surfaceAreaIds?.add(road.id!);
   ctx.beginPath();

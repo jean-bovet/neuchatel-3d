@@ -159,9 +159,6 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
   for(let i=1;i<road.points.length;i++){
    // The painted junction sheet takes over at the service lane.
    if((road.id===35431604&&i>3)||(road.id===32795527&&i<=2))continue;
-   // Keep the eastern connection to the district inset. The rest follows
-   // the vineyard's terrain sheet in places/vines.
-   if(road.id===156799908&&road.points[i-1][0]<-2340)continue;
    // The terminal segments meet the mapped Halles polygon at existing nodes.
    if((road.id===27654532&&i===road.points.length-1)||(road.id===31976948&&i===1))continue;
    // The Vieux-Châtel steps end at the kerb before the centreline node.

@@ -86,9 +86,11 @@ export function westStreets(g:Geography){
   line([[x-1.22,z-1.31],[x+1.22,z+1.31]],.47,'#e6b848');
  }
  const s=drawing(-2280,868,284,148,5);
- s.line(closAxis,13.8,'#9e998f');
- s.line(closAxis,7.26,'#d4cbb9');
- s.line(closAxis,6.82,'#67696c');
+ // The inset now rounds the service entrance. Start at the parking bays.
+ s.ctx.lineCap='butt';
+ s.line(closAxis.slice(1),13.8,'#9e998f');
+ s.line(closAxis.slice(1),7.26,'#d4cbb9');
+ s.line(closAxis.slice(1),6.82,'#67696c');
  s.line([[-2117.1,977.2],[-2130,938.6]],1.85,'#aca696');
  s.ctx.lineCap='butt';
  for(let i=0;i<5;i++){
