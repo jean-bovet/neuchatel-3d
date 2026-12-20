@@ -129,11 +129,12 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
   const falaises=road.id===40189254||road.id===706206931;
-  const lift=falaises?.065:0;
+  const ridge=falaises||road.id===26211758;
+  const lift=ridge?.065:0;
   for(let i=1;i<dist.length;i++){
    const span=dist[i]-dist[i-1];
    const [x,z]=road.points[i];
-   const count=Math.ceil(span/(falaises?1.8:Math.abs(x)<1100&&Math.abs(z)<1000?2.6:4.6));
+   const count=Math.ceil(span/(ridge?1.8:Math.abs(x)<1100&&Math.abs(z)<1000?2.6:4.6));
    for(let j=1;j<count;j++)breaks.add(dist[i-1]+span*j/count);
   }
   const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {type Kit,cream,iron,oak} from './kit';
 import {front} from './craft';
-import {strip} from './ground';
+import {strip,walk} from './ground';
 import {postalClock} from './poste';
 
 const red=0xae4c35,rust=0x7e3026,light=0xd06b4d,slate=0x202c43;
@@ -144,9 +144,8 @@ export function rouge(k:Kit){
  // Follow the residential street axes around the church block.
  for(const [a,b,c,d] of [[925,-478,973,-372],[951,-418,1041,-456],[1065,-398,1014,-518]]){
   strip(k,[a,b],[c,d],12.58,0xb1a894,.247);
-  strip(k,[a,b],[c,d],7.29,0x686b6c,.329);
+  walk(k,[[a,b],[c,d]],7.29,0x686b6c,.329,'asphalt',1.5);
  }
- for(let i=0;i<9;i++)strip(k,[946+i*.45,-420+i*.91],[952.3+i*.45,-422.86+i*.91],.47,0xe4b747,.392);
  for(let i=0;i<8;i++){
   const x=959+i*7.9,z=-432-i*3.39;
   k.at([x,k.height(x,z)+.34,z],.405,()=>{

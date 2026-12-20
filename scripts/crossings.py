@@ -99,6 +99,10 @@ for key, n in nodes.items():
             table.append([2353.15,-1703.65,2.41,.53])
         elif key == 8783749675:  # Place Pury bus lane modelled at nine metres
             table.append([21.3,89.16,-1.54,4.02])
+        elif key == 248531027:  # follow the elevated station approach
+            table.append([597.25,-792.63,3.44,-1.72])
+        elif key == 2709313031:  # Edouard-Desor, modelled width 7.29 m
+            table.append([954.15,-412.26,1.43,3.17])
         else:
             add(pos)
     stats[status] += 1
