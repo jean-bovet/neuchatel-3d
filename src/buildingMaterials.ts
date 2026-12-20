@@ -55,9 +55,10 @@ vec4 cityMasks(vec2 cell, float seed) {
 `;
 
 const wallColor = `
+vec3 glow=vec3(0.);
 float skyAccess=1.;
 float paneAccess=1.;
-vec3 architectureN = normalize(vCityNormal);
+vec3 wallN = normalize(vCityNormal);
 if(vBuilding.z< -1.5){
  if(vBuilding.z== -2.25)diffuseColor.rgb=vCityPos.y>22.8&&distance(vCityPos.xz,vec2(267.1,-54.6))>6.6?vec3(.09,.104,.11):vec3(.65,.425,.211);
  if(vBuilding.z< -2.5)diffuseColor.rgb=vec3(.84,.748,.57);
@@ -79,26 +80,30 @@ if(vBuilding.z< -1.5){
   diffuseColor.rgb=mix(vec3(.092,.112,.126),skin*(.56+.44*grid),panel);
  }
  if(vBuilding.z< -3.5&&vCityPos.y>25.&&distance(vCityPos.xz,vec2(109.25,-70.19))<1.94)diffuseColor.rgb=vec3(.1,.28,.25);
- vec2 wall=vec2(dot(vCityPos.xz,vec2(-architectureN.z,architectureN.x)),vCityPos.y);
+ vec2 wall=vec2(dot(vCityPos.xz,vec2(-wallN.z,wallN.x)),vCityPos.y);
  float fleck=cityHash(floor(wall*3.));
  float grain=cityHash(floor(wall*42.));
  diffuseColor.rgb*=.936+.044*fleck+.084*grain;
-}else if (abs(architectureN.y) < .35) {
+}else if (abs(wallN.y) < .35) {
+  float id=vBuilding.z;
+  vec3 rgb=diffuseColor.rgb;
   vec2 cell = vec2(vFacade.x,max(0.,vFacade.y));
-  vec4 masks = cityMasks(cell, vBuilding.z);
+  vec2 aa=max(fwidth(cell),vec2(.001));
+  float pixel=max(aa.x,aa.y);
+  vec4 masks = cityMasks(cell, id);
   float localY = vCityPos.y - vBuilding.x;
   // Plinth stains and metre-scale weathering.
-  float exposure=fract(vBuilding.z*63.7);
+  float exposure=fract(id*63.7);
   float strip=cell.x*4.5;
-  float lime=mix(cityHash(vec2(floor(strip),vBuilding.z)),
-                 cityHash(vec2(floor(strip)+1.,vBuilding.z)),smoothstep(0.,1.,fract(strip)));
+  float lime=mix(cityHash(vec2(floor(strip),id)),
+                 cityHash(vec2(floor(strip)+1.,id)),smoothstep(0.,1.,fract(strip)));
   float plinth=1.-smoothstep(.07,.63+lime*1.19,localY);
   float plaster=cityHash(floor(vec2(cell.x*14.,localY*5.)))-.5;
-  float finish=1.-smoothstep(.014,.085,max(fwidth(cell.x),fwidth(cell.y)));
-  diffuseColor.rgb*=1.-plinth*(.14+.12*exposure)+finish*(plaster*.052+(lime-.5)*.071);
-  float tint=fract(vBuilding.z*83.91);
-  diffuseColor.rgb*=mix(vec3(.84,.91,.97),vec3(1.06,.86,.71),tint);
-  vec3 stone = mix(diffuseColor.rgb,vec3(.85,.72,.51),.37);
+  float finish=1.-smoothstep(.014,.085,pixel);
+  rgb*=1.-plinth*(.14+.12*exposure)+finish*(plaster*.052+(lime-.5)*.071);
+  float tint=fract(id*83.91);
+  rgb*=mix(vec3(.84,.91,.97),vec3(1.06,.86,.71),tint);
+  vec3 stone = mix(rgb,vec3(.85,.72,.51),.37);
   if(vExtent.x>.5){
    float endBay=min(cell.x,vExtent.x-cell.x);
    float baseLevel=1.-smoothstep(.995,1.009,vFacade.y);
@@ -109,63 +114,63 @@ if(vBuilding.z< -1.5){
    vec2 course=vec2(cell.x*3.37+stagger*.5,row);
    vec2 seam=abs(fract(course+.5)-.5);
    vec2 mortar=1.-smoothstep(vec2(.008),vec2(.028)+fwidth(course)*.58,seam);
-   float block=cityHash(floor(course)+vBuilding.z);
+   float block=cityHash(floor(course)+id);
    float relief=1.+(block-.5)*.092-.23*max(mortar.x*.69,mortar.y);
    float trimBand=1.-smoothstep(.011,.028+fwidth(vFacade.y),abs(vFacade.y-1.));
    float drip=1.-smoothstep(.009,.033+fwidth(vFacade.y),abs(vFacade.y-.957));
    vec3 ashlar=mix(stone,vec3(.525,.461,.369),.38);
-   diffuseColor.rgb=mix(diffuseColor.rgb,ashlar*relief,max(corner,baseLevel*.91)*nearWall);
-   diffuseColor.rgb*=1.-.31*drip*nearWall;
-   diffuseColor.rgb=mix(diffuseColor.rgb,stone*1.21,trimBand*nearWall);
+   rgb=mix(rgb,ashlar*relief,max(corner,baseLevel*.91)*nearWall);
+   rgb*=1.-.31*drip*nearWall;
+   rgb=mix(rgb,stone*1.21,trimBand*nearWall);
    float eave=vExtent.y-vFacade.y;
    float overhang=1.-smoothstep(-.045,.143,eave);
-   diffuseColor.rgb*=1.-.18*overhang*nearWall;
+   rgb*=1.-.18*overhang*nearWall;
    skyAccess-=.52*overhang*nearWall;
    // Rolled lip below the eave.
-   float gutter=1.-smoothstep(.014,.018+fwidth(cell.y),abs(eave+.089));
+   float gutter=1.-smoothstep(.014,.018+aa.y,abs(eave+.089));
    vec3 zinc=mix(vec3(.071,.083,.08),vec3(.32,.35,.34),smoothstep(-.099,-.075,eave));
-   diffuseColor.rgb=mix(diffuseColor.rgb,zinc,gutter*nearWall);
+   rgb=mix(rgb,zinc,gutter*nearWall);
   }
-  diffuseColor.rgb = mix(diffuseColor.rgb, stone, masks.y * masks.w);
-  float paint=fract(vBuilding.z*23.);
+  rgb = mix(rgb, stone, masks.y * masks.w);
+  float paint=fract(id*23.);
   vec3 shutterColor=paint<.33?vec3(.049,.111,.079):paint<.61?vec3(.077,.126,.157):
                     paint<.87?vec3(.238,.064,.048):vec3(.44,.394,.295);
-  vec2 bay=fract(cell)-vec2(.5,.53);
-  float width=.132+.049*fract(vBuilding.z*91.13);
-  float shutterX=abs(abs(bay.x)-width-.11);
-  float stile=smoothstep(.048,.053+fwidth(cell.x),shutterX);
-  float brace=smoothstep(.206,.213+fwidth(cell.y),abs(bay.y));
-  float room=cityHash(floor(cell)+vBuilding.z*79.);
+  vec2 p=fract(cell)-vec2(.5,.53);
+  float width=.132+.049*fract(id*91.13);
+  float shutterX=abs(abs(p.x)-width-.11);
+  float stile=smoothstep(.048,.053+aa.x,shutterX);
+  float brace=smoothstep(.206,.213+aa.y,abs(p.y));
+  float room=cityHash(floor(cell)+id*79.);
   shutterColor*=.81+.32*fract(room*7.);
-  float spacing=mix(133.,176.,fract(vBuilding.z*47.));
-  float slats=1.+.29*cos(cell.y*spacing)*(1.-smoothstep(.006,.024,fwidth(cell.y)));
+  float spacing=mix(133.,176.,fract(id*47.));
+  float slats=1.+.29*cos(cell.y*spacing)*(1.-smoothstep(.006,.024,aa.y));
   slats=mix(slats,1.53,max(stile,brace));
-  float hinge=1.-smoothstep(.005,.009+fwidth(cell.y),abs(abs(bay.y)-.181));
+  float hinge=1.-smoothstep(.005,.009+aa.y,abs(abs(p.y)-.181));
   slats*=1.-.62*hinge;
-  vec2 inset=vec2(width,.235)-abs(bay);
+  vec2 inset=vec2(width,.235)-abs(p);
   // Fade subpixel recesses.
-  float jamb=min(inset.x,.235-bay.y);
+  float jamb=min(inset.x,.235-p.y);
   float recess=1.-smoothstep(-.015,.083,jamb);
-  float resolved=1.-smoothstep(.018,.085,max(fwidth(cell.x),fwidth(cell.y)));
+  float resolved=1.-smoothstep(.018,.085,pixel);
   skyAccess*=1.-resolved*(.55*recess*masks.x+.24*masks.y);
   // Recover bay orientation for parallax.
   vec3 sight=normalize(cameraPosition-vCityPos);
-  vec2 tangent=vec2(architectureN.z,-architectureN.x);
+  vec2 tangent=vec2(wallN.z,-wallN.x);
   float along=dot(vCityPos.xz,tangent);
   float axis=sign(dFdx(along)*dFdx(cell.x)+dFdy(along)*dFdy(cell.x));
-  vec2 shift=vec2(axis*dot(sight.xz,tangent),sight.y)*(.046*resolved/max(.36,abs(dot(sight,architectureN))));
-  vec2 depth=vec2(width,.235)-abs(bay-shift);
-  paneAccess=smoothstep(-.003,.012+fwidth(cell.y),min(depth.x,depth.y));
-  float reveal=smoothstep(.001,.029+fwidth(cell.y),min(inset.x,inset.y));
-  float edgeShade=cityBox(vec2(shutterX,bay.y+.013),vec2(.072,.261),max(fwidth(cell),vec2(.001)));
-  diffuseColor.rgb*=1.-.26*edgeShade*masks.w*step(.28,fract(vBuilding.z*43.7));
-  diffuseColor.rgb = mix(diffuseColor.rgb, shutterColor * slats, masks.z * masks.w);
+  vec2 shift=vec2(axis*dot(sight.xz,tangent),sight.y)*(.046*resolved/max(.36,abs(dot(sight,wallN))));
+  vec2 depth=vec2(width,.235)-abs(p-shift);
+  paneAccess=smoothstep(-.003,.012+aa.y,min(depth.x,depth.y));
+  float reveal=smoothstep(.001,.029+aa.y,min(inset.x,inset.y));
+  float edgeShade=cityBox(vec2(shutterX,p.y+.013),vec2(.072,.261),aa);
+  rgb*=1.-.26*edgeShade*masks.w*step(.28,fract(id*43.7));
+  rgb = mix(rgb, shutterColor * slats, masks.z * masks.w);
   vec3 glass = mix(vec3(.032, .052, .058), vec3(.09, .12, .13), room);
-  vec2 fabric=bay-shift*1.35;
+  vec2 fabric=p-shift*1.35;
   float curtain=step(.68,room)*smoothstep(.25,.39,abs(fabric.x)+.17*fract(room*19.)+.14);
-  float fold=.79+.21*cos(fabric.x*126.)*(1.-smoothstep(.01,.04,fwidth(cell.x)));
+  float fold=.79+.21*cos(fabric.x*126.)*(1.-smoothstep(.01,.04,aa.x));
   float blind=step(room,.29)*smoothstep(-.015,.015,fabric.y+.15-.31*fract(room*23.));
-  float ribs=.86+.14*cos(fabric.y*177.)*(1.-smoothstep(.006,.026,fwidth(cell.y)));
+  float ribs=.86+.14*cos(fabric.y*177.)*(1.-smoothstep(.006,.026,aa.y));
   vec3 linen=mix(vec3(.48,.36,.24),vec3(.49,.53,.52),fract(room*37.));
   glass=mix(glass,linen*fold,curtain*.72);
   glass=mix(glass,linen*ribs,blind*.88);
@@ -173,42 +178,70 @@ if(vBuilding.z< -1.5){
   glass=mix(stone*mix(.36,.64,step(0.,shift.y)),glass,paneAccess);
   paneAccess*=1.-.56*blind-.24*curtain;
   // Reveal and sill.
-  diffuseColor.rgb *= 1. - masks.y * masks.w * .13;
-  diffuseColor.rgb = mix(diffuseColor.rgb, glass, masks.x * masks.w);
-  vec2 p = fract(cell) - vec2(.5, .53);
-  vec2 aa = max(fwidth(cell), vec2(.001));
+  // A bevel catches light on the sill and leaves the head in shade.
+  float bevel=cityBox(p,vec2(width+.031,.264),aa);
+  rgb *= 1. - masks.y * masks.w * (.13+resolved*bevel*(.08+.25*sign(p.y)*step(abs(p.x),abs(p.y))));
+  rgb = mix(rgb, glass, masks.x * masks.w);
   float mullion = (1. - smoothstep(.009, .009 + aa.x, abs(p.x))) * masks.x;
   float transom = (1. - smoothstep(.008, .008 + aa.y, abs(p.y + .055))) * masks.x;
-  diffuseColor.rgb = mix(diffuseColor.rgb, stone * .9, max(mullion, transom) * masks.w);
+  rgb = mix(rgb, stone * .9, max(mullion, transom) * masks.w);
   float sash=cityBox(p,vec2(width-.009,.223),aa)-
              cityBox(p,vec2(width-.022,.207),aa);
   float divider=cityBox(vec2(abs(p.x)-width*.49,p.y),vec2(.003,.204),aa);
   float smallPane=cityBox(vec2(p.x,p.y-.083),vec2(width-.021,.003),aa);
-  float lattice=max(divider,smallPane)*step(.36,fract(vBuilding.z*3.41));
-  diffuseColor.rgb=mix(diffuseColor.rgb,stone*1.22,max(sash,lattice)*masks.w);
-  float lintel=cityBox(p-vec2(0.,.29),vec2(.207,.023),aa);
-  float shade=cityBox(p-vec2(.009,.243),vec2(.2,.03),aa);
-  diffuseColor.rgb*=1.-.38*shade*masks.w;
-  diffuseColor.rgb=mix(diffuseColor.rgb,stone*1.14,lintel*masks.w);
-  float sill = cityBox(p - vec2(0., -.283), vec2(.205, .014), aa);
-  diffuseColor.rgb = mix(diffuseColor.rgb, stone * 1.06, sill * masks.w);
+  float lattice=max(divider,smallPane)*step(.36,fract(id*3.41));
+  float joinery=max(sash,lattice)*masks.w;
+  rgb=mix(rgb,stone*1.22,joinery);
+  paneAccess*=1.-joinery;
+  // Projecting Hauterive stone caps, sized to the opening.
+  float cap=width+.063;
+  float lintel=cityBox(p-vec2(0.,.29),vec2(cap,.023),aa);
+  float shade=cityBox(p-vec2(.009,.243),vec2(cap,.03),aa);
+  rgb*=1.-.38*shade*masks.w;
+  rgb=mix(rgb,stone*1.14,lintel*masks.w);
+  float sill = cityBox(p - vec2(0., -.283), vec2(cap, .014), aa);
+  rgb = mix(rgb, stone * 1.06, sill * masks.w);
   // Sill shadow and filtered ironwork.
-  float below=cityBox(p+vec2(0.,.319),vec2(.211,.028),aa);
+  float below=cityBox(p+vec2(0.,.319),vec2(cap,.028),aa);
   // Rain below sill ends.
   float runoff=fract(-cell.y+.228);
-  float drip=1.-smoothstep(.006,.039+aa.x,abs(abs(p.x)-.188));
-  diffuseColor.rgb*=1.-drip*(1.-smoothstep(.0,.25,runoff))*finish*(.09+.19*exposure);
-  diffuseColor.rgb*=1.-.32*below*masks.w;
-  float guard=step(1.,cell.y)*step(.46,fract(vBuilding.z*5.29))*step(.37,fract(floor(cell.x)*.51+vBuilding.z*17.));
-  vec2 rail=abs(p+vec2(0.,.184));
-  float posts=1.-smoothstep(.045,.055+aa.x*24.,abs(fract(p.x*24.+.5)-.5));
-  float band=1.-smoothstep(.008,.008+aa.y,abs(rail.y-.106));
-  float ironwork=cityBox(rail,vec2(.24,.116),aa)*guard*masks.w;
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.037,.043,.039),ironwork*max(band,posts*(1.-smoothstep(.013,.045,aa.x))));
+  float drip=1.-smoothstep(.006,.039+aa.x,abs(abs(p.x)-cap+.017));
+  rgb*=1.-drip*(1.-smoothstep(.0,.25,runoff))*finish*(.09+.19*exposure);
+  rgb*=1.-.32*below*masks.w;
+  float guard=step(1.,cell.y)*step(.46,fract(id*5.29))*step(.37,fract(floor(cell.x)*.51+id*17.));
+  if(guard>0. && masks.w>0.){
+   // A shallow French balcony stands forward of the glass. Keep the
+   // stone shelf anchored to the wall as the eye moves past the rail.
+   vec2 rail=p+vec2(0.,.162)+shift*.78;
+   float shelf=cityBox(p+vec2(0.,.298),vec2(.285,.021),aa);
+   float shadow=cityBox(p+vec2(0.,.347),vec2(.274,.039),aa);
+   float brackets=cityBox(vec2(abs(p.x)-.19,p.y+.353),vec2(.025,.045),aa);
+   rgb*=1.-.39*shadow*masks.w;
+   rgb=mix(rgb,stone*(.67+.53*shelf),max(shelf,brackets)*masks.w);
+   float bars=abs(fract(rail.x*24.+.5)-.5);
+   float posts=1.-smoothstep(.042,.064+aa.x*18.,bars);
+   float band=1.-smoothstep(.006,.009+aa.y,abs(abs(rail.y)-.112));
+   float collar=1.-smoothstep(.007,.011+aa.y,abs(abs(rail.y)-.073));
+   float iron=max(band,(posts+collar*.52)*(1.-smoothstep(.009,.037,aa.x)));
+   iron=min(1.,iron)*cityBox(rail,vec2(.255,.124),aa)*masks.w;
+   rgb=mix(rgb,vec3(.029,.037,.034)*(1.+1.8*band*step(.112,rail.y)),iron);
+   paneAccess*=1.-iron;
+  }
+  if(id>=0. && masks.w>0.){
+    float lamp=cityHash(floor(cell)+id*97.);
+    float suite=cityHash(floor(cell*vec2(.5,1.))+id*43.);
+    float occupied=step(.57,lamp)*smoothstep(.025+.32*suite,.49+.38*suite,uCityNight);
+    vec3 lightColor=mix(vec3(1.,.445,.138),vec3(.96,.78,.56),suite);
+    vec3 reflection=windowSky(vCityPos,wallN,uCityNight);
+    float silver=1.05+.54*fract(lamp*13.+step(0.,p.x)*.21);
+    float frame=cityBox(p,vec2(width-.021,.205),aa)*(1.-max(mullion,transom));
+    glow=masks.x*masks.w*frame*paneAccess*(reflection*silver*masks.w+lightColor*occupied*(.72+lamp*.48));
+  }
   // Cornices follow local floors.
   float cornice = 1. - smoothstep(.015, .015 + aa.y, abs(fract(cell.y) - .985));
   float upperFloors = step(1., cell.y);
-  diffuseColor.rgb *= 1. - cornice * upperFloors * masks.w * .19;
+  rgb *= 1. - cornice * upperFloors * masks.w * .19;
+  diffuseColor.rgb=rgb;
 }
 `;
 
@@ -233,10 +266,26 @@ float joint = (1. - smoothstep(.025, .025 + aa.x, min(f.x, 1. - f.x)))
 float variation = cityHash(floor(tile) + vBuilding.z * 31.);
 float overlap=(.058*cos(f.x*6.283)-.12*(1.-smoothstep(.0,.18,f.y)))*(1.-smoothstep(.94,.995,abs(roofN.y)));
 float pitch=1.-smoothstep(.95,.995,abs(roofN.y));
-float lip=1.-smoothstep(.014,.035+aa.y,abs(f.y-.096));
+// Round the exposed clay edge on selected roofs, inside each course.
+float tail=0.;
+if(vBuilding.z>=0. && fract(vBuilding.z*21.)>.46){
+ float across=2.*f.x-1.;
+ tail=.14*across*across*clay*(1.-smoothstep(.08,.42,max(aa.x,aa.y)));
+}
+float lip=1.-smoothstep(.014,.035+aa.y,abs(f.y-.096-tail));
 diffuseColor.rgb *= 1. + ((variation - .5) * .238 - min(1., joint) * .234 + overlap*clay+.125*lip) * detail*pitch;
 if(vBuilding.z>=0.){
  float wash=fract(vBuilding.z*59.7);
+ // Flat roofs have broad strips of membrane with overlapping seams.
+ // Use a stable world axis across nearly horizontal survey triangles.
+ if(pitch<1.){
+  vec2 sheet=vCityPos.xz+wash*13.;
+  vec2 footprint=max(fwidth(vCityPos.xz),vec2(.001));
+  float visible=(1.-pitch)*(1.-smoothstep(.055,.42,max(footprint.x,footprint.y)));
+  float seam=1.-smoothstep(.009,.021+footprint.x,abs(fract(sheet.x)-.5));
+  float tone=cityHash(floor(vec2(sheet.x+.5,sheet.y*.17)));
+  diffuseColor.rgb*=1.+visible*(.106*(tone-.5)-.19*seam);
+ }
  // Runs follow roof slope.
  float run=dot(vCityPos,rowAxis)*1.26+wash*31.;
  float stain=mix(cityHash(vec2(floor(run),wash)),cityHash(vec2(floor(run)+1.,wash)),smoothstep(0.,1.,fract(run)));
@@ -369,25 +418,7 @@ if(vBuilding.z< -6.5&&vBuilding.z> -7.5){
  float uplight=exp(-max(0.,vCityPos.y-6.)*.079);
  totalEmissiveRadiance+=vec3(.31,.069,.027)*uCityNight*(uplight+.39*tower);
 }
-if (abs(nightN.y) < .35 && vBuilding.z>=0.) {
-  vec2 cell = vec2(vFacade.x,max(0.,vFacade.y));
-  vec4 masks = cityMasks(cell, vBuilding.z);
-  float room = cityHash(floor(cell) + vBuilding.z * 97.);
-  // Shared office lighting.
-  float suite=cityHash(floor(cell*vec2(.5,1.))+vBuilding.z*43.);
-  float occupied=step(.57,room)*smoothstep(.025+.32*suite,.49+.38*suite,uCityNight);
-  vec3 lightColor=mix(vec3(1.,.445,.138),vec3(.96,.78,.56),suite);
-  vec2 pane=abs(fract(cell)-vec2(.5,.475));
-  vec2 bar=smoothstep(vec2(.009),vec2(.017)+fwidth(cell)*.75,pane);
-  float w=.132+.049*fract(vBuilding.z*91.13);
-  vec2 aa=max(fwidth(cell),vec2(.001));
-  float clearPane=cityBox(fract(cell)-vec2(.5,.53),vec2(w-.021,.205),aa);
-  float frame=bar.x*bar.y*clearPane*masks.w;
-  vec3 reflection=windowSky(vCityPos,nightN,uCityNight);
-  float silver=1.05+.54*fract(room*13.+step(.5,fract(cell.x))*.21);
-  totalEmissiveRadiance += masks.x*frame*paneAccess*(
-    reflection*silver*masks.w+lightColor*occupied*(.72+room*.48));
-}`,
+totalEmissiveRadiance+=glow;`,
       );
     }
   };

@@ -136,11 +136,57 @@ function roadMask(ctx:CanvasRenderingContext2D){
  return map;
 }
 
+// Inset hardstanding traced on the four bundled SWISSIMAGE district
+// photos (including their 10 m margins). Keep roads and footways on top.
+// Bay pitch and joint widths are illustrative. Clip to the apron so the
+// rows can taper around planting, walls and the ends of the buildings.
+function yards(c:CanvasRenderingContext2D,name:string){
+ function pave(points:number[][],angle=0,bays=0,double=false){
+  c.save();
+  c.beginPath();
+  for(const [x,z] of points)c.lineTo(x,z);
+  c.closePath();
+  c.fillStyle=bays?'#696969':'#717171';
+  c.fill();
+  c.strokeStyle='#525252';c.lineWidth=.38;c.stroke();
+  if(bays){
+   c.clip();
+   c.translate(points[0][0],points[0][1]);c.rotate(angle);
+   const line=name==='Bellevaux'?.36:phone?.84:.62;
+   c.fillStyle='#fff';
+   for(let i=1;i<=bays;i++){
+    c.fillRect(i*2.56,0,line,4.8);
+    if(double)c.fillRect(i*2.56,11,line,4.8);
+   }
+  }
+  c.restore();
+ }
+ if(name==='vauseyon'){
+  // Factory court, residential court and loading apron by the viaduct.
+  pave([[-1725,52],[-1699,54],[-1699,59],[-1703,59],[-1705,69],[-1725,67]]);
+  pave([[-1626,59],[-1609,57],[-1598,50],[-1594,55],[-1608,64],[-1625,71]]);
+  pave([[-1525,139],[-1480,168],[-1484,179],[-1509,169],[-1518,158],[-1533,155]],.57,19);
+  pave([[-1607,231],[-1562,204],[-1555,212],[-1560,220],[-1599,245]],-.54,19,true);
+  pave([[-1664,202],[-1642,201],[-1628,204],[-1651,213],[-1663,214]],-.04,9);
+  pave([[-1763,162],[-1728,195],[-1735,203],[-1751,199],[-1749,191],[-1769,168]],.76,17);
+  pave([[-1615,153],[-1612,168],[-1626,172],[-1630,157]],1.36,5,true);
+ }else if(name==='serrieres'){
+  pave([[-2010,799],[-1972,836],[-1977,840],[-2015,804]],.78,20);
+ }else if(name==='Bellevaux'){
+  pave([[1409,-1029],[1437,-1029],[1437,-1021],[1409,-1021]],0,10);
+  pave([[1539,-1079],[1569,-1109],[1574,-1109],[1572,-1095],[1551,-1079]],-.79,15);
+ }else if(name==='roulant'){
+  pave([[-1348,552],[-1340,550],[-1337,553],[-1312,547],[-1310,551],[-1332,560],[-1329,568],[-1337,572]]);
+  pave([[-1391,521],[-1383,517],[-1372,536],[-1366,556],[-1375,558],[-1377,549],[-1378,539]]);
+ }
+}
+
 export function streetSheet(plan:Plan,terrain:T.BufferGeometry){
  const {streets,name,bounds:{minX:x,minZ:z,width:w,depth:h}}=plan;
  const scale=name==='Bellevaux'?5:name==='roulant'?2.8:name==='serrieres'||name==='vauseyon'?2:3;
  const {ctx}=roadCanvas(w*scale,h*scale,scale,-x*scale,-z*scale);
  ctx.lineJoin='round';
+ yards(ctx,name);
  const walks=sidewalks(plan,ctx);
  ctx.fillStyle='#626563';
  ctx.fill('evenodd');

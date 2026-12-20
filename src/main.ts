@@ -13,6 +13,7 @@ import {mapNavigation} from './mapNavigation';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {photographicSky} from './atmosphere';
 import {createWater} from './water';
+import {lakeShape} from './places/breakwater';
 import {createTerrain,createRoads} from './terrain';
 import {releaseArraysAfterUpload} from './releaseCopies';
 import {graphicsLost} from './switches';
@@ -242,8 +243,7 @@ async function init(){try{
  geography.surfaceAreaIds=new Set(historic.polygons.map(p=>p.id));
  regionalCredits=credits;
  // Reflect only within the actual lake perimeter, not an infinite flooded plane.
- const ring=geography.water.reduce((a,b)=>a.length>b.length?a:b,[] as number[][]);
- const shape=new THREE.Shape(ring.map(([x,z])=>new THREE.Vector2(x,-z)));
+ const shape=lakeShape(geography.water);
  water.geometry.dispose();water.geometry=new THREE.ShapeGeometry(shape);
  const hill=prepareHill(geography,district,hillData);
  hillLayers=hill.setLayers;

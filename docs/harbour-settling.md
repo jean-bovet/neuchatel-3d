@@ -338,3 +338,37 @@ offshore position in the existing single-frame tour check. Cause unresolved.
 The experimental build passed geometry checks but failed four size checks.
 The main script exceeds its limit by 771 bytes, the worker by 133 bytes
 (24 compressed), and the new pack has no budget. No gates changed.
+
+## Phone navigation follow-up · #51
+
+Keep the pack pilot disabled. The default phone path now applies the existing
+destination check to locally generated decorations too. A shadow update during
+a flight can only admit places shared by the current and final views. Cancel
+queued work on reversal and defer new groups during manual motion. The harbour
+keeps its main group while in range and uses the desktop distance thresholds
+for small fittings in motion. Settling restores the full group.
+
+One paired screen against ed1b456 with the default production build and
+`benchmark-journey.mjs all` in Chromium, five loops per device. Times are
+milliseconds. Warm values cover loops two through five. Buffer sizes are
+decimal MB recorded through WebGL, excluding driver allocations and textures.
+
+| Phone emulation | Before | After |
+|---|---:|---:|
+| Warm buffer submissions per loop | 204.0 | 112.2 |
+| Peak buffers | 238.2 | 226.0 |
+| Retained at each loop end and reversal | 207.0 | 207.0 |
+| Route tasks ≥50 / >100 ms | 30 / 2 | 11 / 2 |
+| Warm frame p95 / gaps >100 ms | 38.8 / 3 | 38.5 / 3 |
+| Median full detail after first settled frame | 136.9 | 134.2 |
+| Median full detail after scheduled arrival | 200.1 | 185.0 |
+| Route startup | 1863 | 1852 |
+
+The gain is less transient work. Arrival delays shifted between directions.
+From Pury the median after the first settled frame rose from 0.9 to 154.4 ms,
+while from Serrières it fell from 156.3 to 1.3 ms. All ten arrivals on each
+path submitted the full harbour. Direct harbour links also rendered with the
+archive blocked. Desktop warm p95 held at 22.9 ms with zero route long tasks
+and 357.3 MB retained. Desktop route startup varied from 1995 to 2125 ms
+while direct harbour startup went from 1930 to 1818 ms. The desktop loading
+path is unchanged. Repeat pairs and physical phones are needed to judge timing.

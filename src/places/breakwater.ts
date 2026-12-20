@@ -3,6 +3,9 @@ import {portRocks} from './portRocks';
 import {type Kit,type XY,iron,cream} from './kit';
 import {front} from './craft';
 
+const {hypot,max,ceil}=Math;
+const {lerp}=T.MathUtils;
+
 // SWISSIMAGE, in local LV95 metres. Each section pairs the paving edge
 // with the foot of the stone slope. The end turns south at the red light.
 type Section=[number,number,number,number];
@@ -39,8 +42,25 @@ function light(k:Kit,x:number,z:number,base:number,red:boolean){
  });
 }
 
+const face:XY[]=[[573,28.2],[586,30.9],[604.6,31.8],[618.6,25.8],[631.2,17.8],
+ [642.6,9.5],[657,-1.4],[667.5,-13.6],[672,-30]];
+
+const lake=(water:number[][][])=>water.reduce((a,b)=>a.length>b.length?a:b);
+const outlineOf=(path:number[][])=>new T.Shape(path.map(([x,z])=>new T.Vector2(x,-z)));
+const node=(ring:number[][],[x,z]:XY)=>ring.findIndex(p=>p[0]===x&&p[1]===z);
+
+// Only the reflector uses this correction. The OSM ring stops short of
+// the marina wall. Follow its face behind the projecting stone footing.
+export function lakeShape(water:number[][][]){
+ const ring=lake(water).slice();
+ const start=node(ring,[620.8,23.96]);
+ if(start>=0&&ring[start+5]?.[0]===574.86)
+  ring.splice(start,6,...face.slice(0,4).reverse());
+ return outlineOf(ring);
+}
+
 function deck(k:Kit,path:XY[],level:number){
- const outline=new T.Shape(path.map(([x,z])=>new T.Vector2(x,-z)));
+ const outline=outlineOf(path);
  const wall=new T.ExtrudeGeometry(outline,{depth:level+.55,bevelEnabled:false});
  k.pavement.add(wall.rotateX(-Math.PI/2),[0,-.55,0],0x9b9383);
  const top=new T.ShapeGeometry(outline).rotateX(-Math.PI/2);
@@ -67,11 +87,14 @@ export function breakwaterGround(k:Kit){
  bank(south,[[463.5,34],[465,8]],2.78);
  bank(east,[[685,10],[654,24],[635,28],[618,31.5],[605,34.6],[587,33.8],[573,31]],3.38);
  // Lower marina walk. Use one outline so the landing stays continuous.
- deck(k,[[573,28.2],[586,30.9],[604.6,31.8],[618.6,25.8],[631.2,17.8],
-  [642.6,9.5],[657,-1.4],[667.5,-13.6],[672,-30],[676.5,-28],
+ deck(k,[...face,[676.5,-28],
   [672,-11],[660.4,2.2],[645.6,13.5],[634,22],[621,30.2],
   [605.6,36.8],[586,36],[572,33]],2.9);
  const paving=k.pavement;
+ // Project the lowest course slightly beyond the face and below the lake.
+ for(let i=1;i<face.length;i++)front(paving,face[i],face[i-1],L=>{
+  paving.box([L/2,0,-.28],[L+.2,.82,.92],0x696c57);
+ });
  paving.at([613.3,0,31.72],.234,()=>{
   for(let i=0;i<3;i++)paving.box([0,3+i*.08,i*.38],[3.1,.16+i*.16,.4],0xb6ad9d);
  });
@@ -83,20 +106,20 @@ export function breakwater(k:Kit,distant=false){
  if(distant)rocks.name='Eastern bank';
  const spacing=distant?1.55:1;
  const rock=new T.Object3D(),tint=new T.Color();
- const moss=new T.Color(0x354339);
+ const moss=new T.Color(0x2a3925);
  const place=(x:number,y:number,z:number,yaw?:number,pitch=0)=>{
   rock.position.set(x,y,z);
   if(yaw===undefined){
    rock.rotation.set(k.random(),k.random()*6,k.random(),'XYZ');
    rock.scale.set(.72+k.random()*.56,.55+k.random()*.41,.74+k.random()*.49);
-   tint.setHSL(.076+k.random()*.05,.058+k.random()*.092,(y<.8?.104:.184)+k.random()*.19);
+   tint.setHSL(.076+k.random()*.05,.058+k.random()*.092,.184+k.random()*.19);
   }else{
    rock.rotation.set(pitch+k.random()*.24-.12,yaw+k.random()*.5-.25,k.random()*.3-.15,'YXZ');
    rock.scale.set(.62+k.random()*.28,.24+k.random()*.17,.68+k.random()*.19);
    if(distant)rock.scale.multiplyScalar(1.37);
-   tint.setHex([0x918878,0xa89f8f,0x777774,0x8a8073][Math.floor(k.random()*4)])
-    .lerp(moss,Math.max(0,1-y)*.55);
+   tint.setHex([0x918878,0xa89f8f,0x777774,0x8a8073][Math.floor(k.random()*4)]);
   }
+  tint.lerp(moss,max(0,.82-max(0,y)*.68));
   rock.updateMatrix();
   const n=rocks.count++;
   rocks.setMatrixAt(n,rock.matrix);
@@ -109,18 +132,19 @@ export function breakwater(k:Kit,distant=false){
   const level=path===south?2.78:3.38;
   for(let i=1;i<path.length;i++){
    const [x,z,u,v]=path[i-1], [a,b,c,d]=path[i];
-   const length=Math.hypot(a-x,b-z);
-   const rows=Math.max(1,Math.round((Math.hypot(u-x,v-z)+Math.hypot(c-a,d-b))/(2*spacing)));
+   const length=hypot(a-x,b-z);
+   const rows=max(1,Math.round((hypot(u-x,v-z)+hypot(c-a,d-b))/(2*spacing)));
    for(let r=0;r<rows;r++){
     const t=(r+.54)/rows;
-    const n=Math.ceil(T.MathUtils.lerp(length,Math.hypot(c-u,d-v),t)/(1.14*spacing));
+    const n=ceil(lerp(length,hypot(c-u,d-v),t)/(1.14*spacing));
     for(let j=0;j<n;j++){
      const f=(j+.5+(k.random()-.5)*.54)/n;
-     const px=T.MathUtils.lerp(x+(a-x)*f,u+(c-u)*f,t);
-     const pz=T.MathUtils.lerp(z+(b-z)*f,v+(d-v)*f,t);
-     const y=Math.max(level-.08-t*(level+.34),k.height(px,pz)-.08);
-     const dx=T.MathUtils.lerp(u-x,c-a,f),dz=T.MathUtils.lerp(v-z,d-b,f);
-     place(px,y,pz,Math.atan2(dx,dz),Math.atan2(level+.34,Math.hypot(dx,dz)));
+     const px=lerp(x+(a-x)*f,u+(c-u)*f,t);
+     const pz=lerp(z+(b-z)*f,v+(d-v)*f,t);
+     // Seat the last row across lake level, clear of the coarse DEM slope.
+     const y=r===rows-1?.25*f:max(level-.08-t*(level+.34),k.height(px,pz)-.08);
+     const dx=lerp(u-x,c-a,f),dz=lerp(v-z,d-b,f);
+     place(px,y,pz,Math.atan2(dx,dz),Math.atan2(level+.34,hypot(dx,dz)));
     }
    }
    if(!distant&&path===south&&i>=13&&i<=17){
@@ -137,7 +161,7 @@ export function breakwater(k:Kit,distant=false){
  if(distant)return;
  // Retain the ladders and mooring hardware along the marina.
  for(let i=1;i<quay.length;i++)front(k,quay[i],quay[i-1],L=>{
-  const n=Math.ceil(L/1.34);
+  const n=ceil(L/1.34);
   for(let j=0;j<n;j++){
    const u=(j+.5)*L/n;
    k.box([u,2.914,-2.125],[L/n-.008,.182,.712],0xc2bdb0);
@@ -168,11 +192,10 @@ export function breakwater(k:Kit,distant=false){
 // elevation grid slopes into the water on these narrow walls. Use level
 // decks, with heights and fittings estimated from the survey and photos.
 function westEntrance(k:Kit,rock:(x:number,y:number,z:number)=>void){
- const shore=k.g.water.reduce((a,b)=>a.length>b.length?a:b);
- const node=([x,z]:XY)=>shore.findIndex(p=>p[0]===x&&p[1]===z);
+ const shore=lake(k.g.water);
  const edge=(from:XY,to:XY)=>{
-  const a=node(from),b=node(to);
-  if(a<0||b<=a||b-a>40)throw Error('Check jetty endpoints against the updated lake outline');
+  const a=node(shore,from),b=node(shore,to);
+  if(a<0||b<=a||b-a>40)throw Error('Check jetty endpoints');
   return shore.slice(a,b+1) as XY[];
  };
  const fork:XY=[397.8,78.85],join:XY=[401.37,75.89];
@@ -182,7 +205,7 @@ function westEntrance(k:Kit,rock:(x:number,y:number,z:number)=>void){
 
  function rail(x:number,y:number,z:number,L:number){
   for(const h of [.47,.96])k.box([x+L/2,y+h,z],[L,.055,.058],0xa5a9a7);
-  const n=Math.ceil(L/2);
+  const n=ceil(L/2);
   for(let i=0;i<=n;i++)k.box([x+i*L/n,y+.47,z],[.065,.99,.065],iron);
  }
  function jetty(path:XY[],level:number,sides:number){
@@ -198,7 +221,7 @@ function westEntrance(k:Kit,rock:(x:number,y:number,z:number)=>void){
     k.box([(start+end)/2,level+h,-.12],[end-start+.14,.12,.535],0xdad0bd);
     if(L>6&&path!==arm&&!high)rail(0,level+.1,-.15,L);
     if(path===arm&&L>10&&dz<0)rail(0,level+.1,-.15,L);
-    const n=Math.ceil(L/1.55);
+    const n=ceil(L/1.55);
     for(let j=0;j<n;j++)for(let row=0;row<2;row++){
      const t=(j+.5)/n,d=(.59+row*1.23)/L;
      rock(x+t*dx-d*dz,.16-row*.72,z+t*dz+d*dx);

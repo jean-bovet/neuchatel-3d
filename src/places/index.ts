@@ -144,20 +144,26 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   }).filter(p=>p.distance<185).sort((a,b)=>a.distance-b.distance).slice(0,6);
  }
  let queued=0;
+ let fittings:Group|undefined;
+ const basin=new Box3();
  let flight:PerspectiveCamera['position']|undefined;
- return (camera:PerspectiveCamera,moving:boolean,manual:boolean)=>{
+ return (camera:PerspectiveCamera,moving:boolean,manual:boolean,maximum:boolean)=>{
   // The eastern entrance is beyond the ferry basin's detail radius.
   const {x,y,z}=camera.position,nearBank=Math.hypot(x-570,y,z-55)<240;
   const bank=distant.get('harbour');
   if(bank)bank.visible=!active.has('harbour')&&nearBank;
-  const to=detail?destination():undefined;
+  const to=destination();
+  // Keep the decks and boats throughout departure. Only the small fittings
+  // use the desktop moving threshold. Always restore them at rest.
+  if(fittings)fittings.visible=maximum||!(moving||manual||to)||
+   basin.distanceToPoint(camera.position)*Math.tan(camera.fov*Math.PI/360)/.445<(fittings.visible?135:115);
   // Shadow redraws can request full detail mid-flight. Only admit places
   // near both the present camera and its destination. Manual movement has
   // no known endpoint, so wait for the first stationary frame.
-  if(detail&&(manual||to&&flight!==to)){
+  if(manual||to&&flight!==to){
    // A pan (or the last damping frame after arrival) can leave the same
    // site in range. Keep its pending buffers, but never attach in motion.
-   detail.retain(()=>manual?select(camera.position):[]);
+   detail?.retain(()=>manual?select(camera.position):[]);
    cancelAnimationFrame(queued);
    queued=0;
    if(manual)return;
@@ -168,6 +174,7 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   for(const [id,group] of active){
    if(nearest.some(p=>p.id===id))continue;
    buildings.remove(group);active.delete(id);
+   if(id==='harbour')fittings=undefined;
    const fallback=distant.get(id);
    if(fallback)fallback.visible=fallback!==bank||nearBank;
    const retained=new Set(pool.values());
@@ -196,11 +203,18 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   // Give the browser a chance to present each frame between generators.
   queued=requestAnimationFrame(()=>{
    queued=0;
-   if(detail&&destination()!==to)return;
+   if(destination()!==to)return;
    const kit=prepared?new Kit(g,prepared):makePlace(next.id,g),group=new Group();
    signs(group,next.id,kit);
    group.add(kit.build(next.id,night,pool));
-   if(kit.close)group.add(kit.close.build(next.id+' fittings',night,pool));
+   if(kit.close){
+    const fine=kit.close.build(next.id+' fittings',night,pool);
+    if(next.id==='harbour'){
+     fittings=fine;
+     basin.setFromObject(fine);
+    }
+    group.add(fine);
+   }
    buildings.add(group);active.set(next.id,group);
    const fallback=distant.get(next.id);
    if(fallback)fallback.visible=false;
@@ -247,7 +261,7 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   performance.measure('city-place-'+view.id,{start});
  }
  return (camera:PerspectiveCamera,maximum:boolean,moving:boolean,destination?:string,inMotion=false)=>{
-  if(update)update(camera,moving,inMotion&&destination===undefined);
+  if(update)update(camera,moving,inMotion&&destination===undefined,maximum);
   pilot?.(camera,maximum,moving,destination);
   const scale=Math.tan(camera.fov*Math.PI/360)/.445;
   for(const item of fine){

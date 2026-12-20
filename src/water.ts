@@ -65,13 +65,15 @@ void main(){
  vec2 bend=vec2(dot(slope,lateral.xz),dot(slope,v.xz));
  // Wind lanes break the reflected skyline into short horizontal bands.
  float roughness=.63+.82*fetch;
+ vec2 shoreUV=(p-shoreBounds.xy)/shoreBounds.zw;
+ float shore=shoreMax;if(all(greaterThanEqual(shoreUV,vec2(0.)))&&all(lessThanEqual(shoreUV,vec2(1.))))shore=texture2D(shoreMap,shoreUV).r*shoreMax;
+ // Shelter the first few metres so reflected masonry meets its foot.
+ roughness*=mix(.22,1.,smoothstep(0.,6.,shore));
  vec2 uv=mirrorCoord.xy/mirrorCoord.w+bend*vec2(.077,.36)*roughness;
  vec3 reflected=texture2D(tDiffuse,clamp(uv,.001,.999)).rgb;
  float evening=1.-smoothstep(.12,.68,lightLevel);
  reflected=reflected/(vec3(1.)+reflected*(.52-.22*evening))
   *mix(vec3(.81,.91,.98),vec3(.96,.94,1.),evening);
- vec2 shoreUV=(p-shoreBounds.xy)/shoreBounds.zw;
- float shore=shoreMax;if(all(greaterThanEqual(shoreUV,vec2(0.)))&&all(lessThanEqual(shoreUV,vec2(1.))))shore=texture2D(shoreMap,shoreUV).r*shoreMax;
  // Shore distance approximates optical depth. Looking along the surface
  // lengthens the path through water and hides the lake bed sooner.
  float reach=shore*(1.18-.45*fetch);
@@ -79,7 +81,7 @@ void main(){
  vec3 base=mix(vec3(.016,.187,.167),vec3(.008,.056,.115),smoothstep(2.,62.,reach));
  if(shallows>0.){
   float bed=lakeNoise(p*.79+slope)*.6+lakeNoise(p*2.36+slope*2.)*.4;
-  vec3 gravel=mix(vec3(.295,.318,.212),vec3(.046,.283,.238),smoothstep(.2,7.,reach));
+  vec3 gravel=mix(vec3(.106,.159,.073),vec3(.032,.195,.154),smoothstep(.2,7.,reach));
   float clarity=exp(-reach*.052/max(.23,v.y));
   float stones=lakeNoise(p*9.3+3.6*slope);
   gravel*=1.+(stones-.5)*.71*fineWave;
@@ -101,7 +103,7 @@ void main(){
   float rim=shore+.42*chop-.19*sin(time*1.76+q.x*.71+q.y*.92);
   float crest=1.-smoothstep(.035,.18+min(.38,footprint),abs(rim-.57));
   float wash=(1.-smoothstep(.2,3.2,shore))*smoothstep(.45,.81,chop);
-  col=mix(col,vec3(.58,.69,.66)*lightLevel,wash*.39+crest*chop*.44*nearWave);
+  col=mix(col,vec3(.58,.69,.66)*lightLevel,(wash*.2+crest*chop*.32)*nearWave);
  }
  float haze=0.;
  #ifdef USE_FOG
