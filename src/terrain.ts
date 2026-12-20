@@ -74,8 +74,8 @@ export function createTerrain(g:Geography,ground:CameraGround){
   }
   geo.computeVertexNormals();
   geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
+  if(t!==g.terrain)districts.set(t,geo);
   if(t!==g.terrain&&t!==g.coreTerrain){
-   districts.set(t,geo);
    const mesh=new THREE.Mesh(geo,surface);mesh.receiveShadow=true;trimTerrain(mesh);group.add(mesh);
    return;
   }
@@ -149,6 +149,7 @@ export function createRoads(g:Geography){
   const width=walking?1:/primary|secondary/.test(road.kind)?3.5:road.kind==='tertiary'?3:road.kind==='residential'?2.63:2.1;
   const color=new THREE.Color(walking?0xa9a39a:0x646868);
   const offsets=roadOffsets(road.points,width);
+  const mouths=g.streetMouths?.get(road.id!);
   let chainage=0;
   const pavement=/^(primary|secondary|tertiary|residential|living_street)$/.test(road.kind);
   for(let i=1;i<road.points.length;i++){
@@ -172,6 +173,9 @@ export function createRoads(g:Geography){
     const point=(s:number)=>[THREE.MathUtils.lerp(from[0],to[0],s/steps),THREE.MathUtils.lerp(from[1],to[1],s/steps)];
     const a=point(step),b=point(step+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;
     if(g.districts?.some(tile=>inside(tile,a[0],a[1],3)))continue;
+    // The mapped footway beside Rue du Plan crosses Charles-Knapp.
+    // Keep its two approaches clear of the new asphalt.
+    if(road.id===1396034731&&Math.hypot((a[0]+b[0])/2+104.08,(a[1]+b[1])/2+747)<3)continue;
     const edge=(s:number,axis:number)=>THREE.MathUtils.lerp(offsets[i-1][axis],offsets[i][axis],s/steps);
     const nx=edge(step,0),nz=edge(step,1),mx=edge(step+1,0),mz=edge(step+1,1);
     const pts=[[a[0]+nx,a[1]+nz],[a[0]-nx,a[1]-nz],[b[0]+mx,b[1]+mz],[b[0]-mx,b[1]-mz]];
@@ -181,6 +185,8 @@ export function createRoads(g:Geography){
      colors.push(color.r,color.g,color.b);edges.push(0,0);
     }
     if(pavement&&local)for(const sign of [1,-1]){
+     if(mouths?.some(([x,z])=>Math.hypot((a[0]+b[0]+sign*(nx+mx))/2-x,
+      (a[1]+b[1]+sign*(nz+mz))/2-z)<3.2))continue;
      const depth=road.kind==='residential'?1.26:1.53;
      quad();
      for(let j=0;j<4;j++){
