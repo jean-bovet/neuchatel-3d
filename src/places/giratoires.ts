@@ -3,11 +3,76 @@ import * as T from 'three';
 import {roadSheet} from './ground';
 import {Kit} from './kit';
 import {mazelCrossings} from './eastRoads';
+import {releaseImageAfterUpload} from '../releaseCopies';
+
+// Keep green (a brightness reference) and coverage at marking resolution.
+// The colour differences vary less quickly. Average them over 2×2 pixels
+// in linear light so filtering never mixes unrelated material IDs.
+function compactSheet(k:Kit,canvas:HTMLCanvasElement,c:CanvasRenderingContext2D){
+ const {width:w,height:h}=canvas;
+ const detail=new Uint8Array(w*h*2),tint=new Uint8ClampedArray(w*h/2);
+ const linear=Array.from({length:256},(_,i)=>255*T.ColorManagement.toWorkingColorSpace(
+  new T.Color(i/255,0,0),T.SRGBColorSpace).r);
+ for(let y=0;y<h;y+=96){
+  const rows=Math.min(96,h-y);
+  const rgba=c.getImageData(0,y,w,rows).data;
+  for(let j=0;j<rows;j+=2)for(let x=0;x<w;x+=2){
+   let red=0,blue=0;
+   for(let n=0;n<4;n++){
+    const p=(j+(n>>1))*w+x+(n&1),i=4*p,d=2*(y*w+p);
+    const g=linear[rgba[i+1]];
+    detail[d]=Math.round(g);detail[d+1]=rgba[i+3];
+    red+=linear[rgba[i]]-g;blue+=linear[rgba[i+2]]-g;
+   }
+   const t=(y+j)*w/2+x;
+   tint[t]=128+Math.round(red/4);tint[t+1]=128+Math.round(blue/4);
+  }
+ }
+ canvas.width=0;
+ function plane(data:Uint8Array,scale:number){
+  const m=new T.DataTexture(data,w/scale,h/scale,T.RGFormat);
+  m.flipY=true;m.generateMipmaps=true;m.anisotropy=8;
+  m.magFilter=T.LinearFilter;m.minFilter=T.LinearMipmapLinearFilter;
+  m.needsUpdate=true;
+  return m;
+ }
+ const map=plane(detail,1);
+ // The first 120 reference units are empty. Clamp to a transparent row
+ // there while preserving the original terrain mesh and world coordinates.
+ map.repeat.y=600/480;
+ const mesh=roadSheet(k,map,1295,-655,150,150);
+ mesh.name='Pierre-à-Mazel';
+ const mat=Object.assign(mesh.material,{roadTint:releaseImageAfterUpload(plane(new Uint8Array(tint.buffer),2))});
+ const finish=mat.onBeforeCompile.bind(mat);
+ mat.customProgramCacheKey=()=>'road-tint';
+ mat.onBeforeCompile=(s,r)=>{
+  finish(s,r);
+  s.uniforms.roadTint={value:mat.roadTint};
+  s.fragmentShader='uniform sampler2D roadTint;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   vec2 detail=texture2D(map,vMapUv).rg;
+   vec2 delta=texture2D(roadTint,vMapUv).rg-vec2(128./255.);
+   // Yellow crosses neutral asphalt. Use the full-resolution paint
+   // coverage at this boundary to avoid spreading gold into the gaps.
+   float bar=clamp((detail.r-.1274)/.457,0.,1.);
+   vec2 paint=mix(vec2(-.0053,.0138),vec2(.191,-.47),bar);
+   // Limit reconstruction to the five crossings. The paved forecourt
+   // and warm kerbs elsewhere also have a positive red offset.
+   vec2 p=(roadXZ-vec2(1220.,-730.))*4.;
+   if(delta.x>-.003 && (${mazelCrossings.map(([x,y,a,w])=>{
+    const u=Math.cos(a).toFixed(5),v=Math.sin(a).toFixed(5);
+    return `all(lessThan(abs(mat2(${u},${-Number(v)},${v},${u})*(p-vec2(${x}.,${y}.))),vec2(9.,${(w/2+1).toFixed(1)})))`;
+   }).join('||')}))
+    delta=mix(delta,paint,smoothstep(-.003,.012,delta.x));
+   diffuseColor*=vec4(max(vec3(0.),vec3(detail.r)+vec3(delta.x,0.,delta.y)),detail.g);
+  `);
+ };
+ return mesh;
+}
 
 // Trace in the 600-unit SWISSIMAGE reference frame, four units per metre.
 // Paint the connected junction once so shared areas have no coplanar seams.
 export function junction(k:Kit){
- const {canvas,ctx:c}=roadCanvas(2400,2400,4,0,0);
+ const {canvas,ctx:c}=roadCanvas(2400,1920,4,0,-480);
  const white='#eee9d7',asphalt='#626469',kerb='#c4c0b7';
  function fill(path:string,color:string){
   c.fillStyle=color;c.fill(new Path2D(path));
@@ -58,7 +123,7 @@ export function junction(k:Kit){
   c.save();c.translate(x,y);c.rotate(a);
   line('M-13 0H13',2.2,white,[2,2]);c.restore();
  }
- return roadSheet(k,canvas,1295,-655,150,150);
+ return compactSheet(k,canvas,c);
 }
 
 export function giratoires(k:Kit){

@@ -30,8 +30,10 @@ export function finishSheet(mat:T.MeshStandardMaterial,paint=''){
 }
 
 // A shared, terrain-following sheet avoids seams at intersecting road markings.
-export function roadSheet(k:Kit,canvas:HTMLCanvasElement,x:number,z:number,w:number,h:number){
- const map=releaseImageAfterUpload(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+export function roadSheet(k:Kit,source:HTMLCanvasElement|T.DataTexture,x:number,z:number,w:number,h:number){
+ const map=releaseImageAfterUpload(source instanceof T.DataTexture?source:new T.CanvasTexture(source));
+ if(map instanceof T.CanvasTexture)map.colorSpace=T.SRGBColorSpace;
+ map.anisotropy=8;
  const geo=new T.PlaneGeometry(w,h,Math.ceil(w),Math.ceil(h));
  geo.rotateX(-Math.PI/2).translate(x,0,z);
  const p=geo.attributes.position;
