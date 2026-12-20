@@ -1,6 +1,6 @@
 import {readFileSync,readdirSync,lstatSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
-import {budgets,gate,fail,report,stable,update,phoneSkies,phoneDetail,detailScript} from './budgets.mjs';
+import {budgets,gate,pagesReserve,fail,report,stable,update,phoneSkies,phoneDetail,detailScript} from './budgets.mjs';
 
 // Sizes of the built site. No browser: this also runs in the Pages workflow.
 function dimensions(name,data){
@@ -50,8 +50,10 @@ if(phoneSkies){
   build.pixels[name]=2048*1024;
  }
 }
-build.bytes=gate('Built file bytes',bytes,.02,build.bytes);
-build.gzip=gate('Compressed script bytes',gzip,.02,build.gzip);
+build.bytes=gate('Built file bytes',bytes,.02,build.bytes,name=>/\.pack$|^\(total\)$/.test(name)?pagesReserve(name):0);
+build.gzip=gate('Compressed script bytes',gzip,.02,build.gzip,
+ // Pages does not build the optional phone worker: its own limit stays exact.
+ name=>name===detailScript?0:pagesReserve(name));
 build.pixels=gate('Image pixels',pixels,0,build.pixels);
 if(!update)console.log('Site',(bytes['(total)']/1e6).toFixed(1),'MB · main script',(gzip['assets/index.js']/1e3).toFixed(0),'KB compressed');
 report('check-budgets');

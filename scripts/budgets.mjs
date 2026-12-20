@@ -12,6 +12,11 @@ if(update&&(phoneSkies||Object.keys(budgets.phoneSkies.bytes).some(path=>existsS
  throw Error('Rebuild without VITE_PHONE_SKIES before updating default budgets');
 export const save=()=>writeFileSync(path,JSON.stringify(budgets,null,1)+'\n');
 export const withHeadroom=(value,share)=>Math.ceil(value*(1+share));
+// Pages builds with the Node.js from nodejs.org, which carries its own zlib. A Node.js that uses
+// the system zlib, such as Homebrew's, packs the same data up to 1.7 % smaller, and the whole
+// site 0.06 % smaller. Such a Node.js keeps a reserve, so a check that passes here passes on Pages.
+const systemZlib=!!process.config.variables.node_shared_zlib;
+export const pagesReserve=name=>!systemZlib?0:name==='(total)'?.002:.02;
 
 // Vite adds a content hash to the files it emits under assets/.
 export const stable=name=>name.startsWith('assets/')?name.replace(/-[\w-]{8}(?=\.\w+$)/,''):name;
@@ -34,11 +39,14 @@ export function unexpectedDownloads(names,expected,strict){
  return problems;
 }
 /** Compare measured values with their limits, or record new limits. */
-export function gate(section,measured,headroom,limits={}){
- if(update)return Object.fromEntries(Object.entries(measured).map(([key,value])=>[key,withHeadroom(value,headroom)]));
+export function gate(section,measured,headroom,limits={},reserve=()=>0){
+ const onPages=([key,value])=>[key,Math.ceil(value*(1+reserve(key)))];
+ if(update)return Object.fromEntries(Object.entries(measured).map(onPages).map(([key,value])=>[key,withHeadroom(value,headroom)]));
  for(const [key,value] of Object.entries(measured)){
   const limit=limits[key];
   if(limit===undefined)failures.push(`${section} · ${key}: ${value} has no budget`);
+  else if(value<=limit&&onPages([key,value])[1]>limit)
+   failures.push(`${section} · ${key}: ${value} is within the ${100*reserve(key)} % kept for the Pages build of ${limit}`);
   else if(value>limit)failures.push(`${section} · ${key}: ${value} exceeds ${limit} (+${(100*(value/limit-1)).toFixed(1)} %)`);
   else if(value<limit*.9)loose.push(`${section} · ${key}: ${value} is well under ${limit}`);
  }
