@@ -67,12 +67,22 @@ try{
    const at=name=>Math.round(performance.getEntriesByName(name)[0]?.startTime);
    return [at('city-first-frame'),at('city-visible'),Math.round(performance.memory.usedJSHeapSize/1e6)];
   });
-  const mask=await page.evaluate(()=>{
-   const t=neuchatel.layers.roads.getObjectByName('Bellevaux streets').material.map;
-   return [t.format,t.type,t.generateMipmaps,t.image.width,t.image.height];
-  });
-  assert.deepEqual(mask,[RedFormat,UnsignedByteType,true,...(device==='phone'?[950,700]:[1900,1400])],
-   'Keep the single-channel road mask at full device resolution');
+  const sizes={'Bellevaux':[1900,1400],roulant:[1400,880],serrieres:[984,456],
+   'Charles-Knapp':[648,420],'Vieux-Châtel':[324,240]};
+  const masks=await page.evaluate(names=>{
+   const {roads,terrain}=neuchatel.layers;
+   return names.map(name=>{
+    const sheet=roads.getObjectByName(name+' streets'),t=sheet.material.map;
+    const shared=terrain.children.some(o=>o.geometry?.attributes.position===sheet.geometry.attributes.position);
+    const walks=sheet.getObjectByName(name+' pavements').geometry;
+    return [t.format,t.type,t.generateMipmaps,t.image.width,t.image.height,shared,
+     walks.isInstancedBufferGeometry&&Number.isFinite(walks.instanceCount)&&walks.instanceCount>0];
+   });
+  },Object.keys(sizes));
+  for(const [i,[name,size]] of Object.entries(sizes).entries()){
+   assert.deepEqual(masks[i],[RedFormat,UnsignedByteType,true,...size.map(n=>device==='phone'?n/2:n),true,true],
+    name+' needs a single-channel road mask, shared ground and instanced pavements');
+  }
   console.log(`${device}: ${files.length} files, ${(bytes/1e6).toFixed(1)} MB · not gated: first frame ${timing[0]} ms, visible ${timing[1]} ms, heap ${timing[2]} MB`);
 
   for(const view of views){

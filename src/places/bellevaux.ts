@@ -114,7 +114,7 @@ export function gradeStreets(g:Geography){
   27654157, // Rue de Port-Roulant
   36136023, // Grise-Pierre
   40705398, // Rue de l’Évole
- ],{minX:-1564,minZ:470,width:354,depth:222});
+ ],{minX:-1560,minZ:470,width:350,depth:220});
  district('serrieres',[
   157637743, // Rue des Troncs
   35536365, // Rue du Pain-Blanc

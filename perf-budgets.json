@@ -268,7 +268,7 @@
     "geometries": 343,
     "textures": 71,
     "programs": 78,
-    "geometryBytes": 378172375,
+    "geometryBytes": 368608448,
     "texturePixels": 102203548
    },
    "panorama": {
@@ -277,7 +277,7 @@
     "geometries": 598,
     "textures": 87,
     "programs": 90,
-    "geometryBytes": 378161833,
+    "geometryBytes": 368597906,
     "texturePixels": 102203548
    }
   },
@@ -288,7 +288,7 @@
     "geometries": 132,
     "textures": 33,
     "programs": 52,
-    "geometryBytes": 224977532,
+    "geometryBytes": 209784843,
     "texturePixels": 44293102
    },
    "panorama": {
@@ -297,7 +297,7 @@
     "geometries": 248,
     "textures": 45,
     "programs": 61,
-    "geometryBytes": 224966990,
+    "geometryBytes": 209774301,
     "texturePixels": 44293102
    }
   }
