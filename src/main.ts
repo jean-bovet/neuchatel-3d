@@ -1,7 +1,7 @@
 import {t} from './locale';
 import {cityJson} from './cityData';
 import {checkpoint,performancePanel} from './performance';
-import {watchFirstDraw,firstDrawFrame,firstDrawDone} from './firstDraw';
+import {watchFirstDraw,firstDrawFrame,firstDrawDone,freshShaders,prepareShadersFromScratch} from './firstDraw';
 import * as THREE from 'three';
 import {destinations} from './destinations';
 import {frameLocation,neighbourhoods} from './addressSearch';
@@ -90,7 +90,7 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzer
 </div><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
 <input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div></div><div class="divider"></div><div class="row"><span class="hint">${t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide')}</span></div></section><div class="status" id="status">${t('Loading geographic data')}</div>`;
 // The composer handles antialiasing. Photo export copies the frame synchronously.
-const renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
+const renderer=new THREE.WebGLRenderer();if(freshShaders)prepareShadersFromScratch(renderer.getContext());renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
 document.querySelector('#app')!.insertAdjacentHTML('beforeend',`<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t("Sky: Poly Haven")}</div>`);
 document.querySelector('.credits')!.insertAdjacentHTML('beforeend',`<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">${t('Data credits')}</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">${t('Source code')}</a></span>`);

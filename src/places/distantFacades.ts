@@ -5,6 +5,7 @@ import {latin} from './latin';
 import {parcs,valangines} from './parcs';
 import {lemail} from './lemail';
 import {arc} from './science';
+import {breakwater} from './breakwater';
 
 // Simplified elevations from the same surveyed walls as the close models.
 // Single-colour panes and trim share one solid batch per landmark. No textures.
@@ -58,6 +59,9 @@ function arcade(k:Kit,street:boolean){
 }
 
 export const distantFacades:Record<string,Maker>={
+ harbour(k){
+  if(import.meta.env.VITE_PORT_PILOT!=='1')breakwater(k,true);
+ },
  parcs:k=>parcs(k,true),
  lemail:k=>lemail(k,true),
  valangines:k=>valangines(k,true),

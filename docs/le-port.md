@@ -4,6 +4,8 @@ Use `#port` for the lake approach, `#harbour` for the two basins, `#portplace` f
 
 ## Geometry and sources
 
+- The Jeunes-Rives entrance follows [SWISSIMAGE, © swisstopo](https://map.geo.admin.ch/#/map?center=2561750,1204450&z=19&bgLayer=ch.swisstopo.swissimage). Compare the angled south landing in `#digue` and the two paths in `#musoir`. The paving and foot of the stone banks are visual readings of the orthophoto in LV95. The marina connections follow the mapped pier axes. Levels, steps, stone sizes, planting and fittings are estimates. The existing beacon designs are illustrative. The decks reuse the western jetty's paving and asphalt finishes. The stone banks reuse the harbour rock instances with a flatter profile and darker wet stones inspired by Quai Osterwald.
+
 - The western jetty and the short arm opposite it follow the OpenStreetMap shoreline. The [city harbour photograph](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/images/Sortir_et_decouvrir/Le_lac/port_de_neuchatel_web.jpg) shows the raised promenade, lower beacon arm and exposed stonework. An [aerial view](https://www.photos-neuch.net/Neuch/avion_ne_12.html) shows the two rounded heads. The metal platform uses the surveyed footprint and elevation of swissBUILDINGS3D object AE690DB2. Quay heights, steps, masonry and fittings are estimates. The photographs are references only.
 
 - Coordinates use the viewer's LV95 origin and metres east, up and south. Lake level is 429 m LN02. The existing swissBUILDINGS3D shells and swissALTI3D terrain remain in place. The landward ends of the four walks sample the rendered terrain.

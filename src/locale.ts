@@ -160,6 +160,7 @@ const messages:Record<string,readonly [fr:string,de:string,it:string]>={
  "Drawing":["Dessin","Zeichnen","Disegno"],
  "Other calls":["Autres appels","Andere Aufrufe","Altre chiamate"],
  "Scene work":["Préparation de la scène","Szenenaufbau","Preparazione della scena"],
+ "Shaders from scratch":["Shaders recréés","Shader neu erstellt","Shader ricreati"],
  "Longest call":["Appel le plus long","Längster Aufruf","Chiamata più lunga"],
  "Next frame wait":["Attente de l’image suivante","Wartezeit bis zum nächsten Bild","Attesa del fotogramma successivo"],
  "Walls and roofs":["Murs et toits","Wände und Dächer","Muri e tetti"],
