@@ -67,7 +67,7 @@ try{
    const at=name=>Math.round(performance.getEntriesByName(name)[0]?.startTime);
    return [at('city-first-frame'),at('city-visible'),Math.round(performance.memory.usedJSHeapSize/1e6)];
   });
-  const sizes={'Bellevaux':[1900,1400],roulant:[1400,880],serrieres:[984,456],
+  const sizes={'Bellevaux':[1900,1400],roulant:[1330,924],serrieres:[984,456],
    'Charles-Knapp':[648,420],'Vieux-Châtel':[324,240]};
   const masks=await page.evaluate(names=>{
    const {roads,terrain}=neuchatel.layers;

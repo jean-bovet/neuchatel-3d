@@ -6,6 +6,10 @@ import {Pavements} from './pavements';
 
 type Street={points:number[][],width:number,walk:number};
 type Bounds=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'>;
+// OSM crossing nodes on Maillefer, Port-Roulant, Martenet and Tivoli.
+// Approximate outward bearings in the east/south plane from SWISSIMAGE.
+const crossings=[[-1565.3,672.72,-1.99],[-1543.41,679.84,-.42],
+ [-1563.12,698.47,2.27],[-1576.81,694.46,2.72]];
 type Plan={name:string,tile:TerrainGrid,bounds:Bounds,streets:Street[],openings:number[][]};
 
 // Sample the original centreline before adjusting any heights. A survey
@@ -79,7 +83,7 @@ export function gradeStreets(g:Geography){
    if(tile===g.coreTerrain)g.surfaceAreaIds!.add(r.id!);
    else g.streetApproaches!.add(r.id!);
    const avenue=r.kind==='tertiary';
-   streets.push({points:r.points,width:avenue?6:5.26,walk:avenue?1.35:1.12});
+   streets.push({points:r.points,width:r.id===866038021?7.4:avenue?6:5.26,walk:avenue?1.35:1.12});
   }
   // Leave a break in the kerb at connections to untreated streets.
   const nodes=new Set(streets.flatMap(s=>s.points.map(String)));
@@ -91,8 +95,7 @@ export function gradeStreets(g:Geography){
      const k=3/(Math.hypot(x-p[0],z-p[1])||1);
      openings.push([p[0]+(x-p[0])*k,p[1]+(z-p[1])*k,2.4]);
     }else{
-     // Leave the roundabout and its yellow crossing clear.
-     openings.push(r.id===866038021?[...p,13.5]:p);
+     openings.push(p);
      // Open the facing sidewalk of the old strip at a T junction.
      if(tile===g.coreTerrain&&i>0&&i<r.points.length-1){
       for(const {points} of streets){
@@ -115,7 +118,8 @@ export function gradeStreets(g:Geography){
   27654157, // Rue de Port-Roulant
   36136023, // Grise-Pierre
   40705398, // Rue de l’Évole
- ],{minX:-1560,minZ:470,width:350,depth:220});
+  866038021,30571428,30573024,44680235, // Roundabout and remaining approaches
+ ],{minX:-1590,minZ:470,width:380,depth:264});
  district('serrieres',[
   157637743, // Rue des Troncs
   35536365, // Rue du Pain-Blanc
@@ -146,7 +150,7 @@ function roadMask(ctx:CanvasRenderingContext2D){
 
 export function streetSheet(plan:Plan,terrain:T.BufferGeometry){
  const {streets,name,bounds:{minX:x,minZ:z,width:w,depth:h}}=plan;
- const scale=name==='Bellevaux'?5:name==='roulant'?4:3;
+ const scale=name==='Bellevaux'?5:name==='roulant'?3.5:3;
  const {ctx}=roadCanvas(w*scale,h*scale,scale,-x*scale,-z*scale);
  ctx.lineJoin='round';
  const walks=sidewalks(plan,ctx);
@@ -164,22 +168,49 @@ export function streetSheet(plan:Plan,terrain:T.BufferGeometry){
   ctx.stroke();
  }
  markings(ctx,plan);
- if(name==='roulant'){
-  // End squarely just before the mapped crossing (way 1541238798).
-  ctx.translate(-1541.15,678.75);
-  ctx.rotate(-.448);
-  ctx.clearRect(-22,-12,22,24);
- }
+ // Keep the yellow stripes sharp on both devices without a colour texture.
+ const circle=`
+  vec2 radial=roadXZ-vec2(-1560.35,684.96);
+  if(dot(radial,radial)<529.){
+   float radius=length(radial);
+   if(radius<4.){
+    diffuseColor.a=1.;
+    diffuseColor.rgb=mix(vec3(.27,.245,.21),vec3(.53,.51,.45),smoothstep(1.85,1.95,radius));
+   }
+   float aa=clamp(pixelSize*.45,.01,.5);
+   // 54 dashes on the 9.65 m radius ring.
+   float along=atan(radial.y,radial.x)*(54./6.283185);
+   float dash=max(abs(radius-9.65)-.095,abs(fract(along)-.5)*(9.65*6.283185/54.)-.29);
+   float white=1.-smoothstep(-aa,aa,dash);
+   ${crossings.map(([x,z,a])=>{
+    const length=Math.hypot(x+1560.35,z-684.96)-10.4;
+    return `{
+    vec2 dir=vec2(${Math.cos(a)},${Math.sin(a)});
+    vec2 p=roadXZ-vec2(${x},${z});
+    float across=dot(p,vec2(-dir.y,dir.x));
+    float forward=dot(p,dir);
+    float edge=max(abs(forward)-1.65,abs(across)-2.68);
+    float stripe=abs(mod(across+.4,.8)-.4)-.215;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.67,.065),1.-smoothstep(-aa,aa,max(edge,stripe)));
+    ${length>5?`
+     float width=.56*(-forward-2.)/(${length}-2.);
+     float line=max(abs(across)-width,abs(forward+(${length}+2.)*.5)-(${length}-2.)*.5);
+     white=max(white,1.-smoothstep(-aa,aa,abs(line)-.085));`:''}
+   }`}).join('')}
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.65,.63,.55),white);
+  }`;
  const material=sheetMaterial(roadMask(ctx),`
   float code=diffuseColor.r*255.;
   diffuseColor.a=clamp(code/112.,0.,1.);
   diffuseColor.rgb=mix(vec3(.065,.07,.067),vec3(.122,.13,.125),clamp((code-96.)/32.,0.,1.));
   float coverage=max(0.,(code-128.)/127.);
   float nearPaint=smoothstep(${phone?'.19,.92':'.32,.72'},coverage);
-  float ink=mix(nearPaint,.47*coverage,smoothstep(.04,.32,length(fwidth(roadXZ))));
+  float pixelSize=length(fwidth(roadXZ));
+  float ink=mix(nearPaint,.47*coverage,smoothstep(.04,.32,pixelSize));
   // The transverse bars are faded, without the sharp white dash edges.
   if(abs(roadXZ.x-1469.5)<7.&&abs(roadXZ.y+946.)<4.)ink=coverage*1.5;
   if(coverage>.01)diffuseColor.rgb=mix(vec3(.123,.13,.125),vec3(.65,.63,.55),ink);
+  ${circle}
  `);
  material.customProgramCacheKey=()=>'bellevaux-paint';
  // Remap the existing city-wide UVs to the street mask.
@@ -222,6 +253,10 @@ function markings(ctx:CanvasRenderingContext2D,{name,streets,openings,bounds}:Pl
  if(name!=='Bellevaux'){
   ctx.beginPath();
   ctx.rect(bounds.minX,bounds.minZ,bounds.width,bounds.depth);
+  if(name==='roulant'){
+   ctx.moveTo(-1538.35,684.96);
+   ctx.arc(-1560.35,684.96,22,0,Math.PI*2);
+  }
   const gaps=[...openings];
   // Keep the main road dashes clear of side street mouths.
   for(const street of streets)if(street.width===6){
@@ -344,7 +379,16 @@ function sidewalks({tile,streets,openings,name,bounds}:Plan,ctx:CanvasRenderingC
    if(edge<0||openings.some(([a,b,r=4.6])=>Math.hypot(x-a,z-b)<r)){paving.breakPath();continue;}
    if(i)along+=Math.hypot(x-loop[i-2][0],z-loop[i-2][1]);
    const cut=(s:number)=>drive[Math.floor((z+nz*s-north)*scale)*w+Math.floor((x+nx*s-left)*scale)];
-   const rise=.014+.106*Math.min(1,edge/3)*(1-Math.max(cut(0),cut(walk))/255);
+   let ramp=Math.min(1,edge/3);
+   if(name==='roulant')for(const [cx,cz,a] of crossings){
+    if(Math.hypot(x-cx,z-cz)<5.5){
+     const along=Math.abs((x-cx)*Math.cos(a)+(z-cz)*Math.sin(a));
+     ramp=Math.min(ramp,Math.max(0,along-1.6));
+    }
+   }
+   // Keep the ramp lip above the asphalt sheet at +17 mm.
+   const lip=name==='roulant'?.032:.014;
+   const rise=lip+(.12-lip)*ramp*(1-Math.max(cut(0),cut(walk))/255);
    // Follow the same diagonal as the ground triangles.
    function height(s:number){
     const px=x+s*nx,pz=z+s*nz;
