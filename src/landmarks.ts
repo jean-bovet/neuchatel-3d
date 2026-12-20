@@ -269,6 +269,7 @@ function prisonDetails(record:LandmarkRecord){
 
 export function createLandmarks(records:LandmarkRecord[],source:Record<'walls'|'roofs',THREE.BufferGeometry>,night:{value:number}){
  const group=new THREE.Group();group.name='Neuchatel landmarks';
+ const fittings:{detail:THREE.Group;center:THREE.Vector3}[]=[];
  for(const record of records){
   const model=new THREE.Group();model.name=record.key;model.userData.sourceId=record.id;
   const parts={} as Record<'walls'|'roofs',THREE.BufferGeometry>;
@@ -331,10 +332,9 @@ export function createLandmarks(records:LandmarkRecord[],source:Record<'walls'|'
     `);
    };
   }
-  const lod=new THREE.LOD(),center=new THREE.Vector3((record.bounds[0]+record.bounds[3])/2,(record.bounds[1]+record.bounds[4])/2,(record.bounds[2]+record.bounds[5])/2);
-  lod.position.copy(center);detail.position.copy(center).negate();
-  lod.addLevel(detail,0);lod.addLevel(new THREE.Group(),850);model.add(lod);
+  model.add(detail);
+  fittings.push({detail,center:parts.walls.boundingSphere!.center});
   group.add(model);
  }
- return group;
+ return {group,fittings};
 }

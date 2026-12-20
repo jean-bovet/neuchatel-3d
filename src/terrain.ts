@@ -6,6 +6,7 @@ import {railBeds} from './rail';
 import {network,type Audit} from './places/network';
 import {pathStyle} from './places/paths';
 import {nearbyPavements} from './places/pavements';
+import {streetFurniture} from './places/streetFurniture';
 import {litGround} from './cityLight';
 import {groundCover,rives,vegetatedGround} from './green';
 import {greenMask,type Planting} from './greenMask';
@@ -218,7 +219,11 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
  geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
  const roads=streetMesh(geo);
  roads.add(mesh);
- return Object.assign(roads,{updatePavements:nearbyPavements(mesh)});
+ const pavements=nearbyPavements(mesh),furniture=streetFurniture(g,ground,roads);
+ return Object.assign(roads,{updatePavements(eye:THREE.Vector3){
+  pavements(eye);
+  furniture(eye);
+ }});
 }
 
 export function streetMesh(geo:THREE.BufferGeometry){

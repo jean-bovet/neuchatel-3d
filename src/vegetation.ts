@@ -6,6 +6,12 @@ import {createCanopyGeometry,createLeafTexture,leafLight} from './foliageGeometr
 import {lawn as jardin} from './places/jardinData';
 
 export const foliageTime={value:0};
+// Sunlit outer shoots and a cooler shaded skirt. Use the same ramp for
+// the reduced sprays and distant cards so they read as one crown.
+function shootTint(tint:THREE.BufferAttribute,i:number,y:number){
+ const h=THREE.MathUtils.clamp(.5+.62*y,0,1);
+ tint.setXYZ(i,.39+h*1.10,.53+h*.74,.54+h*.36);
+}
 // Four intersecting sprays retain a silhouette from above and at street
 // level. Use the inner part of the same leaf map for denser coverage.
 function distantCrown(){
@@ -17,8 +23,7 @@ function distantCrown(){
   const tint=new THREE.BufferAttribute(new Float32Array(12),3);
   for(let j=0;j<4;j++){
    uv.setXY(j,.14+.72*uv.getX(j),.14+.72*uv.getY(j));
-   const h=.5+.55*p.getY(j);
-   tint.setXYZ(j,.51+h*.81,.63+h*.57,.55+h*.424);
+   shootTint(tint,j,p.getY(j));
   }
   return card.setAttribute('color',tint);
  });
@@ -133,10 +138,7 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   const full=createCanopyGeometry(conifer);
   const p=full.attributes.position;
   const tint=new THREE.BufferAttribute(new Float32Array(p.count*3),3);
-  for(let i=0;i<p.count;i++){
-   const h=THREE.MathUtils.clamp(.5+.62*p.getY(i),0,1);
-   tint.setXYZ(i,.51+h*.81,.63+h*.57,.55+h*.424);
-  }
+  for(let i=0;i<p.count;i++)shootTint(tint,i,p.getY(i));
   full.setAttribute('color',tint);
   // Thin the sprays across all heights, keeping the same outline and tint.
   const far=full.clone();
@@ -187,9 +189,12 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
    dummy.position.y=y+h-box.max.y*dummy.scale.y;
   }
   dummy.updateMatrix();crown.setMatrixAt(index,dummy.matrix);
-  const hue=(kind?.339:plane?.226:.194)+random()*.045;
-  crown.setColorAt(index,new THREE.Color().setHSL(hue,kind?.31:.36+random()*.18,
-   (kind?.135:plane?.201:.224)+random()*.079));
+  // Use the LiDAR aspect ratio only as a palette cue. Narrow crowns
+  // trend towards deeper, cooler greens without assuming evergreen status.
+  const narrow=height?1-THREE.MathUtils.smoothstep(radius/height,.17,.38):0;
+  const hue=(kind?.339:plane?.219:.175)+random()*.054+narrow*.061;
+  crown.setColorAt(index,new THREE.Color().setHSL(hue,kind?.31:.32+random()*.23,
+   (kind?.135:plane?.201:.224)+random()*.079-narrow*.028));
   dummy.position.y=y;dummy.scale.setScalar(h);
   dummy.updateMatrix();trunks.setMatrixAt(index,dummy.matrix);
  });

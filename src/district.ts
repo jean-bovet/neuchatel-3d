@@ -33,6 +33,19 @@ class Parts {
  }
 }
 
+// The mapped garden rim is sampled on a roughly 70 cm grid. Fit a local
+// axis through adjacent samples, including diagonals, for a clipped run.
+function borderAngle(x:number,z:number,points:number[][]){
+ let along=0,cross=0;
+ for(const [u,v] of points){
+  const dx=u-x,dz=v-z;
+  if(dx*dx+dz*dz>1.05**2)continue;
+  along+=dx*dx-dz*dz;
+  cross+=2*dx*dz;
+ }
+ return -.5*Math.atan2(cross,along);
+}
+
 export function plantDistrict(data:District,g:Geography,group:THREE.Object3D){
  const flowers=new Parts(),random=randomSequence(4251);
  // Keep all sprays of one tree together, even when it straddles a cell edge.
@@ -85,14 +98,23 @@ export function plantDistrict(data:District,g:Geography,group:THREE.Object3D){
   // clipped cloister hedge lower than the flower beds outside the walls.
   const r=cloister?.54+random()*.065:.61+random()*.17;
   const y=sampleHeight(g,x,z,true);
-  const height=r*(cloister?.61:.88);
-  leaves.add(new V(x,y+height*.48,z),new V(r,height,r),
-   new THREE.Color().setHSL(.214+random()*.044,.47,.112+random()*.077),random()*6);
+  const growth=Math.sin(x*.91+z*.63);
+  const height=cloister?.39:r*(.89+.13*growth);
+  const angle=borderAngle(x,z,data.shrubs);
+  const size=cloister?new V(.84,height,.52):new V(r*1.13,height,r*.92);
+  const shade=cloister?.155+.013*growth:.17+.024*growth;
+  leaves.add(new V(x,y+height*.48,z),size,
+   new THREE.Color().setHSL((cloister?.245:.19)+random()*.042,.45,shade+random()*.035),
+   angle+(random()-.5)*(cloister?.14:1.1));
   if(x> -133&&z> -182){
    const hue=[0xb45160,0xeee3bb,0x9577ad][Math.floor(random()*3)];
    for(let i=0;i<8;i++){
-    const a=random()*Math.PI*2;
-    flowers.add(new V(x+.27*Math.cos(a),y+r*(1.02+random()*.28),z+.27*Math.sin(a)),new V(.068,.059,.068),hue);
+    // Paired florets follow the shrub surface instead of a level ring.
+    const a=angle+i*1.57+random()*.42;
+    const reach=i<4?.32:.23;
+    const scale=.048+random()*.035;
+    flowers.add(new V(x+reach*Math.cos(a),y+height*(i<4?.94:1.11),z+reach*Math.sin(a)),
+     new V(scale,scale*.83,scale),hue);
    }
   }
  }
@@ -238,8 +260,10 @@ export function dressHouses(data:District,night:{value:number}){
  const frames=solid.build('Sills, shutters and entrances',box,paint);
  frames.computeBoundingSphere();
  const full=frames.count;
- const updateTrim=(camera:THREE.PerspectiveCamera,maximum:boolean)=>{
-  const distance=frames.boundingSphere!.distanceToPoint(camera.position)*Math.tan(camera.fov*Math.PI/360);
+ const updateTrim=(camera:THREE.PerspectiveCamera,maximum:boolean,scale:number)=>{
+  const distance=frames.boundingSphere!.distanceToPoint(camera.position)*scale;
+  group.visible=maximum||distance<(group.visible?590:531);
+  louvers.visible=maximum||distance<(louvers.visible?190:171);
   frames.count=maximum||distance<(frames.count===full?100:90)?full:coarse;
  };
  group.add(frames,windows.build('Casements',box,glass),lit.build('Evening windows',box,glow));

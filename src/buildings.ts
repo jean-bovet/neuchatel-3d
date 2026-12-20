@@ -166,16 +166,30 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
  }
  const landmarks=performance.now();
  performance.measure('city-shells',{start,end:landmarks});
- group.add(createLandmarks(landmarkData.landmarks,geometry,buildingNight));
+ const monuments=createLandmarks(landmarkData.landmarks,geometry,buildingNight);
+ group.add(monuments.group);
  const houses=performance.now();
  performance.measure('city-landmarks',{start:landmarks,end:houses});
  const joinery=dressHouses(district,buildingNight);
  group.add(joinery.group);
  const chimneys=performance.now();
  performance.measure('city-joinery',{start:houses,end:chimneys});
- group.add(chimneyStacks(data.buildings,geometry.roofs,new Set([...district.houses,...landmarkData.landmarks].map(item=>item.id))));
+ const stacks=chimneyStacks(data.buildings,geometry.roofs,new Set([...district.houses,...landmarkData.landmarks].map(item=>item.id)));
+ stacks.computeBoundingBox();
+ group.add(stacks);
  performance.measure('city-chimneys',{start:chimneys});
  group.userData.landmarks=landmarkData.landmarks;
  group.userData.count=data.buildings.length;
- return {group,updateTrim:joinery.updateTrim};
+ function updateTrim(camera:THREE.PerspectiveCamera,maximum:boolean){
+  // Half the view height in metres at each batch. Use the main camera
+  // throughout reflection and shadow passes, with a 10% return band.
+  const scale=1/camera.projectionMatrix.elements[5];
+  joinery.updateTrim(camera,maximum,scale);
+  stacks.visible=maximum||stacks.boundingBox!.distanceToPoint(camera.position)*scale<(stacks.visible?390:351);
+  for(const {detail,center} of monuments.fittings){
+   const distance=center.distanceTo(camera.position);
+   detail.visible=distance<850&&(maximum||distance*scale<(detail.visible?300:270));
+  }
+ }
+ return {group,updateTrim};
 }
