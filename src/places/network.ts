@@ -3,7 +3,7 @@ import {inside,type Geography} from '../geography';
 import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
 import {crossingRamp} from './crossings';
-import {protectedCentre,partialCentre,centreGaps} from './centralRoads';
+import {protectedCentre,partialCentre,centreGaps,centreApproach,onPourtalesSheet,centreSetbacks} from './centralRoads';
 import {undividedEast,noWalkEast,paintedEast} from './eastRoads';
 import {protectedWest,customWest} from './westRoads';
 
@@ -38,7 +38,8 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  const paving=new Pavements();
  const excluded=(r:Road,x:number,z:number)=>partialCentre(r.id!,x,z)||
   (!protectedWest.has(r.id!)&&g.districts?.some(t=>inside(t,x,z,3)));
- for(const road of g.roads){
+ for(const source of g.roads){
+  const road=centreApproach(source);
   const {points,kind,id}=road;
   if(!id||points.length<2||road.bridge&&road.bridge!=='no'||road.tunnel&&road.tunnel!=='no')continue;
   if(!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))continue;
@@ -148,9 +149,10 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     }
    }
   }
+  centreSetbacks(road.id!,dist.at(-1)!,w.cuts,breaks);
   const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));
   const middle=ridge||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
-  const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
+  const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!onPourtalesSheet(road.id!,(p.z+q.z)/2)&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
   // On planar ground the side vertices already describe the crown.
   // Share each row across both spans so transitions never leave a crack.
   const crown=(p:Point)=>middle&&(w.paint||ridge||

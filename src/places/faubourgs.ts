@@ -66,7 +66,10 @@ export function hopital(k:Kit){
   [320.94,-234.44,334.56,-242.21,6.13,21.14,5,0]
  ];
  for(const wall of walls)residence(k,wall);
- const axis:XY[]=[[204,-180],[235,-192],[255,-202],[276,-214],[334,-248],[345,-254],[354,-260]];
+ const axis:XY[]=[[204.33,-179.95],[235,-192],[255,-202],[276,-214],[334,-248],[345,-254],[353.83,-260.44]];
+ // The service loop meets this short approach at both ends. Keep the
+ // mouths open, including the mapped crossing at the Hôtel-de-Ville end.
+ walk(k,[[178.02,-171.91],[184.98,-172.67],[187.24,-173.46],axis[0]],5.32,0x686868,.32,'asphalt');
  walk(k,axis,11.4,0xbfb29d,.25,'asphalt');
  walk(k,axis,5.75,0xe3d5b9,.29,'asphalt');
  walk(k,axis,5.32,0x686868,.32,'asphalt');

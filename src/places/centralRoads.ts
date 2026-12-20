@@ -1,31 +1,67 @@
-// OSM ways that still use ordinary strips underneath or beside custom
-// details. Keep the strip for continuity, without new kerbs or lane paint.
-// The dedicated street sheets and hill register their own surfaceAreaIds.
+import type {Geography} from '../geography';
+
+// These ways already have full-width, terrain-following asphalt. Register
+// them with the other custom streets so neither strip pass draws them again.
+export const centreSurfaces=[
+ // Premier-Mars roundabout and split approaches (avenue.ts).
+ 1315025728,625279388,625279389,625279391,1315025726,1315025725,
+ // Église Rouge (rouge.ts).
+ 32538643,132076362,
+ // Place Pury bus platforms, forecourt and access lanes (pury.ts).
+ 266377644,1314965775,886346845,57691602,741258292,1469217997,1126010588
+];
+
 export const protectedCentre=new Set<number>([
- // Premier-Mars roundabout, split approaches and Université stop (avenue.ts).
- 706206933,1315025728,625279388,625279389,625279391,1315025726,1315025725,321474664,
  // Littoral carriageways and parking alongside the junction in giratoires.ts.
  // The connecting Pierre-à-Mazel lanes are already listed in eastRoads.ts.
  29247663,948727029,948727030,948727031,1166227666,
- // Three residential axes and crossing surrounding the Église Rouge.
- 32538643,132076362,32538647,
- // Place Pury bus platforms, forecourt and access lanes (pury.ts).
- 266377644,1314965775,886346845,57691602,741258292,1469217997,1126010588,
- // These two are already cut at the edge of the Godet junction in terrain.ts.
- 35431604,32795527
+ 32538647
 ]);
 
-// Only the portions inside the hand-built surfaces need protection.
-// Limits include room for the apron at the end of each street.
-export function partialCentre(id:number,x:number,z:number){
- return (id===26700102&&x<357)       // faubourgs.ts, Faubourg de l’Hôpital
-  ||(id===37299398&&z< -236)         // avenue.ts, Pourtalès
-  ||(id===203326959&&x<1372);        // giratoires.ts, Pierre-à-Mazel
+// Clip at source nodes before computing offsets, lengths and junction arms.
+// Leave the original geography intact for routing and the painted surfaces.
+export function centreApproach(road:Geography['roads'][number]){
+ const {id,points}=road;
+ switch(id){
+  case 35431604:return {...road,points:points.slice(0,4)}; // Oriette to Godet
+  case 32795527:return {...road,points:points.slice(2)};   // Balance from Godet
+  case 26700102:return {...road,points:points.slice(9)};  // end of faubourgs.ts
+  case 321474664:return {...road,points:points.slice(-2)}; // east of Université
+  case 706206933:return {...road,points:points.slice(0,3)}; // west of the sheet
+  default:return road;
+ }
+}
+
+// Retain the north arm at Beaux-Arts for the rounded corners. Its actual
+// asphalt and kerbs are already drawn up to the junction by avenue.ts.
+export function onPourtalesSheet(id:number,z:number){
+ return id===37299398&&z< -238.39;
+}
+
+export function partialCentre(id:number,x:number,_z:number){
+ return id===203326959&&x<1372; // giratoires.ts, Pierre-à-Mazel
+}
+
+// Pavement setbacks at junctions whose other arms live on a painted sheet.
+export function centreSetbacks(id:number,length:number,cuts:number[][][],breaks:Set<number>){
+ function open(from:number,to:number){
+  breaks.add(from);breaks.add(to);
+  for(const side of cuts)side.push([from,to]);
+ }
+ if(id===35431604)open(length-3,length);
+ if(id===32795527)open(0,7); // turn extends past the Godet service lane
+ if(id===706206933){
+  cuts[0].push([0,length]); // no pavement between carriageways
+  open(0,5);
+  open(length-10,length); // first zebra of the Premier-Mars sheet
+ }
 }
 
 // The local extract has no travel directions. Avoid drawing an opposing
 // lane where the mapped axes form pairs, a loop or a historic forecourt.
 export const centreGaps=new Set<number>([
+ // Ends of the hand-painted Premier-Mars avenue.
+ 706206933,321474664,
  // Halles, Promenade-Noire and Pury connections.
  26202609,886346844,1158128714,1314965769,1314965771,1314965772,
  27654323,1314965751,1314965774,
