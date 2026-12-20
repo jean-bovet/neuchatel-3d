@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {packNormals} from './vertexStorage';
+import {packColors,packNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
 import {litGround} from './cityLight';
@@ -133,7 +133,13 @@ export function roadOffsets(points:number[][],width:number){
  });
 }
 export function createRoads(g:Geography){
- const positions:number[]=[],colors:number[]=[],edges:number[]=[];
+ const positions:number[]=[],colors:number[]=[],edges:number[]=[],indices:number[]=[];
+ // Share just the diagonal of each quad. Keep independent normals and
+ // paving coordinates across road edges, bends and changes of material.
+ function quad(){
+  const i=positions.length/3;
+  indices.push(i,i+1,i+2,i+2,i+1,i+3);
+ }
  for(const road of g.roads||[]){
   if(road.id===31976953)continue; // Rue de la Treille has a full-width surface.
   if(road.id!==undefined&&g.surfaceAreaIds?.has(road.id))continue;
@@ -169,13 +175,15 @@ export function createRoads(g:Geography){
     const edge=(s:number,axis:number)=>THREE.MathUtils.lerp(offsets[i-1][axis],offsets[i][axis],s/steps);
     const nx=edge(step,0),nz=edge(step,1),mx=edge(step+1,0),mz=edge(step+1,1);
     const pts=[[a[0]+nx,a[1]+nz],[a[0]-nx,a[1]-nz],[b[0]+mx,b[1]+mz],[b[0]-mx,b[1]-mz]];
-    for(const j of [0,1,2,2,1,3]){
+    quad();
+    for(let j=0;j<4;j++){
      const [x,z]=pts[j];positions.push(x,sampleHeight(g,x,z)+.18,z);
      colors.push(color.r,color.g,color.b);edges.push(0,0);
     }
     if(pavement&&local)for(const sign of [1,-1]){
      const depth=road.kind==='residential'?1.26:1.53;
-     for(const j of [0,1,2,2,1,3]){
+     quad();
+     for(let j=0;j<4;j++){
       const s=sign*(1+(j%2?depth:-.055)/width);
       const x=j<2?a[0]+nx*s:b[0]+mx*s,z=j<2?a[1]+nz*s:b[1]+mz*s;
       positions.push(x,sampleHeight(g,x,z)+.14,z);
@@ -187,9 +195,11 @@ export function createRoads(g:Geography){
   }
  }
  const geo=new THREE.BufferGeometry();
+ geo.setIndex(indices);
  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
- geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ geo.setAttribute('color',new THREE.BufferAttribute(packColors(new Float32Array(colors)),3,true));
  geo.computeVertexNormals();
+ geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
  geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
  return streetMesh(geo);
 }
