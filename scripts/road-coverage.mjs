@@ -1,0 +1,102 @@
+// node scripts/road-coverage.mjs [local-output.csv]
+// Count unique OSM ways, not street names. Sheet membership and custom
+// reservations come from the plan. Ribbon lengths come from emitted strips.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createServer} from 'vite';
+
+const read=name=>readFileSync(new URL('../public/data/'+name,import.meta.url));
+const json=name=>JSON.parse(read(name+'.json'));
+const g=json('geography');
+const sheets=new Map(),lengths=new Map();
+const server=await createServer({configFile:false,appType:'custom',
+ server:{middlewareMode:true,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
+try{
+ const load=name=>server.ssrLoadModule('/src/'+name+'.ts');
+ const {loadDistricts,sampleHeight}=await load('geography');
+ const {gradePlaces}=await load('places/index');
+ const {westStreets}=await load('places/west');
+ const {vineyardPaths}=await load('places/vines');
+ const {centralStreets,terreaux,ecluse}=await load('places/streets');
+ const {godetSurface}=await load('places/godet');
+ const {createRoads}=await load('terrain');
+ // Follow main.ts up to createRoads. Only custom surface registrations
+ // matter here. No GPU, decoded images or actual canvas pixels are needed.
+ await loadDistricts(g,json);
+ g.coreTerrain=json('terrain-core').terrain;
+ g.hill=json('hill');
+ const heights=read('hill-heights.bin');
+ g.hill.heights=Array.from(new Uint16Array(heights.buffer,heights.byteOffset,heights.length/2),y=>429+y/1000);
+ g.surfaceAreaIds=new Set([...json('historic-surfaces').polygons.map(p=>p.id),...g.hill.replaced]);
+ for(const plan of gradePlaces(g))for(const {points} of plan.streets){
+  if(!sheets.has(points))sheets.set(points,[]);
+  sheets.get(points).push(plan.name);
+ }
+ globalThis.Path2D=class {};
+ globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{}})})};
+ westStreets(g);
+ vineyardPaths(g,json('vegetation').vineyards);
+ for(const id of [1349177644,45068587,45068588,31131505,1149417967,1149417970])g.surfaceAreaIds.add(id);
+ centralStreets(g);
+ terreaux(g);
+ ecluse(g);
+ godetSurface(g);
+ createRoads(g,{height:(x,z)=>sampleHeight(g,x,z,true)},(id,kind,d)=>{
+  if(!lengths.has(id))lengths.set(id,{network:0,legacy:0});
+  lengths.get(id)[kind]+=d;
+ });
+}finally{
+ delete globalThis.document;
+ delete globalThis.Path2D;
+ await server.close();
+}
+
+// Pilot sheets already in the release before #46, in addition to Bellevaux.
+const pilot=new Set([27654157,36136023,40705398,866038021,30571428,30573024,44680235,
+ 157637743,35536365,149115307,1067619084,39350388]);
+const decks=new Set([30571427,462387173,1291294360]);
+function location(points){
+ const dist=[0];
+ for(let i=1;i<points.length;i++)dist.push(dist[i-1]+Math.hypot(
+  points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+ const m=dist.at(-1);
+ const j=Math.max(1,dist.findIndex(d=>d>=m/2));
+ const t=(m/2-dist[j-1])/(dist[j]-dist[j-1]||1);
+ const [x,z]=points[j-1].map((a,k)=>a+t*(points[j][k]-a));
+ return {sector:x< -1000?'West':x>1000?'East':z< -700?'North':'Centre',m,x,z};
+}
+const rows=g.roads.map(({id,name,kind,bridge,tunnel,points})=>{
+ const {sector,m,x,z}=location(points);
+ const {network=0,legacy=0}=lengths.get(id)??{};
+ const plans=sheets.get(points)??[];
+ const street=/^(primary|secondary|tertiary|residential|living_street|unclassified)$/.test(kind);
+ const group=street?'Street':/^(service|motorway|.*_link)$/.test(kind)?'Other motor':'Other';
+ const newSheet=plans.some(plan=>plan!=='Bellevaux'&&!pilot.has(id));
+ const treatment=decks.has(id)?'New deck':newSheet?'New sheet':
+  network?'New ribbon':plans.length?'Pilot sheet':
+  g.surfaceAreaIds.has(id)||id===31976953?'Custom':
+  tunnel&&tunnel!=='no'?'Tunnel':bridge&&bridge!=='no'?'Bridge':
+  legacy?'Legacy':'Untracked';
+ return {id,name,kind,group,sector,treatment,plans:plans.join('|'),bridge,tunnel,
+  metres:m.toFixed(1),network_m:network.toFixed(1),legacy_m:legacy.toFixed(1),x:Math.round(x),z:Math.round(z)};
+});
+if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Duplicate way IDs');
+const motor=rows.filter(r=>r.group!=='Other');
+const labels=[...new Set(motor.map(r=>r.treatment))].sort();
+function counts(ways){
+ return Object.fromEntries([...labels.map(key=>[key,ways.filter(r=>r.treatment===key).length]),['Total',ways.length]]);
+}
+console.log('Unique motor ways by approximate midpoint sector. A new treatment may cover only part of a way.');
+console.table(Object.fromEntries(['West','Centre','North','East'].map(s=>[s,counts(motor.filter(r=>r.sector===s))])
+ .concat([['All',counts(motor)],['Streets only',counts(motor.filter(r=>r.group==='Street'))]])));
+console.log('Streets exclude service roads, motorways and links. Custom means reserved for separate geometry.');
+console.log('New sheets take priority over ribbons. A pilot sheet with a new approach counts as a new ribbon.');
+const missing=motor.filter(r=>r.treatment==='Untracked');
+if(missing.length){
+ console.error('Unaccounted motor ways',missing.map(r=>r.id));
+ process.exitCode=1;
+}
+if(process.argv[2]){
+ const quote=value=>'"'+String(value??'').replace(/^[=+@-](?!\d)/,"'$&").replaceAll('"','""')+'"';
+ const csv=[Object.keys(rows[0]),...rows.map(Object.values)].map(row=>row.map(quote).join(',')).join('\n');
+ writeFileSync(process.argv[2],csv+'\n');
+}
