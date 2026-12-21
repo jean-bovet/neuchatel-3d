@@ -58,6 +58,8 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
    const range=building.meshes[key],end=range.firstVertex+range.vertexCount;
    base?.fill(building.bounds[1],range.firstVertex,end);
    seed.fill(ramparts.has(building.id)?-1:seedFor(building.id),range.firstVertex,end);
+   // Évole workshops and tram hall share one surveyed envelope.
+   if(building.id.startsWith('ID_9519AC9B'))seed.fill(roof?-7:-3,range.firstVertex,end);
    if(/^ID_(C7349254|16E933C6|F44E2F2E)/.test(building.id))seed.fill(roof?-6:-3,range.firstVertex,end);
    // Place Pury 4 has its own dressed elevations and a slate mansard.
    if(building.id==='ID_111CACD1-FA5F-4C21-B6D0-63BE1BE5E9FC')

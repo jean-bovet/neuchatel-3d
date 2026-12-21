@@ -4,21 +4,29 @@ import type {Geography} from '../geography';
 import {front} from './craft';
 import {strip,walk} from './ground';
 import {clockHands} from './poste';
-import {hall,westClock,westHands} from './gareHall';
+import {eastReturn,hall,shop,westClock,westHands} from './gareHall';
 import {cab,halfGauge,platforms,railTop} from './garePlatforms';
 import {platformAxes,stationAngle as angle} from '../rail';
 import type {XY} from './kit';
 
 const slate=0x495157,metal=0x817e74,white=0xeee9db;
 const stationYaw=Math.atan2(22.5,44.9);
-const clockOffset=6.82;
+// In the south wall frame, +x runs east and +z points toward the lake.
+const entrance=37.5,returnDepth=13.9,clockOffset=6.82;
+function forecourt(x:number,z:number):XY{
+ const c=Math.cos(stationYaw),s=Math.sin(stationYaw);
+ return [561.25+c*x+s*z,-668.15-s*x+c*z];
+}
+function hallPoint(x:number,y:number,z:number){
+ const [u,v]=forecourt(entrance+x,z-returnDepth);
+ return new T.Vector3(u,y,v);
+}
 export function stationClock(){
  const clock=clockHands();
  clock.dial.name='Gare · clock hands';
  clock.dial.rotation.y=stationYaw;
  clock.dial.scale.setScalar(.45);
- clock.dial.position.set(clockOffset,54.08,8.42).applyQuaternion(clock.dial.quaternion)
-  .add(new T.Vector3(561.25,0,-668.15));
+ clock.dial.position.copy(hallPoint(clockOffset,54.08,4.42));
  const west=westHands(),dial=new T.Group();
  dial.add(clock.dial,west.dial);
  return {dial,setTime(hour:number){clock.setTime(hour);west.setTime(hour);}};
@@ -32,10 +40,10 @@ function windowBay(k:Kit,x:number,y:number,w:number,h:number){
 }
 export function gare(k:Kit){
  westClock(k);
- for(const [a,b,c,d,n,entry] of [
-  [583.7,-679.4,538.8,-656.9,13,1],[538.59,-656.75,524.05,-686.09,9,0],
-  [569.1,-708.5,583.7,-679.4,9,0],[524.3,-686.2,568.8,-708.4,13,0]
- ]){
+ for(const [a,b,c,d,n,side] of [
+  [583.7,-679.4,538.8,-656.9,13,'south'],[538.59,-656.75,524.05,-686.09,9,'west'],
+  [569.1,-708.5,583.7,-679.4,9,'east'],[524.3,-686.2,568.8,-708.4,13,'north']
+ ] as const){
   front(k,[a,b],[c,d],L=>{
    const m=L/2;
    k.box([m,56,.032],[L,11.77,.235],0xc3a579);
@@ -49,73 +57,110 @@ export function gare(k:Kit){
     const x=(j+.5)*L/n;
     windowBay(k,x,57.07,1.55,1.93);
     windowBay(k,x,60.27,1.47,1.65);
-    if(entry){
+    if(side==='east'||side==='south'){
      for(const y of [57.07,60.27]){
       const h=[.18,.28,1.29,.13,.68,.21,.14][(j+(y>59?3:0))%7];
       k.box([x,y+(y>59?.83:.96)-h/2,.58],[y>59?1.47:1.55,h,.073],0xe2d6b8);
      }
-     if(j%2===1){
-      k.box([x,62.64,-.29],[1.39,.67,.82],slate);
-      for(const s of [-1,1])k.bar([x+s*.91,62.86,.18],[x,63.23,.18],.093,metal);
-      for(let i=0;i<4;i++)k.box([x,62.4+.142*i,.151],[1.25,.052,.064],metal);
+     if(j>0&&j<n-1){
+      // Low triangular roof lights set into the surveyed slope.
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute([-.56,0,0,.56,0,0,0,.48,0],3));
+      g.computeVertexNormals();
+      k.add(g,[x,62.32,-.13],0x37474e);
+      for(const s of [-1,1])k.bar([x+s*.56,62.32,-.13],[x,62.8,-.13],.043,metal);
      }
     }
-    if(entry&&Math.abs(x-m)<10.5)continue;
-    windowBay(k,x,52.96,2.03,3.46);
-    if(entry){
-     k.box([x,53.98,.584],[2.04,1.42,.086],0x817d77);
-     k.box([x,53.21,.592],[2.06,.28,.106],0x982e32);
-     for(let j=0;j<4;j++)k.box([x,53.75+j*.24,.644],[1.96,.023,.026],metal);
-    }
+    if(side==='south')shop(k,x,j);
+    else if(side!=='east')windowBay(k,x,52.96,2.03,3.46);
    }
-   if(!entry)return;
-   hall(k,m);
-   k.box([m,54.93,4.18],[24.3,.31,8.6],cream);
-   k.box([m,54.93,8.52],[24.51,.316,.137],0x846b4f);
-   k.box([m,55.13,8.54],[24.54,.082,.176],0xc8b192);
-   k.box([m,55.24,8.56],[7.6,.84,.26],0x263a50);
-   const cx=m+clockOffset;
-   k.box([cx,54.69,8.46],[.14,.4,.2],iron);
-   k.add(new T.CylinderGeometry(.655,.655,.26,36).rotateX(Math.PI/2),[cx,54.08,8.53],iron);
-   k.add(new T.CircleGeometry(.598,40),[cx,54.08,8.671],white,'pane');
-   for(let i=0;i<60;i++){
-    const a=i*Math.PI/30,r=i%5?.51:.4;
-    k.bar([cx+r*Math.cos(a),54.08+r*Math.sin(a),8.694],
-     [cx+.56*Math.cos(a),54.08+.56*Math.sin(a),8.694],i%5?.009:.027,0x17191a,5);
-   }
+   if(side==='east')eastReturn(k);
+   if(side!=='south')return;
+   k.at([m+entrance,0,-returnDepth],0,()=>eastHall(k));
+  });
+ }
+ street(k);
+}
+
+function eastHall(k:Kit){
+ const m=0;
+ // Cover the generic windows of the low wing with a continuous shopfront.
+ k.box([6.74,52.44,.26],[37.8,4.75,.46],stone);
+ for(let j=0;j<3;j++)shop(k,14.2+j*3.86,j);
+ hall(k,m);
+ k.box([m,54.93,2.18],[24.3,.31,4.6],cream);
+ k.box([m,54.93,4.52],[24.51,.316,.137],0x846b4f);
+ k.box([m,55.13,4.54],[24.54,.082,.176],0xc8b192);
+ for(const x of [-7.4,-6.1,-4.6,6.1,7.55])k.box([x,55.45,4.43],[.054,.66,.06],iron);
+ const cx=m+clockOffset;
+ k.box([cx,54.69,4.46],[.14,.4,.2],iron);
+ k.add(new T.CylinderGeometry(.655,.655,.26,36).rotateX(Math.PI/2),[cx,54.08,4.53],iron);
+ k.add(new T.CircleGeometry(.598,40),[cx,54.08,4.671],white,'pane');
+ for(let i=0;i<60;i++){
+  const a=i*Math.PI/30,r=i%5?.51:.4;
+  k.bar([cx+r*Math.cos(a),54.08+r*Math.sin(a),4.694],
+   [cx+.56*Math.cos(a),54.08+.56*Math.sin(a),4.694],i%5?.009:.027,0x17191a,5);
+ }
+ for(const s of [-1,1]){
+  const x=m+s*7.96;
+  k.box([x,52.22,.94],[2.19,1.48,.2],0x203954);
+  for(const dx of [-.5,.5]){
+   k.box([x+dx,52.16,1.06],[.92,1.14,.05],0xf3e8c6);
+   for(let i=0;i<8;i++)k.box([x+dx,52.6-i*.116,1.093],[.8,i===0?.075:.031,.019],i===0?0xb6382f:metal);
+  }
+ }
+}
+
+function street(k:Kit){
+ walk(k,[forecourt(-48,0),forecourt(61,0)],17,0xb3a998,.23);
+ walk(k,[forecourt(-48,14),forecourt(61,14)],8,0xb3ab9a,.224);
+ // Follow the bend of Place de la Gare (OSM 1166198765).
+ const lane=(d:number):XY[]=>[forecourt(-49,8+d),forecourt(-24,10+d),
+  forecourt(-9,10+d),forecourt(54,11+d),forecourt(61,13+d)];
+ walk(k,lane(0),7.2,0x606365,.28,'asphalt');
+ for(const d of [-3.5,3.5])walk(k,lane(d),.14,cream,.32);
+ // The two pedestrian routes flank the long row of clipped trees.
+ for(const u of [-39,36]){
+  for(let i=-4;i<=4;i++){
+   const x=u+i*.84,d=10+(u<0?(x+24)*.08:(x+9)/63);
+   strip(k,forecourt(x,d-3.38),forecourt(x,d+3.38),.44,0xe3bc51,.35);
+  }
+ }
+ // Pollarded crowns run along the kerb, leaving the shop doors visible.
+ const crown=new T.IcosahedronGeometry(1,1),tuft=new T.IcosahedronGeometry(1);
+ crown.computeVertexNormals();
+ for(let i=-5;i<=5;i++){
+  const [x,z]=forecourt(4.84*i,4.95),y=k.height(x,z)+.21;
+  k.at([x,y,z],stationYaw,()=>{
+   k.post([0,1.74,0],.15,.096,3.52,0x625447,8);
    for(const s of [-1,1]){
-    const x=m+s*7.96;
-    k.box([x,52.22,.94],[2.19,1.48,.2],0x203954);
-    for(const dx of [-.5,.5]){
-     k.box([x+dx,52.16,1.06],[.92,1.14,.05],0xf3e8c6);
-     for(let i=0;i<8;i++)k.box([x+dx,52.6-i*.116,1.093],[.8,i===0?.075:.031,.019],i===0?0xb6382f:metal);
+    k.bar([0,2.44,0],[s*.78,3.38,0],.073,0x625447,6);
+    k.add(crown,[s*.76,3.96+k.random()*.28,0],s<0?0x536931:0x61763b,'leaves',[1.42,1.25,1.34]);
+    for(let j=0;j<7;j++){
+     const a=j*Math.PI*2/7+i;
+     k.add(tuft,[s*.76+.96*Math.cos(a),3.87+k.random()*.91,.91*Math.sin(a)],
+      j%2?0x526831:0x60783c,'leaves',[.66,.63,.64]);
     }
-   }
-   for(const u of [m-15,m+15])for(const s of [-1,1]){
-    const x=u+s*1.5;
-    k.post([x,50.93,5.75],.09,.084,1.1,metal,8);
    }
   });
  }
- strip(k,[515,-647],[616,-696],19.9,0xb3a998,.23);
- strip(k,[519,-631],[612,-674],10.9,0xb3ab9a,.224);
- strip(k,[519,-638],[616,-683],7.12,0x737373,.28);
- strip(k,[521,-639],[614,-682],.193,0xc7bead,.32);
- for(let i=0;i<10;i++){
-  const x=557+i*.83,z=-659-i*.386;
-  strip(k,[x,z],[x+3.05,z+6.57],.444,0xd6b558,.35);
+ for(const u of [-30,-13,13,47]){
+  const [x,z]=forecourt(u,5.72);
+  k.lamp(x,k.height(x,z)+.22,z,4.23);
  }
- for(const [x,z] of [[538,-652],[552,-656],[575,-666],[586,-674]])k.lamp(x,k.height(x,z)+.22,z,4.23);
 }
 
 // Use actual text on a single sign, with a locally rendered system font.
 export function stationSign(){
- const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=88;
+ const canvas=document.createElement('canvas');canvas.width=1440;canvas.height=62;
  const ctx=canvas.getContext('2d')!;
- ctx.clearRect(0,0,1024,88);
+ ctx.scale(canvas.width/2048,canvas.height/88);
  ctx.font='bold 61px system-ui';ctx.textAlign='left';ctx.fillStyle='#fff';
- ctx.fillText('SBB CFF FFS',159,66);
- ctx.fillText('Neuchâtel',638,66);
+ ctx.strokeStyle='#293336';ctx.lineWidth=7;ctx.lineJoin='round';
+ for(const [label,x] of [['SBB CFF FFS',159],['Neuchâtel',1750]] as const){
+  ctx.strokeText(label,x,66);
+  ctx.fillText(label,x,66);
+ }
  ctx.translate(-172,0);
  ctx.fillStyle='#d62c33';ctx.fillRect(207,12,112,64);
  ctx.fillStyle='#fff';ctx.fillRect(221,39,84,10);ctx.fillRect(258,21,10,46);
@@ -125,10 +170,10 @@ export function stationSign(){
   ctx.fill();
  }
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8;
- const sign=new T.Mesh(new T.PlaneGeometry(7.49,.74),new T.MeshBasicMaterial({map:texture,alphaTest:.5}));
+ const sign=new T.Mesh(new T.PlaneGeometry(16,.74),new T.MeshBasicMaterial({map:texture,alphaTest:.5}));
  sign.name='Gare de Neuchâtel';
  sign.rotation.y=stationYaw;
- sign.position.set(561.25,55.24,-668.15).add(new T.Vector3(0,0,8.72).applyQuaternion(sign.quaternion));
+ sign.position.copy(hallPoint(.16,55.54,4.72));
  return sign;
 }
 

@@ -1,6 +1,6 @@
 # Gare de Neuchâtel
 
-Use `#gare` for the pedestrian approach, `#stationfront` for the entrance and
+Use `#gare` for the pedestrian approach, `#stationfront` for the east entrance and
 `#horloge` for the suspended clock. `#gareouest` looks up the ramp toward
 the other clock. Both sets of hands follow the viewer’s Swiss time.
 Compare the overhead `#quais` view with `#garevoie` under the first island roof.
@@ -22,6 +22,34 @@ The rails and wheel centres share a simplified 1.435 m spacing. The rail
 head is 50.436 m above the datum. Platform heights, markings, steel sections,
 seating, numbered signs and the five-car train are illustrative. The parked
 train belongs to Activity and has no connection to moving traffic.
+
+## Place de la Gare
+
+The [September 2024 CFF brochure](https://sbb-immobilien.ch/wp-content/uploads/2024/08/IM-BW-NAK_VO_Appel_offres_surface_commercial_Neuchatel.pdf)
+shows the **west** clock on the cover. Compare the approach ramp in the
+[wide CFF view](https://cdn.img.sbb.ch/content/dam/internet/shared/images/gebaeude/bahnhoefe/Bahnhof-Neuchatel.jpg).
+Page 10 locates Parvis Ouest, Parvis Est, the tracks and the row of shops
+along Place de la Gare. Page 14 shows the south doors, including the
+stairs and the separate accesses around unit 307. We approximate their
+positions on a thirteen-bay grid. The shop displays, blinds, fascia colours
+and lighting are illustrative. They do not identify current tenants.
+
+Looking inland from the lake, east is on the right. The long south wall
+turns north at the east end. The nine upper bays above the postal lockers
+face the east forecourt, with the glazed entrance to their right on a low
+wing. Compare the Commons entrance below with the
+[oblique view](https://c.nau.ch/i/kryNW/1360/680/bahnhof-neuenburg.jpg)
+and [wider doorway view](https://bnj.blob.core.windows.net/assets/Htdocs/Images/IF_Content_813/574254.jpg).
+The survey places that wing 13.9 m behind the south wall, with its flat
+edge at 54.82 m above the datum. The cantilever, roof lights, directory,
+ticket machines and sign spacing are visual estimates. The smaller hanging
+clock and town name are retained scene details whose positions are unverified.
+
+The street follows the bend of OSM way 1166198765. The bundled SWISSIMAGE
+inset shows trees along the south frontage and transverse markings near
+the two forecourts. Crown shapes, crossing widths, yellow paint and lane
+edges are approximations. The model omits individual shop interiors,
+terrace furniture and overhead street wiring.
 
 ## Visual references
 
@@ -62,6 +90,6 @@ The separate Littorail alignment and train are unchanged.
 These Wikimedia Commons photographs informed original geometry and lettering.
 No photographs are included in the viewer or its downloads.
 
-- [Entrance and postal lockers](https://commons.wikimedia.org/wiki/File:Entr%C3%A9e_de_la_gare_de_Neuch%C3%A2tel.jpg). The glazed bays, cream beams and fascia lettering are estimates. The hanging clock and outer columns interpret the existing scene.
+- [Entrance and postal lockers](https://commons.wikimedia.org/wiki/File:Entr%C3%A9e_de_la_gare_de_Neuch%C3%A2tel.jpg).
 - [West clock and forecourt supports](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_station.JPG). The dial, parapet, finish and column spacing are approximations.
 - [Platform structure and blue signs](https://commons.wikimedia.org/wiki/File:Neuchatel_RE_96454_040417.jpg). Braces and lights follow the roof profile. The numbers are illustrative and provide no timetable information.

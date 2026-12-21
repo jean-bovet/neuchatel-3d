@@ -68,6 +68,7 @@ import {regional,clos} from './west';
 import {coteau} from './vines';
 import {borel,levelBorel} from './borel';
 import {littorail} from './littorail';
+import {depot} from './depot';
 import {godet} from './godet';
 
 // Build-time placement and live construction must use the same ground levels.
@@ -228,6 +229,11 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
  const update=phone&&nearbyPlaces(g,buildings,night,refresh,pool,destination);
  let pilot:ReturnType<typeof harbourPilot>|undefined;
  const fine:{group:Object3D;box:Box3;near:boolean}[]=[];
+ const shed=new Kit(g);
+ depot(shed);
+ const yard=shed.build('Évole depot',night,pool);
+ buildings.add(yard);
+ fine.push({group:yard,box:new Box3().setFromObject(yard),near:true});
  for(const view of places){
   if(!makers[view.id])continue;
   const start=performance.now();

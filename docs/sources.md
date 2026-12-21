@@ -21,6 +21,8 @@ Each note records the measurements, interpretations and references for one place
 
 The other places are described below.
 
+At the Évole depot the tram doors face northeast towards Place Pury, with the street on the viewer’s right when looking southwest. The hall, barrel vault and adjoining lake-side workshops share the swissBUILDINGS3D shell beginning at LV95 E 2560767.54, N 1204392.35 (street-side entrance corner). [SWISSIMAGE](https://map.geo.admin.ch/#/map?lang=fr&center=2560775,1204380&z=20&bgLayer=ch.swisstopo.swissimage) guides the roof lights and paved track fan. The [2006 front view](https://tramtravels.com/foto/neuchatel-depot-evole-2006) and [2019 yard view](https://www.flickr.com/photos/fototak/50783387436) guide the masonry, doors and overhead lines. The later view shows a plain central header. The [historical construction view](https://imagesdupatrimoine.ch/notices/un-depot-pour-les-tramways/) shows earlier sheds behind the reclamation works. Door panels, colours, workshop fittings, grading, turnout curves and wire supports are visual approximations. No photographs are bundled.
+
 The [Banque Cantonale at Place Pury](http://127.0.0.1:5173/#bcn) follows the swissBUILDINGS3D shell. The entrance, balconies, gates and planting are interpretations of the [square façade](https://www.rtn.ch/rtn/Actualite/Region/20240626-Un-projet-pour-des-entreprises-neuchateloises-plus-durables.html) and [lake façade](https://www.bcn.ch/la-bcn/actualites-et-medias/actualites/la-bcn-releve-ses-conditions-dinteret). The photographs are not bundled.
 
 ## Landmark views
