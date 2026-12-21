@@ -46,6 +46,7 @@ import {createVegetation,foliageTime} from './vegetation';
 import {fountainTime,breeze} from './places/fountain';
 import {setSeason} from './season';
 import {createActivity} from './activity';
+import {steamer} from './steamer';
 import {funicular,clearFunicular} from './funicular';
 import {createRenderPipeline} from './renderPipeline';
 import {createDistantTerrain} from './distantTerrain';
@@ -144,6 +145,7 @@ const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let r
 const pipeline=createRenderPipeline(renderer,scene,camera,{excludeFromAO:()=>[water,sky,photoSky.mesh,...(layers.distant?[layers.distant]:[]),...(layers.vegetation?layers.vegetation.children.filter(c=>c.userData.excludeFromAO):[])]});
 let activity:ReturnType<typeof createActivity>|undefined;
 let cableCar:ReturnType<typeof funicular>;
+let cruise:ReturnType<typeof steamer>;
 let regionalCredits='';
 const timeInput=document.querySelector<HTMLInputElement>('#time')!;
 timeInput.min='0';timeInput.max='23.95';timeInput.value='20.2';
@@ -353,6 +355,7 @@ async function init(){try{
  await stage('Adding lights and street details','lights');
  activity=createActivity(geography);layers.activity=activity.group;
  cableCar=funicular(geography,layers.roads,layers.activity);
+ cruise=steamer(geography,layers.buildings,buildingNight);
  activity.group.add(createMarket(geography,buildingNight));
  activity.group.add(stationTrain(geography,buildingNight));
  activity.group.add(streetLanterns(geography));
@@ -948,7 +951,7 @@ function animate(now:number){
  dirty=false;
  const dt=Math.max(0,Math.min((now-lastFrame)/1000,ambientOnly?.1:.05));
  lastFrame=now;
- if(running){fleet?.update(dt);cableCar(dt);}
+ if(running){fleet?.update(dt);cableCar(dt);cruise(dt);}
  if(continuous.checked){
   waterMaterial.uniforms.time.value+=dt;foliageTime.value+=dt;
   if(layers.activity?.visible)fountainTime.value+=dt;
@@ -1009,7 +1012,7 @@ function animate(now:number){
  }
  map.sync();
  if(arriving)until=now;
- activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position);
+ activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position,running ? dt : 0);
  lampsOn.value=layers.activity?.visible?buildingNight.value:0;
  treesOn.value=layers.vegetation?.visible?1:0;
  if(firstFrame)firstDrawFrame();

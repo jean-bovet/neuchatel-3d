@@ -59,27 +59,40 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
   `);
  material.customProgramCacheKey=()=>'central-ortho';
  function grid(t:TerrainGrid,core:boolean,surface=material){
-  const geo=new THREE.PlaneGeometry(t.width,t.depth,t.columns-1,t.rows-1);geo.rotateX(-Math.PI/2);
-  const p=geo.attributes.position,uv=geo.attributes.uv;
+  // Fill the final horizontal grid directly. Preserve the centred plane's
+  // Float32 rounding before translation, including at shared district edges.
+  const geo=new THREE.BufferGeometry(),count=t.columns*t.rows;
+  const dx=t.width/(t.columns-1),dz=t.depth/(t.rows-1);
+  const p=new THREE.BufferAttribute(new Float32Array(count*3),3);
+  const uv=new THREE.BufferAttribute(new Float32Array(count*2),2);
+  geo.setAttribute('position',p);
+  geo.setAttribute('uv',uv);
   for(let i=0;i<p.count;i++){
-   const x=p.getX(i)+t.minX+t.width/2,z=p.getZ(i)+t.minZ+t.depth/2;
+   const x=Math.fround(i%t.columns*dx-t.width/2)+t.minX+t.width/2;
+   const z=Math.fround(Math.floor(i/t.columns)*dz-t.depth/2)+t.minZ+t.depth/2;
    const height=core?sampleHeight(g,x,z,true):t.waterMask?.[i]?Math.min(t.heights[i]-429,-.7):t.heights[i]-429;
    p.setXYZ(i,x,height,z);uv.setXY(i,(x+3000)/6000,1-(z+2500)/5000);
   }
   ground.add(t,p.array);
   const inset=core?g.hill:t===g.terrain?g.coreTerrain:undefined;
-  if(inset){
-   const old=geo.index!,index:number[]=[];
-   for(let i=0;i<old.count;i+=3){
-    const a=old.getX(i),b=old.getX(i+1),d=old.getX(i+2);
+  const Index=count>65535?Uint32Array:Uint16Array;
+  const faces=new Index(6*(t.columns-1)*(t.rows-1));
+  let used=0;
+  function triangle(a:number,b:number,d:number){
+   if(inset){
     const x=(p.getX(a)+p.getX(b)+p.getX(d))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(d))/3;
-    if(x>inset.minX&&x<inset.minX+inset.width&&z>inset.minZ&&z<inset.minZ+inset.depth)continue;
-    if(!core&&g.districts?.some(tile=>inside(tile,x,z)))continue;
-    if(!core&&(inside(cutting,x,z)||inside(eastCut,x,z)))continue;
-    index.push(a,b,d);
+    if(x>inset.minX&&x<inset.minX+inset.width&&z>inset.minZ&&z<inset.minZ+inset.depth)return;
+    if(!core&&g.districts?.some(tile=>inside(tile,x,z)))return;
+    if(!core&&(inside(cutting,x,z)||inside(eastCut,x,z)))return;
    }
-   geo.setIndex(index);
+   faces[used++]=a;faces[used++]=b;faces[used++]=d;
   }
+  for(let row=0;row<t.rows-1;row++)for(let col=0;col<t.columns-1;col++){
+   const a=row*t.columns+col,b=a+t.columns;
+   triangle(a,b,a+1);
+   triangle(b,b+1,a+1);
+  }
+  geo.setIndex(new THREE.BufferAttribute(used===faces.length?faces:faces.slice(0,used),1));
   geo.computeVertexNormals();
   geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
   if(t!==g.terrain)districts.set(t,geo);

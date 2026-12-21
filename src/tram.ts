@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Kit,glass,iron} from './places/kit';
-import {railLine} from './places/littorail';
+import {railLine,extensions,bayStart,evole,pury,routePoint} from './places/littorail';
+import {service} from './littorailMotion';
 import type {Geography} from './geography';
 
 const lime=0x93bb32,green=0x5b9625,white=0xf1f1e8,black=0x182428,silver=0xabb0af;
@@ -108,24 +109,29 @@ export function tram(parent:T.Group,g:Geography){
   }
  }
  const length=railLine.getLength(),a=new T.Vector3(),b=new T.Vector3();
- const bay=new T.Vector3(-240,5,40),cars=[west,centre,east];
- let previousTime=NaN;
- return (time:number,dark:number,eye:T.Vector3)=>{
-  group.visible=eye.distanceToSquared(bay)<1000**2;
-  if(!group.visible)return;
+ const infrastructure=new Kit(g);
+ extensions(infrastructure);
+ parent.add(infrastructure.build('Littorail route',night));
+ const bay=new T.Vector3(-240,5,40),cars=[west,centre,east],move=service(evole,pury);
+ let previousTime=NaN,live=false;
+ return (time:number,dark:number,eye:T.Vector3,liveDt=0)=>{
   night.value=dark;
-  if(time===previousTime)return;
+  group.visible=eye.distanceToSquared(liveDt>0?centre.position:bay)<1000**2;
+  if(!live&&!liveDt&&time===previousTime)return;
   previousTime=time;
-  // Slow to rest before either end of this modelled segment.
   const phase=(time-4)*Math.PI/36-.066;
-  const distance=length/2+(length/2-20)*Math.sin(phase);
-  const forward=Math.cos(phase)>0;
+  const ambient=bayStart+length/2+(length/2-20)*Math.sin(phase);
+  if(!live&&liveDt>0)move(0,ambient,Math.cos(phase)>0);
+  live=liveDt>0;
+  const {distance,forward}=move(liveDt,ambient,Math.cos(phase)>0);
   for(const [i,body] of cars.entries()){
    const d=distance+(i-1)*pitch;
-   railLine.getPointAt((d-4.15)/length,a);
-   railLine.getPointAt((d+4.15)/length,b);
+   routePoint(d-4.15,a);
+   routePoint(d+4.15,b);
    body.position.lerpVectors(a,b,.5);
+   body.rotation.order='YXZ';
    body.rotation.y=Math.atan2(a.z-b.z,b.x-a.x)+(i===0?Math.PI:0);
+   body.rotation.z=Math.asin((b.y-a.y)/8.3)*(i===0?-1:1);
   }
   lights[0].color.setHex(forward?0xdc321e:0xfff5bf);
   lights[1].color.setHex(forward?0xfff5bf:0xdc321e);

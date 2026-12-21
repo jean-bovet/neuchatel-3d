@@ -276,7 +276,7 @@
    "panorama": {
     "drawCalls": 1548,
     "triangles": 18699033,
-    "geometries": 598,
+    "geometries": 633,
     "textures": 90,
     "programs": 91,
     "geometryBytes": 368597906,
@@ -290,16 +290,16 @@
     "geometries": 132,
     "textures": 33,
     "programs": 52,
-    "geometryBytes": 209784843,
+    "geometryBytes": 220749594,
     "texturePixels": 46973102
    },
    "panorama": {
-    "drawCalls": 379,
+    "drawCalls": 404,
     "triangles": 5484405,
-    "geometries": 248,
+    "geometries": 264,
     "textures": 45,
     "programs": 61,
-    "geometryBytes": 209774301,
+    "geometryBytes": 220739052,
     "texturePixels": 46973102
    }
   }

@@ -137,18 +137,7 @@ function marina(k:Kit,simple:boolean){
   const dx=(a[0]-b[0])/L,dz=(a[1]-b[1])/L;
   const ramp=i>=7&&i<=9;
   const {width,offset}=deck(k,L,i);
-  if(simple){
-   // Approximate the paddle steamer at the same berth as portStage.
-   if(i===2)k.at([offset+24,0,-8.1],0,()=>{
-    k.box([1,.8,0],[44,1.7,6],cream);
-    k.box([-1,2.8,0],[31,2.3,4.6],glass);
-    k.box([-1,4,0],[33,.35,6],cream);
-    k.box([-6,5,0],[21,2,5],cream);
-    k.box([0,7,0],[2,6,2],0xdc9932);
-    k.box([0,9.5,0],[2,2,2],iron);
-    k.box([16,6,0],[.2,10,.2],iron);
-   });
-  }else{
+  if(!simple){
    if(ramp)gangway(k);
    if(i<4)k.at([offset,0,0],0,()=>portStage(k,i,L-offset));
    k.fine(local=>{

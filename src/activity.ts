@@ -36,15 +36,30 @@ export function createActivity(g:Geography){
  const glows=new THREE.InstancedMesh(new THREE.PlaneGeometry(3,3),glowMaterial,lamps.length);lamps.forEach(([x,y,z],i)=>{dummy.position.set(x,y,z);dummy.updateMatrix();glows.setMatrixAt(i,dummy.matrix);});nightLights.add(glows);
  const quay=new THREE.Group(),avenue=new THREE.Group();
  group.add(quay,avenue);
- // Pose once at the landmark camera times. Keep the whole convoy together
- // so cars sharing the lane cannot pass through a stationary bus.
+ // Keep the landmark poses when live activity is off. Hidden routes catch
+ // up on re-entry without rebuilding their instance matrices every frame.
  const streetNight={value:0};
- walkers(quay)(4.5);
- cyclists(quay,g,streetNight)(4);
- traffic(avenue,g,streetNight)(4);
+ const walk=walkers(quay),cycle=cyclists(quay,g,streetNight);
+ const drive=traffic(avenue,g,streetNight);
  const rail=tram(group,g);
  const market=new THREE.Group();group.add(market);
- marketWalk(market,g)(4);
+ const shop=marketWalk(market,g);
+ function route(container:THREE.Group,pose:(elapsed:number)=>void){
+  let last=0;
+  pose(0);
+  return (elapsed:number)=>{
+   if(container.visible&&elapsed!==last){
+    pose(elapsed);
+    last=elapsed;
+   }
+  };
+ }
+ const routes=[
+  route(quay,t=>{walk(4.5+t);cycle(4+t);}),
+  route(avenue,t=>drive(4+t)),
+  route(market,t=>shop(4+t))
+ ];
+ let streetTime=0;
  const square=new THREE.Vector3(-8,7,-29);
  const waterfront=new THREE.Vector3(202,5,129),crossing=new THREE.Vector3(608,6,-310);
  // Frame the featured actors on arrival without resetting lake or foliage animation.
@@ -52,14 +67,16 @@ export function createActivity(g:Geography){
  return {group,cue(name:string,time:number,remaining:number){
   if(name==='regate')sailOffset=4-remaining-time;
   if(name==='rame')railOffset=4-remaining-time;
- },update(time:number,night:number,eye:THREE.Vector3){
+ },update(time:number,night:number,eye:THREE.Vector3,liveDt=0){
   if(!group.visible)return;
   nightLights.visible=night>.2;
   sail(time+sailOffset,night,eye);
-  rail(time+railOffset,night,eye);
+  rail(time+railOffset,night,eye,liveDt);
   quay.visible=eye.distanceToSquared(waterfront)<850**2;
   avenue.visible=eye.distanceToSquared(crossing)<1350**2;
   streetNight.value=night;
   market.visible=eye.distanceToSquared(square)<380**2;
+  streetTime=liveDt>0?streetTime+liveDt:0;
+  for(const pose of routes)pose(streetTime);
  }};
 }

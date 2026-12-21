@@ -6,10 +6,10 @@ import {sampleHeight,type Geography} from './geography';
 
 // Cross the roundabout on the right of the island in each direction.
 export function traffic(parent:T.Group,g:Geography,night:{value:number}){
- const road=(u:number,sign:number,stopping=false)=>{
+ const road=(u:number,sign:number,stopping=false,out=new T.Vector3())=>{
   const v=2.15+7.65*Math.exp(-.004*u*u)+(stopping?3.68*(1-T.MathUtils.smoothstep(Math.abs(u+106.3),7,28)):0);
   const x=608.3+sign*(u*.839+v*.544),z=-310.1+sign*(v*.839-u*.544);
-  return new T.Vector3(x,sampleHeight(g,x,z,true)+.33,z);
+  return out.set(x,sampleHeight(g,x,z,true)+.33,z);
  };
  const bus=cityBus(g,night,'Université');
  parent.add(bus.body);
@@ -45,6 +45,7 @@ export function traffic(parent:T.Group,g:Geography,night:{value:number}){
   body.traverse(o=>o.castShadow=false);
   parent.add(body);return body;
  })];
+ const rear=new T.Vector3(),front=new T.Vector3();
  return (time:number)=>{
   fleet.forEach((object,i)=>{
    if(!object.visible||object.userData.paused)return;
@@ -59,12 +60,12 @@ export function traffic(parent:T.Group,g:Geography,night:{value:number}){
     u=T.MathUtils.euclideanModulo(25.7+Math.sign(t)*distance,264)-132;
     local.open(1-T.MathUtils.smoothstep(Math.abs(t),1.55,2.68));
    }
-   const r=i===0||stopping?3:1,a=road(u-r,d,stopping),b=road(u+r,d,stopping);
+   const r=i===0||stopping?3:1,a=road(u-r,d,stopping,rear),b=road(u+r,d,stopping,front);
    const t=(u+132)*2,j=Math.floor(t);
    const {distances,angles}=stopping?inbound:i===0?outbound:d===1?east:west;
    rolls[i](T.MathUtils.lerp(distances[j],distances[j+1],t-j),T.MathUtils.lerp(angles[j],angles[j+1],t-j));
    if(i===0||stopping)object.position.lerpVectors(a,b,.5);
-   else object.position.copy(road(u,d));
+   else road(u,d,false,object.position);
    const delta=b.sub(a);
    object.rotation.set(0,Math.atan2(-delta.z,delta.x),Math.atan2(delta.y,Math.hypot(delta.x,delta.z)),'YXZ');
   });

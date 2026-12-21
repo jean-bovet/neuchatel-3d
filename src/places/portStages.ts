@@ -1,6 +1,5 @@
 import * as T from 'three';
 import {type Kit,cream,iron} from './kit';
-import {portSteamer} from './portSteamer';
 import {passengerLaunch} from './landing';
 
 // Distances along the four mapped axes to their intersections with the quay.
@@ -31,6 +30,6 @@ export function portStage(k:Kit,index:number,length:number){
    local.add(new T.BoxGeometry(.051,.021,2.87).rotateZ(angle),[run*t,1.95-rise*t,0],cream);
   }
  });
- if(index===2)k.at([24,0,-8.1],0,()=>portSteamer(k));
+ if(index===2)for(const s of [-1,1])k.post([24+s*14,.82,-1.51],.14,.14,.32,iron,8);
  if(index===3)passengerLaunch(k,length);
 }

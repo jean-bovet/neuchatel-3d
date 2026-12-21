@@ -171,7 +171,10 @@ export function walkers(group:T.Group,route?:{curve:T.CatmullRomCurve3;g:Geograp
   for(let i=0;i<count;i++){
    const dir=route||i%2?1:-1,scale=.92+.12*Math.sin(i*71)**2;
    const distance=T.MathUtils.euclideanModulo((route?.offsets[i]??i*12.81)+time*dir*1.31,length);
-   const u=route?0:distance,v=route?0:-10.3+dir*(.72+.58*Math.sin(i*3.76));
+   // Ease out of the original photo pose into two passing lanes.
+   const offset=.72+.58*Math.sin(i*3.76);
+   const lane=T.MathUtils.lerp(offset,Math.max(.4,offset),T.MathUtils.smoothstep(time,4.5,4.9));
+   const u=route?0:distance,v=route?0:-10.3+dir*lane;
    if(route){
     route.curve.getPointAt(distance/length,frame.position);
     route.curve.getTangentAt(distance/length,tangent);
