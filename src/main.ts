@@ -84,6 +84,7 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzer
 <label><span>${t('Fullscreen')}</span><input type="checkbox" id="fullscreen"></label><p></p></section>
 <section id="pane-graphics" role="tabpanel" aria-labelledby="tab-graphics" hidden><label>${t('Quality')}<select id="quality"><option value="high">Ultra</option><option value="balanced" selected>${t('Balanced')}</option><option value="low">${t("Battery Saver")}</option></select></label>
 <label><span>${t('Animate when still')}</span><input type="checkbox" id="continuous"></label>
+<label><span>${t('Live activity')}</span><input type="checkbox" id="live-activity" autocomplete="off" disabled></label>
 <span class="tag">${t('Layers')}</span>${['Terrain','Buildings','Roads','Water','Vegetation','Activity'].map(n=>`<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}
 <span class="tag">${t('Effects')}</span>${[['Sun shadows','layer="shadows'],['Contact shadows','effect="occlusion'],['Bloom','effect="bloom'],['Distance haze','effect="haze']].map(([n,data])=>`<label><span>${t(n)}</span><input type="checkbox" data-${data}" checked></label>`).join('')}</section>
 <section id="performance" role="tabpanel" aria-labelledby="tab-performance" hidden></section></aside><section class="controls"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
@@ -275,9 +276,9 @@ async function init(){try{
  // small lake reflection. Leave bridges and other child meshes visible.
  mirrorPaving.push(roadNetwork.material);
  squares.children.forEach(o=>mirrorPaving.push((o as THREE.Mesh<THREE.BufferGeometry,THREE.Material>).material));
- // Water, terrain and streets are ready. Overlap their shader requests with
- // building construction, but skip this if sky lighting is still pending.
- if(import.meta.env.PROD&&import.meta.env.VITE_PHONE_SKIES==='1'&&phone&&scene.environment)
+ // Link water, terrain and street programs while the CPU builds the city.
+ // If the sky is still loading, avoid preparing a second lighting variant.
+ if(scene.environment&&!renderer.getContext().isContextLost())
   pipeline.prewarm(Object.values(layers));
  await stage('Preparing buildings and landmarks','buildings');
  const buildings=loadBuildings(district,geography,measured);
@@ -356,6 +357,12 @@ async function init(){try{
  watchFirstDraw(renderer.getContext());
  await stage('Compiling shaders and drawing the city','draw');
  renderer.shadowMap.needsUpdate=true;ready=true;
+ live.disabled=false;
+ try{
+  live.checked=sessionStorage.getItem('restore-trains')==='yes';
+  sessionStorage.removeItem('restore-trains');
+ }catch{ /* Storage can be off. */ }
+ if(live.checked)void toggleTrains();
  walks=guidedWalks(views,monumentMenu);
  const picker=storyPicker(measured,views,walks.stops,groundDistance);
  surface=picker.surface;
@@ -765,6 +772,26 @@ if(phone){
  window.addEventListener('city-photo',wake);
 }
 const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
+const live=document.querySelector<HTMLInputElement>('#live-activity')!;
+let fleet:ReturnType<typeof import('./trains').trains>|undefined,loadingTrains=false;
+async function toggleTrains(){
+ if(live.checked&&!fleet&&!loadingTrains){
+  loadingTrains=true;
+  try{
+   const {trains}=await import('./trains');
+   if(!live.checked)return;
+   fleet=trains(geography,ground,buildingNight);
+   layers.activity.add(fleet.group);
+   pipeline.sceneChanged();
+  }catch(error){
+   live.checked=false;
+   console.error('Passenger trains unavailable',error);
+  }finally{loadingTrains=false;}
+ }
+ if(fleet)fleet.group.visible=live.checked;
+ wake();
+}
+live.onchange=toggleTrains;
 const status=document.querySelector<HTMLElement>('#status')!;
 let request=0,until=0,nextAmbient=0,dirty=false,contextLost=false;
 function schedule(){
@@ -796,6 +823,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{
  let last=0;
  try{last=Number(sessionStorage.getItem('context-reload'))||0;}catch{ /* Storage can be off. */ }
  setTimeout(()=>{
+  try{if(live.checked)sessionStorage.setItem('restore-trains','yes');}catch{ /* Storage can be off. */ }
   try{sessionStorage.setItem('context-reload',String(Date.now()));}catch{ /* Storage can be off. */ }
   location.reload();
  },Math.max(0,last+10000-Date.now()));
@@ -898,7 +926,8 @@ function animate(now:number){
  if(document.hidden){request=0;return;}
  // Ambient motion needs fewer redraws than orbit, flight or a camera tour.
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
- const ambientOnly=continuous.checked&&now>=until&&!transition&&!tourInput.checked&&
+ const running=fleet?.group.visible&&layers.activity.visible;
+ const ambientOnly=(continuous.checked||running)&&now>=until&&!transition&&!tourInput.checked&&
   !(fly&&(keys.size||velocity.lengthSq()>.001))&&quality.value!=='high';
  if(ambientOnly){
   const interval=1000/(quality.value==='low'?20:30);
@@ -912,6 +941,7 @@ function animate(now:number){
  dirty=false;
  const dt=Math.max(0,Math.min((now-lastFrame)/1000,ambientOnly?.1:.05));
  lastFrame=now;
+ if(running)fleet?.update(dt);
  if(continuous.checked){
   waterMaterial.uniforms.time.value+=dt;foliageTime.value+=dt;
   if(layers.activity?.visible)fountainTime.value+=dt;
@@ -988,7 +1018,7 @@ function animate(now:number){
  const moving=transition||tourInput.checked||(fly&&(keys.size||velocity.lengthSq()>.001));
  // Orbit damping can invalidate the view during controls.update(). After a
  // reduced frame, always draw the settled view once before going to sleep.
- if(moving||continuous.checked||dirty||movingFrame){
+ if(moving||continuous.checked||running||dirty||movingFrame){
   if(now-lastStats>750){
    const fps=Math.round(frames*1000/(now-lastStats));
    diagnostics.sample(fps);

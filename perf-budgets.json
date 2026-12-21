@@ -30,6 +30,7 @@
    "assets/shore-distance.bin.pack": 42528,
    "assets/terrain-core.json.pack": 157615,
    "assets/terrainWorker.js": 95713,
+   "assets/trains.js": 5000,
    "assets/vauseyon.json.pack": 26449,
    "assets/vegetation.json.pack": 310207,
    "credits.html": 13480,
@@ -102,6 +103,7 @@
    "assets/index.css": 4752,
    "assets/index.js": 488913,
    "assets/terrainWorker.js": 29074,
+   "assets/trains.js": 2700,
    "credits.html": 5832,
    "index.html": 3300
   },

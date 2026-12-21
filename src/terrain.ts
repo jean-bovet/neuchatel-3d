@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {packColors,packNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutting,eastCut,railBeds,railCut} from './rail';
+import {cutting,eastCut,railBeds,railCut,roadOffsets} from './rail';
 import {railDetails} from './railDetails';
 import {network,type Audit} from './places/network';
 import {pathStyle} from './places/paths';
@@ -128,21 +128,7 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
  if(g.coreTerrain)grid(g.coreTerrain,true);
  return {group,districts};
 }
-// Intersect the two offset edges once per vertex. A bounded mitre keeps
-// short switchbacks from developing spikes at acute turns.
-export function roadOffsets(points:number[][],width:number){
- const normals=points.slice(1).map(([x,z],i)=>{
-  const [a,b]=points[i],l=Math.hypot(x-a,z-b)||1;
-  return [(b-z)/l,(x-a)/l];
- });
- return points.map((_,i)=>{
-  const a=normals[i-1]??normals[0],b=normals[i]??a;
-  const dot=a[0]*b[0]+a[1]*b[1];
-  if(dot<-.88)return [a[0]*width,a[1]*width];
-  const scale=width/Math.max(1+dot,.59);
-  return [(a[0]+b[0])*scale,(a[1]+b[1])*scale];
- });
-}
+export {roadOffsets};
 export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
  g.surfaceAreaIds?.add(31144326); // Rue de l'Hôpital, filled by historicSurfaces.
  const positions:number[]=[],colors:number[]=[],edges:number[]=[],indices:number[]=[];

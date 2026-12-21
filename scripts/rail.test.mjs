@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {railBeds,platformAxes,stationAngle,railCut,eastCut,rimHeight} from '../src/rail.ts';
+import {railBeds,platformAxes,stationAngle,railCut,eastCut,rimHeight,roadOffsets} from '../src/rail.ts';
+import {itinerary,service} from '../src/trainRoute.ts';
 
 test('east yard sidings join their through ways at interior nodes',()=>{
  const g=JSON.parse(readFileSync(new URL('../public/data/geography.json',import.meta.url)));
@@ -42,7 +43,7 @@ test('mapped approaches cross all reviewed spans without rails in tunnels or ove
  assert.ok(Math.abs(spans.reduce((n,[a,b])=>n+b.d-a.d,0)-length)<.01);
 });
 
-test('east branch fits below the short road bridge and across the next railway bridge',()=>{
+function easternGround(){
  const g=JSON.parse(readFileSync(new URL('../public/data/geography.json',import.meta.url)));
  function sample(t,x,z){
   const u=(x-t.minX)*(t.columns-1)/t.width,v=(z-t.minZ)*(t.rows-1)/t.depth;
@@ -56,6 +57,38 @@ test('east branch fits below the short road bridge and across the next railway b
  }
  const t=railCut(g,{height:(x,z)=>sample(g.terrain,x,z)},eastCut);
  const height=(x,z)=>sample(t,x,z);
+ return {g,height};
+}
+
+test('passenger trains clear both portals, stop and stay separated through a full cycle',()=>{
+ const {g,height}=easternGround();
+ const route=itinerary(span=>railBeds(g,{height},null,roadOffsets,span),stationAngle,platformAxes[2]);
+ const {sample,west,east,path}=route;
+ assert.ok(west>1700&&east>2790);
+ assert.ok(path.some(p=>p.deck));
+ assert.ok(path.some(p=>p.fan));
+ assert.equal(sample(0).y,50.436);
+ for(let d=-west;d<east;d++){
+  const a=sample(d-7),b=sample(d),c=sample(d+7);
+  assert.ok(Math.hypot((a.x+c.x)/2-b.x,(a.z+c.z)/2-b.z)<.4);
+  assert.ok(Math.abs(a.y-c.y)<.65);
+ }
+ const {pose,period}=service(route);
+ const visible=d=>d>=-west-41&&d<=east+41;
+ const stops=[0,0];
+ for(let t=0;t<period;t+=.25){
+  const pair=[pose(t,0),pose(t,1)];
+  if(pair.every(p=>visible(p.d)))assert.ok(Math.abs(pair[0].d-pair[1].d)>85);
+  pair.forEach(({d},i)=>{
+   if(d===0)stops[i]+=.25;
+   if(visible(d))assert.ok(Math.abs(d-pose(t+.25,i).d)<5);
+  });
+ }
+ for(const s of stops)assert.ok(Math.abs(s-44)<1);
+});
+
+test('east branch fits below the short road bridge and across the next railway bridge',()=>{
+ const {g,height}=easternGround();
  const batch={positions:[],indices:[],edges:[],colors:[]},rows=[];
  const railFeatures=g.railFeatures.filter(t=>[32479117,1222936422,32479116,37300263,37300262].includes(t.id));
  let pathCrossings=0;

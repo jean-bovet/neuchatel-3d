@@ -58,6 +58,7 @@ const messages:Record<string,readonly [fr:string,de:string,it:string]>={
  "Close credits":["Fermer les crédits","Quellen schliessen","Chiudi i crediti"],
  "City data, sources and licenses":["Données, sources et licences","Stadtdaten, Quellen und Lizenzen","Dati, fonti e licenze"],
  "Activity":["Activité","Aktivität","Attività"],
+ "Live activity":["Activité en direct","Live-Aktivität","Attività in tempo reale"],
  "Sun shadows":["Ombres du soleil","Sonnenschatten","Ombre del sole"],
  "Contact shadows":["Ombres de contact","Kontaktschatten","Ombre di contatto"],
  "Bloom":["Halo lumineux","Leuchteffekt","Alone luminoso"],

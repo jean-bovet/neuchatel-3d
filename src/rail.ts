@@ -7,6 +7,22 @@ export type Section={x:number,z:number,d:number,left:number,right:number,nx:numb
 export type Span=(a:Section,b:Section)=>void;
 const tagged=(s?:string)=>s&&s!=='no'&&s!=='0';
 
+// Intersect the two offset edges once per vertex. A bounded mitre keeps
+// short switchbacks from developing spikes at acute turns.
+export function roadOffsets(points:number[][],width:number){
+ const normals=points.slice(1).map(([x,z],i)=>{
+  const [a,b]=points[i],l=Math.hypot(x-a,z-b)||1;
+  return [(b-z)/l,(x-a)/l];
+ });
+ return points.map((_,i)=>{
+  const a=normals[i-1]??normals[0],b=normals[i]??a;
+  const dot=a[0]*b[0]+a[1]*b[1];
+  if(dot<-.88)return [a[0]*width,a[1]*width];
+  const scale=width/Math.max(1+dot,.59);
+  return [(a[0]+b[0])*scale,(a[1]+b[1])*scale];
+ });
+}
+
 export const stationAngle=Math.atan2(67.3,135.7);
 export const platformAxes=[-6.54,-11.35,-21.19,-26.38,-36.38,-40.79];
 const C=Math.cos(stationAngle),S=Math.sin(stationAngle);
@@ -153,8 +169,7 @@ export function clearance(){
 }
 
 export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGround,'height'>,
- batch:Batch,offsets:(p:number[][],w:number)=>number[][],span?:Span){
- const {positions,indices,colors,edges}=batch;
+ batch:Batch|null,offsets:(p:number[][],w:number)=>number[][],span?:Span){
  const {add,blocked}=clearance(),tile=g.terrain;
  for(const {kind,points,tunnel,bridge,id} of g.roads){
   if(tagged(tunnel)||tagged(bridge))continue;
@@ -302,6 +317,11 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
    junction.set(key(last),Math.max(last.y,junction.get(key(last))??0));
   }
  }
+ if(!batch){
+  for(const run of runs)for(let i=1;i<run.length;i++)span?.(run[i-1],run[i]);
+  return;
+ }
+ const {positions,indices,colors,edges}=batch;
  for(const run of runs){
   const compact=run.every(s=>s.flat&&!s.deck&&Math.abs(s.y-s.left-.12)<.01);
   let last=0;
