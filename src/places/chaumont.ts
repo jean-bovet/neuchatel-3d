@@ -15,6 +15,7 @@ function firs(k:Kit,x:number,z:number,n:number){
  for(let i=0;i<n;i++){
   const t=i*2.4,r=18+k.random()*43;
   const u=x+r*Math.cos(t),v=z+r*Math.sin(t);
+  if(v> -3990&&Math.abs(u-2227-(v+3989)*247/1959)<7)continue;
   if((Math.abs(u-2227)<15&&v< -3965)||(Math.abs(u-2276)<10&&v< -3943))continue;
   if(u>2228&&u<2278&&Math.abs(v+3943-(u-2276)*1.16)<5)continue;
   const y=summit(u,v),h=7+10*k.random();
@@ -67,32 +68,11 @@ function station(k:Kit,upper:boolean){
  }
 }
 
-// Station approaches only. Local +z descends towards La Coudre.
-function rails(k:Kit,start:number,length:number,slope:number){
- const end=start+length,level=(z:number)=>.25-slope*z;
- for(let z=start;z<end;z+=.78){
-  k.box([0,level(z)-.21,z],[2.34,.19,.29],oak);
-  k.box([0,level(z)-1.35,z],[3.82,2.07,.81],0x878276);
- }
- for(const s of [-1,1]){
-  k.bar([s*.58,level(start),start],[s*.58,level(end),end],.087,iron,6);
-  k.bar([s*1.77,level(start)+1,start],[s*1.77,level(end)+1,end],.048,green);
-  for(let z=start;z<end;z+=2.1)k.post([s*1.77,level(z)+.26,z],.048,.048,1.53,green,5);
- }
-}
 export function funichaumont(k:Kit){
  firs(k,2227,-3999,49);
  k.at([2227,680.45,-3999],0,()=>{
   station(k,true);
   k.box([0,-1.34,-14.4],[24,2.64,10.4],0x908d80);
-  rails(k,9.6,43,.168);
-  for(let i=0;i<5;i++){
-   const z=13+2*i,y=.25-.168*z;
-   k.box([0,y+1.81,z],[2.68,2.96,2.01],0xe9dfbd);
-   k.box([0,y+.91,z],[2.74,.93,2.05],0xc84727);
-   k.box([0,y+2.19,z],[2.76,1.53,1.85],glass,'pane');
-   k.box([0,y+3.31,z],[2.86,.18,2.21],iron);
-  }
  });
 }
 
@@ -149,7 +129,6 @@ export function tourchaumont(k:Kit){
 export function coudre(k:Kit){
  k.at([2474,86.89,-2020],0,()=>{
   station(k,false);
-  rails(k,-64,54,.128);
   k.box([0,-1.46,13],[21,2.88,7.13],0xb5b0a2);
   for(let j=0;j<10;j++)k.box([0,-.14-j*.178,16.77+j*.38],[12,.27,.58],stone);
   for(const s of [-1,1]){

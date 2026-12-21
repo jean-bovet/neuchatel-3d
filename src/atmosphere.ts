@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {phone} from './phone';
+import {releaseImageAfterUpload} from './releaseCopies';
 
 const compactSkies=import.meta.env.PROD&&import.meta.env.VITE_PHONE_SKIES==='1'&&phone;
 
@@ -94,7 +95,9 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
     if(value>peak){peak=value;brightest=i/4;}
    }
    sunAngles[index]=((brightest%width)/width-.5)*Math.PI*2;
-   maps[index]=texture;
+   // Later sky blends sample the uploaded panorama. Only the peak scan
+   // above needs the decoded pixels on the CPU.
+   maps[index]=releaseImageAfterUpload(texture);
   }).finally(()=>loading.delete(index));
   loading.set(index,request);
   return request;

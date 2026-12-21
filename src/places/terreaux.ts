@@ -176,7 +176,75 @@ export function terreaux(k:Kit){
   if(entry)bridge(k,w/2);
  });
 }
+// Three glazed bays behind the stone returns. The court rises to the
+// threshold at about 18.8 m. Dimensions from photos, see docs/nature.md.
+function museumEntry(k:Kit,w:number){
+ const mid=w/2,frame=0x51493d;
+ k.box([mid,20.79,.32],[w-.5,4.03,.22],frame);
+ k.box([mid,18.79,.89],[w-.6,.18,1.34],plinth);
+ for(const i of [-1,0,1]){
+  const x=mid+i*3.48;
+  for(const s of [-1,1]){
+   k.box([x+s*.8,20.15,.46],[1.52,2.56,.1],glass);
+   k.fine(d=>{
+    d.box([x+s*.8,19.96,.54],[1.51,.064,.035],cream);
+    if(!i)d.box([x+s*.18,19.9,.61],[.043,.8,.1],stone);
+   });
+  }
+  k.box([x,22.11,.46],[3.14,1.13,.09],glass);
+ }
+ for(const s of [-1,1]){
+  k.box([mid+s*1.74,20.78,.59],[.32,3.98,.41],stone);
+  k.box([mid+s*4.98,20.77,2.21],[.105,3.99,.105],iron);
+ }
+ k.box([mid,22.81,1.49],[w,.18,2.96],plinth);
+ k.box([mid,22.77,2.98],[w,.1,.066],iron);
+ k.fine(d=>{
+  for(let i=-3;i<=3;i++)d.box([mid+i*1.64,22.67,1.65],[.06,.12,2.55],iron);
+ });
+}
+
+function museumGrounds(k:Kit){
+ // Stepped beds descend along the west return towards the lower square.
+ const crown=new T.SphereGeometry(1,8,7);
+ for(const [x,z,h] of [[135.14,-267.19,7.2],[136.84,-264.38,6.8],[138.54,-261.57,6.1]]){
+  const y=k.height(x,z)+.25;
+  k.at([x,y,z],.55,()=>{
+   k.box([0,.12,0],[1.76,.68,3.24],plinth);
+   k.box([0,.51,0],[1.52,.24,3.06],0x617047);
+   k.add(crown,[0,h*.47+.53,0],0x284933,'solid',[.52,h*.53,.55]);
+   k.post([0,h+.08,0],.34,.015,1.67,0x315036,8);
+  });
+ }
+ // Street exhibits and short bollards leave the central route open.
+ for(const side of [-1,1]){
+  const x=154.43+side*5.1,z=-283.38-side*3.12,y=k.height(x,z)+.27;
+  k.at([x,y,z],-2.592,()=>{
+   k.box([0,1.24,0],[1.14,1.68,.15],iron);
+   k.box([0,1.24,.084],[1.02,1.56,.044],side<0?0x106453:0xa85032);
+   k.box([0,.22,0],[.13,.54,.12],iron);
+   k.fine(d=>{
+    d.box([0,1.52,.12],[.75,.067,.025],cream);
+    d.box([0,1.37,.12],[.52,.045,.025],cream);
+    d.box([0,.9,.12],[.018,.65,.025],cream);
+    for(const s of [-1,1])for(let i=0;i<3;i++)
+     d.add(crown,[s*.124,.71+i*.18,.12],0xd0b967,'solid',[.15,.059,.035],
+      new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),s*.52));
+   });
+  });
+  for(const u of [2.1,3.45]){
+   const a=154.43+side*.854*u,b=-283.38-side*.521*u;
+   k.fine(d=>{
+    const base=k.height(a,b)+.27;
+    d.post([a,base+.32,b],.105,.105,.7,iron,8);
+    d.post([a,base+.55,b],.109,.109,.065,cream,8);
+   });
+  }
+ }
+}
+
 export function nature(k:Kit){
+ museumGrounds(k);
  sidewalk(k,[180.97,-271.03,157.41,-256.58],4.26,.323,0xc6b9a4);
  sidewalk(k,[157.41,-256.58,147.41,-250.42],4.26,.327,0xc6b9a4);
  walk(k,[[150.53,-245.24],[184.12,-265.79]],6.3,0xb5a589,.263,'solid',.49);
@@ -184,7 +252,7 @@ export function nature(k:Kit){
  walk(k,[[163.01,-246.28],[186.96,-260.88]],2.52,0xc0ae91,.312,'solid',.47);
  for(const [x,z] of [[164.8,-249.8],[181.69,-259.99]])k.bench(x,k.height(x,z)+.28,z,.55);
  walk(k,[[139.78,-281.53],[170.44,-300.22]],3.96,0xab9f8a,.265,'solid',.55);
- walk(k,[[158.66,-276.54],[153.36,-285.24]],12.61,0xb9ab92,.298,'solid',.5);
+ walk(k,[[158.66,-276.54],[153.36,-285.24]],18.76,0xa89c8a,.298,'solid',.68);
  sidewalk(k,[153.64,-273.18,163.7,-279.3],2,.352,0xcbbda7);
  for(const wall of [[136.02,-271.19,148.84,-279.04],[165,-288.87,177.79,-296.67]])
   sidewalk(k,wall,4.15,.31,0xbfb19d);
@@ -192,48 +260,68 @@ export function nature(k:Kit){
  front(k,[180.97,-271.03],[157.41,-256.58],w=>{
   k.box([w/2,19.58,.12],[w,10.1,.29],0xd0ac7d);
   for(const y of [15.71,20.08,24.52])k.box([w/2,y,.3],[w,.22,.7],stone);
+  // Roof light between the two surveyed south elevations.
+  k.box([w/2,24.69,-1.47],[w-.38,.15,2.94],glass);
+  k.fine(d=>{
+   for(let i=0;i<=14;i++)d.box([.19+i*(w-.38)/14,24.79,-1.47],[.085,.086,3],plinth);
+  });
   for(let i=0;i<7;i++)for(const h of [17.84,22.29])grid(k,w*(i+.5)/7,h,1.57,2.77,.34,iron);
  });
  // Recessed courtyard and separate south wings, ID_6F677A.
  for(const [a,b,c,d,n,door] of [
-  [136.02,-271.19,148.84,-279.04,3,0],[165,-288.87,177.79,-296.67,3,0],
+  [135.12,-270.7,149.44,-279.45,3,0],[165,-288.87,178.69,-297.27,3,0],
   [153.64,-273.18,163.7,-279.3,3,1],[149.44,-279.45,153.49,-273.42,2,0],
   [168.02,-281.93,164.6,-287.43,2,0],[163.36,-279.86,166.36,-281.71,1,0],
   [157.41,-256.58,147.41,-250.42,3,0],[178.86,-273.88,155.78,-259.66,7,0],
-  [190.93,-277.16,180.97,-271.03,3,0],[147.31,-250.6,135.68,-269.78,5,0],
+  [190.93,-277.16,180.97,-271.03,3,0],[147.31,-250.6,135.12,-270.7,3,0],
   [178.69,-297.27,190.93,-277.16,5,0]
  ])front(k,[a,b],[c,d],w=>{
   k.box([w/2,24.32,.057],[w,19.16,.32],0xd0ac7d);
   k.box([w/2,16.67,.21],[w,4.07,.32],plinth);
   for(const h of [18.69,22.84,23.23,32.37,33.67,34.01])
    k.box([w/2,h,.27],[w+.12,.22,h>33?.88:.62],stone);
-  for(let j=0;j<9;j++)k.box([w/2,18.89+j*.46,.225],[w,.025,.046],0x896949);
-  for(const x of [.32,w-.32])k.box([x,26.32,.24],[.66,14.39,.43],sandstone);
+  const west=a===147.31;
+  k.fine(d=>{
+   for(let j=0;j<9;j++)for(const x of [.4,w-.4])
+    d.box([x,18.89+j*.46,.462],[.8,.031,.046],0x896949);
+  });
+  for(const x of [.18,w-.18])k.box([x,26.32,.16],[.94,14.39,.59],sandstone);
   for(let i=0;i<n;i++){
    const x=(i+.5)*w/n;
    for(const y of [20.78,25.64,30.16]){
-    if(door&&y===20.78){
-     k.box([x,20.5,.38],[w/n-.48,4.32,.36],0x463929);
-     for(const s of [-1,1])k.box([x+s*.68,20.58,.62],[1.26,3.68,.15],glass);
-    }else{
-     grid(k,x,y,1.57,y===20.78?2.61:2.93,.34,0x4a4642);
-     k.box([x,y+1.69,.52],[2.22,.153,.52],stone);
+    if(door&&y===20.78)continue;
+    const pair=west&&(i===1||y===20.78);
+    const h=y===20.78?2.61:2.93,span=pair?3.48:1.95;
+    k.box([x,y,.34],[span,h+.37,.29],sandstone);
+    k.box([x,y+h/2+.22,.52],[span+.28,.16,.5],stone);
+    k.box([x,y-h/2-.13,.47],[span+.18,.17,.46],stone);
+    for(const offset of pair?[-.82,.82]:[0]){
+     const centre=x+offset,width=pair?1.31:1.55;
+     k.box([centre,y,.51],[width,h,.066],glass,'pane');
+     k.box([centre,y,.566],[.085,h,.062],0x757b79);
+     k.box([centre,y+h*.26,.568],[width,.092,.067],0x757b79);
+     k.fine(d=>{
+      for(const s of [-1,1]){
+       d.box([centre+s*width*.49,y,.56],[.056,h,.06],iron);
+       d.box([centre,y+h*(s*.13-.11),.56],[width,.043,.052],iron);
+      }
+     });
     }
    }
    for(const s of [-1,1])k.box([x+s*.237,33.03,.29],[.21,.58,.15],0x463d32);
   }
-  if(door){
-   k.box([w/2,23.06,1.28],[w,.211,2.72],iron);
-   for(let i=0;i<3;i++)k.box([w/2,18.55-i*.14,1.23+i*.38],[w,.19,2.42],plinth);
-  }
+  if(door)museumEntry(k,w);
  });
- for(const x of [137.9,141.6,145.3]){
-  const z=-271.19-(x-136.02)*.612;
-  k.at([x,0,z],-2.12,()=>{
-   k.box([0,26.74,1.01],[1.61,7.37,.061],0x106453);
-   for(const y of [23.05,30.44])k.box([0,y,.81],[1.83,.076,1.59],iron);
-   for(let j=0;j<4;j++)k.add(new T.SphereGeometry(.23,7,5).scale(1,1.74,.33).rotateZ(j*.72),
-    [.32*Math.cos(j*1.57),26.72+.32*Math.sin(j*1.57),1.08],0xd0b967);
+ front(k,[147.31,-250.6],[135.68,-269.78],()=>{
+  k.box([7.3,26.74,1.01],[1.61,7.37,.061],0x106453);
+  for(const y of [23.05,30.44]){
+   k.box([7.3,y,1.01],[1.83,.076,.08],iron);
+   for(const x of [6.61,7.99])k.box([x,y,.6],[.065,.075,.86],iron);
+  }
+  k.fine(d=>{
+   const oval=new T.SphereGeometry(1,7,5);
+   for(let j=0;j<5;j++)d.add(oval,[7.3,24.12+j*1.3,1.06],0xd0b967,'solid',[.25,.37,.04],
+    new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),j*.72));
   });
- }
+ });
 }

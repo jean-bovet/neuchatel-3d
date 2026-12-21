@@ -46,6 +46,7 @@ import {createVegetation,foliageTime} from './vegetation';
 import {fountainTime,breeze} from './places/fountain';
 import {setSeason} from './season';
 import {createActivity} from './activity';
+import {funicular,clearFunicular} from './funicular';
 import {createRenderPipeline} from './renderPipeline';
 import {createDistantTerrain} from './distantTerrain';
 import {createHistoricSurfaces,type HistoricSurface} from './historicSurfaces';
@@ -142,6 +143,7 @@ waterMaterial.uniforms.time.value=4;
 const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let ready=false;
 const pipeline=createRenderPipeline(renderer,scene,camera,{excludeFromAO:()=>[water,sky,photoSky.mesh,...(layers.distant?[layers.distant]:[]),...(layers.vegetation?layers.vegetation.children.filter(c=>c.userData.excludeFromAO):[])]});
 let activity:ReturnType<typeof createActivity>|undefined;
+let cableCar:ReturnType<typeof funicular>;
 let regionalCredits='';
 const timeInput=document.querySelector<HTMLInputElement>('#time')!;
 timeInput.min='0';timeInput.max='23.95';timeInput.value='20.2';
@@ -283,6 +285,9 @@ async function init(){try{
  await stage('Preparing buildings and landmarks','buildings');
  const buildings=loadBuildings(district,geography,measured);
  layers.buildings=buildings.group;
+ // Link the measured city's programs while the CPU assembles the places.
+ if(scene.environment&&!renderer.getContext().isContextLost())
+  pipeline.prewarm([buildings.group]);
  const prepared=await architecture();
  const placesStart=performance.now();
  const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,()=>{
@@ -325,6 +330,7 @@ async function init(){try{
  views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
  performance.measure('city-finishing',{start:finishingStart});
  await stage('Planting trees and vineyards','trees');
+ clearFunicular(plants.survey);
  const vegetation=createVegetation(geography,plants,measured.data);
  layers.vegetation=vegetation;
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
@@ -346,6 +352,7 @@ async function init(){try{
  setSeason(layers.vegetation,dateInput.value);
  await stage('Adding lights and street details','lights');
  activity=createActivity(geography);layers.activity=activity.group;
+ cableCar=funicular(geography,layers.roads,layers.activity);
  activity.group.add(createMarket(geography,buildingNight));
  activity.group.add(stationTrain(geography,buildingNight));
  activity.group.add(streetLanterns(geography));
@@ -941,7 +948,7 @@ function animate(now:number){
  dirty=false;
  const dt=Math.max(0,Math.min((now-lastFrame)/1000,ambientOnly?.1:.05));
  lastFrame=now;
- if(running)fleet?.update(dt);
+ if(running){fleet?.update(dt);cableCar(dt);}
  if(continuous.checked){
   waterMaterial.uniforms.time.value+=dt;foliageTime.value+=dt;
   if(layers.activity?.visible)fountainTime.value+=dt;
