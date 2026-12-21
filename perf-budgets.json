@@ -21,7 +21,7 @@
    "assets/historic-surfaces.json.pack": 2559,
    "assets/hochberg-gabd.jpg": 1262489,
    "assets/index.css": 17447,
-   "assets/index.js": 1409468,
+   "assets/index.js": 1445567,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/landmarks.json.pack": 93232,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
@@ -246,7 +246,7 @@
    ],
    "limits": {
     "files": 41,
-    "bytes": 21724205
+    "bytes": 22164041
    }
   }
  },

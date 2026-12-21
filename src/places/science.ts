@@ -4,47 +4,7 @@ import {front,sash} from './craft';
 
 // Points sampled along the curved outer wall of the survey model.
 export const arc:XY[]=[[-22.39,13.93],[-15.41,18.55],[-9.32,20.6],[-4.01,21.25],[-.79,21.16],[4.48,20.23],[9.5,18.35],[14.08,15.58],[16.02,13.97]];
-function courses(k:Kit,w:number,top:number,base:number){
- k.box([w/2,(top+base)/2,0],[w,top-base,.36],0x504e49);
- for(let j=0;j<(top-base)/.246-1;j++){
-  const y=top-.131-j*.246;
-  const count=Math.ceil(w/1.66);
-  for(let i=0;i<count;i++){
-   const shade=[0x68655f,0x736f68,0x605f5d,0x787670][Math.floor(k.random()*4)];
-   k.box([(i+.5)*w/count,y,.19],[w/count-.018,.225,.054+.048*k.random()],shade);
-  }
- }
-}
-export function duerrenmatt(k:Kit){
- k.at([600,0,-1200],Math.atan2(.422,.907),()=>{
-  const deck=new T.Shape(arc.map(([x,z])=>new T.Vector2(x,-z)));
-  k.add(new T.ShapeGeometry(deck).rotateX(-Math.PI/2),[0,141.65,0],0xa8a59e);
-  for(let j=1;j<arc.length;j++)front(k,arc[j],arc[j-1],L=>{
-   courses(k,L,141.61,132.01);
-   k.box([L/2,141.67,0],[L+.05,.19,.68],0xa7a39b);
-   k.box([L/2,142.61,.08],[L+.04,.069,.093],iron);
-   for(let i=0;i<L;i+=.89)k.box([i,142.08,.03],[.056,1.07,.067],iron);
-   if(j===4){
-    k.box([L/2,139.05,.26],[2.04,2.99,.173],0x191c1c);
-    k.box([L/2,139.01,.37],[1.57,2.76,.111],glass);
-    k.box([L/2,139.01,.46],[.072,2.77,.077],iron);
-   }
-  });
-  k.at([-6.69,0,9.31],0,()=>courses(k,6.87,149.35,141.55));
-  k.at([-6.69,0,1.78],-Math.PI/2,()=>courses(k,7.53,149.35,141.55));
-  k.box([1.77,144.75,8.92],[3.16,6.64,.39],glass);
-  for(const h of [142,144.51,147.94])k.box([1.76,h,9.06],[3.16,.17,1.06],0x282e30);
-  k.box([9.13,145.86,9.39],[11.62,8.66,.51],0xebe6da);
-  for(const y of [143.49,147.85])for(const x of [6.08,12.18]){
-   sash(k,x,y,9.76,2.41,1.96,0x9c9c92);
-   for(const dx of [-.61,.61])k.box([x+dx,y,10],[.076,2,.086],cream);
-  }
-  for(const h of [141.79,145.48,150.17])k.box([9.13,h,9.69],[11.91,.209,.93],0xc4bfb1);
-  k.box([9.11,145.51,10.46],[11.93,.17,1.77],cream);
-  k.box([9.11,146.49,11.23],[11.87,.066,.067],iron);
-  for(let i=0;i<=40;i++)k.box([3.21+i*.295,146.01,11.23],[.032,.94,.039],iron);
- });
-}
+export {duerrenmatt} from './cdn';
 export function observatoire(k:Kit){
  // The Hirsch pavilion's metal dome sits on a round stone drum.
  const metal=0xbfc3c3,lead=0x646b71;

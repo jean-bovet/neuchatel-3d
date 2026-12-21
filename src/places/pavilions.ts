@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,stone,iron,glass,oak} from './kit';
+import {type Kit,cream,iron,glass,oak} from './kit';
 import {front,sash} from './craft';
-import {walk} from './ground';
+export {ethno} from './men';
 
 const timber=0xce9b63,green=0x376661;
 
@@ -47,49 +47,6 @@ export function dames(k:Kit){
  });
 }
 
-// Villa de Pury, AFEF11. Garden elevation in municipal report 16-010, p. 15.
-export function ethno(k:Kit){
- walk(k,[[-635,-14],[-626,-17],[-614,-22]],7.8,0xb5a890,.21);
- for(const [a,b,c,d,top,n] of [[-615.08,-27.6,-627.64,-22.68,64.68,4],
-  [-626.54,-19.88,-633.53,-17.14,68.15,2],[-628.05,-23.71,-626.54,-19.88,68.15,1]]){
-  front(k,[a,b],[c,d],L=>{
-   k.box([L/2,(top+50)/2,.12],[L,top-50,.32],0xe3c597);
-   for(let i=0;i<11;i++)k.box([L/2,51.85+.47*i,.29],[L,.439,.19],i%2?0xcab08a:0xd6be99);
-   for(const y of [53.1,57.24,57.56,61.19,top-.48,top-.17])k.box([L/2,y,.39],[L+.24,.176,.68],cream);
-   for(let j=0;j<n;j++){
-    const x=(j+.5)*L/n;
-    k.arch(x,54.81,.46,2.01,2.22);
-    k.box([x,55.93,.57],[.087,2.18,.11],cream);
-    k.box([x,56.02,.57],[1.97,.082,.11],cream);
-    k.box([x,56.82,.59],[.34,.44,.29],stone);
-    sash(k,x,59.37,.34,1.71,2.4);
-    k.box([x,60.84,.48],[2.25,.19,.54],cream);
-    sash(k,x,62.77,.34,1.45,1.74);
-    if(n!==4){
-     k.arch(x,64.48,.38,1.79,2.62);
-     k.box([x,65.8,.49],[.08,2.55,.095],cream);
-     k.box([x,66.17,.49],[1.79,.08,.095],cream);
-    }
-   }
-   for(const x of [.24,L-.24]){
-    k.box([x,55.09,.54],[.46,4.03,.57],stone);
-    k.box([x,60.81,.44],[.34,6.45,.44],cream);
-    for(const y of [57.86,63.84])k.box([x,y,.59],[.64,.3,.56],stone);
-   }
-   if(n===2){
-    k.box([L/2,54.57,1.17],[L+.11,1.43,2.64],stone);
-    for(let j=0;j<5;j++)k.box([L/2,55.21-.17*j,2.61+j*.39],[L-.79,.21,.63],cream);
-    k.box([L/2,57.45,.96],[L-.48,.25,2],stone);
-    for(let j=0;j<23;j++)k.post([.35+j*(L-.7)/22,57.96,1.83],.083,.056,.89,cream,6);
-    k.box([L/2,58.46,1.83],[L-.51,.14,.23],cream);
-    for(const s of [-1,1]){
-     k.bar([L/2+s*2.16,68.13,.18],[L/2,69.56,.18],.126,cream,6);
-     k.post([L/2+s*3.13,68.55,.14],.11,.028,1.24,iron);
-    }
-   }
-  });
- }
-}
 
 // Plan station 0433BF. Only the upper approach is represented. Approximate
 // the local grade with the sampled terrain and keep the stepped car parked.

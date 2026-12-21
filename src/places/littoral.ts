@@ -2,6 +2,7 @@ import * as T from 'three';
 import {type Kit,type XY,iron,glass} from './kit';
 import {front} from './craft';
 import {walk} from './ground';
+import {evolution,shrub} from './botanique';
 
 const metal=0xdde1db,navy=0x2e4655;
 
@@ -91,13 +92,13 @@ export function patinoires(k:Kit){
 
 // A737FE. Two survey slopes separated by a vertical clerestory at 7.2 m.
 export function botanique(k:Kit){
- walk(k,[[422,-1030],[436,-1033],[445,-1037],[458,-1046]],2.45,0xc3b08f,.29);
- bed(k,[424,-1033],[437,-1036],17);
- bed(k,[441,-1038],[451,-1042],14);
+ k.fine(evolution);
+ const frame=0x336458;
+ // Cover the generic shuttered wall of the survey mesh at the east return.
  front(k,[451.8,-1052.5],[440.66,-1047.77],L=>{
-  k.box([L/2,118.12,.16],[L,5.15,.39],0x497c79,'pane');
-  for(let j=0;j<=12;j++)k.box([j*L/12,118.12,.41],[.096,5.15,.1],metal);
-  for(const y of [117.24,119,120.68])k.box([L/2,y,.46],[L,.109,.12],metal);
+  k.box([L/2,118.12,.16],[L,5.15,.39],0x345154,'pane');
+  for(let j=0;j<=12;j++)k.box([j*L/12,118.12,.41],[.096,5.15,.1],frame);
+  for(const y of [117.24,119,120.68])k.box([L/2,y,.46],[L,.109,.12],frame);
  });
  for(const [a,b,c,d,y,h,step,ridge] of [[431.18,-1041.62,422.86,-1038.09,115.3,118.5,120.2,123.5],
   [440.5,-1042.9,432.06,-1039.54,115.8,118.95,120.2,123.7],
@@ -107,22 +108,44 @@ export function botanique(k:Kit){
    for(const [v,start,u,end] of [[0,110,0,y],[0,y,7.2,h],[7.2,h,7.2,step],[7.2,step,14.5,ridge]]){
     const length=Math.hypot(end-start,u-v),angle=Math.atan2(end-start,u-v);
     // Local +z faces downhill. Tilt each panel around its width axis.
-    const z=.19-(v+u)/2,mid=(start+end)/2+.25;
-    k.add(new T.BoxGeometry(L,.12,length).rotateX(angle),[L/2,mid,z],0x508885,'pane');
+    const roof=u>v;
+    const offset=!roof&&v>0 ? .42 : .19;
+    const z=offset-(v+u)/2,mid=(start+end)/2+.25;
+    k.add(new T.BoxGeometry(L,roof ? .12 : offset,length).rotateX(angle),[L/2,mid,z],roof?0x92a6ab:0x345154,'pane');
     for(let j=0;j<=n;j++){
      const x=j*L/n;
-     k.bar([x,start+.34,.27-v],[x,end+.34,.27-u],.055,metal,5);
+     const face=roof ? .27 : offset*1.5;
+     k.bar([x,start+.34,face-v],[x,end+.34,face-u],.05,roof?metal:frame,5);
     }
-    for(let j=0;j<4;j++)
-     k.box([L/2,start+.345+(end-start)*j/4,.27-v-(u-v)*j/4],[L+.13,.093,.095],metal);
+    for(let j=0;j<(roof||!v?4:0);j++)
+     k.box([L/2,start+.345+(end-start)*j/4,.27-v-(u-v)*j/4],[L+.13,.08,.095],roof?metal:frame);
+    if(!roof)continue;
+    k.box([L/2,start+.26,.3-v],[L+.17,.32,.19],frame);
+    k.box([L/2,end+.26,.19-u],[L+.17,.31,.19],frame);
+    for(const x of [0,L]){
+     k.bar([x,start+.32,.19-v],[x,end+.32,.19-u],.16,frame,6);
+     const side=new T.BufferGeometry();
+     side.setAttribute('position',new T.Float32BufferAttribute([
+      x,110,.18-v,x,start+.25,.18-v,x,end+.25,.18-u,x,110,.18-u],3));
+     side.setIndex(x===0?[0,1,2,0,2,3]:[2,1,0,3,2,0]);side.computeVertexNormals();
+     k.add(side,[0,0,0],0x364e47,'pane');
+     for(let j=0;j<=6;j++){
+      const top=start+(end-start)*j/6+.26;
+      k.box([x,(110+top)/2,.18-v-(u-v)*j/6],[.14,top-110,.12],frame);
+     }
+    }
+    if(v>0)k.fine(f=>{
+     for(const x of [L*.27,L*.73]){
+      f.add(new T.BoxGeometry(1.56,.1,1.32).rotateX(.93),[x,end+.11,1.1-u],0x617773);
+      for(const s of [-.68,.68])f.bar([x+s,end-.55,1.47-u],[x+s,end+.64,.71-u],.04,iron);
+     }
+    });
    }
    k.box([L/2,111.03,.31],[L,2.43,.34],0x928b76);
-   for(let i=0;i<10;i++){
-    const x=(i+.5)*L/10;
-    const y=k.height(c+(a-c)*x/L-(b-d)*1.23/L,d+(b-d)*x/L+(a-c)*1.23/L);
-    k.add(new T.IcosahedronGeometry(.55+k.random()*.31,1),[x,y+.43,1.23],i%3?0x487047:0x779044,'leaves');
-    for(let j=0;j<3;j++)k.add(new T.IcosahedronGeometry(.161),[x+k.random()*.52,y+.86,1.51+k.random()*.32],i%3?0xd3a142:0xc46066);
-   }
   });
+  for(let i=0;i<13;i++){
+   const t=(i+.5)/13;
+   shrub(k,c+(a-c)*t+.45,d+(b-d)*t+1,.55+k.random()*.46,.86+k.random()*1.72,i%3?0x487047:0x779044);
+  }
  }
 }
