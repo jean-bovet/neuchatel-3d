@@ -4,7 +4,7 @@ import {packColors,normalComponent} from '../vertexStorage';
 export const staticPlaces=[
  'lemail',
  'parcs','valangines',
- 'suchard','vallon','minaret','viaduc','funichaumont','tourchaumont','palafitte','piscines','pierrebot','coudre',
+ 'suchard','vallon','minaret','viaduc','funichaumont','tourchaumont','palafitte','piscines','portnid','pierrebot','coudre',
  'dames','promenade','ethno','denis','piaget','pourtales','botanique','conservatoire','patinoires','funiculaire',
  'pury13','tresor','croix','moulins','coq',
  'terreaux','nature','caves','ruechateau','puryest',

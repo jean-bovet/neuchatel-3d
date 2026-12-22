@@ -1,5 +1,7 @@
 # Development notes
 
+For parallel work, see [Coordinating agent sessions](orchestration.md) for a worker brief, spending checks, integration steps and review criteria.
+
 ## Run locally
 
 The viewer and credits use the first supported browser language (English, French, German or Italian), falling back to English. Change your browser’s language order and reload to switch. Place names and the regional provider statement retain their original spelling.
