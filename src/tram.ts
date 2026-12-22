@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Kit,glass,iron} from './places/kit';
-import {railLine,extensions,bayStart,evole,pury,routePoint} from './places/littorail';
+import {extensions} from './places/littorail';
+import {railLine,bayStart,port,champ,evole,pury,routePoint} from './littorailRoute';
 import {service} from './littorailMotion';
 import type {Geography} from './geography';
 
@@ -112,7 +113,7 @@ export function tram(parent:T.Group,g:Geography){
  const infrastructure=new Kit(g);
  extensions(infrastructure);
  parent.add(infrastructure.build('Littorail route',night));
- const bay=new T.Vector3(-240,5,40),cars=[west,centre,east],move=service(evole,pury);
+ const bay=new T.Vector3(-240,5,40),cars=[west,centre,east],move=service(port,champ,evole,pury);
  let previousTime=NaN,live=false;
  return (time:number,dark:number,eye:T.Vector3,liveDt=0)=>{
   night.value=dark;

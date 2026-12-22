@@ -68,6 +68,7 @@ import {regional,clos} from './west';
 import {coteau} from './vines';
 import {borel,levelBorel} from './borel';
 import {littorail} from './littorail';
+import {gradeLittorail} from '../littorailRoute';
 import {depot} from './depot';
 import {godet} from './godet';
 
@@ -82,6 +83,7 @@ export function gradePlaces(g:Geography){
  stationGrade(g);
  gradeTerreaux(g);
  evoleGrade(g);
+ gradeLittorail(g.terrain);
  return gradeStreets(g);
 }
 const makers:Record<string,Maker>={cloister,halles,pury,harbour,dupeyrou,prison,banneret,osterwald,mah,numa,ville,temple,poste,portplace,seyon,marche,pavillon,gare,quais,rouge,utopie,esplanade,rivage,uni,ofs,stade,jardin,treille,giratoires,hotelrue,avenue,balcons,rochette,evole,vauseyon,chavannes};

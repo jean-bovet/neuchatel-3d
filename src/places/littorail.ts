@@ -1,36 +1,7 @@
 import * as T from 'three';
-import {Kit,iron,type XY,type P} from './kit';
+import {Kit,iron,type P} from './kit';
 
-const alignment:XY[]=[[-341.9,57.5],[-331.9,54.2],[-310.2,48],[-298.2,45.8],[-286.3,43.7],[-270.9,41.5],[-254.9,39.7],[-229.7,38.2],[-209.4,38.8],[-196.8,40.4],[-183.3,42.9],[-170,46.4],[-156,51.3],[-144.9,55.8],[-141.9,57.2]];
-export const railLine=new T.CatmullRomCurve3(alignment.map(([x,z])=>new T.Vector3(x,5.22,z)));
-railLine.arcLengthDivisions=420;
-// Keep the original curve and its distance parameter intact for the two
-// landmark cameras. Chainages below run east from the core terrain edge.
-function section(points:P[]){
- const line=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
- // Unequal survey intervals otherwise cause small velocity pulses at nodes.
- line.arcLengthDivisions=points.length*160;
- return line;
-}
-const west=section([
- [-967,428.6,3.44],[-950.6,420.3,3.41],[-908.5,398.8,3.3],[-866.9,377.5,3.26],
- [-843.6,365.9,3.16],[-824.4,355.3,3.1],[-808.5,345.8,3.16],[-793,335.5,3.16],
- [-758.7,310.8,3.13],[-725.2,286.2,3.14],[-691.8,262.3,3.28],[-679.7,254.2,3.36],
- [-667,246.6,3.43],[-655.7,240.1,3.54],[-641.7,232.8,3.68],[-614.9,219.7,4],
- [-591.4,208.1,4.22],[-577.2,200.4,4.29],[-563.5,192,4.36],[-541.6,177.4,4.45],
- [-522.2,164.4,4.47],[-513.7,158.6,4.47],[-475,133,4.46],[-439.5,109.4,4.25],
- [-422,98,4.23],[-412,91.4,4.24],[-390,78.5,4.32],[-379.1,72.9,4.44],
- [-365.1,66.4,4.75],[-353.1,61.5,5.07],[-341.9,57.5,5.22]
- ].map(([x,z,y]):P=>[x,y,z]));
-const east=section([[-141.9,5.22,57.2],[-84.4,5.36,83],[-48.2,5.35,99.5],[-31.2,5.31,107.2],[-13.5,5.3,115.2]]);
-export const bayStart=west.getLength(),bayEnd=bayStart+railLine.getLength();
-export const pury=bayEnd+east.getLength()-21;
-export const evole=bayStart-west.getPointAt(1).distanceTo(new T.Vector3(-390,4.32,78.5));
-export function routePoint(d:number,out:T.Vector3){
- if(d<bayStart)return west.getPointAt(d/bayStart,out);
- if(d>bayEnd)return east.getPointAt((d-bayEnd)/east.getLength(),out);
- return railLine.getPointAt((d-bayStart)/railLine.getLength(),out);
-}
+import {west,east,railLine,port,champ,evole} from '../littorailRoute';
 // Build outside the proximity-loaded landmark, which disappears on phones
 // when following the line west. Batch the long runs as indexed ribbons.
 export function extensions(k:Kit){
@@ -55,6 +26,10 @@ export function extensions(k:Kit){
   strip(-1.85,-1.22,-.86,-.21,0x736b62);
   strip(-1.22,1.22,-.21,-.21,0x655f59);
   strip(1.22,1.85,-.21,-.86,0x736b62);
+  if(line===west){
+   strip(-1.85,-1.85,-5,-.86,0x918779);
+   strip(1.85,1.85,-.86,-5,0x918779);
+  }
   for(const v of [-.534,.534]){
    strip(v-.05,v-.035,-.2,0,0x674b39);
    strip(v-.035,v+.035,0,0,0xbfc0ba);
@@ -82,15 +57,15 @@ export function extensions(k:Kit){
    }
    previous=p;
    if(line===west?i===spans:i===0)continue;
-   const side=line===west&&d>evole-85?-1:1;
-   k.bar(p(side*1.86,-.8),p(side*1.86,6.13),.095,iron,6,.065);
+   const side=line===west&&(d>evole-85||Math.abs(d-champ)<26)?-1:1;
+   k.bar(p(side*1.86,-5),p(side*1.86,6.13),.095,iron,6,.065);
    k.bar(p(side*1.86,5.9),p(-side*.42,5.9),.046,iron,5);
    k.bar(p(side*1.86,4.8),p(side*.5,5.9),.035,iron,4);
    k.bar(p(0,5.9),p(0,5.36),.025,iron,4);
   }
   // Low boarding edge, tactile band and blue stop boards.
-  const centre=line===west?evole-2:length-36;
-  const side=line===west?1:-1;
+  const stops=line===west?[[port,-1],[champ,1],[evole-2,1]]:[[length-36,-1]];
+  for(const [centre,side] of stops)
   for(let i=-21;i<21;i+=3){
    const d=centre+i+1.5,p=at(d),t=line.getTangentAt(d/length);
    k.at(p(0,0),Math.atan2(-t.z,t.x),()=>{
