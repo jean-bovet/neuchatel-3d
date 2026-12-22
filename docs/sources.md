@@ -128,6 +128,20 @@ The survey sets the main volumes. Glazing, the station canopy, stadium panels an
 
 Garden flowers, the shapes of individual crowns and groups of low shrubs around hillside trees are procedural approximations.
 
+## Hillside streets
+
+For Rue des Saars (37489239) and Rue de l’Orée (32046759 762650690
+1067613136 1067613137, with `--smooth`), the 20 m terrain uses a local
+approximation to the road bench. Run `scripts/fit-road-grades.py` once per
+street in that order on the preceding terrain with the 2021 swissALTI3D
+2 m tiles listed in the map, NumPy and rasterio. Apply the printed index
+and LN02 height pairs to the coarse heights after checking adjacent roads.
+The fit samples © swisstopo elevations every 2 m or less along © OpenStreetMap
+contributors’ centrelines. It favours a level 5 m cross section, limits vertex
+movement to 5 m and penalises changes around other ways. Residual cross slopes
+are expected near junctions and retaining walls. Way 1067613138 retains its
+original profile because fitting it introduced a steep longitudinal kink.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.

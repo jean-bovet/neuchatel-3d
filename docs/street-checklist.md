@@ -281,7 +281,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de l'Orangerie · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de l'Oratoire · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de l'Oriette · 2000 Neuchâtel · 1 mapped
-- [ ] Rue de l'Orée · 2000 Neuchâtel · 5 mapped
+- [x] Rue de l'Orée · 2000 Neuchâtel · 5 mapped · Improved four sections. Kept the existing grade on the 139 m link.
 - [ ] Rue de la Balance · 2000 Neuchâtel · 2 mapped
 - [ ] Rue de la Cassarde · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de la Chapelle · 2034 Peseux · 3 mapped
@@ -337,7 +337,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue des Poudrières · 2000 Neuchâtel · 5 mapped
 - [ ] Rue des Pralaz · 2034 Peseux · 6 mapped
 - [ ] Rue des Préels · 2036 Cormondrèche · 0 mapped
-- [ ] Rue des Saars · 2000 Neuchâtel · 1 mapped
+- [x] Rue des Saars · 2000 Neuchâtel · 1 mapped · Reduced the tilt of the carriageway and adjoining sidewalk.
 - [ ] Rue des Sablons · 2000 Neuchâtel · 4 mapped
 - [ ] Rue des Terreaux · 2000 Neuchâtel · 2 mapped
 - [ ] Rue des Troncs · 2034 Peseux · 3 mapped
