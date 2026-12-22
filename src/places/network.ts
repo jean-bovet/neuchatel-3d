@@ -16,7 +16,7 @@ type Road=Geography['roads'][number];
 type Arm={angle:number,way:Way,at:number,dir:number};
 type Way={road:Road,width:number,walk:number,paint:boolean,dist:number[],offset:number[][],
  cuts:number[][][],gaps:number[],breaks:Set<number>};
-type Point={x:number,z:number,nx:number,nz:number,d:number};
+type Point={x:number,z:number,nx:number,nz:number,d:number,deck?:number};
 type Batch={positions:number[],colors:number[],edges:number[],indices:number[]};
 
 // Use distance along the complete way so a short OSM segment at a corner
@@ -27,11 +27,14 @@ function sample(w:Way,d:number):Point{
  while(i<dist.length-1&&d>dist[i])i++;
  const t=(d-dist[i-1])/(dist[i]-dist[i-1]||1);
  const lerp=(a:number[][],j:number)=>a[i-1][j]+t*(a[i][j]-a[i-1][j]);
- return {x:lerp(points,0),z:lerp(points,1),nx:lerp(offset,0),nz:lerp(offset,1),d};
+ const x=lerp(points,0);
+ // Surveyed upper road alongside the railway over Rue de Grise-Pierre.
+ const deck=w.road.id===36136125?Math.min(1,Math.max(0,(31-Math.abs(x+1407))/18)):0;
+ return {x,z:lerp(points,1),nx:lerp(offset,0),nz:lerp(offset,1),d,deck};
 }
 
-function side(p:Point,s:number){
- return {x:p.x+s*p.nx,z:p.z+s*p.nz,nx:p.nx*s,nz:p.nz*s,d:p.d};
+function side(p:Point,s:number):Point{
+ return {x:p.x+s*p.nx,z:p.z+s*p.nz,nx:p.nx*s,nz:p.nz*s,d:p.d,deck:p.deck};
 }
 
 // Outside the high-resolution insets a city-sized mask would be mostly
@@ -73,13 +76,14 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  }
  // The road approaches meet the short overpass at the original rim,
  // not the newly resolved railway floor beneath the deck.
- const y=(x:number,z:number)=>{
+ const y=(x:number,z:number,deck=0)=>{
   const h=ground.height(x,z);
+  if(deck)return h+(47.7-h)*deck+.115;
   return (Math.abs(x-1895)<12&&Math.abs(z+1331)<10?Math.max(h,rimHeight(x,z,h)):h)+.115;
  };
  function vertex(p:Point,stripe=0,lift=0){
   const i=positions.length/3;
-  positions.push(p.x,y(p.x,p.z)+lift,p.z);
+  positions.push(p.x,y(p.x,p.z,p.deck)+lift,p.z);
   colors.push(.122,.13,.125);
   edges.push(stripe,p.d);
   return i;
@@ -91,9 +95,9 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  function curb(p:Point,width:number,join?:boolean){
   const rise=.018+.102*crossingRamp(p.x,p.z);
   const scale=width/(Math.hypot(p.nx,p.nz)||1);
-  const dx=p.nx*scale,dz=p.nz*scale,h=y(p.x,p.z);
+  const dx=p.nx*scale,dz=p.nz*scale,h=y(p.x,p.z,p.deck);
   // Positive back heights lift the outer edge on uphill banks.
-  const delta=y(p.x+dx,p.z+dz)-h;
+  const delta=y(p.x+dx,p.z+dz,p.deck)-h;
   paving.add(p.x,h,p.z,p.d,dx,dz,rise,delta>.06?delta:Math.min(-.16,delta-.16));
   if(join!==undefined){
    const drop=rise>.11?-delta:0;
@@ -117,6 +121,17 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   if(excluded(first.way.road,center.x,center.z))continue;
   radii.set(key,Math.max(...arms.map(a=>a.way.width)));
   if(arms.length<2||arms.length===2&&arms[0].way===arms[1].way)continue;
+  // A portal split on a bend is still one street. Use the same mitre on
+  // both ways to close the outside pavement as well as the inner kerb.
+  if(arms.length===2&&arms.some(a=>a.way.road.tunnel==='yes')&&
+     first.way.width===arms[1].way.width&&first.way.walk===arms[1].way.walk){
+   const neighbour=(a:Arm)=>a.way.road.points.at(a.dir===1?1:-2)!;
+   const joint=roadOffsets([neighbour(first),[center.x,center.z],neighbour(arms[1])],first.way.width)[1];
+   arms.forEach(({way,dir},i)=>{
+    way.offset[dir===1?0:way.offset.length-1]=joint.map(v=>v*dir*(i?1:-1));
+   });
+   continue;
+  }
   arms.sort((a,b)=>a.angle-b.angle);
   if(arms.filter(a=>a.way.road.kind!=='service').length>2)for(const {way,at} of arms)way.gaps.push(at);
   for(let i=0;i<arms.length;i++){
@@ -154,7 +169,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
   const crease=road.id===40189254||road.id===706206931||littoral.has(road.id!);
-  const ridge=crease||road.id===26211758||road.id===1589223028;
+  const ridge=crease||road.id===26211758||road.id===1589223028||road.id===36136021;
   const lift=ridge?.065:0;
   // At Mont-Riant and Mail the diagonal edge cuts through a steep bank.
   // Use the same cross-sections as a bridge abutment just around the join.

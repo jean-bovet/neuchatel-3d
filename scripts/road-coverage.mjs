@@ -77,7 +77,17 @@ try{
  terreaux(g);
  ecluse(g);
  godetSurface(g);
- const ground={height:(x,z)=>sampleHeight(g,x,z,true)};
+ const {CameraGround}=await load('cameraGround');
+ const {roadCuts,cutPositions}=await load('rail');
+ const refined=new CameraGround();
+ for(const t of [g.terrain,g.coreTerrain,...g.districts]){
+  const xyz=new Float32Array(t.heights.length*3);
+  t.heights.forEach((h,i)=>xyz[3*i+1]=h-429);
+  refined.add(t,xyz);
+ }
+ for(const cut of roadCuts)refined.add(cut,cutPositions(cut,refined));
+ const ground={height:(x,z)=>g.hill&&x>=g.hill.minX&&x<=g.hill.minX+g.hill.width&&
+  z>=g.hill.minZ&&z<=g.hill.minZ+g.hill.depth?sampleHeight(g,x,z,true):refined.height(x,z)};
  const roads=createRoads(g,ground,(id,kind,d,start)=>{
   interval(id,start,start+d);
   if(!lengths.has(id))lengths.set(id,{network:0,legacy:0});
@@ -92,14 +102,24 @@ try{
   const p=geometry.attributes.position,index=geometry.index.array,near=[];
   for(let i=0;i<index.length;i+=3){
    const x=p.getX(index[i]),z=p.getZ(index[i]);
-   if(x> -60&&x<410&&z> -700&&z< -380)near.push(index[i],index[i+1],index[i+2]);
+   if(x> -60&&x<410&&z> -700&&z< -380||roadCuts.some(c=>x>c.minX-20&&x<c.minX+c.width+20&&
+    z>c.minZ-20&&z<c.minZ+c.depth+20))near.push(index[i],index[i+1],index[i+2]);
   }
   geometry.setIndex(near);
+ }
+ // Chemin de la Caille must stay above the roof, not drape into the cut.
+ for(const x of [-1411,-1406.62,-1402]){
+  const z=440.31-.505*(x+1406.62);
+  const ray=new Raycaster(new Vector3(x,49,z),new Vector3(0,-1,0),0,2);
+  const upper=ray.intersectObject(roads,false)[0],roof=ray.intersectObject(bridges,false)[0];
+  assert.ok(upper&&roof&&upper.point.y>roof.point.y&&upper.point.y-roof.point.y<.35,
+   `Missing upper road at ${x},${z}`);
  }
  for(const [id,width,clearance] of [
   [684786144,3.3,4],[1149092677,.85,2.35],[1149633901,.85,2.35],
   [40033754,.85,2.35],[1149633896,.7,2.35],
-  [32275865,3.3,4],[1169604174,.85,2.35],[1169604176,.85,2.35]
+  [32275865,3.3,4],[1169604174,.85,2.35],[1169604176,.85,2.35],
+  [36136022,2.45,3.45]
  ]){
   const {points}=g.roads.find(r=>r.id===id);
   assert.ok(uncovered(id,location(points).m)<.05,`Missing passage ${id}`);

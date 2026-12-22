@@ -4,8 +4,8 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 
 ## Streets
 
-- [ ] Chaussée de la Boine · 2000 Neuchâtel · 4 mapped
-- [ ] Chemin de la Boine · 2000 Neuchâtel · 5 mapped
+- [x] Chaussée de la Boine · 2000 Neuchâtel · 4 mapped · Restored carriageway, both footways and shared rail deck.
+- [x] Chemin de la Boine · 2000 Neuchâtel · 5 mapped · Opened the pedestrian passage and checked the stepped exit.
 - [ ] Allée des Frênes · 2067 Chaumont · 0 mapped
 - [ ] Avenue Beauregard · 2036 Cormondrèche · 0 mapped
 - [ ] Avenue DuPeyrou · 2000 Neuchâtel · 1 mapped
@@ -144,7 +144,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Escalier du Soleil · 2000 Neuchâtel · 1 mapped
 - [ ] Escalier du Suchiez · 2000 Neuchâtel · 2 mapped
 - [ ] Faubourg de l'Hôpital · 2000 Neuchâtel · 2 mapped
-- [ ] Faubourg de la Gare · 2000 Neuchâtel · 10 mapped
+- [x] Faubourg de la Gare · 2000 Neuchâtel · 10 mapped · Restored underpass and both footways at station ramp.
 - [ ] Faubourg du Lac · 2000 Neuchâtel · 6 mapped
 - [ ] Grand'Rue · 2034 Peseux · 1 mapped
 - [ ] Grand'Rue · 2036 Cormondrèche · 1 mapped

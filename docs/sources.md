@@ -25,6 +25,16 @@ ends set the skew of the reconstructed deck. The cut follows an estimated
 2.3% incline between the 4 m survey samples beyond the portals. The deck
 and abutments are inferred from the existing station track elevations.
 
+### Rue de Grise-Pierre and Chemin de la Caille
+
+On 2026-12-23 the [federal height service](https://docs.geo.admin.ch/access-data/get-point-height.html)
+(© swisstopo, LV95, LN02) gave 471.3 and 471.8 m at the approaches to
+36136022, 476.1 m on the railway and 476.7 m along the adjacent upper
+road 36136125. The 20 m terrain blends the levels. A local 5 m grid
+interpolates the lower grade, keeping the surrounding grid's perimeter.
+The two upper decks, their widths and their abutments are inferred from
+these samples and the mapped alignments.
+
 Places searches locally. The first search loads a single address index (62 kB, about 23 kB gzipped). The index covers 3,435 existing official entrances on 231 streets in 2000 Neuchâtel. Coverage is approximate. We keep points within 3 m of a modelled building’s bounding box with walls, rounded to metres. Buildings and addresses can differ in date. Neighbourhoods use existing views or approximate centres along the corresponding street.
 
 To regenerate, pass the [swisstopo LV95 CSV archive](https://data.geo.admin.ch/ch.swisstopo.amtliches-gebaeudeadressverzeichnis/amtliches-gebaeudeadressverzeichnis_ch/amtliches-gebaeudeadressverzeichnis_ch_2056.csv.zip) stored outside the project to `python3 scripts/addresses.py` and save stdout as `public/data/addresses.json`. Check coverage and update the date in [LICENSES.md](../LICENSES.md).

@@ -182,6 +182,8 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   underpass([[-2.2,-427],[1,-428.3],[-4.9,-442.8],[-8.1,-441.5]],48.64,42,7,-4);
   underpass([[107,-495],[111,-497],[115.9,-521],[111.9,-519]],49.48,41,8,-4.5);
   underpass([[337.7,-610],[354,-615.5],[360.2,-645.3],[345.2,-637]],50.12,42,11,-5);
+  underpass([[-1407.6,454.4],[-1398.3,449.7],[-1402.8,440.7],[-1412.1,445.4]],47.14,40,8,-4);
+  underpass([[-1410.6,446.3],[-1399.8,440.9],[-1403.4,433.7],[-1414.2,439.1]],47.69,40,10,-5);
   // Retain both sides of the lower line under the short road span.
   const cut:Frame=(u,h,d)=>[1895.08+.931*d+.364*u,35.63+h+Math.max(-.032*d,.015*d),-1330.52-.364*d+.931*u];
   for(const s of [-1,1])wall(cut,s,[[-56,5.2,.5,2],[-43,3.2,3.5,4.2],[-24,2.84,4.7,4.5],
@@ -248,7 +250,8 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
    return !blocks.blocked(x,z)&&h<y-3&&h>y-12;
   }
   function pole(x:number,z:number,y:number){
-   const h=ground.height(x,z);
+   // The catenary mast on the Grise-Pierre span bears on its deck.
+   const h=Math.abs(x+1405)<9&&Math.abs(z-448)<9?47.14:ground.height(x,z);
    line([x,h,z],[x,y,z]);
    line([x+.13,h,z],[x+.13,y,z]);
   }
