@@ -73,6 +73,8 @@ assert not any(grid['waterMask'][i] for i in keys)
 matrix = np.array([[row.get(i, 0) for i in keys] for section, _ in samples for row in section])
 target = np.repeat([h for _, h in samples], 3)
 prior = heights[keys]
+original = np.array([sum(heights[i] * w for i, w in row.items())
+                     for section, _ in samples for row in section])
 # Penalise displacement. Fit the two road edges symmetrically.
 a = np.einsum('ij,ik->jk', matrix, matrix) + np.eye(len(keys)) * .045
 # Discourage moving adjacent surfaces, especially their transverse slopes.
@@ -110,7 +112,7 @@ for road in city['roads']:
                 slope = pair[0] - pair[1]
                 strength = 100 if road.get('name') else 1
                 a += strength * (.3 * np.einsum('ij,ik->jk', pair, pair) + 4 * np.outer(slope, slope))
-rhs = np.einsum('ij,i->j', matrix, target - np.einsum('ij,j->i', matrix, prior))
+rhs = np.einsum('ij,i->j', matrix, target - original)
 # Limit new kinks along the centreline. Omit gaps between separate ways.
 distances = np.linalg.norm(np.diff(centres, axis=0), axis=1)
 along = np.diff(matrix[1::3], axis=0)[distances <= 2.1]
@@ -128,7 +130,7 @@ while smooth and np.max(np.abs(step)) > 5:
 assert np.isfinite(step).all()
 result = np.round(prior + np.clip(step, -5, 5), 2).astype('float32').astype(float)
 for name, surface in [('before', prior), ('after', result)]:
-    profile = np.einsum('ij,j->i', matrix, surface).reshape(-1, 3)
+    profile = (original + np.einsum('ij,j->i', matrix, surface - prior)).reshape(-1, 3)
     error = np.abs(profile[:, 1] - target[::3])
     bank = np.abs(profile[:, 0] - profile[:, 2]) / 5
     print(f'{name}: median centre error {np.median(error):.2f} m, '

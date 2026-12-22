@@ -24,7 +24,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Avenue du Vignoble · 2000 Neuchâtel · 2 mapped
 - [ ] Chaussée Isabelle-de-Charrière · 2000 Neuchâtel · 1 mapped
 - [ ] Chemin Gabriel · 2034 Peseux · 2 mapped
-- [ ] Chemin Henri-Spinner · 2000 Neuchâtel · 1 mapped
+- [x] Chemin Henri-Spinner · 2000 Neuchâtel · 1 mapped · Smoothed the wooded climb.
 - [ ] Chemin Le Merveilleux · 2067 Chaumont · 2 mapped
 - [ ] Chemin Maîtreta · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin Principal · 2000 Neuchâtel · 1 mapped
@@ -38,7 +38,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin de Chantemerle · 2000 Neuchâtel · 2 mapped
 - [ ] Chemin de Closel · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin de Gratte-Semelle · 2000 Neuchâtel · 3 mapped
-- [ ] Chemin de Maujobia · 2000 Neuchâtel · 1 mapped
+- [x] Chemin de Maujobia · 2000 Neuchâtel · 1 mapped · Reduced the cross slope west of the fine grid.
 - [ ] Chemin de Mont-Riant · 2000 Neuchâtel · 1 mapped
 - [ ] Chemin de Pierre Gelée · 2034 Peseux · 2 mapped
 - [ ] Chemin de Roqueval · 2035 Corcelles NE · 0 mapped
@@ -58,7 +58,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin de la Recorbe · 2000 Neuchâtel · 7 mapped
 - [ ] Chemin de la Seigneurie · 2067 Chaumont · 2 mapped
 - [ ] Chemin de la Sorcière · 2000 Neuchâtel · 1 mapped
-- [ ] Chemin de la Source · 2000 Neuchâtel · 1 mapped
+- [x] Chemin de la Source · 2000 Neuchâtel · 1 mapped · Reduced the tilt at the forest edge.
 - [ ] Chemin de la Torrée · 2067 Chaumont · 0 mapped
 - [ ] Chemin de la Tour · 2067 Chaumont · 0 mapped
 - [ ] Chemin de la Venelle · 2034 Peseux, 2035 Corcelles NE · 0 mapped

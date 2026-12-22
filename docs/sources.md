@@ -142,6 +142,11 @@ movement to 5 m and penalises changes around other ways. Residual cross slopes
 are expected near junctions and retaining walls. Way 1067613138 retains its
 original profile because fitting it introduced a steep longitudinal kink.
 
+The same process follows Chemin de Maujobia (44680663), Chemin Henri-Spinner
+(39529525) and Chemin de la Source (36769820), in that order. The fine
+city-centre grid and its boundary stay fixed. Their existing heights still
+contribute to triangles that straddle the boundary.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
