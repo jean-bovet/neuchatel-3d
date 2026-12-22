@@ -147,6 +147,11 @@ The same process follows Chemin de Maujobia (44680663), Chemin Henri-Spinner
 city-centre grid and its boundary stay fixed. Their existing heights still
 contribute to triangles that straddle the boundary.
 
+Continue with Rue Emer-de-Vattel (43923812), Chemin du Chanet (35474184
+886354097), Chemin du Soleil (35473580), Chemin Gabriel (334752466) and
+Rue du Clos (35473639). Chemin Gabriel’s western way extends beyond the
+terrain and stays unchanged.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.

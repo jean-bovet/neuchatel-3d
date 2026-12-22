@@ -23,7 +23,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Avenue du Premier-Mars · 2000 Neuchâtel · 19 mapped
 - [ ] Avenue du Vignoble · 2000 Neuchâtel · 2 mapped
 - [ ] Chaussée Isabelle-de-Charrière · 2000 Neuchâtel · 1 mapped
-- [ ] Chemin Gabriel · 2034 Peseux · 2 mapped
+- [ ] Chemin Gabriel · 2034 Peseux · 2 mapped · Improved the eastern section. The western end leaves the terrain.
 - [x] Chemin Henri-Spinner · 2000 Neuchâtel · 1 mapped · Smoothed the wooded climb.
 - [ ] Chemin Le Merveilleux · 2067 Chaumont · 2 mapped
 - [ ] Chemin Maîtreta · 2035 Corcelles NE · 0 mapped
@@ -105,7 +105,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin des Virettes · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin du Barillier · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin du Bois-du-Foux · 2000 Neuchâtel · 0 mapped
-- [ ] Chemin du Chanet · 2000 Neuchâtel · 2 mapped
+- [x] Chemin du Chanet · 2000 Neuchâtel · 2 mapped · Reduced cross slopes on both sections.
 - [ ] Chemin du Châble · 2000 Neuchâtel · 22 mapped
 - [ ] Chemin du Château · 2067 Chaumont · 0 mapped
 - [ ] Chemin du Chêne · 2035 Corcelles NE · 0 mapped
@@ -129,7 +129,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin du Réservoir · 2067 Chaumont · 1 mapped
 - [ ] Chemin du Saut · 2042 Valangin · 1 mapped
 - [ ] Chemin du Signal · 2067 Chaumont · 0 mapped
-- [ ] Chemin du Soleil · 2000 Neuchâtel · 1 mapped
+- [x] Chemin du Soleil · 2000 Neuchâtel · 1 mapped · Reduced the tilt beside the steps.
 - [ ] Chemin du Sordet · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin du Stand · 2042 Valangin · 1 mapped
 - [ ] Chemin du Verger au Renard · 2000 Neuchâtel · 1 mapped
@@ -216,7 +216,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue Edmond-de-Reynier · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Edouard-Desor · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Emer-Beynon · 2000 Neuchâtel · 2 mapped
-- [ ] Rue Emer-de-Vattel · 2000 Neuchâtel · 1 mapped
+- [x] Rue Emer-de-Vattel · 2000 Neuchâtel · 1 mapped · Improved the western approach.
 - [ ] Rue Emile-Argand · 2000 Neuchâtel · 2 mapped
 - [ ] Rue Erhard-Borel · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Ernest-Roulet · 2034 Peseux · 0 mapped
@@ -354,7 +354,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue du Château · 2034 Peseux · 6 mapped
 - [ ] Rue du Château · 2000 Neuchâtel · 6 mapped
 - [ ] Rue du Châtelard · 2034 Peseux · 2 mapped
-- [ ] Rue du Clos · 2034 Peseux · 1 mapped
+- [x] Rue du Clos · 2034 Peseux · 1 mapped · Reduced the hillside cross slope.
 - [ ] Rue du Clos-de-Serrières · 2000 Neuchâtel · 4 mapped
 - [ ] Rue du Clos-des-Orphelins · 2000 Neuchâtel · 1 mapped
 - [ ] Rue du Concert · 2000 Neuchâtel · 2 mapped
