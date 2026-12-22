@@ -4,6 +4,7 @@
 
 In the bundled OpenStreetMap extract, Chaussée de la Boine (684786144)
 passes beneath three railway bridges (26253735, 35434221, 35434223).
+The two parallel footways (1149092677 and 1149633901) share its opening.
 Chemin de la Boine (40033754) is a separate pedestrian passage.
 The 4 m swissALTI3D terrain mixes both floors with the railway crest.
 The model interpolates the floors between the approaches, about 473 to

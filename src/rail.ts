@@ -8,8 +8,9 @@ export type Span=(a:Section,b:Section)=>void;
 const tagged=(s?:string)=>s&&s!=='no'&&s!=='0';
 
 // Only expose mapped tunnels with a graded floor and an authored roof.
+const openPassages=new Set([684786144,1149092677,1149633901,40033754,1149633896]);
 export function hiddenTunnel(r:Geography['roads'][number]){
- return tagged(r.tunnel)&&r.id!==684786144&&r.id!==40033754&&r.id!==1149633896;
+ return tagged(r.tunnel)&&!openPassages.has(r.id!);
 }
 
 // The 4 m DTM mixes the railway crest into the roads below.
@@ -35,7 +36,7 @@ export function gradeUnderpasses(t:TerrainGrid){
    const offset=path?Math.abs(x+.71-.383*(z+427.58)):
     Math.abs(z+476.66-.05*(x-43.8)-.212*Math.max(0,x-59.93)-.37*Math.max(0,x-78.67));
    const w=path?Math.min(1,(7-offset)/2,(-419-z)/5,(z+447)/4):
-    Math.min(1,(13-offset)/4,(x-26)/10,(96-x)/9);
+    Math.min(1,(14-offset)/3,(x-26)/10,(96-x)/9);
    if(w<=0)continue;
    const h=path?43.4-.075*(z+422):44-.073*(x-43.8);
    t.heights[k]+=w*(429+h-t.heights[k]);

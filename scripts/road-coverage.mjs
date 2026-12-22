@@ -86,7 +86,20 @@ try{
  // A tunnel tag alone used to pass the audit even when no road was drawn.
  // Check the emitted surface, clear opening and supporting slab separately.
  const bridges=roads.getObjectByName('Railway bridges and portals');
- for(const [id,width,clearance] of [[684786144,3.3,4],[40033754,.85,2.35],[1149633896,.7,2.35]]){
+ // Restrict the offline ray tests to triangles near the sampled passages.
+ // Only the audit's transient meshes are used from here on.
+ for(const {geometry} of [roads,bridges]){
+  const p=geometry.attributes.position,index=geometry.index.array,near=[];
+  for(let i=0;i<index.length;i+=3){
+   const x=p.getX(index[i]),z=p.getZ(index[i]);
+   if(x> -60&&x<410&&z> -700&&z< -380)near.push(index[i],index[i+1],index[i+2]);
+  }
+  geometry.setIndex(near);
+ }
+ for(const [id,width,clearance] of [
+  [684786144,3.3,4],[1149092677,.85,2.35],[1149633901,.85,2.35],
+  [40033754,.85,2.35],[1149633896,.7,2.35]
+ ]){
   const {points}=g.roads.find(r=>r.id===id);
   assert.ok(uncovered(id,location(points).m)<.05,`Missing passage ${id}`);
   let covered=0;
