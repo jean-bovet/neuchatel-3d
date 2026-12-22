@@ -1,7 +1,8 @@
 import * as T from 'three';
+import {packColors,packNormals} from './vertexStorage';
 import type {Geography} from './geography';
 import type {CameraGround} from './cameraGround';
-import {clearance,stationAngle,type Section} from './rail';
+import {clearance,hiddenTunnel,stationAngle,type Section} from './rail';
 
 type Point=[number,number,number];
 type Way={id:number,points:number[][]};
@@ -45,7 +46,8 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
    const l=(side*.7175-.04)/1.78,r=(side*.7175+.04)/1.78;
    face(corner(a,l,.012),corner(a,r,.012),corner(b,r,.012),corner(b,l,.012),steel);
   }
-  if(a.deck&&b.deck){
+  // The three tracks over La Boine share one deck below.
+  if(a.deck&&b.deck&&!(a.x>40&&a.x<78&&a.z< -467&&a.z> -484)){
    for(const side of [-1,1]){
     face(corner(a,side,-.04),corner(b,side,-.04),corner(b,side,-.68),corner(a,side,-.68));
     line(corner(a,side,.75),corner(b,side,.75));
@@ -147,6 +149,34 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   }
  }
  function finish(){
+  // Approximate skew decks and returns over the two La Boine passages.
+  // Corners follow the outer track axes, with clearance for both kerbs.
+  function underpass(corners:number[][],top:number,base:number,dx:number,dz:number){
+   const at=(i:number,h:number):Point=>[corners[i][0],h,corners[i][1]];
+   const slab=(h:number,tint:T.Color)=>face(at(0,h),at(1,h),at(2,h),at(3,h),tint);
+   slab(top,iron);
+   slab(top-.54,dark);
+   for(let i=0;i<4;i++){
+    const j=(i+1)%4,h=i%2?base:top-.54;
+    face(at(i,h),at(j,h),at(j,top),at(i,top));
+    if(i%2){
+     // Extend the abutments along the rails until buried in the bank.
+     const s=i===1?1:-1;
+     const back=(k:number,y:number):Point=>[corners[k][0]+s*dx,y,corners[k][1]+s*dz];
+     face(at(i,top),at(j,top),back(j,top-.3),back(i,top-.3),lining);
+     for(const k of [i,j])face(at(k,base),at(k,top),back(k,top-.3),back(k,base));
+    }else{
+     line(at(i,top+.85),at(j,top+.85));
+     for(let n=0;n<=8;n++){
+      const p=at(i,top),q=at(j,top);
+      const x=p[0]+n*(q[0]-p[0])/8,z=p[2]+n*(q[2]-p[2])/8;
+      line([x,top,z],[x,top+.85,z]);
+     }
+    }
+   }
+  }
+  underpass([[36,-470],[58,-485],[84,-481],[58,-463]],49.08,40,12,-8.3);
+  underpass([[-2.2,-427],[1,-428.3],[-4.9,-442.8],[-8.1,-441.5]],48.64,42,7,-4);
   // Retain both sides of the lower line under the short road span.
   const cut:Frame=(u,h,d)=>[1895.08+.931*d+.364*u,35.63+h+Math.max(-.032*d,.015*d),-1330.52-.364*d+.931*u];
   for(const s of [-1,1])wall(cut,s,[[-56,5.2,.5,2],[-43,3.2,3.5,4.2],[-24,2.84,4.7,4.5],
@@ -204,7 +234,7 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
    }
   }
   for(const r of g.roads){
-   if(r.tunnel&&r.tunnel!=='no')continue;
+   if(hiddenTunnel(r))continue;
    const w=/foot|steps|path/.test(r.kind)?1.6:/primary|motorway/.test(r.kind)?6:4;
    for(let i=1;i<r.points.length;i++)blocks.add(r.points[i-1],r.points[i],w);
   }
@@ -255,8 +285,9 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.setAttribute('color',new T.BufferAttribute(packColors(new Float32Array(colors)),3,true));
   geo.setIndex(index);geo.computeVertexNormals();
+  geo.setAttribute('normal',new T.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
   const masonry=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
   masonry.onBeforeCompile=shader=>{
    const varying='varying vec3 railStone;\n';

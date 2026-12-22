@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {packColors,packNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutting,eastCut,railBeds,railCut,roadOffsets} from './rail';
+import {cutting,eastCut,hiddenTunnel,railBeds,railCut,roadOffsets} from './rail';
 import {railDetails} from './railDetails';
 import {network,type Audit} from './places/network';
 import {pathStyle} from './places/paths';
@@ -152,7 +152,7 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
  for(const road of (g.roads||[])){
   if(road.id===31976953)continue; // Rue de la Treille has a full-width surface.
   if(road.id!==undefined&&(ways.has(road.id)||g.surfaceAreaIds?.has(road.id)))continue;
-  if((road.tunnel&&road.tunnel!=='no')||(road.bridge&&road.bridge!=='no'))continue;
+  if(hiddenTunnel(road)||(road.bridge&&road.bridge!=='no'))continue;
   if(road.points.length<2)continue;
   const path=pathStyle(road);
   const walking=path||road.kind==='steps';

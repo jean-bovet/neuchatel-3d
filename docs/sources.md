@@ -1,5 +1,16 @@
 # What is measured
 
+### La Boine railway crossings
+
+In the bundled OpenStreetMap extract, Chaussée de la Boine (684786144)
+passes beneath three railway bridges (26253735, 35434221, 35434223).
+Chemin de la Boine (40033754) is a separate pedestrian passage.
+The 4 m swissALTI3D terrain mixes both floors with the railway crest.
+The model interpolates the floors between the approaches, about 473 to
+470.5 m LN02 for the road and 472.8 to 473.9 m for the passage.
+The skew, wall returns, slab thickness, finishes and railings are inferred.
+Clearances in the road audit are visual checks on the model only.
+
 Places searches locally. The first search loads a single address index (62 kB, about 23 kB gzipped). The index covers 3,435 existing official entrances on 231 streets in 2000 Neuchâtel. Coverage is approximate. We keep points within 3 m of a modelled building’s bounding box with walls, rounded to metres. Buildings and addresses can differ in date. Neighbourhoods use existing views or approximate centres along the corresponding street.
 
 To regenerate, pass the [swisstopo LV95 CSV archive](https://data.geo.admin.ch/ch.swisstopo.amtliches-gebaeudeadressverzeichnis/amtliches-gebaeudeadressverzeichnis_ch/amtliches-gebaeudeadressverzeichnis_ch_2056.csv.zip) stored outside the project to `python3 scripts/addresses.py` and save stdout as `public/data/addresses.json`. Check coverage and update the date in [LICENSES.md](../LICENSES.md).

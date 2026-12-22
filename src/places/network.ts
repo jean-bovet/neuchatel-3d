@@ -1,6 +1,6 @@
 import type {CameraGround} from '../cameraGround';
 import {inside,type Geography} from '../geography';
-import {rimHeight} from '../rail';
+import {hiddenTunnel,rimHeight} from '../rail';
 import {roadOffsets} from '../terrain';
 import {Pavements} from './pavements';
 import {citySteps} from './citySteps';
@@ -46,7 +46,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  for(const source of g.roads){
   const road=source.id===158080366?usinesApproach(source):centreApproach(source);
   const {points,kind,id}=road;
-  if(!id||points.length<2||road.bridge&&road.bridge!=='no'||road.tunnel&&road.tunnel!=='no')continue;
+  if(!id||points.length<2||road.bridge&&road.bridge!=='no'||hiddenTunnel(road))continue;
   if(!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))continue;
   if(g.surfaceAreaIds?.has(id)||id===31976953||
      customWest.has(id))continue;

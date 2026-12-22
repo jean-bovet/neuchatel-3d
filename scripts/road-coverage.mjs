@@ -3,6 +3,8 @@
 // reservations come from the plan. Ribbon lengths come from emitted strips.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createServer} from 'vite';
+import {Raycaster,Vector3} from 'three';
+import assert from 'node:assert/strict';
 
 const read=name=>readFileSync(new URL('../public/data/'+name,import.meta.url));
 const json=name=>JSON.parse(read(name+'.json'));
@@ -75,11 +77,37 @@ try{
  terreaux(g);
  ecluse(g);
  godetSurface(g);
- createRoads(g,{height:(x,z)=>sampleHeight(g,x,z,true)},(id,kind,d,start)=>{
+ const ground={height:(x,z)=>sampleHeight(g,x,z,true)};
+ const roads=createRoads(g,ground,(id,kind,d,start)=>{
   interval(id,start,start+d);
   if(!lengths.has(id))lengths.set(id,{network:0,legacy:0});
   lengths.get(id)[kind]+=d;
  });
+ // A tunnel tag alone used to pass the audit even when no road was drawn.
+ // Check the emitted surface, clear opening and supporting slab separately.
+ const bridges=roads.getObjectByName('Railway bridges and portals');
+ for(const [id,width,clearance] of [[684786144,3.3,4],[40033754,.85,2.35]]){
+  const {points}=g.roads.find(r=>r.id===id);
+  assert.ok(uncovered(id,location(points).m)<.05,`Missing passage ${id}`);
+  let covered=0;
+  for(let i=1;i<points.length;i++){
+   const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z,len=Math.hypot(dx,dz);
+   for(let d=.5;d<len;d++)for(const s of [-width,0,width]){
+    const u=x+(dx*d-dz*s)/len,v=z+(dz*d+dx*s)/len,h=ground.height(u,v);
+    const ray=new Raycaster(new Vector3(u,h+.4,v),new Vector3(0,-1,0),0,.4);
+    const floor=ray.intersectObject(roads,false)[0];
+    assert.ok(floor,`Missing floor at ${u},${v}`);
+    ray.set(floor.point,new Vector3(0,1,0));
+    ray.far=10;
+    const hit=ray.intersectObject(bridges,false)[0];
+    if(hit){
+     assert.ok(hit.distance>=clearance,`Low deck at ${u},${v}: ${hit.distance}`);
+     if(!s)covered++;
+    }
+   }
+  }
+  assert.ok(covered>=10,`Missing deck above ${id}`);
+ }
 }finally{
  delete globalThis.document;
  delete globalThis.Path2D;

@@ -7,6 +7,35 @@ export type Section={x:number,z:number,d:number,left:number,right:number,nx:numb
 export type Span=(a:Section,b:Section)=>void;
 const tagged=(s?:string)=>s&&s!=='no'&&s!=='0';
 
+// Only expose mapped tunnels with a graded floor and an authored roof.
+export function hiddenTunnel(r:Geography['roads'][number]){
+ return tagged(r.tunnel)&&r.id!==684786144&&r.id!==40033754;
+}
+
+// La Boine. The 4 m DTM mixes the railway crest into the road below.
+// Approximate both floors from the flanking LN02 samples. Include one
+// interpolation cell beyond the walks, then blend back into the banks.
+export function gradeBoine(t:TerrainGrid){
+ const dx=t.width/(t.columns-1),dz=t.depth/(t.rows-1);
+ for(let j=Math.max(0,Math.ceil((-496-t.minZ)/dz));j<t.rows;j++){
+  const z=t.minZ+j*dz;
+  if(z> -415)break;
+  for(let i=Math.max(0,Math.ceil((-16-t.minX)/dx));i<t.columns;i++){
+   const x=t.minX+i*dx;
+   if(x>100)break;
+   const path=x<12;
+   const offset=path?Math.abs(x+.71-.383*(z+427.58)):
+    Math.abs(z+476.66-.05*(x-43.8)-.212*Math.max(0,x-59.93)-.37*Math.max(0,x-78.67));
+   const w=path?Math.min(1,(7-offset)/2,(-419-z)/5,(z+447)/4):
+    Math.min(1,(13-offset)/4,(x-26)/10,(96-x)/9);
+   if(w<=0)continue;
+   const k=j*t.columns+i;
+   const h=path?43.4-.075*(z+422):44-.073*(x-43.8);
+   t.heights[k]+=w*(429+h-t.heights[k]);
+  }
+ }
+}
+
 // Intersect the two offset edges once per vertex. A bounded mitre keeps
 // short switchbacks from developing spikes at acute turns.
 export function roadOffsets(points:number[][],width:number){
@@ -333,12 +362,16 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
     colors.push(compact?Math.min(1,(d-run[0].d)/6,(run.at(-1)!.d-d)/6):1,retaining?1:0,0);
     edges.push(31.78-s*1.78,d);
    };
-   vertex(1,row.deck?y-.05:left+.065);
+   // The shoulders above the two Boine cuts rest on the common deck.
+   // Do not hang a vertical skirt through either opening.
+   const supported=row.deck||x>29&&x<91&&z< -458&&z> -493||
+    x> -14&&x<5&&z> -445&&z< -430;
+   vertex(1,supported?y-.05:left+.065);
    if(!compact){
     vertex(.76,y);
     vertex(-.76,y);
    }
-   vertex(-1,row.deck?y-.05:right+.065);
+   vertex(-1,supported?y-.05:right+.065);
    if(i){
     for(let a=last,b=k;a<k-1;a++,b++)indices.push(a,a+1,b,b,a+1,b+1);
     span?.(run[i-1],row);
