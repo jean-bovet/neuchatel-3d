@@ -80,22 +80,23 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
    // Cap the fill at coping height. A high hillside sampled on the
    // return would otherwise drag spikes of gravel up the slope.
    const [x,,z]=at(side*(w+back),0,d),tie=Math.min(h,ground.height(x,z)-base);
-   for(let j=1;j<=4;j++){
-    const u=w+.58+(back-.58)*j/4;
-    const blend=j/4;
+   // The fill is linear across each row. Keep its midpoint and both
+   // boundaries, without subdividing the two halves again.
+   for(const blend of [.5,1]){
+    const u=w+.58+(back-.58)*blend;
     row.push(at(side*u,(1-blend)*(h-.2)+blend*tie-.12*blend,d));
    }
    row.push(at(side*(w+back),-5,d));
    if(prev.length)for(let i=1;i<row.length;i++){
     face(prev[i-1],prev[i],row[i],row[i-1],i===1?stone:i<=5?cap:earth);
    }
-   if(!prev.length||d===rows.at(-1)![0])face(row[0],row[1],row[9],row[10],stone);
+   if(!prev.length||d===rows.at(-1)![0])face(row[0],row[1],row[7],row[8],stone);
    if(bench){
     // At the double portal both bores share a floor. A flat apron
     // at the higher track's rim can cover the other track's sleepers.
     const bed=at(0,0,d),level=bed[0]<0?46.15+.002*(bed[2]-120)-base:-.02;
     const toe=at(side*w,level,d),inner=at(0,level,d);
-    if(prev.length)face(prev[11],prev[12],toe,inner,lining);
+    if(prev.length)face(prev[9],prev[10],toe,inner,lining);
     row.push(inner,toe);
    }
    prev=row;
@@ -180,6 +181,7 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   underpass([[36,-470],[58,-485],[84,-481],[58,-463]],49.08,40,12,-8.3);
   underpass([[-2.2,-427],[1,-428.3],[-4.9,-442.8],[-8.1,-441.5]],48.64,42,7,-4);
   underpass([[107,-495],[111,-497],[115.9,-521],[111.9,-519]],49.48,41,8,-4.5);
+  underpass([[337.7,-610],[354,-615.5],[360.2,-645.3],[345.2,-637]],50.12,42,11,-5);
   // Retain both sides of the lower line under the short road span.
   const cut:Frame=(u,h,d)=>[1895.08+.931*d+.364*u,35.63+h+Math.max(-.032*d,.015*d),-1330.52-.364*d+.931*u];
   for(const s of [-1,1])wall(cut,s,[[-56,5.2,.5,2],[-43,3.2,3.5,4.2],[-24,2.84,4.7,4.5],

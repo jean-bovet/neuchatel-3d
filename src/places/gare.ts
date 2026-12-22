@@ -195,6 +195,14 @@ export function stationGrade(g:Geography){
   const u=(x+194.51)*cos-(z-91)*sin,d=(x+194.51)*sin+(z-91)*cos;
   const weight=Math.min(1,(u+4)/10,(123-u)/9,(d+15.5)/3,(13-d)/3);
   if(weight>0)t.heights[i]=T.MathUtils.lerp(t.heights[i],429+level(u),weight);
+  // Faubourg de la Gare and both footways pass below the western fan.
+  // Interpolate the approximate road plane from the two survey approaches.
+  const north=-z+81.03;
+  if(north> -11&&north<47){
+   const offset=Math.abs(x+194.63-.216*north);
+   const cut=Math.min(1,(16-offset)/4,(north+11)/7,(47-north)/10);
+   if(cut>0)t.heights[i]=T.MathUtils.lerp(t.heights[i],429+43.83+.023*north,cut);
+  }
  }
 }
 
@@ -219,7 +227,8 @@ export function montee(k:Kit){
   strip(k,ramp(u+6,-3.38),ramp(u+12,-5.35),.13,0xe3b452,.43);
  }
  // Retain the rail bed. Stepped coping and open rails follow the top edge.
- for(let u=7;u<117;u+=2){
+ // Start beyond the east footway at the southern mouth of the subway.
+ for(let u=15;u<117;u+=2){
   const [x,z]=ramp(u,-8.64),top=50.52,bottom=level(u)-.36;
   k.at([x,0,z],pitch,()=>{
    k.box([0,(top+bottom)/2,0],[2.01,top-bottom,1.12],u%4===1?0xa59d8e:0xaca494);

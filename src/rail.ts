@@ -8,7 +8,8 @@ export type Span=(a:Section,b:Section)=>void;
 const tagged=(s?:string)=>s&&s!=='no'&&s!=='0';
 
 // Only expose mapped tunnels with a graded floor and an authored roof.
-const openPassages=new Set([684786144,1149092677,1149633901,40033754,1149633896]);
+const openPassages=new Set([684786144,1149092677,1149633901,40033754,1149633896,
+ 32275865,1169604174,1169604176]);
 export function hiddenTunnel(r:Geography['roads'][number]){
  return tagged(r.tunnel)&&!openPassages.has(r.id!);
 }
@@ -372,7 +373,8 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
    };
    // The shoulders above the two Boine cuts rest on the common deck.
    // Do not hang a vertical skirt through either opening.
-   const supported=row.deck||x>99&&x<123&&z< -494&&z> -524||
+   const supported=row.deck||x>325&&x<373&&z< -605&&z> -650||
+    x>99&&x<123&&z< -494&&z> -524||
     x>29&&x<91&&z< -458&&z> -493||
     x> -14&&x<5&&z> -445&&z< -430;
    vertex(1,supported?y-.05:left+.065);
