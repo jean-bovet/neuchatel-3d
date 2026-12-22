@@ -11,6 +11,21 @@ const center=()=>new Vector2(innerWidth/2,innerHeight/2);
 const clamp=MathUtils.clamp;
 // Closest approach of a zoom to the ground under the pointer, in metres.
 const nearest=2;
+// Touch response. A fingertip cannot hold still, so each gesture starts from
+// zero once it is recognised and small slips are ignored.
+// Radians per pixel of a two-finger tilt: the whole range takes half a phone screen.
+const touchTilt=.0035;
+// Zoom per pixel of a double-tap drag, as an exponent: doubles every 115 px.
+const quickZoomRate=.006;
+// Slowest release, in px/s, that still glides. Below it the map stops with the finger.
+const glideSpeed=120;
+// Movement, in px, before the finger left on the glass after a pinch moves the map.
+const resumeSlop=12;
+// Farthest point a touch zoom holds, as a multiple of the camera's height above
+// the ground, and its floor in metres. The ground is all a zoom can aim at: at
+// eye level a finger on a façade points through it at a hillside 300 m away,
+// and a tenth of a pinch then crosses the building.
+const touchReach=20,streetReach=40;
 
 export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,controls:OrbitControls,
  ground:CameraGround,groundDistance:(origin:Vector3,direction:Vector3)=>number|undefined,
@@ -101,7 +116,7 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
  // under the pointer and the camera can always come down to it. The pivot is
  // then put back on the ground at the centre of the view: left where a zoom
  // off-centre carries it, it drifts into the air and holds the camera there.
- function zoom(at:Point,factor:number){
+ function zoom(at:Point,factor:number,touch=false){
   const axis=camera.getWorldDirection(new Vector3()),depth=range();
   let dir=direction(at),distance=groundDistance(position,dir);
   // Over the sky there is nothing to hold: zoom on the centre of the view,
@@ -116,12 +131,15 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
    distance=groundDistance(position,dir);
   }
   distance??=depth;
+  if(touch)distance=Math.min(distance,Math.max(streetReach,touchReach*(position.y-ground.height(position.x,position.z))));
   // Facing a bank at eye height, the ground ahead is a step away. Leave it
   // at a useful pace all the same.
   if(out)distance=Math.max(distance,10);
   // Stop just above that ground on the way in and at the ceiling on the way
   // out. Neither limit depends on the pivot, which a level view leaves far away.
-  const climb=Math.max(0,maxDistance-position.y)/(-dir.y*distance);
+  // A ray that rises to a hillside has no ceiling to reach. Without this its
+  // negative limit left only the lower one, and any zoom in landed on the hill.
+  const climb=dir.y<0?Math.max(0,maxDistance-position.y)/(-dir.y*distance):Infinity;
   const scale=clamp(factor,Math.min(1,nearest/distance),1+climb);
   const step=distance*(1-scale);
   if(!step)return;
@@ -175,7 +193,9 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
  }
  const points=new Map<number,Point>();
  let origin=new Vector2(),startTime=0,lastMove=0;
- let mode:'pending'|'pan'|'orbit'|'quickZoom'|'pair'|'tilt'|'pinch'|'ignore'='pending';
+ let mode:'pending'|'pan'|'orbit'|'quickZoom'|'pair'|'tilt'|'pinch'|'resume'|'ignore'='pending';
+ // A pan picked up after a pinch never glides: lifting two fingers is not a flick.
+ let glide=true;
  let tap:{time:number,at:Point}|undefined;
  let lastTouch=-Infinity,quickDragged=false;
  let pendingPair=0;
@@ -190,7 +210,10 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   const dy=next.mid.y-initial.mid.y;
   const angle=wrap(next.angle-initial.angle);
   const spread=Math.abs(next.distance-initial.distance);
-  const twistThreshold=mode==='pair'?.14:.12;
+  // Fingers close together turn through a large angle for a small slip, and a
+  // pinch always turns a little. Ask for a clearer twist in both cases.
+  const twistThreshold=Math.max(mode==='pair'?.14:.12,12/Math.min(initial.distance,next.distance))+
+   .4*Math.abs(Math.log(next.distance/initial.distance));
   // Wait for a clear intent before applying tilt, twist or pinch. Pointer
   // events arrive separately even when both fingers move in parallel.
   if(mode==='pair'){
@@ -198,8 +221,14 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
     spread<Math.abs(dy)&&Math.abs(angle)<twistThreshold)mode='tilt';
    else if(spread>10||Math.abs(angle)>twistThreshold||Math.abs(next.mid.x-initial.mid.x)>10)mode='pinch';
    else return;
+   // Consume the movement that revealed the intent, as for a twist. Applied
+   // at once it jumps: a tenth of the zoom in one frame for fingers 100 px
+   // apart. Keep what a large first move carries past it.
+   const past=(from:number,to:number,slop:number)=>from+clamp(to-from,-slop,slop);
+   previous={mid:new Vector2(past(initial.mid.x,next.mid.x,10),past(initial.mid.y,next.mid.y,mode==='tilt'?8:10)),
+    distance:past(initial.distance,next.distance,10),angle:next.angle};
   }
-  if(mode==='tilt')rotate(0,(previous.mid.y-next.mid.y)*.005);
+  if(mode==='tilt')rotate(0,(previous.mid.y-next.mid.y)*touchTilt);
   else{
    let turn=wrap(next.angle-previous.angle);
    if(!twistPivot&&Math.abs(angle)>twistThreshold){
@@ -219,7 +248,7 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
     target.y+=ground.constrain(position,false);
     camera.lookAt(target);wake();
    }
-   if(previous.distance!==next.distance)zoom(previous.mid,previous.distance/next.distance);
+   if(previous.distance!==next.distance)zoom(previous.mid,previous.distance/next.distance,true);
    if(!previous.mid.equals(next.mid))pan(previous.mid,next.mid);
   }
   previous=next;
@@ -240,7 +269,7 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
    return;
   }
   startTime=lastMove=e.timeStamp;origin=p;
-  quickDragged=false;
+  quickDragged=false;glide=true;
   const orbit=e.button===2||(e.pointerType==='mouse'&&e.altKey);
   mode=orbit?'orbit':e.pointerType==='touch'&&tap&&startTime-tap.time<330&&tap.at.distanceTo(p)<30?'quickZoom':'pending';
   tap=undefined;
@@ -253,6 +282,12 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
    if(origin.distanceTo(p)<(e.pointerType==='touch'?5:2))return;
    mode='pan';
   }
+  if(mode==='resume'){
+   if(origin.distanceTo(p)<resumeSlop)return;
+   // Start the drag from here, so the slop is not applied in one step.
+   mode='pan';glide=false;lastMove=e.timeStamp;
+   points.set(e.pointerId,p);return;
+  }
   points.set(e.pointerId,p);
   if(points.size===2){
    if(!pendingPair)pendingPair=requestAnimationFrame(twoFingers);
@@ -262,11 +297,11 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   if(mode==='orbit')rotate(-delta.x*.006,-delta.y*.005);
   if(mode==='quickZoom'){
    if(origin.distanceTo(p)>5)quickDragged=true;
-   if(quickDragged)zoom(origin,Math.exp(-delta.y*.009));
+   if(quickDragged)zoom(origin,Math.exp(-delta.y*quickZoomRate),true);
   }
   if(mode==='pan'){
    pan(old,p);
-   speed.lerp(delta.multiplyScalar(1000/Math.max(8,e.timeStamp-lastMove)),.45).clampLength(0,1500);
+   if(glide)speed.lerp(delta.multiplyScalar(1000/Math.max(8,e.timeStamp-lastMove)),.45).clampLength(0,1500);
    lastMove=e.timeStamp;
   }
  });
@@ -276,13 +311,16 @@ export function mapNavigation(canvas:HTMLCanvasElement,camera:PerspectiveCamera,
   if(e.pointerType==='touch')lastTouch=e.timeStamp;
   const short=e.timeStamp-startTime<350;
   if(points.size){
-   if(mode==='pair'&&short)zoom(initial.mid,2);
-   mode='ignore';return;
+   if(mode==='pair'&&short){zoom(initial.mid,2,true);mode='ignore';return;}
+   // The other finger carries on as a drag once it clearly moves again.
+   mode='resume';[origin]=points.values();speed.set(0,0);
+   return;
   }
   if(mode==='pending'&&short&&e.pointerType==='touch')tap={time:e.timeStamp,at:origin};
-  if(mode==='quickZoom'&&short&&!quickDragged)zoom(origin,.5);
+  if(mode==='quickZoom'&&short&&!quickDragged)zoom(origin,.5,true);
   if(mode==='pan'){
-   if(e.timeStamp-lastMove>75||matchMedia('(prefers-reduced-motion: reduce)').matches)speed.set(0,0);
+   if(e.timeStamp-lastMove>75||(e.pointerType==='touch'&&speed.length()<glideSpeed)||
+    matchMedia('(prefers-reduced-motion: reduce)').matches)speed.set(0,0);
    wake();
   }
  });

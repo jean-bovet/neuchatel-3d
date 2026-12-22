@@ -4,19 +4,19 @@
 .row,.view-actions{display:flex;justify-content:center;gap:9px}
 .row,.views{flex-wrap:wrap;align-items:center}
 .controls .divider,.controls .row:last-child,.time output,#browse-places b{display:none}
-.controls .views,#sun-toggle,#browse-places,.controls .time{
+.controls .views,#sun-toggle,#locate,#location-status,#browse-places,.controls .time{
  display:flex;align-items:center;gap:7px;padding:0 16px;min-height:46px;border-radius:25px;
  font-size:15px;pointer-events:auto;box-shadow:0 3px 12px #07161940
 }
-.controls .views,#sun-toggle,.controls .time{background:#10272df2;border:1px solid #ffffff26;font-variant-numeric:tabular-nums}
+.controls .views,#sun-toggle,#locate,#location-status,.controls .time{background:#10272df2;border:1px solid #ffffff26;font-variant-numeric:tabular-nums}
 .controls .views{justify-content:center;gap:2px;padding:4px;max-width:100%}
 .controls .views button{padding:0 12px;min-height:36px;font-size:13px;border:0;border-radius:20px;background:none}
-.controls .views button:hover,#sun-toggle:hover{background:#31494d}
+.controls .views button:hover,#sun-toggle:hover,#locate:hover{background:#31494d}
 .controls .views button.active{background:#ffffff24;color:#ffe1ac}
 .controls .views button:focus-visible{outline-offset:0}
 .controls svg{display:block;width:20px;height:20px}
-#sun-toggle svg{color:#eed4a3}
-#sun-toggle[aria-expanded=true]{border-color:#eed4a3}
+#sun-toggle svg,#locate svg{color:#eed4a3}
+#sun-toggle[aria-expanded=true],#locate[aria-busy=true]{border-color:#eed4a3}
 .controls .time{position:absolute;bottom:calc(100% + 10px);width:min(350px,100%);gap:12px}
 @media(min-width:1024px){.controls .time{right:0}}
 #sun-toggle[aria-expanded=false]+.time{display:none}

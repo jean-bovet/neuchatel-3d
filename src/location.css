@@ -1,0 +1,6 @@
+/* Both share the pill look of the Sun button in destinations.css. */
+#locate{min-width:46px;padding:0;justify-content:center}
+#location-status{
+ position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50%;width:max-content;max-width:94vw;
+ padding:11px 18px;text-align:center;pointer-events:none
+}

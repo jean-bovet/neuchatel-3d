@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {destinations} from './destinations';
 import {frameLocation,neighbourhoods} from './addressSearch';
 import {readView,shareView,viewLink} from './shareView';
+import {locationControl} from './locationControl';
 import {guidedWalks} from './walks';
 import {onStoryTap,storyPicker} from './storyPicking';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -478,9 +479,10 @@ monumentMenu.onchange=()=>{
  previewMonument();
 };
 let transition:{name:string;start:number;arc:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
-let walks:ReturnType<typeof guidedWalks>,cancelPick:()=>void;
+let walks:ReturnType<typeof guidedWalks>,cancelPick:()=>void,forgetLocation:(()=>void)|undefined,located=false;
 let surface:ReturnType<typeof storyPicker>['surface']|undefined;
 function goTo(name:string,v=views[name]){
+ forgetLocation?.();located=false;
  cancelPick?.();
  const story=walks?.view(name);
  map.reset();
@@ -506,6 +508,20 @@ destinations(monumentMenu,(x,z,wide,id)=>{
  history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''));
  locate(x,z,wide);
 });
+// The position stays in memory just long enough to frame it: nothing in the
+// address bar, nothing kept. A later choice or gesture drops a pending
+// request. Until the next named view, a graphics restart must not write this
+// view into the link either; only Share and Copy link do, when asked.
+forgetLocation=locationControl((x,z)=>{
+ history.replaceState(null,'',location.pathname+location.search);
+ locate(x,z,true);
+ located=true;
+});
+for(const type of ['pointerdown','wheel'] as const)renderer.domElement.addEventListener(type,forgetLocation,{passive:true});
+window.addEventListener('keydown',e=>{
+ if(!['Tab','Shift','Control','Alt','Meta'].includes(e.key)&&!(e.target as HTMLElement).matches('input,select,textarea,button'))forgetLocation!();
+});
+for(const id of ['#navigation','#tour'])document.querySelector(id)!.addEventListener('change',forgetLocation);
 const weather=document.querySelector<HTMLSelectElement>('#weather')!;
 const currentView=()=>({position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,
  date:dateInput.value||'2026-06-21',hour:+timeInput.value,weather:weather.value});
@@ -828,7 +844,7 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{
 // restored context starts again: reload at the same view (the share link
 // keeps the place, date, hour and weather). At most once in ten seconds.
 renderer.domElement.addEventListener('webglcontextrestored',()=>{
- if(ready)history.replaceState(null,'',viewLink(currentView()));
+ if(ready&&!located)history.replaceState(null,'',viewLink(currentView()));
  let last=0;
  try{last=Number(sessionStorage.getItem('context-reload'))||0;}catch{ /* Storage can be off. */ }
  setTimeout(()=>{
