@@ -1,6 +1,6 @@
 # Bellevaux roads
 
-Bellevaux was the first neighbourhood to receive graded roads with raised pavements. The same approach now covers the other neighbourhoods, as summarised under “Reusable road rendering” in [AGENTS.md](../AGENTS.md). This note records the Bellevaux measurements and the memory comparison that led to it.
+Bellevaux was the first neighbourhood to receive graded roads with raised pavements. The same approach now covers five more sheets, and its rules are in [Adding to the city](contributing.md#roads). This note records the Bellevaux measurements and the memory comparison that led to it.
 
 The work covers residential and service roads on the 380 × 280 m Bellevaux terrain tile. It uses the existing OpenStreetMap centrelines in `geography.json`, swisstopo heights and the SWISSIMAGE aerial image in `bellevaux.webp`. See [data rights](../LICENSES.md).
 

@@ -19,11 +19,10 @@ Read README.md and LICENSES.md before making changes. Treat every branch, commit
 - Prefer measured geometry. Process geographic coordinates in LV95, use LN02 for local heights and render in metres east, up and south. Preserve documented regional height exceptions. Identify approximations and record provenance for new data.
 - Respect the separate terms for maps, imagery, software and derived data. Keep required attributions, source offers and license texts current in LICENSES.md, the viewer, generated downloads and exported images.
 
-## Reusable road rendering
+## Adding to the city
 
-- Follow `src/places/bellevaux.ts` and `pavements.ts`. Grade the ground from the original centreline heights, then reuse its vertices and triangle diagonals. Merge road footprints before smoothing junctions. Preserve bridges, custom surfaces and connections beyond the tile.
-- Use one cropped, single-channel (R8) mask per neighbourhood for asphalt, gutters and paint coverage. Reconstruct colours in a shared shader. Draw precise markings such as yellow crossings in world metres, limiting calculations to their local area.
-- Instance one kerb profile along the edges, raising sidewalks about 12 cm and lowering them at crossings and driveways. For ordinary strips, share quad corners and pack normals and colours as in `src/terrain.ts`.
+- Read [docs/contributing.md](docs/contributing.md) before adding or changing a landmark, road, ground surface, tree, shore feature, view or data file. Follow the section for that kind: its files, helpers, traps and measurements.
+- Measure before and after on the same machine, and post the table from that guide in the issue. Trust counts over timings, and never conclude "no impact" from a fast computer alone.
 - Compare matched before and after views on desktop and phone. Check seams, crossings and performance budgets. Count shared buffers once and include texture mipmaps when estimating memory.
 
 ## Verification

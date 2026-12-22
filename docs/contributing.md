@@ -1,0 +1,350 @@
+# Adding to the city
+
+This page says what you can add to Neuchâtel 3D, which files to touch, and what to measure so the city stays fast. Read the first half once. Then read only the section for the kind of change you are making.
+
+[AGENTS.md](../AGENTS.md) holds the workflow and privacy rules. [Development notes](development.md) explain how to run, build and test. [What is measured](sources.md) records where each place comes from.
+
+## What you can add
+
+| Kind | Examples | Section |
+| --- | --- | --- |
+| Landmarks | a new building's details, a richer façade, a phone version | [Landmarks](#landmarks) |
+| Roads | a street, a crossing, a roundabout, a bridge deck | [Roads](#roads) |
+| Ground | paths, stairs, retaining walls, rail beds, vineyards, fields, park colour | [Ground surfaces](#ground-surfaces) |
+| Trees | measured trees, trees of one place, a garden | [Trees and planting](#trees-and-planting) |
+| Water | a quay, a jetty, a boat, anything seen in the lake | [Water and shore](#water-and-shore) |
+| Views | a new view, a walk stop, a translated word | [Views, walks and words](#views-walks-and-words) |
+| Data | a new map extract, image or height grid | [Source data](#source-data) |
+
+Three things stay as they are.
+
+- **Measured positions and heights.** Building volumes and terrain come from the Swiss survey, and road centrelines from OpenStreetMap. Add detail on them, never move them to look better.
+- **No bundled photographs.** Reference photographs stay outside the project. Link them in the source note.
+- **Original rendering.** Write your own geometry and shaders. See the inspiration credits in the README.
+
+## The path of a change
+
+1. Find or open a GitHub issue. Say what you will add and which views show it.
+2. Branch from `development`. Run `npm ci`, `npx playwright install chromium`, `npm run build` and `npm test` once before changing anything, on a computer with a graphics chip. Keep the printed numbers and capture the views you will change. They are your "before".
+3. Make the change. The sections below list the files for each kind.
+4. Record where it comes from. Put the measurements, the interpretations and the reference links in [sources.md](sources.md) or in the note of that place. Mark an approximation in the code with a one-line comment that uses a word such as "interpreted", "approximate" or "inferred".
+5. Build and test again. Look at the result on desktop and as a phone, in light and dark.
+6. Fill in the [before and after table](#what-to-measure) and post it in the issue.
+
+New source files in `src/`, `src/places/` and `scripts/*.py` are bundled into the downloadable map source automatically. So are the JSON files in `public/data/`. Keep private or temporary files out of those folders.
+
+**Seeing the phone version.** Narrowing a desktop window does not switch to the phone renderer. The viewer decides at load, from a touch pointer and a screen whose short side is at most 600 px. Use the browser's device emulation with touch, then reload, or use a real phone.
+
+## Rules that keep it fast
+
+- **Reuse the shared finishes.** A place draws with six shared finishes (solid, pane, glass, lamp, leaves, asphalt). Each becomes one merged mesh, and materials are shared across the whole city. A new material or texture adds a draw call, and often a shader, for everyone.
+- **Colour by vertex.** Use a colour value, not a new image. Reuse the shared colours in `src/places/kit.ts` where they fit.
+- **Repeat shapes.** The build stores each distinct shape once. Many boxes of one shape cost little. Many slightly different shapes cost a lot.
+- **Keep small parts near-only.** Glazing bars, shutter slats, railings and fittings belong inside `k.fine(...)`. On desktop they are drawn only when the camera is close, except at the highest quality, which shows everything.
+- **Keep code small.** Every landmark and road rule ships in the one main script, and that script is close to its size limit. Prefer a table of numbers and one loop to many hand-written lines.
+- **Draw each thing once.** Count shared buffers once. Instance repeated objects, as the kerbs and the trees do.
+- **Think of the phone.** A phone downloads less, builds landmark detail only near the camera, and uses half-size road masks. Check that your change still reads there.
+- **Remember the lake.** Anything visible in the reflection is drawn twice.
+
+## What to measure
+
+Post this table in the issue, with the numbers from before and after your change. `npm test` prints the frame counts exactly, and the site, compressed script and startup sizes rounded. For exact file sizes, read the files in `dist/`. Add the rows named in your section.
+
+| Measure | Printed by | Before | After |
+| --- | --- | --- | --- |
+| Main script, bytes and compressed | `dist/assets/`, `check-budgets` | | |
+| Each data or pack file you changed, bytes | `dist/` | | |
+| Site total, bytes | `check-budgets` | | |
+| Startup files and bytes, desktop and phone | `check-performance` | | |
+| Settled frame at lake and panorama, desktop and phone: draw calls, triangles, geometry bytes, textures, texture pixels | `check-performance` | | |
+| Rows for your kind of change | see your section | | |
+| Movement test on a real device, when the change draws more | Settings → Performance → Run test | | |
+
+### Which numbers to trust
+
+- **Counts first.** Draw calls, triangles and bytes barely change between runs of one build. Timings differ by several milliseconds from run to run.
+- **Timings need pairs.** To claim a speed gain or loss, alternate before and after in the same session, at least five pairs, and show the range as well as the middle value.
+- **A scripted browser cannot see the graphics chip.** The time between frames in a hidden browser hides what drawing costs. A share of "slow frames" from such a run is not what a person sees.
+- **Use the movement test for drawing cost.** It keeps the graphics chip busy and measures frames back to back at three places, then drags the view and counts late frames. Run it in a visible window on the device you care about.
+- **A fast computer hides the cost.** On a strong desktop, landmark detail can cost well under a millisecond per frame. On a light laptop or a phone the same detail is a real share of the frame. Never write "no impact" from a fast machine alone.
+- **Totals are upper bounds.** Scene-wide triangle counts include what is off screen.
+- **Buffer bytes are a floor.** Real memory is higher than the sum of the buffers.
+- **The emulated phone is your computer.** It has the phone's screen size and code path, with your computer's chip. Only a real phone shows phone speed.
+
+### What the checks do not catch
+
+Know these gaps. Passing `npm test` does not prove a change is cheap.
+
+- **No close-up is measured.** The frame limits cover two wide views, lake and panorama. A heavy landmark can pass them. Report the numbers of its own view yourself.
+- **No limit on always-drawn landmark detail.** Nothing fails when detail that should be near-only is drawn at every distance.
+- **A missing translation usually fails nothing.** The viewer shows the English text. The tests check only a handful of fixed strings.
+- **A new view name is not checked for length**, unless a test opens it.
+- **Several checks are not part of `npm test`**: `road-coverage`, `check-crossings`, `check-serrieres`, `check-lemail`, `check-harbour`, `check-restoration`, `journey-metrics.test` and the Python `validate-*` scripts. Run the ones your section names.
+
+## When a limit must move
+
+A check fails above its limit, or when a built file has no limit yet. First try to make the change smaller. If the growth is justified, record new limits as [Development notes](development.md) describe: `node scripts/check-budgets.mjs --update` or `node scripts/check-performance.mjs --update`. Never edit a number by hand.
+
+`--update` rewrites every limit that script owns, not only yours, from the current build plus a small margin. So run it on a normal build of your branch, without experiment switches, and read the whole diff of `perf-budgets.json` before committing. A limit that moved for a reason you cannot explain is a finding, not noise.
+
+Say why in the commit, in one line that names what grew and what stayed the same, for example "Allow measured paving and bridge download sizes within unchanged frame limits". When your change makes something smaller, tighten the limit the same way in the same commit.
+
+## Landmarks
+
+A landmark is one function that draws detail on top of a surveyed building. `src/places/ofs.ts` is a short, complete example.
+
+**Files to touch**
+
+- `src/places/<id>.ts`: the function. It receives a kit and calls `k.box`, `k.post`, `k.bar` and the helpers below.
+- `src/places/index.ts`: import it and add it to `makers`. The key must equal the view id, or the function never runs.
+- `src/stages.json`: one row per view, with `id`, `name`, `eye`, `target`, `fov` and `hour`. The row creates the `#id` link and the menu entry.
+- `src/destinations.ts`: add the id to one area, so it appears on that area's page.
+- `src/places/architecture.ts`: add the id to `staticPlaces`. The build then prepares its shapes in advance. Without this the landmark is built at startup on every device.
+- `scripts/check-packed.mjs`: add the id to the list of landmarks that must be present.
+- `docs/sources.md`: the reference link and what is interpreted.
+- As needed: `src/locale.ts` for a new translated word, `src/buildings.ts` to recolour or simplify the surveyed shell under your detail, the limestone list in `kit.ts`, `src/places/distantFacades.ts` for a far version on phones, and `signs()` in `index.ts` for clocks, flags and signs.
+
+**Helpers to reuse**
+
+- `front(k, a, b, L => …)` in `craft.ts` sets a frame along one wall. Local x runs along the wall, +z faces the viewer, units are metres. The order of the two corners sets which side is outside.
+- `sash` and the other window helpers in `craft.ts`.
+- `strip` and `walk` in `ground.ts` for paving. `k.trees.push([x, z, size])` for trees. `k.lamp` for lamps.
+- `k.height(x, z)` for the ground height.
+- `k.fine(local => …)` for near-only parts.
+
+**Traps**
+
+- A prepared landmark may only contain kit geometry. A custom object fails the build. Attach clocks, flags, signs and textures in `signs()`.
+- Use `k.random()`, never `Math.random`. The prepared shapes must equal what a device builds live when the download is late, and the build cannot detect a difference between two runs.
+- Do not create a canvas or touch the page at the top of a file. Do it inside a function.
+- If the landmark regrades the ground, call its grading from `gradePlaces`, which the build and the viewer share.
+- On a phone, detail is built for at most six places within about 185 m of the camera, nearest first, one place per frame. A heavy landmark makes the arrival stall.
+- On a phone, near-only parts are built together with the rest. `k.fine` saves nothing there, so keep the total small.
+- Ordinary development views build landmarks live. With `?performance=1` they use the prepared shapes, which are refreshed only when the development server restarts.
+
+**What to measure**
+
+- Main script and `architecture.pack` sizes.
+- Draw calls and triangles of the landmark's own view, on desktop and as a phone. Open the view with `?performance=1` and copy the report.
+- How many triangles are near-only and how many are always drawn. Always-drawn detail is the part that costs at every distance.
+- As a phone, the arrival: fly to the view from elsewhere and check that the detail appears without a visible stall.
+- For a large landmark, the movement test before and after on a light laptop or a real phone.
+
+## Roads
+
+Roads are drawn in three ways. Know which one covers your street before changing it.
+
+1. **Graded sheets with a mask.** A neighbourhood's ground is graded from the centreline heights, and one mask stores asphalt, gutter and paint. This is the most detailed way. The code is `src/places/bellevaux.ts`, and [Bellevaux roads](bellevaux.md) records the first one.
+2. **The city-wide network.** Every other mapped street is a ribbon with kerbs, drawn by `src/places/network.ts` with no mask.
+3. **Older painted sheets** in the centre: `streets.ts` with `lanes.json`, and `giratoires.ts` for roundabouts.
+
+**Files to touch**
+
+- A street in a graded sheet: one `district(...)` line in `bellevaux.ts`, with the name, the OpenStreetMap way ids and the bounds.
+- A street in a western inset: nothing, `westRoads.ts` picks its ways. Exceptions go in `customWest` and `protectedWest`.
+- A street elsewhere: nothing, the network derives its width and footway from the mapped kind. Corrections go in the per-way lists of `centralRoads.ts` and `eastRoads.ts`.
+- A new graded sheet: also add its name and mask size to `sizes` in `scripts/check-performance.mjs`.
+- A new inset tile: `python scripts/district.py NAME x z w h` (x and z must be 10 more than a multiple of 20, w and h multiples of 20; the western road selection expects 380 × 280 m), the name in `districtNames` in `src/geography.ts`, an aerial image `public/data/NAME.webp`, and an entry in `origins` in `westRoads.ts`.
+- Crossings: `scripts/crossings.py` prints `src/places/crossingData.ts` from a map extract kept outside the project.
+- Bridges: the network and the automatic western selection skip bridge and tunnel ways, but a `district(...)` line draws every id you list, so leave them out. Decks are in `westBridges.ts`, `vauseyon.ts` and `serrieresWater.ts`. Add a new deck to `decks` in `scripts/road-coverage.mjs`.
+
+**Helpers to reuse**
+
+- `roadOffsets` and `streetMesh` in `src/terrain.ts`. Pack normals and colours as that file does.
+- The `Pavements` class in `pavements.ts`: one kerb profile, instanced along the edges, in one draw call.
+- `roadCanvas` in `src/phone.ts`, which halves a mask on phones.
+- `crossingRamp`, `crossingUniform` and `crossingPaint` in `crossings.ts`.
+- `mappedSheet` and `sheetMaterial` in `streets.ts`; `strip`, `walk` and `sidewalk` in `ground.ts`.
+
+**Rules for a graded sheet**
+
+- Grade the ground from the original centreline heights, then reuse the terrain's vertices and triangle diagonals.
+- Merge the road footprints before smoothing the junctions.
+- Use one cropped, single-channel mask per neighbourhood. The values are 0 outside, 96 gutter, 128 asphalt and higher for paint. The shared shader rebuilds the colours.
+- Draw precise markings such as yellow crossings in world metres, and limit the work to their local area.
+- Raise pavements about 12 cm and lower them at crossings and driveways.
+- Preserve bridges, custom surfaces and connections beyond the tile.
+
+**Traps**
+
+- The order in `src/main.ts` decides which system owns a way: grading first, then the sheets, then the network, then bridges. Changing the order moves streets from one system to another.
+- Many seam fixes are tied to a way id or an exact coordinate. Regenerating `geography.json` with changed ids silently drops them. Compare the seams after any data refresh.
+- At a tile edge, heights blend into the city grid over the last 20 m. Check every street that leaves the tile.
+- A crossing changes the kerb as well as the paint, because the kerb drops there.
+- A crossing outside the street grid stops the viewer with an error. A crossing more than 1.5 m from a road node stops `crossings.py`.
+- Surfaces sit at fixed small heights above the ground so they do not flicker. Keep their order when adding a layer.
+- Phone masks are half size, with wider paint strokes. Look at the paint as a phone.
+- `check-performance` checks each named sheet's mask format, size and mipmaps, that it shares the terrain's positions, and that its pavements are instanced.
+
+**What to measure**
+
+- Main script size, and the map source size, which grows with every source change.
+- Textures and texture pixels of the settled frame. A new mask adds both. Include the mipmaps when you estimate memory.
+- Geometry bytes. A kerb segment should cost its instance data only.
+- `node scripts/road-coverage.mjs` after any road change. It fails on a mapped motor road that nothing accounts for, and on a gap of more than 5 cm where a sheet meets the network.
+- `node scripts/check-crossings.mjs` after a build, when crossings change.
+- Matched before and after views on desktop and phone, with a look at seams and crossings.
+
+## Ground surfaces
+
+**Files to touch**
+
+- Paths: any mapped footway, path or cycleway that nothing else owns is drawn automatically. To change how one looks, add its id in `src/places/paths.ts`.
+- Stairs: `citySteps.ts` fits them to the slope from the mapped axes.
+- Retaining walls: the table in `retaining.ts` comes from `python scripts/retaining.py`, fed a map extract kept outside the project.
+- Rail beds: `src/rail.ts`, from the railways in `geography.json`.
+- Vineyards and fields: vineyard outlines come from `vegetation.json`. `vines.ts` draws three detailed parcels. `fieldRows.ts` draws rows on selected outlines and on blocks traced by hand; add a row direction or a traced block there.
+- Park, wood and field colour: one coarse mask in `src/greenMask.ts`, coloured by `src/green.ts`.
+- Squares: `public/data/historic-surfaces.json`, written by `scripts/historic-surfaces.py`.
+- The castle hill: `src/hillGround.ts` with its own paving mask, written by `scripts/prepare-hill.py`.
+
+**Helpers to reuse**
+
+- Two existing batches, so that nothing adds a draw call: paths and rail beds go into the street mesh the roads use, stairs and walls into `Pavements` (`Pavements.add`, `breakPath`).
+- `roadOffsets` and `ground.height`.
+- `groundCover` in `green.ts`, and `walk` and `strip` in `ground.ts`.
+
+**Traps**
+
+- Some parcels are recognised by the exact coordinates of their first corner. A data refresh that moves that corner silently loses the detail.
+- Paths inside an inset tile are skipped unless marked `inset`.
+- Stairs keep a plain landing where there is not enough clear ground.
+- The green mask must not clear land above tunnels.
+- Rail beds treat a few ways as covered and keep the station bed clear. `scripts/rail.test.mjs` guards the joins, the street cuts and the gaps.
+
+**What to measure**
+
+- Main script and map source sizes.
+- Geometry bytes and triangles of the settled frame. Draw calls should not change.
+- `scripts/rail.test.mjs` runs inside `npm test`. No check covers paths, stairs, walls or field rows, so compare matched before and after views of each area you touched.
+- After regenerating a data file, the matching `scripts/validate-*.py`.
+
+## Trees and planting
+
+Trees come from three places.
+
+1. **Measured city trees** in `public/data/vegetation.json`, from swisstopo LiDAR. `scripts/city-trees.py` writes them from tiles kept outside the project. They are drawn by `src/vegetation.ts` as instanced crowns and trunks.
+2. **Trees of one place.** A landmark adds `k.trees.push([x, z, radius])`. They are drawn with the district's trees.
+3. **Hill and district trees** in `public/data/district.json`, from the hand-traced list in `scripts/prepare-district.py`.
+
+Gardens are ordinary places. `jardin.ts` reads the mapped lawn, rows, beds and paths in `jardinData.ts`. `southGarden.ts` is drawn by hand.
+
+**Files to touch**
+
+- To correct measured trees in the centre: the `omit` list in `scripts/pury-trees.py`, then run `city-trees.py` again.
+- To add hand-placed trees: the place file. If the place is built while the viewer runs, also add them to the `custom` lists in `city-trees.py` and `pury-trees.py`, or measured trees appear on top of them.
+- To keep measured trees out of an area with its own planting: the rectangles in `managedPlanting` in `src/vegetation.ts`.
+
+**Helpers to reuse**
+
+- `createCanopyGeometry`, `createLeafTexture` and `leafLight` in `src/foliageGeometry.ts`.
+- `k.trees`, rather than new tree geometry in a place.
+
+**Traps**
+
+- `city-trees.py` needs `laspy[lazrs]`, `scipy` and `Pillow`, which `scripts/requirements.txt` does not list. It also needs `node scripts/prepare-details.mjs` to have run first.
+- `city-trees.py` reads the existing `vegetation.json` and prints the new one. Write the output to a file outside the project, check it, then replace the original. Redirecting straight onto `vegetation.json` empties the file it is reading.
+- The LiDAR tiles are pinned by checksum. Another vintage needs the list updated and the result reviewed.
+- Each measured city tree is shaped from its position, so neighbours stay the same when one tree changes. District and place trees share one sequence instead, so adding one changes the trees after it.
+- `check-packed` requires more than 57,000 trees in the vegetation layer, counting measured, mapped and filler trees together, and checks that crown detail returns at rest.
+- Phones draw fewer leaf sprays on far crowns and use larger patches. Check the look as a phone.
+
+**What to measure**
+
+- `vegetation.json` and its pack, the map source and the site total. The pack is downloaded at startup on both devices.
+- Triangles, draw calls and geometry bytes of the settled frame, on both devices.
+- The tree count before and after.
+
+## Water and shore
+
+The lake is one mirror surface just above 429 m, which is height zero in the scene. The reflection is a second drawing of the city into a texture.
+
+**Files to touch**
+
+- The surface and its shader: `src/water.ts`.
+- Shore places are ordinary landmarks: `eastShore.ts`, `lakeside.ts`, `littoral.ts`, `galets.ts`, `portQuay.ts`, `breakwater.ts`, `landing.ts`, `serrieresWater.ts`. Follow the [Landmarks](#landmarks) list for them.
+- The harbour: `harbour.ts`. Rocks: `portRocks.ts`, one instanced rock. The moored steamer: `portSteamer.ts`. The sailing steamer: `src/steamer.ts`, shown only with Live activity on. Sailing boats: `src/sailing.ts`.
+- Shallows and foam: `public/data/shore-distance.json` and `.bin`, written by `scripts/build-shore-distance.py` and checked by `scripts/validate-shore-distance.py`. Rebuild both when the shoreline changes.
+- What the moving reflection leaves out: the list of names in `src/main.ts` near `reflectionExtras`.
+
+**Helpers to reuse**
+
+- `lakeShape` in `breakwater.ts`, the outline of the lake as drawn.
+- The kit and its finishes, as for any landmark.
+
+**Traps**
+
+- Everything in the reflection is drawn twice. A new place is in the reflection automatically. While the view moves, roads and a few named detail groups are left out, and on desktop so are places far from the camera. The highest quality mirrors everything on every frame. Add a new always-drawn detail group to that list when it does not need to be mirrored in motion.
+- The reflection is redrawn less often while moving and when frames are late. Check a new shore object in motion and at rest.
+- The reflection texture is 512, 1024 or 1536 pixels depending on quality, and larger for an exported image. Phones start on the smallest.
+- Terrain points under the water are held at least 0.7 m below the surface. Keep quays, rocks and bridge piers consistent with that.
+- A shore-distance file of the wrong size prints a console warning in the viewer and leaves the shallows flat. It also stops `check-packed`.
+
+**What to measure**
+
+- All counts of the settled frame at lake and panorama, on both devices. Remember that mirrored geometry counts twice.
+- Main script, `architecture.pack` and the shore-distance pack.
+- `node scripts/check-serrieres.mjs` when you touch the Serrières stream or its bridges. It checks the bed margin and the bridge clearance.
+- The movement test, when you add much to the waterfront. The harbour is one of its three places.
+
+## Views, walks and words
+
+**Files to touch**
+
+- A view: one row in `src/stages.json`. Choose `eye`, `target` and `fov` by hand: frame the view in the viewer, use the share link to read the numbers, then round them. `hour` sets the light. Nothing checks a row, so open `#id` and look.
+- The Places page: the id in one area of `src/destinations.ts`. An id in no area still appears in "All views" and in search, but on no area page. Views whose names share the text before ` · ` are grouped as one landmark. A thumbnail needs `public/places/<id>.webp` and the id in `pictures`.
+- A walk stop: an entry in `src/stories.ts` whose key equals a view id, with a name, a source link and text in English, French, German and Italian. The title shown is the part of the view name before ` · `, and the source link must use https. Add the stop to the route there and to the same list in `scripts/check-walks.mjs`.
+- A word: `src/locale.ts` maps an English key to French, German and Italian. View names are split on ` · ` and each part is translated if it has a key. Official place names stay as they are, on purpose.
+- Other text: `src/findLocale.ts` for search, `index.html` for startup, `public/credits.html` for credits.
+
+**Traps**
+
+- A missing translation shows English and usually fails no test. Check all four languages yourself.
+- A label that is too long fails only where a test opens it, at 320 px. Check a new view name in Places at that width in the longest language, usually German.
+- The walk and Les Parcs tests fly to the eye in `stages.json` and check what is visible there. After moving such an eye, run them and look at the framing again.
+- A share link is ignored when the view is closer than 8 m or farther than 25 km from its target, or when the field of view is outside 5 to 150 degrees.
+
+**What to measure**
+
+- Compressed main script size.
+- `check-languages`, `check-find`, `check-parcs` and `check-walks`, all part of `npm test`.
+- Bytes and pixels of a new thumbnail.
+- The view at 320 px in four languages, light and dark.
+
+## Source data
+
+Coordinates are processed in LV95 and heights in LN02. A scene position is x = E − 2,561,200, z = 1,204,500 − N and y = height − 429, in metres. Regional heights outside Switzerland and Liechtenstein keep their own reference and are not used for city foundations; `public/data/REGIONAL_CREDITS.txt` states this.
+
+**Files to touch**
+
+- The script that writes the file, in `scripts/` or `scripts/download/`, with a matching `scripts/validate-*.py`. Run Python from `.venv`, with the packages in `scripts/requirements.txt`.
+- The data file in `public/data/`. Raw downloads and caches stay outside the project. Some older scripts still expect a local `data/raw/` or `data/cache/`, which Git ignores; never commit their contents.
+- `src/packed.json`, when the file should be compressed for download. Load it through `cityJson` or `cityData` in `src/cityData.ts`, which fall back to the plain file. A direct `fetch` bypasses both.
+- The limits: every built file needs one. An image needs bytes and pixels. An image in `public/data/` also gets a smaller phone copy at build time, which needs the same two. A file loaded at startup must also be in the startup list. Record them with `--update`.
+- The credits, in every place they appear: `LICENSES.md`, `public/credits.html` in four languages, the viewer's credit line and the exported image credit in `src/main.ts`, the Places footer in `src/destinations.ts`, and the attribution text in `scripts/attribution.mjs`.
+
+**What is published automatically**
+
+`scripts/attribution.mjs` builds the downloadable map source from local files, not from Git.
+
+- `.json` files directly in `public/data/` are included. A stray private file there is published.
+- `.bin` and `.png` files are included only when named in that script. Add a new one there if it is part of the map source.
+- `.jpg` and `.webp` files are not included.
+- `.ts` files in `src/` and `src/places/` are included, except three named in that script. So are `.py` files in `scripts/` and `scripts/download/`, and three named `.mjs` scripts.
+
+Build releases from a clean checkout, and inspect `dist/` and its downloads.
+
+**Traps**
+
+- The build checks that every packed file unpacks to exactly the original. An unexpected file in the generated folder stops it.
+- Code elsewhere recognises some features by way id or exact coordinates. After refreshing `geography.json` or `vegetation.json`, compare road seams, vineyards and fields.
+- A data file with no limit fails `check-budgets`. A new startup download fails `check-performance`.
+- Respect the separate terms of each source. Keep the required credit visible in the viewer and on exported images.
+
+**What to measure**
+
+- Bytes of the file and of its pack, and pixels of an image and of its phone copy.
+- Startup files and bytes on both devices, when it loads at startup.
+- Site total and map source size.
+- `npm run benchmark:loading` when a startup download changes. It compares first and return visits on a simulated phone and desktop connection.
+- The `validate-*` script of the file.
