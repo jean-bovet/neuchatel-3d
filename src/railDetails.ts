@@ -46,8 +46,10 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
    const l=(side*.7175-.04)/1.78,r=(side*.7175+.04)/1.78;
    face(corner(a,l,.012),corner(a,r,.012),corner(b,r,.012),corner(b,l,.012),steel);
   }
-  // The three tracks over La Boine share one deck below.
-  if(a.deck&&b.deck&&!(a.x>40&&a.x<78&&a.z< -467&&a.z> -484)){
+  // Each group of three tracks above the road and path shares a slab.
+  const common=a.x>40&&a.x<78&&a.z< -467&&a.z> -484||
+   a.x>103&&a.x<116&&a.z< -498&&a.z> -517;
+  if(a.deck&&b.deck&&!common){
    for(const side of [-1,1]){
     face(corner(a,side,-.04),corner(b,side,-.04),corner(b,side,-.68),corner(a,side,-.68));
     line(corner(a,side,.75),corner(b,side,.75));
@@ -149,7 +151,7 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   }
  }
  function finish(){
-  // Approximate skew decks and returns over the two La Boine passages.
+  // Approximate skew decks and returns over the passages.
   // Corners follow the outer track axes, with clearance for both kerbs.
   function underpass(corners:number[][],top:number,base:number,dx:number,dz:number){
    const at=(i:number,h:number):Point=>[corners[i][0],h,corners[i][1]];
@@ -177,6 +179,7 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   }
   underpass([[36,-470],[58,-485],[84,-481],[58,-463]],49.08,40,12,-8.3);
   underpass([[-2.2,-427],[1,-428.3],[-4.9,-442.8],[-8.1,-441.5]],48.64,42,7,-4);
+  underpass([[107,-495],[111,-497],[115.9,-521],[111.9,-519]],49.48,41,8,-4.5);
   // Retain both sides of the lower line under the short road span.
   const cut:Frame=(u,h,d)=>[1895.08+.931*d+.364*u,35.63+h+Math.max(-.032*d,.015*d),-1330.52-.364*d+.931*u];
   for(const s of [-1,1])wall(cut,s,[[-56,5.2,.5,2],[-43,3.2,3.5,4.2],[-24,2.84,4.7,4.5],

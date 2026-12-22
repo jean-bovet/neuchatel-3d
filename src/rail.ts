@@ -9,27 +9,34 @@ const tagged=(s?:string)=>s&&s!=='no'&&s!=='0';
 
 // Only expose mapped tunnels with a graded floor and an authored roof.
 export function hiddenTunnel(r:Geography['roads'][number]){
- return tagged(r.tunnel)&&r.id!==684786144&&r.id!==40033754;
+ return tagged(r.tunnel)&&r.id!==684786144&&r.id!==40033754&&r.id!==1149633896;
 }
 
-// La Boine. The 4 m DTM mixes the railway crest into the road below.
-// Approximate both floors from the flanking LN02 samples. Include one
+// The 4 m DTM mixes the railway crest into the roads below.
+// Approximate floors from the flanking LN02 samples. Include one
 // interpolation cell beyond the walks, then blend back into the banks.
-export function gradeBoine(t:TerrainGrid){
+export function gradeUnderpasses(t:TerrainGrid){
  const dx=t.width/(t.columns-1),dz=t.depth/(t.rows-1);
- for(let j=Math.max(0,Math.ceil((-496-t.minZ)/dz));j<t.rows;j++){
+ for(let j=Math.max(0,Math.ceil((-537-t.minZ)/dz));j<t.rows;j++){
   const z=t.minZ+j*dz;
   if(z> -415)break;
   for(let i=Math.max(0,Math.ceil((-16-t.minX)/dx));i<t.columns;i++){
    const x=t.minX+i*dx;
-   if(x>100)break;
+   if(x>126)break;
+   const k=j*t.columns+i;
+   if(x>98){
+    // Chemin du Pertuis-du-Sault climbs north between the portals.
+    const offset=Math.abs(x-108.9+.2*(z+496.13));
+    const w=Math.min(1,(7-offset)/2,(-485-z)/7,(z+536)/9);
+    if(w>0)t.heights[k]+=w*(429+44.1-.092*(z+496.13)-t.heights[k]);
+    continue;
+   }
    const path=x<12;
    const offset=path?Math.abs(x+.71-.383*(z+427.58)):
     Math.abs(z+476.66-.05*(x-43.8)-.212*Math.max(0,x-59.93)-.37*Math.max(0,x-78.67));
    const w=path?Math.min(1,(7-offset)/2,(-419-z)/5,(z+447)/4):
     Math.min(1,(13-offset)/4,(x-26)/10,(96-x)/9);
    if(w<=0)continue;
-   const k=j*t.columns+i;
    const h=path?43.4-.075*(z+422):44-.073*(x-43.8);
    t.heights[k]+=w*(429+h-t.heights[k]);
   }
@@ -364,7 +371,8 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
    };
    // The shoulders above the two Boine cuts rest on the common deck.
    // Do not hang a vertical skirt through either opening.
-   const supported=row.deck||x>29&&x<91&&z< -458&&z> -493||
+   const supported=row.deck||x>99&&x<123&&z< -494&&z> -524||
+    x>29&&x<91&&z< -458&&z> -493||
     x> -14&&x<5&&z> -445&&z< -430;
    vertex(1,supported?y-.05:left+.065);
    if(!compact){

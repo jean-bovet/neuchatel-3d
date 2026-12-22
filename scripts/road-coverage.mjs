@@ -86,7 +86,7 @@ try{
  // A tunnel tag alone used to pass the audit even when no road was drawn.
  // Check the emitted surface, clear opening and supporting slab separately.
  const bridges=roads.getObjectByName('Railway bridges and portals');
- for(const [id,width,clearance] of [[684786144,3.3,4],[40033754,.85,2.35]]){
+ for(const [id,width,clearance] of [[684786144,3.3,4],[40033754,.85,2.35],[1149633896,.7,2.35]]){
   const {points}=g.roads.find(r=>r.id===id);
   assert.ok(uncovered(id,location(points).m)<.05,`Missing passage ${id}`);
   let covered=0;

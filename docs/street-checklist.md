@@ -121,7 +121,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin du Gîte · 2034 Peseux · 1 mapped
 - [ ] Chemin du Joran · 2000 Neuchâtel · 1 mapped
 - [ ] Chemin du Paradis · 2036 Cormondrèche · 0 mapped
-- [ ] Chemin du Pertuis-du-Sault · 2000 Neuchâtel · 13 mapped
+- [x] Chemin du Pertuis-du-Sault · 2000 Neuchâtel · 13 mapped · Railway passage restored, see [sources](sources.md).
 - [ ] Chemin du Petit-Catéchisme · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin du Petit-Pontarlier · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin du Pré-Girard · 2067 Chaumont · 0 mapped
