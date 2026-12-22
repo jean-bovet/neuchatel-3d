@@ -1,0 +1,454 @@
+# Neuchâtel street checklist
+
+Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtliches-verzeichnis-der-strassen), © swisstopo, municipality 6458, retrieved 2026-12-23. Counts match names exactly in the viewer’s road extract (© OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright)). A match can cover only part of a street or refer to a namesake in another locality. Zero means the name needs checking or falls outside the model. Check off a street only after visual and performance review.
+
+## Streets
+
+- [ ] Chaussée de la Boine · 2000 Neuchâtel · 4 mapped
+- [ ] Chemin de la Boine · 2000 Neuchâtel · 5 mapped
+- [ ] Allée des Frênes · 2067 Chaumont · 0 mapped
+- [ ] Avenue Beauregard · 2036 Cormondrèche · 0 mapped
+- [ ] Avenue DuPeyrou · 2000 Neuchâtel · 1 mapped
+- [ ] Avenue Edouard-Dubois · 2000 Neuchâtel · 3 mapped
+- [ ] Avenue Fornachon · 2034 Peseux · 2 mapped
+- [ ] Avenue Jean-Jacques-Rousseau · 2000 Neuchâtel · 1 mapped
+- [ ] Avenue Soguel · 2035 Corcelles NE · 0 mapped
+- [ ] Avenue de Bellevaux · 2000 Neuchâtel · 2 mapped
+- [ ] Avenue de Clos-Brochet · 2000 Neuchâtel · 3 mapped
+- [ ] Avenue de la Gare · 2000 Neuchâtel · 10 mapped
+- [ ] Avenue des Alpes · 2000 Neuchâtel · 7 mapped
+- [ ] Avenue des Cadolles · 2000 Neuchâtel · 4 mapped
+- [ ] Avenue des Portes-Rouges · 2000 Neuchâtel · 1 mapped
+- [ ] Avenue du Mail · 2000 Neuchâtel · 6 mapped
+- [ ] Avenue du Premier-Mars · 2000 Neuchâtel · 19 mapped
+- [ ] Avenue du Vignoble · 2000 Neuchâtel · 2 mapped
+- [ ] Chaussée Isabelle-de-Charrière · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin Gabriel · 2034 Peseux · 2 mapped
+- [ ] Chemin Henri-Spinner · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin Le Merveilleux · 2067 Chaumont · 2 mapped
+- [ ] Chemin Maîtreta · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin Principal · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin Vert · 2036 Cormondrèche · 0 mapped
+- [ ] Chemin de Bel-Air · 2000 Neuchâtel · 4 mapped
+- [ ] Chemin de Belleroche · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin de Biolet · 2042 Valangin · 1 mapped
+- [ ] Chemin de Bosseyer · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin de Casse-Bras · 2000 Neuchâtel · 5 mapped
+- [ ] Chemin de Chantemerle · 2035 Corcelles NE · 2 mapped
+- [ ] Chemin de Chantemerle · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin de Closel · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin de Gratte-Semelle · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin de Maujobia · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin de Mont-Riant · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin de Pierre Gelée · 2034 Peseux · 2 mapped
+- [ ] Chemin de Roqueval · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin de Serroue · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin de Torgueil · 2036 Cormondrèche · 0 mapped
+- [ ] Chemin de Trembley · 2034 Peseux, 2035 Corcelles NE · 1 mapped
+- [ ] Chemin de Trois-Portes · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin de l'Abbaye · 2000 Neuchâtel · 5 mapped
+- [ ] Chemin de l'Orée · 2034 Peseux · 0 mapped
+- [ ] Chemin de la Caille · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin de la Châtelainie · 2000 Neuchâtel · 10 mapped
+- [ ] Chemin de la Chênaie · 2034 Peseux · 2 mapped
+- [ ] Chemin de la Combe-d'Enges · 2067 Chaumont · 0 mapped
+- [ ] Chemin de la Favarge · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin de la Justice · 2000 Neuchâtel · 7 mapped
+- [ ] Chemin de la Papeterie · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin de la Recorbe · 2000 Neuchâtel · 7 mapped
+- [ ] Chemin de la Seigneurie · 2067 Chaumont · 2 mapped
+- [ ] Chemin de la Sorcière · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin de la Source · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin de la Torrée · 2067 Chaumont · 0 mapped
+- [ ] Chemin de la Tour · 2067 Chaumont · 0 mapped
+- [ ] Chemin de la Venelle · 2034 Peseux, 2035 Corcelles NE · 0 mapped
+- [ ] Chemin des Brandards · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin des Carles · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin des Carrels · 2000 Neuchâtel, 2034 Peseux · 2 mapped
+- [ ] Chemin des Cent-Pas · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin des Chèvres · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin des Cibleries · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin des Clos · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin des Cévenols · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin des Ecoliers · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin des Ecureuils · 2067 Chaumont · 0 mapped
+- [ ] Chemin des Grands Ras · 2042 Valangin · 1 mapped
+- [ ] Chemin des Grands-Pins · 2000 Neuchâtel · 6 mapped
+- [ ] Chemin des Grillons · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin des Jardinets · 2034 Peseux · 1 mapped
+- [ ] Chemin des Liserons · 2000 Neuchâtel · 4 mapped
+- [ ] Chemin des Malévaux · 2036 Cormondrèche · 0 mapped
+- [ ] Chemin des Meuniers · 2034 Peseux · 0 mapped
+- [ ] Chemin des Mulets · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin des Patelles · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin des Pavés · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin des Pavés · 2034 Peseux · 3 mapped
+- [ ] Chemin des Perrolets-St-Jean · 2000 Neuchâtel · 0 mapped
+- [ ] Chemin des Petits-Chênes · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin des Prises · 2000 Neuchâtel · 5 mapped
+- [ ] Chemin des Prises · 2034 Peseux · 5 mapped
+- [ ] Chemin des Péreuses · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin des Quatre-Ministraux · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin des Ravines · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin des Ravines · 2034 Peseux · 2 mapped
+- [ ] Chemin des Ravines-Dessus · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin des Ravières · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin des Ribaudes · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin des Rochats · 2036 Cormondrèche · 0 mapped
+- [ ] Chemin des Rouillères · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin des Tires · 2034 Peseux · 0 mapped
+- [ ] Chemin des Trois-Cheminées · 2067 Chaumont · 0 mapped
+- [ ] Chemin des Valangines · 2000 Neuchâtel · 4 mapped
+- [ ] Chemin des Vernets · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin des Vignes · 2035 Corcelles NE · 1 mapped
+- [ ] Chemin des Villarets · 2036 Cormondrèche · 0 mapped
+- [ ] Chemin des Virettes · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin du Barillier · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin du Bois-du-Foux · 2000 Neuchâtel · 0 mapped
+- [ ] Chemin du Chanet · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin du Châble · 2000 Neuchâtel · 22 mapped
+- [ ] Chemin du Château · 2067 Chaumont · 0 mapped
+- [ ] Chemin du Chêne · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin du Clos-des-Auges · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin du Collège · 2042 Valangin · 2 mapped
+- [ ] Chemin du Coq · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin du Crêt-du-Chêne · 2000 Neuchâtel · 2 mapped
+- [ ] Chemin du Cudeau-du-Bas · 2036 Cormondrèche · 0 mapped
+- [ ] Chemin du Cudeau-du-Haut · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin du Fornel · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin du Foyer · 2035 Corcelles NE · 0 mapped
+- [ ] Chemin du Grand-Hôtel · 2067 Chaumont · 0 mapped
+- [ ] Chemin du Gîte · 2034 Peseux · 1 mapped
+- [ ] Chemin du Joran · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin du Paradis · 2036 Cormondrèche · 0 mapped
+- [ ] Chemin du Pertuis-du-Sault · 2000 Neuchâtel · 13 mapped
+- [ ] Chemin du Petit-Catéchisme · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin du Petit-Pontarlier · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin du Pré-Girard · 2067 Chaumont · 0 mapped
+- [ ] Chemin du Pré-Louiset · 2067 Chaumont · 1 mapped
+- [ ] Chemin du Réservoir · 2067 Chaumont · 1 mapped
+- [ ] Chemin du Saut · 2042 Valangin · 1 mapped
+- [ ] Chemin du Signal · 2067 Chaumont · 0 mapped
+- [ ] Chemin du Soleil · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin du Sordet · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin du Stand · 2042 Valangin · 1 mapped
+- [ ] Chemin du Verger au Renard · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin-Vieux · 2000 Neuchâtel · 1 mapped
+- [ ] Cité-Suchard · 2000 Neuchâtel · 1 mapped
+- [ ] Cité-de-l'Ouest · 2000 Neuchâtel · 2 mapped
+- [ ] Croix-du-Marché · 2000 Neuchâtel · 0 mapped
+- [ ] Crêt-des-Racines · 2035 Corcelles NE · 0 mapped
+- [ ] Escalier de l'Immobilière · 2000 Neuchâtel · 5 mapped
+- [ ] Escalier des Bercles · 2000 Neuchâtel · 1 mapped
+- [ ] Escalier du Château · 2000 Neuchâtel · 4 mapped
+- [ ] Escalier du Soleil · 2000 Neuchâtel · 1 mapped
+- [ ] Escalier du Suchiez · 2000 Neuchâtel · 2 mapped
+- [ ] Faubourg de l'Hôpital · 2000 Neuchâtel · 2 mapped
+- [ ] Faubourg de la Gare · 2000 Neuchâtel · 10 mapped
+- [ ] Faubourg du Lac · 2000 Neuchâtel · 6 mapped
+- [ ] Grand'Rue · 2034 Peseux · 1 mapped
+- [ ] Grand'Rue · 2036 Cormondrèche · 1 mapped
+- [ ] Grand-Rue · 2035 Corcelles NE · 0 mapped
+- [ ] Grand-Rue · 2000 Neuchâtel · 0 mapped
+- [ ] Impasse du Queinet · 2035 Corcelles NE · 0 mapped
+- [ ] Le Bourg · 2042 Valangin · 4 mapped
+- [ ] Les Bastides · 2035 Corcelles NE · 0 mapped
+- [ ] Les Scies · 2042 Valangin · 5 mapped
+- [ ] Passage Marval · 2000 Neuchâtel · 3 mapped
+- [ ] Passage Max-Meuron · 2000 Neuchâtel · 1 mapped
+- [ ] Passage Pierre-qui-Roule · 2000 Neuchâtel · 2 mapped
+- [ ] Passage Saint-Jean · 2000 Neuchâtel · 3 mapped
+- [ ] Passage de l'Ancienne-école-normale · 2034 Peseux · 2 mapped
+- [ ] Passage des Arbalétriers · 2000 Neuchâtel · 0 mapped
+- [ ] Passage des Boucheries · 2000 Neuchâtel · 1 mapped
+- [ ] Passage des Corbets · 2000 Neuchâtel · 1 mapped
+- [ ] Passage des Deurres · 2034 Peseux · 3 mapped
+- [ ] Passage des Gerles · 2000 Neuchâtel · 8 mapped
+- [ ] Passage des Greniers · 2000 Neuchâtel · 4 mapped
+- [ ] Passage des Moulins · 2000 Neuchâtel · 1 mapped
+- [ ] Passage du Gor · 2000 Neuchâtel · 1 mapped
+- [ ] Passage du Temple · 2000 Neuchâtel · 1 mapped
+- [ ] Petit-Chemin · 2035 Corcelles NE · 0 mapped
+- [ ] Pont-de-Rugenet · 2035 Corcelles NE · 0 mapped
+- [ ] Promenade de Marthe Robert · 2000 Neuchâtel · 2 mapped
+- [ ] Quai Eugène-Borel · 2000 Neuchâtel · 1 mapped
+- [ ] Quai Jeanrenaud · 2000 Neuchâtel · 5 mapped
+- [ ] Quai Louis-Perrier · 2000 Neuchâtel · 11 mapped
+- [ ] Quai Léopold-Robert · 2000 Neuchâtel · 3 mapped
+- [ ] Quai Max-Petitpierre · 2000 Neuchâtel · 8 mapped
+- [ ] Quai Ostervald · 2000 Neuchâtel · 1 mapped
+- [ ] Quai Philippe-Godet · 2000 Neuchâtel · 12 mapped
+- [ ] Quai Philippe-Suchard · 2000 Neuchâtel · 2 mapped
+- [ ] Quai Robert-Comtesse · 2000 Neuchâtel · 3 mapped
+- [ ] Quai du Port · 2000 Neuchâtel · 3 mapped
+- [ ] Rosemont · 2067 Chaumont · 0 mapped
+- [ ] Route Louis-Perrenoud · 2035 Corcelles NE · 0 mapped
+- [ ] Route de Boudevilliers · 2042 Valangin · 5 mapped
+- [ ] Route de Chaumont · 2067 Chaumont · 2 mapped
+- [ ] Route de Dombresson · 2042 Valangin · 1 mapped
+- [ ] Route de Fenin · 2000 Neuchâtel · 4 mapped
+- [ ] Route de Landeyeux · 2042 Valangin · 0 mapped
+- [ ] Route de Neuchâtel · 2042 Valangin · 4 mapped
+- [ ] Route de Peseux · 2034 Peseux · 0 mapped
+- [ ] Route de Pierre-à-Bot · 2000 Neuchâtel · 17 mapped
+- [ ] Route de Valangin · 2000 Neuchâtel · 7 mapped
+- [ ] Route de la Pistoule · 2036 Cormondrèche · 0 mapped
+- [ ] Route de la Sauge · 2042 Valangin · 4 mapped
+- [ ] Route des Corteneaux · 2034 Peseux · 0 mapped
+- [ ] Route des Falaises · 2000 Neuchâtel · 22 mapped
+- [ ] Route des Gorges-du-Seyon · 2000 Neuchâtel · 2 mapped
+- [ ] Route des Gouttes-d'Or · 2000 Neuchâtel · 0 mapped
+- [ ] Route des Jopesses · 2036 Cormondrèche · 0 mapped
+- [ ] Route des Longschamps · 2000 Neuchâtel, 2068 Hauterive NE · 2 mapped
+- [ ] Route des Niclaudes · 2036 Cormondrèche · 0 mapped
+- [ ] Route des Nods · 2035 Corcelles NE, 2036 Cormondrèche · 0 mapped
+- [ ] Route des Pins · 2035 Corcelles NE · 0 mapped
+- [ ] Route des Plaines-Roches · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Abram-Louis-Breguet · 2000 Neuchâtel · 3 mapped
+- [ ] Rue Alphonse Bourquin · 2035 Corcelles NE · 0 mapped
+- [ ] Rue Arnold-Guyot · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Auguste-Bachelin · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Caselle · 2000 Neuchâtel · 3 mapped
+- [ ] Rue Charles-Edouard-Guillaume · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Charles-Knapp · 2000 Neuchâtel · 3 mapped
+- [ ] Rue Coulon · 2000 Neuchâtel · 2 mapped
+- [ ] Rue Denis-de-Rougemont · 2000 Neuchâtel · 3 mapped
+- [ ] Rue Edmond-de-Reynier · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Edouard-Desor · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Emer-Beynon · 2000 Neuchâtel · 2 mapped
+- [ ] Rue Emer-de-Vattel · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Emile-Argand · 2000 Neuchâtel · 2 mapped
+- [ ] Rue Erhard-Borel · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Ernest-Roulet · 2034 Peseux · 0 mapped
+- [ ] Rue Fleury · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Frédéric-Carl-de-Marval · 2000 Neuchâtel · 2 mapped
+- [ ] Rue Gabriel-Lory · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Georges-Auguste-Matile · 2000 Neuchâtel · 6 mapped
+- [ ] Rue Guillaume-Farel · 2000 Neuchâtel · 2 mapped
+- [ ] Rue Guillaume-Ritter · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Jacques-Louis-de-Pourtalès · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Jaquet-Droz · 2000 Neuchâtel · 2 mapped
+- [ ] Rue Jean-Jacques-Lallemand · 2000 Neuchâtel · 2 mapped
+- [ ] Rue Jean-de-la-Grange · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Jehanne-de-Hochberg · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Jämes-Paris · 2034 Peseux · 3 mapped
+- [ ] Rue Louis-Bourguet · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Louis-Favre · 2000 Neuchâtel · 2 mapped
+- [ ] Rue Louis-d'Orléans · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Léon-Berthoud · 2000 Neuchâtel · 0 mapped
+- [ ] Rue Marie-de-Nemours · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Martenet · 2000 Neuchâtel · 3 mapped
+- [ ] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Nicole · 2035 Corcelles NE · 0 mapped
+- [ ] Rue Paul-Bouvier · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Pierre-de-Vingle · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Pury · 2000 Neuchâtel · 2 mapped
+- [ ] Rue Saint-Honoré · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Saint-Maurice · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Varnoz · 2000 Neuchâtel · 1 mapped
+- [ ] Rue William-Roethlisberger · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de Beauregard · 2000 Neuchâtel · 4 mapped
+- [ ] Rue de Boubin · 2034 Peseux · 1 mapped
+- [ ] Rue de Bourgogne · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de Champréveyres · 2000 Neuchâtel · 3 mapped
+- [ ] Rue de Comba-Borel · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de Corcelles · 2034 Peseux · 0 mapped
+- [ ] Rue de Flandres · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de Fontaine-André · 2000 Neuchâtel · 5 mapped
+- [ ] Rue de Gibraltar · 2000 Neuchâtel · 9 mapped
+- [ ] Rue de Grise-Pierre · 2000 Neuchâtel · 4 mapped
+- [ ] Rue de Jolimont · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de Maillefer · 2000 Neuchâtel · 8 mapped
+- [ ] Rue de Monruz · 2000 Neuchâtel · 5 mapped
+- [ ] Rue de Neuchâtel · 2034 Peseux · 2 mapped
+- [ ] Rue de Pain-Blanc · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de Porcena · 2035 Corcelles NE · 0 mapped
+- [ ] Rue de Port-Roulant · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de Prébarreau · 2000 Neuchâtel · 3 mapped
+- [ ] Rue de Rugin · 2034 Peseux · 0 mapped
+- [ ] Rue de Saint-Nicolas · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de Sainte-Hélène · 2000 Neuchâtel · 4 mapped
+- [ ] Rue de Tivoli · 2000 Neuchâtel · 3 mapped
+- [ ] Rue de Treymont · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de Vieux-Châtel · 2000 Neuchâtel · 3 mapped
+- [ ] Rue de l'Ancien-Hôtel-de-Ville · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de l'Ecluse · 2000 Neuchâtel · 13 mapped
+- [ ] Rue de l'Eglise · 2000 Neuchâtel · 0 mapped
+- [ ] Rue de l'Evole · 2000 Neuchâtel · 5 mapped
+- [ ] Rue de l'Hôpital · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de l'Hôtel-de-Ville · 2000 Neuchâtel · 6 mapped
+- [ ] Rue de l'Observatoire · 2000 Neuchâtel · 3 mapped
+- [ ] Rue de l'Orangerie · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de l'Oratoire · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de l'Oriette · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de l'Orée · 2000 Neuchâtel · 5 mapped
+- [ ] Rue de la Balance · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de la Cassarde · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de la Chapelle · 2034 Peseux · 3 mapped
+- [ ] Rue de la Chapelle · 2035 Corcelles NE · 3 mapped
+- [ ] Rue de la Cité · 2034 Peseux · 1 mapped
+- [ ] Rue de la Collégiale · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de la Coquemène · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de la Croix · 2035 Corcelles NE · 0 mapped
+- [ ] Rue de la Cure · 2035 Corcelles NE · 0 mapped
+- [ ] Rue de la Côte · 2000 Neuchâtel · 3 mapped
+- [ ] Rue de la Dîme · 2000 Neuchâtel · 7 mapped
+- [ ] Rue de la Gare · 2034 Peseux, 2035 Corcelles NE · 0 mapped
+- [ ] Rue de la Main · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de la Maladière · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de la Perrière · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de la Pierre-à-Mazel · 2000 Neuchâtel · 11 mapped
+- [ ] Rue de la Place-d'Armes · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de la Promenade-Noire · 2000 Neuchâtel · 2 mapped
+- [ ] Rue de la Raffinerie · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de la Rosière · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de la Serre · 2000 Neuchâtel · 1 mapped
+- [ ] Rue de la Treille · 2000 Neuchâtel · 1 mapped
+- [ ] Rue des Acacias · 2000 Neuchâtel · 6 mapped
+- [ ] Rue des Amandiers · 2000 Neuchâtel · 3 mapped
+- [ ] Rue des Battieux · 2000 Neuchâtel · 1 mapped
+- [ ] Rue des Beaux-Arts · 2000 Neuchâtel · 3 mapped
+- [ ] Rue des Bercles · 2000 Neuchâtel · 5 mapped
+- [ ] Rue des Berthoudes · 2000 Neuchâtel · 1 mapped
+- [ ] Rue des Brévards · 2000 Neuchâtel · 6 mapped
+- [ ] Rue des Cerisiers · 2000 Neuchâtel · 1 mapped
+- [ ] Rue des Chansons · 2034 Peseux · 3 mapped
+- [ ] Rue des Charmettes · 2000 Neuchâtel · 7 mapped
+- [ ] Rue des Chavannes · 2000 Neuchâtel · 2 mapped
+- [ ] Rue des Chésaulx · 2035 Corcelles NE · 0 mapped
+- [ ] Rue des Combes · 2034 Peseux · 1 mapped
+- [ ] Rue des Coteaux · 2034 Peseux · 1 mapped
+- [ ] Rue des Courtils · 2035 Corcelles NE · 0 mapped
+- [ ] Rue des Cèdres · 2000 Neuchâtel · 3 mapped
+- [ ] Rue des Deurres · 2000 Neuchâtel, 2034 Peseux · 3 mapped
+- [ ] Rue des Draizes · 2000 Neuchâtel · 3 mapped
+- [ ] Rue des Epancheurs · 2000 Neuchâtel · 2 mapped
+- [ ] Rue des Fahys · 2000 Neuchâtel · 2 mapped
+- [ ] Rue des Fausses-Brayes · 2000 Neuchâtel · 4 mapped
+- [ ] Rue des Granges · 2034 Peseux · 0 mapped
+- [ ] Rue des Guches · 2034 Peseux · 0 mapped
+- [ ] Rue des Messeillers · 2000 Neuchâtel · 3 mapped
+- [ ] Rue des Mille-Boilles · 2000 Neuchâtel · 2 mapped
+- [ ] Rue des Moulins · 2000 Neuchâtel · 1 mapped
+- [ ] Rue des Noyers · 2000 Neuchâtel · 3 mapped
+- [ ] Rue des Parcs · 2000 Neuchâtel · 18 mapped
+- [ ] Rue des Placeules · 2034 Peseux · 0 mapped
+- [ ] Rue des Poteaux · 2000 Neuchâtel · 2 mapped
+- [ ] Rue des Poudrières · 2000 Neuchâtel · 5 mapped
+- [ ] Rue des Pralaz · 2034 Peseux · 6 mapped
+- [ ] Rue des Préels · 2036 Cormondrèche · 0 mapped
+- [ ] Rue des Saars · 2000 Neuchâtel · 1 mapped
+- [ ] Rue des Sablons · 2000 Neuchâtel · 4 mapped
+- [ ] Rue des Terreaux · 2000 Neuchâtel · 2 mapped
+- [ ] Rue des Troncs · 2034 Peseux · 3 mapped
+- [ ] Rue des Troncs · 2000 Neuchâtel · 3 mapped
+- [ ] Rue des Tunnels · 2000 Neuchâtel · 8 mapped
+- [ ] Rue des Usines · 2000 Neuchâtel · 5 mapped
+- [ ] Rue des Uttins · 2034 Peseux · 2 mapped
+- [ ] Rue des Vignolants · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Bas · 2036 Cormondrèche · 0 mapped
+- [ ] Rue du Bassin · 2000 Neuchâtel · 6 mapped
+- [ ] Rue du Chasselas · 2034 Peseux · 3 mapped
+- [ ] Rue du Chasselas · 2000 Neuchâtel · 3 mapped
+- [ ] Rue du Château · 2036 Cormondrèche · 6 mapped
+- [ ] Rue du Château · 2034 Peseux · 6 mapped
+- [ ] Rue du Château · 2000 Neuchâtel · 6 mapped
+- [ ] Rue du Châtelard · 2034 Peseux · 2 mapped
+- [ ] Rue du Clos · 2034 Peseux · 1 mapped
+- [ ] Rue du Clos-de-Serrières · 2000 Neuchâtel · 4 mapped
+- [ ] Rue du Clos-des-Orphelins · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Concert · 2000 Neuchâtel · 2 mapped
+- [ ] Rue du Coq-d'Inde · 2000 Neuchâtel · 2 mapped
+- [ ] Rue du Crêt-Taconnet · 2000 Neuchâtel · 0 mapped
+- [ ] Rue du Lac · 2034 Peseux · 3 mapped
+- [ ] Rue du Littoral · 2000 Neuchâtel · 3 mapped
+- [ ] Rue du Musée · 2000 Neuchâtel · 3 mapped
+- [ ] Rue du Môle · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Neubourg · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Petit-Berne · 2035 Corcelles NE · 0 mapped
+- [ ] Rue du Plan · 2000 Neuchâtel · 3 mapped
+- [ ] Rue du Pommier · 2000 Neuchâtel · 2 mapped
+- [ ] Rue du Prieuré · 2036 Cormondrèche · 0 mapped
+- [ ] Rue du Puits-Godet · 2000 Neuchâtel · 2 mapped
+- [ ] Rue du Roc · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Rocher · 2000 Neuchâtel · 12 mapped
+- [ ] Rue du Râteau · 2000 Neuchâtel · 4 mapped
+- [ ] Rue du Régional · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Réservoir · 2034 Peseux · 0 mapped
+- [ ] Rue du Seyon · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Stade · 2000 Neuchâtel · 3 mapped
+- [ ] Rue du Stand · 2034 Peseux · 3 mapped
+- [ ] Rue du Suchiez · 2000 Neuchâtel · 4 mapped
+- [ ] Rue du Temple · 2034 Peseux · 0 mapped
+- [ ] Rue du Temple-Neuf · 2000 Neuchâtel · 4 mapped
+- [ ] Rue du Tertre · 2000 Neuchâtel · 3 mapped
+- [ ] Rue du Tombet · 2034 Peseux · 5 mapped
+- [ ] Rue du Trésor · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Vauseyon · 2000 Neuchâtel · 8 mapped
+- [ ] Rue du Verger · 2034 Peseux · 0 mapped
+- [ ] Rue du Verger-Rond · 2000 Neuchâtel · 3 mapped
+- [ ] Rue du Vully · 2000 Neuchâtel · 2 mapped
+- [ ] Rue à Bon · 2035 Corcelles NE · 0 mapped
+- [ ] Rue à Jean · 2035 Corcelles NE · 0 mapped
+- [ ] Ruelle Bellevaux · 2000 Neuchâtel · 1 mapped
+- [ ] Ruelle Bonhomme · 2000 Neuchâtel · 1 mapped
+- [ ] Ruelle Breton · 2000 Neuchâtel · 3 mapped
+- [ ] Ruelle DuPeyrou · 2000 Neuchâtel · 1 mapped
+- [ ] Ruelle Dublé · 2000 Neuchâtel · 1 mapped
+- [ ] Ruelle Vaucher · 2000 Neuchâtel · 5 mapped
+- [ ] Ruelle William-Mayor · 2000 Neuchâtel · 4 mapped
+- [ ] Ruelle de l'Immobilière · 2000 Neuchâtel · 1 mapped
+- [ ] Ruelle des Chaudronniers · 2000 Neuchâtel · 2 mapped
+- [ ] Ruelle du Fornel · 2000 Neuchâtel · 1 mapped
+- [ ] Ruelle du Port · 2000 Neuchâtel · 1 mapped
+- [ ] Sentier de Boubin · 2034 Peseux · 1 mapped
+- [ ] Sentier du Donjon · 2000 Neuchâtel · 2 mapped
+- [ ] Sentier du Queinet · 2035 Corcelles NE · 0 mapped
+- [ ] Sous la Roche · 2042 Valangin · 1 mapped
+- [ ] Sous-le-Signal · 2067 Chaumont · 0 mapped
+- [ ] Sur les Rues · 2035 Corcelles NE · 0 mapped
+- [ ] Voie Romaine · 2036 Cormondrèche · 0 mapped
+- [ ] Vy-d'Etra · 2000 Neuchâtel · 3 mapped
+
+## Places
+
+- [ ] Espace Tilo-Frey · 2000 Neuchâtel · 3 mapped
+- [ ] Espace de l'Europe · 2000 Neuchâtel · 5 mapped
+- [ ] Esplanade Léopold-Robert · 2000 Neuchâtel · 1 mapped
+- [ ] Esplanade du Mont-Blanc · 2000 Neuchâtel · 6 mapped
+- [ ] Place Alexis-Marie-Piaget · 2000 Neuchâtel · 1 mapped
+- [ ] Place Blaise-Cendrars · 2000 Neuchâtel · 2 mapped
+- [ ] Place Coquillon · 2000 Neuchâtel · 0 mapped
+- [ ] Place Gérard-Bauer · 2000 Neuchâtel · 0 mapped
+- [ ] Place Numa-Droz · 2000 Neuchâtel · 8 mapped
+- [ ] Place Pury · 2000 Neuchâtel · 12 mapped
+- [ ] Place de la Collégiale · 2042 Valangin · 1 mapped
+- [ ] Place de la Fontaine · 2034 Peseux · 0 mapped
+- [ ] Place de la Gare · 2035 Corcelles NE · 4 mapped
+- [ ] Place de la Gare · 2000 Neuchâtel · 4 mapped
+- [ ] Place des Halles · 2000 Neuchâtel · 8 mapped
+- [ ] Place du Douze-Septembre · 2000 Neuchâtel · 0 mapped
+- [ ] Place du Grand-Mazel · 2000 Neuchâtel · 0 mapped
+- [ ] Place du Port · 2000 Neuchâtel · 1 mapped
+- [ ] Place du Tertre · 2000 Neuchâtel · 1 mapped
+
+## Areas
+
+- [ ] Bussy · 2042 Valangin · 0 mapped
+- [ ] Cudret · 2035 Corcelles NE · 0 mapped
+- [ ] Domaine de Champréveyres · 2068 Hauterive NE · 0 mapped
+- [ ] En Rueta · 2036 Cormondrèche · 0 mapped
+- [ ] La Borcarderie · 2042 Valangin · 0 mapped
+- [ ] La Cernia · 2000 Neuchâtel · 0 mapped
+- [ ] Le Bois-Rond · 2035 Corcelles NE · 0 mapped
+- [ ] Le Petit Villaret · 2035 Corcelles NE · 0 mapped
+- [ ] Le Sorgereux · 2042 Valangin · 0 mapped
+- [ ] Les Châtelards · 2035 Corcelles NE · 0 mapped
+- [ ] Les Trois-Chênes · 2035 Corcelles NE · 0 mapped
+- [ ] Pierre Gelée · 2035 Corcelles NE · 0 mapped
+- [ ] Place Agota-Kristof · 2000 Neuchâtel · 0 mapped
+- [ ] Place de l'Escargot · 2000 Neuchâtel · 0 mapped
+- [ ] Port de Serrières · 2000 Neuchâtel · 0 mapped
+- [ ] Serroue · 2037 Montmollin · 0 mapped
+- [ ] Sombacour · 2036 Cormondrèche · 0 mapped
+- [ ] Station de Vauseyon · 2000 Neuchâtel · 0 mapped
