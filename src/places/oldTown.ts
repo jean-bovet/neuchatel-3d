@@ -22,6 +22,10 @@ const retail=[
 ];
 const cafes=[[-10.8,-62.9,-13.18,-52.66],[-13.18,-52.66,-15.56,-43.19],[-15.55,-43.19,-17.31,-36.46]];
 const paint=[0x8d4534,0x385845,0x283f53,0x843b3a];
+const plates:[number[],number,number,number,number,number][]=[
+ [cafes[2],1.22,3.92,.69,1.69,3],
+ [[-17.31,-36.46,-30.1,-41.6],Math.hypot(12.79,5.14)-1.36,3.8,.36,2.05,4]
+];
 function windowBox(k:Kit,x:number,y:number,z:number){
  k.box([x,y,z],[1.39,.24,.39],0x965742);
  for(let i=-4;i<=4;i++){
@@ -35,7 +39,12 @@ function board(k:Kit,x:number,y:number,z:number){
  k.box([x,y+.76,z+.064],[.71,.96,.044],0x263635);
  for(const s of [-1,1])for(const t of [-1,1])
   k.bar([x+s*.37,y,z+t*.32],[x+s*.37,y+1.33,z],.035,oak);
- for(let i=0;i<6;i++)k.box([x,y+1.08-i*.119,z+.091],[i%2?.39:.53,i?.014:.041,.012],cream);
+ k.box([x,y+1.08,z+.091],[.45,.037,.012],0xe6ba78);
+ for(let i=0;i<5;i++){
+  const h=y+.945-i*.122;
+  k.box([x-.092,h,z+.091],[i%2?.29:.38,.014,.012],cream);
+  k.box([x+.224,h,z+.091],[.093,.014,.012],cream);
+ }
 }
 export function ruechateau(k:Kit){
  for(const wall of fronts)sidewalk(k,wall,1.81,.289,0xb8aa96);
@@ -81,6 +90,22 @@ export function ruechateau(k:Kit){
   }
  });
 }
+export function cafeFronts(k:Kit){
+ for(const [[a,b,c,d],x,h,z,w] of plates){
+  const y=k.height((a+c)/2,(b+d)/2)+h;
+  front(k,[a,b],[c,d],()=>{
+   k.box([x,y,z],[w,.4,.072],cream);
+   k.box([x,y,z+.043],[w-.045,.355,.028],0x193556);
+  });
+ }
+ for(const [i,[a,b,c,d]] of cafes.entries())front(k,[a,b],[c,d],L=>{
+  const y=k.height((a+c)/2,(b+d)/2);
+  k.box([L/2,y+3.92,.483],[L-.59,.63,.33],paint[(i+1)%4]);
+  for(const dy of [-.316,.316])k.box([L/2,y+3.92+dy,.54],[L-.47,.068,.421],0xd5b469);
+  board(k,L*.3,y+.22,2.21);
+  windowBox(k,L*.72,y+.76,.76);
+ });
+}
 export function marketDetails(k:Kit){
  for(const wall of retail)sidewalk(k,wall,3.28,.309,0xb1a796);
  for(const wall of cafes)sidewalk(k,wall,1.91,.268,0xb4a993);
@@ -97,43 +122,40 @@ export function marketDetails(k:Kit){
    if(j%2===0)windowBox(k,x,y+4.416,.539);
   }
  });
- for(const [i,[a,b,c,d]] of cafes.entries())front(k,[a,b],[c,d],L=>{
-  const y=k.height((a+c)/2,(b+d)/2);
-  k.box([L/2,y+3.92,.483],[L-.59,.63,.33],paint[(i+1)%4]);
-  for(const dy of [-.316,.316])k.box([L/2,y+3.92+dy,.54],[L-.47,.068,.421],0xd5b469);
-  board(k,L*.3,y+.22,2.21);
-  windowBox(k,L*.72,y+.76,.76);
- });
 }
-// One texture and one mesh for the shop fascias. Keep the text legible in
-// perspective and keep business names out of the illustrative shop models.
-export function shopLettering(k:Kit){
- const cv=document.createElement('canvas');cv.width=1024;cv.height=2048;
+// Phones load the two districts independently. Split the original 1024 by
+// 2048 atlas evenly so signs follow their walls with the same total pixel count.
+export function shopLettering(k:Kit,place:'halles'|'puryest'){
+ const halles=place==='halles';
+ const cv=document.createElement('canvas');cv.width=cv.height=1024;
  const ctx=cv.getContext('2d')!,pos:number[]=[],uv:number[]=[],idx:number[]=[];
- const labels=['PÂTISSERIE','FLEURS','LIBRAIRIE','CONFISERIE','CAFÉ DES HALLES','BRASSERIE','LE MARCHÉ','MODE','LIVRES','BIJOUX'];
+ const labels=halles?['CAFÉ DES HALLES','BRASSERIE','LE MARCHÉ','Place des Halles',"Rue du Coq-d’Inde"]:
+  ['PÂTISSERIE','FLEURS','LIBRAIRIE','CONFISERIE','MODE','LIVRES','BIJOUX'];
+ const row=halles?188:146;
  ctx.fillStyle='#fff0cb';ctx.textAlign='center';ctx.textBaseline='middle';
  labels.forEach((name,i)=>{
-  ctx.font='bold 90px Georgia, serif';
-  ctx.save();ctx.translate(512,91+i*188);ctx.scale(944/ctx.measureText(name).width,1);
+  ctx.font=halles&&i>=3?'bold 100px sans-serif':halles?'bold 90px Georgia, serif':'bold 75px Georgia, serif';
+  ctx.save();ctx.translate(512,row*(i+.5));ctx.scale(944/ctx.measureText(name).width,1);
   ctx.fillText(name,0,0);ctx.restore();
  });
- function sign([a,b,c,d]:number[],x:number,h:number,z:number,w:number,id:number){
+ function sign([a,b,c,d]:number[],x:number,h:number,z:number,w:number,id:number,half=.276){
   const L=Math.hypot(a-c,b-d),dx=(a-c)/L,dz=(b-d)/L,start=pos.length/3;
   const y=k.height((a+c)/2,(b+d)/2)+h;
   const width=Math.min(w,labels[id].length*.245);
   for(const v of [-1,1])for(const u of [-1,1]){
-   pos.push(c+dx*(x+u*width/2)-dz*z,y+v*.276,d+dz*(x+u*width/2)+dx*z);
-   uv.push(.5+u*.5,1-(id*188+91-v*85)/2048);
+   pos.push(c+dx*(x+u*width/2)-dz*z,y+v*half,d+dz*(x+u*width/2)+dx*z);
+   uv.push(.5+u*.5,1-(row*(id+.5)-v*(halles?85:71))/cv.height);
   }
   idx.push(start,start+1,start+2,start+1,start+3,start+2);
  }
- for(const [i,p] of [...retail,...cafes].entries()){
+ if(halles)for(const [p,x,h,z,w,id] of plates)sign(p,x,h,z+.069,w-.12,id,.17);
+ for(const [i,p] of (halles?cafes:retail).entries()){
   const w=Math.hypot(p[0]-p[2],p[1]-p[3]);
-  sign(p,w/2,i<4?3.65:3.92,i<4?.568:.676,w-.68,i);
+  sign(p,w/2,halles?3.92:3.65,halles?.676:.568,w-.68,i);
  }
- for(const [i,p] of seyonWalls.entries()){
+ if(!halles)for(const [i,p] of seyonWalls.entries()){
   const L=Math.hypot(p[0]-p[2],p[1]-p[3]),n=Math.max(1,Math.round(L/7.85));
-  for(let j=0;j<n;j++)sign(p,L*(j+.5)/n,3.71,.631,L/n-1.43,7+(i+j)%3);
+  for(let j=0;j<n;j++)sign(p,L*(j+.5)/n,3.71,.631,L/n-1.43,4+(i+j)%3);
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();

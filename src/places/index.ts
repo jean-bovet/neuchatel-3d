@@ -110,7 +110,7 @@ export function makePlace(id:string,g:Geography){
 function signs(parent:Object3D,id:string,kit:Kit){
  if(id==='parcs')parent.add(paintedClock());
  if(id==='chavannes')parent.add(shopSigns(kit));
- if(id==='puryest')parent.add(shopLettering(kit));
+ if(id==='puryest'||id==='halles')parent.add(shopLettering(kit,id));
  if(id==='mah'||id==='rivage'||id==='passage'||id==='justice'||id==='caves'||
     id==='denis'||id==='funiculaire'||id==='patinoires'||
     id==='suchard'||id==='funichaumont'||id==='coudre')

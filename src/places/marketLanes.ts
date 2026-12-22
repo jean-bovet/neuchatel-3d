@@ -2,12 +2,13 @@ import * as T from 'three';
 import {type Kit,type XY,glass,cream,stone,iron,oak} from './kit';
 import {front,sash,cafe} from './craft';
 import {sidewalk,walk} from './ground';
+import {fanlight,terraceDetail} from './marketCraft';
 
 // Wall ends and eaves from the local building mesh. The painted woodwork,
 // shop bays and hanging trade signs are interpretations, independent of tenants.
 const plaster=[0xe6c989,0xdbc2aa,0xdba383,0xf0d9b1,0xc7c1a7];
 const trim=[0x344d50,0x753932,0x425c44,0x354357,0x624536];
-function shops(k:Kit,walls:number[][],offset:number){
+function shops(k:Kit,walls:number[][],offset:number,coqLane=false){
  for(const [i,wall] of walls.entries()){
   const [a,b,c,d,top]=wall,style=(i+offset)%5,wood=trim[style];
   sidewalk(k,wall,1.16,.32,0xb2a797);
@@ -31,6 +32,7 @@ function shops(k:Kit,walls:number[][],offset:number){
     }else{
      k.box([x,y+1.57,.49],[width+.09,3.23,.2],wood);
      k.box([x,y+1.64,.61],[width-.16,2.86,.065],glass,'pane');
+     if(coqLane)fanlight(k,x,y+2.57,.694,width-.15,wood);
     }
     k.box([x,y+1.16,.68],[.065,2.32,.07],wood);
     k.box([x,y+2.29,.68],[width-.1,.095,.07],wood);
@@ -58,6 +60,20 @@ function shops(k:Kit,walls:number[][],offset:number){
      k.add(new T.BoxGeometry(w-.08,.08,1.07).rotateX(.32),[x,y+3.1,1.04],wood);
      k.box([x,y+2.85,1.53],[w-.08,.21,.08],wood);
      for(let r=-2;r<=2;r++)k.box([x+r*w/5,y+2.76,1.578],[w*.17,.043,.013],cream);
+     if(coqLane)for(const s of [-1,1]){
+      const u=x+s*w*.42;
+      k.bar([u,y+2.42,.68],[u,y+2.9,1.52],.023,iron,5);
+      k.box([u,y+2.84,1.58],[.042,.16,.021],0xd9ab57);
+     }
+    }
+    if(coqLane&&style===4){
+     // Fan muntins spring from the centre of the arch.
+     const radius=width/2,h=y+3.19-radius;
+     for(let m=1;m<=5;m++){
+      const a=m*Math.PI/6;
+      k.bar([x,h,.54],[x+radius*Math.cos(a),h+radius*Math.sin(a),.54],.025,oak,5);
+     }
+     k.box([x,h,.55],[width,.075,.069],oak);
     }
    }
    k.box([.12,(floor+top)/2,.49],[.076,top-floor,.09],iron);
@@ -75,11 +91,13 @@ function shops(k:Kit,walls:number[][],offset:number){
   });
  }
 }
-function paving(k:Kit,path:XY[],width:number){
- walk(k,path,width,0xb7ac9b,.276,'solid',.69);
+function paving(k:Kit,path:XY[],width:number,coqLane=false){
+ // The broad Coq lane has a gentle grade. Sample it at the scale of
+ // two paving stones and pick out the channel edges in lighter stone.
+ walk(k,path,width,0xb7ac9b,.276,'solid',coqLane?.84:.69);
  for(const side of [-1,1]){
   const seam:XY[]=path.map(([x,z])=>[x+side*.89,z-side*.42]);
-  walk(k,seam,.18,0x817669,.295);
+  walk(k,seam,coqLane?.42:.18,coqLane?0xcbbda4:0x817669,.295);
   walk(k,seam,.061,0x554f48,.304);
  }
 }
@@ -108,10 +126,10 @@ export function moulins(k:Kit){
   [-9,-177.16,-10.9,-181.25,20.73],[-10.9,-181.25,-15.06,-191.11,23.07]],0);
 }
 export function coq(k:Kit){
- paving(k,[[-19,-28],[-46,-40],[-77,-54]],20);
+ paving(k,[[-19,-28],[-46,-40],[-77,-54]],20,true);
  shops(k,[[-41.63,-28.33,-23.15,-20.03,20.15],[-50.78,-32.46,-43.16,-29.02,20.2],
   [-62.01,-37.55,-54.5,-34.15,20.17],[-69.35,-40.84,-62.69,-37.85,16.54],
   [-82.95,-47.07,-69.35,-40.84,19.72],[-35.03,-44.02,-42.63,-47.65,17.02],
-  [-47.14,-49.79,-57.36,-54.66,20.22],[-57.43,-54.56,-72.41,-61.38,20.55]],3);
- for(const [x,z] of [[-37,-40],[-42,-42],[-47,-44.5],[-55,-48]])cafe(k,x,z,1.74,x===-47?0x913d33:cream,.31);
+  [-47.14,-49.79,-57.36,-54.66,20.22],[-57.43,-54.56,-72.41,-61.38,20.55]],3,true);
+ for(const [x,z] of [[-37,-40],[-42,-42],[-47,-44.5],[-55,-48]])cafe(k,x,z,1.74,x===-47?0x913d33:cream,.31,terraceDetail);
 }

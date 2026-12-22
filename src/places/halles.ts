@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {type Kit,type XY,iron,stone,cream,oak,glass} from './kit';
 import {sash,front,cafe,terraceFront} from './craft';
+import {terraceDetail,fanlight} from './marketCraft';
+import {cafeFronts} from './oldTown';
 
 // Keep the café frontage on the three individual surveyed walls. The lowest
 // eaves beside the Maison have pale, solid shutters and a dark green shop.
@@ -43,6 +45,7 @@ function westShop(k:Kit,a:XY,b:XY,top:number,wall:number,cloth:number,corner=fal
    const entrance=i===n-1;
    k.box([x,base+1.54,.196],[w+.23,3.24,.21],trim);
    k.box([x,base+1.61,.315],[w,2.73,.054],glass,'pane');
+   fanlight(k,x,base+2.74,.38,w,trim);
    for(const d of [-1,1]){
     const jamb=x+d*w*.5;
     k.box([jamb,base+1.57,.36],[.104,3.14,.18],trim);
@@ -64,9 +67,10 @@ function westShop(k:Kit,a:XY,b:XY,top:number,wall:number,cloth:number,corner=fal
    }
    if(!corner){
     const depth=1.72;
-    k.add(new T.BoxGeometry(pitch-.079,.076,depth).rotateX(.29),[x,base+3.077,1.191],cloth);
+    const panel=new T.BoxGeometry((pitch-.079)/12,.076,depth).rotateX(.29);
     for(let q=0;q<12;q++){
      const u=x+(q-5.5)*(pitch-.079)/12;
+     k.add(panel,[u,base+3.077,1.191],q%2?cloth:0xf1debb);
      k.box([u,base+2.72,2.004],[(pitch-.079)/12,.196,.062],q%2?cloth:0xf1debb);
     }
     for(const d of [-1,1])k.bar([x+d*w*.41,base+2.25,.362],[x+d*w*.41,base+2.79,2],.027,iron);
@@ -84,6 +88,7 @@ function westShop(k:Kit,a:XY,b:XY,top:number,wall:number,cloth:number,corner=fal
 }
 
 export function halles(k:Kit){
+ cafeFronts(k);
  const blue=0x475978,red=0x8c3934,green=0x37554c;
  westShop(k,[-10.8,-62.9],[-13.18,-52.66],17.4,0xc7bda4,green,true);
  westShop(k,[-13.18,-52.66],[-15.56,-43.19],19.8,0xdabab0,red);
@@ -198,6 +203,6 @@ export function halles(k:Kit){
  });
  for(const [x,z,r,c] of [[-6.7,-60.4,2.27,cream],[-1.4,-59.5,2.37,blue],[3.8,-58.1,2.22,cream],
   [-8.33,-54.9,2.14,cream],[-9.57,-49.9,2.07,red],[4,-51.5,2.15,blue],[3.63,-46.5,1.9,cream],
-  [-14,-31.5,1.9,red],[-15.6,-27.4,1.86,cream]])cafe(k,x,z,r,c);
+  [-14,-31.5,1.9,red],[-15.6,-27.4,1.86,cream]])cafe(k,x,z,r,c,.13,terraceDetail);
  for(const [x,z] of [[-11,-45],[4,-41],[-17,-23],[1,-26]])k.lamp(x,k.height(x,z),z);
 }

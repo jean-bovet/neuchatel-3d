@@ -19,7 +19,8 @@ export function sash(k:Kit,x:number,y:number,z:number,w:number,h:number,shutter=
   for(const sign of [-1,1])k.box([sx,y+sign*h*.36,z+.21],[w*.42,.036,.04],iron);
  }
 }
-export function cafe(k:Kit,x:number,z:number,r:number,color:number,lift=.13){
+export function cafe(k:Kit,x:number,z:number,r:number,color:number,lift=.13,
+ detail?:(local:Kit,r:number,color:number)=>void){
  const y=k.height(x,z)+lift;
  k.at([x,y,z],k.random(),()=>{
   k.post([0,1.37,0],.044,.038,2.86,oak);
@@ -27,6 +28,7 @@ export function cafe(k:Kit,x:number,z:number,r:number,color:number,lift=.13){
   k.post([0,2.19,0],r,r,.135,color,10);
   k.post([0,2.132,0],r+.013,r+.013,.034,color===cream?oak:cream,10);
   k.post([0,2.87,0],.105,.04,.14,oak,8);
+  if(detail)k.fine(local=>detail(local,r,color));
   for(const s of [-1,1]){
    const X=r*.475*s;
    k.post([X,.381,0],.059,.048,.765,iron);

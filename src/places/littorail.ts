@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {Kit,iron,type P} from './kit';
 
-import {west,east,railLine,port,champ,evole} from '../littorailRoute';
+import {west,east,railLine,champ,evole} from '../littorailRoute';
+import {serrieresStops} from './serrieresStops';
 // Build outside the proximity-loaded landmark, which disappears on phones
 // when following the line west. Batch the long runs as indexed ribbons.
 export function extensions(k:Kit){
@@ -64,7 +65,8 @@ export function extensions(k:Kit){
    k.bar(p(0,5.9),p(0,5.36),.025,iron,4);
   }
   // Low boarding edge, tactile band and blue stop boards.
-  const stops=line===west?[[port,-1],[champ,1],[evole-2,1]]:[[length-36,-1]];
+  if(line===west)serrieresStops(k,at);
+  const stops=line===west?[[evole-2,1]]:[[length-36,-1]];
   for(const [centre,side] of stops)
   for(let i=-21;i<21;i+=3){
    const d=centre+i+1.5,p=at(d),t=line.getTangentAt(d/length);

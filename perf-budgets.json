@@ -267,8 +267,8 @@
    "lake": {
     "drawCalls": 947,
     "triangles": 12609517,
-    "geometries": 343,
-    "textures": 71,
+    "geometries": 363,
+    "textures": 76,
     "programs": 78,
     "geometryBytes": 368608448,
     "texturePixels": 104883548
@@ -277,7 +277,7 @@
     "drawCalls": 1548,
     "triangles": 18699033,
     "geometries": 633,
-    "textures": 90,
+    "textures": 95,
     "programs": 91,
     "geometryBytes": 368597906,
     "texturePixels": 104883548
