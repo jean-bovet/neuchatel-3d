@@ -124,7 +124,7 @@ try{
   [684786144,3.3,4],[1149092677,.85,2.35],[1149633901,.85,2.35],
   [40033754,.85,2.35],[1149633896,.7,2.35],
   [32275865,3.3,4],[1169604174,.85,2.35],[1169604176,.85,2.35],
-  [36136022,2.45,3.45],[29247445,2.45,3.5],[1150961601,2.9,8]
+  [36136022,2.45,3.45],[29247445,2.45,3.5],[1150961601,2.9,8],[60690652,2.45,4]
  ]){
   const {points}=g.roads.find(r=>r.id===id);
   assert.ok(uncovered(id,location(points).m)<.05,`Missing passage ${id}`);
@@ -145,7 +145,8 @@ try{
     }
    }
   }
-  assert.ok(covered>=(id===1150961601?4:10),`Missing deck above ${id}`);
+  const minimum=id===1150961601?4:id===60690652?8:10;
+  assert.ok(covered>=minimum,`Missing deck above ${id}`);
  }
 }finally{
  delete globalThis.document;

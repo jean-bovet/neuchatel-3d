@@ -9,7 +9,7 @@ const tagged=(s?:string)=>s&&s!=='no'&&s!=='0';
 
 // Only expose mapped tunnels with a graded floor and an authored roof.
 const openPassages=new Set([684786144,1149092677,1149633901,40033754,1149633896,
- 32275865,1169604174,1169604176,36136022,29247445,1150961601]);
+ 32275865,1169604174,1169604176,36136022,29247445,1150961601,60690652]);
 export function hiddenTunnel(r:Geography['roads'][number]){
  return tagged(r.tunnel)&&!openPassages.has(r.id!);
 }
@@ -62,6 +62,15 @@ export const roadCuts=[
    if(z<=440&&z>=430&&x<=-1410)return 42.8-.035*(x+1412);
    const w=Math.min(1,(16-offset)/7,(z-421)/10,(470-z)/7);
    return h+Math.max(0,w)*(42.3-.03*(z-453.19)-h);
+  }},
+ {minX:2310,minZ:-1750,width:80,depth:60,columns:17,rows:13,
+  grade(x:number,z:number,h:number){
+   // Favarge drops to the east. Fit the approaches independently of the
+   // railway grade, easing out on either side of the covered section.
+   const u=x-2335,d=Math.abs(z+1712-.475*u+.28*Math.max(0,u-16));
+   const w=Math.min(1,(16-d)/6,(u+25)/13,(50-u)/18);
+   const y=47.8-.136*u+.008*Math.max(0,u-16)-.066*Math.min(0,u);
+   return h+Math.max(0,w)*(y-h);
   }},
  {minX:1070,minZ:-1090,width:140,depth:200,columns:29,rows:41,
   grade(x:number,z:number,h:number){
@@ -421,7 +430,8 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
    };
    // The shoulders above the two Boine cuts rest on the common deck.
    // Do not hang a vertical skirt through either opening.
-   const supported=row.deck||yardCut(x,z)||Math.abs(x+1405)<14&&Math.abs(z-448)<12||
+   const supported=row.deck||yardCut(x,z)||Math.abs(x-2343)<14&&Math.abs(z+1708)<13||
+    Math.abs(x+1405)<14&&Math.abs(z-448)<12||
     x>325&&x<373&&z< -605&&z> -650||
     x>99&&x<123&&z< -494&&z> -524||
     x>29&&x<91&&z< -458&&z> -493||

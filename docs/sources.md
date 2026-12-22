@@ -51,6 +51,15 @@ The separate railway passage (29247445) joins approaches at 472.2 and
 roof follows the outer tracks and interpolates over the full width of
 the crossing. Its construction and thickness are inferred.
 
+### Chemin de la Favarge
+
+The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02
+at the west end of 60690652 and 474.6 m at the east. The intermediate
+sample rises to the rail embankment. The model interpolates the road
+under both tracks with separate slopes on the approaches. The deck and
+returns follow the viewer's existing approximate railway profile, higher
+than the surveyed ground at this location.
+
 Places searches locally. The first search loads a single address index (62 kB, about 23 kB gzipped). The index covers 3,435 existing official entrances on 231 streets in 2000 Neuchâtel. Coverage is approximate. We keep points within 3 m of a modelled building’s bounding box with walls, rounded to metres. Buildings and addresses can differ in date. Neighbourhoods use existing views or approximate centres along the corresponding street.
 
 To regenerate, pass the [swisstopo LV95 CSV archive](https://data.geo.admin.ch/ch.swisstopo.amtliches-gebaeudeadressverzeichnis/amtliches-gebaeudeadressverzeichnis_ch/amtliches-gebaeudeadressverzeichnis_ch_2056.csv.zip) stored outside the project to `python3 scripts/addresses.py` and save stdout as `public/data/addresses.json`. Check coverage and update the date in [LICENSES.md](../LICENSES.md).

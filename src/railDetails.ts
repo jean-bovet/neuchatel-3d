@@ -185,6 +185,7 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   underpass([[-1407.6,454.4],[-1398.3,449.7],[-1402.8,440.7],[-1412.1,445.4]],47.14,40,8,-4);
   underpass([[-1410.6,446.3],[-1399.8,440.9],[-1403.4,433.7],[-1414.2,439.1]],47.69,40,10,-5);
   underpass([[1176.4,-1018],[1188,-1024],[1162,-1075],[1150.4,-1069]],50.19,41,13,-6.5);
+  underpass([[2332,-1707],[2342,-1714],[2352,-1710],[2341,-1702]],53.04,42,10,-6.5);
   // Passerelle du Millénaire. The mapped link includes the landings.
   // Approximate the glass parapet by its metal rails and fine uprights.
   const walk:Frame=(u,h,d)=>[1079.83+39.65*d+.451*u,48.2-2.4*d+h,-925.55-20.02*d+.893*u];

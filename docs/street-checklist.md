@@ -52,7 +52,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin de la Châtelainie · 2000 Neuchâtel · 10 mapped
 - [ ] Chemin de la Chênaie · 2034 Peseux · 2 mapped
 - [ ] Chemin de la Combe-d'Enges · 2067 Chaumont · 0 mapped
-- [ ] Chemin de la Favarge · 2000 Neuchâtel · 3 mapped
+- [x] Chemin de la Favarge · 2000 Neuchâtel · 3 mapped · Joined sloping approaches beneath both tracks.
 - [ ] Chemin de la Justice · 2000 Neuchâtel · 7 mapped
 - [ ] Chemin de la Papeterie · 2000 Neuchâtel · 1 mapped
 - [ ] Chemin de la Recorbe · 2000 Neuchâtel · 7 mapped
@@ -154,7 +154,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Le Bourg · 2042 Valangin · 4 mapped
 - [ ] Les Bastides · 2035 Corcelles NE · 0 mapped
 - [ ] Les Scies · 2042 Valangin · 5 mapped
-- [ ] Passage Marval · 2000 Neuchâtel · 3 mapped
+- [ ] Passage Marval · 2000 Neuchâtel · 3 mapped · Check the covered gallery against building openings before editing.
 - [ ] Passage Max-Meuron · 2000 Neuchâtel · 1 mapped
 - [ ] Passage Pierre-qui-Roule · 2000 Neuchâtel · 2 mapped
 - [ ] Passage Saint-Jean · 2000 Neuchâtel · 3 mapped
@@ -255,7 +255,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de Corcelles · 2034 Peseux · 0 mapped
 - [ ] Rue de Flandres · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de Fontaine-André · 2000 Neuchâtel · 5 mapped
-- [ ] Rue de Gibraltar · 2000 Neuchâtel · 9 mapped
+- [x] Rue de Gibraltar · 2000 Neuchâtel · 9 mapped · Connected both crossings and restored the footbridge.
 - [x] Rue de Grise-Pierre · 2000 Neuchâtel · 4 mapped · Connected the lower road beneath both decks.
 - [ ] Rue de Jolimont · 2000 Neuchâtel · 2 mapped
 - [ ] Rue de Maillefer · 2000 Neuchâtel · 8 mapped
