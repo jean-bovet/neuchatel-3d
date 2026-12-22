@@ -52,5 +52,5 @@ structure are omitted. Platform lengths, signs, clearances, sleepers,
 pole spacing and wire profiles are illustrative. The service uses an
 estimated 11 m/s cruise, ten seconds to accelerate or brake, ten seconds
 at Évole and Champ-Bougin and eighteen at each end.
-The live clock controls the extended run. With live activity off, the
-original bay pose and ambient motion remain available.
+Live activity controls the extended run. With it off, the tram holds a
+stationary pose in the bay.

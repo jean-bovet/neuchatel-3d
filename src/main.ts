@@ -85,7 +85,6 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzer
 <label><span>${t('Automatic tour')}</span><input type="checkbox" id="tour"></label>
 <label><span>${t('Fullscreen')}</span><input type="checkbox" id="fullscreen"></label><p></p></section>
 <section id="pane-graphics" role="tabpanel" aria-labelledby="tab-graphics" hidden><label>${t('Quality')}<select id="quality"><option value="high">Ultra</option><option value="balanced" selected>${t('Balanced')}</option><option value="low">${t("Battery Saver")}</option></select></label>
-<label><span>${t('Animate when still')}</span><input type="checkbox" id="continuous"></label>
 <label><span>${t('Live activity')}</span><input type="checkbox" id="live-activity" autocomplete="off" disabled></label>
 <span class="tag">${t('Layers')}</span>${['Terrain','Buildings','Roads','Water','Vegetation','Activity'].map(n=>`<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}
 <span class="tag">${t('Effects')}</span>${[['Sun shadows','layer="shadows'],['Contact shadows','effect="occlusion'],['Bloom','effect="bloom'],['Distance haze','effect="haze']].map(([n,data])=>`<label><span>${t(n)}</span><input type="checkbox" data-${data}" checked></label>`).join('')}</section>
@@ -372,7 +371,7 @@ async function init(){try{
   live.checked=sessionStorage.getItem('restore-trains')==='yes';
   sessionStorage.removeItem('restore-trains');
  }catch{ /* Storage can be off. */ }
- if(live.checked)void toggleTrains();
+ if(live.checked)void toggleLive();
  walks=guidedWalks(views,monumentMenu);
  const picker=storyPicker(measured,views,walks.stops,groundDistance);
  surface=picker.surface;
@@ -781,11 +780,12 @@ if(phone){
  quality.dispatchEvent(new Event('change'));
  window.addEventListener('city-photo',wake);
 }
-const continuous=document.querySelector<HTMLInputElement>('#continuous')!;
 const live=document.querySelector<HTMLInputElement>('#live-activity')!;
 let fleet:ReturnType<typeof import('./trains').trains>|undefined,loadingTrains=false;
-async function toggleTrains(){
+async function toggleLive(){
  if(live.checked&&!fleet&&!loadingTrains){
+  // The city can animate while the optional passenger trains load.
+  wake();
   loadingTrains=true;
   try{
    const {trains}=await import('./trains');
@@ -794,14 +794,13 @@ async function toggleTrains(){
    layers.activity.add(fleet.group);
    pipeline.sceneChanged();
   }catch(error){
-   live.checked=false;
    console.error('Passenger trains unavailable',error);
   }finally{loadingTrains=false;}
  }
  if(fleet)fleet.group.visible=live.checked;
  wake();
 }
-live.onchange=toggleTrains;
+live.onchange=toggleLive;
 const status=document.querySelector<HTMLElement>('#status')!;
 let request=0,until=0,nextAmbient=0,dirty=false,contextLost=false;
 function schedule(){
@@ -901,7 +900,7 @@ function renderCity(now:number,scripted=false,requested=true){
  const navigating=moving&&quality.value!=='high';
  updateShadowExtent(now,navigating);
  // Nothing new to show: leave the last moving frame on screen.
- if(holding&&!changed&&!requested&&!continuous.checked&&!renderer.shadowMap.needsUpdate){
+ if(holding&&!changed&&!requested&&!live.checked&&!renderer.shadowMap.needsUpdate){
   pipeline.pause(now);
   return true;
  }
@@ -915,7 +914,7 @@ function renderCity(now:number,scripted=false,requested=true){
  const movedFar=camera.position.distanceToSquared(mirrorEye)>reach**2||
   Math.abs(mirrorRotation.dot(camera.quaternion))<turn||Math.abs(mirrorFov-camera.fov)>1;
  reflectionDue=renderer.shadowMap.needsUpdate||quality.value==='high'||
-  (navigating?(movedFar||!byHand&&(!wasMoving||elapsed>=40)):(wasMoving||changed||!continuous.checked||now<until||elapsed>=100));
+  (navigating?(movedFar||!byHand&&(!wasMoving||elapsed>=40)):(wasMoving||changed||!live.checked||now<until||elapsed>=100));
  wasMoving=navigating;
  sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high',moving);
  if(firstFrame){
@@ -936,8 +935,8 @@ function animate(now:number){
  if(document.hidden){request=0;return;}
  // Ambient motion needs fewer redraws than orbit, flight or a camera tour.
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
- const running=fleet?.group.visible&&layers.activity.visible;
- const ambientOnly=(continuous.checked||running)&&now>=until&&!transition&&!tourInput.checked&&
+ const running=live.checked&&layers.activity.visible;
+ const ambientOnly=live.checked&&now>=until&&!transition&&!tourInput.checked&&
   !(fly&&(keys.size||velocity.lengthSq()>.001))&&quality.value!=='high';
  if(ambientOnly){
   const interval=1000/(quality.value==='low'?20:30);
@@ -952,7 +951,7 @@ function animate(now:number){
  const dt=Math.max(0,Math.min((now-lastFrame)/1000,ambientOnly?.1:.05));
  lastFrame=now;
  if(running){fleet?.update(dt);cableCar(dt);cruise(dt);}
- if(continuous.checked){
+ if(live.checked){
   waterMaterial.uniforms.time.value+=dt;foliageTime.value+=dt;
   if(layers.activity?.visible)fountainTime.value+=dt;
  }
@@ -964,7 +963,7 @@ function animate(now:number){
   camera.position.y+=4*s*(1-s)*transition.arc;
   controls.target.lerpVectors(transition.targetFrom,transition.targetTo,s);
   camera.fov=THREE.MathUtils.lerp(transition.fovFrom,transition.fovTo,s);camera.updateProjectionMatrix();camera.lookAt(controls.target);
-  if(continuous.checked)activity?.cue(transition.name,waterMaterial.uniforms.time.value,(1-f)*2.2);
+  if(live.checked)activity?.cue(transition.name,waterMaterial.uniforms.time.value,(1-f)*2.2);
   if(f===1){transition=undefined;settledPivot.copy(controls.target);}
  }
  if(fly&&!transition&&!tourInput.checked){
@@ -1028,7 +1027,7 @@ function animate(now:number){
  const moving=transition||tourInput.checked||(fly&&(keys.size||velocity.lengthSq()>.001));
  // Orbit damping can invalidate the view during controls.update(). After a
  // reduced frame, always draw the settled view once before going to sleep.
- if(moving||continuous.checked||running||dirty||movingFrame){
+ if(moving||live.checked||dirty||movingFrame){
   if(now-lastStats>750){
    const fps=Math.round(frames*1000/(now-lastStats));
    diagnostics.sample(fps);

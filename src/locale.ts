@@ -63,7 +63,6 @@ const messages:Record<string,readonly [fr:string,de:string,it:string]>={
  "Contact shadows":["Ombres de contact","Kontaktschatten","Ombre di contatto"],
  "Bloom":["Halo lumineux","Leuchteffekt","Alone luminoso"],
  "Distance haze":["Brume au loin","Dunst in der Ferne","Foschia in lontananza"],
- "Animate when still":["Animer à l’arrêt","Animation im Stillstand","Anima a vista ferma"],
  "At rest":["Au repos","Ruhezustand","In pausa"],
  "Hide controls":["Masquer les commandes","Bedienelemente ausblenden","Nascondi comandi"],
  "Tap anywhere to show controls":["Touchez l’écran pour afficher les commandes","Tippen, um die Bedienelemente einzublenden","Tocca lo schermo per mostrare i comandi"],

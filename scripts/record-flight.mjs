@@ -93,7 +93,7 @@ try{
    for(const callback of due)callback(clock);
   };
   set('#quality',e=>e.value=watch?'balanced':'high');
-  set('#continuous',e=>e.checked=true);
+  set('#live-activity',e=>e.checked=true);
   set('#weather',e=>e.value='clear');
   set('#date',e=>e.value=date);
   const time=document.querySelector('#time');time.step='any';

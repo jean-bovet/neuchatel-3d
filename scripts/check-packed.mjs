@@ -45,7 +45,8 @@ try{
   }),'Desktop keeps the detailed landmarks at every distance');
   assert.equal(await page.locator('#app').evaluate(app=>app.inert),false);
   assert.equal(await page.locator('#network-warning').count(),0,'localhost is a secure context');
-  assert.equal(await page.isChecked('#continuous'),false);
+  assert.equal(await page.locator('#continuous').count(),0);
+  assert.equal(await page.isChecked('#live-activity'),false);
   assert.equal(await page.isChecked('#tour'),false);
   assert.ok(await page.evaluate(()=>{
    let complete=true;
@@ -221,16 +222,20 @@ try{
    assert.equal((await capture()).frame,settled.frame,'flight stopped rendering at full quality');
    await page.setViewportSize({width:1000,height:650});
    const optInFrame=await page.evaluate(()=>{
-    document.querySelector('#continuous').click();
+    document.querySelector('#live-activity').click();
     return neuchatel.renderer.info.render.frame;
    });
    // One animation frame can contain many renderer passes and its first
    // timestamp can precede the click. Wait for simulation time as well.
    await page.waitForFunction(([frame,time])=>neuchatel.renderer.info.render.frame>frame+10&&
     neuchatel.layers.water.material.uniforms.time.value>time,[optInFrame,paused]);
-   assert.ok(await lakeTime()>paused,'ambient animation opt-in');
-   assert.deepEqual((await capture()).actors,still.actors,'street poses changed during continuous rendering');
-   await page.evaluate(()=>document.querySelector('#continuous').click());
+   assert.ok(await lakeTime()>paused,'Live activity advances the water');
+   await page.waitForFunction(()=>neuchatel.layers.activity.getObjectByName('Passenger trains')?.visible);
+   await page.evaluate(()=>document.querySelector('#live-activity').click());
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+   const idle=await capture();
+   await page.waitForTimeout(500);
+   assert.deepEqual(await capture(),idle,'renderer and street animation should both sleep after Live activity');
    const stopped=await lakeTime();
    for(const view of ['nuit','baignade']){
     await page.evaluate(name=>{location.hash=name},view);
