@@ -115,11 +115,16 @@ try{
   assert.ok(upper&&roof&&upper.point.y>roof.point.y&&upper.point.y-roof.point.y<.35,
    `Missing upper road at ${x},${z}`);
  }
+ for(const t of [.03,.5,.97]){
+  const ray=new Raycaster(new Vector3(1079.83+39.65*t,55,-925.55-20.02*t),new Vector3(0,-1,0));
+  const link=ray.intersectObject(bridges,false)[0];
+  assert.ok(link&&Math.abs(link.point.y-(48.2-2.4*t))<.01,'Missing Millénaire walking surface');
+ }
  for(const [id,width,clearance] of [
   [684786144,3.3,4],[1149092677,.85,2.35],[1149633901,.85,2.35],
   [40033754,.85,2.35],[1149633896,.7,2.35],
   [32275865,3.3,4],[1169604174,.85,2.35],[1169604176,.85,2.35],
-  [36136022,2.45,3.45]
+  [36136022,2.45,3.45],[29247445,2.45,3.5],[1150961601,2.9,8]
  ]){
   const {points}=g.roads.find(r=>r.id===id);
   assert.ok(uncovered(id,location(points).m)<.05,`Missing passage ${id}`);
@@ -132,7 +137,7 @@ try{
     const floor=ray.intersectObject(roads,false)[0];
     assert.ok(floor,`Missing floor at ${u},${v}`);
     ray.set(floor.point,new Vector3(0,1,0));
-    ray.far=10;
+    ray.far=20;
     const hit=ray.intersectObject(bridges,false)[0];
     if(hit){
      assert.ok(hit.distance>=clearance,`Low deck at ${u},${v}: ${hit.distance}`);
@@ -140,7 +145,7 @@ try{
     }
    }
   }
-  assert.ok(covered>=10,`Missing deck above ${id}`);
+  assert.ok(covered>=(id===1150961601?4:10),`Missing deck above ${id}`);
  }
 }finally{
  delete globalThis.document;
@@ -152,7 +157,7 @@ try{
 const pilot=new Set([27654157,36136023,40705398,866038021,30571428,30573024,44680235,
  157637743,35536365,149115307,1067619084,39350388]);
 // Dedicated bridge geometry in westBridges, vauseyon and serrieresWater.
-const decks=new Set([30571427,462387173,1291294360,24515324,35431629,40704995,1150178131,
+const decks=new Set([233136626,30571427,462387173,1291294360,24515324,35431629,40704995,1150178131,
  43141410,43141411,32479118,32479120,32904659,561253701,43806808,389763314,
  43967774,43967776,43805006,1130942662,1485128221,1150178133,235892147,967635173]);
 const {minX,minZ,width,depth}=g.terrain;

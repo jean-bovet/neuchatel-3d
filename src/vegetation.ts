@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {phone} from './phone';
-import {sampleHeight,type Geography} from './geography';
+import {inside as onGrid,sampleHeight,type Geography} from './geography';
+import {roadCuts} from './rail';
+import type {CameraGround} from './cameraGround';
 import {createCanopyGeometry,createLeafTexture,leafLight} from './foliageGeometry';
 import {lawn as jardin} from './places/jardinData';
 
@@ -78,7 +80,7 @@ function streetClearance(g:Geography){
  });
 }
 function inside(x:number,z:number,p:number[][]){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
-export function createVegetation(g:Geography,data:Vegetation,buildings:{buildings:Bounds[]}){
+export function createVegetation(g:Geography,data:Vegetation,buildings:{buildings:Bounds[]},ground:CameraGround){
  const occupied=spatialIndex();
  for(const {bounds:b} of buildings.buildings)occupied.insert(b[0],b[2],b[3],b[5],3,b);
  const hitsBuilding=(x:number,z:number)=>occupied.at(x,z)?.some(b=>x>b[0]-3&&x<b[3]+3&&z>b[2]-3&&z<b[5]+3);
@@ -110,7 +112,7 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   if(!mapped&&(onStreet(x,z)||covered(x,z)))return;
   const key=`${Math.round(x/5)},${Math.round(z/5)}`;
   if(!height&&used.has(key))return;
-  const y=sampleHeight(g,x,z,true);
+  const y=roadCuts.some(c=>onGrid(c,x,z))?ground.height(x,z):sampleHeight(g,x,z,true);
   if(y<.6)return;
   used.add(key);locations.push([x,y,z,forest?1:0,height,radius]);
  }

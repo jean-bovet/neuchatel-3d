@@ -9,7 +9,7 @@ const tagged=(s?:string)=>s&&s!=='no'&&s!=='0';
 
 // Only expose mapped tunnels with a graded floor and an authored roof.
 const openPassages=new Set([684786144,1149092677,1149633901,40033754,1149633896,
- 32275865,1169604174,1169604176,36136022]);
+ 32275865,1169604174,1169604176,36136022,29247445,1150961601]);
 export function hiddenTunnel(r:Geography['roads'][number]){
  return tagged(r.tunnel)&&!openPassages.has(r.id!);
 }
@@ -45,6 +45,13 @@ export function gradeUnderpasses(t:TerrainGrid){
  }
 }
 
+// Approximate road profile along Rue de Gibraltar, in local metres.
+// Interpolate between the surveyed approaches beneath the station yard.
+const gibraltar=[[1127,-886,27.7],[1115,-913,30.2],[1108,-940,32.9],
+ [1112,-957,34.5],[1135,-979,37.4],[1154,-996,39.6],[1176,-1012,42.4],
+ [1182,-1021,43.2],[1156,-1072,45.9]];
+const yardCut=(x:number,z:number)=>z< -1015&&z> -1077&&Math.abs(x-1169-.507*(z+1046))<15;
+
 // Small inserts in the outer 20 m grid. Retain each perimeter at the
 // original height. Both roads and the camera sample the refined triangles.
 export const roadCuts=[
@@ -55,6 +62,21 @@ export const roadCuts=[
    if(z<=440&&z>=430&&x<=-1410)return 42.8-.035*(x+1412);
    const w=Math.min(1,(16-offset)/7,(z-421)/10,(470-z)/7);
    return h+Math.max(0,w)*(42.3-.03*(z-453.19)-h);
+  }},
+ {minX:1070,minZ:-1090,width:140,depth:200,columns:29,rows:41,
+  grade(x:number,z:number,h:number){
+   // Preserve the upper landings, especially Belleroche on the east rim.
+   if(x<=1085&&z>=-935&&z<=-920)return 48.1-.045*(x-1080);
+   if(x>=1120&&x<=1130&&z>=-960&&z<=-935)return 45.72;
+   if(x===1115&&z>=-955&&z<=-945)return 33.3-.09*(z+945);
+   let dist=17,target=h;
+   for(let i=1;i<gibraltar.length;i++){
+    const [u,v,a]=gibraltar[i-1],[r,s,b]=gibraltar[i],dx=r-u,dz=s-v;
+    const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
+    const d=Math.hypot(x-u-t*dx,z-v-t*dz);
+    if(d<dist){dist=d;target=a+t*(b-a)}
+   }
+   return h+(target-h)*Math.min(1,(17-dist)/6);
   }}
 ];
 
@@ -333,7 +355,8 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
     // Continue under the short eastern road overpass and up to the
     // north portal of the Vauseyon tunnel beside its surface footpath.
     const grise=Math.abs(x+1405)<18&&Math.abs(z-448)<14;
-    const approach=grise||deck||spans.some(b=>distance>=b.start-9&&distance<=b.end+9)||
+    const yard=yardCut(x,z);
+    const approach=grise||yard||deck||spans.some(b=>distance>=b.start-9&&distance<=b.end+9)||
      Math.abs(x-1895)<12&&Math.abs(z+1331)<7||Math.abs(x+976)<5&&Math.abs(z-69)<5;
     // Keep the authored Gare bed, platforms and approaches clear.
     if(Math.min(u,v,tile.width-u,tile.depth-v)<3||
@@ -347,7 +370,7 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
     // each chord as well, where it can cross a terrain triangle edge.
     const floor=(a:number,b:number)=>Math.max(ground.height(a,b),
      ground.height(a+.76*nx,b+.76*nz),ground.height(a-.76*nx,b-.76*nz));
-    let level=Math.max(floor(x,z)+.12,deck?.h??0,grise?47.27:0);
+    let level=Math.max(floor(x,z)+.12,deck?.h??0,grise?47.27:yard?50.36:0);
     if(j===0&&abutments.has(String(p[i-1]))||j===steps&&abutments.has(String(p[i])))level=46.995;
     if(previous&&run.length){
      const mid=floor((x+previous.x)/2,(z+previous.z)/2)+.095;
@@ -398,7 +421,7 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
    };
    // The shoulders above the two Boine cuts rest on the common deck.
    // Do not hang a vertical skirt through either opening.
-   const supported=row.deck||Math.abs(x+1405)<14&&Math.abs(z-448)<12||
+   const supported=row.deck||yardCut(x,z)||Math.abs(x+1405)<14&&Math.abs(z-448)<12||
     x>325&&x<373&&z< -605&&z> -650||
     x>99&&x<123&&z< -494&&z> -524||
     x>29&&x<91&&z< -458&&z> -493||

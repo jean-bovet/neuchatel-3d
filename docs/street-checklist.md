@@ -48,7 +48,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin de Trois-Portes · 2000 Neuchâtel · 2 mapped
 - [ ] Chemin de l'Abbaye · 2000 Neuchâtel · 5 mapped
 - [ ] Chemin de l'Orée · 2034 Peseux · 0 mapped
-- [ ] Chemin de la Caille · 2000 Neuchâtel · 2 mapped
+- [x] Chemin de la Caille · 2000 Neuchâtel · 2 mapped · Separated upper road from Rue de Grise-Pierre.
 - [ ] Chemin de la Châtelainie · 2000 Neuchâtel · 10 mapped
 - [ ] Chemin de la Chênaie · 2034 Peseux · 2 mapped
 - [ ] Chemin de la Combe-d'Enges · 2067 Chaumont · 0 mapped
@@ -256,7 +256,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de Flandres · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de Fontaine-André · 2000 Neuchâtel · 5 mapped
 - [ ] Rue de Gibraltar · 2000 Neuchâtel · 9 mapped
-- [ ] Rue de Grise-Pierre · 2000 Neuchâtel · 4 mapped
+- [x] Rue de Grise-Pierre · 2000 Neuchâtel · 4 mapped · Connected the lower road beneath both decks.
 - [ ] Rue de Jolimont · 2000 Neuchâtel · 2 mapped
 - [ ] Rue de Maillefer · 2000 Neuchâtel · 8 mapped
 - [ ] Rue de Monruz · 2000 Neuchâtel · 5 mapped

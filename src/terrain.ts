@@ -229,7 +229,9 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
     for(let row=reuse?1:0;row<2;row++)for(let k=0;k<=across;k++){
      const j=row*2+k/across,side=1-2*k/across;
      const x=row?b[0]+side*mx:a[0]+side*nx,z=row?b[1]+side*mz:a[1]+side*nz;
-     positions.push(x,path?ground.height(x,z)+((path.cycle||path.inset) ? .16 : .08):sampleHeight(g,x,z)+.18,z);
+     const h=road.id===386334775?45.72:path?ground.height(x,z):sampleHeight(g,x,z);
+     const lift=path?((path.cycle||path.inset) ? .16 : .08):.18;
+     positions.push(x,h+lift,z);
      if(road.id===43141407&&i>=7&&i<=14)colors.push(.22,.095,.065);
      else colors.push(color.r,color.g,color.b);
      const s=step+(j>>1);

@@ -184,6 +184,27 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   underpass([[337.7,-610],[354,-615.5],[360.2,-645.3],[345.2,-637]],50.12,42,11,-5);
   underpass([[-1407.6,454.4],[-1398.3,449.7],[-1402.8,440.7],[-1412.1,445.4]],47.14,40,8,-4);
   underpass([[-1410.6,446.3],[-1399.8,440.9],[-1403.4,433.7],[-1414.2,439.1]],47.69,40,10,-5);
+  underpass([[1176.4,-1018],[1188,-1024],[1162,-1075],[1150.4,-1069]],50.19,41,13,-6.5);
+  // Passerelle du Millénaire. The mapped link includes the landings.
+  // Approximate the glass parapet by its metal rails and fine uprights.
+  const walk:Frame=(u,h,d)=>[1079.83+39.65*d+.451*u,48.2-2.4*d+h,-925.55-20.02*d+.893*u];
+  for(const y of [0,-.56])face(walk(-2.2,y,0),walk(2.2,y,0),walk(2.2,y,1),walk(-2.2,y,1),y?iron:cap);
+  for(const s of [-2.2,2.2]){
+   face(walk(s,0,0),walk(s,-.56,0),walk(s,-.56,1),walk(s,0,1),steel);
+   line(walk(s,1.2,0),walk(s,1.2,1));
+   for(let j=0;j<=22;j++)line(walk(s,0,j/22),walk(s,1.2,j/22));
+  }
+  for(const [a,b] of [[0,.13],[1,.89]]){
+   face(walk(-2.2,-.55,b),walk(2.2,-.55,b),walk(2.2,-16,b),walk(-2.2,-16,b));
+   for(const u of [-2.2,2.2])face(walk(u,-.55,a),walk(u,-.55,b),walk(u,-16,b),walk(u,-16,a));
+  }
+  // The east footpath continues on a shelf above the road cut.
+  const shelf=[[1116,-943],[1116.75,-953.4],[1118.4,-958],[1122,-962]];
+  for(let i=1;i<shelf.length;i++){
+   const edge=(n:number,dx:number,y:number):Point=>[shelf[n][0]+dx,y,shelf[n][1]];
+   face(edge(i-1,0,32),edge(i,0,32),edge(i,0,45.72),edge(i-1,0,45.72));
+   face(edge(i-1,0,45.72),edge(i,0,45.72),edge(i,5,45.72),edge(i-1,5,45.72),cap);
+  }
   // Retain both sides of the lower line under the short road span.
   const cut:Frame=(u,h,d)=>[1895.08+.931*d+.364*u,35.63+h+Math.max(-.032*d,.015*d),-1330.52-.364*d+.931*u];
   for(const s of [-1,1])wall(cut,s,[[-56,5.2,.5,2],[-43,3.2,3.5,4.2],[-24,2.84,4.7,4.5],
