@@ -182,6 +182,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - Textures and texture pixels of the settled frame. A new mask adds both. Include the mipmaps when you estimate memory.
 - Geometry bytes. A kerb segment should cost its instance data only.
 - `node scripts/road-coverage.mjs` after any road change. It fails on a mapped motor road that nothing accounts for, and on a gap of more than 5 cm where a sheet meets the network.
+- Pass an output CSV path outside the project to screen terrain profiles. Samples are at most 2 m apart, with a 4 m cross-section. Sort named streets by `review_m` for lengths with more than 22% longitudinal grade or 15% crossfall. These are review thresholds, not failures. Inspect the rendered road at `peak_x`, `peak_z` before changing it. A bridge or an independently graded road can be level above a steep bank.
 - `node scripts/check-crossings.mjs` after a build, when crossings change.
 - Matched before and after views on desktop and phone, with a look at seams and crossings.
 

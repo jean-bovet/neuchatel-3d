@@ -10,6 +10,35 @@ const read=name=>readFileSync(new URL('../public/data/'+name,import.meta.url));
 const json=name=>JSON.parse(read(name+'.json'));
 const g=json('geography');
 const sheets=new Map(),lengths=new Map(),spans=new Map();
+const profiles=new Map();
+
+// Screen the terrain supporting each mapped road. These are review leads:
+// elevated decks, switchbacks and bespoke paving can depart from the grid.
+function profile(points,ground){
+ let grade=0,bank=0,bad=0,outside=0,worst=0,x,z;
+ const {minX,minZ,width,depth}=g.terrain;
+ const off=(x,z)=>Math.min(x-minX,minX+width-x,z-minZ,minZ+depth-z)<2;
+ for(let i=1;i<points.length;i++){
+  const [a,b]=points[i-1],dx=points[i][0]-a,dz=points[i][1]-b;
+  const length=Math.hypot(dx,dz);
+  if(length<.05)continue;
+  const n=Math.ceil(length/2),step=length/n,u=2*dz/length,v=-2*dx/length;
+  let previous=ground.height(a,b);
+  for(let j=1;j<=n;j++){
+   const cx=a+j*dx/n,cz=b+j*dz/n,h=ground.height(cx,cz);
+   if(off(cx,cz)||off(cx-dx/n,cz-dz/n)){previous=h;outside+=step;continue}
+   const rise=Math.abs(h-previous)/step;
+   const tilt=Math.abs(ground.height(cx+u,cz+v)-ground.height(cx-u,cz-v))/4;
+   previous=h;
+   grade=Math.max(grade,rise);
+   bank=Math.max(bank,tilt);
+   if(rise>.22||tilt>.15)bad+=step;
+   if(Math.max(rise,tilt)>worst){worst=Math.max(rise,tilt);x=cx;z=cz}
+  }
+ }
+ return {grade_pct:(100*grade).toFixed(1),crossfall_pct:(100*bank).toFixed(1),
+  review_m:bad.toFixed(1),off_grid_m:outside.toFixed(1),peak_x:x?.toFixed(1),peak_z:z?.toFixed(1)};
+}
 function interval(id,start,end){
  if(!spans.has(id))spans.set(id,[]);
  spans.get(id).push([start,end]);
@@ -82,12 +111,16 @@ try{
  const refined=new CameraGround();
  for(const t of [g.terrain,g.coreTerrain,...g.districts]){
   const xyz=new Float32Array(t.heights.length*3);
-  t.heights.forEach((h,i)=>xyz[3*i+1]=h-429);
+  t.heights.forEach((h,i)=>{
+   const x=t.minX+i%t.columns*t.width/(t.columns-1),z=t.minZ+Math.floor(i/t.columns)*t.depth/(t.rows-1);
+   xyz[3*i+1]=t===g.coreTerrain?sampleHeight(g,x,z,true):h-429;
+  });
   refined.add(t,xyz);
  }
  for(const cut of roadCuts)refined.add(cut,cutPositions(cut,refined));
  const ground={height:(x,z)=>g.hill&&x>=g.hill.minX&&x<=g.hill.minX+g.hill.width&&
   z>=g.hill.minZ&&z<=g.hill.minZ+g.hill.depth?sampleHeight(g,x,z,true):refined.height(x,z)};
+ if(process.argv[2])for(const {id,points} of g.roads)profiles.set(id,profile(points,ground));
  const roads=createRoads(g,ground,(id,kind,d,start)=>{
   interval(id,start,start+d);
   if(!lengths.has(id))lengths.set(id,{network:0,legacy:0});
@@ -188,7 +221,7 @@ const rows=g.roads.map(({id,name,kind,bridge,tunnel,points})=>{
   legacy?'Legacy':'Untracked';
  return {id,name,kind,group,sector,treatment,plans:plans.join('|'),bridge,tunnel,
   metres:m.toFixed(1),network_m:network.toFixed(1),legacy_m:legacy.toFixed(1),x:Math.round(x),z:Math.round(z),
-  outside_strips_and_sheets_m:spans.has(id)?uncovered(id,m).toFixed(2):''};
+  outside_strips_and_sheets_m:spans.has(id)?uncovered(id,m).toFixed(2):'',...profiles.get(id)};
 });
 if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Duplicate way IDs');
 const motor=rows.filter(r=>r.group!=='Other');
