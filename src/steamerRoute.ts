@@ -30,32 +30,39 @@ function lake(d:number){
  return leg(second,d-6*unit,60);
 }
 
-// Integrate constant acceleration over each run, including braking to
-// zero before swinging the bow and before making fast alongside.
-const harbourTime=(channel+24)/2,backTime=(channel+15)/1.5;
-const turnTime=7*unit/5;
-export const period=6+harbourTime+100/3.5+turnTime+40+54+backTime;
-function run(t:number,total:number,ramp:number,speed:number){
- const end=total-t;
- if(t<ramp)return speed*t*t/(2*ramp);
- if(end<ramp)return speed*(total-ramp-end*end/(2*ramp));
- return speed*(t-ramp/2);
-}
+// Ease the throttle at either end of a run. The integral of smoothstep
+// over the first u of a ramp gives distance in units of speed * duration.
+const ease=(u:number)=>u*u*(3-2*u),travel=(u:number)=>u**3*(1-u/2);
+const castOff=18,harbourTime=channel/2+18,accel=100/3,turnTime=7*unit/4;
+const swing=80,pivot=5,reverse=channel-2*pivot,backTime=reverse/1.25+30;
+export const period=castOff+harbourTime+accel+turnTime+50+swing+backTime+16;
 export function voyage(time:number){
  let t=time%period;
- if(t<6)return {...berth,speed:0,tied:t<5};
- t-=6;
+ // Secure lines first on arrival. Lift the gangway before casting off.
+ if(t<castOff||t>=period-16){
+  return {...berth,speed:0,tied:t<castOff?t<15:t>=period-13};
+ }
+ t-=castOff;
  const pose=(p:Pose,speed:number)=>({...p,speed,tied:false});
- if(t<harbourTime)return pose(approach(t<24?t*t/24:2*t-24),Math.min(2,t/12));
+ if(t<36)return pose(approach(72*travel(t/36)),2*ease(t/36));
+ if(t<harbourTime)return pose(approach(2*t-36),2);
  t-=harbourTime;
- const accel=100/3.5;
- if(t<accel)return pose(approach(channel+2*t+1.5*t*t/accel),2+3*t/accel);
+ if(t<accel)return pose(approach(channel+2*t+2*accel*travel(t/accel)),2+2*ease(t/accel));
  t-=accel;
- if(t<turnTime)return pose(lake(5*t),5);
+ if(t<turnTime)return pose(lake(4*t),4);
  t-=turnTime;
- if(t<40)return pose({...approach(channel+(40-t)**2/16),a:-south},5-t/8);
- t-=40;
- if(t<54)return pose({...approach(channel),a:-south+PI*(.5-.5*cos(PI*t/54))},0);
- t-=54;
- return pose(approach(channel-run(t,backTime,10,1.5)),-1.5*Math.min(1,t/10,(backTime-t)/10));
+ if(t<50)return pose({...approach(channel+200*travel(1-t/50)),a:-south},4*ease(1-t/50));
+ t-=50;
+ // Swing about a point forward of the wheel axle, letting the stern sweep.
+ if(t<swing)return pose(leg({...approach(channel-pivot),a:-south+PI*ease(t/swing)},-pivot),0);
+ t-=swing;
+ if(t<20)return pose(approach(reverse-25*travel(t/20)),-1.25*ease(t/20));
+ const remaining=backTime-t;
+ if(remaining<40)return pose(approach(50*travel(remaining/40)),-1.25*ease(remaining/40));
+ return pose(approach(reverse-1.25*(t-10)),-1.25);
+}
+
+export function gangwayLift(time:number){
+ const t=time%period;
+ return ease(Math.max(0,Math.min(1,(t-6)/7,(period-t-2)/8)));
 }

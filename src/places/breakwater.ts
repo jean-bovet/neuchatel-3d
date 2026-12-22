@@ -62,6 +62,14 @@ export function lakeShape(water:number[][][]){
 function deck(k:Kit,path:XY[],level:number){
  const outline=outlineOf(path);
  const wall=new T.ExtrudeGeometry(outline,{depth:level+.55,bevelEnabled:false});
+ // Grade the exposed concrete down to a damp olive foot at the lake.
+ const p=wall.attributes.position,colors=new T.Float32BufferAttribute(new Float32Array(p.count*3),3);
+ const dry=new T.Color(0xaaa292),wet=new T.Color(0x515741);
+ for(let i=0;i<p.count;i++){
+  const c=p.getZ(i)>0?dry:wet;
+  colors.setXYZ(i,c.r,c.g,c.b);
+ }
+ wall.setAttribute('color',colors);
  k.pavement.add(wall.rotateX(-Math.PI/2),[0,-.55,0],0x9b9383);
  const top=new T.ShapeGeometry(outline).rotateX(-Math.PI/2);
  k.pavement.add(top,[0,level+.018,0],0x939290,'asphalt');
@@ -93,7 +101,8 @@ export function breakwaterGround(k:Kit){
  const paving=k.pavement;
  // Project the lowest course slightly beyond the face and below the lake.
  for(let i=1;i<face.length;i++)front(paving,face[i],face[i-1],L=>{
-  paving.box([L/2,0,-.28],[L+.2,.82,.92],0x696c57);
+  paving.box([L/2,0,-.28],[L+.2,.82,.92],0x74735f);
+  paving.box([L/2,-.06,-.29],[L+.21,.49,.94],0x464f39);
  });
  paving.at([613.3,0,31.72],.234,()=>{
   for(let i=0;i<3;i++)paving.box([0,3+i*.08,i*.38],[3.1,.16+i*.16,.4],0xb6ad9d);
@@ -119,7 +128,7 @@ export function breakwater(k:Kit,distant=false){
    if(distant)rock.scale.multiplyScalar(1.37);
    tint.setHex([0x918878,0xa89f8f,0x777774,0x8a8073][Math.floor(k.random()*4)]);
   }
-  tint.lerp(moss,max(0,.82-max(0,y)*.68));
+  tint.lerp(moss,max(0,.72-max(0,y)*.68)).multiplyScalar(.76+.24*Math.min(1,max(0,y+.15)));
   rock.updateMatrix();
   const n=rocks.count++;
   rocks.setMatrixAt(n,rock.matrix);

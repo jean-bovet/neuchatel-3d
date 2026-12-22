@@ -3,7 +3,7 @@
   "bytes": {
    "NOTICES.txt": 9529,
    "assets/README.md": 1857,
-   "assets/architecture.pack": 10612767,
+   "assets/architecture.pack": 9694998,
    "assets/architectureWorker.js": 2741,
    "assets/belfast_sunset_puresky_2k.hdr": 4654469,
    "assets/bellevaux.json.pack": 25458,
@@ -21,7 +21,7 @@
    "assets/historic-surfaces.json.pack": 2559,
    "assets/hochberg-gabd.jpg": 1262489,
    "assets/index.css": 17447,
-   "assets/index.js": 1445567,
+   "assets/index.js": 1475946,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/landmarks.json.pack": 93232,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
@@ -95,13 +95,13 @@
    "places/portal.webp": 2699,
    "places/roofs.webp": 15635,
    "share.jpg": 199077,
-   "(total)": 102562368
+   "(total)": 101927214
   },
   "gzip": {
    "assets/architectureWorker.js": 1446,
    "assets/benchmark.js": 1685,
    "assets/index.css": 4752,
-   "assets/index.js": 500457,
+   "assets/index.js": 507491,
    "assets/terrainWorker.js": 29074,
    "assets/trains.js": 2700,
    "credits.html": 5832,
@@ -198,7 +198,7 @@
    ],
    "limits": {
     "files": 42,
-    "bytes": 45623934
+    "bytes": 45486783
    }
   },
   "phone": {
@@ -266,7 +266,7 @@
   "desktop": {
    "lake": {
     "drawCalls": 947,
-    "triangles": 12609517,
+    "triangles": 12125848,
     "geometries": 363,
     "textures": 76,
     "programs": 78,
@@ -274,8 +274,8 @@
     "texturePixels": 104883548
    },
    "panorama": {
-    "drawCalls": 1548,
-    "triangles": 18699033,
+    "drawCalls": 1461,
+    "triangles": 15571695,
     "geometries": 633,
     "textures": 95,
     "programs": 91,
@@ -289,13 +289,13 @@
     "triangles": 4650905,
     "geometries": 132,
     "textures": 33,
-    "programs": 52,
+    "programs": 49,
     "geometryBytes": 220749594,
     "texturePixels": 46973102
    },
    "panorama": {
     "drawCalls": 404,
-    "triangles": 5484405,
+    "triangles": 5010469,
     "geometries": 264,
     "textures": 45,
     "programs": 61,

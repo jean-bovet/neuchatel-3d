@@ -2,7 +2,7 @@ import {Box3,BufferAttribute,Frustum,Group,InstancedMesh,Matrix4,Mesh,Quaternion
 import type {Geography} from '../geography';
 import type {PreparedPlace} from './architecture';
 import {Kit,type PlaceFinishes} from './kit';
-import {harbourDecks} from './harbour';
+import {harbourOverview} from './harbourOverview';
 
 // Attribute and index storage, including the capacity of the instanced rocks.
 function meshBytes(...groups:Group[]){
@@ -22,7 +22,7 @@ function meshBytes(...groups:Group[]){
 
 export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},pool:PlaceFinishes,phone:boolean,refresh:()=>void){
  const decks=new Kit(g);
- harbourDecks(decks);
+ harbourOverview(decks);
  const fallback=decks.build('Harbour decks',night,pool);
  // A stable reflection exclusion, even when the fittings come and go.
  const fittings=new Group();

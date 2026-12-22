@@ -15,22 +15,43 @@ const axes:XY[][]=[
  [[572.2,-44.7],[619.8,28]],[[597.2,-60.1],[644.1,11.5]],
  [[331.5,39.6],[349.3,66.1]],[[345.9,80.9],[387.7,51.7]],[[341.9,19.9],[359.8,47]]
 ];
-function hull(k:Kit,length:number,beam:number){
- const shape=new T.Shape();
- shape.moveTo(-.36*beam,0);
- shape.bezierCurveTo(-.53*beam,.27*length,-.6*beam,.74*length,0,length);
- shape.bezierCurveTo(.6*beam,.74*length,.53*beam,.27*length,.36*beam,0);
- shape.closePath();
- const navy=[0x284960,0x486978,0x416564,0x812f27,0xede6d2][Math.floor(k.random()*5)];
+// Half breadths at stations from the transom. Share each strake around
+// the hull, with a narrower waterline and rising sheer at the stem.
+const stations=[[0,.36],[.24,.45],[.49,.45],[.68,.37],[.86,.21],[1,0]];
+const outline=[...stations.map(([z,x])=>[z,-x]),...stations.slice(0,-1).reverse()];
+function hull(k:Kit,length:number,beam:number,sail:boolean,paint:number,roof:number){
+ const navy=[0x284960,0x486978,0x416564,0x812f27,0xede6d2][Math.floor(paint*5)];
  const white=0xf2efe4;
- for(const [base,depth,color] of [[-.31,.57,navy],[.26,.076,cream],[.336,.083,navy],[.419,.281,white]]){
-  const shell=new T.ExtrudeGeometry(shape,{depth,curveSegments:5,bevelEnabled:false});
-  k.add(shell.rotateX(Math.PI/2),[0,base+depth,0],color);
+ const positions:number[]=[],indices:number[]=[],colors:number[]=[];
+ const n=outline.length;
+ function ring(y:number,r:number,color:number){
+  const tint=new T.Color(color);
+  for(const [z,x] of outline){
+   positions.push(x*r*beam,y+Math.max(0,z-.6)**2*(sail?1.1:.65),z*length);
+   colors.push(tint.r,tint.g,tint.b);
+  }
  }
+ for(const [low,high,r,R,color] of [[-.31,.22,.62,.92,navy],[.22,.31,.92,.95,cream],
+  [.31,.4,.95,.97,navy],[.4,.7,.97,1,white]]){
+  const base=positions.length/3;
+  ring(low,r,color);ring(high,R,color);
+  for(let i=0;i<n;i++){
+   const a=base+i,b=base+(i+1)%n;
+   indices.push(a,b,a+n,b,b+n,a+n);
+  }
+ }
+ const top=positions.length/3;
+ ring(.7,1,white);
+ for(let i=1;i<n-1;i++)indices.push(top,top+i,top+i+1);
+ const shell=new T.BufferGeometry().setIndex(indices);
+ shell.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ shell.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ shell.computeVertexNormals();
+ k.add(shell,[0,0,0],white);
  k.box([0,.725,length*.21],[beam*.63,.09,length*.28],0xa68a6b);
  k.box([0,.88,length*.51],[beam*.64,.41,length*.32],white);
  k.box([0,1.21,length*.5],[beam*.6,.35,length*.26],glass);
- k.box([0,1.42,length*.49],[beam*.67,.14,length*.31],k.random()<.61?white:navy);
+ k.box([0,1.42,length*.49],[beam*.67,.14,length*.31],roof<.61?white:navy);
  k.fine(k=>{for(const d of [-1,1]){
   for(const t of [.39,.5,.61])k.box([d*beam*.304,1.22,length*t],[.043,.36,.057],white);
   for(const t of [.32,.6]){
@@ -44,7 +65,6 @@ function hull(k:Kit,length:number,beam:number){
    k.bar([tip[0],.679,tip[2]],tip,.019,iron,5);
    last=tip;
   }
-  k.bar([d*beam*.31,.68,0],[d*beam*.46,.61,-.66],.024,cream);
  }});
  // Use length as a stable variation key so fittings never reseed the moorings.
  const variant=Math.floor(length*100)%10;
@@ -61,8 +81,8 @@ function hull(k:Kit,length:number,beam:number){
   for(const x of [-.24,.24])k.box([x*beam,.86,.18*length],[.34,.2,length*.24],cream);
   k.add(new T.TorusGeometry(.21,.057,5,14),[0,.89,-.06],0xd25928);
  }
- if(k.random()<.49){
-  const h=length*1.29,z=length*.56;
+ if(sail){
+  const h=length*(1.14+.034*variant),z=length*.56;
   k.post([0,h/2+.7,z],.068,.039,h,0xdad9cf,7);
   k.bar([-beam*.54,h*.65,z],[beam*.54,h*.65,z],.038,white);
   k.post([0,h+.74,z],.064,.064,.12,cream,6,'pane');
@@ -70,8 +90,12 @@ function hull(k:Kit,length:number,beam:number){
   k.fine(local=>{
    local.bar([0,h+.67,z],[0,2.02,.49],.012,iron,4);
    for(const t of [.23,.35,.47])local.bar([0,2.02,length*t],[0,2.02,length*t+.045],.15,cream);
-   for(const s of [-1,1])local.bar([0,h+.68,z],[s*beam*.38,.75,length*.35],.016,iron,4);
-   local.bar([0,h+.66,z],[0,.7,length*.95],.017,iron,4);
+   for(const s of [-1,1]){
+    const tip:[number,number,number]=[s*beam*.54,h*.65,z];
+    local.bar([0,h+.68,z],tip,.014,iron,4);
+    local.bar(tip,[s*beam*.38,.75,length*.42],.016,iron,4);
+   }
+   local.bar([0,h+.66,z],[0,.86,length*.98],.017,iron,4);
   });
  }else if(variant>=7)k.box([0,1,length*.17],[beam*.37,.42,length*.13],navy);
 }
@@ -142,6 +166,13 @@ function marina(k:Kit,simple:boolean){
    if(i<4)k.at([offset,0,0],0,()=>portStage(k,i,L-offset));
    k.fine(local=>{
     for(let u=.6+offset;u<L;u+=.44)local.box([u,.706,0],[.023,.016,width],0x837b68);
+    // Recovery ladder on the open end, clear of the side berths.
+    for(const z of [-.24,.24]){
+     local.post([L+.21,.31,z],.036,.036,2.22,cream,7);
+     local.bar([L+.21,1.42,z],[L-.22,1.42,z],.036,cream);
+     local.post([L-.22,1.06,z],.036,.036,.72,cream,7);
+    }
+    for(let j=0;j<5;j++)local.box([L+.21,.55-.29*j,0],[.12,.046,.52],0xa9b3ad);
    });
    for(const s of [-1,1]){
     k.box([(L+offset)/2,.44,width*.5*s],[L-offset,.18,.113],iron);
@@ -171,22 +202,27 @@ function marina(k:Kit,simple:boolean){
    occupied.push(...footprint);
    // Keep the passenger berth and the approaches clear without reseeding
    // the rest of the marina. Each hull uses three palette/type draws.
-   if(i===3||(i===2&&side<0)||(i<4&&u<offset+9)||(ramp&&u<14.7)){
+   if((i<4&&(i>0||side<0||u<offset+9))||(ramp&&u<14.7)){
     k.random();k.random();k.random();continue;
    }
+   // Keep the same seeded sequence in the full and phone batches.
+   const paint=k.random(),roof=k.random();
+   const mast=k.random()<(i>=4&&i<=9?.21:.43);
    if(simple){
-    k.random();k.random();
     k.box([u,.36,side*(off+length*.45)],[beam*.86,.78,length*.9],0xf2efe4);
     k.box([u,1.07,side*(off+length*.42)],[beam*.68,.65,length*.46],0x506781);
-    if(k.random()<.49)k.box([u,length*.65,side*(off+length*.56)],[.1,length*1.29,.1],cream);
+    if(mast)k.box([u,length*.65,side*(off+length*.56)],[.1,length*1.29,.1],cream);
     continue;
    }
-   k.at([u,0,side*off],side>0?0:Math.PI,()=>hull(k,length,beam));
-   if(i<4)for(const d of [-1,1]){
-    const x=u+d*1.52;
-    k.post([x,.8,side*1.61],.084,.084,.23,iron,6);
-    k.bar([u+d*beam*.31,.68,side*off],[x,.85,side*1.61],.029,cream,5);
-   }
+   k.at([u,0,side*off],side>0?0:Math.PI,()=>hull(k,length,beam,mast,paint,roof));
+   k.fine(local=>{
+    for(const d of [-1,1]){
+     const x=u+d*1.46,z=side*(width/2-.14);
+     local.box([x,.76,z],[.1,.15,.1],iron);
+     local.box([x,.84,z],[.29,.05,.085],cream);
+     local.bar([u+d*beam*.31,.68,side*off],[x,.8,z],.024,0xc7b38e,4);
+    }
+   });
   }
  });
 }

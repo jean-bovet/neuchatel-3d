@@ -30,6 +30,11 @@ export function portStage(k:Kit,index:number,length:number){
    local.add(new T.BoxGeometry(.051,.021,2.87).rotateZ(angle),[run*t,1.95-rise*t,0],cream);
   }
  });
- if(index===2)for(const s of [-1,1])k.post([24+s*14,.82,-1.51],.14,.14,.32,iron,8);
+ if(index===2)for(const s of [-1,1]){
+  const x=24+s*14;
+  k.box([x,.73,-1.51],[.51,.06,.44],iron);
+  k.post([x,.86,-1.51],.14,.14,.28,iron,8);
+  k.post([x,1.02,-1.51],.2,.19,.07,0xe5b34f,8);
+ }
  if(index===3)passengerLaunch(k,length);
 }

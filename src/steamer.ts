@@ -2,7 +2,7 @@ import * as T from 'three';
 import type {Geography} from './geography';
 import {Kit} from './places/kit';
 import {moorings,portSteamer} from './places/portSteamer';
-import {period,voyage} from './steamerRoute';
+import {gangwayLift,period,voyage} from './steamerRoute';
 
 // One ribbon spanning both paddle tracks. Its rows follow the actual
 // history of the wheel axle, even when the engine is running astern.
@@ -14,8 +14,8 @@ function wash(){
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  for(let i=0;i<4200;i++){
   const t=random(),s=i%2?1:-1;
-  const offset=44+(random()-.5)*(23+30*t)+3*Math.sin(58*t);
-  pen.fillStyle='rgba(220,244,236,'+(.62*(1-t)**2)+')';
+  const offset=48+(random()-.5)*(19+26*t)+3*Math.sin(58*t);
+  pen.fillStyle='rgba(220,244,236,'+(.76*(1-t)**1.6)+')';
   pen.fillRect(64+s*offset,t*256,1,1+random()*6);
  }
  const geometry=new T.PlaneGeometry(1,1,1,20);
@@ -28,15 +28,15 @@ function wash(){
  mesh.name='Paddle wash';
  geometry.boundingSphere=new T.Sphere(new T.Vector3(),60);
  function update(time:number,p:ReturnType<typeof voyage>){
-  const speed=Math.abs(p.speed);
-  mesh.visible=speed>.15;
+  const speed=Math.abs(p.speed),trail=Math.abs(voyage(Math.max(0,time-3)).speed);
+  mesh.visible=Math.max(speed,trail)>.08;
   if(!mesh.visible)return;
-  material.opacity=Math.min(1,speed*.22);
+  material.opacity=Math.min(1,Math.sqrt((speed+trail)/7));
   mesh.position.set(p.x,.086,p.z);
-  const duration=Math.min(9,time,speed*3);
+  const duration=Math.min(10,time,4+speed*1.5);
   for(let j=0;j<=20;j++){
    const t=j/20,q=voyage(time-duration*t);
-   const width=6.35+t*speed*2.5;
+   const width=6.35+t*(1.2+Math.abs(q.speed)*2.2);
    for(let side=0;side<2;side++){
     const w=(2*side-1)*width;
     points.setXYZ(j*2+side,q.x-p.x-w*Math.sin(q.a),0,q.z-p.z+w*Math.cos(q.a));
@@ -48,11 +48,16 @@ function wash(){
 }
 
 export function steamer(g:Geography,parent:T.Object3D,night:{value:number}){
- const hull=new Kit(g),lines=new Kit(g);
- portSteamer(hull);moorings(lines);
+ const hull=new Kit(g),lines=new Kit(g),ramp=new Kit(g);
+ portSteamer(hull);moorings(ramp,lines);
  const boat=hull.build('Paddle steamer',night),bridge=lines.build('Moorings',night);
+ const deck=ramp.build('Boarding ramp',night);
  // The static shadow atlas isn't refreshed on every live frame.
- for(const mesh of [...boat.children,...bridge.children])mesh.castShadow=false;
+ for(const mesh of [...boat.children,...bridge.children,...deck.children])mesh.castShadow=false;
+ const hinge=new T.Group();
+ hinge.position.set(9,1.62,2.95);
+ deck.position.copy(hinge.position).negate();
+ hinge.add(deck);bridge.add(hinge);
  boat.add(bridge);
  parent.add(boat);
  let time=0,wake:ReturnType<typeof wash>|undefined;
@@ -75,7 +80,10 @@ export function steamer(g:Geography,parent:T.Object3D,night:{value:number}){
   }
   boat.position.set(p.x,0,p.z);
   boat.rotation.y=-p.a;
-  if(!wake&&Math.abs(p.speed)>.15){
+  const lift=gangwayLift(time);
+  hinge.rotation.set(-.29*Math.min(1,4*lift),Math.PI/2*Math.max(0,(lift-.25)/.75),0,'YXZ');
+  hinge.visible=lift<1;
+  if(!wake&&Math.abs(p.speed)>.08){
    wake=wash();
    parent.add(wake.mesh);
   }

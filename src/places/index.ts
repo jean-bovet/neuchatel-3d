@@ -29,8 +29,9 @@ import {canons,cercle,union,passage,justice} from './historic';
 import {diesseTower} from './diesseTower';
 import {harbour,harbourTrees} from './harbour';
 import {harbourPilot} from './harbourPilot';
+import {harbourOverview,harbourRange} from './harbourOverview';
 import {phoneDetail} from './phoneDetail';
-import {breakwaterGround} from './breakwater';
+import {breakwater,breakwaterGround} from './breakwater';
 import {restaurant,cafebain,restaurantGrade} from './restaurant';
 import {galets} from './galets';
 import {stopSigns} from './streets';
@@ -120,7 +121,7 @@ function signs(parent:Object3D,id:string,kit:Kit){
 // Each generated place owns its merged meshes and sign textures. Keep the
 // measured city in the scene and retire only the decorative overlays.
 type Flight=()=>PerspectiveCamera['position']|undefined;
-function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void,pool:PlaceFinishes,destination:Flight){
+function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void,pool:PlaceFinishes,destination:Flight,overview?:Group){
  const candidates=places.filter(view=>staticPlaces.includes(view.id));
  // An overview can sit outside the normal radius, and dense streets can
  // lose their shops to groups retained from the previous camera position.
@@ -148,13 +149,29 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
  }
  let queued=0;
  let fittings:Group|undefined;
+ let cached:{group:Group;fine:Group}|undefined,expiry=0;
+ function dispose(group:Group){
+  const retained=new Set(pool.values());
+  group.traverse(object=>{
+   if(!(object instanceof Mesh))return;
+   object.geometry.dispose();
+   if(!retained.has(object.material)){
+    object.material.map?.dispose();
+    object.material.dispose();
+   }
+   if(object instanceof InstancedMesh)object.dispose();
+  });
+ }
  const basin=new Box3();
  let flight:PerspectiveCamera['position']|undefined;
  return (camera:PerspectiveCamera,moving:boolean,manual:boolean,maximum:boolean)=>{
   // The eastern entrance is beyond the ferry basin's detail radius.
-  const {x,y,z}=camera.position,nearBank=Math.hypot(x-570,y,z-55)<240;
+  const range=harbourRange(camera);
   const bank=distant.get('harbour');
+  const nearBank=range<(bank?.visible?540:480);
+  const showDecks=range<(overview?.visible?1800:1600);
   if(bank)bank.visible=!active.has('harbour')&&nearBank;
+  if(overview)overview.visible=!active.has('harbour')&&showDecks;
   const to=destination();
   // Keep the decks and boats throughout departure. Only the small fittings
   // use the desktop moving threshold. Always restore them at rest.
@@ -177,19 +194,18 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   for(const [id,group] of active){
    if(nearest.some(p=>p.id===id))continue;
    buildings.remove(group);active.delete(id);
-   if(id==='harbour')fittings=undefined;
+   if(id==='harbour'&&fittings){
+    // One detached set for a quick reversal. Expiry needs no city frame.
+    cached={group,fine:fittings};
+    expiry=window.setTimeout(()=>{
+     if(cached)dispose(cached.group);
+     cached=undefined;
+    },8000);
+    fittings=undefined;
+    if(overview)overview.visible=showDecks;
+   }else dispose(group);
    const fallback=distant.get(id);
    if(fallback)fallback.visible=fallback!==bank||nearBank;
-   const retained=new Set(pool.values());
-   group.traverse(object=>{
-    if(!(object instanceof Mesh))return;
-    object.geometry.dispose();
-    if(!retained.has(object.material)){
-     object.material.map?.dispose();
-     object.material.dispose();
-    }
-    if(object instanceof InstancedMesh)object.dispose();
-   });
    refresh();
   }
   const arrival=to&&select(to);
@@ -207,12 +223,24 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
   queued=requestAnimationFrame(()=>{
    queued=0;
    if(destination()!==to)return;
+   if(next.id==='harbour'&&cached){
+    clearTimeout(expiry);
+    fittings=cached.fine;
+    buildings.add(cached.group);
+    active.set(next.id,cached.group);
+    cached=undefined;
+    if(bank)bank.visible=false;
+    if(overview)overview.visible=false;
+    refresh();
+    return;
+   }
    const kit=prepared?new Kit(g,prepared):makePlace(next.id,g),group=new Group();
    signs(group,next.id,kit);
    group.add(kit.build(next.id,night,pool));
    if(kit.close){
     const fine=kit.close.build(next.id+' fittings',night,pool);
     if(next.id==='harbour'){
+     if(overview)overview.visible=false;
      fittings=fine;
      basin.setFromObject(fine);
     }
@@ -228,7 +256,15 @@ function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refres
 
 export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees:number[][],night:{value:number},prepared:Record<string,PreparedPlace>|undefined,refresh:()=>void,phone:boolean,destination:Flight){
  const pool:PlaceFinishes=new Map();
- const update=phone&&nearbyPlaces(g,buildings,night,refresh,pool,destination);
+ let overview:Group|undefined,port:Group|undefined,portFine:Group|undefined;
+ if(import.meta.env.VITE_PORT_PILOT!=='1'){
+  const kit=new Kit(g);
+  harbourOverview(kit);
+  if(!phone)breakwater(kit,true);
+  overview=kit.build('Harbour decks',night,pool);
+  buildings.add(overview);
+ }
+ const update=phone&&nearbyPlaces(g,buildings,night,refresh,pool,destination,overview);
  let pilot:ReturnType<typeof harbourPilot>|undefined;
  const fine:{group:Object3D;box:Box3;near:boolean}[]=[];
  const shed=new Kit(g);
@@ -257,9 +293,14 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
   if(!deferred)signs(buildings,view.id,kit);
   trees.push(...kit.trees);
   if(kit.ground)roads.add(kit.ground.build(view.id+' paving',night,pool));
-  if(!deferred)buildings.add(kit.build(view.id,night,pool));
+  if(!deferred){
+   const body=kit.build(view.id,night,pool);
+   if(view.id==='harbour')port=body;
+   buildings.add(body);
+  }
   if(!deferred&&kit.close){
    const group=kit.close.build(view.id+' fittings',night,pool);
+   if(view.id==='harbour')portFine=group;
    fine.push({group,box:new Box3().setFromObject(group),near:true});
    buildings.add(group);
   }
@@ -271,12 +312,18 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
  return (camera:PerspectiveCamera,maximum:boolean,moving:boolean,destination?:string,inMotion=false)=>{
   if(update)update(camera,moving,inMotion&&destination===undefined,maximum);
   pilot?.(camera,maximum,moving,destination);
+  if(port&&overview){
+   const range=harbourRange(camera);
+   port.visible=maximum||range<(port.visible?340:300);
+   overview.visible=!port.visible&&range<(overview.visible?1800:1600);
+  }
   const scale=Math.tan(camera.fov*Math.PI/360)/.445;
   for(const item of fine){
    const {group,box}=item;
    const distance=box.distanceToPoint(camera.position)*scale;
    item.near=distance<(item.near?240:215);
    group.visible=maximum||(moving?distance<(group.visible?135:115):item.near);
+   if(group===portFine&&!port?.visible)group.visible=false;
   }
  };
 }

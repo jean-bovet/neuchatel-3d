@@ -2,18 +2,34 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createServer} from 'vite';
-import {period,voyage} from '../src/steamerRoute.ts';
+import {Box3,Matrix4} from 'three';
+import {gangwayLift,period,voyage} from '../src/steamerRoute.ts';
 
 test('return alongside without discontinuities',()=>{
  const berth=voyage(0);
  assert.deepEqual(voyage(period),berth);
  let last=berth;
- for(let i=1;i<=5000;i++){
-  const p=voyage(i*period/5000);
-  assert.ok(Math.hypot(p.x-last.x,p.z-last.z)<.49);
-  assert.ok(Math.cos(p.a-last.a)>.99995);
+ for(let i=1;i<=10000;i++){
+  const t=i*period/10000,p=voyage(t);
+  assert.ok(Math.hypot(p.x-last.x,p.z-last.z)<.26);
+  assert.ok(Math.cos(p.a-last.a)>.99999);
+  // Braking from 4 m/s over 50 s peaks at 1.5 * 4 / 50 m/s².
+  assert.ok(Math.abs(p.speed-last.speed)<=.12*period/10000);
+  if(gangwayLift(t)<1)assert.ok(p.tied);
+  if(p.tied)assert.deepEqual(p,berth);
   last=p;
  }
+});
+
+test('stow before release, secure before lowering, creep alongside',()=>{
+ assert.equal(gangwayLift(0),0);
+ assert.equal(gangwayLift(14),1);
+ assert.ok(voyage(14).tied&&!voyage(16).tied);
+ assert.equal(voyage(17).speed,0);
+ assert.ok(Math.abs(voyage(period-25).speed)<.2);
+ assert.ok(!voyage(period-14).tied&&voyage(period-12).tied);
+ assert.equal(gangwayLift(period-12),1);
+ assert.equal(gangwayLift(period-1),0);
 });
 
 test('swept hull and paddle boxes clear the mapped banks, docks and moored boats',async()=>{
@@ -33,7 +49,19 @@ test('swept hull and paddle boxes clear the mapped banks, docks and moored boats
   for(const draw of [harbour,harbourDecks]){
    const k=new Kit(g);
    draw(k);
-   for(const kit of [k,k.close])if(kit)for(const batch of Object.values(kit.batches)){
+   // Conservative projected bounds include even submerged riprap.
+   for(const rocks of k.details.filter(o=>o.name==='Port riprap')){
+    rocks.geometry.computeBoundingBox();
+    const transform=new Matrix4(),box=new Box3();
+    for(let i=0;i<rocks.count;i++){
+     rocks.getMatrixAt(i,transform);
+     box.copy(rocks.geometry.boundingBox).applyMatrix4(transform.premultiply(rocks.matrix));
+     const {min,max}=box,a=[min.x,min.z],c=[max.x,max.z];
+     triangle(a,[min.x,max.z],c);
+     triangle(a,[max.x,min.z],c);
+    }
+   }
+   for(const kit of [k,k.close,k.ground])if(kit)for(const batch of Object.values(kit.batches)){
     const mesh=batch.build();
     if(!mesh)continue;
     const v=mesh.attributes.position;
@@ -61,7 +89,7 @@ test('swept hull and paddle boxes clear the mapped banks, docks and moored boats
    random();random();yachts.push([x,z]);
   }
   // Check the ship axes first, then the triangle normals. Padding exceeds
-  // maximum corner travel to the nearest sample (under 0.18 m).
+  // maximum corner travel to the nearest sample (under 0.15 m).
   const bands=new Map();
   for(let t=0;t<period;t+=.05){
    const {x,z,a}=voyage(t),u=Math.cos(a),v=Math.sin(a);

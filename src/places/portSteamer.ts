@@ -89,13 +89,13 @@ export function portSteamer(k:Kit){
  for(const s of [-1,1])k.post([s*12,1.16,3.06],.19,.19,1.17,black,8);
 }
 
-export function moorings(k:Kit){
+export function moorings(k:Kit,lines=k){
  const slope=Math.atan2(.97,3.74);
  k.add(new T.BoxGeometry(1.8,.13,4.02).rotateX(slope),[9,1.13,4.82],0xa99c86);
  for(const s of [-1,1]){
   const x=9+s*.85;
   k.bar([x,2.6,2.95],[x,1.63,6.69],.047,white);
   for(const [y,z] of [[2.13,2.95],[1.16,6.69]])k.post([x,y,z],.04,.04,.96,iron);
-  k.bar([s*12,1.62,2.85],[s*14,.91,6.59],.055,iron);
+  lines.bar([s*12,1.62,2.85],[s*14,.91,6.59],.047,0x476b83);
  }
 }

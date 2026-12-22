@@ -26,9 +26,14 @@ const pine=0xc19262,larch=0xa67449,trim=0x675441;
 
 export function cafebain(k:Kit){
  front(k,[1049.1,-240.1],[1035.8,-232.1],L=>k.at([L/2,3.239,0],0,()=>{
-  k.box([-4.59,-2.004,-9.44],[25.94,3.876,21.65],0x918977);
-  k.box([-4.59,-.079,-9.44],[26.12,.148,21.732],pine);
-  for(let i=0;i<9;i++)k.box([-4.59,-1.982-i*.191,1.585+i*.337],[26.08,3.95,.34],i%2?0xbda987:0xc2b190);
+  // Open piles below the lake facade and a gravel terrace on the west.
+  k.box([-12.62,-2.004,-9.44],[9.88,3.876,21.65],0x918977);
+  for(let i=-3;i<=3;i++)for(const z of [0,-5,-10,-15,-20])
+   k.post([i*2.48,-1.93,z],.19,.19,3.76,0x686761,8);
+  k.box([-4.59,-.16,-9.44],[26.12,.316,21.732],0xbdb39f);
+  for(let i=0;i<9;i++)k.box([-15.16,-1.982-i*.191,1.585+i*.337],[4.8,3.95,.34],i%2?0xbda987:0xc2b190);
+  for(let j=0;j<=7;j++)k.post([-8+j*2.3,.48,1.29],.05,.05,1,iron,6);
+  for(const h of [.44,.96])k.box([.05,h,1.29],[16.2,.08,.09],pine);
   for(let i=0;i<8;i++){
    k.post([-16.65,.38-i*.214,1.275+i*.38],.048,.048,1.01,iron,6);
   }
@@ -37,14 +42,16 @@ export function cafebain(k:Kit){
   for(let j=0;j<4;j++){
    const wide=j%2===0,span=wide?15.41:19.88,count=wide?9:12;
    k.at([0,0,-10],j*Math.PI/2,()=>k.at([0,0,wide?9.92:7.668],0,()=>{
-    k.box([0,1.61,0],[span,3.13,.134],glass,'pane');
+    k.box([0,1.61,0],[span,3.13,.134],j===0?pine:glass,j===0?'solid':'pane');
+    if(j===0)for(let n=-2;n<=2;n++)
+     k.box([n*span/count,1.68,.09],[1.49,1.67,.07],glass,'pane');
     k.box([0,5.146,0],[span,3.162,.105],pine);
     for(let i=0;i<=count;i++){
      const x=span*(i/count-.5);
      k.box([x,1.653,.116],[.137,3.291,.167],larch);
      k.box([x,5.071,.136],[.143,3.33,.198],trim);
      if(i===count)break;
-     if((j===0&&i%3!==1)||j===3&&i<6)
+     if((j===0&&i>=2&&i<=6)||j===3&&i<6)
       k.box([x+span/count/2,5.18,.073],[span/count-.157,2.248,.071],glass,'pane');
      else for(let b=0;b<7;b++)
       k.box([x+span/count*(b+.5)/7,5.141,.102],[.126,3.112,.111],b%2?larch:0xb78756);
@@ -60,31 +67,29 @@ export function cafebain(k:Kit){
     if(side===1)k.add(new T.ShapeGeometry(gable),[0,6.719,z],pine);
     k.bar([0,8.609,z+.143],[side*8.577,6.788,z+.143],.14,larch,5);
    }
+   for(let j=0;j<=12;j++){
+    const z=-19.9+j*1.65;
+    k.bar([side*7.68,6.02,z],[side*8.51,6.64,z],.093,larch,4);
+   }
    k.post([side*3.113,8.541,-14],.223,.223,2.628,iron);
    k.post([side*3.113,9.863,-14],.321,.286,.153,iron);
   }
-  for(let j=0;j<6;j++){
-   for(const x of [-10.4,-14.69])table(k,x,-1.785-j*2.69);
-   if(j%2===0){
-    k.post([-12.57,1.28,-3-j*2.69],.045,.045,2.58,iron);
-    k.post([-12.57,2.43,-3-j*2.69],2.119,.142,.592,cream,10);
-   }
-  }
+  for(let j=0;j<5;j++)for(const x of [-10.4,-14.69])table(k,x,-1.785-j*3.25);
  }));
  // Two landing fingers appear in the mapped outline of the lake.
- for(const [x,z,a,b] of [[1047.2,-217.2,1037.75,-232.6],[1066.4,-230.1,1057.5,-245.3]]){
+ for(const [x,z,a,b] of [[1043.5,-214.98,1034.22,-231.03],[1066.4,-230.1,1057.5,-245.3]]){
   front(k,[x,z],[a,b],L=>{
+   const start=a<1050?3.24:2.23;
    for(let i=0;i<58;i++){
-    const u=(i+.5)*L/58,h=2.23-1.64*u/L;
-    if(b<1050&&u<3.7)continue;
+    const u=(i+.5)*L/58,h=start-(start-.59)*u/L;
     k.box([u,h-.136,0],[L/58-.007,.272,3.74],i%3?0xab8e6b:0xc0a581);
    }
    for(const s of [-1,1]){
     for(let j=0;j<=6;j++){
-     const h=2.23-1.64*j/6;
+     const h=start-(start-.59)*j/6;
      k.post([L*j/6,h*.5,s*1.71],.087,.084,h+1.81,iron,7);
     }
-    k.bar([0,3.132,s*1.71],[L,1.492,s*1.71],.059,pine);
+    k.bar([0,start+.902,s*1.71],[L,1.492,s*1.71],.059,pine);
    }
   });
  }
@@ -164,6 +169,11 @@ export function restaurant(k:Kit){
    }
   }
   k.box([0,5.777,0],[55.86,.132,.317],trim);
+  // North takeaway terrace under the park eave.
+  k.box([-17,-.12,-6.45],[17,.23,3.17],0xc9b698);
+  k.box([-17,1.86,-4.92],[5.13,1.77,.12],glass,'pane');
+  k.box([-17,.96,-5.12],[5.47,.12,.56],pine);
+  for(const i of [-9,-8,-5,-4,-3])table(k,i*2.678+1.339,-6.53);
   for(let j=-9;j<=9;j++){
    const x=j*2.676;
    k.bar([x,4.325,4.649],[x,3.124,4.649],.019,iron);

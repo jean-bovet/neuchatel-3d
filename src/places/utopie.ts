@@ -43,17 +43,30 @@ export function utopie(k:Kit){
    k.box([d*1.09,4.83,7.58],[.79,.73,15.52],concrete);
    for(let i=0;i<16;i++)k.box([d*1.09,5.211,i+.32],[.81,.066,.957],cream);
   }
-  for(let i=0;i<47;i++)k.box([0,4.628,i*.283],[1.43,.137,.274],0x8f8779);
+  // Descend from the esplanade into the cut in the old mole.
+  for(let i=0;i<47;i++)k.box([0,4.628+Math.max(0,6-i)*.081,i*.283],[1.43,.137,.274],0x8f8779);
   for(let i=0;i<7;i++)k.box([0,4.77+i*.17,13.37+i*.323],[1.405,.19,.33],concrete);
-  const end=45.56,start=15.46,length=end-start;
+  const start=15.46,length=30,end=start+length;
   k.box([0,5.61,(start+end)/2],[2.98,.53,length],steel);
-  k.box([0,2.02,21.71],[2.37,6.72,12.21],0x8d8677);
-  for(let j=0;j<9;j++)k.box([0,.31+j*.559,21.78],[2.389,.035,12.22],0x675f56);
-  k.box([0,5.151,21.55],[2.78,.445,13.31],concrete);
+  // The deck balances on a transverse bearing at the tip, leaving daylight
+  // over the stonework on both sides of the pivot.
+  const pivot=start+length/2;
+  k.box([0,1.92,23.36],[2.61,5.12,14.8],0x706c64);
+  for(let j=0;j<8;j++){
+   const n=j%2?11:12,w=14.8/n;
+   for(let i=0;i<n;i++)
+    k.box([0,.24+j*.552,15.96+(i+.5)*w],[2.66,.533,w-.023],j<2?0x64665c:(i+2*j)%3?0x978f81:0xaaa28e);
+  }
+  k.box([0,4.58,23.36],[2.89,.29,14.83],concrete);
+  k.box([0,4.87,pivot],[2.73,.31,.6],iron);
+  k.bar([-1.49,5.18,pivot],[1.49,5.18,pivot],.202,0x815c42,12);
   for(let i=0;i<166;i++)k.box([0,5.912,start+(i+.5)*length/166],[2.82,.108,length/166-.011],k.random()>.5?0xb2997b:0xaa9075);
   for(const d of [-1,1]){
    for(const h of [5.98,7.14])k.box([d*1.443,h,(start+end)/2],[.084,.091,length+.12],steel);
-   for(let i=0;i<=172;i++)k.post([d*1.443,6.56,start+i*length/172],.018,.018,1.18,iron,5);
+   for(let i=0;i<=200;i++)k.box([d*1.443,6.56,start+i*length/200],[.038,1.18,.024],iron);
+   // Short returns beside the head of the stairs.
+   k.bar([d*.73,7.14,start],[d*1.443,7.14,start],.036,steel);
+   for(let j=0;j<5;j++)k.box([d*(.73+j*.143),6.56,start],[.028,1.18,.034],steel);
    k.box([d*1.34,5.431,35.93],[.144,.24,19.26],steel);
    k.bar([d*1.39,5.58,16.2],[d*2.61,5.58,16.2],.099,steel);
    for(const u of [-.55,.55])k.bar([d*2.61,5.58,16.2],[d*2.84,4.76,16.2+u],.039,iron);
@@ -62,7 +75,27 @@ export function utopie(k:Kit){
   }
   for(let i=0;i<=16;i++)k.post([(i-8)*.18,6.56,end],.018,.018,1.18,iron,6);
   k.box([0,7.14,end],[2.99,.095,.09],steel);
+  k.box([0,5.98,end],[2.99,.09,.09],steel);
   for(let j=0;j<8;j++)k.box([0,6.192,39.77+.18*j],[.45,.476,.153],0x67513d);
+  // Lookout parapet and orientation table. Keep the central passage open.
+  k.box([-4.5,2.29,-2.41],[6,5.62,3.07],0x88857b);
+  k.box([-4.5,5.14,-2.41],[6,.1,3.07],concrete);
+  k.box([2.04,4.68,1.58],[1.2,.64,4.96],0x908d83);
+  for(const d of [-1,1]){
+   const span=d<0?6:1.2;
+   k.box([d*(1.5+span/2),5.16,-1.25],[span,.18,.62],concrete);
+   k.box([d*(1.5+span/2),6.29,-1.25],[span,.054,.055],iron);
+   for(let i=0;i<=span/.3;i++){
+    const x=d*(1.5+i*.3);
+    k.box([x,5.77,-1.25],[.026,1.05,.026],iron);
+    if(i<span/.3)for(const s of [-1,1])for(const side of [0,.3])
+     k.bar([x+d*side,5.77,-1.25],[x+d*.15,5.77+s*.16,-1.25],.014,iron,4);
+   }
+  }
+  k.box([-3.58,5.31,-2.19],[2.1,.28,1.05],concrete);
+  for(const x of [-4,-3.16])k.post([x,5.81,-2.19],.21,.18,.75,concrete);
+  k.box([-3.58,6.24,-2.19],[1.87,.14,.86],cream);
+  k.box([-3.58,6.33,-2.19],[1.91,.05,.89],steel);
  });
 }
 

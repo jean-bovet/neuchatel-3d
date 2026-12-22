@@ -1,0 +1,29 @@
+import {Box3,Vector3,type PerspectiveCamera} from 'three';
+import {front} from './craft';
+import {harbourDecks} from './harbour';
+import type {Kit} from './kit';
+import {quayOffsets} from './portStages';
+
+// Reuse the marina's seeded moorings. The independently moving steamer
+// and its bridge must never be baked into this batch.
+export function harbourOverview(k:Kit){
+ harbourDecks(k);
+ // Match the fourth pier and passengerLaunch, down to the cabin setback.
+ front(k,[417.4,-46.7],[390,-87.7],length=>{
+  const offset=quayOffsets[3];
+  k.at([offset+(length-offset)*.56,0,-5.66],0,()=>{
+   k.box([0,.26,0],[28.8,.53,5.86],0xa53528);
+   k.box([0,.96,0],[29,1,6.1],0xf4efe0);
+   k.box([-.75,2.55,0],[21.9,2.2,4.92],0x244756);
+   k.box([-.75,3.78,0],[23.65,.3,5.98],0xf4efe0);
+   k.box([6,4.53,0],[4,1.3,3.9],0xf4efe0);
+  });
+ });
+}
+
+// Projected distance to the whole waterfront, including both entrances.
+// Hysteresis keeps a small orbit from changing levels on every frame.
+const basin=new Box3(new Vector3(310,0,-100),new Vector3(690,15,90));
+export function harbourRange(camera:PerspectiveCamera){
+ return basin.distanceToPoint(camera.position)*Math.tan(camera.fov*Math.PI/360)/.445;
+}
