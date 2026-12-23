@@ -24,9 +24,9 @@ export function packNormals(values:Float32Array){
  return packed;
 }
 
-// Same arithmetic and rounding as computeVertexNormals followed by
-// packNormals, without an accessor call for each of a million corners.
-export function smoothNormals(geo:BufferGeometry){
+// Same arithmetic and rounding as computeVertexNormals on indexed shapes,
+// without an accessor call for each of a million corners.
+export function floatNormals(geo:BufferGeometry){
  const p=geo.attributes.position.array,index=geo.index!.array;
  const n=new Float32Array(p.length);
  for(let i=0;i<index.length;i+=3){
@@ -44,5 +44,10 @@ export function smoothNormals(geo:BufferGeometry){
   const scale=1/(Math.sqrt(n[i]*n[i]+n[i+1]*n[i+1]+n[i+2]*n[i+2])||1);
   for(let j=i;j<i+3;j++)n[j]*=scale;
  }
- geo.setAttribute('normal',new BufferAttribute(packNormals(n),3,true));
+ geo.setAttribute('normal',new BufferAttribute(n,3));
+ return n;
+}
+
+export function smoothNormals(geo:BufferGeometry){
+ geo.setAttribute('normal',new BufferAttribute(packNormals(floatNormals(geo)),3,true));
 }

@@ -1,4 +1,5 @@
 import {roadCanvas} from '../phone';
+import {floatNormals} from '../vertexStorage';
 import * as T from 'three';
 import {sampleHeight,type Geography} from '../geography';
 import {finishSheet} from './ground';
@@ -148,7 +149,7 @@ export function mappedSheet(g:Geography,canvas:HTMLCanvasElement,name:string,
   p.setXYZ(i,x,sampleHeight(g,x,z,true)+.017,z);
   uv.setXY(i,(x-u)/w,1-(z-v)/h);
  }
- geo.computeVertexNormals();
+ floatNormals(geo);
  const mesh=new T.Mesh(geo,mat);mesh.name=name;mesh.receiveShadow=true;
  return mesh;
 }
