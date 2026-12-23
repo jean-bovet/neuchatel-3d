@@ -189,6 +189,12 @@ first 12 samples. The rest of Rue des Fahys follows the existing terrain
 to preserve the clearance under the railway at Rue de Gibraltar.
 The height of a connected approach must agree at the common vertex.
 
+The profiles continue along the approaches to both Boine passages,
+Faubourg de la Gare and Chemin du Pertuis-du-Sault. At the bend on
+way 31739211, near local (259, −871), the mesh follows the bank with
+shorter intervals over 30 m. This is an interpolation of the same
+survey and terrain, without changing the height grid.
+
 The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
 the last and first samples of the two adjoining roads (537.71 and 538.65 m
 LN02), with the same 115 mm rendering clearance as the other road decks.

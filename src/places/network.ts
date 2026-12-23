@@ -199,7 +199,11 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     if(j)breaks.add(d);
     // Follow the grade change at an inset and overlap its diagonal edges.
     const p=sample(w,d);
-    if(g.districts?.some(t=>inside(t,p.x,p.z,-8)&&!inside(t,p.x,p.z,9))){
+    // The Pertuis bend follows a narrow bank along the road. Spend
+    // the extra samples along its length, with only four across it.
+    if(road.id===31739211&&Math.abs(p.z+880)<15){
+     for(let k=1;k<5;k++)breaks.add(d+span/count*k/5);
+    }else if(g.districts?.some(t=>inside(t,p.x,p.z,-8)&&!inside(t,p.x,p.z,9))){
      const n=Math.ceil(span/count*(seam!==undefined&&Math.abs(p.z-seam)<14?3:1));
      for(let k=1;k<n;k++)breaks.add(d+span/count*k/n);
     }
@@ -227,14 +231,16 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
       road.id===49508397&&Math.abs(p.x-557)<10||
       road.id===32148543&&Math.abs(p.x+713)<8||
       road.id===1315428528&&Math.abs(p.x+682)<9||
+      road.id===31739211&&Math.abs(p.z+880)<15||
       road.id===35479273&&Math.abs(p.x-1070)<9){
+    const steps=road.id===31739211?2:7;
     const row=(p:Point)=>{
      const first=positions.length/3;
-     for(let j=7;j>=-7;j--)vertex(side(p,j/7),paint?-10+w.width*j/7:0,hillside?lift:0);
+     for(let j=steps;j>=-steps;j--)vertex(side(p,j/steps),paint?-10+w.width*j/steps:0,hillside?lift:0);
      return first;
     };
     const a=bankRow<0||painted!==paint?row(p):bankRow,b=row(q);
-    for(let j=0;j<14;j++)indices.push(a+j,b+j,a+j+1,b+j,b+j+1,a+j+1);
+    for(let j=0;j<2*steps;j++)indices.push(a+j,b+j,a+j+1,b+j,b+j+1,a+j+1);
     bankRow=b;last=-1;painted=paint;
     continue;
    }
