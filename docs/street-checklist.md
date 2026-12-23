@@ -45,7 +45,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin de Serroue · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin de Torgueil · 2036 Cormondrèche · 0 mapped
 - [ ] Chemin de Trembley · 2034 Peseux, 2035 Corcelles NE · 1 mapped
-- [ ] Chemin de Trois-Portes · 2000 Neuchâtel · 2 mapped
+- [x] Chemin de Trois-Portes · 2000 Neuchâtel · 2 mapped · Reduced the cross slope in the 4 m grid. The western end retains its original terrain.
 - [ ] Chemin de l'Abbaye · 2000 Neuchâtel · 5 mapped
 - [ ] Chemin de l'Orée · 2034 Peseux · 0 mapped
 - [x] Chemin de la Caille · 2000 Neuchâtel · 2 mapped · Separated upper road from Rue de Grise-Pierre.
@@ -123,7 +123,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin du Paradis · 2036 Cormondrèche · 0 mapped
 - [x] Chemin du Pertuis-du-Sault · 2000 Neuchâtel · 13 mapped · Railway passage restored, see [sources](sources.md).
 - [ ] Chemin du Petit-Catéchisme · 2000 Neuchâtel · 3 mapped
-- [ ] Chemin du Petit-Pontarlier · 2000 Neuchâtel · 3 mapped
+- [x] Chemin du Petit-Pontarlier · 2000 Neuchâtel · 3 mapped · Reduced the steep lateral tilt along the main section.
 - [ ] Chemin du Pré-Girard · 2067 Chaumont · 0 mapped
 - [ ] Chemin du Pré-Louiset · 2067 Chaumont · 1 mapped
 - [ ] Chemin du Réservoir · 2067 Chaumont · 1 mapped
@@ -291,7 +291,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de la Coquemène · 2000 Neuchâtel · 2 mapped
 - [ ] Rue de la Croix · 2035 Corcelles NE · 0 mapped
 - [ ] Rue de la Cure · 2035 Corcelles NE · 0 mapped
-- [ ] Rue de la Côte · 2000 Neuchâtel · 3 mapped
+- [x] Rue de la Côte · 2000 Neuchâtel · 3 mapped · Reduced the cross slope along all three sections.
 - [ ] Rue de la Dîme · 2000 Neuchâtel · 7 mapped
 - [ ] Rue de la Gare · 2034 Peseux, 2035 Corcelles NE · 0 mapped
 - [ ] Rue de la Main · 2000 Neuchâtel · 1 mapped
@@ -359,7 +359,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue du Clos-des-Orphelins · 2000 Neuchâtel · 1 mapped
 - [ ] Rue du Concert · 2000 Neuchâtel · 2 mapped
 - [ ] Rue du Coq-d'Inde · 2000 Neuchâtel · 2 mapped
-- [ ] Rue du Crêt-Taconnet · 2000 Neuchâtel · 0 mapped
+- [x] Rue du Crêt-Taconnet · 2000 Neuchâtel · 0 mapped · Reviewed both ways named Rue du Crêt Taconnet and reduced the cross slope on the longer one.
 - [ ] Rue du Lac · 2034 Peseux · 3 mapped
 - [ ] Rue du Littoral · 2000 Neuchâtel · 3 mapped
 - [ ] Rue du Musée · 2000 Neuchâtel · 3 mapped

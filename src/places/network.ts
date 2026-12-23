@@ -16,7 +16,10 @@ type Road=Geography['roads'][number];
 type Arm={angle:number,way:Way,at:number,dir:number};
 type Way={road:Road,width:number,walk:number,paint:boolean,dist:number[],offset:number[][],
  cuts:number[][][],gaps:number[],breaks:Set<number>};
-type Point={x:number,z:number,nx:number,nz:number,d:number,deck?:number};
+type Point={x:number,z:number,nx:number,nz:number,d:number,deck?:number,rim?:number};
+// Chemin du Petit-Pontarlier runs along the lip of the railway cutting.
+// swissALTI3D centre samples relative to 429 m, in mapped vertex order.
+const pontarlier=[57.98,57.47,58.06,59.28,59.51,59.54,58.82,56.64,54.58,54.58,54.47,54.79,55.56,53.74,52.77,51.72,50.37,49.66,46.76,45.5,41.65,37.73];
 type Batch={positions:number[],colors:number[],edges:number[],indices:number[]};
 
 // Use distance along the complete way so a short OSM segment at a corner
@@ -30,11 +33,12 @@ function sample(w:Way,d:number):Point{
  const x=lerp(points,0);
  // Surveyed upper road alongside the railway over Rue de Grise-Pierre.
  const deck=w.road.id===36136125?Math.min(1,Math.max(0,(31-Math.abs(x+1407))/18)):0;
- return {x,z:lerp(points,1),nx:lerp(offset,0),nz:lerp(offset,1),d,deck};
+ const rim=w.road.id===32148543?pontarlier[i-1]+t*(pontarlier[i]-pontarlier[i-1]):undefined;
+ return {x,z:lerp(points,1),nx:lerp(offset,0),nz:lerp(offset,1),d,deck,rim};
 }
 
 function side(p:Point,s:number):Point{
- return {x:p.x+s*p.nx,z:p.z+s*p.nz,nx:p.nx*s,nz:p.nz*s,d:p.d,deck:p.deck};
+ return {x:p.x+s*p.nx,z:p.z+s*p.nz,nx:p.nx*s,nz:p.nz*s,d:p.d,deck:p.deck,rim:p.rim};
 }
 
 // Outside the high-resolution insets a city-sized mask would be mostly
@@ -82,9 +86,10 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // The oblique south kerb still crosses the cut 11 m from the span centre.
   return (Math.abs(x-1895)<12&&Math.abs(z+1331)<14?Math.max(h,rimHeight(x,z,h)):h)+.115;
  };
+ const surface=(p:Point)=>Math.max(y(p.x,p.z,p.deck),(p.rim??-Infinity)+.115);
  function vertex(p:Point,stripe=0,lift=0){
   const i=positions.length/3;
-  positions.push(p.x,y(p.x,p.z,p.deck)+lift,p.z);
+  positions.push(p.x,surface(p)+lift,p.z);
   colors.push(.122,.13,.125);
   edges.push(stripe,p.d);
   return i;
@@ -96,7 +101,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  function curb(p:Point,width:number,join?:boolean){
   const rise=.018+.102*crossingRamp(p.x,p.z);
   const scale=width/(Math.hypot(p.nx,p.nz)||1);
-  const dx=p.nx*scale,dz=p.nz*scale,h=y(p.x,p.z,p.deck);
+  const dx=p.nx*scale,dz=p.nz*scale,h=surface(p);
   // Positive back heights lift the outer edge on uphill banks.
   const delta=y(p.x+dx,p.z+dz,p.deck)-h;
   paving.add(p.x,h,p.z,p.d,dx,dz,rise,delta>.06?delta:Math.min(-.16,delta-.16));
@@ -171,7 +176,9 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // terrain seam. Sample both halves and keep the old strip clearance.
   const crease=road.id===40189254||road.id===706206931||littoral.has(road.id!);
   const ridge=crease||road.id===26211758||road.id===1589223028||road.id===36136021;
-  const lift=ridge?.065:0;
+  const hillside=road.id===32148543||road.id===1315428528||road.id===35479273||
+    road.id===27157858||road.id===37884642||road.id===49508397;
+  const lift=ridge||hillside?.065:0;
   // At Mont-Riant and Mail the diagonal edge cuts through a steep bank.
   // Use the same cross-sections as a bridge abutment just around the join.
   const seam=road.id===374020233?-1110:road.id===974776889?-830:undefined;
@@ -208,10 +215,14 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    // The banks also cut diagonally across the lanes. Sample across
    // those few metres at the same spacing as along the road.
    if(bank!==undefined&&Math.abs((p.d+q.d)/2-bank)<(road.id===36136125?60:14)||
-      seam!==undefined&&Math.abs((p.z+q.z)/2-seam)<7){
+      seam!==undefined&&Math.abs((p.z+q.z)/2-seam)<7||
+      road.id===49508397&&Math.abs(p.x-557)<10||
+      road.id===32148543&&Math.abs(p.x+713)<8||
+      road.id===1315428528&&Math.abs(p.x+682)<9||
+      road.id===35479273&&Math.abs(p.x-1070)<9){
     const row=(p:Point)=>{
      const first=positions.length/3;
-     for(let j=7;j>=-7;j--)vertex(side(p,j/7),paint?-10+w.width*j/7:0);
+     for(let j=7;j>=-7;j--)vertex(side(p,j/7),paint?-10+w.width*j/7:0,hillside?lift:0);
      return first;
     };
     const a=bankRow<0||painted!==paint?row(p):bankRow,b=row(q);

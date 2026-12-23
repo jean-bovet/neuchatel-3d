@@ -1,9 +1,9 @@
-// node scripts/road-coverage.mjs [local-output.csv]
+// node scripts/road-coverage.mjs [local-output.csv [way-id ...]]
 // Count unique OSM ways, not street names. Sheet membership and custom
 // reservations come from the plan. Ribbon lengths come from emitted strips.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createServer} from 'vite';
-import {Raycaster,Vector3} from 'three';
+import {Ray,Raycaster,Vector3} from 'three';
 import assert from 'node:assert/strict';
 
 const read=name=>readFileSync(new URL('../public/data/'+name,import.meta.url));
@@ -129,6 +129,43 @@ try{
  // A tunnel tag alone used to pass the audit even when no road was drawn.
  // Check the emitted surface, clear opening and supporting slab separately.
  const bridges=roads.getObjectByName('Railway bridges and portals');
+ // Sample the emitted asphalt, including the strips between centre and kerb.
+ // Bucket triangles to avoid a full city raycast at each test point.
+ if(process.argv[3]){
+  const ids=new Set(process.argv.slice(3).map(Number));
+  const {geometry}=roads,p=geometry.attributes.position,index=geometry.index.array;
+  const buckets=new Map(),cell=(x,z)=>Math.floor(x/8)+1024*Math.floor(z/8);
+  for(let i=0;i<index.length;i+=3){
+   const k=cell(p.getX(index[i]),p.getZ(index[i]));
+   if(!buckets.has(k))buckets.set(k,[]);
+   buckets.get(k).push(i);
+  }
+  const ray=new Ray(new Vector3(),new Vector3(0,-1,0));
+  const a=new Vector3(),b=new Vector3(),c=new Vector3(),hit=new Vector3();
+  for(const {id,points} of g.roads.filter(r=>ids.has(r.id))){
+   let buried=0,max=0,total=0,missing=0,peak;
+   for(let i=1;i<points.length;i++){
+    const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z,len=Math.hypot(dx,dz);
+    for(let d=.25;d<len;d+=.5)for(let s=-2;s<=2;s+=.5){
+     const u=x+(dx*d-dz*s)/len,v=z+(dz*d+dx*s)/len,h=ground.height(u,v),k=cell(u,v);
+     ray.origin.set(u,h+12,v);
+     let y=-Infinity;
+     for(let row=-1;row<=1;row++)for(let col=-1;col<=1;col++)
+      for(const j of buckets.get(k+row*1024+col)??[]){
+       a.fromBufferAttribute(p,index[j]);
+       b.fromBufferAttribute(p,index[j+1]);
+       c.fromBufferAttribute(p,index[j+2]);
+       if(ray.intersectTriangle(a,b,c,false,hit))y=Math.max(y,hit.y);
+      }
+     if(!Number.isFinite(y)){missing++;continue}
+     total++;
+     if(y<h)buried++;
+     if(h-y>max){max=h-y;peak=[u,v].map(Math.round)}
+    }
+   }
+   console.log('Surface',id,buried,total,missing,max.toFixed(2),peak);
+  }
+ }
  // Restrict the offline ray tests to triangles near the sampled passages.
  // Only the audit's transient meshes are used from here on.
  for(const {geometry} of [roads,bridges]){

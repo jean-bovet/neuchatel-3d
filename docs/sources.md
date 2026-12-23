@@ -163,6 +163,22 @@ Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (26211760), Rue Martenet (44680235) and Chemin-Vieux (44680234).
 The last two share a bank and should be checked together.
 
+On the 4 m terrain use `--core --smooth` for Chemin de Trois-Portes
+(1315428528 31775587), Chemin du Petit-Pontarlier (32148543 155022772
+352542234), Rue du Crêt-Taconnet (35479273) and Rue de la Côte (27157858,
+37884642, 49508397 in separate passes). This fit limits each adjustment to
+1.25 m, favours the existing centre height and longitudinal slope, and
+penalises abrupt changes along each kerb. The outer ring remains fixed.
+It targets the actual road surface only within the grid. Regenerating
+the base geography requires reapplying the reviewed fits.
+
+At Petit-Pontarlier the edge of the cutting drops too far for the terrain
+alone to carry the kerb. The minimum deck height interpolates the 2 m
+swissALTI3D cells under the mapped vertices of way 32148543, relative to
+429 m LN02. The retaining face and transitions are approximations. The
+fine-grid fit also limits the height difference between the terrain and
+the straight line from crown to kerb at the midpoint of each half lane.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
