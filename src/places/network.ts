@@ -79,7 +79,8 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  const y=(x:number,z:number,deck=0)=>{
   const h=ground.height(x,z);
   if(deck)return h+(47.7-h)*deck+.115;
-  return (Math.abs(x-1895)<12&&Math.abs(z+1331)<10?Math.max(h,rimHeight(x,z,h)):h)+.115;
+  // The oblique south kerb still crosses the cut 11 m from the span centre.
+  return (Math.abs(x-1895)<12&&Math.abs(z+1331)<14?Math.max(h,rimHeight(x,z,h)):h)+.115;
  };
  function vertex(p:Point,stripe=0,lift=0){
   const i=positions.length/3;

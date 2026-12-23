@@ -152,6 +152,12 @@ Continue with Rue Emer-de-Vattel (43923812), Chemin du Chanet (35474184
 Rue du Clos (35473639). Chemin Gabriel’s western way extends beyond the
 terrain and stays unchanged.
 
+Next are Rue des Berthoudes (37139675), Rue Matthias-Hipp (47279782,
+`--smooth`), Chemin des Mulets (32479115 32479119, `--smooth`) and the
+in-grid portion of Route de Neuchâtel (375524289). At the Mulets overpass,
+the existing rim plane carries the kerb past the oblique edge of the cut.
+The short deck itself retains its original grade.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.

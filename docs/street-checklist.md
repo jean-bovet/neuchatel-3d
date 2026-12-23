@@ -79,7 +79,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin des Liserons · 2000 Neuchâtel · 4 mapped
 - [ ] Chemin des Malévaux · 2036 Cormondrèche · 0 mapped
 - [ ] Chemin des Meuniers · 2034 Peseux · 0 mapped
-- [ ] Chemin des Mulets · 2000 Neuchâtel · 3 mapped
+- [x] Chemin des Mulets · 2000 Neuchâtel · 3 mapped · Smoothed both approaches and supported the south kerb across the cutting.
 - [ ] Chemin des Patelles · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin des Pavés · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin des Pavés · 2034 Peseux · 3 mapped
@@ -188,7 +188,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Route de Dombresson · 2042 Valangin · 1 mapped
 - [ ] Route de Fenin · 2000 Neuchâtel · 4 mapped
 - [ ] Route de Landeyeux · 2042 Valangin · 0 mapped
-- [ ] Route de Neuchâtel · 2042 Valangin · 4 mapped
+- [ ] Route de Neuchâtel · 2042 Valangin · 4 mapped · Improved the 907 m in-grid section. Three ways lie beyond the grid.
 - [ ] Route de Peseux · 2034 Peseux · 0 mapped
 - [ ] Route de Pierre-à-Bot · 2000 Neuchâtel · 17 mapped
 - [ ] Route de Valangin · 2000 Neuchâtel · 7 mapped
@@ -238,7 +238,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue Léon-Berthoud · 2000 Neuchâtel · 0 mapped
 - [ ] Rue Marie-de-Nemours · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Martenet · 2000 Neuchâtel · 3 mapped
-- [ ] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped
+- [x] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped · Smoothed the longitudinal grade. Some lateral tilt remains.
 - [ ] Rue Nicole · 2035 Corcelles NE · 0 mapped
 - [ ] Rue Paul-Bouvier · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Pierre-de-Vingle · 2000 Neuchâtel · 1 mapped
@@ -309,7 +309,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue des Battieux · 2000 Neuchâtel · 1 mapped
 - [ ] Rue des Beaux-Arts · 2000 Neuchâtel · 3 mapped
 - [ ] Rue des Bercles · 2000 Neuchâtel · 5 mapped
-- [ ] Rue des Berthoudes · 2000 Neuchâtel · 1 mapped
+- [x] Rue des Berthoudes · 2000 Neuchâtel · 1 mapped · Reduced the cross slope along the vineyards.
 - [ ] Rue des Brévards · 2000 Neuchâtel · 6 mapped
 - [ ] Rue des Cerisiers · 2000 Neuchâtel · 1 mapped
 - [ ] Rue des Chansons · 2034 Peseux · 3 mapped
