@@ -9,6 +9,10 @@ import assert from 'node:assert/strict';
 const read=name=>readFileSync(new URL('../public/data/'+name,import.meta.url));
 const json=name=>JSON.parse(read(name+'.json'));
 const g=json('geography');
+for(const {id,rim,points} of g.roads)if(rim){
+ assert.ok(rim.length>0&&rim.length<=points.length&&rim.every(Number.isFinite),
+  `Invalid surveyed profile for ${id}`);
+}
 const sheets=new Map(),lengths=new Map(),spans=new Map();
 const profiles=new Map();
 
@@ -177,7 +181,7 @@ try{
     const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z,len=Math.hypot(dx,dz);
     for(let d=.25;d<len;d+=.5)for(let s=-2;s<=2;s+=.5){
      const u=x+(dx*d-dz*s)/len,v=z+(dz*d+dx*s)/len,h=ground.height(u,v),k=cell(u,v);
-     ray.origin.set(u,h+12,v);
+     ray.origin.set(u,h+40,v);
      let y=-Infinity;
      for(let row=-1;row<=1;row++)for(let col=-1;col<=1;col++)
       for(const j of buckets.get(k+row*1024+col)??[]){

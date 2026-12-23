@@ -129,7 +129,9 @@ function bridges(k:Kit){
   deck.fence(s*2,.22,.28,.71);
  }
  // Road bridge 40704995 and south footway 1541264841.
- const [a,b]=alignment([[-1876.32,826.25,26.7],[-1941.30,854.79,27.4]]);
+ // Match the rendered surface at the surveyed Tivoli approach.
+ const east=26.73+.18;
+ const [a,b]=alignment([[-1876.32,826.25,east],[-1941.30,854.79,27.4]]);
  const road=span(k,a,b);
  road.slab(0,11.4,-.05,1.55,0xb4aa96);
  road.slab(0,7.5,0,.18,0x55585a,0,1,k.pavement);
@@ -143,7 +145,7 @@ function bridges(k:Kit){
   road.slab(0,10.9,-1.53,16,0xa99579,t-.023,t+.023);
   road.slab(0,11,-1.45,1.22,stone,t-.034,t+.034);
  }
- for(const [start,end] of [[[-1862,819.8,27.18],[-1876.32,826.25,26.7]],
+ for(const [start,end] of [[[-1862,819.8,26.49],[-1876.32,826.25,east]],
   [[-1941.30,854.79,27.4],[-1958.09,863.52,27.46]]]){
   const [p,q]=alignment([start,end]),approach=span(k,p,q);
   approach.slab(0,11.4,-.18,16,0xa99579);

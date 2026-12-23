@@ -258,7 +258,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [x] Rue de Gibraltar · 2000 Neuchâtel · 9 mapped · Connected both crossings and restored the footbridge.
 - [x] Rue de Grise-Pierre · 2000 Neuchâtel · 4 mapped · Connected the lower road beneath both decks.
 - [ ] Rue de Jolimont · 2000 Neuchâtel · 2 mapped
-- [ ] Rue de Maillefer · 2000 Neuchâtel · 8 mapped
+- [ ] Rue de Maillefer · 2000 Neuchâtel · 8 mapped · Supported the upper junction. Inspect the bank on the final bend.
 - [x] Rue de Monruz · 2000 Neuchâtel · 5 mapped · Restored continuous asphalt on two sections.
 - [ ] Rue de Neuchâtel · 2034 Peseux · 2 mapped
 - [ ] Rue de Pain-Blanc · 2000 Neuchâtel · 1 mapped
@@ -268,7 +268,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de Rugin · 2034 Peseux · 0 mapped
 - [ ] Rue de Saint-Nicolas · 2000 Neuchâtel · 2 mapped
 - [ ] Rue de Sainte-Hélène · 2000 Neuchâtel · 4 mapped
-- [ ] Rue de Tivoli · 2000 Neuchâtel · 3 mapped
+- [x] Rue de Tivoli · 2000 Neuchâtel · 3 mapped · Removed the step at the eastern entrance to the bridge.
 - [ ] Rue de Treymont · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de Vieux-Châtel · 2000 Neuchâtel · 3 mapped
 - [ ] Rue de l'Ancien-Hôtel-de-Ville · 2000 Neuchâtel · 1 mapped
@@ -305,7 +305,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de la Serre · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de la Treille · 2000 Neuchâtel · 1 mapped
 - [ ] Rue des Acacias · 2000 Neuchâtel · 6 mapped
-- [ ] Rue des Amandiers · 2000 Neuchâtel · 3 mapped
+- [x] Rue des Amandiers · 2000 Neuchâtel · 3 mapped · Restored the upper street above the Serrières channel.
 - [ ] Rue des Battieux · 2000 Neuchâtel · 1 mapped
 - [ ] Rue des Beaux-Arts · 2000 Neuchâtel · 3 mapped
 - [ ] Rue des Bercles · 2000 Neuchâtel · 5 mapped

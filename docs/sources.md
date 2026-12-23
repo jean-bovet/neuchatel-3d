@@ -203,6 +203,13 @@ vertices and tapers to the original surface at the third. The same transition
 applies to the last link of Rue de la Dîme (375148978, first sample only)
 and the end of the raised portion of Rue des Fahys.
 
+At Serrières the grid is deliberately lowered for the channel. Supplement
+the existing channel grade with surveyed street profiles on the upper
+bank at Amandiers, Maillefer and Tivoli. The Tivoli approach follows the
+2 m swissALTI3D elevation near local (−1862, 819.8), about 455.31 m LN02,
+and joins the east lip at 455.73 m. Both include 180 mm of additional
+rendering clearance when drawn. The channel and service bridge stay fixed.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
