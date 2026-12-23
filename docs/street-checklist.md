@@ -73,7 +73,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin des Ecoliers · 2000 Neuchâtel · 2 mapped
 - [ ] Chemin des Ecureuils · 2067 Chaumont · 0 mapped
 - [ ] Chemin des Grands Ras · 2042 Valangin · 1 mapped
-- [ ] Chemin des Grands-Pins · 2000 Neuchâtel · 6 mapped
+- [ ] Chemin des Grands-Pins · 2000 Neuchâtel · 6 mapped · Supported the two carriageways. Check the four pedestrian and step links.
 - [x] Chemin des Grillons · 2000 Neuchâtel · 1 mapped · Removed the bank intrusions.
 - [ ] Chemin des Jardinets · 2034 Peseux · 1 mapped
 - [x] Chemin des Liserons · 2000 Neuchâtel · 4 mapped · Supported the slope and matched the junction with Rue des Fahys.
@@ -191,7 +191,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Route de Neuchâtel · 2042 Valangin · 4 mapped · Improved the 907 m in-grid section. Three ways lie beyond the grid.
 - [ ] Route de Peseux · 2034 Peseux · 0 mapped
 - [ ] Route de Pierre-à-Bot · 2000 Neuchâtel · 17 mapped
-- [ ] Route de Valangin · 2000 Neuchâtel · 7 mapped
+- [ ] Route de Valangin · 2000 Neuchâtel · 7 mapped · Improved the sections within the terrain. The north end leaves the grid.
 - [ ] Route de la Pistoule · 2036 Cormondrèche · 0 mapped
 - [ ] Route de la Sauge · 2042 Valangin · 4 mapped
 - [ ] Route des Corteneaux · 2034 Peseux · 0 mapped
@@ -223,7 +223,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue Fleury · 2000 Neuchâtel · 1 mapped
 - [x] Rue Frédéric-Carl-de-Marval · 2000 Neuchâtel · 2 mapped · Reduced the tilt on both sections.
 - [ ] Rue Gabriel-Lory · 2000 Neuchâtel · 1 mapped
-- [ ] Rue Georges-Auguste-Matile · 2000 Neuchâtel · 6 mapped
+- [x] Rue Georges-Auguste-Matile · 2000 Neuchâtel · 6 mapped · Aligned the deck with both approaches and restored the downhill lane.
 - [ ] Rue Guillaume-Farel · 2000 Neuchâtel · 2 mapped
 - [ ] Rue Guillaume-Ritter · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Jacques-Louis-de-Pourtalès · 2000 Neuchâtel · 1 mapped

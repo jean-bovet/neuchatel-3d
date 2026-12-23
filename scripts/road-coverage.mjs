@@ -131,6 +131,11 @@ try{
  const bridges=roads.getObjectByName('Railway bridges and portals');
  const {westBridges}=await load('places/westBridges');
  const decks=westBridges(g,ground);
+ for(const t of [.01,.25,.5,.75,.99]){
+  const ray=new Raycaster(new Vector3(811.36-34.71*t,102,-1038.85+16.15*t),new Vector3(0,-1,0));
+  const top=ray.intersectObject(decks,false)[0];
+  assert.ok(top&&Math.abs(top.point.y-(93.775+2.62*t))<.15,'Matile deck profile');
+ }
  // The short Petit-Catéchisme slab must span the cut, not dip into it.
  for(const t of [.01,.25,.5,.75,.99]){
   const ray=new Raycaster(new Vector3(-94.49-5.98*t,115,-669.57-.05*t),new Vector3(0,-1,0));

@@ -194,6 +194,12 @@ LN02), with the same 115 mm rendering clearance as the other road decks.
 Its slab thickness, edge walls and the retaining faces below exposed lanes
 are schematic.
 
+Rue Georges-Auguste-Matile (32904659) follows the same construction
+between ways 35683187 and 32904657. The 38 m span rises from 522.66 to
+525.28 m LN02. Both short and long decks use approximate parapets.
+Towards Valangin the last surveyed profile (33163759) stops after the
+first three vertices at the north edge of the terrain.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
