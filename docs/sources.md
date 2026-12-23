@@ -191,9 +191,14 @@ The height of a connected approach must agree at the common vertex.
 
 The profiles continue along the approaches to both Boine passages,
 Faubourg de la Gare and Chemin du Pertuis-du-Sault. At the bend on
-way 31739211, near local (259, −871), the mesh follows the bank with
-shorter intervals over 30 m. This is an interpolation of the same
-survey and terrain, without changing the height grid.
+way 31739211 the 4 m grid blended the lower lane into the bank.
+For grid points within 7 m of the centreline and −916 ≤ z ≤ −862,
+project to the nearest segment and interpolate the surveyed height.
+Lower points more than 2 cm above that level by at most 8 m, rounding
+to centimetres. Preserve support for the measured walls on the east
+bank with the following final levels in metres LN02. At (262, −878)
+use 538.04, at (266, −874) use 538.33 and at (270, −866) use 537.73.
+These are local approximations. The street uses ordinary mesh spacing.
 
 Rue Edmond-de-Reynier (39350387) borders a courtyard on a separate
 level. At vertices 8 and 9 (counting from one) take the 2 m grid sample
@@ -234,6 +239,10 @@ eastern bank to local (−551, 96.76), where the street is level across
 its width. Use only this first sample for 43141412 (441.70 m LN02).
 Match the painted surface at the join. The extension and parapets are
 approximate, not changes to the mapped bridge or street centrelines.
+
+Rue Matthias-Hipp (47279782) stops its surveyed profile one vertex
+short of the end. Taper to Chemin des Mulets to preserve the existing
+grade through the railway crossing.
 
 The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
 the last and first samples of the two adjoining roads (537.71 and 538.65 m

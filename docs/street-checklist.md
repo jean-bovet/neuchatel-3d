@@ -64,10 +64,10 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin de la Venelle · 2034 Peseux, 2035 Corcelles NE · 0 mapped
 - [ ] Chemin des Brandards · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin des Carles · 2035 Corcelles NE · 0 mapped
-- [ ] Chemin des Carrels · 2000 Neuchâtel, 2034 Peseux · 2 mapped
+- [ ] Chemin des Carrels · 2000 Neuchâtel, 2034 Peseux · 2 mapped · Cleared the Peseux approach. Check the grade near the hairpin.
 - [ ] Chemin des Cent-Pas · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin des Chèvres · 2000 Neuchâtel · 1 mapped
-- [ ] Chemin des Cibleries · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin des Cibleries · 2000 Neuchâtel · 3 mapped · Reduced the slope across the bend. Check the remaining steep section.
 - [ ] Chemin des Clos · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin des Cévenols · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin des Ecoliers · 2000 Neuchâtel · 2 mapped
@@ -83,8 +83,8 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin des Patelles · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin des Pavés · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin des Pavés · 2034 Peseux · 3 mapped
-- [ ] Chemin des Perrolets-St-Jean · 2000 Neuchâtel · 0 mapped
-- [ ] Chemin des Petits-Chênes · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin des Perrolets-St-Jean · 2000 Neuchâtel · 0 mapped · Cleared both mapped Perrolets-Saint-Jean stretches. Check the long bank.
+- [ ] Chemin des Petits-Chênes · 2000 Neuchâtel · 1 mapped · Improved the wooded section. Check the steep entrance.
 - [ ] Chemin des Prises · 2000 Neuchâtel · 5 mapped
 - [ ] Chemin des Prises · 2034 Peseux · 5 mapped
 - [x] Chemin des Péreuses · 2000 Neuchâtel · 1 mapped · Supported the lane on the downhill side.
@@ -109,7 +109,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin du Châble · 2000 Neuchâtel · 22 mapped
 - [ ] Chemin du Château · 2067 Chaumont · 0 mapped
 - [ ] Chemin du Chêne · 2035 Corcelles NE · 0 mapped
-- [ ] Chemin du Clos-des-Auges · 2000 Neuchâtel · 2 mapped
+- [x] Chemin du Clos-des-Auges · 2000 Neuchâtel · 2 mapped · Cleared the lane through the trees.
 - [ ] Chemin du Collège · 2042 Valangin · 2 mapped
 - [ ] Chemin du Coq · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin du Crêt-du-Chêne · 2000 Neuchâtel · 2 mapped · Improved the roadway. The 2.4 m pedestrian link needs checking.
@@ -206,11 +206,11 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Route des Plaines-Roches · 2000 Neuchâtel · 1 mapped · Improved the shoulder. Check the remaining intrusion near the forest.
 - [ ] Rue Abram-Louis-Breguet · 2000 Neuchâtel · 3 mapped
 - [ ] Rue Alphonse Bourquin · 2035 Corcelles NE · 0 mapped
-- [ ] Rue Arnold-Guyot · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Arnold-Guyot · 2000 Neuchâtel · 1 mapped · Improved the slope below the houses. Check the bend.
 - [x] Rue Auguste-Bachelin · 2000 Neuchâtel · 1 mapped · Cleared the bank alongside the crossing.
 - [ ] Rue Caselle · 2000 Neuchâtel · 3 mapped
 - [ ] Rue Charles-Edouard-Guillaume · 2000 Neuchâtel · 1 mapped
-- [ ] Rue Charles-Knapp · 2000 Neuchâtel · 3 mapped
+- [ ] Rue Charles-Knapp · 2000 Neuchâtel · 3 mapped · Connected the lane to Pertuis-du-Sault. Check the upper bank.
 - [ ] Rue Coulon · 2000 Neuchâtel · 2 mapped
 - [ ] Rue Denis-de-Rougemont · 2000 Neuchâtel · 3 mapped
 - [x] Rue Edmond-de-Reynier · 2000 Neuchâtel · 1 mapped · Followed the upper lane beside the courtyard.
@@ -225,7 +225,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue Gabriel-Lory · 2000 Neuchâtel · 1 mapped
 - [x] Rue Georges-Auguste-Matile · 2000 Neuchâtel · 6 mapped · Aligned the deck with both approaches and restored the downhill lane.
 - [ ] Rue Guillaume-Farel · 2000 Neuchâtel · 2 mapped
-- [ ] Rue Guillaume-Ritter · 2000 Neuchâtel · 1 mapped
+- [x] Rue Guillaume-Ritter · 2000 Neuchâtel · 1 mapped · Levelled the bend between the houses.
 - [ ] Rue Jacques-Louis-de-Pourtalès · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Jaquet-Droz · 2000 Neuchâtel · 2 mapped
 - [ ] Rue Jean-Jacques-Lallemand · 2000 Neuchâtel · 2 mapped
@@ -246,7 +246,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue Saint-Honoré · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Saint-Maurice · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Varnoz · 2000 Neuchâtel · 1 mapped
-- [ ] Rue William-Roethlisberger · 2000 Neuchâtel · 1 mapped
+- [ ] Rue William-Roethlisberger · 2000 Neuchâtel · 1 mapped · Raised the downhill edge. Check the remaining kerb overlaps.
 - [ ] Rue de Beauregard · 2000 Neuchâtel · 4 mapped
 - [ ] Rue de Boubin · 2034 Peseux · 1 mapped
 - [ ] Rue de Bourgogne · 2000 Neuchâtel · 2 mapped
@@ -260,7 +260,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de Jolimont · 2000 Neuchâtel · 2 mapped · Aligned the junction with Rue du Vully. Check the outer bend.
 - [ ] Rue de Maillefer · 2000 Neuchâtel · 8 mapped · Supported the upper junction. Inspect the bank on the final bend.
 - [x] Rue de Monruz · 2000 Neuchâtel · 5 mapped · Restored continuous asphalt on two sections.
-- [ ] Rue de Neuchâtel · 2034 Peseux · 2 mapped
+- [x] Rue de Neuchâtel · 2034 Peseux · 2 mapped · Cleared the eastern approach to the crossing.
 - [ ] Rue de Pain-Blanc · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de Porcena · 2035 Corcelles NE · 0 mapped
 - [ ] Rue de Port-Roulant · 2000 Neuchâtel · 1 mapped
@@ -269,7 +269,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [x] Rue de Saint-Nicolas · 2000 Neuchâtel · 2 mapped · Supported both sections on the terrace.
 - [x] Rue de Sainte-Hélène · 2000 Neuchâtel · 4 mapped · Followed the hillside through three bends.
 - [x] Rue de Tivoli · 2000 Neuchâtel · 3 mapped · Removed the step at the eastern entrance to the bridge.
-- [ ] Rue de Treymont · 2000 Neuchâtel · 1 mapped
+- [x] Rue de Treymont · 2000 Neuchâtel · 1 mapped · Cleared the uphill lane.
 - [x] Rue de Vieux-Châtel · 2000 Neuchâtel · 3 mapped · Levelled the approach between the houses.
 - [ ] Rue de l'Ancien-Hôtel-de-Ville · 2000 Neuchâtel · 1 mapped
 - [x] Rue de l'Ecluse · 2000 Neuchâtel · 13 mapped · Corrected the western carriageway and links. Left custom paving intact.
@@ -295,9 +295,9 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [x] Rue de la Dîme · 2000 Neuchâtel · 7 mapped · Matched the hillside and eased the transition to the grid edge.
 - [ ] Rue de la Gare · 2034 Peseux, 2035 Corcelles NE · 0 mapped
 - [ ] Rue de la Main · 2000 Neuchâtel · 1 mapped
-- [ ] Rue de la Maladière · 2000 Neuchâtel · 2 mapped
+- [x] Rue de la Maladière · 2000 Neuchâtel · 2 mapped · Restored the approach at Nid-du-Crô.
 - [ ] Rue de la Perrière · 2000 Neuchâtel · 2 mapped
-- [ ] Rue de la Pierre-à-Mazel · 2000 Neuchâtel · 11 mapped
+- [x] Rue de la Pierre-à-Mazel · 2000 Neuchâtel · 11 mapped · Improved both approaches to the divided street.
 - [ ] Rue de la Place-d'Armes · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de la Promenade-Noire · 2000 Neuchâtel · 2 mapped
 - [ ] Rue de la Raffinerie · 2000 Neuchâtel · 1 mapped
@@ -321,7 +321,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue des Courtils · 2035 Corcelles NE · 0 mapped
 - [ ] Rue des Cèdres · 2000 Neuchâtel · 3 mapped
 - [ ] Rue des Deurres · 2000 Neuchâtel, 2034 Peseux · 3 mapped
-- [ ] Rue des Draizes · 2000 Neuchâtel · 3 mapped
+- [x] Rue des Draizes · 2000 Neuchâtel · 3 mapped · Cleared both lanes at the Vauseyon approach.
 - [ ] Rue des Epancheurs · 2000 Neuchâtel · 2 mapped
 - [x] Rue des Fahys · 2000 Neuchâtel · 2 mapped · Smoothed the eastern section.
 - [ ] Rue des Fausses-Brayes · 2000 Neuchâtel · 4 mapped
@@ -345,7 +345,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [x] Rue des Tunnels · 2000 Neuchâtel · 8 mapped · Raised sunken edges and joined the side streets.
 - [ ] Rue des Usines · 2000 Neuchâtel · 5 mapped
 - [ ] Rue des Uttins · 2034 Peseux · 2 mapped
-- [ ] Rue des Vignolants · 2000 Neuchâtel · 1 mapped
+- [ ] Rue des Vignolants · 2000 Neuchâtel · 1 mapped · Raised the lane along the bank. Check the steepest bend.
 - [ ] Rue du Bas · 2036 Cormondrèche · 0 mapped
 - [ ] Rue du Bassin · 2000 Neuchâtel · 6 mapped
 - [ ] Rue du Chasselas · 2034 Peseux · 3 mapped
@@ -369,7 +369,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [x] Rue du Plan · 2000 Neuchâtel · 3 mapped · Carried the grade around the bend.
 - [ ] Rue du Pommier · 2000 Neuchâtel · 2 mapped
 - [ ] Rue du Prieuré · 2036 Cormondrèche · 0 mapped
-- [ ] Rue du Puits-Godet · 2000 Neuchâtel · 2 mapped
+- [x] Rue du Puits-Godet · 2000 Neuchâtel · 2 mapped · Restored both sections and the side street connection.
 - [ ] Rue du Roc · 2000 Neuchâtel · 1 mapped
 - [x] Rue du Rocher · 2000 Neuchâtel · 12 mapped · Removed terrain intrusions on the climb and corrected roundabout approaches.
 - [ ] Rue du Râteau · 2000 Neuchâtel · 4 mapped
@@ -386,7 +386,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue du Trésor · 2000 Neuchâtel · 1 mapped
 - [ ] Rue du Vauseyon · 2000 Neuchâtel · 8 mapped
 - [ ] Rue du Verger · 2034 Peseux · 0 mapped
-- [ ] Rue du Verger-Rond · 2000 Neuchâtel · 3 mapped
+- [x] Rue du Verger-Rond · 2000 Neuchâtel · 3 mapped · Cleared the lane alongside the houses.
 - [x] Rue du Vully · 2000 Neuchâtel · 2 mapped · Reduced cross slopes on both sections.
 - [ ] Rue à Bon · 2035 Corcelles NE · 0 mapped
 - [ ] Rue à Jean · 2035 Corcelles NE · 0 mapped
