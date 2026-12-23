@@ -341,6 +341,7 @@ Build releases from a clean checkout, and inspect `dist/` and its downloads.
 **Traps**
 
 - The build checks that every packed file unpacks to exactly the original. An unexpected file in the generated folder stops it.
+- `geography.json` and `terrain-core.json` keep one road and one terrain row per line, so edits to different streets merge in Git. After changing either file with another tool, run `python3 scripts/map_json.py`.
 - Code elsewhere recognises some features by way id or exact coordinates. After refreshing `geography.json` or `vegetation.json`, compare road seams, vineyards and fields.
 - A data file with no limit fails `check-budgets`. A new startup download fails `check-performance`.
 - Respect the separate terms of each source. Keep the required credit visible in the viewer and on exported images.
