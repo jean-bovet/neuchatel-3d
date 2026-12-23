@@ -23,7 +23,7 @@ export async function loadDistricts(g:Geography,read=(name:string)=>cityJson<Ter
  }));
 }
 export interface TerrainGrid {minX:number;minZ:number;width:number;depth:number;columns:number;rows:number;heights:number[];waterMask?:boolean[]}
-export interface Geography {origin:number[];terrain:TerrainGrid;coreTerrain?:TerrainGrid;water:number[][][];roads:{id?:number;points:number[][];kind:string;bridge?:string;tunnel?:string}[];parks?:number[][][];surfaceAreaIds?:Set<number>}
+export interface Geography {origin:number[];terrain:TerrainGrid;coreTerrain?:TerrainGrid;water:number[][][];roads:{id?:number;points:number[][];rim?:number[];kind:string;bridge?:string;tunnel?:string}[];parks?:number[][][];surfaceAreaIds?:Set<number>}
 export function sampleGrid(t:TerrainGrid,x:number,z:number,rendered=false):number{const u=Math.max(0,Math.min(t.columns-1.001,(x-t.minX)/t.width*(t.columns-1))),v=Math.max(0,Math.min(t.rows-1.001,(z-t.minZ)/t.depth*(t.rows-1))),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;const h=(ix:number,iz:number)=>{const index=iz*t.columns+ix;return rendered&&t.waterMask?.[index]?Math.min(t.heights[index],428.3):t.heights[index];};return (h(i,j)*(1-a)+h(i+1,j)*a)*(1-b)+(h(i,j+1)*(1-a)+h(i+1,j+1)*a)*b-ORIGIN[2]}
 export function sampleHeight(g:Geography,x:number,z:number,rendered=false):number{
  const local=g.hill;

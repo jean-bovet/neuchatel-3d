@@ -17,9 +17,6 @@ type Arm={angle:number,way:Way,at:number,dir:number};
 type Way={road:Road,width:number,walk:number,paint:boolean,dist:number[],offset:number[][],
  cuts:number[][][],gaps:number[],breaks:Set<number>};
 type Point={x:number,z:number,nx:number,nz:number,d:number,deck?:number,rim?:number};
-// Chemin du Petit-Pontarlier runs along the lip of the railway cutting.
-// swissALTI3D centre samples relative to 429 m, in mapped vertex order.
-const pontarlier=[57.98,57.47,58.06,59.28,59.51,59.54,58.82,56.64,54.58,54.58,54.47,54.79,55.56,53.74,52.77,51.72,50.37,49.66,46.76,45.5,41.65,37.73];
 type Batch={positions:number[],colors:number[],edges:number[],indices:number[]};
 
 // Use distance along the complete way so a short OSM segment at a corner
@@ -33,7 +30,9 @@ function sample(w:Way,d:number):Point{
  const x=lerp(points,0);
  // Surveyed upper road alongside the railway over Rue de Grise-Pierre.
  const deck=w.road.id===36136125?Math.min(1,Math.max(0,(31-Math.abs(x+1407))/18)):0;
- const rim=w.road.id===32148543?pontarlier[i-1]+t*(pontarlier[i]-pontarlier[i-1]):undefined;
+ // Surveyed centre heights hold the downhill shoulder above the cutting.
+ const profile=w.road.rim;
+ const rim=profile&&i<profile.length?profile[i-1]+t*(profile[i]-profile[i-1]):undefined;
  return {x,z:lerp(points,1),nx:lerp(offset,0),nz:lerp(offset,1),d,deck,rim};
 }
 
@@ -176,7 +175,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // terrain seam. Sample both halves and keep the old strip clearance.
   const crease=road.id===40189254||road.id===706206931||littoral.has(road.id!);
   const ridge=crease||road.id===26211758||road.id===1589223028||road.id===36136021;
-  const hillside=road.id===32148543||road.id===1315428528||road.id===35479273||
+  const hillside=road.rim?.length===road.points.length||road.id===1315428528||road.id===35479273||
     road.id===27157858||road.id===37884642||road.id===49508397;
   const lift=ridge||hillside?.065:0;
   // At Mont-Riant and Mail the diagonal edge cuts through a steep bank.

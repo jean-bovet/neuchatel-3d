@@ -133,6 +133,22 @@ try{
  // Bucket triangles to avoid a full city raycast at each test point.
  if(process.argv[3]){
   const ids=new Set(process.argv.slice(3).map(Number));
+  const junctions=new Map();
+  for(const {id,points,rim} of g.roads){
+   if(!ids.has(id)&&!lengths.get(id)?.network)continue;
+   points.forEach(([x,z],i)=>{
+    const key=x+','+z;
+    const height=Math.max(ground.height(x,z),rim?.[i]??-Infinity);
+    if(!junctions.has(key))junctions.set(key,[]);
+    junctions.get(key).push({id,height});
+   });
+  }
+  for(const [key,entries] of junctions){
+   if(entries.length<2||!entries.some(e=>ids.has(e.id)))continue;
+   const heights=entries.map(e=>e.height);
+   const jump=Math.max(...heights)-Math.min(...heights);
+   if(jump>.15)console.log('Junction',key,jump.toFixed(2),entries.map(e=>e.id));
+  }
   const {geometry}=roads,p=geometry.attributes.position,index=geometry.index.array;
   const buckets=new Map(),cell=(x,z)=>Math.floor(x/8)+1024*Math.floor(z/8);
   for(let i=0;i<index.length;i+=3){

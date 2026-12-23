@@ -15,6 +15,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('tiles', type=Path)
 parser.add_argument('--smooth', action='store_true')
 parser.add_argument('--core', action='store_true')
+parser.add_argument('--rim', action='store_true', help='Print surveyed centre heights in point order')
 parser.add_argument('ways', nargs='+', type=int)
 args = parser.parse_args()
 city = json.loads(Path('public/data/geography.json').read_text())
@@ -40,6 +41,13 @@ def survey(x, z):
     h = tiles[key][499 - int((north % 1000) // 2), int((east % 1000) // 2)]
     assert 420 < h < 1150
     return float(h)
+
+
+if args.rim:
+    assert all(not r['bridge'] and not r['tunnel'] for r in roads)
+    print(json.dumps({r['id']: [round(survey(x, z) - city['origin'][2], 2)
+                                 for x, z in r['points']] for r in roads}))
+    sys.exit()
 
 
 def weights(x, z):

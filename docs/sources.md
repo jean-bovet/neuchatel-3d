@@ -179,6 +179,15 @@ swissALTI3D cells under the mapped vertices of way 32148543, relative to
 fine-grid fit also limits the height difference between the terrain and
 the straight line from crown to kerb at the midpoint of each half lane.
 
+Roads with a `rim` array use the same minimum-height convention at each
+mapped vertex, in point order. Reproduce the values with the same tiles
+and `scripts/fit-road-grades.py TILE_DIRECTORY --rim WAY_ID ...`.
+This supports the downhill edges along the station, the railway cutting,
+the western terraces and adjoining streets. Way 26211760 uses only the
+first 12 samples. The rest of Rue des Fahys follows the existing terrain
+to preserve the clearance under the railway at Rue de Gibraltar.
+The height of a connected approach must agree at the common vertex.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
