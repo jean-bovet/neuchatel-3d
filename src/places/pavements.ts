@@ -59,20 +59,16 @@ export class Pavements {
   const point=[x,y,z,along];
   // Keep survey coordinates in floats. Local dimensions fit signed
   // millimetres, including the skirt down to the hillside.
-  const shape=[Math.round(dx*1000),Math.round(dz*1000),Math.round(rise*1000),Math.round(back*1000)];
-  const last=this.last;
-  if(last){
-   const [p,q]=this.points,[s,t]=this.shapes,a=last.point,b=last.shape;
-   p.push(a[0],a[1],a[2],a[3]);q.push(x,y,z,along);
-   s.push(b[0],b[1],b[2],b[3]);t.push(shape[0],shape[1],shape[2],shape[3]);
+  const shape=[dx,dz,rise,back].map(v=>Math.round(v*1000));
+  if(this.last){
+   this.points[0].push(...this.last.point);this.points[1].push(...point);
+   this.shapes[0].push(...this.last.shape);this.shapes[1].push(...shape);
   }
   this.last={point,shape};
-  // Thousands of kerb points: widen the box without temporary vectors.
-  const {min,max}=this.bounds,top=y+rise;
-  min.x=Math.min(min.x,x,x+dx);max.x=Math.max(max.x,x,x+dx);
-  min.z=Math.min(min.z,z,z+dz);max.z=Math.max(max.z,z,z+dz);
-  min.y=Math.min(min.y,y-.05,top,y+back);
-  max.y=Math.max(max.y,y-.05,top+Math.max(0,back),y+back);
+  this.bounds.expandByPoint(new T.Vector3(x,y-.05,z));
+  this.bounds.expandByPoint(new T.Vector3(x,y+rise,z));
+  this.bounds.expandByPoint(new T.Vector3(x+dx,y+rise+Math.max(0,back),z+dz));
+  this.bounds.expandByPoint(new T.Vector3(x+dx,y+back,z+dz));
  }
 
  mesh(){

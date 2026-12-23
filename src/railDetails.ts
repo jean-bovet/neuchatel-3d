@@ -317,7 +317,7 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geo.setAttribute('color',new T.BufferAttribute(packColors(new Float32Array(colors)),3,true));
   geo.setIndex(index);
-  geo.setAttribute('normal',new T.BufferAttribute(smoothNormals(geo.attributes.position.array as Float32Array,index),3,true));
+  smoothNormals(geo);
   const masonry=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
   masonry.onBeforeCompile=shader=>{
    const varying='varying vec3 railStone;\n';

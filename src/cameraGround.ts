@@ -1,4 +1,4 @@
-import type {TerrainGrid} from './geography';
+import {inside,type TerrainGrid} from './geography';
 import {keepArray} from './releaseCopies';
 
 type Grid=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'|'columns'|'rows'>;
@@ -7,7 +7,7 @@ type Surface=Grid&{xyz:ArrayLike<number>;shiftedRows:boolean};
 
 // Side of the squares that remember their grids, and how many fit on each
 // side of the city centre. Together they span the city and its near shore.
-const square=64,reach=64;
+const square=64,reach=64,span=2*reach+1;
 
 // Castle Hill pulls rows sideways by less than one cell along the retaining
 // wall. Intersect the column at fraction a with the actual triangle edges.
@@ -46,7 +46,7 @@ export class CameraGround {
   const {minX,minZ,width,depth,columns,rows}=grid;
   this.grids.push({minX,minZ,width,depth,columns,rows,xyz,shiftedRows});
   this.grids.sort((a,b)=>a.width/(a.columns-1)-b.width/(b.columns-1));
-  this.squares=new Array(4*reach*reach).fill(undefined);
+  this.squares=Array(span*span).fill(undefined);
   this.x=NaN;
  }
 
@@ -54,10 +54,9 @@ export class CameraGround {
  // rounding at a shared edge from hiding a grid.
  private near(x:number,z:number){
   const i=Math.floor(x/square),j=Math.floor(z/square);
-  if(!(i>=-reach&&i<reach&&j>=-reach&&j<reach))return this.grids;
-  return this.squares[(j+reach)*2*reach+i+reach]??=this.grids.filter(g=>
-   g.minX<=(i+1)*square+1&&g.minX+g.width>=i*square-1&&
-   g.minZ<=(j+1)*square+1&&g.minZ+g.depth>=j*square-1);
+  if(!(Math.abs(i)<=reach&&Math.abs(j)<=reach))return this.grids;
+  return this.squares[i+reach+(j+reach)*span]??=this.grids.filter(g=>
+   inside(g,(i+.5)*square,(j+.5)*square,-square/2-1));
  }
 
  height(x:number,z:number){

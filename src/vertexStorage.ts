@@ -1,3 +1,5 @@
+import {BufferAttribute,type BufferGeometry} from 'three';
+
 // Convert only final, static attributes. Positions, procedural wall normals
 // and editable survey colours stay in their original formats.
 export function packColors<T extends Float32Array>(values:T){
@@ -24,23 +26,23 @@ export function packNormals(values:Float32Array){
 
 // Same arithmetic and rounding as computeVertexNormals followed by
 // packNormals, without an accessor call for each of a million corners.
-export function smoothNormals(p:Float32Array,index:ArrayLike<number>){
+export function smoothNormals(geo:BufferGeometry){
+ const p=geo.attributes.position.array,index=geo.index!.array;
  const n=new Float32Array(p.length);
  for(let i=0;i<index.length;i+=3){
   const a=3*index[i],b=3*index[i+1],c=3*index[i+2];
   const x=p[b],y=p[b+1],z=p[b+2];
   const cx=p[c]-x,cy=p[c+1]-y,cz=p[c+2]-z,ax=p[a]-x,ay=p[a+1]-y,az=p[a+2]-z;
-  const u=cy*az-cz*ay,v=cz*ax-cx*az,w=cx*ay-cy*ax;
-  n[a]+=u;n[a+1]+=v;n[a+2]+=w;
-  n[b]+=u;n[b+1]+=v;n[b+2]+=w;
-  n[c]+=u;n[c+1]+=v;n[c+2]+=w;
+  for(let j=i;j<i+3;j++){
+   const k=3*index[j];
+   n[k]+=cy*az-cz*ay;
+   n[k+1]+=cz*ax-cx*az;
+   n[k+2]+=cx*ay-cy*ax;
+  }
  }
- const packed=new Int16Array(n.length);
  for(let i=0;i<n.length;i+=3){
-  const x=n[i],y=n[i+1],z=n[i+2],scale=1/(Math.sqrt(x*x+y*y+z*z)||1);
-  packed[i]=normalComponent(x*scale);
-  packed[i+1]=normalComponent(y*scale);
-  packed[i+2]=normalComponent(z*scale);
+  const scale=1/(Math.sqrt(n[i]*n[i]+n[i+1]*n[i+1]+n[i+2]*n[i+2])||1);
+  for(let j=i;j<i+3;j++)n[j]*=scale;
  }
- return packed;
+ geo.setAttribute('normal',new BufferAttribute(packNormals(n),3,true));
 }

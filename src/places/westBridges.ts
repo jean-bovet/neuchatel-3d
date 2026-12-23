@@ -2,8 +2,7 @@ import * as T from 'three';
 import {sampleHeight,type Geography} from '../geography';
 import {rimHeight} from '../rail';
 import type {CameraGround} from '../cameraGround';
-import {roadOffsets,streetMesh} from '../terrain';
-import {packColors,packNormals} from '../vertexStorage';
+import {roadOffsets,streetGeometry,streetMesh} from '../terrain';
 
 // OSM bridge axes, with approximate slab depths, pavements and parapets.
 // Interpolate the two graded banks instead of sampling the valley below.
@@ -169,14 +168,7 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
  deck(road(1150178133),1.7,0,false,true);
  // Casse-Bras changes way ID mid-span. Share one grade and mitre.
  deck([...road(235892147),...road(967635173).slice(1)],1.7,0);
- const geo=new T.BufferGeometry();
- geo.setIndex(indices);
- geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
- geo.setAttribute('color',new T.BufferAttribute(packColors(new Float32Array(colors)),3,true));
- geo.setAttribute('edgeMetres',new T.Float32BufferAttribute(edges,2));
- geo.computeVertexNormals();
- geo.setAttribute('normal',new T.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
- const mesh=streetMesh(geo);
+ const mesh=streetMesh(streetGeometry(positions,colors,edges,indices));
  mesh.name='Road bridge decks';
  return mesh;
 }
