@@ -243,6 +243,9 @@ approximate, not changes to the mapped bridge or street centrelines.
 Rue Matthias-Hipp (47279782) stops its surveyed profile one vertex
 short of the end. Taper to Chemin des Mulets to preserve the existing
 grade through the railway crossing.
+Use the same one-vertex taper at the Rue des Usines end of Rue
+Erhard-Borel (32795635) and at Chemin des Prises on Chemin des
+Rouillères (191433001).
 
 The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
 the last and first samples of the two adjoining roads (537.71 and 538.65 m
