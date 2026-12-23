@@ -161,7 +161,10 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     const t=j/6,u=1-t;
     const x=u*u*start.x+2*u*t*cx+t*t*end.x,z=u*u*start.z+2*u*t*cz+t*t*end.z;
     along+=Math.hypot(x-prev.x,z-prev.z);
-    const p={x,z,nx:u*start.nx+t*end.nx,nz:u*start.nz+t*end.nz,d:along};
+    // Carry the surveyed floor through the corner fan as well as its kerb.
+    const rim=start.rim!==undefined||end.rim!==undefined?
+     u*(start.rim??ground.height(start.x,start.z))+t*(end.rim??ground.height(end.x,end.z)):undefined;
+    const p={x,z,nx:u*start.nx+t*end.nx,nz:u*start.nz+t*end.nz,d:along,rim};
     const k=vertex(p);
     if(j)indices.push(origin,k,k-1);
     curb(p,u*a.way.walk+t*b.way.walk);
