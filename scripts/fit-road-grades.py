@@ -46,6 +46,12 @@ def survey(x, z):
 def road_height(road, i):
     p = road['points']
     x, z = p[i]
+    # At Évole, sample just outside the cutting. The deck extends to
+    # the first level section of the custom sheet on the eastern side.
+    if road['id'] == 1426896587 and i == len(p) - 1:
+        x, z = -563.52, 108.16
+    if road['id'] == 43141412 and i == 0:
+        x, z = -551, 96.76
     # The upper lane on Edmond-de-Reynier borders a lower courtyard.
     # Sample 2 m to the right at the wall, away from the vertical face.
     if road['id'] == 39350387 and i in (7, 8):

@@ -222,6 +222,19 @@ survey permits it. Ends and junction cuts keep their original heights.
 These are rendering approximations. Near local (742, −1007) on Matile
 the centre vertices keep the grade independent of the downhill kerb.
 
+At Vauseyon, stop the southern Rue des Parcs ribbon (865754561) at
+its penultimate vertex and use only the first eight survey samples.
+The existing shared deck covers the final 10.5 m over the gorge and
+the two mapped bridge axes, 462387173 and 1291294360.
+
+On Rue de l’Évole (43141411) the bare-earth survey descends into the
+cut. Take the last sample of 1426896587 one metre back on the west
+bank (442.21 m LN02). Continue the rendered deck about 7 m onto the
+eastern bank to local (−551, 96.76), where the street is level across
+its width. Use only this first sample for 43141412 (441.70 m LN02).
+Match the painted surface at the join. The extension and parapets are
+approximate, not changes to the mapped bridge or street centrelines.
+
 The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
 the last and first samples of the two adjoining roads (537.71 and 538.65 m
 LN02), with the same 115 mm rendering clearance as the other road decks.

@@ -53,7 +53,10 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  const excluded=(r:Road,x:number,z:number)=>onPourtalesSheet(r.id!,z)||
   (!protectedWest.has(r.id!)&&g.districts?.some(t=>inside(t,x,z,3)));
  for(const source of g.roads){
-  const road=source.id===158080366?usinesApproach(source):centreApproach(source);
+  // The shared Parcs slab already covers the final segment. Avoid
+  // drawing another lane down the side of the gorge underneath it.
+  const road=source.id===865754561?{...source,points:source.points.slice(0,-1)}:
+   source.id===158080366?usinesApproach(source):centreApproach(source);
   const {points,kind,id}=road;
   if(!id||points.length<2||road.bridge&&road.bridge!=='no'||hiddenTunnel(road))continue;
   if(!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))continue;

@@ -274,7 +274,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de l'Ancien-Hôtel-de-Ville · 2000 Neuchâtel · 1 mapped
 - [x] Rue de l'Ecluse · 2000 Neuchâtel · 13 mapped · Corrected the western carriageway and links. Left custom paving intact.
 - [ ] Rue de l'Eglise · 2000 Neuchâtel · 0 mapped
-- [ ] Rue de l'Evole · 2000 Neuchâtel · 5 mapped
+- [ ] Rue de l'Evole · 2000 Neuchâtel · 5 mapped · Restored the deck and both approaches. Check the bank near Port-Roulant.
 - [ ] Rue de l'Hôpital · 2000 Neuchâtel · 2 mapped
 - [ ] Rue de l'Hôtel-de-Ville · 2000 Neuchâtel · 6 mapped
 - [x] Rue de l'Observatoire · 2000 Neuchâtel · 3 mapped · Matched the approach to Avenue du Mail.
@@ -331,7 +331,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue des Mille-Boilles · 2000 Neuchâtel · 2 mapped
 - [ ] Rue des Moulins · 2000 Neuchâtel · 1 mapped
 - [ ] Rue des Noyers · 2000 Neuchâtel · 3 mapped
-- [ ] Rue des Parcs · 2000 Neuchâtel · 18 mapped · Improved four sections. Check the Vauseyon bridge ends.
+- [x] Rue des Parcs · 2000 Neuchâtel · 18 mapped · Joined both arms to the shared deck at Vauseyon. Four eastern stretches improved.
 - [ ] Rue des Placeules · 2034 Peseux · 0 mapped
 - [ ] Rue des Poteaux · 2000 Neuchâtel · 2 mapped
 - [x] Rue des Poudrières · 2000 Neuchâtel · 5 mapped · Supported the upper roadway and matched adjoining access roads.

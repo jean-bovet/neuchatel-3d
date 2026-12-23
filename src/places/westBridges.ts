@@ -107,7 +107,9 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
    const delta=overpass?height([a+u*edge,b+v*edge])-height([a,b]):
     ground.height(a+u*edge,b+v*edge)-ground.height(a,b);
    const blend=level&&bank?0:1-Math.min(1,Math.abs(d-dist[bank])/Math.min(banks&&walk?1:8,length/2));
-   const base=surveyed?Math.max(terrain,y):overpass?height([x+nx*edge,z+nz*edge]):Math.max(terrain,y+delta*blend);
+   // Évole meets a painted sheet, which sits 17 mm above the grid.
+   const base=banks?.[1]===43141412&&d===length?sampleHeight(g,x+nx*edge,z+nz*edge,true)+.017:
+    surveyed?Math.max(terrain,y):overpass?height([x+nx*edge,z+nz*edge]):Math.max(terrain,y+delta*blend);
    positions.push(x+nx*f,base+h,z+nz*f);
   }
   function strip(left:number,h:number,right:number,k:number,color:number,road=false){
@@ -154,7 +156,8 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
   }
  }
  deck(road(43141410),3.5,1.42,true,false,[865754582,43141409]);
- deck(road(43141411),3,1.42);
+ // Continue to the level part of the Évole sheet beyond the cut.
+ deck([...road(43141411),[-551,96.76]],3,1.42,true,false,[1426896587,43141412]);
  deck(road(32479118),3,1.42,false,false,[32479115,32479119]);
  deck(road(32479120),3,1.42,true);
  deck(road(32904659),2.63,1.12,false,false,[35683187,32904657]);

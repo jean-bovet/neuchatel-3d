@@ -135,6 +135,27 @@ try{
  const bridges=roads.getObjectByName('Railway bridges and portals');
  const {westBridges}=await load('places/westBridges');
  const decks=westBridges(g,ground);
+ // Sample both Parcs lanes, including the section handed to the slab,
+ // and the Évole deck through its transition onto the painted sheet.
+ for(const id of [462387173,1291294360,865754561,43141411]){
+  const [a,b]=g.roads.find(r=>r.id===id).points.slice(-2);
+  const evole=id===43141411;
+  const [x,z]=evole?[-551,96.76]:b;
+  const dx=x-a[0],dz=z-a[1],length=Math.hypot(dx,dz);
+  for(let i=1;i<40;i++)for(const s of [-2,0,2]){
+   const t=i/40,u=a[0]+t*dx-s*dz/length,v=a[1]+t*dz+s*dx/length;
+   const ray=new Raycaster(new Vector3(u,100,v),new Vector3(0,-1,0));
+   const top=ray.intersectObject(decks,false)[0];
+   const expected=evole?13.325-.608*t:70.59;
+   assert.ok(top&&Math.abs(top.point.y-expected)<.2,`Deck ${id} near ${u},${v}`);
+  }
+ }
+ // Just inside the end to avoid testing a floating-point triangle edge.
+ for(const [id,x,z,h] of [[865754561,-1520.28,35.84,70.6],[43141411,-551.01,96.77,12.72]]){
+  const ray=new Raycaster(new Vector3(x,100,z),new Vector3(0,-1,0));
+  const top=ray.intersectObject(decks,false)[0];
+  assert.ok(top&&Math.abs(top.point.y-h)<.05,`Deck end ${id}`);
+ }
  for(const t of [.01,.25,.5,.75,.99]){
   const ray=new Raycaster(new Vector3(811.36-34.71*t,102,-1038.85+16.15*t),new Vector3(0,-1,0));
   const top=ray.intersectObject(decks,false)[0];
@@ -195,6 +216,11 @@ try{
        c.fromBufferAttribute(p,index[j+2]);
        if(ray.intersectTriangle(a,b,c,false,hit))y=Math.max(y,hit.y);
       }
+     // The last Parcs segment is deliberately drawn by the shared deck.
+     if(id===865754561&&i===points.length-1){
+      const deck=new Raycaster(ray.origin,ray.direction).intersectObject(decks,false)[0];
+      if(deck)y=Math.max(y,deck.point.y);
+     }
      if(s===-2)left=y;
      if(s===0){
       if(Number.isFinite(y)&&Number.isFinite(previous)){
