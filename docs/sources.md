@@ -202,6 +202,15 @@ level. At vertices 8 and 9 (counting from one) take the 2 m grid sample
 5.45 m rise in 11 m. The retaining faces at Belleroche and Ravières
 represent the difference from the coarse ground, not measured wall heights.
 
+Quai Max-Petitpierre and both connecting ramps use the same survey
+at the common vertex near local (−1468, 844). The two distinct roads
+named Rue du Château (39383476 and 35473261) use independent profiles.
+
+With way IDs supplied, `scripts/road-coverage.mjs` also reports metres
+where opposite asphalt samples 4 m apart differ by more than 0.6 m.
+This screens for excessive crossfall. Inspect each flagged location,
+since the top hit at a crossing may belong to a different road.
+
 The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
 the last and first samples of the two adjoining roads (537.71 and 538.65 m
 LN02), with the same 115 mm rendering clearance as the other road decks.

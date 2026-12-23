@@ -177,8 +177,13 @@ try{
   const a=new Vector3(),b=new Vector3(),c=new Vector3(),hit=new Vector3();
   for(const {id,points} of g.roads.filter(r=>ids.has(r.id))){
    let buried=0,max=0,total=0,missing=0,peak,highest=0,raised;
+   // Screen the actual uppermost road mesh over a 4 m width. Where
+   // roads overlap this may include a different deck or a side street.
+   // Skip incomplete rows and report metres, not a count of lateral hits.
+   let across=0,review=0,worstBank;
    for(let i=1;i<points.length;i++){
     const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z,len=Math.hypot(dx,dz);
+    let left;
     for(let d=.25;d<len;d+=.5)for(let s=-2;s<=2;s+=.5){
      const u=x+(dx*d-dz*s)/len,v=z+(dz*d+dx*s)/len,h=ground.height(u,v),k=cell(u,v);
      ray.origin.set(u,h+40,v);
@@ -190,7 +195,13 @@ try{
        c.fromBufferAttribute(p,index[j+2]);
        if(ray.intersectTriangle(a,b,c,false,hit))y=Math.max(y,hit.y);
       }
+     if(s===-2)left=y;
      if(!Number.isFinite(y)){missing++;continue}
+     if(s===2&&Number.isFinite(left)){
+      const bank=Math.abs(y-left)/4;
+      if(bank>.15)review+=Math.min(.5,len-d+.25);
+      if(bank>across){across=bank;worstBank=[u,v].map(Math.round)}
+     }
      total++;
      if(!s&&y-h>highest){highest=y-h;raised=[u,v].map(Math.round)}
      if(y<h)buried++;
@@ -198,6 +209,7 @@ try{
     }
    }
    console.log('Surface',id,buried,total,missing,max.toFixed(2),peak);
+   if(review)console.log('Crossfall',id,review.toFixed(1),(100*across).toFixed(1),worstBank);
    if(highest>1)console.log('Raised',id,highest.toFixed(2),raised);
   }
  }
