@@ -2,6 +2,26 @@
 
 Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtliches-verzeichnis-der-strassen), © swisstopo, municipality 6458, retrieved 2026-12-23. Counts match names exactly in the viewer’s road extract (© OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright)). A match can cover only part of a street or refer to a namesake in another locality. Zero means the name needs checking or falls outside the model. Check off a street only after visual and performance review.
 
+### Check the locality before editing
+
+For these nine entries the nearest vertex with exactly the same name
+is over 500 m from the official directory point. Distances use LV95
+coordinates and are rounded to the nearest metre. Check the locality
+and model boundary before following a name match. A long street may
+also extend beyond the extract.
+
+| Directory entry | Locality | Nearest matching vertex |
+| --- | --- | ---: |
+| Chemin de Chantemerle | Corcelles NE | 5,477 m |
+| Chemin des Pavés | Peseux | 2,751 m |
+| Chemin des Vignes | Corcelles NE | 8,271 m |
+| Chemin du Réservoir | Chaumont | 7,299 m |
+| Grand'Rue | Cormondrèche | 1,769 m |
+| Place de la Gare | Corcelles NE | 4,255 m |
+| Route de Dombresson | Valangin | 948 m |
+| Rue de la Chapelle | Corcelles NE | 1,748 m |
+| Rue du Château | Cormondrèche | 1,361 m |
+
 ## Streets
 
 - [x] Chaussée de la Boine · 2000 Neuchâtel · 4 mapped · Restored carriageway, both footways and shared rail deck.
