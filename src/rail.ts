@@ -139,6 +139,14 @@ export function rimHeight(x:number,z:number,ground:number){
  const t=Math.max(0,Math.min(1,(32-Math.hypot(x-1895,z+1331))/17));
  return ground+(43.35+.025*(z+1331)-ground)*t*t*(3-2*t);
 }
+// Chemin des Mulets above the Bern line, where the 20 m grid mixes the
+// lane with garden walls up to 3 m higher. A straight fit to the survey
+// (within 10 cm) levels lane and kerbs, short of the footpath uphill.
+function muletsLane(x:number,z:number,ground:number){
+ if(x<2003||x>2088)return ground;
+ const d=.94*Math.abs(z-Math.max(-1408.8,-1383.42-.3623*(x-2003.43)));
+ return ground+(39.55-.0816*(x-2003.43)-ground)*Math.max(0,Math.min(1,(7-d)/1.5,(x-2003)/10));
+}
 export function railCut(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGround,'height'>,area=cutting):TerrainGrid{
  const west=area===cutting,step=west?2:2.5;
  const {minX,minZ,width,depth}=area,columns=width/step+1,rows=depth/step+1;
@@ -170,7 +178,7 @@ export function railCut(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGr
   // The Bern line descends separately under the two road decks.
   const profile=west?46.1+.002*(z-120):branch?35.5+Math.max(.034*(1895-x),.016*(x-1895)):48.5;
   // Lower lane of Chemin des Mulets, approaching the eastern bridge.
-  const bank=west?h:rimHeight(x,z,h);
+  const bank=west?h:muletsLane(x,z,rimHeight(x,z,h));
   const lane=x>=2085&&x<2110&&z<=-1402.5&&Math.abs(z+1405-.26*(x-2105))<6;
   heights.push(429+(lane?31.13-.084*(x-2105):bank+Math.max(0,Math.min(1,weight))*(profile-bank)));
  }

@@ -16,6 +16,7 @@ parser.add_argument('tiles', type=Path)
 parser.add_argument('--smooth', action='store_true')
 parser.add_argument('--core', action='store_true')
 parser.add_argument('--rim', action='store_true', help='Print surveyed centre heights in point order')
+parser.add_argument('--max-rise', type=float, help='Limit raised points in metres, to keep walls and windows clear')
 parser.add_argument('ways', nargs='+', type=int)
 args = parser.parse_args()
 city = json.loads(Path('public/data/geography.json').read_text())
@@ -70,6 +71,9 @@ def road_height(road, i):
     if road['id'] == 32795606:
         if i == 0:
             return 11.98
+        # Ease onto the edge of the valley inset, 0.2 m above the survey.
+        if i == 2:
+            return 26.8
         if i == len(p) - 1:
             return 27.31
     return round(survey(x, z) - city['origin'][2], 2)
@@ -114,6 +118,11 @@ for road in roads:
         for j in range(n):
             c = start + delta * ((j + .5) / n)
             if not inside(c):
+                continue
+            # Farther along, the valley inset and the Tivoli abutment set
+            # the grade. Fit only the open slopes on either side.
+            if (road['id'] == 157637741 and c[1] > 772 or
+                    road['id'] == 32795606 and c[0] < -1910):
                 continue
             centres.append(c)
             normals.append(normal)
@@ -205,16 +214,17 @@ if args.core:
     a += np.eye(len(keys)) * .18
 step = np.linalg.solve(a, rhs)
 limit = 1.25 if args.core else 5
+rise = limit if args.max_rise is None else min(limit, args.max_rise)
 fixed = np.zeros(len(step), dtype=bool)
-while smooth and np.max(np.abs(step)) > limit:
-    i = np.argmax(np.abs(step))
+while smooth and np.max(excess := np.maximum(step - rise, -limit - step)) > 1e-9:
+    i = np.argmax(excess)
     fixed[i] = True
-    step[i] = np.sign(step[i]) * limit
+    step[i] = rise if step[i] > 0 else -limit
     free = ~fixed
     residual = rhs[free] - np.einsum('ij,j->i', a[free][:, fixed], step[fixed])
     step[free] = np.linalg.solve(a[free][:, free], residual)
 assert np.isfinite(step).all()
-result = np.round(prior + np.clip(step, -limit, limit), 2)
+result = np.round(prior + np.clip(step, -limit, rise), 2)
 if not args.core:
     result = result.astype('float32').astype(float)
 for name, surface in [('before', prior), ('after', result)]:

@@ -185,6 +185,28 @@ link (40704990) to meet the 456.40–456.46 m LN02 approach including
 the asphalt offset. The low Farel endpoint uses the district surface
 at 440.98 m LN02. The fitting script includes these adjustments.
 
+Above that approach fit Rue des Battieux with Rue des Noyers (680511791),
+Chemin de la Justice (680511801 680511796) and the top of Rue de la
+Perrière (157637740), using `--smooth --max-rise .3`. Fit lower Rue
+Guillaume-Farel with its extension (374489773), Rue de la Coquemène
+(35535518) and Passage du Temple (40703680) in the same way. The limit on
+raised points keeps the ground below the windows of nearby houses. The
+script leaves out Battieux south of local z = 772 and Farel west of
+x = −1910, where the valley inset and the abutment set the grade.
+
+Three points then needed a lower level to keep a terrain ridge from
+showing through the asphalt. At local (−1890, 930) use 446.0 m LN02, at
+(−2190, 610) 499.0 and at (−2210, 630) 502.2. These are approximations.
+The third Farel height is 26.8 m above the origin, about 0.2 m over the
+survey, to meet the edge of the inset without a step. Near local
+(−2037, 769) the coarse grid still tilts Battieux by up to 30%.
+
+Between local x = 2003 and 2088 Chemin des Mulets runs below garden walls
+that the 20 m grid blended into the lane, up to 2.7 m too high. The 2.5 m
+cutting grid follows a straight 8.2% grade there, within 10 cm of the
+surveyed centre, level for 5.5 m on either side. It returns to the
+existing bank over 1.5 m. The bank is an approximation of the walls.
+
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
 (26211760), Rue Martenet (44680235) and Chemin-Vieux (44680234).

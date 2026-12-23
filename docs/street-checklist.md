@@ -99,7 +99,7 @@ also extend beyond the extract.
 - [x] Chemin des Liserons · 2000 Neuchâtel · 4 mapped · Supported the slope and matched the junction with Rue des Fahys.
 - [ ] Chemin des Malévaux · 2036 Cormondrèche · 0 mapped
 - [ ] Chemin des Meuniers · 2034 Peseux · 0 mapped
-- [x] Chemin des Mulets · 2000 Neuchâtel · 3 mapped · Supported the deck and cleared the eastern lane below the upper road. A short edge still clips the bank.
+- [x] Chemin des Mulets · 2000 Neuchâtel · 3 mapped · Supported the deck and cleared the eastern lane below the upper road. Lowered the lane beside the railway to its surveyed grade.
 - [ ] Chemin des Patelles · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin des Pavés · 2000 Neuchâtel · 3 mapped · Improved the steep approach. Review the remaining cross slope.
 - [ ] Chemin des Pavés · 2034 Peseux · 3 mapped
@@ -244,7 +244,7 @@ also extend beyond the extract.
 - [x] Rue Frédéric-Carl-de-Marval · 2000 Neuchâtel · 2 mapped · Reduced the tilt on both sections.
 - [x] Rue Gabriel-Lory · 2000 Neuchâtel · 1 mapped · Smoothed the grade at the bend.
 - [x] Rue Georges-Auguste-Matile · 2000 Neuchâtel · 6 mapped · Aligned the deck with both approaches and restored the downhill lane.
-- [ ] Rue Guillaume-Farel · 2000 Neuchâtel · 2 mapped · Aligned the top of the approach with Tivoli. Review the slope lower down.
+- [x] Rue Guillaume-Farel · 2000 Neuchâtel · 2 mapped · Aligned the top of the approach with Tivoli and removed the hump on the lower slope.
 - [x] Rue Guillaume-Ritter · 2000 Neuchâtel · 1 mapped · Levelled the bend between the houses.
 - [x] Rue Jacques-Louis-de-Pourtalès · 2000 Neuchâtel · 1 mapped · Confirmed the join at the crossing on the separate intersection surface.
 - [ ] Rue Jaquet-Droz · 2000 Neuchâtel · 2 mapped
@@ -308,7 +308,7 @@ also extend beyond the extract.
 - [ ] Rue de la Chapelle · 2035 Corcelles NE · 3 mapped
 - [x] Rue de la Cité · 2034 Peseux · 1 mapped · Checked the junction between the buildings.
 - [x] Rue de la Collégiale · 2000 Neuchâtel · 2 mapped · Checked the stone paving along the bend.
-- [ ] Rue de la Coquemène · 2000 Neuchâtel · 2 mapped · Review the steep bank at the bend.
+- [ ] Rue de la Coquemène · 2000 Neuchâtel · 2 mapped · Reduced the cross slope with Guillaume-Farel. Review the steep bank at the bend.
 - [ ] Rue de la Croix · 2035 Corcelles NE · 0 mapped
 - [ ] Rue de la Cure · 2035 Corcelles NE · 0 mapped
 - [x] Rue de la Côte · 2000 Neuchâtel · 3 mapped · Reduced the cross slope along all three sections.
@@ -326,7 +326,7 @@ also extend beyond the extract.
 - [ ] Rue de la Treille · 2000 Neuchâtel · 1 mapped
 - [x] Rue des Acacias · 2000 Neuchâtel · 6 mapped · Connected the raised junction and its two service lanes.
 - [x] Rue des Amandiers · 2000 Neuchâtel · 3 mapped · Restored the upper street above the Serrières channel.
-- [ ] Rue des Battieux · 2000 Neuchâtel · 1 mapped · Restored the approach to Tivoli. Inspect the upper slope beside the railway.
+- [ ] Rue des Battieux · 2000 Neuchâtel · 1 mapped · Restored the approach to Tivoli and removed the humps on the upper slope. A 28 m stretch by Chemin de la Papeterie still tilts sideways.
 - [x] Rue des Beaux-Arts · 2000 Neuchâtel · 3 mapped · Checked the straight section toward the church.
 - [ ] Rue des Bercles · 2000 Neuchâtel · 5 mapped
 - [x] Rue des Berthoudes · 2000 Neuchâtel · 1 mapped · Reduced the cross slope along the vineyards.

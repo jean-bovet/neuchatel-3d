@@ -155,6 +155,14 @@ try{
   assert.ok(hits.some(h=>Math.abs(h.point.y-y)<.2)&&ground.height(x,z)<y,`Lower lane at ${x}`);
   if(x===2110)assert.ok(hits.some(h=>Math.abs(h.point.y-39.5)<.2),'Upper road above Mulets');
  }
+ // The coarse grid once lifted these stretches 2 to 4.5 m over the survey
+ // (swissALTI3D centre heights above the local origin).
+ for(const [x,z,h] of [[2069.9,-1407.1,34.2],[2055.1,-1402.1,35.3],[2032.5,-1394,37.1],
+  [-2217.6,597.6,74.3],[-2180.8,640.6,68.3],[-2078.8,718.1,51.7],[-1876.7,933.9,14.7]]){
+  const ray=new Raycaster(new Vector3(x,100,z),new Vector3(0,-1,0));
+  const y=ray.intersectObject(roads,false)[0]?.point.y;
+  assert.ok(Math.abs(y-h)<1.5,`Street level near ${x},${z}: ${y}`);
+ }
  const mulets=new Raycaster(new Vector3(1894.45,100,-1330),new Vector3(0,-1,0));
  assert.ok(Math.abs(mulets.intersectObject(decks,false)[0]?.point.y-43.49)<.2&&
   ground.height(1894.45,-1330)<36,'Mulets railway crossing');
