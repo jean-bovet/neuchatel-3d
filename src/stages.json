@@ -215,5 +215,6 @@
  {"id":"tabatieres","name":"Faubourgs · Tabatières","eye":[430,36,-330],"target":[451,24,-344],"fov":46,"hour":15,"stage":135},
  {"id":"feuillage","name":"Jeunes-Rives · Feuillage","eye":[835,8,-123],"target":[818,7,-145],"fov":57,"hour":15,"stage":136},
  {"id":"vaguelettes","name":"Jeunes-Rives · Vaguelettes","eye":[871,3.8,-105],"target":[856,0.6,-116],"fov":58,"hour":15,"stage":137},
- {"id":"soir","name":"Port · Heure dorée","eye":[496,30,142],"target":[291,23,-88],"fov":50,"hour":20,"stage":138}
+ {"id":"soir","name":"Port · Heure dorée","eye":[496,30,142],"target":[291,23,-88],"fov":50,"hour":20,"stage":138},
+ {"id":"boine","name":"Chaussée de la Boine","eye":[97,47,-452],"target":[72,43.5,-473],"fov":55,"hour":11}
 ]
