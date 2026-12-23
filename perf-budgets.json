@@ -3,7 +3,7 @@
   "bytes": {
    "NOTICES.txt": 9529,
    "assets/README.md": 1857,
-   "assets/architecture.pack": 9694998,
+   "assets/architecture.pack": 9746000,
    "assets/architectureWorker.js": 2741,
    "assets/belfast_sunset_puresky_2k.hdr": 4654469,
    "assets/bellevaux.json.pack": 25458,
@@ -95,17 +95,20 @@
    "places/portal.webp": 2699,
    "places/roofs.webp": 15635,
    "share.jpg": 199077,
+   "whats-new.html": 4350,
+   "whats-new.json": 5300,
    "(total)": 101927214
   },
   "gzip": {
    "assets/architectureWorker.js": 1446,
    "assets/benchmark.js": 1685,
    "assets/index.css": 4752,
-   "assets/index.js": 507491,
+   "assets/index.js": 513700,
    "assets/terrainWorker.js": 29074,
    "assets/trains.js": 2700,
    "credits.html": 5832,
-   "index.html": 3300
+   "index.html": 3300,
+   "whats-new.html": 2120
   },
   "pixels": {
    "assets/belfast_sunset_puresky_2k.hdr": 2097152,

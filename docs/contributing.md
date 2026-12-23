@@ -30,6 +30,7 @@ Three things stay as they are.
 4. Record where it comes from. Put the measurements, the interpretations and the reference links in [sources.md](sources.md) or in the note of that place. Mark an approximation in the code with a one-line comment that uses a word such as "interpreted", "approximate" or "inferred".
 5. Build and test again. Look at the result on desktop and as a phone, in light and dark.
 6. Fill in the [before and after table](#what-to-measure) and post it in the issue.
+7. Add the change to the [What's new list](#whats-new) when a visitor can see it.
 
 New source files in `src/`, `src/places/` and `scripts/*.py` are bundled into the downloadable map source automatically. So are the JSON files in `public/data/`. Keep private or temporary files out of those folders.
 
@@ -314,6 +315,18 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 - `check-languages`, `check-find`, `check-parcs` and `check-walks`, all part of `npm test`.
 - Bytes and pixels of a new thumbnail.
 - The view at 320 px in four languages, light and dark.
+
+## What's new
+
+`public/whats-new.json` is the list behind the What's new page, which opens from the viewer beside Data credits. It is written by hand, newest first.
+
+- One entry per place or visible improvement: the date it landed on `main` and a name in English, French, German and Italian. Several entries may share a date.
+- A name only, 30 characters at most, so it stays on one line on a phone: "Chaumont funicular", not a sentence. The view does the explaining.
+- List what a visitor can see: places, roads, trees, trains, boats, new views. Leave out performance, memory and internal work.
+- `view` is the id of the view that shows it best. The whole line opens it, so every entry needs one.
+- Official place names stay as they are. German uses Swiss spelling, as in the viewer.
+- `scripts/whats-new.test.mjs`, part of `npm test`, checks the order, the four languages and the view ids. `check-languages` opens the page at 320 px.
+- The file has a size limit in `perf-budgets.json` like every built file. Raise it by hand when the list outgrows it.
 
 ## Source data
 
