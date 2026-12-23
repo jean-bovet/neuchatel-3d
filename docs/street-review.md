@@ -4,11 +4,17 @@ Read [issue #70](https://github.com/jean-bovet/neuchatel-3d/issues/70) for the c
 
 Follow the [project instructions](../AGENTS.md), [contribution guide](contributing.md#roads) and [development notes](development.md). For work shared across agents, follow the [orchestration guide](orchestration.md).
 
-## Start with performance
+## Keep startup fast
 
-The [first overnight comparison](https://github.com/jean-bovet/neuchatel-3d/issues/70#issuecomment-7975532042) found a startup slowdown even though the rendering budgets passed. Until the issue records a resolution, investigate startup before expanding the geometry changes.
+The [first overnight comparison](https://github.com/jean-bovet/neuchatel-3d/issues/70#issuecomment-7975532042) found a startup slowdown even though the rendering budgets passed. It is resolved. All of it was in the streets stage. Each small cut added to `roadCuts` was checked first by every ground-height lookup in the city, and the shoulder checks repeated lookups that the road and kerbs make again.
 
-The original baseline was `0a6652a`. Compare separate production builds on the same machine with the same Node version and browser. Run `node scripts/check-performance.mjs` in each checkout after building. Avoid competing browser workloads. The initial comparison used six runs per build, reversing the starting order halfway through. Compare median first-frame times and ranges separately for desktop and emulated phone. Record startup bytes and settled rendering counts as well. Keep the budgets unchanged.
+- `CameraGround` now indexes its grids by 64 m square, so a new cut costs nothing away from its own area. Add cuts through `ground.add` as before.
+- In `network.ts`, use `level` and `flank` for the centre and edges of a road section. They look each height up once. Settle `rim` before anything else reads the edges, or update both edges with it.
+- Use `smoothNormals` or `floatNormals` from `vertexStorage.ts` for large indexed surfaces.
+
+The original baseline is `0a6652a`. Budgets do not catch slower startup, so compare it after adding cuts, profiles or per-vertex work. Build both versions with the Node.js 22 from nodejs.org. Homebrew's Node.js packs the data differently and can fail the size check. Load each build in turn at least six times on a quiet machine, reversing the order every round, and compare the `city-streets-time` measure as well as the first frame. That stage shows a change of 10 ms that the first frame hides. Compare medians and ranges separately for desktop and emulated phone. Record startup bytes and settled rendering counts as well. Keep the budgets unchanged.
+
+When a change should not alter the picture, fix the `Math.random` seed before comparing screenshots. Ambient occlusion uses it for noise on desktop.
 
 ## Follow one street
 

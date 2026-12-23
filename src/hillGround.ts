@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {packNormals} from './vertexStorage';
+import {smoothNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {TerrainGrid} from './geography';
 import {shadeGround} from './hillLight';
@@ -23,8 +23,7 @@ export function hillGround(t:TerrainGrid,paving:THREE.Texture,edge:number[][],li
   const delta=z-front;
   if(delta>=-.67&&delta<.33)pos.setZ(i,front+(delta<-.17?-.26:-.08));
  }
- geo.computeVertexNormals();
- geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
+ smoothNormals(geo);
  const aerial=cityImagery();
  // Paving and ground use the identical half-metre mesh. Select their colour
  // in a single fragment pass, retaining the independent layer controls.

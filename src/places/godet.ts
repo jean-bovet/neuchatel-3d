@@ -1,4 +1,5 @@
 import {roadCanvas} from '../phone';
+import {floatNormals} from '../vertexStorage';
 import * as T from 'three';
 import {type Geography} from '../geography';
 import {mappedSheet} from './streets';
@@ -85,7 +86,7 @@ export function godetSurface(g:Geography){
   const blend=T.MathUtils.smoothstep(z-centre(x),-5,4);
   p.setY(i,Math.max(p.getY(i)+.075,4.52+.525*blend));
  }
- sheet.geometry.computeVertexNormals();
+ floatNormals(sheet.geometry);
  return sheet;
 }
 

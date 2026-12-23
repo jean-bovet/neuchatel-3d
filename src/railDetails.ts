@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {packColors,packNormals} from './vertexStorage';
+import {packColors,smoothNormals} from './vertexStorage';
 import type {Geography} from './geography';
 import type {CameraGround} from './cameraGround';
 import {clearance,hiddenTunnel,stationAngle,type Section} from './rail';
@@ -316,8 +316,8 @@ export function railDetails(g:Geography&{railFeatures?:Way[]},ground:CameraGroun
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geo.setAttribute('color',new T.BufferAttribute(packColors(new Float32Array(colors)),3,true));
-  geo.setIndex(index);geo.computeVertexNormals();
-  geo.setAttribute('normal',new T.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
+  geo.setIndex(index);
+  smoothNormals(geo);
   const masonry=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
   masonry.onBeforeCompile=shader=>{
    const varying='varying vec3 railStone;\n';
