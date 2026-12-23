@@ -87,7 +87,10 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
   // Preserve the street approaches at the lips of the eastern rail cut.
   const overpass=points===road(32479118),longSpan=points===road(32479120);
   const height=([x,z]:number[])=>(overpass?rimHeight(x,z,ground.height(x,z)):ground.height(x,z))+.115;
-  const start=height(points[0]),end=level?start:height(points.at(-1)!);
+  const short=points===road(561253701);
+  // The ground grid descends into the cutting at Petit-Catéchisme.
+  // Tie the slab to the surveyed lips instead of following the valley.
+  const start=short?108.825:height(points[0]),end=short?109.765:level?start:height(points.at(-1)!);
   // Each profile segment shares its corners along the span, but keeps
   // independent normals across the kerb, fascia and soffit.
   const outer=width+walk,depth=width<2?.42:.78;
@@ -103,7 +106,7 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
    const delta=overpass?height([a+u*edge,b+v*edge])-height([a,b]):
     ground.height(a+u*edge,b+v*edge)-ground.height(a,b);
    const blend=level&&bank?0:1-Math.min(1,Math.abs(d-dist[bank])/Math.min(banks&&walk?1:8,length/2));
-   const base=overpass?height([x+nx*edge,z+nz*edge]):Math.max(terrain,y+delta*blend);
+   const base=short?Math.max(terrain,y):overpass?height([x+nx*edge,z+nz*edge]):Math.max(terrain,y+delta*blend);
    positions.push(x+nx*f,base+h,z+nz*f);
   }
   function strip(left:number,h:number,right:number,k:number,color:number,road=false){
@@ -121,7 +124,7 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
   }
   // Match the transverse samples of the two steep bank approaches.
   // Otherwise a straight chord between kerb and crown leaves a slit.
-  const halves=banks?7:1;
+  const halves=banks&&!short?7:1;
   for(let j=-halves;j<halves;j++){
    strip(width*j/halves,0,width*(j+1)/halves,0,0x626564,true);
   }
@@ -153,7 +156,8 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
  deck(road(43141411),3,1.42);
  deck(road(32479118),3,1.42,false,false,[32479115,32479119]);
  deck(road(32479120),3,1.42,true);
- for(const id of [32904659,561253701])deck(road(id),2.63,1.12);
+ deck(road(32904659),2.63,1.12);
+ deck(road(561253701),2.63,1.12,false,false,[34374797,561253700]);
  for(const id of [43806808,389763314])deck(road(id),2.1,0);
  deck(road(43967774),3.5,0,false,false,[373755398,43967775]);
  deck(road(43967776),3.5,0,false,false,[77228241,43967777]);

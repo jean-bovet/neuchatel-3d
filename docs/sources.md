@@ -188,6 +188,12 @@ first 12 samples. The rest of Rue des Fahys follows the existing terrain
 to preserve the clearance under the railway at Rue de Gibraltar.
 The height of a connected approach must agree at the common vertex.
 
+The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
+the last and first samples of the two adjoining roads (537.71 and 538.65 m
+LN02), with the same 115 mm rendering clearance as the other road decks.
+Its slab thickness, edge walls and the retaining faces below exposed lanes
+are schematic.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.

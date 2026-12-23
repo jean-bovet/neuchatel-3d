@@ -129,6 +129,14 @@ try{
  // A tunnel tag alone used to pass the audit even when no road was drawn.
  // Check the emitted surface, clear opening and supporting slab separately.
  const bridges=roads.getObjectByName('Railway bridges and portals');
+ const {westBridges}=await load('places/westBridges');
+ const decks=westBridges(g,ground);
+ // The short Petit-Catéchisme slab must span the cut, not dip into it.
+ for(const t of [.01,.25,.5,.75,.99]){
+  const ray=new Raycaster(new Vector3(-94.49-5.98*t,115,-669.57-.05*t),new Vector3(0,-1,0));
+  const top=ray.intersectObject(decks,false)[0];
+  assert.ok(top&&Math.abs(top.point.y-(108.825+.94*t))<.12,'Petit-Catéchisme deck profile');
+ }
  // Sample the emitted asphalt, including the strips between centre and kerb.
  // Bucket triangles to avoid a full city raycast at each test point.
  if(process.argv[3]){
@@ -159,7 +167,7 @@ try{
   const ray=new Ray(new Vector3(),new Vector3(0,-1,0));
   const a=new Vector3(),b=new Vector3(),c=new Vector3(),hit=new Vector3();
   for(const {id,points} of g.roads.filter(r=>ids.has(r.id))){
-   let buried=0,max=0,total=0,missing=0,peak;
+   let buried=0,max=0,total=0,missing=0,peak,highest=0,raised;
    for(let i=1;i<points.length;i++){
     const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z,len=Math.hypot(dx,dz);
     for(let d=.25;d<len;d+=.5)for(let s=-2;s<=2;s+=.5){
@@ -175,11 +183,13 @@ try{
       }
      if(!Number.isFinite(y)){missing++;continue}
      total++;
+     if(!s&&y-h>highest){highest=y-h;raised=[u,v].map(Math.round)}
      if(y<h)buried++;
      if(h-y>max){max=h-y;peak=[u,v].map(Math.round)}
     }
    }
    console.log('Surface',id,buried,total,missing,max.toFixed(2),peak);
+   if(highest>1)console.log('Raised',id,highest.toFixed(2),raised);
   }
  }
  // Restrict the offline ray tests to triangles near the sampled passages.

@@ -185,6 +185,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - Pass an output CSV path outside the project to screen terrain profiles. Samples are at most 2 m apart, with a 4 m cross-section. Sort named streets by `review_m` for lengths with more than 22% longitudinal grade or 15% crossfall. These are review thresholds, not failures. Inspect the rendered road at `peak_x`, `peak_z` before changing it. A bridge or an independently graded road can be level above a steep bank.
 - Append space-separated OSM way IDs after the CSV path to check asphalt against the ground. Each `Surface` row reports the ID, buried samples, samples with a road hit, misses, maximum depth in metres and its rounded coordinates. Rays sample a 4 m strip every 0.5 m. Use this for ribbons at least 4 m wide. Separate decks, tunnels, narrower lanes, overlapping roads and custom surfaces need visual checks.
 - For roads with surveyed rim heights, `Junction` flags shared vertices whose profile heights differ by more than 15 cm before the surface lift. Check the joining road and adjust the approach where supported by the survey.
+- A `Raised` line identifies a road centre more than 1 m above the terrain. Inspect the edges from below and check that a retaining face supports any exposed lane.
 - `node scripts/check-crossings.mjs` after a build, when crossings change.
 - Matched before and after views on desktop and phone, with a look at seams and crossings.
 

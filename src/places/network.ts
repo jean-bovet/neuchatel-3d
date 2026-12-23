@@ -250,7 +250,8 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    }
    last=b;painted=paint;previousCrown=cb;
   }
-  if(!w.walk)continue;
+  // Lanes without a footway still need a retaining face at exposed edges.
+  if(!w.walk&&!road.rim)continue;
   for(const s of [-1,1]){
    const cuts=w.cuts[s>0?1:0];
    // Bel-Air and Bellevaux merge almost parallel across the inset edge.
@@ -266,6 +267,15 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     const p=samples[i-1],q=samples[i],d=(p.d+q.d)/2;
     if(!usable(p,q)||onMazelSheet(road.id!,(p.x+q.x)/2)||cuts.some(([a,b])=>d>=a&&d<=b)){
      paving.breakPath();connected=false;continue;
+    }
+    if(!w.walk){
+     const edge=(p:Point)=>{
+      const a=side(p,s),h=surface(a),drop=h-ground.height(a.x,a.z);
+      return [a.x,a.z,h,a.d,a.nx/w.width,a.nz/w.width,drop];
+     };
+     const a=edge(p),b=edge(q);
+     if(Math.max(a[6],b[6])>.3)banks.push(a,b);
+     continue;
     }
     if(!connected)curb(side(p,s),w.walk,false);
     curb(side(q,s),w.walk,true);connected=true;
