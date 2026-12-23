@@ -7,6 +7,104 @@ export type Section={x:number,z:number,d:number,left:number,right:number,nx:numb
 export type Span=(a:Section,b:Section)=>void;
 const tagged=(s?:string)=>s&&s!=='no'&&s!=='0';
 
+// Only expose mapped tunnels with a graded floor and an authored roof.
+const openPassages=new Set([684786144,1149092677,1149633901,40033754,1149633896,
+ 32275865,1169604174,1169604176,36136022,29247445,1150961601,60690652]);
+export function hiddenTunnel(r:Geography['roads'][number]){
+ return tagged(r.tunnel)&&!openPassages.has(r.id!);
+}
+
+// The 4 m DTM mixes the railway crest into the roads below.
+// Approximate floors from the flanking LN02 samples. Include one
+// interpolation cell beyond the walks, then blend back into the banks.
+export function gradeUnderpasses(t:TerrainGrid){
+ const dx=t.width/(t.columns-1),dz=t.depth/(t.rows-1);
+ for(let j=Math.max(0,Math.ceil((-537-t.minZ)/dz));j<t.rows;j++){
+  const z=t.minZ+j*dz;
+  if(z> -415)break;
+  for(let i=Math.max(0,Math.ceil((-16-t.minX)/dx));i<t.columns;i++){
+   const x=t.minX+i*dx;
+   if(x>126)break;
+   const k=j*t.columns+i;
+   if(x>98){
+    // Chemin du Pertuis-du-Sault climbs north between the portals.
+    const offset=Math.abs(x-108.9+.2*(z+496.13));
+    const w=Math.min(1,(7-offset)/2,(-485-z)/7,(z+536)/9);
+    if(w>0)t.heights[k]+=w*(429+44.1-.092*(z+496.13)-t.heights[k]);
+    continue;
+   }
+   const path=x<12;
+   const offset=path?Math.abs(x+.71-.383*(z+427.58)):
+    Math.abs(z+476.66-.05*(x-43.8)-.212*Math.max(0,x-59.93)-.37*Math.max(0,x-78.67));
+   const w=path?Math.min(1,(7-offset)/2,(-419-z)/5,(z+447)/4):
+    Math.min(1,(15-offset)/2,(x-26)/10,(96-x)/9);
+   if(w<=0)continue;
+   const h=path?43.4-.075*(z+422):44-.073*(x-43.8);
+   t.heights[k]+=w*(429+h-t.heights[k]);
+  }
+ }
+}
+
+// Approximate road profile along Rue de Gibraltar, in local metres.
+// Interpolate between the surveyed approaches beneath the station yard.
+const gibraltar=[[1127,-886,27.7],[1115,-913,30.2],[1108,-940,32.9],
+ [1112,-957,34.5],[1135,-979,37.4],[1154,-996,39.6],[1176,-1012,42.4],
+ [1182,-1021,43.2],[1156,-1072,45.9]];
+const yardCut=(x:number,z:number)=>z< -1015&&z> -1077&&Math.abs(x-1169-.507*(z+1046))<15;
+
+// Small inserts in the outer 20 m grid. Retain each perimeter at the
+// original height. Both roads and the camera sample the refined triangles.
+export const roadCuts=[
+ {minX:-1430,minZ:410,width:40,depth:60,columns:9,rows:13,
+  grade(x:number,z:number,h:number){
+   // Grise-Pierre. Approximate the buried floor between surveyed portals.
+   const offset=Math.abs(x+1401.64-.6*(z-453.19));
+   if(z<=440&&z>=430&&x<=-1410)return 42.8-.035*(x+1412);
+   const w=Math.min(1,(16-offset)/7,(z-421)/10,(470-z)/7);
+   return h+Math.max(0,w)*(42.3-.03*(z-453.19)-h);
+  }},
+ {minX:2310,minZ:-1750,width:80,depth:60,columns:17,rows:13,
+  grade(x:number,z:number,h:number){
+   // Favarge drops to the east. Fit the approaches independently of the
+   // railway grade, easing out on either side of the covered section.
+   const u=x-2335,d=Math.abs(z+1712-.475*u+.28*Math.max(0,u-16));
+   const w=Math.min(1,(16-d)/6,(u+25)/13,(50-u)/18);
+   const y=47.8-.136*u+.008*Math.max(0,u-16)-.066*Math.min(0,u);
+   return h+Math.max(0,w)*(y-h);
+  }},
+ {minX:1070,minZ:-1090,width:160,depth:200,columns:33,rows:41,
+  grade(x:number,z:number,h:number){
+   // Preserve the upper landings, especially Belleroche on the east rim.
+   // Keep the building foundation above the inside of the bend.
+   if(x>=1145&&x<=1155&&z>=-980&&z<=-970)return h;
+   if(x<=1085&&z>=-935&&z<=-920)return 48.1-.045*(x-1080);
+   if(x>=1120&&x<=1130&&z>=-955&&z<=-935)return 45.72;
+   // Continue the upper lane around the hairpin below the north bank.
+   if(x>=1155&&x<=1220&&z>=(x>=1200?-945:-940)&&z<=-930)
+    return Math.min(h,41.6-.055*(x-1210)-.095*(z+940));
+   if(x===1115&&z>=-955&&z<=-945)return 33.3-.09*(z+945);
+   let dist=17,target=h;
+   for(let i=1;i<gibraltar.length;i++){
+    const [u,v,a]=gibraltar[i-1],[r,s,b]=gibraltar[i],dx=r-u,dz=s-v;
+    const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
+    const d=Math.hypot(x-u-t*dx,z-v-t*dz);
+    if(d<dist){dist=d;target=a+t*(b-a)}
+   }
+   return h+(target-h)*Math.min(1,(17-dist)/6);
+  }}
+];
+
+export function cutPositions(cut:typeof roadCuts[number],ground:Pick<CameraGround,'height'>){
+ const {columns,rows,minX,minZ,width,depth}=cut;
+ const xyz=new Float32Array(columns*rows*3);
+ for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
+  const x=minX+width*i/(columns-1),z=minZ+depth*j/(rows-1),h=ground.height(x,z);
+  const edge=!i||!j||i===columns-1||j===rows-1;
+  xyz.set([x,edge?h:cut.grade(x,z,h),z],3*(i+j*columns));
+ }
+ return xyz;
+}
+
 // Intersect the two offset edges once per vertex. A bounded mitre keeps
 // short switchbacks from developing spikes at acute turns.
 export function roadOffsets(points:number[][],width:number){
@@ -41,6 +139,14 @@ export function rimHeight(x:number,z:number,ground:number){
  const t=Math.max(0,Math.min(1,(32-Math.hypot(x-1895,z+1331))/17));
  return ground+(43.35+.025*(z+1331)-ground)*t*t*(3-2*t);
 }
+// Chemin des Mulets above the Bern line, where the 20 m grid mixes the
+// lane with garden walls up to 3 m higher. A straight fit to the survey
+// (within 10 cm) levels lane and kerbs, short of the footpath uphill.
+function muletsLane(x:number,z:number,ground:number){
+ if(x<2003||x>2088)return ground;
+ const d=.94*Math.abs(z-Math.max(-1408.8,-1383.42-.3623*(x-2003.43)));
+ return ground+(39.55-.0816*(x-2003.43)-ground)*Math.max(0,Math.min(1,(7-d)/1.5,(x-2003)/10));
+}
 export function railCut(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGround,'height'>,area=cutting):TerrainGrid{
  const west=area===cutting,step=west?2:2.5;
  const {minX,minZ,width,depth}=area,columns=width/step+1,rows=depth/step+1;
@@ -71,8 +177,10 @@ export function railCut(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGr
    Math.min(branch&&x>1700?(4.8+widening*1.65-distance)/1.5:(6-distance)/2.5,edge/20,branch?1:(1750-x)/50);
   // The Bern line descends separately under the two road decks.
   const profile=west?46.1+.002*(z-120):branch?35.5+Math.max(.034*(1895-x),.016*(x-1895)):48.5;
-  const bank=west?h:rimHeight(x,z,h);
-  heights.push(429+bank+Math.max(0,Math.min(1,weight))*(profile-bank));
+  // Lower lane of Chemin des Mulets, approaching the eastern bridge.
+  const bank=west?h:muletsLane(x,z,rimHeight(x,z,h));
+  const lane=x>=2085&&x<2110&&z<=-1402.5&&Math.abs(z+1405-.26*(x-2105))<6;
+  heights.push(429+(lane?31.13-.084*(x-2105):bank+Math.max(0,Math.min(1,weight))*(profile-bank)));
  }
  return {...area,columns,rows,heights};
 }
@@ -270,7 +378,9 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
     const deck=spans.find(b=>distance>=b.start-1e-6&&distance<=b.end+1e-6);
     // Continue under the short eastern road overpass and up to the
     // north portal of the Vauseyon tunnel beside its surface footpath.
-    const approach=deck||spans.some(b=>distance>=b.start-9&&distance<=b.end+9)||
+    const grise=Math.abs(x+1405)<18&&Math.abs(z-448)<14;
+    const yard=yardCut(x,z);
+    const approach=grise||yard||deck||spans.some(b=>distance>=b.start-9&&distance<=b.end+9)||
      Math.abs(x-1895)<12&&Math.abs(z+1331)<7||Math.abs(x+976)<5&&Math.abs(z-69)<5;
     // Keep the authored Gare bed, platforms and approaches clear.
     if(Math.min(u,v,tile.width-u,tile.depth-v)<3||
@@ -284,7 +394,7 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
     // each chord as well, where it can cross a terrain triangle edge.
     const floor=(a:number,b:number)=>Math.max(ground.height(a,b),
      ground.height(a+.76*nx,b+.76*nz),ground.height(a-.76*nx,b-.76*nz));
-    let level=Math.max(floor(x,z)+.12,deck?.h??0);
+    let level=Math.max(floor(x,z)+.12,deck?.h??0,grise?47.27:yard?50.36:0);
     if(j===0&&abutments.has(String(p[i-1]))||j===steps&&abutments.has(String(p[i])))level=46.995;
     if(previous&&run.length){
      const mid=floor((x+previous.x)/2,(z+previous.z)/2)+.095;
@@ -333,12 +443,20 @@ export function railBeds(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraG
     colors.push(compact?Math.min(1,(d-run[0].d)/6,(run.at(-1)!.d-d)/6):1,retaining?1:0,0);
     edges.push(31.78-s*1.78,d);
    };
-   vertex(1,row.deck?y-.05:left+.065);
+   // The shoulders above the two Boine cuts rest on the common deck.
+   // Do not hang a vertical skirt through either opening.
+   const supported=row.deck||yardCut(x,z)||Math.abs(x-2343)<14&&Math.abs(z+1708)<13||
+    Math.abs(x+1405)<14&&Math.abs(z-448)<12||
+    x>325&&x<373&&z< -605&&z> -650||
+    x>99&&x<123&&z< -494&&z> -524||
+    x>29&&x<91&&z< -458&&z> -493||
+    x> -14&&x<5&&z> -445&&z< -430;
+   vertex(1,supported?y-.05:left+.065);
    if(!compact){
     vertex(.76,y);
     vertex(-.76,y);
    }
-   vertex(-1,row.deck?y-.05:right+.065);
+   vertex(-1,supported?y-.05:right+.065);
    if(i){
     for(let a=last,b=k;a<k-1;a++,b++)indices.push(a,a+1,b,b,a+1,b+1);
     span?.(run[i-1],row);

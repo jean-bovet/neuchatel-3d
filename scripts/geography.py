@@ -8,6 +8,7 @@ import shapely
 from shapely.geometry import Polygon
 from rasterio.merge import merge
 from pyproj import Transformer
+from map_json import dumps
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RAW = ROOT/'data/raw'; RAW.mkdir(parents=True, exist_ok=True)
@@ -114,7 +115,7 @@ if __name__=='__main__':
     terrain_data['waterMaskBufferMetres']=8
     (OUT/'terrain.json').write_text(json.dumps({'origin':ORIGIN,'terrain':terrain_data},separators=(',',':')))
     core=terrain_core(terrain_data,lake)
-    (OUT/'terrain-core.json').write_text(json.dumps({'origin':ORIGIN,'terrain':core},separators=(',',':')))
+    (OUT/'terrain-core.json').write_text(dumps({'origin':ORIGIN,'terrain':core}))
     geo={'origin':ORIGIN,'terrain':terrain_data,**osm_data}
-    (OUT/'geography.json').write_text(json.dumps(geo,separators=(',',':')))
+    (OUT/'geography.json').write_text(dumps(geo))
     print('Saved geography:',len(geo['terrain']['heights']),'terrain samples,',len(geo['roads']),'roads,',len(geo['water']),'water rings',flush=True)

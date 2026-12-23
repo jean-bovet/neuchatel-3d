@@ -2,8 +2,7 @@ import * as T from 'three';
 import {sampleHeight,type Geography} from '../geography';
 import {rimHeight} from '../rail';
 import type {CameraGround} from '../cameraGround';
-import {roadOffsets,streetMesh} from '../terrain';
-import {packColors,packNormals} from '../vertexStorage';
+import {roadOffsets,streetGeometry,streetMesh} from '../terrain';
 
 // OSM bridge axes, with approximate slab depths, pavements and parapets.
 // Interpolate the two graded banks instead of sampling the valley below.
@@ -66,12 +65,16 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
  // Suchard and Vauseyon structures separate. Use the approach widths and
  // only continue the centre stripe on divided approaches.
  function deck(points:number[][],width:number,walk:number,paint=false,level=false,banks?:[number,number]){
+  // On Matile and Petit-Catéchisme the deck spans surveyed approaches.
+  const profile=(id:number)=>g.roads.find(r=>r.id===id)?.rim;
+  const a=banks&&profile(banks[0])?.at(-1),b=banks&&profile(banks[1])?.[0];
+  const surveyed=a!==undefined&&b!==undefined;
   // Sample the banks densely enough to clear triangles on the steep
   // Pont Noir approaches. Keep the mapped bends between them.
   const axis=[points[0]],dist=[0];
   for(let i=1;i<points.length;i++){
    const [x,z]=points[i-1],[a,b]=points[i];
-   const span=Math.hypot(x-a,z-b),steps=Math.ceil(span/(banks&&walk?.65:4));
+   const span=Math.hypot(x-a,z-b),steps=Math.ceil(span/(banks&&walk&&!surveyed?.65:4));
    for(let j=1;j<=steps;j++){
     axis.push([x+(a-x)*j/steps,z+(b-z)*j/steps]);
     dist.push(dist.at(-1)!+span/steps);
@@ -87,7 +90,7 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
   // Preserve the street approaches at the lips of the eastern rail cut.
   const overpass=points===road(32479118),longSpan=points===road(32479120);
   const height=([x,z]:number[])=>(overpass?rimHeight(x,z,ground.height(x,z)):ground.height(x,z))+.115;
-  const start=height(points[0]),end=level?start:height(points.at(-1)!);
+  const start=surveyed?a+.115:height(points[0]),end=surveyed?b+.115:level?start:height(points.at(-1)!);
   // Each profile segment shares its corners along the span, but keeps
   // independent normals across the kerb, fascia and soffit.
   const outer=width+walk,depth=width<2?.42:.78;
@@ -103,7 +106,9 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
    const delta=overpass?height([a+u*edge,b+v*edge])-height([a,b]):
     ground.height(a+u*edge,b+v*edge)-ground.height(a,b);
    const blend=level&&bank?0:1-Math.min(1,Math.abs(d-dist[bank])/Math.min(banks&&walk?1:8,length/2));
-   const base=overpass?height([x+nx*edge,z+nz*edge]):Math.max(terrain,y+delta*blend);
+   // Évole meets a painted sheet, which sits 17 mm above the grid.
+   const base=banks?.[1]===43141412&&d===length?sampleHeight(g,x+nx*edge,z+nz*edge,true)+.017:
+    surveyed?Math.max(terrain,y):overpass?height([x+nx*edge,z+nz*edge]):Math.max(terrain,y+delta*blend);
    positions.push(x+nx*f,base+h,z+nz*f);
   }
   function strip(left:number,h:number,right:number,k:number,color:number,road=false){
@@ -121,7 +126,7 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
   }
   // Match the transverse samples of the two steep bank approaches.
   // Otherwise a straight chord between kerb and crown leaves a slit.
-  const halves=banks?7:1;
+  const halves=banks&&!surveyed?7:1;
   for(let j=-halves;j<halves;j++){
    strip(width*j/halves,0,width*(j+1)/halves,0,0x626564,true);
   }
@@ -132,7 +137,7 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
     strip(a,.12,b,.12,0xada79c);
    }
    strip(b,walk?.12:0,b,-depth,0x938e83);
-   if(overpass||longSpan){
+   if(overpass||longSpan||surveyed){
     const inner=b-s*.19;
     strip(inner,.12,inner,.82,0x99958c);
     strip(inner,.82,b,.82,0xbab6ab);
@@ -143,17 +148,19 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
   strip(0,-depth,-outer,-depth,0x827f76);
   for(const i of [0,axis.length-1]){
    const j=positions.length/3;
-   for(const f of [-outer,0,outer])for(const h of [0,overpass?-9:-depth]){
+   for(const f of [-outer,0,outer])for(const h of [0,overpass?-9:surveyed?-5:-depth]){
     position(i,f,h);colors.push(.27,.26,.24);edges.push(0,0);
    }
    for(const a of [j,j+2])indices.push(a,a+1,a+2,a+2,a+1,a+3);
   }
  }
  deck(road(43141410),3.5,1.42,true,false,[865754582,43141409]);
- deck(road(43141411),3,1.42);
+ // Continue to the level part of the Évole sheet beyond the cut.
+ deck([...road(43141411),[-551,96.76]],3,1.42,true,false,[1426896587,43141412]);
  deck(road(32479118),3,1.42,false,false,[32479115,32479119]);
  deck(road(32479120),3,1.42,true);
- for(const id of [32904659,561253701])deck(road(id),2.63,1.12);
+ deck(road(32904659),2.63,1.12,false,false,[35683187,32904657]);
+ deck(road(561253701),2.63,1.12,false,false,[34374797,561253700]);
  for(const id of [43806808,389763314])deck(road(id),2.1,0);
  deck(road(43967774),3.5,0,false,false,[373755398,43967775]);
  deck(road(43967776),3.5,0,false,false,[77228241,43967777]);
@@ -161,14 +168,7 @@ export function westBridges(g:Geography,ground:CameraGround):T.Object3D{
  deck(road(1150178133),1.7,0,false,true);
  // Casse-Bras changes way ID mid-span. Share one grade and mitre.
  deck([...road(235892147),...road(967635173).slice(1)],1.7,0);
- const geo=new T.BufferGeometry();
- geo.setIndex(indices);
- geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
- geo.setAttribute('color',new T.BufferAttribute(packColors(new Float32Array(colors)),3,true));
- geo.setAttribute('edgeMetres',new T.Float32BufferAttribute(edges,2));
- geo.computeVertexNormals();
- geo.setAttribute('normal',new T.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
- const mesh=streetMesh(geo);
+ const mesh=streetMesh(streetGeometry(positions,colors,edges,indices));
  mesh.name='Road bridge decks';
  return mesh;
 }

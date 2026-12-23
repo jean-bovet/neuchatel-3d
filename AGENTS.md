@@ -21,6 +21,8 @@ Read README.md and LICENSES.md before making changes. Treat every branch, commit
 
 ## Adding to the city
 
+- For the street review, start with [the handoff guide](docs/street-review.md) and [issue #70](https://github.com/jean-bovet/neuchatel-3d/issues/70). Before ending each session, update the [street checklist](docs/street-checklist.md) and the issue with the results and next steps.
+
 - Read [docs/contributing.md](docs/contributing.md) before adding or changing a landmark, road, ground surface, tree, shore feature, view or data file. Follow the section for that kind: its files, helpers, traps and measurements.
 - Measure before and after on the same machine, and post the table from that guide in the issue. Trust counts over timings, and never conclude "no impact" from a fast computer alone.
 - Add each visible improvement to `public/whats-new.json`, the dated list behind the What's new page: a short name in four languages and its view. The guide's What's new section has the rules.

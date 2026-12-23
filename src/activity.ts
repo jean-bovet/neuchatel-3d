@@ -24,7 +24,20 @@ export function createActivity(g:Geography){
  const lamps:number[][]=[];
  for(const road of g.roads){if(lamps.length>=900)break;if(!/^(primary|secondary|tertiary|residential|living_street)$/.test(road.kind)||road.bridge||road.tunnel)continue;
   if(road.id&&(godetWays.has(road.id)||road.id===35431604))continue;
-  let distance=0;for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);distance+=length;if(distance<70)continue;distance=0;const [x,z]=b;if(Math.hypot(x,z)>1500||sampleHeight(g,x,z)<1)continue;const nx=-(b[1]-a[1])/length*4,nz=(b[0]-a[0])/length*4;lamps.push([x+nx,sampleHeight(g,x+nx,z+nz)+4.8,z+nz]);if(lamps.length>=900)break;}}
+  let distance=0;
+  for(let i=1;i<road.points.length;i++){
+   const a=road.points[i-1],[x,z]=road.points[i],length=Math.hypot(x-a[0],z-a[1]);
+   distance+=length;
+   if(distance<70)continue;
+   distance=0;
+   if(Math.hypot(x,z)>1500||sampleHeight(g,x,z)<1)continue;
+   // Keep the lamp on the upper walk instead of hanging below the deck.
+   const upper=road.id===36136125&&Math.abs(x+1407)<10;
+   const scale=(upper?3.4:4)/length,u=x-(z-a[1])*scale,v=z+(x-a[0])*scale;
+   lamps.push([u,(upper?47.82:sampleHeight(g,u,v))+4.8,v]);
+   if(lamps.length>=900)break;
+  }
+ }
  const nightLights=new THREE.Group();group.add(nightLights);
  for(const [x,,z] of lamps)registerLamp(x,z);
  const bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.18,5,4),new THREE.MeshBasicMaterial({color:0xffcf7b}),lamps.length);

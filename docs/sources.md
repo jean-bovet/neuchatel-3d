@@ -1,5 +1,77 @@
 # What is measured
 
+### La Boine railway crossings
+
+In the bundled OpenStreetMap extract, Chaussée de la Boine (684786144)
+passes beneath three railway bridges (26253735, 35434221, 35434223).
+The two parallel footways (1149092677 and 1149633901) share its opening.
+Chemin de la Boine (40033754) is a separate pedestrian passage.
+The 4 m swissALTI3D terrain mixes both floors with the railway crest.
+The model interpolates the floors between the approaches, about 473 to
+470.5 m LN02 for the road and 472.8 to 473.9 m for the passage.
+The skew, wall returns, slab thickness, finishes and railings are inferred.
+Clearances in the road audit are visual checks on the model only.
+
+The nearby Chemin du Pertuis-du-Sault (1149633896) climbs between the
+surveyed approaches beneath railway spans 49689312–49689314. Its floor
+is interpolated from approximately 473.1 to 475.3 m LN02. The common
+deck, stone returns and path width are approximations.
+
+### Faubourg de la Gare
+
+The western station throat crosses the carriageway (32275865) and the
+two parallel pedestrian links (1169604174 and 1169604176). Their mapped
+ends set the skew of the reconstructed deck. The cut follows an estimated
+2.3% incline between the 4 m survey samples beyond the portals. The deck
+and abutments are inferred from the existing station track elevations.
+
+### Rue de Grise-Pierre and Chemin de la Caille
+
+On 2026-12-23 the [federal height service](https://docs.geo.admin.ch/access-data/get-point-height.html)
+(© swisstopo, LV95, LN02) gave 471.3 and 471.8 m at the approaches to
+36136022, 476.1 m on the railway and 476.7 m along the adjacent upper
+road 36136125. The 20 m terrain blends the levels. A local 5 m grid
+interpolates the lower grade, keeping the surrounding grid's perimeter.
+The two upper decks, their widths and their abutments are inferred from
+these samples and the mapped alignments.
+
+### Rue de Gibraltar
+
+The [city's opening announcement](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/presse/communiques_presse/imported/2013/CommPresse_Passerelle.pdf)
+describes a 40 m span, 4.4 m wide, with steel and glass parapets.
+OpenStreetMap way 233136626 runs 44.4 m including the landings.
+The model represents the transparent sides with rails and posts.
+On 2026-12-23 the federal height service (© swisstopo) returned 477.2
+and 474.8 m LN02 at the ends and 461.9 m at the roadway underneath.
+The 5 m terrain insert follows the lower road. The steel depth, retaining
+walls and road grades between samples are estimates.
+
+At the Belleroche hairpin the 5 m insert extends another 20 m east.
+The upper landing ends at z = −955 so it does not intrude into Rue
+de Gibraltar. Use a local plane below the north bank around the
+hairpin, anchored at 470.60 m LN02 near (1210, −940). The upper
+approach (386334774) passes within 4.76 m of the lower centreline.
+Approximate it as a 3.1 m lane without separate pavements, tapering
+the last segment of 86127843 into it. Sample the fifth height about
+1 m towards the lane to avoid the upper bank. The road check uses a
+3 m section along that narrow ledge and 4 m on ordinary roads.
+Keep the original terrain heights under the adjoining building
+between local x = 1145 and 1155 and z = −980 and −970.
+
+The separate railway passage (29247445) joins approaches at 472.2 and
+474.9 m LN02. The track yard sample was 479.3 m LN02. The reconstructed
+roof follows the outer tracks and interpolates over the full width of
+the crossing. Its construction and thickness are inferred.
+
+### Chemin de la Favarge
+
+The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02
+at the west end of 60690652 and 474.6 m at the east. The intermediate
+sample rises to the rail embankment. The model interpolates the road
+under both tracks with separate slopes on the approaches. The deck and
+returns follow the viewer's existing approximate railway profile, higher
+than the surveyed ground at this location.
+
 Places searches locally. The first search loads a single address index (62 kB, about 23 kB gzipped). The index covers 3,435 existing official entrances on 231 streets in 2000 Neuchâtel. Coverage is approximate. We keep points within 3 m of a modelled building’s bounding box with walls, rounded to metres. Buildings and addresses can differ in date. Neighbourhoods use existing views or approximate centres along the corresponding street.
 
 To regenerate, pass the [swisstopo LV95 CSV archive](https://data.geo.admin.ch/ch.swisstopo.amtliches-gebaeudeadressverzeichnis/amtliches-gebaeudeadressverzeichnis_ch/amtliches-gebaeudeadressverzeichnis_ch_2056.csv.zip) stored outside the project to `python3 scripts/addresses.py` and save stdout as `public/data/addresses.json`. Check coverage and update the date in [LICENSES.md](../LICENSES.md).
@@ -67,6 +139,184 @@ The survey sets the main volumes. Glazing, the station canopy, stadium panels an
 - `#observatoire` [Observatoire cantonal](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_L%27Observatoire,_Le_Pavillon_Hirsch.JPG) · Sinenomine2 · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
 Garden flowers, the shapes of individual crowns and groups of low shrubs around hillside trees are procedural approximations.
+
+## Hillside streets
+
+For Rue des Saars (37489239) and Rue de l’Orée (32046759 762650690
+1067613136 1067613137, with `--smooth`), the 20 m terrain uses a local
+approximation to the road bench. Run `scripts/fit-road-grades.py` once per
+street in that order on the preceding terrain with the 2021 swissALTI3D
+2 m tiles listed in the map, NumPy and rasterio. Apply the printed index
+and LN02 height pairs to the coarse heights after checking adjacent roads.
+The fit samples © swisstopo elevations every 2 m or less along © OpenStreetMap
+contributors’ centrelines. It favours a level 5 m cross section, limits vertex
+movement to 5 m and penalises changes around other ways. Residual cross slopes
+are expected near junctions and retaining walls. Way 1067613138 retains its
+original ground grid because fitting it introduced a steep longitudinal
+kink. The road surface uses a surveyed rim instead.
+
+The same process follows Chemin de Maujobia (44680663), Chemin Henri-Spinner
+(39529525) and Chemin de la Source (36769820), in that order. The fine
+city-centre grid and its boundary stay fixed. Their existing heights still
+contribute to triangles that straddle the boundary.
+
+Continue with Rue Emer-de-Vattel (43923812), Chemin du Chanet (35474184
+886354097), Chemin du Soleil (35473580), Chemin Gabriel (334752466) and
+Rue du Clos (35473639). Chemin Gabriel’s western way extends beyond the
+terrain and stays unchanged.
+
+Next are Rue des Berthoudes (37139675), Rue Matthias-Hipp (47279782,
+`--smooth`), Chemin des Mulets (32479115 32479119, `--smooth`) and the
+in-grid portion of Route de Neuchâtel (375524289). At the Mulets overpass,
+the existing rim plane carries the kerb past the oblique edge of the cut.
+The short deck itself retains its original grade.
+Further east the railway bank previously covered part of the lower
+lane. Within the existing 2.5 m cutting grid, approximate the lane
+using the surveyed centre near (2105, −1405) at 460.13 m LN02 and
+the 8.4% fall towards (2117, −1401). Stop at the rail-side edge
+of the lane. The upper road here is a separate surface.
+
+At the western Tivoli abutment the valley grid drops about 6 m
+below the junction. Carry Rue des Battieux (157637741) and Rue
+Guillaume-Farel (32795606) over the grid to the existing deck.
+Use the survey along both streets. Approximate the last three
+Battieux heights, the upper Farel endpoint and the short Tivoli
+link (40704990) to meet the 456.40–456.46 m LN02 approach including
+the asphalt offset. The low Farel endpoint uses the district surface
+at 440.98 m LN02. The fitting script includes these adjustments.
+
+Above that approach fit Rue des Battieux with Rue des Noyers (680511791),
+Chemin de la Justice (680511801 680511796) and the top of Rue de la
+Perrière (157637740), using `--smooth --max-rise .3`. Fit lower Rue
+Guillaume-Farel with its extension (374489773), Rue de la Coquemène
+(35535518) and Passage du Temple (40703680) in the same way. The limit on
+raised points keeps the ground below the windows of nearby houses. The
+script leaves out Battieux south of local z = 772 and Farel west of
+x = −1910, where the valley inset and the abutment set the grade.
+
+Three points then needed a lower level to keep a terrain ridge from
+showing through the asphalt. At local (−1890, 930) use 446.0 m LN02, at
+(−2190, 610) 499.0 and at (−2210, 630) 502.2. These are approximations.
+The third Farel height is 26.8 m above the origin, about 0.2 m over the
+survey, to meet the edge of the inset without a step. Near local
+(−2037, 769) the coarse grid still tilts Battieux by up to 30%.
+
+Between local x = 2003 and 2088 Chemin des Mulets runs below garden walls
+that the 20 m grid blended into the lane, up to 2.7 m too high. The 2.5 m
+cutting grid follows a straight 8.2% grade there, within 10 cm of the
+surveyed centre, level for 5.5 m on either side. It returns to the
+existing bank over 1.5 m. The bank is an approximation of the walls.
+
+Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
+(37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
+(26211760), Rue Martenet (44680235) and Chemin-Vieux (44680234).
+The last two share a bank and should be checked together.
+
+On the 4 m terrain use `--core --smooth` for Chemin de Trois-Portes
+(1315428528 31775587), Chemin du Petit-Pontarlier (32148543 155022772
+352542234), Rue du Crêt-Taconnet (35479273) and Rue de la Côte (27157858,
+37884642, 49508397 in separate passes). This fit limits each adjustment to
+1.25 m, favours the existing centre height and longitudinal slope, and
+penalises abrupt changes along each kerb. The outer ring remains fixed.
+It targets the actual road surface only within the grid. Regenerating
+the base geography requires reapplying the reviewed fits.
+
+At Petit-Pontarlier the edge of the cutting drops too far for the terrain
+alone to carry the kerb. The minimum deck height interpolates the 2 m
+swissALTI3D cells under the mapped vertices of way 32148543, relative to
+429 m LN02. The retaining face and transitions are approximations. The
+fine-grid fit also limits the height difference between the terrain and
+the straight line from crown to kerb at the midpoint of each half lane.
+
+Roads with a `rim` array use the same minimum-height convention at each
+mapped vertex, in point order. Reproduce the values with the same tiles
+and `scripts/fit-road-grades.py TILE_DIRECTORY --rim WAY_ID ...`.
+This supports the downhill edges along the station, the railway cutting,
+the western terraces and adjoining streets. Way 26211760 uses only the
+first 12 samples. The rest of Rue des Fahys follows the existing terrain
+to preserve the clearance under the railway at Rue de Gibraltar.
+The height of a connected approach must agree at the common vertex.
+
+The profiles continue along the approaches to both Boine passages,
+Faubourg de la Gare and Chemin du Pertuis-du-Sault. At the bend on
+way 31739211 the 4 m grid blended the lower lane into the bank.
+For grid points within 7 m of the centreline and −916 ≤ z ≤ −862,
+project to the nearest segment and interpolate the surveyed height.
+Lower points more than 2 cm above that level by at most 8 m, rounding
+to centimetres. Preserve support for the measured walls on the east
+bank with the following final levels in metres LN02. At (262, −878)
+use 538.04, at (266, −874) use 538.33 and at (270, −866) use 537.73.
+These are local approximations. The street uses ordinary mesh spacing.
+
+Rue Edmond-de-Reynier (39350387) borders a courtyard on a separate
+level. At vertices 8 and 9 (counting from one) take the 2 m grid sample
+2 m to the right in way order, towards the upper street. This gives
+455.09 and 459.39 m LN02. Direct samples on the wall produce a spurious
+5.45 m rise in 11 m. The retaining faces at Belleroche and Ravières
+represent the difference from the coarse ground, not measured wall heights.
+
+Quai Max-Petitpierre and both connecting ramps use the same survey
+at the common vertex near local (−1468, 844). The two distinct roads
+named Rue du Château (39383476 and 35473261) use independent profiles.
+
+With way IDs supplied, `scripts/road-coverage.mjs` also reports metres
+where opposite asphalt samples 4 m apart differ by more than 0.6 m.
+This screens for excessive crossfall. Inspect each flagged location,
+since the top hit at a crossing may belong to a different road.
+The grade check compares consecutive centre samples 50 cm apart and
+flags rises or drops above 22%. Neither threshold is a design standard.
+
+For profiles with footways the downhill edge can still tilt towards the
+valley where a coarse terrain triangle crosses the uphill kerb. Away from
+joins the renderer raises the minimum height towards 20 cm below that
+kerb, by at most 80 cm above the existing centre and 1.5 m above the
+survey. Passes from both ends limit the added ramps to 16% where the
+survey permits it. Ends and junction cuts keep their original heights.
+These are rendering approximations. Near local (742, −1007) on Matile
+the centre vertices keep the grade independent of the downhill kerb.
+
+At Vauseyon, stop the southern Rue des Parcs ribbon (865754561) at
+its penultimate vertex and use only the first eight survey samples.
+The existing shared deck covers the final 10.5 m over the gorge and
+the two mapped bridge axes, 462387173 and 1291294360.
+
+On Rue de l’Évole (43141411) the bare-earth survey descends into the
+cut. Take the last sample of 1426896587 one metre back on the west
+bank (442.21 m LN02). Continue the rendered deck about 7 m onto the
+eastern bank to local (−551, 96.76), where the street is level across
+its width. Use only this first sample for 43141412 (441.70 m LN02).
+Match the painted surface at the join. The extension and parapets are
+approximate, not changes to the mapped bridge or street centrelines.
+
+Rue Matthias-Hipp (47279782) stops its surveyed profile one vertex
+short of the end. Taper to Chemin des Mulets to preserve the existing
+grade through the railway crossing.
+Use the same one-vertex taper at the Rue des Usines end of Rue
+Erhard-Borel (32795635) and at Chemin des Prises on Chemin des
+Rouillères (191433001).
+Quai Louis-Perrier (43141409) uses its first ten samples and tapers
+at the last join, keeping the original deck clearance.
+
+The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
+the last and first samples of the two adjoining roads (537.71 and 538.65 m
+LN02), with the same 115 mm rendering clearance as the other road decks.
+Its slab thickness, edge walls and the retaining faces below exposed lanes
+are schematic.
+
+Rue Georges-Auguste-Matile (32904659) follows the same construction
+between ways 35683187 and 32904657. The 38 m span rises from 522.66 to
+525.28 m LN02. Both short and long decks use approximate parapets.
+Towards Valangin the last surveyed profile (33163759) uses the first two
+vertices and tapers to the original surface at the third. The same transition
+applies to the last link of Rue de la Dîme (375148978, first sample only)
+and the end of the raised portion of Rue des Fahys.
+
+At Serrières the grid is deliberately lowered for the channel. Supplement
+the existing channel grade with surveyed street profiles on the upper
+bank at Amandiers, Maillefer and Tivoli. The Tivoli approach follows the
+2 m swissALTI3D elevation near local (−1862, 819.8), about 455.31 m LN02,
+and joins the east lip at 455.73 m. Both include 180 mm of additional
+rendering clearance when drawn. The channel and service bridge stay fixed.
 
 ## Old town streets
 

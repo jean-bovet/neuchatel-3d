@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {packColors,packNormals} from './vertexStorage';
+import {packColors,smoothNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutting,eastCut,railBeds,railCut,roadOffsets} from './rail';
+import {cutPositions,cutting,eastCut,hiddenTunnel,railBeds,railCut,roadCuts,roadOffsets} from './rail';
 import {railDetails} from './railDetails';
 import {network,type Audit} from './places/network';
 import {pathStyle} from './places/paths';
@@ -61,13 +61,15 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
  function grid(t:TerrainGrid,core:boolean,surface=material){
   // Fill the final horizontal grid directly. Preserve the centred plane's
   // Float32 rounding before translation, including at shared district edges.
-  const geo=new THREE.BufferGeometry(),count=t.columns*t.rows;
+  const cuts=t===g.terrain?roadCuts:[];
+  const geo=new THREE.BufferGeometry(),size=t.columns*t.rows;
+  const count=cuts.reduce((n,c)=>n+c.columns*c.rows,size);
   const dx=t.width/(t.columns-1),dz=t.depth/(t.rows-1);
   const p=new THREE.BufferAttribute(new Float32Array(count*3),3);
   const uv=new THREE.BufferAttribute(new Float32Array(count*2),2);
   geo.setAttribute('position',p);
   geo.setAttribute('uv',uv);
-  for(let i=0;i<p.count;i++){
+  for(let i=0;i<size;i++){
    const x=Math.fround(i%t.columns*dx-t.width/2)+t.minX+t.width/2;
    const z=Math.fround(Math.floor(i/t.columns)*dz-t.depth/2)+t.minZ+t.depth/2;
    const height=core?sampleHeight(g,x,z,true):t.waterMask?.[i]?Math.min(t.heights[i]-429,-.7):t.heights[i]-429;
@@ -76,14 +78,14 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
   ground.add(t,p.array);
   const inset=core?g.hill:t===g.terrain?g.coreTerrain:undefined;
   const Index=count>65535?Uint32Array:Uint16Array;
-  const faces=new Index(6*(t.columns-1)*(t.rows-1));
+  const faces=new Index(6*((t.columns-1)*(t.rows-1)+count-size));
   let used=0;
   function triangle(a:number,b:number,d:number){
    if(inset){
     const x=(p.getX(a)+p.getX(b)+p.getX(d))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(d))/3;
     if(x>inset.minX&&x<inset.minX+inset.width&&z>inset.minZ&&z<inset.minZ+inset.depth)return;
     if(!core&&g.districts?.some(tile=>inside(tile,x,z)))return;
-    if(!core&&(inside(cutting,x,z)||inside(eastCut,x,z)))return;
+    if(!core&&(inside(cutting,x,z)||inside(eastCut,x,z)||cuts.some(c=>inside(c,x,z))))return;
    }
    faces[used++]=a;faces[used++]=b;faces[used++]=d;
   }
@@ -92,9 +94,25 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
    triangle(a,b,a+1);
    triangle(b,b+1,a+1);
   }
+  // Append to the same buffers and draw tiles as the surrounding terrain.
+  let first=size;
+  for(const cut of cuts){
+   const {columns,rows}=cut;
+   p.array.set(cutPositions(cut,ground),first*3);
+   for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
+    const a=first+j*columns+i,b=a+columns;
+    uv.setXY(a,(p.getX(a)+3000)/6000,1-(p.getZ(a)+2500)/5000);
+    if(i+1<columns&&j+1<rows){
+     faces.set([a,b,a+1,b,b+1,a+1],used);
+     used+=6;
+    }
+   }
+   const end=first+rows*columns;
+   ground.add(cut,p.array.subarray(first*3,end*3));
+   first=end;
+  }
   geo.setIndex(new THREE.BufferAttribute(used===faces.length?faces:faces.slice(0,used),1));
-  geo.computeVertexNormals();
-  geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
+  smoothNormals(geo);
   if(t!==g.terrain)districts.set(t,geo);
   if(t!==g.terrain&&t!==g.coreTerrain){
    const mesh=new THREE.Mesh(geo,surface);mesh.receiveShadow=true;trimTerrain(mesh);group.add(mesh);
@@ -152,7 +170,7 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
  for(const road of (g.roads||[])){
   if(road.id===31976953)continue; // Rue de la Treille has a full-width surface.
   if(road.id!==undefined&&(ways.has(road.id)||g.surfaceAreaIds?.has(road.id)))continue;
-  if((road.tunnel&&road.tunnel!=='no')||(road.bridge&&road.bridge!=='no'))continue;
+  if(hiddenTunnel(road)||(road.bridge&&road.bridge!=='no'))continue;
   if(road.points.length<2)continue;
   const path=pathStyle(road);
   const walking=path||road.kind==='steps';
@@ -190,6 +208,9 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
      return [THREE.MathUtils.lerp(from[0],to[0],t),THREE.MathUtils.lerp(from[1],to[1],t)];
     };
     const a=point(step),b=point(step+1),l=(length-head-tail)/steps;if(l<.01)continue;
+    // This footway runs along Chemin de la Caille inside its existing
+    // road footprint. A second strip would cut across the lower passage.
+    if(road.id===1541238790&&Math.abs(a[0]+1407)<31)continue;
     if(!path?.inset&&g.districts?.some(tile=>inside(tile,a[0],a[1],3)))continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.
@@ -207,7 +228,9 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
     for(let row=reuse?1:0;row<2;row++)for(let k=0;k<=across;k++){
      const j=row*2+k/across,side=1-2*k/across;
      const x=row?b[0]+side*mx:a[0]+side*nx,z=row?b[1]+side*mz:a[1]+side*nz;
-     positions.push(x,path?ground.height(x,z)+((path.cycle||path.inset) ? .16 : .08):sampleHeight(g,x,z)+.18,z);
+     const h=road.id===386334775?45.72:path?ground.height(x,z):sampleHeight(g,x,z);
+     const lift=path?((path.cycle||path.inset) ? .16 : .08):.18;
+     positions.push(x,h+lift,z);
      if(road.id===43141407&&i>=7&&i<=14)colors.push(.22,.095,.065);
      else colors.push(color.r,color.g,color.b);
      const s=step+(j>>1);
@@ -216,14 +239,7 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
    }
   }
  }
- const geo=new THREE.BufferGeometry();
- geo.setIndex(indices);
- geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
- geo.setAttribute('color',new THREE.BufferAttribute(packColors(new Float32Array(colors)),3,true));
- geo.computeVertexNormals();
- geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
- geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
- const roads=streetMesh(geo);
+ const roads=streetMesh(streetGeometry(positions,colors,edges,indices));
  roads.add(mesh,railway.group);
  const pavements=nearbyPavements(mesh),furniture=streetFurniture(g,ground,roads);
  return Object.assign(roads,{updatePavements(eye:THREE.Vector3){
@@ -231,6 +247,16 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
   showWires(eye);
   furniture(eye);
  }});
+}
+
+export function streetGeometry(positions:number[],colors:number[],edges:number[],indices:number[]){
+ const geo=new THREE.BufferGeometry();
+ geo.setIndex(indices);
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setAttribute('color',new THREE.BufferAttribute(packColors(new Float32Array(colors)),3,true));
+ smoothNormals(geo);
+ geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
+ return geo;
 }
 
 export function streetMesh(geo:THREE.BufferGeometry){

@@ -339,7 +339,7 @@ async function init(){try{
  performance.measure('city-finishing',{start:finishingStart});
  await stage('Planting trees and vineyards','trees');
  clearFunicular(plants.survey);
- const vegetation=createVegetation(geography,plants,measured.data);
+ const vegetation=createVegetation(geography,plants,measured.data,ground);
  layers.vegetation=vegetation;
  layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
  const crops=fieldRows(geography,plants,measured.data.buildings,ground);

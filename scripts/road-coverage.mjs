@@ -1,13 +1,48 @@
-// node scripts/road-coverage.mjs [local-output.csv]
+// node scripts/road-coverage.mjs [local-output.csv [way-id ...]]
 // Count unique OSM ways, not street names. Sheet membership and custom
 // reservations come from the plan. Ribbon lengths come from emitted strips.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createServer} from 'vite';
+import {Ray,Raycaster,Vector3} from 'three';
+import assert from 'node:assert/strict';
 
 const read=name=>readFileSync(new URL('../public/data/'+name,import.meta.url));
 const json=name=>JSON.parse(read(name+'.json'));
 const g=json('geography');
+for(const {id,rim,points} of g.roads)if(rim){
+ assert.ok(rim.length>0&&rim.length<=points.length&&rim.every(Number.isFinite),
+  `Invalid surveyed profile for ${id}`);
+}
 const sheets=new Map(),lengths=new Map(),spans=new Map();
+const profiles=new Map();
+
+// Screen the terrain supporting each mapped road. These are review leads:
+// elevated decks, switchbacks and bespoke paving can depart from the grid.
+function profile(points,ground){
+ let grade=0,bank=0,bad=0,outside=0,worst=0,x,z;
+ const {minX,minZ,width,depth}=g.terrain;
+ const off=(x,z)=>Math.min(x-minX,minX+width-x,z-minZ,minZ+depth-z)<2;
+ for(let i=1;i<points.length;i++){
+  const [a,b]=points[i-1],dx=points[i][0]-a,dz=points[i][1]-b;
+  const length=Math.hypot(dx,dz);
+  if(length<.05)continue;
+  const n=Math.ceil(length/2),step=length/n,u=2*dz/length,v=-2*dx/length;
+  let previous=ground.height(a,b);
+  for(let j=1;j<=n;j++){
+   const cx=a+j*dx/n,cz=b+j*dz/n,h=ground.height(cx,cz);
+   if(off(cx,cz)||off(cx-dx/n,cz-dz/n)){previous=h;outside+=step;continue}
+   const rise=Math.abs(h-previous)/step;
+   const tilt=Math.abs(ground.height(cx+u,cz+v)-ground.height(cx-u,cz-v))/4;
+   previous=h;
+   grade=Math.max(grade,rise);
+   bank=Math.max(bank,tilt);
+   if(rise>.22||tilt>.15)bad+=step;
+   if(Math.max(rise,tilt)>worst){worst=Math.max(rise,tilt);x=cx;z=cz}
+  }
+ }
+ return {grade_pct:(100*grade).toFixed(1),crossfall_pct:(100*bank).toFixed(1),
+  review_m:bad.toFixed(1),off_grid_m:outside.toFixed(1),peak_x:x?.toFixed(1),peak_z:z?.toFixed(1)};
+}
 function interval(id,start,end){
  if(!spans.has(id))spans.set(id,[]);
  spans.get(id).push([start,end]);
@@ -75,11 +110,230 @@ try{
  terreaux(g);
  ecluse(g);
  godetSurface(g);
- createRoads(g,{height:(x,z)=>sampleHeight(g,x,z,true)},(id,kind,d,start)=>{
+ const {CameraGround}=await load('cameraGround');
+ const {roadCuts,cutPositions,railCut,cutting,eastCut}=await load('rail');
+ const refined=new CameraGround();
+ // Register the same surfaces, in the same order, as the viewer.
+ function register(t,core){
+  const xyz=new Float32Array(t.heights.length*3);
+  t.heights.forEach((h,i)=>{
+   const x=Math.fround(i%t.columns*t.width/(t.columns-1)-t.width/2)+t.minX+t.width/2;
+   const z=Math.fround(Math.floor(i/t.columns)*t.depth/(t.rows-1)-t.depth/2)+t.minZ+t.depth/2;
+   xyz[3*i+1]=core?sampleHeight(g,x,z,true):t.waterMask?.[i]?Math.min(h-429,-.7):h-429;
+  });
+  refined.add(t,xyz);
+ }
+ for(const t of g.districts)register(t,true);
+ register(g.terrain,false);
+ for(const cut of roadCuts)refined.add(cut,cutPositions(cut,refined));
+ for(const area of [cutting,eastCut])register(railCut(g,refined,area),false);
+ register(g.coreTerrain,true);
+ const ground={height:(x,z)=>g.hill&&x>=g.hill.minX&&x<=g.hill.minX+g.hill.width&&
+  z>=g.hill.minZ&&z<=g.hill.minZ+g.hill.depth?sampleHeight(g,x,z,true):refined.height(x,z)};
+ if(process.argv[2])for(const {id,points} of g.roads)profiles.set(id,profile(points,ground));
+ const roads=createRoads(g,ground,(id,kind,d,start)=>{
   interval(id,start,start+d);
   if(!lengths.has(id))lengths.set(id,{network:0,legacy:0});
   lengths.get(id)[kind]+=d;
  });
+ // A tunnel tag alone used to pass the audit even when no road was drawn.
+ // Check the emitted surface, clear opening and supporting slab separately.
+ const bridges=roads.getObjectByName('Railway bridges and portals');
+ const {westBridges}=await load('places/westBridges');
+ const decks=westBridges(g,ground);
+ // Both branches must reach the top of the Tivoli abutment. The
+ // district floor at Battieux is about six metres below the deck.
+ for(const [x,z,h] of [[-1951.65,859.05,27.5],[-1955.88,851.13,28.4],[-1957.53,864.35,27.5]]){
+  const ray=new Raycaster(new Vector3(x,100,z),new Vector3(0,-1,0));
+  assert.ok(Math.abs(ray.intersectObject(roads,false)[0]?.point.y-h)<.15,`Tivoli approach at ${x}`);
+ }
+ // Chemin des Mulets crosses the railway and then passes under a road.
+ // A top-only ray would mistake the second deck for a jump in the lane.
+ for(const [x,z,y] of [[2103,-1403,31.62],[2110,-1403,30.76]]){
+  const ray=new Raycaster(new Vector3(x,100,z),new Vector3(0,-1,0));
+  const hits=ray.intersectObject(roads,false);
+  assert.ok(hits.some(h=>Math.abs(h.point.y-y)<.2)&&ground.height(x,z)<y,`Lower lane at ${x}`);
+  if(x===2110)assert.ok(hits.some(h=>Math.abs(h.point.y-39.5)<.2),'Upper road above Mulets');
+ }
+ // The coarse grid once lifted these stretches 2 to 4.5 m over the survey
+ // (swissALTI3D centre heights above the local origin).
+ for(const [x,z,h] of [[2069.9,-1407.1,34.2],[2055.1,-1402.1,35.3],[2032.5,-1394,37.1],
+  [-2217.6,597.6,74.3],[-2180.8,640.6,68.3],[-2078.8,718.1,51.7],[-1876.7,933.9,14.7]]){
+  const ray=new Raycaster(new Vector3(x,100,z),new Vector3(0,-1,0));
+  const y=ray.intersectObject(roads,false)[0]?.point.y;
+  assert.ok(Math.abs(y-h)<1.5,`Street level near ${x},${z}: ${y}`);
+ }
+ const mulets=new Raycaster(new Vector3(1894.45,100,-1330),new Vector3(0,-1,0));
+ assert.ok(Math.abs(mulets.intersectObject(decks,false)[0]?.point.y-43.49)<.2&&
+  ground.height(1894.45,-1330)<36,'Mulets railway crossing');
+ // Sample both Parcs lanes, including the section handed to the slab,
+ // and the Évole deck through its transition onto the painted sheet.
+ for(const id of [462387173,1291294360,865754561,43141411]){
+  const [a,b]=g.roads.find(r=>r.id===id).points.slice(-2);
+  const evole=id===43141411;
+  const [x,z]=evole?[-551,96.76]:b;
+  const dx=x-a[0],dz=z-a[1],length=Math.hypot(dx,dz);
+  for(let i=1;i<40;i++)for(const s of [-2,0,2]){
+   const t=i/40,u=a[0]+t*dx-s*dz/length,v=a[1]+t*dz+s*dx/length;
+   const ray=new Raycaster(new Vector3(u,100,v),new Vector3(0,-1,0));
+   const top=ray.intersectObject(decks,false)[0];
+   const expected=evole?13.325-.608*t:70.59;
+   assert.ok(top&&Math.abs(top.point.y-expected)<.2,`Deck ${id} near ${u},${v}`);
+  }
+ }
+ // Just inside the end to avoid testing a floating-point triangle edge.
+ for(const [id,x,z,h] of [[865754561,-1520.28,35.84,70.6],[43141411,-551.01,96.77,12.72]]){
+  const ray=new Raycaster(new Vector3(x,100,z),new Vector3(0,-1,0));
+  const top=ray.intersectObject(decks,false)[0];
+  assert.ok(top&&Math.abs(top.point.y-h)<.05,`Deck end ${id}`);
+ }
+ for(const t of [.01,.25,.5,.75,.99]){
+  const ray=new Raycaster(new Vector3(811.36-34.71*t,102,-1038.85+16.15*t),new Vector3(0,-1,0));
+  const top=ray.intersectObject(decks,false)[0];
+  assert.ok(top&&Math.abs(top.point.y-(93.775+2.62*t))<.15,'Matile deck profile');
+ }
+ // The short Petit-Catéchisme slab must span the cut, not dip into it.
+ for(const t of [.01,.25,.5,.75,.99]){
+  const ray=new Raycaster(new Vector3(-94.49-5.98*t,115,-669.57-.05*t),new Vector3(0,-1,0));
+  const top=ray.intersectObject(decks,false)[0];
+  assert.ok(top&&Math.abs(top.point.y-(108.825+.94*t))<.12,'Petit-Catéchisme deck profile');
+ }
+ // Sample the emitted asphalt, including the strips between centre and kerb.
+ // Bucket triangles to avoid a full city raycast at each test point.
+ if(process.argv[3]){
+  const ids=new Set(process.argv.slice(3).map(Number));
+  const junctions=new Map();
+  for(const {id,points,rim} of g.roads){
+   if(!ids.has(id)&&!lengths.get(id)?.network)continue;
+   points.forEach(([x,z],i)=>{
+    const key=x+','+z;
+    const height=Math.max(ground.height(x,z),rim?.[i]??-Infinity);
+    if(!junctions.has(key))junctions.set(key,[]);
+    junctions.get(key).push({id,height});
+   });
+  }
+  for(const [key,entries] of junctions){
+   if(entries.length<2||!entries.some(e=>ids.has(e.id)))continue;
+   const heights=entries.map(e=>e.height);
+   const jump=Math.max(...heights)-Math.min(...heights);
+   if(jump>.15)console.log('Junction',key,jump.toFixed(2),entries.map(e=>e.id));
+  }
+  const {geometry}=roads,p=geometry.attributes.position,index=geometry.index.array;
+  const buckets=new Map(),cell=(x,z)=>Math.floor(x/8)+1024*Math.floor(z/8);
+  for(let i=0;i<index.length;i+=3){
+   const k=cell(p.getX(index[i]),p.getZ(index[i]));
+   if(!buckets.has(k))buckets.set(k,[]);
+   buckets.get(k).push(i);
+  }
+  const ray=new Ray(new Vector3(),new Vector3(0,-1,0));
+  const a=new Vector3(),b=new Vector3(),c=new Vector3(),hit=new Vector3();
+  for(const {id,points} of g.roads.filter(r=>ids.has(r.id))){
+   let buried=0,max=0,total=0,missing=0,peak,highest=0,raised;
+   // Screen the actual uppermost road mesh over a 4 m width. Where
+   // roads overlap this may include a different deck or a side street.
+   // Skip incomplete rows and report metres, not a count of lateral hits.
+   let across=0,review=0,worstBank,steep=0,grade=0,worstGrade;
+   for(let i=1;i<points.length;i++){
+    const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z,len=Math.hypot(dx,dz);
+    let left,previous;
+    for(let d=.25;d<len;d+=.5)for(let s=-2;s<=2;s+=.5){
+     const u=x+(dx*d-dz*s)/len,v=z+(dz*d+dx*s)/len,h=ground.height(u,v),k=cell(u,v);
+     ray.origin.set(u,h+40,v);
+     let y=-Infinity;
+     for(let row=-1;row<=1;row++)for(let col=-1;col<=1;col++)
+      for(const j of buckets.get(k+row*1024+col)??[]){
+       a.fromBufferAttribute(p,index[j]);
+       b.fromBufferAttribute(p,index[j+1]);
+       c.fromBufferAttribute(p,index[j+2]);
+       if(ray.intersectTriangle(a,b,c,false,hit))y=Math.max(y,hit.y);
+      }
+     // The last Parcs segment is deliberately drawn by the shared deck.
+     if(id===865754561&&i===points.length-1){
+      const deck=new Raycaster(ray.origin,ray.direction).intersectObject(decks,false)[0];
+      if(deck)y=Math.max(y,deck.point.y);
+     }
+     // At Belleroche the upper ledge narrows to 3.1 m.
+     const half=id===386334774||id===86127843&&i===points.length-1?1.5:2;
+     if(Math.abs(s)>half)continue;
+     if(s===-half)left=y;
+     if(s===0){
+      if(Number.isFinite(y)&&Number.isFinite(previous)){
+       const slope=Math.abs(y-previous)/.5;
+       if(slope>.22)steep+=.5;
+       if(slope>grade){grade=slope;worstGrade=[u,v].map(Math.round)}
+      }
+      previous=y;
+     }
+     if(!Number.isFinite(y)){missing++;continue}
+     if(s===half&&Number.isFinite(left)){
+      const bank=Math.abs(y-left)/(2*half);
+      if(bank>.15)review+=Math.min(.5,len-d+.25);
+      if(bank>across){across=bank;worstBank=[u,v].map(Math.round)}
+     }
+     total++;
+     if(!s&&y-h>highest){highest=y-h;raised=[u,v].map(Math.round)}
+     if(y<h)buried++;
+     if(h-y>max){max=h-y;peak=[u,v].map(Math.round)}
+    }
+   }
+   console.log('Surface',id,buried,total,missing,max.toFixed(2),peak);
+   if(review)console.log('Crossfall',id,review.toFixed(1),(100*across).toFixed(1),worstBank);
+   if(steep)console.log('Grade',id,steep.toFixed(1),(100*grade).toFixed(1),worstGrade);
+   if(highest>1)console.log('Raised',id,highest.toFixed(2),raised);
+  }
+ }
+ // Restrict the offline ray tests to triangles near the sampled passages.
+ // Only the audit's transient meshes are used from here on.
+ for(const {geometry} of [roads,bridges]){
+  const p=geometry.attributes.position,index=geometry.index.array,near=[];
+  for(let i=0;i<index.length;i+=3){
+   const x=p.getX(index[i]),z=p.getZ(index[i]);
+   if(x> -60&&x<410&&z> -700&&z< -380||roadCuts.some(c=>x>c.minX-20&&x<c.minX+c.width+20&&
+    z>c.minZ-20&&z<c.minZ+c.depth+20))near.push(index[i],index[i+1],index[i+2]);
+  }
+  geometry.setIndex(near);
+ }
+ // Chemin de la Caille must stay above the roof, not drape into the cut.
+ for(const x of [-1411,-1406.62,-1402]){
+  const z=440.31-.505*(x+1406.62);
+  const ray=new Raycaster(new Vector3(x,49,z),new Vector3(0,-1,0),0,2);
+  const upper=ray.intersectObject(roads,false)[0],roof=ray.intersectObject(bridges,false)[0];
+  assert.ok(upper&&roof&&upper.point.y>roof.point.y&&upper.point.y-roof.point.y<.35,
+   `Missing upper road at ${x},${z}`);
+ }
+ for(const t of [.03,.5,.97]){
+  const ray=new Raycaster(new Vector3(1079.83+39.65*t,55,-925.55-20.02*t),new Vector3(0,-1,0));
+  const link=ray.intersectObject(bridges,false)[0];
+  assert.ok(link&&Math.abs(link.point.y-(48.2-2.4*t))<.01,'Missing Millénaire walking surface');
+ }
+ for(const [id,width,clearance] of [
+  [684786144,3.3,4],[1149092677,.85,2.35],[1149633901,.85,2.35],
+  [40033754,.85,2.35],[1149633896,.7,2.35],
+  [32275865,3.3,4],[1169604174,.85,2.35],[1169604176,.85,2.35],
+  [36136022,2.45,3.45],[29247445,2.45,3.5],[1150961601,2.9,8],[60690652,2.45,4]
+ ]){
+  const {points}=g.roads.find(r=>r.id===id);
+  assert.ok(uncovered(id,location(points).m)<.05,`Missing passage ${id}`);
+  let covered=0;
+  for(let i=1;i<points.length;i++){
+   const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z,len=Math.hypot(dx,dz);
+   for(let d=.5;d<len;d++)for(const s of [-width,0,width]){
+    const u=x+(dx*d-dz*s)/len,v=z+(dz*d+dx*s)/len,h=ground.height(u,v);
+    const ray=new Raycaster(new Vector3(u,h+.4,v),new Vector3(0,-1,0),0,.4);
+    const floor=ray.intersectObject(roads,false)[0];
+    assert.ok(floor,`Missing floor at ${u},${v}`);
+    ray.set(floor.point,new Vector3(0,1,0));
+    ray.far=20;
+    const hit=ray.intersectObject(bridges,false)[0];
+    if(hit){
+     assert.ok(hit.distance>=clearance,`Low deck at ${u},${v}: ${hit.distance}`);
+     if(!s)covered++;
+    }
+   }
+  }
+  const minimum=id===1150961601?4:id===60690652?8:10;
+  assert.ok(covered>=minimum,`Missing deck above ${id}`);
+ }
 }finally{
  delete globalThis.document;
  delete globalThis.Path2D;
@@ -90,7 +344,7 @@ try{
 const pilot=new Set([27654157,36136023,40705398,866038021,30571428,30573024,44680235,
  157637743,35536365,149115307,1067619084,39350388]);
 // Dedicated bridge geometry in westBridges, vauseyon and serrieresWater.
-const decks=new Set([30571427,462387173,1291294360,24515324,35431629,40704995,1150178131,
+const decks=new Set([233136626,30571427,462387173,1291294360,24515324,35431629,40704995,1150178131,
  43141410,43141411,32479118,32479120,32904659,561253701,43806808,389763314,
  43967774,43967776,43805006,1130942662,1485128221,1150178133,235892147,967635173]);
 const {minX,minZ,width,depth}=g.terrain;
@@ -120,7 +374,7 @@ const rows=g.roads.map(({id,name,kind,bridge,tunnel,points})=>{
   legacy?'Legacy':'Untracked';
  return {id,name,kind,group,sector,treatment,plans:plans.join('|'),bridge,tunnel,
   metres:m.toFixed(1),network_m:network.toFixed(1),legacy_m:legacy.toFixed(1),x:Math.round(x),z:Math.round(z),
-  outside_strips_and_sheets_m:spans.has(id)?uncovered(id,m).toFixed(2):''};
+  outside_strips_and_sheets_m:spans.has(id)?uncovered(id,m).toFixed(2):'',...profiles.get(id)};
 });
 if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Duplicate way IDs');
 const motor=rows.filter(r=>r.group!=='Other');
