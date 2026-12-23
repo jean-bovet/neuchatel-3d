@@ -46,6 +46,18 @@ and 474.8 m LN02 at the ends and 461.9 m at the roadway underneath.
 The 5 m terrain insert follows the lower road. The steel depth, retaining
 walls and road grades between samples are estimates.
 
+At the Belleroche hairpin the 5 m insert extends another 20 m east.
+The upper landing ends at z = −955 so it does not intrude into Rue
+de Gibraltar. Use a local plane below the north bank around the
+hairpin, anchored at 470.60 m LN02 near (1210, −940). The upper
+approach (386334774) passes within 4.76 m of the lower centreline.
+Approximate it as a 3.1 m lane without separate pavements, tapering
+the last segment of 86127843 into it. Sample the fifth height about
+1 m towards the lane to avoid the upper bank. The road check uses a
+3 m section along that narrow ledge and 4 m on ordinary roads.
+Keep the original terrain heights under the adjoining building
+between local x = 1145 and 1155 and z = −980 and −970.
+
 The separate railway passage (29247445) joins approaches at 472.2 and
 474.9 m LN02. The track yard sample was 479.3 m LN02. The reconstructed
 roof follows the outer tracks and interpolates over the full width of
@@ -246,6 +258,8 @@ grade through the railway crossing.
 Use the same one-vertex taper at the Rue des Usines end of Rue
 Erhard-Borel (32795635) and at Chemin des Prises on Chemin des
 Rouillères (191433001).
+Quai Louis-Perrier (43141409) uses its first ten samples and tapers
+at the last join, keeping the original deck clearance.
 
 The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
 the last and first samples of the two adjoining roads (537.71 and 538.65 m

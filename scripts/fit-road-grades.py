@@ -52,6 +52,9 @@ def road_height(road, i):
         x, z = -563.52, 108.16
     if road['id'] == 43141412 and i == 0:
         x, z = -551, 96.76
+    # The fifth Belleroche point is on the steep uphill edge.
+    if road['id'] == 386334774 and i == 4:
+        x, z = 1171.4, -1000.83
     # The upper lane on Edmond-de-Reynier borders a lower courtyard.
     # Sample 2 m to the right at the wall, away from the vertical face.
     if road['id'] == 39350387 and i in (7, 8):

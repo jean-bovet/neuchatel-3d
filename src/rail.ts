@@ -72,11 +72,16 @@ export const roadCuts=[
    const y=47.8-.136*u+.008*Math.max(0,u-16)-.066*Math.min(0,u);
    return h+Math.max(0,w)*(y-h);
   }},
- {minX:1070,minZ:-1090,width:140,depth:200,columns:29,rows:41,
+ {minX:1070,minZ:-1090,width:160,depth:200,columns:33,rows:41,
   grade(x:number,z:number,h:number){
    // Preserve the upper landings, especially Belleroche on the east rim.
+   // Keep the building foundation above the inside of the bend.
+   if(x>=1145&&x<=1155&&z>=-980&&z<=-970)return h;
    if(x<=1085&&z>=-935&&z<=-920)return 48.1-.045*(x-1080);
-   if(x>=1120&&x<=1130&&z>=-960&&z<=-935)return 45.72;
+   if(x>=1120&&x<=1130&&z>=-955&&z<=-935)return 45.72;
+   // Continue the upper lane around the hairpin below the north bank.
+   if(x>=1155&&x<=1220&&z>=(x>=1200?-945:-940)&&z<=-930)
+    return Math.min(h,41.6-.055*(x-1210)-.095*(z+940));
    if(x===1115&&z>=-955&&z<=-945)return 33.3-.09*(z+945);
    let dist=17,target=h;
    for(let i=1;i<gibraltar.length;i++){

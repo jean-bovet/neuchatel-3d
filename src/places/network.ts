@@ -64,11 +64,12 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
      customWest.has(id))continue;
   const major=/^(primary|secondary|tertiary)$/.test(kind);
   const avenue=id===39727171||id===974776889;
-  const width=avenue?3.1:major?(kind==='tertiary'?3:3.5):kind==='residential'?2.63:kind==='service'?1.7:kind==='motorway'?3.5:2.1;
+  // Belleroche is a single lane on a ledge only 4.76 m from Gibraltar.
+  const width=id===386334774?1.55:avenue?3.1:major?(kind==='tertiary'?3:3.5):kind==='residential'?2.63:kind==='service'?1.7:kind==='motorway'?3.5:2.1;
   const dist=[0];
   for(let i=1;i<points.length;i++)dist.push(dist[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
   const closed=String(points[0])===String(points.at(-1));
-  const walk=closed||noWalkEast.has(id)||protectedWest.has(id)||!major&&!/^(residential|living_street)$/.test(kind)?0:avenue?1.45:major?1.42:1.12;
+  const walk=closed||id===386334774||noWalkEast.has(id)||protectedWest.has(id)||!major&&!/^(residential|living_street)$/.test(kind)?0:avenue?1.45:major?1.42:1.12;
   const paint=major&&!closed&&!centreGaps.has(id)&&!undividedEast.has(id)&&!protectedWest.has(id);
   const way:Way={road,width,walk,paint,dist,offset:roadOffsets(points,width),cuts:[[],[]],gaps:[],breaks:new Set(dist)};
   // Taper from the 13.6 m painted avenue to the narrower Faubourg du Lac junction.
@@ -137,10 +138,11 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   if(arms.length<2||arms.length===2&&arms[0].way===arms[1].way)continue;
   // A portal split on a bend is still one street. Use the same mitre on
   // both ways to close the outside pavement as well as the inner kerb.
-  if(arms.length===2&&arms.some(a=>a.way.road.tunnel==='yes')&&
+  const ledge=arms.length===2&&arms.some(a=>a.way.road.id===386334774);
+  if(ledge||arms.length===2&&arms.some(a=>a.way.road.tunnel==='yes')&&
      first.way.width===arms[1].way.width&&first.way.walk===arms[1].way.walk){
    const neighbour=(a:Arm)=>a.way.road.points.at(a.dir===1?1:-2)!;
-   const joint=roadOffsets([neighbour(first),[center.x,center.z],neighbour(arms[1])],first.way.width)[1];
+   const joint=roadOffsets([neighbour(first),[center.x,center.z],neighbour(arms[1])],ledge?1.55:first.way.width)[1];
    arms.forEach(({way,dir},i)=>{
     way.offset[dir===1?0:way.offset.length-1]=joint.map(v=>v*dir*(i?1:-1));
    });
@@ -303,7 +305,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     if(!usable(p,q)||onMazelSheet(road.id!,(p.x+q.x)/2)||cuts.some(([a,b])=>d>=a&&d<=b)){
      paving.breakPath();connected=false;continue;
     }
-    if(!w.walk){
+    if(!w.walk||road.id===86127843&&d>dist.at(-2)!){
      const edge=(p:Point)=>{
       const a=side(p,s),h=surface(a),drop=h-ground.height(a.x,a.z);
       return [a.x,a.z,h,a.d,a.nx/w.width,a.nz/w.width,drop];

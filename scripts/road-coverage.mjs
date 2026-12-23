@@ -221,7 +221,10 @@ try{
       const deck=new Raycaster(ray.origin,ray.direction).intersectObject(decks,false)[0];
       if(deck)y=Math.max(y,deck.point.y);
      }
-     if(s===-2)left=y;
+     // At Belleroche the upper ledge narrows to 3.1 m.
+     const half=id===386334774||id===86127843&&i===points.length-1?1.5:2;
+     if(Math.abs(s)>half)continue;
+     if(s===-half)left=y;
      if(s===0){
       if(Number.isFinite(y)&&Number.isFinite(previous)){
        const slope=Math.abs(y-previous)/.5;
@@ -231,8 +234,8 @@ try{
       previous=y;
      }
      if(!Number.isFinite(y)){missing++;continue}
-     if(s===2&&Number.isFinite(left)){
-      const bank=Math.abs(y-left)/4;
+     if(s===half&&Number.isFinite(left)){
+      const bank=Math.abs(y-left)/(2*half);
       if(bank>.15)review+=Math.min(.5,len-d+.25);
       if(bank>across){across=bank;worstBank=[u,v].map(Math.round)}
      }

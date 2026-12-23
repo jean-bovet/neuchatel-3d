@@ -30,7 +30,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin Principal · 2000 Neuchâtel · 1 mapped
 - [ ] Chemin Vert · 2036 Cormondrèche · 0 mapped
 - [ ] Chemin de Bel-Air · 2000 Neuchâtel · 4 mapped
-- [ ] Chemin de Belleroche · 2000 Neuchâtel · 2 mapped · Restored both terraces. Check the hairpin and the footpath at the railway.
+- [x] Chemin de Belleroche · 2000 Neuchâtel · 2 mapped · Restored both terraces, narrowed the ledge and cleared the hairpin.
 - [ ] Chemin de Biolet · 2042 Valangin · 1 mapped
 - [ ] Chemin de Bosseyer · 2035 Corcelles NE · 0 mapped
 - [ ] Chemin de Casse-Bras · 2000 Neuchâtel · 5 mapped
@@ -173,7 +173,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Promenade de Marthe Robert · 2000 Neuchâtel · 2 mapped
 - [ ] Quai Eugène-Borel · 2000 Neuchâtel · 1 mapped
 - [ ] Quai Jeanrenaud · 2000 Neuchâtel · 5 mapped · Improved three sections. Check the lakeside bank.
-- [ ] Quai Louis-Perrier · 2000 Neuchâtel · 11 mapped
+- [x] Quai Louis-Perrier · 2000 Neuchâtel · 11 mapped · Matched the bridge and cleared the asphalt on the western approach.
 - [ ] Quai Léopold-Robert · 2000 Neuchâtel · 3 mapped
 - [ ] Quai Max-Petitpierre · 2000 Neuchâtel · 8 mapped · Joined the two slip roads. Check the upper approach at Port-Roulant.
 - [ ] Quai Ostervald · 2000 Neuchâtel · 1 mapped
@@ -255,7 +255,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de Corcelles · 2034 Peseux · 0 mapped
 - [ ] Rue de Flandres · 2000 Neuchâtel · 1 mapped
 - [x] Rue de Fontaine-André · 2000 Neuchâtel · 5 mapped · Reduced intrusions by the station.
-- [x] Rue de Gibraltar · 2000 Neuchâtel · 9 mapped · Connected both crossings and restored the footbridge.
+- [x] Rue de Gibraltar · 2000 Neuchâtel · 9 mapped · Reopened both crossings and cleared the lane below Belleroche.
 - [x] Rue de Grise-Pierre · 2000 Neuchâtel · 4 mapped · Connected the lower road beneath both decks.
 - [ ] Rue de Jolimont · 2000 Neuchâtel · 2 mapped · Aligned the junction with Rue du Vully. Check the outer bend.
 - [ ] Rue de Maillefer · 2000 Neuchâtel · 8 mapped · Supported the upper junction. Inspect the bank on the final bend.
