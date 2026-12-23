@@ -198,8 +198,16 @@ Three points then needed a lower level to keep a terrain ridge from
 showing through the asphalt. At local (−1890, 930) use 446.0 m LN02, at
 (−2190, 610) 499.0 and at (−2210, 630) 502.2. These are approximations.
 The third Farel height is 26.8 m above the origin, about 0.2 m over the
-survey, to meet the edge of the inset without a step. Near local
-(−2037, 769) the coarse grid still tilts Battieux by up to 30%.
+survey, to meet the edge of the inset without a step.
+
+Rue des Battieux, Chemin de la Papeterie (158080365) and Rue des Troncs
+(157637743) meet at local (−2033, 770), on the north edge of the Serrières
+inset. The 20 m grid tilted them there by up to 30%, and the inset eased
+onto that grid. A 2 m insert (local x −2070 to −2010, z 730 to 770) now
+follows the surveyed centre heights stored with the roads, within 0.5 m
+of the survey, and returns to the grid 9 m from each centreline. The end
+of Troncs uses two swissALTI3D heights. The inset keeps its own survey
+within 6 m of Troncs and Battieux and eases back over the next 6 m.
 
 Between local x = 2003 and 2088 Chemin des Mulets runs below garden walls
 that the 20 m grid blended into the lane, up to 2.7 m too high. The 2.5 m

@@ -50,11 +50,38 @@ export function gradeUnderpasses(t:TerrainGrid){
 const gibraltar=[[1127,-886,27.7],[1115,-913,30.2],[1108,-940,32.9],
  [1112,-957,34.5],[1135,-979,37.4],[1154,-996,39.6],[1176,-1012,42.4],
  [1182,-1021,43.2],[1156,-1072,45.9]];
+// Distance from a graded line and its height there, no farther than reach.
+export function gradeLine(line:number[][],x:number,z:number,reach:number){
+ let distance=reach,height=0;
+ for(let i=1;i<line.length;i++){
+  const [u,v,a]=line[i-1],[r,s,b]=line[i],dx=r-u,dz=s-v;
+  const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
+  const d=Math.hypot(x-u-t*dx,z-v-t*dz);
+  if(d<distance){distance=d;height=a+t*(b-a)}
+ }
+ return [distance,height];
+}
+// Surveyed centre heights of Rue des Battieux, Chemin de la Papeterie and
+// Rue des Troncs, which meet at the north edge of the Serrières inset.
+const papeterie=[[[-2081.75,715.16,52.33],[-2062.13,734.53,48.77],[-2054.38,743.91,47.21],[-2033.43,769.92,42.48],[-2012,790.54,39.36]],
+ [[-2033.43,769.92,42.48],[-2026.31,762.12,42.08],[-2030.32,750.87,41.39],[-2033.56,727.63,39.82]],
+ [[-2033.43,769.92,42.48],[-2049.8,780.3,43.4]]];
 const yardCut=(x:number,z:number)=>z< -1015&&z> -1077&&Math.abs(x-1169-.507*(z+1046))<15;
 
 // Small inserts in the outer 20 m grid. Retain each perimeter at the
 // original height. Both roads and the camera sample the refined triangles.
 export const roadCuts=[
+ {minX:-2070,minZ:730,width:60,depth:40,columns:31,rows:21,
+  // The 20 m grid tilts these streets by up to 30%. Its two-metre step
+  // matches the inset, whose edge follows the survey (geography.ts).
+  grade(x:number,z:number,h:number){
+   let sum=0,most=0,level=0;
+   for(const line of papeterie){
+    const [d,y]=gradeLine(line,x,z,9),w=Math.min(1,(9-d)/4),near=w/(d*d+.5);
+    sum+=near;level+=near*y;most=Math.max(most,w);
+   }
+   return sum?h+Math.min(most,(z-730)/8)*(level/sum-h):h;
+  }},
  {minX:-1430,minZ:410,width:40,depth:60,columns:9,rows:13,
   grade(x:number,z:number,h:number){
    // Grise-Pierre. Approximate the buried floor between surveyed portals.
@@ -83,13 +110,7 @@ export const roadCuts=[
    if(x>=1155&&x<=1220&&z>=(x>=1200?-945:-940)&&z<=-930)
     return Math.min(h,41.6-.055*(x-1210)-.095*(z+940));
    if(x===1115&&z>=-955&&z<=-945)return 33.3-.09*(z+945);
-   let dist=17,target=h;
-   for(let i=1;i<gibraltar.length;i++){
-    const [u,v,a]=gibraltar[i-1],[r,s,b]=gibraltar[i],dx=r-u,dz=s-v;
-    const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
-    const d=Math.hypot(x-u-t*dx,z-v-t*dz);
-    if(d<dist){dist=d;target=a+t*(b-a)}
-   }
+   const [dist,target]=gradeLine(gibraltar,x,z,17);
    return h+(target-h)*Math.min(1,(17-dist)/6);
   }}
 ];
