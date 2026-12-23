@@ -3,7 +3,7 @@
   "bytes": {
    "NOTICES.txt": 9529,
    "assets/README.md": 1857,
-   "assets/architecture.pack": 9694998,
+   "assets/architecture.pack": 9746000,
    "assets/architectureWorker.js": 2741,
    "assets/belfast_sunset_puresky_2k.hdr": 4654469,
    "assets/bellevaux.json.pack": 25458,
@@ -103,7 +103,7 @@
    "assets/architectureWorker.js": 1446,
    "assets/benchmark.js": 1685,
    "assets/index.css": 4752,
-   "assets/index.js": 507491,
+   "assets/index.js": 513700,
    "assets/terrainWorker.js": 29074,
    "assets/trains.js": 2700,
    "credits.html": 5832,
