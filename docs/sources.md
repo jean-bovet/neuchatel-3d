@@ -195,6 +195,13 @@ way 31739211, near local (259, −871), the mesh follows the bank with
 shorter intervals over 30 m. This is an interpolation of the same
 survey and terrain, without changing the height grid.
 
+Rue Edmond-de-Reynier (39350387) borders a courtyard on a separate
+level. At vertices 8 and 9 (counting from one) take the 2 m grid sample
+2 m to the right in way order, towards the upper street. This gives
+455.09 and 459.39 m LN02. Direct samples on the wall produce a spurious
+5.45 m rise in 11 m. The retaining faces at Belleroche and Ravières
+represent the difference from the coarse ground, not measured wall heights.
+
 The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
 the last and first samples of the two adjoining roads (537.71 and 538.65 m
 LN02), with the same 115 mm rendering clearance as the other road decks.

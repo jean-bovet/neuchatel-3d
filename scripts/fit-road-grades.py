@@ -43,10 +43,22 @@ def survey(x, z):
     return float(h)
 
 
+def road_height(road, i):
+    p = road['points']
+    x, z = p[i]
+    # The upper lane on Edmond-de-Reynier borders a lower courtyard.
+    # Sample 2 m to the right at the wall, away from the vertical face.
+    if road['id'] == 39350387 and i in (7, 8):
+        dx, dz = np.subtract(p[i+1], p[i-1])
+        scale = 2 / np.hypot(dx, dz)
+        x, z = x - dz * scale, z + dx * scale
+    return round(survey(x, z) - city['origin'][2], 2)
+
+
 if args.rim:
     assert all(not r['bridge'] and not r['tunnel'] for r in roads)
-    print(json.dumps({r['id']: [round(survey(x, z) - city['origin'][2], 2)
-                                 for x, z in r['points']] for r in roads}))
+    print(json.dumps({r['id']: [road_height(r, i) for i in range(len(r['points']))]
+                      for r in roads}))
     sys.exit()
 
 
