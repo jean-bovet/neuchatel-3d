@@ -3,6 +3,11 @@ import {keepArray} from './releaseCopies';
 
 type Grid=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'|'columns'|'rows'>;
 type Point={x:number;y:number;z:number};
+type Surface=Grid&{xyz:ArrayLike<number>;shiftedRows:boolean};
+
+// Side of the squares that remember their grids, and how many fit on each
+// side of the city centre. Together they span the city and its near shore.
+const square=64,reach=64;
 
 // Castle Hill pulls rows sideways by less than one cell along the retaining
 // wall. Intersect the column at fraction a with the actual triangle edges.
@@ -27,7 +32,10 @@ function hillHeight(xyz:ArrayLike<number>,g:Grid,col:number,row:number,a:number,
 // Reuse the rendered XYZ buffers. The regional mesh also starts with a
 // regular grid, followed by extra vertices for the seam around the city.
 export class CameraGround {
- private grids:{grid:Grid;xyz:ArrayLike<number>;shiftedRows:boolean}[]=[];
+ private grids:Surface[]=[];
+ // Building the city asks for hundreds of thousands of heights. Look only at
+ // the grids near each one, so a small local cut costs nothing elsewhere.
+ private squares:(Surface[]|undefined)[]=[];
  private x=NaN;
  private z=NaN;
  private floor=0;
@@ -35,20 +43,33 @@ export class CameraGround {
 
  add(grid:Grid,xyz:ArrayLike<number>,shiftedRows=false){
   keepArray(xyz);
-  this.grids.push({grid,xyz,shiftedRows});
-  this.grids.sort((a,b)=>a.grid.width/(a.grid.columns-1)-b.grid.width/(b.grid.columns-1));
+  const {minX,minZ,width,depth,columns,rows}=grid;
+  this.grids.push({minX,minZ,width,depth,columns,rows,xyz,shiftedRows});
+  this.grids.sort((a,b)=>a.width/(a.columns-1)-b.width/(b.columns-1));
+  this.squares=new Array(4*reach*reach).fill(undefined);
   this.x=NaN;
  }
 
+ // Grids that can cover a point, finest first. The metre of margin keeps
+ // rounding at a shared edge from hiding a grid.
+ private near(x:number,z:number){
+  const i=Math.floor(x/square),j=Math.floor(z/square);
+  if(!(i>=-reach&&i<reach&&j>=-reach&&j<reach))return this.grids;
+  return this.squares[(j+reach)*2*reach+i+reach]??=this.grids.filter(g=>
+   g.minX<=(i+1)*square+1&&g.minX+g.width>=i*square-1&&
+   g.minZ<=(j+1)*square+1&&g.minZ+g.depth>=j*square-1);
+ }
+
  height(x:number,z:number){
-  for(let i=0;i<this.grids.length;i++){
-   const {grid:g,xyz}=this.grids[i];
+  const grids=this.near(x,z);
+  for(let i=0;i<grids.length;i++){
+   const g=grids[i],xyz=g.xyz;
    const dx=x-g.minX,dz=z-g.minZ;
    if(dx<0||dx>g.width||dz<0||dz>g.depth)continue;
    const u=dx*(g.columns-1)/g.width,v=dz*(g.rows-1)/g.depth;
    const col=Math.min(Math.floor(u),g.columns-2),row=Math.min(Math.floor(v),g.rows-2);
    const a=u-col,b=v-row,top=3*(row*g.columns+col)+1,bottom=top+3*g.columns;
-   if(this.grids[i].shiftedRows){
+   if(g.shiftedRows){
     const y=hillHeight(xyz,g,col,row,a,z);
     if(y!==undefined)return y;
    }

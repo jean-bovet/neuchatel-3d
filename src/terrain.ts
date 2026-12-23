@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {packColors,packNormals} from './vertexStorage';
+import {packColors,smoothNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
 import {cutPositions,cutting,eastCut,hiddenTunnel,railBeds,railCut,roadCuts,roadOffsets} from './rail';
@@ -112,8 +112,7 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
    first=end;
   }
   geo.setIndex(new THREE.BufferAttribute(used===faces.length?faces:faces.slice(0,used),1));
-  geo.computeVertexNormals();
-  geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
+  geo.setAttribute('normal',new THREE.BufferAttribute(smoothNormals(p.array as Float32Array,geo.index!.array),3,true));
   if(t!==g.terrain)districts.set(t,geo);
   if(t!==g.terrain&&t!==g.coreTerrain){
    const mesh=new THREE.Mesh(geo,surface);mesh.receiveShadow=true;trimTerrain(mesh);group.add(mesh);
@@ -244,8 +243,7 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
  geo.setIndex(indices);
  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
  geo.setAttribute('color',new THREE.BufferAttribute(packColors(new Float32Array(colors)),3,true));
- geo.computeVertexNormals();
- geo.setAttribute('normal',new THREE.BufferAttribute(packNormals(geo.attributes.normal.array as Float32Array),3,true));
+ geo.setAttribute('normal',new THREE.BufferAttribute(smoothNormals(geo.attributes.position.array as Float32Array,geo.index!.array),3,true));
  geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
  const roads=streetMesh(geo);
  roads.add(mesh,railway.group);

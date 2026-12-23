@@ -16,7 +16,8 @@ type Road=Geography['roads'][number];
 type Arm={angle:number,way:Way,at:number,dir:number};
 type Way={road:Road,width:number,walk:number,paint:boolean,dist:number[],offset:number[][],
  cuts:number[][][],gaps:number[],breaks:Set<number>};
-type Point={x:number,z:number,nx:number,nz:number,d:number,deck?:number,rim?:number,taper?:number};
+type Point={x:number,z:number,nx:number,nz:number,d:number,deck?:number,rim?:number,taper?:number,
+ level?:number,left?:Point,right?:Point};
 type Batch={positions:number[],colors:number[],edges:number[],indices:number[]};
 
 // Use distance along the complete way so a short OSM segment at a corner
@@ -93,8 +94,12 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // The oblique south kerb still crosses the cut 11 m from the span centre.
   return (Math.abs(x-1895)<12&&Math.abs(z+1331)<14?Math.max(h,rimHeight(x,z,h)):h)+.115;
  };
+ // The shoulder, crown, asphalt and kerbs all meet at the same three points
+ // of a cross-section. Look each one up once and share it between them.
+ const level=(p:Point)=>p.level??=y(p.x,p.z);
+ const flank=(p:Point,s:number)=>s>0?p.left??=side(p,1):p.right??=side(p,-1);
  const surface=(p:Point)=>{
-  const h=y(p.x,p.z,p.deck);
+  const h=p.deck?y(p.x,p.z,p.deck):level(p);
   return p.rim===undefined?h:h+Math.max(0,p.rim+.115-h)*(p.taper??1);
  };
  function vertex(p:Point,stripe=0,lift=0){
@@ -226,7 +231,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    const base=samples.map(p=>p.rim);
    for(const p of samples){
     if(p.rim===undefined||p.taper!==undefined||joins.has(p.d))continue;
-    const edge=Math.max(y(p.x+p.nx,p.z+p.nz),y(p.x-p.nx,p.z-p.nz))-.115;
+    const edge=Math.max(level(flank(p,1)),level(flank(p,-1)))-.115;
     if(edge<=p.rim+.2)continue;
     p.rim=Math.min(edge-.2,surface(p)-.115+.8,p.rim+1.5);
    }
@@ -237,6 +242,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     if(p.rim!==undefined&&q.rim!==undefined)
      p.rim=Math.max(base[i]!,Math.min(p.rim,q.rim+.16*Math.abs(p.d-q.d)));
    }
+   for(const p of samples)if(p.left)p.left.rim=p.right!.rim=p.rim;
   }
   const middle=ridge||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
   const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
@@ -245,7 +251,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // Keep the centre on Matile where the downhill kerb changes grade.
   const crown=(p:Point)=>middle&&(w.paint||ridge||
    road.id===32904657&&Math.abs(p.x-742)<11||
-   Math.abs(y(p.x,p.z)-(y(p.x+p.nx,p.z+p.nz)+y(p.x-p.nx,p.z-p.nz))/2)>.015);
+   Math.abs(level(p)-(level(flank(p,1))+level(flank(p,-1)))/2)>.015);
   let last=-1,painted=false,previousCrown=false,bankRow=-1;
   for(let i=1;i<samples.length;i++){
    const p=samples[i-1],q=samples[i];
@@ -272,9 +278,9 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
    }
    bankRow=-1;
    const row=(p:Point,hasCrown:boolean)=>{
-    const k=vertex(side(p,1),paint?-10+w.width:0,lift);
+    const k=vertex(flank(p,1),paint?-10+w.width:0,lift);
     if(hasCrown)vertex(p,paint?-10:0,lift);
-    vertex(side(p,-1),paint?-10-w.width:0,lift);
+    vertex(flank(p,-1),paint?-10-w.width:0,lift);
     return k;
    };
    const fresh=last<0||painted!==paint;
@@ -308,15 +314,15 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     }
     if(!w.walk||road.id===86127843&&d>dist.at(-2)!){
      const edge=(p:Point)=>{
-      const a=side(p,s),h=surface(a),drop=h-ground.height(a.x,a.z);
+      const a=flank(p,s),h=surface(a),drop=h-ground.height(a.x,a.z);
       return [a.x,a.z,h,a.d,a.nx/w.width,a.nz/w.width,drop];
      };
      const a=edge(p),b=edge(q);
      if(Math.max(a[6],b[6])>.3)banks.push(a,b);
      continue;
     }
-    if(!connected)curb(side(p,s),w.walk,false);
-    curb(side(q,s),w.walk,true);connected=true;
+    if(!connected)curb(flank(p,s),w.walk,false);
+    curb(flank(q,s),w.walk,true);connected=true;
    }
   }
  }
