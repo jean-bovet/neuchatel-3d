@@ -180,10 +180,10 @@ try{
    // Screen the actual uppermost road mesh over a 4 m width. Where
    // roads overlap this may include a different deck or a side street.
    // Skip incomplete rows and report metres, not a count of lateral hits.
-   let across=0,review=0,worstBank;
+   let across=0,review=0,worstBank,steep=0,grade=0,worstGrade;
    for(let i=1;i<points.length;i++){
     const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z,len=Math.hypot(dx,dz);
-    let left;
+    let left,previous;
     for(let d=.25;d<len;d+=.5)for(let s=-2;s<=2;s+=.5){
      const u=x+(dx*d-dz*s)/len,v=z+(dz*d+dx*s)/len,h=ground.height(u,v),k=cell(u,v);
      ray.origin.set(u,h+40,v);
@@ -196,6 +196,14 @@ try{
        if(ray.intersectTriangle(a,b,c,false,hit))y=Math.max(y,hit.y);
       }
      if(s===-2)left=y;
+     if(s===0){
+      if(Number.isFinite(y)&&Number.isFinite(previous)){
+       const slope=Math.abs(y-previous)/.5;
+       if(slope>.22)steep+=.5;
+       if(slope>grade){grade=slope;worstGrade=[u,v].map(Math.round)}
+      }
+      previous=y;
+     }
      if(!Number.isFinite(y)){missing++;continue}
      if(s===2&&Number.isFinite(left)){
       const bank=Math.abs(y-left)/4;
@@ -210,6 +218,7 @@ try{
    }
    console.log('Surface',id,buried,total,missing,max.toFixed(2),peak);
    if(review)console.log('Crossfall',id,review.toFixed(1),(100*across).toFixed(1),worstBank);
+   if(steep)console.log('Grade',id,steep.toFixed(1),(100*grade).toFixed(1),worstGrade);
    if(highest>1)console.log('Raised',id,highest.toFixed(2),raised);
   }
  }

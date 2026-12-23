@@ -210,6 +210,17 @@ With way IDs supplied, `scripts/road-coverage.mjs` also reports metres
 where opposite asphalt samples 4 m apart differ by more than 0.6 m.
 This screens for excessive crossfall. Inspect each flagged location,
 since the top hit at a crossing may belong to a different road.
+The grade check compares consecutive centre samples 50 cm apart and
+flags rises or drops above 22%. Neither threshold is a design standard.
+
+For profiles with footways the downhill edge can still tilt towards the
+valley where a coarse terrain triangle crosses the uphill kerb. Away from
+joins the renderer raises the minimum height towards 20 cm below that
+kerb, by at most 80 cm above the existing centre and 1.5 m above the
+survey. Passes from both ends limit the added ramps to 16% where the
+survey permits it. Ends and junction cuts keep their original heights.
+These are rendering approximations. Near local (742, −1007) on Matile
+the centre vertices keep the grade independent of the downhill kerb.
 
 The short bridge on Chemin du Petit-Catéchisme (561253701) interpolates
 the last and first samples of the two adjoining roads (537.71 and 538.65 m

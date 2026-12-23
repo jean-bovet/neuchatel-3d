@@ -212,11 +212,37 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   centreSetbacks(road.id!,dist.at(-1)!,w.cuts,breaks);
   const bank=sampleBridgeBank(road.id!,dist.at(-1)!,breaks);
   const samples=[...breaks].sort((a,b)=>a-b).map(d=>sample(w,d));
+  // Support the downhill shoulder on steep banks. Keep the correction
+  // away from junctions and the ends of surveyed sections.
+  if(road.rim&&w.walk){
+   const joins=new Set([0,dist[road.rim.length-1],...w.cuts.flat(2)]);
+   road.points.forEach((p,i)=>{
+    if(nodes.get(String(p))!.length>2)joins.add(dist[i]);
+   });
+   // Allow a 20 cm rise to the uphill kerb. Limit the support to
+   // 80 cm above the existing lane and 1.5 m above the survey.
+   const base=samples.map(p=>p.rim);
+   for(const p of samples){
+    if(p.rim===undefined||p.taper!==undefined||joins.has(p.d))continue;
+    const edge=Math.max(y(p.x+p.nx,p.z+p.nz),y(p.x-p.nx,p.z-p.nz))-.115;
+    if(edge<=p.rim+.2)continue;
+    p.rim=Math.min(edge-.2,surface(p)-.115+.8,p.rim+1.5);
+   }
+   // Limit the added height from both approaches. Preserve survey
+   // grades where the road itself is steeper than this transition.
+   for(const step of [1,-1])for(let i=step>0?1:samples.length-2;i>=0&&i<samples.length;i+=step){
+    const p=samples[i],q=samples[i-step];
+    if(p.rim!==undefined&&q.rim!==undefined)
+     p.rim=Math.max(base[i]!,Math.min(p.rim,q.rim+.16*Math.abs(p.d-q.d)));
+   }
+  }
   const middle=ridge||w.width>2.1&&!(undividedEast.has(road.id!)&&noWalkEast.has(road.id!));
   const usable=(p:Point,q:Point)=>q.d-p.d>.01&&!excluded(road,(p.x+q.x)/2,(p.z+q.z)/2);
   // On planar ground the side vertices already describe the crown.
   // Share each row across both spans so transitions never leave a crack.
+  // Keep the centre on Matile where the downhill kerb changes grade.
   const crown=(p:Point)=>middle&&(w.paint||ridge||
+   road.id===32904657&&Math.abs(p.x-742)<11||
    Math.abs(y(p.x,p.z)-(y(p.x+p.nx,p.z+p.nz)+y(p.x-p.nx,p.z-p.nz))/2)>.015);
   let last=-1,painted=false,previousCrown=false,bankRow=-1;
   for(let i=1;i<samples.length;i++){
