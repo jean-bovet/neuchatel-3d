@@ -74,7 +74,7 @@ also extend beyond the extract.
 - [ ] Chemin de la Combe-d'Enges · 2067 Chaumont · 0 mapped
 - [x] Chemin de la Favarge · 2000 Neuchâtel · 3 mapped · Joined sloping approaches beneath both tracks.
 - [x] Chemin de la Justice · 2000 Neuchâtel · 7 mapped · Matched the bank beside the tunnel.
-- [ ] Chemin de la Papeterie · 2000 Neuchâtel · 1 mapped · Raised the lane above the channel bank. Check the inside kerb.
+- [ ] Chemin de la Papeterie · 2000 Neuchâtel · 1 mapped · Raised the lane above the channel bank and levelled its upper end. Check the inside kerb farther down.
 - [ ] Chemin de la Recorbe · 2000 Neuchâtel · 7 mapped
 - [ ] Chemin de la Seigneurie · 2067 Chaumont · 2 mapped
 - [ ] Chemin de la Sorcière · 2000 Neuchâtel · 1 mapped
@@ -326,7 +326,7 @@ also extend beyond the extract.
 - [ ] Rue de la Treille · 2000 Neuchâtel · 1 mapped
 - [x] Rue des Acacias · 2000 Neuchâtel · 6 mapped · Connected the raised junction and its two service lanes.
 - [x] Rue des Amandiers · 2000 Neuchâtel · 3 mapped · Restored the upper street above the Serrières channel.
-- [ ] Rue des Battieux · 2000 Neuchâtel · 1 mapped · Restored the approach to Tivoli and removed the humps on the upper slope. A 28 m stretch by Chemin de la Papeterie still tilts sideways.
+- [x] Rue des Battieux · 2000 Neuchâtel · 1 mapped · Restored the approach to Tivoli, removed the humps on the upper slope and levelled the bend by Chemin de la Papeterie.
 - [x] Rue des Beaux-Arts · 2000 Neuchâtel · 3 mapped · Checked the straight section toward the church.
 - [ ] Rue des Bercles · 2000 Neuchâtel · 5 mapped
 - [x] Rue des Berthoudes · 2000 Neuchâtel · 1 mapped · Reduced the cross slope along the vineyards.
@@ -361,7 +361,7 @@ also extend beyond the extract.
 - [x] Rue des Sablons · 2000 Neuchâtel · 4 mapped · Cleared the terrain along the railway.
 - [x] Rue des Terreaux · 2000 Neuchâtel · 2 mapped · Checked the bend between the buildings.
 - [ ] Rue des Troncs · 2034 Peseux · 3 mapped
-- [ ] Rue des Troncs · 2000 Neuchâtel · 3 mapped
+- [ ] Rue des Troncs · 2000 Neuchâtel · 3 mapped · Levelled the last 35 m above Rue des Battieux. Review the rest.
 - [x] Rue des Tunnels · 2000 Neuchâtel · 8 mapped · Raised sunken edges and joined the side streets.
 - [ ] Rue des Usines · 2000 Neuchâtel · 5 mapped
 - [x] Rue des Uttins · 2034 Peseux · 2 mapped · Checked the uphill lane and kerb openings.

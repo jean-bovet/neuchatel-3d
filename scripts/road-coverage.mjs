@@ -163,6 +163,13 @@ try{
   const y=ray.intersectObject(roads,false)[0]?.point.y;
   assert.ok(Math.abs(y-h)<1.5,`Street level near ${x},${z}: ${y}`);
  }
+ // Battieux, Papeterie and Troncs meet where the 20 m grid once tilted
+ // them by up to 30%. Compare the ground 2.5 m to each side.
+ for(const [x,z,nx,nz] of [[-2045.5,755,.78,-.63],[-2039.2,762.8,.78,-.63],[-2036.7,765.9,.78,-.63],
+  [-2027.7,758.2,.94,-.34],[-2041.3,775,.54,.84]]){
+  const tilt=Math.abs(ground.height(x+2.5*nx,z+2.5*nz)-ground.height(x-2.5*nx,z-2.5*nz));
+  assert.ok(tilt<.5,`Cross slope near ${x},${z}: ${tilt}`);
+ }
  const mulets=new Raycaster(new Vector3(1894.45,100,-1330),new Vector3(0,-1,0));
  assert.ok(Math.abs(mulets.intersectObject(decks,false)[0]?.point.y-43.49)<.2&&
   ground.height(1894.45,-1330)<36,'Mulets railway crossing');
