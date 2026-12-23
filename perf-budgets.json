@@ -95,6 +95,8 @@
    "places/portal.webp": 2699,
    "places/roofs.webp": 15635,
    "share.jpg": 199077,
+   "whats-new.html": 4350,
+   "whats-new.json": 5300,
    "(total)": 101927214
   },
   "gzip": {
@@ -105,7 +107,8 @@
    "assets/terrainWorker.js": 29074,
    "assets/trains.js": 2700,
    "credits.html": 5832,
-   "index.html": 3300
+   "index.html": 3300,
+   "whats-new.html": 2120
   },
   "pixels": {
    "assets/belfast_sunset_puresky_2k.hdr": 2097152,

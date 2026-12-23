@@ -97,6 +97,25 @@ try{
    assert.ok(await frame.locator('body').evaluate(b=>b.scrollWidth<=b.clientWidth));
    await shot(colorScheme+'-credits');
    await page.click('#credits-dialog button');
+   await links.locator('a').nth(1).click();
+   const news=page.frameLocator('#news-dialog iframe');
+   await news.locator('li').first().waitFor();
+   assert.equal(await page.innerText('#news-title'),{en:'What’s new',fr:'Nouveautés',de:'Neuigkeiten',it:'Novità'}[lang]);
+   assert.equal(await news.locator('html').getAttribute('lang'),lang);
+   assert.ok(await news.locator('body').evaluate(b=>b.scrollWidth<=b.clientWidth));
+   // Every name stays on one line.
+   assert.ok(await news.locator('li a span').evaluateAll(names=>names.every(name=>
+    name.getClientRects().length===1&&name.getBoundingClientRect().right<=innerWidth)),lang+' name is clipped or wrapped');
+   await shot(colorScheme+'-news');
+   if(colorScheme==='dark'){
+    // A link opens its place behind the dialog and closes it.
+    const first=news.locator('li a').first();
+    const view=(await first.getAttribute('href')).slice(2);
+    await first.click();
+    await page.waitForSelector('#news-dialog',{state:'hidden'});
+    assert.equal(new URL(page.url()).hash,'#'+view);
+    await page.waitForFunction(id=>document.querySelector('#landmark').value===id,view);
+   }else await page.click('#news-dialog button');
   }
   await page.setViewportSize({width:1024,height:768});
   await settle();

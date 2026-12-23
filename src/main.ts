@@ -98,27 +98,33 @@ document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzer
 const renderer=new THREE.WebGLRenderer();if(freshShaders)prepareShadersFromScratch(renderer.getContext());renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
 document.querySelector('#app')!.insertAdjacentHTML('beforeend',`<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t("Sky: Poly Haven")}</div>`);
-document.querySelector('.credits')!.insertAdjacentHTML('beforeend',`<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">${t('Data credits')}</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">${t('Source code')}</a></span>`);
-const creditsLink=document.querySelector<HTMLAnchorElement>('.credits a[href="/credits.html"]')!;
-const creditsDialog=document.createElement('dialog');
-creditsDialog.id='credits-dialog';
-creditsDialog.setAttribute('aria-labelledby','credits-title');
-creditsDialog.innerHTML=`<form method="dialog">
- <h2 id="credits-title">${t('Data & credits')}</h2>
- <button autofocus aria-label="${t('Close credits')}" title="${t('Close credits')}">×</button>
-</form><iframe title="${t('City data, sources and licenses')}"></iframe>`;
-document.body.append(creditsDialog);
-creditsLink.onclick=e=>{
- if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
- e.preventDefault();
- const frame=creditsDialog.querySelector('iframe')!;
- if(!frame.hasAttribute('src'))frame.src=creditsLink.href;
- creditsDialog.showModal();
-};
-creditsDialog.addEventListener('keydown',e=>e.stopPropagation());
-creditsDialog.onclick=e=>{
- if(e.target===creditsDialog)creditsDialog.close();
-};
+document.querySelector('.credits')!.insertAdjacentHTML('beforeend',`<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">${t('Data credits')}</a> · <a href="/whats-new.html" aria-haspopup="dialog">${t('What’s new')}</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">${t('Source code')}</a></span>`);
+// Each project page opens over the city and loads on first use.
+function pageDialog(id:string,href:string,title:string,close:string,frameTitle:string){
+ const link=document.querySelector<HTMLAnchorElement>('.credits a[href="'+href+'"]')!;
+ const dialog=document.createElement('dialog');
+ dialog.id=id+'-dialog';
+ dialog.className='page-dialog';
+ dialog.setAttribute('aria-labelledby',id+'-title');
+ dialog.innerHTML=`<form method="dialog">
+ <h2 id="${id}-title">${title}</h2>
+ <button autofocus aria-label="${close}" title="${close}">×</button>
+</form><iframe title="${frameTitle}"></iframe>`;
+ document.body.append(dialog);
+ link.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  const frame=dialog.querySelector('iframe')!;
+  if(!frame.hasAttribute('src'))frame.src=link.href;
+  dialog.showModal();
+ };
+ dialog.addEventListener('keydown',e=>e.stopPropagation());
+ dialog.onclick=e=>{
+  if(e.target===dialog)dialog.close();
+ };
+}
+pageDialog('credits','/credits.html',t('Data & credits'),t('Close credits'),t('City data, sources and licenses'));
+pageDialog('news','/whats-new.html',t('What’s new'),t('Close'),t('Improvements to the city by date'));
 const touch=matchMedia('(pointer: coarse)').matches;
 const navigationHelp=document.querySelector('#pane-scene p')!;
 function showNavigationHelp(flying:boolean){

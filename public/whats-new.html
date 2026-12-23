@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Neuchâtel · What’s new</title>
+<style>:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203432;background:#f5f3ec;line-height:1.55}body{max-width:800px;margin:48px auto;padding:0 24px 48px}h1{font:42px Georgia,serif;margin:24px 0}h2{font-size:13px;font-weight:600;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:#5b6f69;margin:34px 0 0;padding-bottom:8px;border-bottom:1px solid #84958d66}a{color:#35645b;text-underline-offset:3px}
+ul{list-style:none;margin:0;padding:0}li{border-bottom:1px solid #84958d33}li a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 0;box-sizing:border-box;color:inherit;font-size:16px;font-weight:500;text-decoration:none}li a::after{content:"›";flex:none;font-size:20px;color:#7f918a}li a:hover span{text-decoration:underline;text-underline-offset:3px}
+body.embedded{margin:0 auto;padding:0 22px 24px;display:flow-root}.embedded>a:first-of-type,.embedded h1{display:none}.embedded h2:first-of-type{margin-top:22px}
+@media(max-width:480px){body.embedded{padding:0 16px 20px}}
+@media(prefers-color-scheme:dark){:root{color:#e6ebe3;background:#14272a}a{color:#d1c398}h2{color:#a9b8b0}}</style></head>
+<body>
+<a href="/"><span data-copy="back">← Return to the city</span></a><h1><span data-copy="heading">What’s new</span></h1>
+<main id="list"><p data-copy="loading">Loading the list.</p></main>
+<script>
+const dialog=window.frameElement?.closest('#news-dialog');
+if(dialog){
+ document.body.classList.add('embedded');
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();dialog.close();}
+ });
+}
+const lang=[...navigator.languages,navigator.language].map(tag=>tag.split('-')[0].toLowerCase())
+ .find(code=>['en','fr','de','it'].includes(code))||'en'
+document.documentElement.lang=lang
+const copy={
+ en:{title:"Neuchâtel · What’s new",back:"← Return to the city",heading:"What’s new",loading:"Loading the list.",error:"The list could not be loaded."},
+ fr:{title:"Neuchâtel · Nouveautés",back:"← Retour à la ville",heading:"Nouveautés",loading:"Chargement de la liste.",error:"La liste n’a pas pu être chargée."},
+ de:{title:"Neuchâtel · Neuigkeiten",back:"← Zurück zur Stadt",heading:"Neuigkeiten",loading:"Liste wird geladen.",error:"Die Liste konnte nicht geladen werden."},
+ it:{title:"Neuchâtel · Novità",back:"← Torna alla città",heading:"Novità",loading:"Caricamento dell’elenco.",error:"Impossibile caricare l’elenco."}
+}[lang]
+document.title=copy.title
+for(const node of document.querySelectorAll('[data-copy]'))node.textContent=copy[node.dataset.copy]
+const list=document.getElementById('list')
+const day=new Intl.DateTimeFormat(lang+'-CH',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+// In the viewer, a place opens behind the dialog, which then closes.
+function show(event){
+ if(!dialog||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+ event.preventDefault()
+ const hash=event.currentTarget.hash
+ if(parent.location.hash===hash)parent.dispatchEvent(new HashChangeEvent('hashchange'))
+ else parent.location.hash=hash
+ dialog.close()
+}
+fetch('/whats-new.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(entries=>{
+ list.textContent=''
+ let date,group
+ for(const entry of entries){
+  if(entry.date!==date){
+   date=entry.date
+   const heading=document.createElement('h2')
+   heading.textContent=day.format(new Date(date))
+   group=document.createElement('ul')
+   list.append(heading,group)
+  }
+  const item=document.createElement('li'),link=document.createElement('a')
+  const name=document.createElement('span')
+  name.textContent=entry[lang]
+  link.href='/#'+entry.view
+  link.onclick=show
+  link.append(name)
+  item.append(link)
+  group.append(item)
+ }
+}).catch(()=>{list.textContent=copy.error})
+</script>
+</body></html>
