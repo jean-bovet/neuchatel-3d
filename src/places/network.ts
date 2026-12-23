@@ -16,7 +16,7 @@ type Road=Geography['roads'][number];
 type Arm={angle:number,way:Way,at:number,dir:number};
 type Way={road:Road,width:number,walk:number,paint:boolean,dist:number[],offset:number[][],
  cuts:number[][][],gaps:number[],breaks:Set<number>};
-type Point={x:number,z:number,nx:number,nz:number,d:number,deck?:number,rim?:number};
+type Point={x:number,z:number,nx:number,nz:number,d:number,deck?:number,rim?:number,taper?:number};
 type Batch={positions:number[],colors:number[],edges:number[],indices:number[]};
 
 // Use distance along the complete way so a short OSM segment at a corner
@@ -32,12 +32,15 @@ function sample(w:Way,d:number):Point{
  const deck=w.road.id===36136125?Math.min(1,Math.max(0,(31-Math.abs(x+1407))/18)):0;
  // Surveyed centre heights hold the downhill shoulder above the cutting.
  const profile=w.road.rim;
+ // At the edge of a surveyed run fade back to the existing grade.
  const rim=profile&&i<profile.length?profile[i-1]+t*(profile[i]-profile[i-1]):undefined;
- return {x,z:lerp(points,1),nx:lerp(offset,0),nz:lerp(offset,1),d,deck,rim};
+ const taper=profile&&i===profile.length?1-t:undefined;
+ return {x,z:lerp(points,1),nx:lerp(offset,0),nz:lerp(offset,1),d,deck,
+  rim:taper?profile![i-1]:rim,taper};
 }
 
 function side(p:Point,s:number):Point{
- return {x:p.x+s*p.nx,z:p.z+s*p.nz,nx:p.nx*s,nz:p.nz*s,d:p.d,deck:p.deck,rim:p.rim};
+ return {x:p.x+s*p.nx,z:p.z+s*p.nz,nx:p.nx*s,nz:p.nz*s,d:p.d,deck:p.deck,rim:p.rim,taper:p.taper};
 }
 
 // Outside the high-resolution insets a city-sized mask would be mostly
@@ -85,7 +88,10 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
   // The oblique south kerb still crosses the cut 11 m from the span centre.
   return (Math.abs(x-1895)<12&&Math.abs(z+1331)<14?Math.max(h,rimHeight(x,z,h)):h)+.115;
  };
- const surface=(p:Point)=>Math.max(y(p.x,p.z,p.deck),(p.rim??-Infinity)+.115);
+ const surface=(p:Point)=>{
+  const h=y(p.x,p.z,p.deck);
+  return p.rim===undefined?h:h+Math.max(0,p.rim+.115-h)*(p.taper??1);
+ };
  function vertex(p:Point,stripe=0,lift=0){
   const i=positions.length/3;
   positions.push(p.x,surface(p)+lift,p.z);
@@ -163,7 +169,7 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
     along+=Math.hypot(x-prev.x,z-prev.z);
     // Carry the surveyed floor through the corner fan as well as its kerb.
     const rim=start.rim!==undefined||end.rim!==undefined?
-     u*(start.rim??ground.height(start.x,start.z))+t*(end.rim??ground.height(end.x,end.z)):undefined;
+     u*surface(start)+t*surface(end)-.115:undefined;
     const p={x,z,nx:u*start.nx+t*end.nx,nz:u*start.nz+t*end.nz,d:along,rim};
     const k=vertex(p);
     if(j)indices.push(origin,k,k-1);

@@ -140,7 +140,8 @@ The fit samples © swisstopo elevations every 2 m or less along © OpenStreetMap
 contributors’ centrelines. It favours a level 5 m cross section, limits vertex
 movement to 5 m and penalises changes around other ways. Residual cross slopes
 are expected near junctions and retaining walls. Way 1067613138 retains its
-original profile because fitting it introduced a steep longitudinal kink.
+original ground grid because fitting it introduced a steep longitudinal
+kink. The road surface uses a surveyed rim instead.
 
 The same process follows Chemin de Maujobia (44680663), Chemin Henri-Spinner
 (39529525) and Chemin de la Source (36769820), in that order. The fine
@@ -197,8 +198,10 @@ are schematic.
 Rue Georges-Auguste-Matile (32904659) follows the same construction
 between ways 35683187 and 32904657. The 38 m span rises from 522.66 to
 525.28 m LN02. Both short and long decks use approximate parapets.
-Towards Valangin the last surveyed profile (33163759) stops after the
-first three vertices at the north edge of the terrain.
+Towards Valangin the last surveyed profile (33163759) uses the first two
+vertices and tapers to the original surface at the third. The same transition
+applies to the last link of Rue de la Dîme (375148978, first sample only)
+and the end of the raised portion of Rue des Fahys.
 
 ## Old town streets
 

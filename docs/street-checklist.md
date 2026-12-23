@@ -18,8 +18,8 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Avenue de la Gare · 2000 Neuchâtel · 10 mapped
 - [ ] Avenue des Alpes · 2000 Neuchâtel · 7 mapped
 - [ ] Avenue des Cadolles · 2000 Neuchâtel · 4 mapped
-- [ ] Avenue des Portes-Rouges · 2000 Neuchâtel · 1 mapped
-- [ ] Avenue du Mail · 2000 Neuchâtel · 6 mapped
+- [x] Avenue des Portes-Rouges · 2000 Neuchâtel · 1 mapped · Cleared the raised bank along the carriageway.
+- [x] Avenue du Mail · 2000 Neuchâtel · 6 mapped · Supported the three affected sections.
 - [ ] Avenue du Premier-Mars · 2000 Neuchâtel · 19 mapped
 - [x] Avenue du Vignoble · 2000 Neuchâtel · 2 mapped · Matched adjoining roads at the vineyard junction.
 - [ ] Chaussée Isabelle-de-Charrière · 2000 Neuchâtel · 1 mapped
@@ -93,7 +93,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Chemin des Ravines · 2034 Peseux · 2 mapped
 - [ ] Chemin des Ravines-Dessus · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin des Ravières · 2000 Neuchâtel · 1 mapped
-- [ ] Chemin des Ribaudes · 2000 Neuchâtel · 2 mapped
+- [x] Chemin des Ribaudes · 2000 Neuchâtel · 2 mapped · Reduced intrusions on both sections.
 - [ ] Chemin des Rochats · 2036 Cormondrèche · 0 mapped
 - [ ] Chemin des Rouillères · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin des Tires · 2034 Peseux · 0 mapped
@@ -195,9 +195,9 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Route de la Pistoule · 2036 Cormondrèche · 0 mapped
 - [ ] Route de la Sauge · 2042 Valangin · 4 mapped
 - [ ] Route des Corteneaux · 2034 Peseux · 0 mapped
-- [ ] Route des Falaises · 2000 Neuchâtel · 22 mapped
+- [x] Route des Falaises · 2000 Neuchâtel · 22 mapped · Corrected eleven affected sections and their junctions.
 - [ ] Route des Gorges-du-Seyon · 2000 Neuchâtel · 2 mapped
-- [ ] Route des Gouttes-d'Or · 2000 Neuchâtel · 0 mapped
+- [ ] Route des Gouttes-d'Or · 2000 Neuchâtel · 0 mapped · Improved two sections named Route des Gouttes d'Or. Check remaining intrusions.
 - [ ] Route des Jopesses · 2036 Cormondrèche · 0 mapped
 - [ ] Route des Longschamps · 2000 Neuchâtel, 2068 Hauterive NE · 2 mapped
 - [ ] Route des Niclaudes · 2036 Cormondrèche · 0 mapped
@@ -254,12 +254,12 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [x] Rue de Comba-Borel · 2000 Neuchâtel · 2 mapped · Kept the downhill lane above the bank.
 - [ ] Rue de Corcelles · 2034 Peseux · 0 mapped
 - [ ] Rue de Flandres · 2000 Neuchâtel · 1 mapped
-- [ ] Rue de Fontaine-André · 2000 Neuchâtel · 5 mapped
+- [x] Rue de Fontaine-André · 2000 Neuchâtel · 5 mapped · Reduced intrusions by the station.
 - [x] Rue de Gibraltar · 2000 Neuchâtel · 9 mapped · Connected both crossings and restored the footbridge.
 - [x] Rue de Grise-Pierre · 2000 Neuchâtel · 4 mapped · Connected the lower road beneath both decks.
 - [ ] Rue de Jolimont · 2000 Neuchâtel · 2 mapped
 - [ ] Rue de Maillefer · 2000 Neuchâtel · 8 mapped
-- [ ] Rue de Monruz · 2000 Neuchâtel · 5 mapped
+- [x] Rue de Monruz · 2000 Neuchâtel · 5 mapped · Restored continuous asphalt on two sections.
 - [ ] Rue de Neuchâtel · 2034 Peseux · 2 mapped
 - [ ] Rue de Pain-Blanc · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de Porcena · 2035 Corcelles NE · 0 mapped
@@ -292,7 +292,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue de la Croix · 2035 Corcelles NE · 0 mapped
 - [ ] Rue de la Cure · 2035 Corcelles NE · 0 mapped
 - [x] Rue de la Côte · 2000 Neuchâtel · 3 mapped · Reduced the cross slope along all three sections.
-- [ ] Rue de la Dîme · 2000 Neuchâtel · 7 mapped
+- [x] Rue de la Dîme · 2000 Neuchâtel · 7 mapped · Matched the hillside and eased the transition to the grid edge.
 - [ ] Rue de la Gare · 2034 Peseux, 2035 Corcelles NE · 0 mapped
 - [ ] Rue de la Main · 2000 Neuchâtel · 1 mapped
 - [ ] Rue de la Maladière · 2000 Neuchâtel · 2 mapped
