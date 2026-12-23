@@ -111,17 +111,23 @@ try{
  ecluse(g);
  godetSurface(g);
  const {CameraGround}=await load('cameraGround');
- const {roadCuts,cutPositions}=await load('rail');
+ const {roadCuts,cutPositions,railCut,cutting,eastCut}=await load('rail');
  const refined=new CameraGround();
- for(const t of [g.terrain,g.coreTerrain,...g.districts]){
+ // Register the same surfaces, in the same order, as the viewer.
+ function register(t,core){
   const xyz=new Float32Array(t.heights.length*3);
   t.heights.forEach((h,i)=>{
-   const x=t.minX+i%t.columns*t.width/(t.columns-1),z=t.minZ+Math.floor(i/t.columns)*t.depth/(t.rows-1);
-   xyz[3*i+1]=t===g.coreTerrain?sampleHeight(g,x,z,true):h-429;
+   const x=Math.fround(i%t.columns*t.width/(t.columns-1)-t.width/2)+t.minX+t.width/2;
+   const z=Math.fround(Math.floor(i/t.columns)*t.depth/(t.rows-1)-t.depth/2)+t.minZ+t.depth/2;
+   xyz[3*i+1]=core?sampleHeight(g,x,z,true):t.waterMask?.[i]?Math.min(h-429,-.7):h-429;
   });
   refined.add(t,xyz);
  }
+ for(const t of g.districts)register(t,true);
+ register(g.terrain,false);
  for(const cut of roadCuts)refined.add(cut,cutPositions(cut,refined));
+ for(const area of [cutting,eastCut])register(railCut(g,refined,area),false);
+ register(g.coreTerrain,true);
  const ground={height:(x,z)=>g.hill&&x>=g.hill.minX&&x<=g.hill.minX+g.hill.width&&
   z>=g.hill.minZ&&z<=g.hill.minZ+g.hill.depth?sampleHeight(g,x,z,true):refined.height(x,z)};
  if(process.argv[2])for(const {id,points} of g.roads)profiles.set(id,profile(points,ground));
@@ -135,6 +141,23 @@ try{
  const bridges=roads.getObjectByName('Railway bridges and portals');
  const {westBridges}=await load('places/westBridges');
  const decks=westBridges(g,ground);
+ // Both branches must reach the top of the Tivoli abutment. The
+ // district floor at Battieux is about six metres below the deck.
+ for(const [x,z,h] of [[-1951.65,859.05,27.5],[-1955.88,851.13,28.4],[-1957.53,864.35,27.5]]){
+  const ray=new Raycaster(new Vector3(x,100,z),new Vector3(0,-1,0));
+  assert.ok(Math.abs(ray.intersectObject(roads,false)[0]?.point.y-h)<.15,`Tivoli approach at ${x}`);
+ }
+ // Chemin des Mulets crosses the railway and then passes under a road.
+ // A top-only ray would mistake the second deck for a jump in the lane.
+ for(const [x,z,y] of [[2103,-1403,31.62],[2110,-1403,30.76]]){
+  const ray=new Raycaster(new Vector3(x,100,z),new Vector3(0,-1,0));
+  const hits=ray.intersectObject(roads,false);
+  assert.ok(hits.some(h=>Math.abs(h.point.y-y)<.2)&&ground.height(x,z)<y,`Lower lane at ${x}`);
+  if(x===2110)assert.ok(hits.some(h=>Math.abs(h.point.y-39.5)<.2),'Upper road above Mulets');
+ }
+ const mulets=new Raycaster(new Vector3(1894.45,100,-1330),new Vector3(0,-1,0));
+ assert.ok(Math.abs(mulets.intersectObject(decks,false)[0]?.point.y-43.49)<.2&&
+  ground.height(1894.45,-1330)<36,'Mulets railway crossing');
  // Sample both Parcs lanes, including the section handed to the slab,
  // and the Évole deck through its transition onto the painted sheet.
  for(const id of [462387173,1291294360,865754561,43141411]){

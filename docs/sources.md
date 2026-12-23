@@ -170,6 +170,20 @@ Next are Rue des Berthoudes (37139675), Rue Matthias-Hipp (47279782,
 in-grid portion of Route de Neuchâtel (375524289). At the Mulets overpass,
 the existing rim plane carries the kerb past the oblique edge of the cut.
 The short deck itself retains its original grade.
+Further east the railway bank previously covered part of the lower
+lane. Within the existing 2.5 m cutting grid, approximate the lane
+using the surveyed centre near (2105, −1405) at 460.13 m LN02 and
+the 8.4% fall towards (2117, −1401). Stop at the rail-side edge
+of the lane. The upper road here is a separate surface.
+
+At the western Tivoli abutment the valley grid drops about 6 m
+below the junction. Carry Rue des Battieux (157637741) and Rue
+Guillaume-Farel (32795606) over the grid to the existing deck.
+Use the survey along both streets. Approximate the last three
+Battieux heights, the upper Farel endpoint and the short Tivoli
+link (40704990) to meet the 456.40–456.46 m LN02 approach including
+the asphalt offset. The low Farel endpoint uses the district surface
+at 440.98 m LN02. The fitting script includes these adjustments.
 
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys

@@ -61,6 +61,17 @@ def road_height(road, i):
         dx, dz = np.subtract(p[i+1], p[i-1])
         scale = 2 / np.hypot(dx, dz)
         x, z = x - dz * scale, z + dx * scale
+    # Tie the survey to the modelled Tivoli slab. Allow for the road
+    # surface offset and ease down to the adjoining district at Farel.
+    if road['id'] == 157637741 and i >= len(p) - 3:
+        return [27.85, 27.55, 27.33][i - len(p) + 3]
+    if road['id'] == 40704990:
+        return [27.25, 27.33][i]
+    if road['id'] == 32795606:
+        if i == 0:
+            return 11.98
+        if i == len(p) - 1:
+            return 27.31
     return round(survey(x, z) - city['origin'][2], 2)
 
 

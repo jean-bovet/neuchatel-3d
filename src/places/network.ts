@@ -50,7 +50,8 @@ export function network(g:Geography,ground:CameraGround,batch:Batch,audit?:Audit
  const {positions,colors,edges,indices}=batch;
  const ways=new Map<number,Way>(),nodes=new Map<string,Arm[]>(),radii=new Map<string,number>();
  const paving=new Pavements();
- const excluded=(r:Road,x:number,z:number)=>onPourtalesSheet(r.id!,z)||
+ // Carry both approaches to the Tivoli abutment above the valley floor.
+ const excluded=(r:Road,x:number,z:number)=>r.id===157637741&&z>825||r.id===32795606&&z<875?false:onPourtalesSheet(r.id!,z)||
   (!protectedWest.has(r.id!)&&g.districts?.some(t=>inside(t,x,z,3)));
  for(const source of g.roads){
   // The shared Parcs slab already covers the final segment. Avoid

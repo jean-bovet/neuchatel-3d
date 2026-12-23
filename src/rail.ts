@@ -169,8 +169,10 @@ export function railCut(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGr
    Math.min(branch&&x>1700?(4.8+widening*1.65-distance)/1.5:(6-distance)/2.5,edge/20,branch?1:(1750-x)/50);
   // The Bern line descends separately under the two road decks.
   const profile=west?46.1+.002*(z-120):branch?35.5+Math.max(.034*(1895-x),.016*(x-1895)):48.5;
+  // Lower lane of Chemin des Mulets, approaching the eastern bridge.
   const bank=west?h:rimHeight(x,z,h);
-  heights.push(429+bank+Math.max(0,Math.min(1,weight))*(profile-bank));
+  const lane=x>=2085&&x<2110&&z<=-1402.5&&Math.abs(z+1405-.26*(x-2105))<6;
+  heights.push(429+(lane?31.13-.084*(x-2105):bank+Math.max(0,Math.min(1,weight))*(profile-bank)));
  }
  return {...area,columns,rows,heights};
 }
