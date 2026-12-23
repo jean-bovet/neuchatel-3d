@@ -132,8 +132,8 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [x] Chemin du Soleil · 2000 Neuchâtel · 1 mapped · Reduced the tilt beside the steps.
 - [ ] Chemin du Sordet · 2000 Neuchâtel · 3 mapped
 - [ ] Chemin du Stand · 2042 Valangin · 1 mapped
-- [ ] Chemin du Verger au Renard · 2000 Neuchâtel · 1 mapped
-- [ ] Chemin-Vieux · 2000 Neuchâtel · 1 mapped
+- [x] Chemin du Verger au Renard · 2000 Neuchâtel · 1 mapped · Smoothed the climb.
+- [x] Chemin-Vieux · 2000 Neuchâtel · 1 mapped · Reduced the tilt beside Rue Martenet.
 - [ ] Cité-Suchard · 2000 Neuchâtel · 1 mapped
 - [ ] Cité-de-l'Ouest · 2000 Neuchâtel · 2 mapped
 - [ ] Croix-du-Marché · 2000 Neuchâtel · 0 mapped
@@ -221,7 +221,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue Erhard-Borel · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Ernest-Roulet · 2034 Peseux · 0 mapped
 - [ ] Rue Fleury · 2000 Neuchâtel · 1 mapped
-- [ ] Rue Frédéric-Carl-de-Marval · 2000 Neuchâtel · 2 mapped
+- [x] Rue Frédéric-Carl-de-Marval · 2000 Neuchâtel · 2 mapped · Reduced the tilt on both sections.
 - [ ] Rue Gabriel-Lory · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Georges-Auguste-Matile · 2000 Neuchâtel · 6 mapped
 - [ ] Rue Guillaume-Farel · 2000 Neuchâtel · 2 mapped
@@ -237,7 +237,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue Louis-d'Orléans · 2000 Neuchâtel · 1 mapped
 - [ ] Rue Léon-Berthoud · 2000 Neuchâtel · 0 mapped
 - [ ] Rue Marie-de-Nemours · 2000 Neuchâtel · 1 mapped
-- [ ] Rue Martenet · 2000 Neuchâtel · 3 mapped
+- [x] Rue Martenet · 2000 Neuchâtel · 3 mapped · Improved the main approach. A steep bank remains.
 - [x] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped · Smoothed the longitudinal grade. Some lateral tilt remains.
 - [ ] Rue Nicole · 2035 Corcelles NE · 0 mapped
 - [ ] Rue Paul-Bouvier · 2000 Neuchâtel · 1 mapped
@@ -323,7 +323,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue des Deurres · 2000 Neuchâtel, 2034 Peseux · 3 mapped
 - [ ] Rue des Draizes · 2000 Neuchâtel · 3 mapped
 - [ ] Rue des Epancheurs · 2000 Neuchâtel · 2 mapped
-- [ ] Rue des Fahys · 2000 Neuchâtel · 2 mapped
+- [x] Rue des Fahys · 2000 Neuchâtel · 2 mapped · Smoothed the eastern section.
 - [ ] Rue des Fausses-Brayes · 2000 Neuchâtel · 4 mapped
 - [ ] Rue des Granges · 2034 Peseux · 0 mapped
 - [ ] Rue des Guches · 2034 Peseux · 0 mapped
@@ -387,7 +387,7 @@ Source: [Official directory of streets](https://www.swisstopo.admin.ch/de/amtlic
 - [ ] Rue du Vauseyon · 2000 Neuchâtel · 8 mapped
 - [ ] Rue du Verger · 2034 Peseux · 0 mapped
 - [ ] Rue du Verger-Rond · 2000 Neuchâtel · 3 mapped
-- [ ] Rue du Vully · 2000 Neuchâtel · 2 mapped
+- [x] Rue du Vully · 2000 Neuchâtel · 2 mapped · Reduced cross slopes on both sections.
 - [ ] Rue à Bon · 2035 Corcelles NE · 0 mapped
 - [ ] Rue à Jean · 2035 Corcelles NE · 0 mapped
 - [ ] Ruelle Bellevaux · 2000 Neuchâtel · 1 mapped

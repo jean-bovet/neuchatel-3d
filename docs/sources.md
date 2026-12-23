@@ -158,6 +158,11 @@ in-grid portion of Route de Neuchâtel (375524289). At the Mulets overpass,
 the existing rim plane carries the kerb past the oblique edge of the cut.
 The short deck itself retains its original grade.
 
+Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
+(37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
+(26211760), Rue Martenet (44680235) and Chemin-Vieux (44680234).
+The last two share a bank and should be checked together.
+
 ## Old town streets
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
