@@ -1,7 +1,7 @@
 # Harbour observations
 
 References checked 22 December 2026. No photography is distributed with the
-model. See [Le Port](le-port.md) for the mapped axes and [licences](../LICENSES.md)
+model. See [Le Port](le-port.md) for the mapped axes and [licences](../../LICENSES.md)
 for the underlying map and survey data.
 
 * [SWISSIMAGE © swisstopo](https://map.geo.admin.ch/#/map?center=2561680,1204490&z=19&bgLayer=ch.swisstopo.swissimage)

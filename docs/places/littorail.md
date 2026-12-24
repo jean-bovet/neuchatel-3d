@@ -30,7 +30,7 @@ the bay landmark curve intact.
 * [Place Pury photographs](https://www.tramsandtrains.de/schweiz/neuchatel/index.php),
   [Serrières](https://www.photos-neuch.net/Neuch/littorail.html),
   [Port-de-Serrières](https://tundria.com/trams/CHE/Neuchatel-2023.php)
-  and the [Évole yard references](sources.md) inform the platform edging
+  and the [Évole yard references](../sources.md) inform the platform edging
   and overhead equipment. No reference images are distributed.
 
 ## Limits

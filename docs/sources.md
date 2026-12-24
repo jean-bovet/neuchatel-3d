@@ -82,14 +82,14 @@ The viewer renders 3,863 buildings using Swiss survey geometry. It processes LV9
 
 Each note records the measurements, interpretations and references for one place.
 
-- [Bellevaux roads](bellevaux.md)
-- [Gare de Neuchâtel](gare.md)
-- [La Maladière](maladiere.md)
-- [Collège du Mail](le-mail.md)
-- [Le Port](le-port.md)
-- [Les Parcs and Valangines](les-parcs.md)
-- [Place Pury](place-pury.md)
-- [Serrières](serrieres.md)
+- [Bellevaux roads](places/bellevaux.md)
+- [Gare de Neuchâtel](places/gare.md)
+- [La Maladière](places/maladiere.md)
+- [Collège du Mail](places/le-mail.md)
+- [Le Port](places/le-port.md)
+- [Les Parcs and Valangines](places/les-parcs.md)
+- [Place Pury](places/place-pury.md)
+- [Serrières](places/serrieres.md)
 
 The other places are described below.
 

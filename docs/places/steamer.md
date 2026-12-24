@@ -14,7 +14,7 @@ two harbour arms. The existing [model and sources](le-port.md) supply the
 dimensions and livery. The steamer now moves independently of the decks.
 The adjacent launch stays moored. Mapped shoreline and pier axes are
 © OpenStreetMap contributors, with local coordinates in metres as described
-in [the data credits](../LICENSES.md).
+in [the data credits](../../LICENSES.md).
 
 The route is illustrative. It starts on the third pier's axis offset 8.1 m
 toward the fourth. After 60 m straight ahead it curves into the channel at

@@ -2,7 +2,7 @@ import * as T from 'three';
 import {type Kit, type XY, glass, iron} from './shared/kit';
 import {front} from './shared/craft';
 
-// See docs/duerrenmatt.md for the relationship between terrace and terrain.
+// See docs/places/duerrenmatt.md for the relationship between terrace and terrain.
 const floor = 142.65,
  metal = 0x353e49,
  white = 0xf2eee2,

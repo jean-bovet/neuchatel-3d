@@ -323,7 +323,7 @@ export function terreaux(k: Kit) {
   });
 }
 // Three glazed bays behind the stone returns. The court rises to the
-// threshold at about 18.8 m. Dimensions from photos, see docs/nature.md.
+// threshold at about 18.8 m. Dimensions from photos, see docs/places/nature.md.
 function museumEntry(k: Kit, w: number) {
  const mid = w / 2,
   frame = 0x51493d;

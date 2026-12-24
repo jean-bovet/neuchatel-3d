@@ -1,6 +1,6 @@
 # Continuing the Neuchâtel street review
 
-Read [issue #70](https://github.com/jean-bovet/neuchatel-3d/issues/70) for the current priority and latest measurements. Open the [street checklist](street-checklist.md) to find the next unfinished section. If either document is missing, check the issue for the worktree or branch that contains the ongoing review. Check `git status --short --branch` before editing and preserve work already in progress.
+Read [issue #70](https://github.com/jean-bovet/neuchatel-3d/issues/70) for the current priority and latest measurements. Open the [street checklist](notes/street-checklist.md) to find the next unfinished section. If either document is missing, check the issue for the worktree or branch that contains the ongoing review. Check `git status --short --branch` before editing and preserve work already in progress.
 
 Follow the [project instructions](../AGENTS.md), [contribution guide](contributing.md#roads) and [development notes](development.md). For work shared across agents, follow the [orchestration guide](orchestration.md).
 

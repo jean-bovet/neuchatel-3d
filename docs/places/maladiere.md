@@ -8,7 +8,7 @@ The local pitch frame starts at LV95 E 2 562 388.1 N 1 205 020.4. Its lo
 
 SWISSIMAGE 2024 (EPSG:2056, © swisstopo free geodata) checked the east esplanade paving width and the shopping/socle alignment on the south façade. A LV95 crop is kept outside the repository with the other reference downloads.
 
-The [City project report](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/votre_commune/cg_rapports_objets/imported/2003/36_Maladiere.pdf#page=10) describes the red stadium behind a reflective skin. [Betelec’s project sheet](https://betelec.ch/wp-content/uploads/references/reference-complexe-la-maladiere-neuchatel.pdf) shows the centre name and describes the shopping floors and six gymnasiums. [Montana Systèmes](https://www.montana-ag.ch/fr/references/Stade-de-la-Maladiere_2357) documents roughly 2 200 m² of perforated HOLORIB® cladding in RAL 3020 on the bowl. GD Architectes ([project page](https://gd-archi.ch/realisation/stade-de-la-maladiere/)) and the 2007 press coverage in *Le Temps* describe the inox-and-glass socle and perforated metal upper shell. The [city stadium reference](sources.md#modern-landmarks) informs the bowl. Implementation files:
+The [City project report](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/votre_commune/cg_rapports_objets/imported/2003/36_Maladiere.pdf#page=10) describes the red stadium behind a reflective skin. [Betelec’s project sheet](https://betelec.ch/wp-content/uploads/references/reference-complexe-la-maladiere-neuchatel.pdf) shows the centre name and describes the shopping floors and six gymnasiums. [Montana Systèmes](https://www.montana-ag.ch/fr/references/Stade-de-la-Maladiere_2357) documents roughly 2 200 m² of perforated HOLORIB® cladding in RAL 3020 on the bowl. GD Architectes ([project page](https://gd-archi.ch/realisation/stade-de-la-maladiere/)) and the 2007 press coverage in *Le Temps* describe the inox-and-glass socle and perforated metal upper shell. The [city stadium reference](../sources.md#modern-landmarks) informs the bowl. Implementation files:
 
 | Module | Measured | Inferred |
 | --- | --- | --- |
@@ -21,4 +21,4 @@ The north approach follows OpenStreetMap footway 948721160 and its spur 99533193
 
 ## Reference photograph
 
-For colour and esplanade scale, [Stade de la Maladière Esplanade](https://commons.wikimedia.org/wiki/File:Stade_de_la_Maladi%C3%A8re_Esplanade.jpg) by 1904.CC (28 April 2022, CC BY 4.0) at 46° 59′ 43.48″ N, 6° 56′ 44.95″ E, heading 343°. The photograph served as a visual reference and remains outside the release. See [data rights](../LICENSES.md).
+For colour and esplanade scale, [Stade de la Maladière Esplanade](https://commons.wikimedia.org/wiki/File:Stade_de_la_Maladi%C3%A8re_Esplanade.jpg) by 1904.CC (28 April 2022, CC BY 4.0) at 46° 59′ 43.48″ N, 6° 56′ 44.95″ E, heading 343°. The photograph served as a visual reference and remains outside the release. See [data rights](../../LICENSES.md).

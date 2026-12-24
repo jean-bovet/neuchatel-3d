@@ -1,6 +1,6 @@
 # From Place des Halles to Rue du Coq-d’Inde
 
-The west cafés lead around the gable into the first block of Rue du Coq-d’Inde. The frontage and door bays follow the existing swissBUILDINGS3D wall segments. I checked the street names and approach against the [swisstopo address directory](https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses) in the viewer and the [mapped square](https://www.openstreetmap.org/way/26203788) in its historic surfaces extract. © swisstopo and © OpenStreetMap contributors. See [data rights](../LICENSES.md).
+The west cafés lead around the gable into the first block of Rue du Coq-d’Inde. The frontage and door bays follow the existing swissBUILDINGS3D wall segments. I checked the street names and approach against the [swisstopo address directory](https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses) in the viewer and the [mapped square](https://www.openstreetmap.org/way/26203788) in its historic surfaces extract. © swisstopo and © OpenStreetMap contributors. See [data rights](../../LICENSES.md).
 
 ## Visual references
 

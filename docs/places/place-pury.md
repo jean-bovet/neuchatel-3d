@@ -4,7 +4,7 @@ Start at [the square](http://127.0.0.1:5173/#pury). Compare [the trolleybus](htt
 
 ## Survey and interpretation
 
-Coordinates are metres east and south of LV95 E 2,561,200 N 1,204,500. Local heights use LN02 with 429 m subtracted. The [map and survey terms](../LICENSES.md) cover the existing OpenStreetMap and swisstopo data.
+Coordinates are metres east and south of LV95 E 2,561,200 N 1,204,500. Local heights use LN02 with 429 m subtracted. The [map and survey terms](../../LICENSES.md) cover the existing OpenStreetMap and swisstopo data.
 
 - The east terrace follows the four swissBUILDINGS3D wall segments between (66.88, 5.33) and (78.15, 43.35). The display bays share the existing façade spacing. Each shop threshold samples the local terrain separately. Awnings, ironwork, colours, trades and stock are illustrative.
 - The south fronts use the measured walls E71657 and 14B2FA. The existing five-bay treatment draws on [SD Construction’s Place Pury 13 project](https://www.sdconstruction.ch/projet/neuchatel-place-pury-13/). The arch surrounds, door fittings, displays and lanterns are original interpretations. No imagery is included.

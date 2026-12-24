@@ -4,7 +4,7 @@ import {cylinder, unitBox} from './shared/batch';
 
 // Piscines and Port du Nid-du-Crô. Plan positions are traced on the 2023
 // SWISSIMAGE 10 cm flight. Heights, colours and fittings follow the 2024
-// photographs listed in docs/nid-du-cro.md and are estimates.
+// photographs listed in docs/places/nid-du-cro.md and are estimates.
 const concrete = 0xc6bca6,
  tower = 0xb5ab98,
  water = 0x2f9fd0,

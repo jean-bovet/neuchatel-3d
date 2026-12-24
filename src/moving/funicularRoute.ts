@@ -1,5 +1,5 @@
 // Metres north of the La Coudre portal, metres above the scene datum.
-// Fitted to the rendered triangles. See docs/funicular.md.
+// Fitted to the rendered triangles. See docs/places/funicular.md.
 const profile = [
  [0, 87.6],
  [22, 90.9],

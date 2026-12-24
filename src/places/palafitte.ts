@@ -3,7 +3,7 @@ import {type Kit, type XY, iron, glass} from './shared/kit';
 import {front} from './shared/craft';
 
 // Hôtel Palafitte. Sources, measurements and guesses are listed in
-// docs/palafitte.md. Rear thresholds and orientations were traced on
+// docs/places/palafitte.md. Rear thresholds and orientations were traced on
 // SWISSIMAGE in LV95, as half-metre samples from E2563840 N1206130.
 // The first three rows stand in the lake, the last three on the shore.
 const rows = [

@@ -14,4 +14,4 @@ The [City journal, 25 January 2023](https://www.neuchatelville.ch/fileadmin/site
 
 Glazing divisions, canopy, lettering, steps, rails, games, benches and individual trees are original visual estimates. The paths meet the existing street network near Avenue de Bellevaux and the access lane along Chemin des Mulets (OpenStreetMap ways 39727171, 1185076014 and 32479119). Paving follows the regional 20 m terrain triangles beyond the fine Bellevaux grid. Thresholds, slopes and routes are approximate. Neighbouring housing and the buildings across the road retain their existing detail.
 
-See [data rights](../LICENSES.md) for swisstopo and OpenStreetMap credits. The map source download includes the local geometry modules. No reference images or plans are distributed.
+See [data rights](../../LICENSES.md) for swisstopo and OpenStreetMap credits. The map source download includes the local geometry modules. No reference images or plans are distributed.

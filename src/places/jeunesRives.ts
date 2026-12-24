@@ -3,7 +3,7 @@ import {front} from './shared/craft';
 import {walk} from './shared/ground';
 import {iron, type Kit} from './shared/kit';
 
-// Approximate sections and fittings, see docs/jeunes-rives.md.
+// Approximate sections and fittings, see docs/places/jeunes-rives.md.
 export function beachPark(k: Kit) {
  front(k, [879, -172], [795, -86], length => {
   // Broad lower landing and three pale seating steps with expansion joints.

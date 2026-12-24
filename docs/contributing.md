@@ -37,6 +37,7 @@ Three things stay as they are.
 | `src/moving/` | Trains, trams, buses, boats and people |
 | `src/rendering/` | Light, sky, water, reflection and drawing |
 | `scripts/` | Build steps, data preparation and `npm run check` |
+| `docs/` | Guides; notes on places in `places/`, logs of experiments and the street checklist in `notes/` |
 | `tests/unit/` | Tests that need no browser |
 | `tests/browser/` | Tests that open the built city; they need a graphics chip |
 
@@ -45,7 +46,7 @@ Three things stay as they are.
 1. Find or open a GitHub issue. Say what you will add and which views show it.
 2. Branch from `main`. Run `npm ci`, `npx playwright install chromium`, `npm run build` and `npm test` once before changing anything, on a computer with a graphics chip. Keep the printed numbers and capture the views you will change. They are your "before".
 3. Make the change. The sections below list the files for each kind.
-4. Record where it comes from. Put the measurements, the interpretations and the reference links in [sources.md](sources.md) or in the note of that place. Mark an approximation in the code with a one-line comment that uses a word such as "interpreted", "approximate" or "inferred".
+4. Record where it comes from. Put the measurements, the interpretations and the reference links in [sources.md](sources.md) or in the note of that place in [`places/`](places). Mark an approximation in the code with a one-line comment that uses a word such as "interpreted", "approximate" or "inferred".
 5. Build and test again. Look at the result on desktop and as a phone, in light and dark.
 6. Fill in the [before and after table](#what-to-measure) and post it in the issue.
 7. Add the change to the [What's new list](#whats-new) when a visitor can see it.
@@ -185,7 +186,7 @@ Two things still live in shared files: a new translated word in `src/app/locale.
 
 Roads are drawn in three ways. Know which one covers your street before changing it.
 
-1. **Graded sheets with a mask.** A neighbourhood's ground is graded from the centreline heights, and one mask stores asphalt, gutter and paint. This is the most detailed way. The code is `src/places/bellevaux.ts`, and [Bellevaux roads](bellevaux.md) records the first one.
+1. **Graded sheets with a mask.** A neighbourhood's ground is graded from the centreline heights, and one mask stores asphalt, gutter and paint. This is the most detailed way. The code is `src/places/bellevaux.ts`, and [Bellevaux roads](places/bellevaux.md) records the first one.
 2. **The city-wide network.** Every other mapped street is a ribbon with kerbs, drawn by `src/roads/network.ts` with no mask.
 3. **Older painted sheets** in the centre: `streets.ts` with `lanes.json`, and `giratoires.ts` for roundabouts.
 

@@ -141,7 +141,7 @@ also extend beyond the extract.
 - [x] Chemin du Gîte · 2034 Peseux · 1 mapped · Levelled across the slope.
 - [x] Chemin du Joran · 2000 Neuchâtel · 1 mapped · Raised the asphalt through the bend.
 - [ ] Chemin du Paradis · 2036 Cormondrèche · 0 mapped
-- [x] Chemin du Pertuis-du-Sault · 2000 Neuchâtel · 13 mapped · Railway passage restored, see [sources](sources.md). Followed the survey uphill of it.
+- [x] Chemin du Pertuis-du-Sault · 2000 Neuchâtel · 13 mapped · Railway passage restored, see [sources](../sources.md). Followed the survey uphill of it.
 - [x] Chemin du Petit-Catéchisme · 2000 Neuchâtel · 3 mapped · Restored the short bridge across the cut and tied it to the approaches.
 - [x] Chemin du Petit-Pontarlier · 2000 Neuchâtel · 3 mapped · Reduced the steep lateral tilt along the main section.
 - [ ] Chemin du Pré-Girard · 2067 Chaumont · 0 mapped

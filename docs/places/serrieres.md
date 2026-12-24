@@ -4,7 +4,7 @@ Start at [Suchard](http://127.0.0.1:5173/#suchard) on the high road, descend int
 
 ## What the measurements establish
 
-Coordinates are local metres east and south of LV95 E 2,561,200 N 1,204,500. Add 429 m to local heights for elevations in LN02. See [data rights](../LICENSES.md) for © swisstopo and © OpenStreetMap contributors.
+Coordinates are local metres east and south of LV95 E 2,561,200 N 1,204,500. Add 429 m to local heights for elevations in LN02. See [data rights](../../LICENSES.md) for © swisstopo and © OpenStreetMap contributors.
 
 - The swissBUILDINGS3D walls and roof triangles of C0A015B5 give the west eave a rise of 0.50 m from (−1935.74, 809.38) to (−1921.52, 827.21). The ridge reaches roughly 467.6 m LN02 and the tower apex 470.7 m. The upstream wing 3E62E68A has a river-facing eave at 465.75 m. Bay spacing, segmental heads, steel casements, loading doors, rainwater pipes and roof trims are interpretations. SWISSIMAGE was used to check the relative positions of roof breaks, water and decks.
 - The four centreline points follow [La Serrière, way 40703471](https://www.openstreetmap.org/way/40703471) between covered ways 114187554 and 40703478. The 17 December 2026 OSM extract was aligned locally to the upstream service bridge node on 1150178131 using a tangent-plane approximation with LV95 grid convergence. The other bridge endpoint and the high road agree with the bundled projected lines within a few centimetres. Underground reaches are omitted. Water levels, ripples, channel width, retaining walls, coping and the two dark portals are illustrative.
