@@ -5,14 +5,14 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {gzipSync} from 'node:zlib';
 import {budgets} from '../../scripts/budgets.mjs';
+import {gzip} from '../../scripts/gzip.mjs';
 
 // Exercise the actual checker against an isolated, miniature site.
 const checker = fileURLToPath(new URL('../../scripts/check-budgets.mjs', import.meta.url));
 const name = 'phoneWorker-1234_ab-.js';
 const body = 'postMessage(42)';
-const exact = {bytes: body.length, gzip: gzipSync(body, {level: 9}).length};
+const exact = {bytes: body.length, gzip: gzip(body).length};
 function check(t, {files = [name], enabled = true, limits = exact, update = false} = {}) {
  const cwd = mkdtempSync(join(tmpdir(), 'phone-detail-budget-'));
  t.after(() => rmSync(cwd, {recursive: true, force: true}));

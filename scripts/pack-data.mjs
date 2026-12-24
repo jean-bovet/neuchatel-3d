@@ -1,6 +1,7 @@
 import {mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import sharp from 'sharp';
-import {gzipSync, gunzipSync} from 'node:zlib';
+import {gunzipSync} from 'node:zlib';
+import {gzip} from './gzip.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {encodeGrid, encodeBuildings, encodePlants} from './map-encoding.mjs';
@@ -41,7 +42,7 @@ for (const name of names) {
       : name === 'buildings.bin'
         ? encodeBuildings(source, manifest)
         : source;
-  writeFileSync(dir + '/' + name + '.pack', gzipSync(data, {level: 9}));
+  writeFileSync(dir + '/' + name + '.pack', gzip(data));
  }
  const file = prepare ? name + '.pack' : files.find(f => stable('assets/' + f) === 'assets/' + name + '.pack');
  assert.ok(file, name);

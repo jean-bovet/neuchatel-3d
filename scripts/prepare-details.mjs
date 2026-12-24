@@ -1,6 +1,7 @@
 import {createServer} from 'vite';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {gzipSync, gunzipSync} from 'node:zlib';
+import {gunzipSync} from 'node:zlib';
+import {gzip} from './gzip.mjs';
 import {createHash} from 'node:crypto';
 import {Matrix3, Color} from 'three';
 import assert from 'node:assert/strict';
@@ -158,7 +159,7 @@ try {
  }
  const archive = serialize(places);
  // Smaller deflate blocks adapt better to alternating mesh and matrix data.
- const packed = gzipSync(archive, {level: 9, memLevel: 6});
+ const packed = gzip(archive, 6);
  assert.ok(gunzipSync(packed).equals(archive));
  const decoded = unpackArchitecture(archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.length), []);
  function verify(id, kit, prepared) {
@@ -188,7 +189,7 @@ try {
   const kit = originals.get('harbour');
   const detail = encode({...kit, ground: undefined, trees: [], lamps: []});
   const raw = serialize({harbour: detail});
-  const compressed = gzipSync(raw, {level: 9, memLevel: 7});
+  const compressed = gzip(raw, 7);
   const restored = gunzipSync(compressed);
   assert.ok(restored.equals(raw));
   const buffers = [];
@@ -231,7 +232,7 @@ try {
  const ground = unpackArchitecture(mobile.buffer.slice(mobile.byteOffset, mobile.byteOffset + mobile.length), []);
  for (const [id, kit] of originals) if (kit.ground) verify(id, kit.ground, ground[id].ground);
  writeFileSync('.generated/ground.bin', mobile);
- const compressed = gzipSync(mobile, {level: 9, memLevel: 6});
+ const compressed = gzip(mobile, 6);
  assert.ok(gunzipSync(compressed).equals(mobile));
  writeFileSync('.generated/ground.pack', compressed);
 } finally {

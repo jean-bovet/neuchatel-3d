@@ -1,17 +1,6 @@
 import {readFileSync, readdirSync, lstatSync} from 'node:fs';
-import {gzipSync} from 'node:zlib';
-import {
- budgets,
- gate,
- pagesReserve,
- fail,
- report,
- stable,
- update,
- phoneSkies,
- phoneDetail,
- detailScript
-} from './budgets.mjs';
+import {gzip as compress} from './gzip.mjs';
+import {budgets, gate, fail, report, stable, update, phoneSkies, phoneDetail, detailScript} from './budgets.mjs';
 
 // Sizes of the built site. No browser: this also runs in the Pages workflow.
 function dimensions(name, data) {
@@ -51,7 +40,7 @@ for (const entry of readdirSync('dist', {recursive: true}).sort()) {
  if (name in bytes) fail('Two built files share the name ' + name);
  bytes[name] = data.length;
  // Static hosts compress text responses. Data packs are measured as stored.
- if (/\.(js|css|html)$/.test(name)) gzip[name] = gzipSync(data, {level: 9}).length;
+ if (/\.(js|css|html)$/.test(name)) gzip[name] = compress(data).length;
  if (/\.(png|jpe?g|webp|hdr)$/.test(name)) {
   const [w, h] = dimensions(name, data);
   pixels[name] = w * h;
@@ -71,17 +60,8 @@ if (phoneSkies) {
   build.pixels[name] = 2048 * 1024;
  }
 }
-build.bytes = gate('Built file bytes', bytes, 0.02, build.bytes, name =>
- /\.pack$|^\(total\)$/.test(name) ? pagesReserve(name) : 0
-);
-build.gzip = gate(
- 'Compressed script bytes',
- gzip,
- 0.02,
- build.gzip,
- // Pages does not build the optional phone worker: its own limit stays exact.
- name => (name === detailScript ? 0 : pagesReserve(name))
-);
+build.bytes = gate('Built file bytes', bytes, 0.02, build.bytes);
+build.gzip = gate('Compressed script bytes', gzip, 0.02, build.gzip);
 build.pixels = gate('Image pixels', pixels, 0, build.pixels);
 if (!update)
  console.log(

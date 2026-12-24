@@ -41,19 +41,18 @@ test('an update stops at an approved cap and every limit respects its cap', () =
   for (const [key, cap] of Object.entries(caps)) assert.ok(limits[section][key] <= cap, section + ' · ' + key);
 });
 
-// A Node.js with the system zlib keeps a reserve for the slightly larger Pages build.
 test('an update never records a limit that the next check refuses', () => {
  const section = 'Built file bytes',
   key = 'data/geography.json',
   cap = budgets.caps[section][key];
  const run = (value, recording, limits) => {
   const problems = [],
-   next = gate(section, {[key]: value}, 0.02, limits, () => 0.02, recording, problems);
+   next = gate(section, {[key]: value}, 0.02, limits, recording, problems);
   return {next, problems};
  };
- for (const value of [Math.floor(cap * 0.97), Math.floor(cap / 1.02), Math.floor(cap * 0.99), cap, cap + 1]) {
+ for (const value of [Math.floor(cap * 0.97), Math.floor(cap * 0.99), cap, cap + 1]) {
   const {next, problems} = run(value, true, {[key]: Math.floor(cap * 0.96)});
-  if (value * 1.02 > cap) assert.match(problems.join(), /exceeds the approved cap/);
+  if (value > cap) assert.match(problems.join(), /exceeds the approved cap/);
   else assert.deepEqual([problems, run(value, false, next).problems], [[], []], String(value));
  }
 });

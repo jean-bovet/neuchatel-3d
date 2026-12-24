@@ -12,7 +12,7 @@ The [first overnight comparison](https://github.com/jean-bovet/neuchatel-3d/issu
 - In `network.ts`, use `level` and `flank` for the centre and edges of a road section. They look each height up once. Settle `rim` before anything else reads the edges, or update both edges with it.
 - Use `smoothNormals` or `floatNormals` from `vertexStorage.ts` for large indexed surfaces.
 
-The original baseline is `0a6652a`. Budgets do not catch slower startup, so compare it after adding cuts, profiles or per-vertex work. Build both versions with the Node.js 22 from nodejs.org. Homebrew's Node.js packs the data differently and can fail the size check. Load each build in turn at least six times on a quiet machine, reversing the order every round, and compare the `city-streets-time` measure as well as the first frame. That stage shows a change of 10 ms that the first frame hides. Compare medians and ranges separately for desktop and emulated phone. Record startup bytes and settled rendering counts as well. Keep the budgets unchanged.
+The original baseline is `0a6652a`. Budgets do not catch slower startup, so compare it after adding cuts, profiles or per-vertex work. Load each build in turn at least six times on a quiet machine, reversing the order every round, and compare the `city-streets-time` measure as well as the first frame. That stage shows a change of 10 ms that the first frame hides. Compare medians and ranges separately for desktop and emulated phone. Record startup bytes and settled rendering counts as well. Keep the budgets unchanged.
 
 When a change should not alter the picture, fix the `Math.random` seed before comparing screenshots. Ambient occlusion uses it for noise on desktop.
 
