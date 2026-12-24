@@ -118,9 +118,6 @@ export function platform(k: Kit, [x, z]: XY, [endX, endZ]: XY, side: 1 | -1) {
  const mark = (u: number, v: number, length: number, width: number, color: number) =>
   strip(k, point(u - length / 2, v), point(u + length / 2, v), width, color, 0.328);
  boardingEdge(k, ...point(-17, 0), yaw, 34, side);
- for (const u of [-17, 17]) {
-  for (let j = -5; j <= 5; j++) mark(u, j * 0.94, 3.25, 0.46, 0xe8c650);
- }
  for (let i = -2; i <= 2; i++) mark(i * 6, 0, 3, 0.15, 0xe3dac7);
  for (let i = -6; i <= 6; i++) mark(i * 1.48, 4.57, 0.89, 0.16, 0xeac45f);
 

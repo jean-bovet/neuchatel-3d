@@ -145,14 +145,7 @@ function street(k: Kit) {
  ];
  walk(k, lane(0), 7.2, 0x606365, 0.28, 'asphalt');
  for (const d of [-3.5, 3.5]) walk(k, lane(d), 0.14, cream, 0.32);
- // The two pedestrian routes flank the long row of clipped trees.
- for (const u of [-39, 36]) {
-  for (let i = -4; i <= 4; i++) {
-   const x = u + i * 0.84,
-    d = 10 + (u < 0 ? (x + 24) * 0.08 : (x + 9) / 63);
-   strip(k, forecourt(x, d - 3.38), forecourt(x, d + 3.38), 0.44, 0xe3bc51, 0.35);
-  }
- }
+ // No painted crossing here: the orthophoto shows parking bays only.
  // Pollarded crowns run along the kerb, leaving the shop doors visible.
  const crown = new T.IcosahedronGeometry(1, 1),
   tuft = new T.IcosahedronGeometry(1);

@@ -195,8 +195,9 @@ export function westStreets(g: Geography) {
  );
  s.ctx.lineCap = 'butt';
  for (let i = 0; i < 5; i++) {
-  const x = -2136 + i * 0.96,
-   z = 936.6 - i * 0.37;
+  // Centred on the bars of the SWISSIMAGE orthophoto, at the footpath.
+  const x = -2129.5 + i * 0.96,
+   z = 933.2 - i * 0.37;
   s.line(
    [
     [x - 1.2, z - 3.1],

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit, iron, stone} from './shared/kit';
+import {type Kit, type XY, iron, stone} from './shared/kit';
 import {strip, walk} from './shared/ground';
 import {platform} from './puryPlatforms';
 import {puryLane} from '../roads/centralRoads';
@@ -37,6 +37,32 @@ export function pury(k: Kit) {
   0.28,
   'asphalt'
  );
+ // Asphalt under the measured length of the crossings around the square,
+ // where the modelled carriageway is narrower than the painted bars. Ends
+ // read from the swisstopo SWISSIMAGE orthophoto, to about half a metre.
+ for (const [a, b] of [
+  [
+   [12.4, 89.9],
+   [27.3, 89.2]
+  ],
+  [
+   [-30.5, 24.95],
+   [-20.3, 28.65]
+  ],
+  [
+   [-51.2, 73.7],
+   [-40.8, 78.75]
+  ],
+  [
+   [86.5, 85.4],
+   [91.3, 96.6]
+  ],
+  [
+   [80.1, 100.4],
+   [89, 100.4]
+  ]
+ ] as XY[][])
+  walk(k, [a, b], 4.4, road, a[1] > 89 && a[0] < 20 ? 0.29 : 0.2, 'asphalt', 2.2);
  platform(k, [51, 96.09], [87, 94], -1);
  platform(k, [5, 29], [37, 42], 1);
  // Carry the two Rue du Seyon drainage lines across the paving joint.

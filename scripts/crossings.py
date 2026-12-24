@@ -34,6 +34,38 @@ existing = {
     309276965,416076745  # station ramp, gare.ts
 }
 
+# Bars measured on the swisstopo SWISSIMAGE orthophoto, where the row derived
+# from the centreline was turned more than 12 degrees or more than 1.2 m along
+# the road from the painted bars. Place Pury and Place des Halles also take the
+# measured length: pury.ts lays asphalt under the part beyond the modelled kerb.
+surveyed = {
+    339400297: [[2438.31,-1955.57,-1.92,-1.56]],
+    3515693119: [[2412.36,-1398.37,3.24,-0.81]],
+    783307135: [[-308.85,-959.26,1.82,-0.66]],
+    363879977: [[674.19,-858.2,-2.6,2.1]],
+    297969933: [[-165.0,-531.76,1.62,-1.86]],
+    495418751: [[-940.43,-123.55,-2.38,-0.68]],
+    631558012: [[-1266.37,-84.13,2.56,-2.15]],
+    8949272028: [[-1482.08,7.15,1.34,2.07]],
+    610892635: [[-2313.89,164.41,0.47,2.43]],
+    421980893: [[-1333.16,208.43,-2.44,-2.28]],
+    632756832: [[-1930.18,449.92,2.62,-1.11]],
+    523091256: [[-2730.97,594.03,-2.81,0.4]],
+    12168990882: [[-1428.79,628.78,2.81,-0.44]],
+    5339421923: [[-2471.14,1161.33,1.86,-0.55]],
+    # Place des Halles, north-west: west half turned, east half 10.3 m.
+    12170967633: [[-35.61,23.26,-1.16,2.6]],
+    286911088: [[-25.4,26.8,-1.76,4.84]],
+    # Place des Halles, south-west: east half 11 m.
+    12170967644: [[-46.0,76.2,-2.41,4.94]],
+    # Place Pury bus lane: two halves either side of a small island, square
+    # to the quay.
+    8783749675: [[15.75,89.8,0,3.0],[23.5,89.3,0,3.5]],
+    # Rue de la Place-d'Armes, 12 m, and Rue Pury, 8.5 m.
+    248531094: [[88.9,91.0,-5.34,2.26]],
+    1787785832: [[84.55,100.4,0,4.25]],
+}
+
 
 def evidence(tags):
     marking, kind = tags.get('crossing:markings'), tags.get('crossing')
@@ -102,8 +134,9 @@ for key, n in nodes.items():
             status = 'paired end'
         elif key == 434695020:  # keep paint on the surface side of the portal
             table.append([2353.15,-1703.65,2.41,.53])
-        elif key == 8783749675:  # Place Pury bus lane modelled at nine metres
-            table.append([21.3,89.16,-1.54,4.02])
+        elif key in surveyed:
+            status = 'surveyed'
+            table.extend(surveyed[key])
         elif key == 248531027:  # follow the elevated station approach
             table.append([597.25,-792.63,3.44,-1.72])
         elif key == 2709313031:  # Edouard-Desor, modelled width 7.29 m

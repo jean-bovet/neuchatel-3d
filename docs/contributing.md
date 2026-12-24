@@ -199,7 +199,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - A street that tilts or misses its surveyed level on the 20 m grid: add a `grade` to its ways in `geography.json` ([source notes](sources.md)), and to joining streets until they meet the old ground. No code is needed. Keep grades at least 10 m away from the centre grid, decks and railway cuttings.
 - A new graded sheet: also add its name and mask size to `sizes` in `tests/browser/check-performance.mjs`.
 - A new inset tile: `python scripts/district.py NAME x z w h` (x and z must be 10 more than a multiple of 20, w and h multiples of 20; the western road selection expects 380 × 280 m), the name in `districtNames` in `src/data/geography.ts`, an aerial image `public/data/NAME.webp`, and an entry in `origins` in `westRoads.ts`.
-- Crossings: `scripts/crossings.py` prints `src/roads/crossingData.ts` from a map extract kept outside the project.
+- Crossings: `scripts/crossings.py` prints `src/roads/crossingData.ts` from a map extract kept outside the project. Its `surveyed` table holds the rows measured on the orthophoto, where the centreline gave the wrong angle or place. A footway mapped as a crossing is not proof of paint: check the bars on the orthophoto before drawing any.
 - Bridges: the network and the automatic western selection skip bridge and tunnel ways, but a `district(...)` line draws every id you list, so leave them out. Decks are in `westBridges.ts`, `vauseyon.ts` and `serrieresWater.ts`. Add a new deck to `decks` in `scripts/road-coverage.mjs`.
 
 **Helpers to reuse**
