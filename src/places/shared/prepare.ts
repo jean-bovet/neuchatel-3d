@@ -1,6 +1,5 @@
 import {unpackArchitecture, type PreparedPlace} from './architecture';
 import {phone} from '../../app/phone';
-import {patientPack} from '../../app/switches';
 
 async function loadGround(url: URL, compressed: boolean) {
  const controller = new AbortController();
@@ -104,14 +103,14 @@ export function prepareArchitecture() {
     if (now.total && now.received === now.total) left = 0;
     else if (now.total > now.received && pace > 0) left = (now.total - now.received) / pace;
     // Mostly here: worth a little more waiting than building it locally.
-    if (patientPack && now.total && now.received <= now.total && now.received >= (now.total * 2) / 3)
+    if (now.total && now.received <= now.total && now.received >= (now.total * 2) / 3)
      places = await Promise.race([task, late(asked + budget + 500 - performance.now())]);
    }
    if (places === 'late') {
     places = undefined;
     wanted = false;
     // Not far off: let the download finish so the next visit has it.
-    keep = patientPack && left < 15000;
+    keep = left < 15000;
     if (keep) {
      worker?.postMessage('later');
      // A stalled connection should not hold the worker for the whole visit.

@@ -253,9 +253,8 @@ try {
   ])
    assert.ok(report.includes(label), label);
   assert.doesNotMatch(report, /https?:|NaN|undefined/);
-  // The two start-up switches are on, and the report says what they did.
-  assert.match(report, /Use less memory\s+On/);
-  assert.match(report, /Wait for the building pack\s+On/);
+  // The temporary start-up switches are gone from the report.
+  assert.doesNotMatch(report, /Use less memory|Wait for the building pack/);
   assert.match(report, /Graphics lost\s+0/);
   if (pack) assert.match(report, /Building pack\s+Used · \d/);
   await page.click('#settings');

@@ -175,19 +175,7 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
  Startup: ['Démarrage', 'Start', 'Avvio'],
  Downloads: ['Téléchargements', 'Downloads', 'Download'],
  Rendering: ['Rendu', 'Darstellung', 'Rendering'],
- Experiments: ['Essais', 'Experimente', 'Esperimenti'],
  'Not run': ['Pas encore lancé', 'Noch nicht gelaufen', 'Non ancora eseguito'],
- 'Changing one reloads the page.': [
-  'Tout changement recharge la page.',
-  'Jede Änderung lädt die Seite neu.',
-  'Ogni modifica ricarica la pagina.'
- ],
- 'Use less memory': ['Utiliser moins de mémoire', 'Weniger Speicher nutzen', 'Usa meno memoria'],
- 'Wait for the building pack': [
-  'Attendre le paquet de bâtiments',
-  'Auf das Gebäudepaket warten',
-  'Attendi il pacchetto edifici'
- ],
  'Building pack': ['Paquet de bâtiments', 'Gebäudepaket', 'Pacchetto edifici'],
  Used: ['Utilisé', 'Verwendet', 'Usato'],
  Skipped: ['Ignoré', 'Übersprungen', 'Saltato'],
@@ -198,7 +186,6 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
  ],
  'Graphics lost': ['Pertes du contexte graphique', 'Grafikverluste', 'Perdite della grafica'],
  On: ['Activé', 'Ein', 'Attivo'],
- Off: ['Désactivé', 'Aus', 'Disattivo'],
  'Movement test': ['Test de mouvement', 'Bewegungstest', 'Test di movimento'],
  Stop: ['Arrêter', 'Stopp', 'Interrompi'],
  'Test stopped': ['Test interrompu', 'Test abgebrochen', 'Test interrotto'],

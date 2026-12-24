@@ -5,25 +5,30 @@ Written by a script on 24 December 2026 from the street checklist, the GitHub is
 | | |
 | --- | --- |
 | Streets, places and areas checked | **213 of 330** in the model · ██████░░░░ 65% |
-| Issues | **12 open**, 65 closed |
+| Issues | **12 open**, 66 closed |
 | Improvements shipped | **38** on the What's new page |
 
 ## Open work
+
+### Every box ticked, waiting for review or landing (1)
+
+| Issue | Steps done | Who | Last change |
+| --- | --- | --- | --- |
+| [#75](https://github.com/jean-bovet/neuchatel-3d/issues/75) Size check fails on main: buildings manifest and landmarks file over their limits | 4 of 4 | open to anyone | 24 December 2026 |
 
 ### Under way (2)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
-| [#75](https://github.com/jean-bovet/neuchatel-3d/issues/75) Size check fails on main: buildings manifest and landmarks file over their limits | 3 of 4 | open to anyone | 24 December 2026 |
+| [#74](https://github.com/jean-bovet/neuchatel-3d/issues/74) Keep the camera out of buildings | 8 of 10 | open to anyone | 24 December 2026 |
 | [#70](https://github.com/jean-bovet/neuchatel-3d/issues/70) Audit Neuchâtel streets and fix the La Boine railway underpass | 5 of 7 | open to anyone | 24 December 2026 |
 
-### Not started (10)
+### Not started (9)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
-| [#77](https://github.com/jean-bovet/neuchatel-3d/issues/77) Remove the temporary memory switches from Settings → Performance | 0 of 5 | open to anyone | 24 December 2026 |
+| [#78](https://github.com/jean-bovet/neuchatel-3d/issues/78) Check every pedestrian crossing against the aerial photo and correct the wrong ones | 0 of 6 | open to anyone | 24 December 2026 |
 | [#76](https://github.com/jean-bovet/neuchatel-3d/issues/76) Memory experiments needing a visual comparison | 0 of 3 | open to anyone | 24 December 2026 |
-| [#74](https://github.com/jean-bovet/neuchatel-3d/issues/74) Keep the camera out of buildings | 0 of 8 | open to anyone | 24 December 2026 |
 | [#71](https://github.com/jean-bovet/neuchatel-3d/issues/71) Review the streets in the centre of Neuchâtel | 0 of 5 | @noambovet | 24 December 2026 |
 | [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 0 of 5 | open to anyone | 20 December 2026 |
 | [#34](https://github.com/jean-bovet/neuchatel-3d/issues/34) Landmark scalability P5 · Track performance and optimise measured bottlenecks | 0 of 5 | open to anyone | 17 December 2026 |
@@ -117,6 +122,7 @@ The full list is on the site's What's new page (38 improvements since 16 Decembe
 
 ### Issues closed lately
 
+- 24 December 2026: [#77](https://github.com/jean-bovet/neuchatel-3d/issues/77) Remove the temporary memory switches from Settings → Performance
 - 24 December 2026: [#50](https://github.com/jean-bovet/neuchatel-3d/issues/50) Movement test: "Test stopped" message blames the window for any failure
 - 24 December 2026: [#37](https://github.com/jean-bovet/neuchatel-3d/issues/37) Reduce memory: second copies, uncompressed imagery, per-frame geometry
 - 24 December 2026: [#13](https://github.com/jean-bovet/neuchatel-3d/issues/13) Performance and memory: regression gates first, then quick fixes
@@ -124,7 +130,6 @@ The full list is on the site's What's new page (38 improvements since 16 Decembe
 - 24 December 2026: [#68](https://github.com/jean-bovet/neuchatel-3d/issues/68) Add a “Go to my location” option to the 3D viewer
 - 24 December 2026: [#69](https://github.com/jean-bovet/neuchatel-3d/issues/69) Phone gestures are too sensitive for precise camera movement
 - 24 December 2026: [#48](https://github.com/jean-bovet/neuchatel-3d/issues/48) Replace aerial ground details with reusable greenery and path surfaces
-- 24 December 2026: [#35](https://github.com/jean-bovet/neuchatel-3d/issues/35) Use swisstopo LiDAR (swissSURFACE3D) to place and size trees
 
 ## Performance budgets
 

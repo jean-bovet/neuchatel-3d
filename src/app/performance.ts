@@ -1,6 +1,6 @@
 import {t} from './locale';
 import type {WebGLRenderer} from 'three';
-import {graphicsLost, lessMemory, patientPack, setSwitch} from './switches';
+import {graphicsLost} from './switches';
 import {firstDrawRows, freshShaders} from './firstDraw';
 
 const phases: Record<string, string> = {
@@ -99,38 +99,18 @@ export function performancePanel(
  panel.innerHTML = `<div class="tiles">${['Startup', 'FPS', 'Triangles'].map(name => `<div><b></b><span>${t(name)}</span></div>`).join('')}</div>
   <div class="actions"><button type="button" id="movement-test">${t('Run test')}</button><button type="button" id="copy-report">${t('Copy report')}</button></div>
   <div role="status"></div><textarea hidden readonly aria-label="${t('Performance report')}"></textarea>
-  ${['Startup', 'First draw', 'Buildings', 'Downloads', 'Rendering', 'Movement test', 'Experiments'].map(name => `<details><summary><span>${t(name)}</span><b></b></summary><dl></dl></details>`).join('')}
+  ${['Startup', 'First draw', 'Buildings', 'Downloads', 'Rendering', 'Movement test'].map(name => `<details><summary><span>${t(name)}</span><b></b></summary><dl></dl></details>`).join('')}
   <p>${t('Building details, resource and decoding times overlap the startup steps. Rendering figures are the latest samples.')}</p>`;
  const groups = Array.from(panel.querySelectorAll('details')),
   tiles = panel.querySelectorAll('.tiles b');
  const testGroup = groups[5],
-  experiments = groups[6],
   note = panel.querySelector(':scope>p')!;
- experiments.insertAdjacentHTML(
-  'beforeend',
-  `<label><span>${t('Use less memory')}</span><input type="checkbox" data-switch="city-less-memory"${lessMemory ? ' checked' : ''}></label>
-  <label><span>${t('Wait for the building pack')}</span><input type="checkbox" data-switch="city-patient-pack"${patientPack ? ' checked' : ''}></label>
-  <p>${t('Changing one reloads the page.')}</p>`
- );
  const message = panel.querySelector<HTMLElement>('[role=status]')!,
   manual = panel.querySelector('textarea')!;
  const startup: string[][] = [];
  let fps = 0,
   tested: string[][] = [],
   failure = '';
- // A switch applies from the next load: reload, and come back to this panel.
- panel.querySelectorAll<HTMLInputElement>('[data-switch]').forEach(
-  input =>
-   (input.onchange = () => {
-    setSwitch(input.dataset.switch as Parameters<typeof setSwitch>[0], input.checked);
-    try {
-     sessionStorage.setItem('city-show-performance', '1');
-    } catch {
-     /* Storage is optional. */
-    }
-    location.reload();
-   })
- );
  // What became of the prepared building pack at start-up (not used on phones).
  function pack() {
   const wait = performance.getEntriesByName('city-architecture-wait', 'measure')[0] as PerformanceMeasure | undefined;
@@ -167,10 +147,6 @@ export function performancePanel(
      : '0'
    ]
   ];
-  const switches = [
-   ['Use less memory', lessMemory ? 'On' : 'Off'],
-   ['Wait for the building pack', patientPack ? 'On' : 'Off']
-  ];
   const value = (rows: string[][], key: string) => rows.find(row => row[0] === key)?.[1] ?? '';
   // Each topic: its rows, and the one figure shown beside its name. That
   // figure's own row is left out of the list below it.
@@ -178,10 +154,9 @@ export function performancePanel(
    [startup.slice(0, draw), value(startup, 'First frame'), 'First frame'],
    [startup.slice(draw, details), value(startup, 'First draw')],
    [startup.slice(details, loading), value(startup, 'Buildings')],
-   [startup.slice(loading), value(startup, 'Transferred'), 'Transferred'],
+   [[...startup.slice(loading), ...pack()], value(startup, 'Transferred'), 'Transferred'],
    [rendering, rendering[0][1], 'Quality'],
-   [tested, tested[0]?.[1] ?? 'Not run', 'Movement test'],
-   [pack(), `${+lessMemory + +patientPack} / 2`]
+   [tested, tested[0]?.[1] ?? 'Not run', 'Movement test']
   ];
   topics.forEach(([rows, summary, lifted], i) => {
    const list = groups[i].querySelector('dl')!;
@@ -208,7 +183,7 @@ export function performancePanel(
    i >= draw && i < details ? t('First draw') + ' · ' + t(key) : key,
    text
   ]);
-  const rows = [...named, ...rendering, ...switches, ...pack(), ...tested, ...(failure ? [['Cause', failure]] : [])];
+  const rows = [...named, ...rendering, ...pack(), ...tested, ...(failure ? [['Cause', failure]] : [])];
   return [
    'Neuchâtel 3D · ' + t('Performance'),
    t(window.isSecureContext ? 'Secure context' : 'Insecure context'),
@@ -317,21 +292,9 @@ export function performancePanel(
     ...downloads(start),
     ['JSON decoding', duration(decode)]
    );
-   let returning = false;
-   try {
-    returning = sessionStorage.getItem('city-show-performance') === '1';
-    sessionStorage.removeItem('city-show-performance');
-   } catch {
-    /* Storage is optional. */
-   }
-   if (returning || freshShaders || new URLSearchParams(location.search).get('performance') === '1') {
+   if (freshShaders || new URLSearchParams(location.search).get('performance') === '1') {
     if (settings.classList.contains('hidden')) document.querySelector<HTMLElement>('#settings')!.click();
     tab.click();
-    // Back from a reload that one of the two switches asked for.
-    if (returning) {
-     experiments.open = true;
-     experiments.scrollIntoView({block: 'nearest'});
-    }
    } else if (visible()) refresh();
   },
   sample(value: number) {

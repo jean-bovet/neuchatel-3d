@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import {phone} from '../app/phone';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
-import {lessMemory} from '../app/switches';
 
 // The hill and terrain share one 4K texture. Ground and roofs also share
 // the centre image. Decode before WebGL upload, including the Y flip.
@@ -18,10 +17,8 @@ export function cityPhoto(url: string) {
  // Without mipmaps they look the same on screenshots, a little crisper at most,
  // and the graphics chip keeps a quarter less memory for them.
  // Road canvases keep theirs: their painted lines flicker at grazing angles.
- if (lessMemory) {
-  texture.generateMipmaps = false;
-  texture.minFilter = THREE.LinearFilter;
- }
+ texture.generateMipmaps = false;
+ texture.minFilter = THREE.LinearFilter;
  releaseImageAfterUpload(texture);
  photos.set(url, texture);
  const assign = (image: ImageBitmap | HTMLImageElement | HTMLCanvasElement) => {

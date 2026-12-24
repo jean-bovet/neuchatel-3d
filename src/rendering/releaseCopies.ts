@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import {lessMemory} from '../app/switches';
 
 // Static vertex data is read once, by its upload to the graphics chip. Free
 // the page's copy then. Bounds are computed first because culling and boxes
@@ -58,7 +57,6 @@ function bound(geometry: THREE.BufferGeometry) {
  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), Math.sqrt(far));
 }
 export function releaseArraysAfterUpload(root: THREE.Object3D) {
- if (!lessMemory) return;
  root.traverse(object => {
   const geometry = (object as THREE.Mesh).geometry;
   if (!geometry?.isBufferGeometry || marked.has(geometry) || !geometry.attributes.position) return;
@@ -78,13 +76,12 @@ export function releaseArraysAfterUpload(root: THREE.Object3D) {
 // or the canvas. Nothing redraws these textures after their first upload.
 // Only the size stays, for reports.
 export function releaseImageAfterUpload<T extends THREE.Texture>(texture: T) {
- if (lessMemory)
-  texture.onUpdate = () => {
-   const image = texture.image as {width: number; height: number; close?(): void};
-   texture.image = {width: image.width, height: image.height};
-   // A canvas frees its pixels at size zero, a bitmap when closed.
-   if (image instanceof HTMLCanvasElement) image.width = image.height = 0;
-   else image.close?.();
-  };
+ texture.onUpdate = () => {
+  const image = texture.image as {width: number; height: number; close?(): void};
+  texture.image = {width: image.width, height: image.height};
+  // A canvas frees its pixels at size zero, a bitmap when closed.
+  if (image instanceof HTMLCanvasElement) image.width = image.height = 0;
+  else image.close?.();
+ };
  return texture;
 }
