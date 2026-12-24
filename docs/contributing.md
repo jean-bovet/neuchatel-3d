@@ -47,7 +47,7 @@ Three things stay as they are.
 2. Branch from `main`. Run `npm ci`, `npx playwright install chromium`, `npm run build` and `npm test` once before changing anything, on a computer with a graphics chip. Keep the printed numbers and capture the views you will change. They are your "before".
 3. Make the change. The sections below list the files for each kind.
 4. Record where it comes from. Put the measurements, the interpretations and the reference links in [sources.md](sources.md) or in the note of that place in [`places/`](places). Mark an approximation in the code with a one-line comment that uses a word such as "interpreted", "approximate" or "inferred".
-5. Build and test again. Look at the result on desktop and as a phone, in light and dark.
+5. Build and test again. Run `npm run compare`, which opens every named view on the published site and in your build and lists those that look different, in about a minute. Look at each pair in `test-results/views/index.html`: every change should be one you meant. Then look at the result on desktop and as a phone, in light and dark.
 6. Fill in the [before and after table](#what-to-measure) and post it in the issue.
 7. Add the change to the [What's new list](#whats-new) when a visitor can see it.
 
@@ -106,6 +106,7 @@ Post this table in the issue, with the numbers from before and after your change
 
 Know these gaps. Passing `npm test` does not prove a change is cheap.
 
+- **A buried or missing surface fails nothing.** Ground that moves can cover paving, steps or plants nearby. `npm run compare` shows it in the named views, with `--phone` as a phone. It never fails by itself, and it sees only those views.
 - **No close-up is measured.** The frame limits cover two wide views, lake and panorama. A heavy landmark can pass them. Report the numbers of its own view yourself.
 - **No limit on always-drawn landmark detail.** Nothing fails when detail that should be near-only is drawn at every distance.
 - **A missing translation usually fails nothing.** The viewer shows the English text. The tests check only a handful of fixed strings.
