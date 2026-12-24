@@ -5,31 +5,30 @@ Written by a script on 24 December 2026 from the street checklist, the GitHub is
 | | |
 | --- | --- |
 | Streets, places and areas checked | **213 of 330** in the model · ██████░░░░ 65% |
-| Issues | **13 open**, 61 closed |
+| Issues | **12 open**, 65 closed |
 | Improvements shipped | **38** on the What's new page |
 
 ## Open work
 
-### Under way (5)
+### Under way (2)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
-| [#13](https://github.com/jean-bovet/neuchatel-3d/issues/13) Performance and memory: regression gates first, then quick fixes | 19 of 22 | open to anyone | 19 December 2026 |
-| [#50](https://github.com/jean-bovet/neuchatel-3d/issues/50) Movement test: "Test stopped" message blames the window for any failure 🐞 | 4 of 5 | open to anyone | 24 December 2026 |
-| [#57](https://github.com/jean-bovet/neuchatel-3d/issues/57) Add optional moving passenger trains on the Neuchâtel railway | 3 of 4 | open to anyone | 21 December 2026 |
+| [#75](https://github.com/jean-bovet/neuchatel-3d/issues/75) Size check fails on main: buildings manifest and landmarks file over their limits | 3 of 4 | open to anyone | 24 December 2026 |
 | [#70](https://github.com/jean-bovet/neuchatel-3d/issues/70) Audit Neuchâtel streets and fix the La Boine railway underpass | 5 of 7 | open to anyone | 24 December 2026 |
-| [#37](https://github.com/jean-bovet/neuchatel-3d/issues/37) Reduce memory: second copies, uncompressed imagery, per-frame geometry | 5 of 7 | open to anyone | 20 December 2026 |
 
-### Not started (8)
+### Not started (10)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
+| [#77](https://github.com/jean-bovet/neuchatel-3d/issues/77) Remove the temporary memory switches from Settings → Performance | 0 of 5 | open to anyone | 24 December 2026 |
+| [#76](https://github.com/jean-bovet/neuchatel-3d/issues/76) Memory experiments needing a visual comparison | 0 of 3 | open to anyone | 24 December 2026 |
 | [#74](https://github.com/jean-bovet/neuchatel-3d/issues/74) Keep the camera out of buildings | 0 of 8 | open to anyone | 24 December 2026 |
 | [#71](https://github.com/jean-bovet/neuchatel-3d/issues/71) Review the streets in the centre of Neuchâtel | 0 of 5 | @noambovet | 24 December 2026 |
 | [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 0 of 5 | open to anyone | 20 December 2026 |
 | [#34](https://github.com/jean-bovet/neuchatel-3d/issues/34) Landmark scalability P5 · Track performance and optimise measured bottlenecks | 0 of 5 | open to anyone | 17 December 2026 |
 | [#33](https://github.com/jean-bovet/neuchatel-3d/issues/33) Landmark scalability P4 · Expand proven landmark loading across the city | 0 of 4 | open to anyone | 17 December 2026 |
-| [#32](https://github.com/jean-bovet/neuchatel-3d/issues/32) Landmark scalability P3 · Select landmark detail by visible screen size | 0 of 4 | open to anyone | 18 December 2026 |
+| [#32](https://github.com/jean-bovet/neuchatel-3d/issues/32) Landmark scalability P3 · Select landmark detail by visible screen size | 0 of 4 | open to anyone | 24 December 2026 |
 | [#31](https://github.com/jean-bovet/neuchatel-3d/issues/31) Landmark scalability P2 · Pilot progressive loading for one landmark cluster | 0 of 5 | open to anyone | 17 December 2026 |
 | [#4](https://github.com/jean-bovet/neuchatel-3d/issues/4) Reconstruct the city's growth over time (research: historical sources) | 0 of 5 | open to anyone | 19 December 2026 |
 
@@ -118,14 +117,14 @@ The full list is on the site's What's new page (38 improvements since 16 Decembe
 
 ### Issues closed lately
 
+- 24 December 2026: [#50](https://github.com/jean-bovet/neuchatel-3d/issues/50) Movement test: "Test stopped" message blames the window for any failure
+- 24 December 2026: [#37](https://github.com/jean-bovet/neuchatel-3d/issues/37) Reduce memory: second copies, uncompressed imagery, per-frame geometry
+- 24 December 2026: [#13](https://github.com/jean-bovet/neuchatel-3d/issues/13) Performance and memory: regression gates first, then quick fixes
+- 24 December 2026: [#57](https://github.com/jean-bovet/neuchatel-3d/issues/57) Add optional moving passenger trains on the Neuchâtel railway
 - 24 December 2026: [#68](https://github.com/jean-bovet/neuchatel-3d/issues/68) Add a “Go to my location” option to the 3D viewer
 - 24 December 2026: [#69](https://github.com/jean-bovet/neuchatel-3d/issues/69) Phone gestures are too sensitive for precise camera movement
 - 24 December 2026: [#48](https://github.com/jean-bovet/neuchatel-3d/issues/48) Replace aerial ground details with reusable greenery and path surfaces
 - 24 December 2026: [#35](https://github.com/jean-bovet/neuchatel-3d/issues/35) Use swisstopo LiDAR (swissSURFACE3D) to place and size trees
-- 24 December 2026: [#30](https://github.com/jean-bovet/neuchatel-3d/issues/30) Landmark scalability P1 · Measure navigation and memory on repeat journeys
-- 24 December 2026: [#73](https://github.com/jean-bovet/neuchatel-3d/issues/73) Add a progress page generated from the project's records
-- 24 December 2026: [#72](https://github.com/jean-bovet/neuchatel-3d/issues/72) Prepare the project for several contributors
-- 23 December 2026: [#67](https://github.com/jean-bovet/neuchatel-3d/issues/67) Add a What's new page listing city improvements by date
 
 ## Performance budgets
 
