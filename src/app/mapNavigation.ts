@@ -33,7 +33,7 @@ export function mapNavigation(
  camera: PerspectiveCamera,
  controls: OrbitControls,
  ground: CameraGround,
- groundDistance: (origin: Vector3, direction: Vector3) => number | undefined,
+ groundDistance: (origin: Vector3, direction: Vector3, buildings?: boolean) => number | undefined,
  interrupt: () => void,
  wake: () => void
 ) {
@@ -120,9 +120,11 @@ export function mapNavigation(
  }
  const range = () => position.distanceTo(target);
  function shift(delta: Vector3) {
+  // A wall can stop the camera or turn it aside. The pivot goes where it went.
+  const from = position.clone();
   position.add(delta);
-  delta.y += ground.constrain(position, false);
-  target.add(delta);
+  ground.constrain(position, false);
+  target.add(from.sub(position).negate());
   wake();
  }
  // Intersect successive pointer rays with the horizontal plane through the
@@ -153,8 +155,9 @@ export function mapNavigation(
  function zoom(at: Point, factor: number, touch = false) {
   const axis = camera.getWorldDirection(new Vector3()),
    depth = range();
+  // A zoom aims at the wall or roof under the pointer and stops in front of it.
   let dir = direction(at),
-   distance = groundDistance(position, dir);
+   distance = groundDistance(position, dir, true);
   // Over the sky there is nothing to hold: zoom on the centre of the view,
   // lowered to the ground ahead when it looks above the horizon too. On the
   // way out, lower a shallow ray as well. Followed exactly, it would drag the
@@ -166,7 +169,7 @@ export function mapNavigation(
   if (sky || (out && dir.y > -slope)) {
    dir.y = Math.min(dir.y, -slope);
    dir.normalize();
-   distance = groundDistance(position, dir);
+   distance = groundDistance(position, dir, true);
   }
   distance ??= depth;
   if (touch)
@@ -185,8 +188,14 @@ export function mapNavigation(
   const scale = clamp(factor, Math.min(1, nearest / distance), 1 + climb);
   const step = distance * (1 - scale);
   if (!step) return;
-  position.addScaledVector(dir, step);
+  const goal = position.clone().addScaledVector(dir, step);
+  position.copy(goal);
   ground.constrain(position, false);
+  // Backing into a wall, rise along it instead: the way out is over the roof.
+  if (out && ground.blocked) {
+   position.y += Math.hypot(goal.x - position.x, goal.z - position.z);
+   ground.constrain(position, false);
+  }
   const seat = groundDistance(position, axis) ?? depth * scale;
   target.copy(position).addScaledVector(axis, clamp(seat, minDistance, maxDistance));
   wake();
@@ -209,7 +218,7 @@ export function mapNavigation(
   // Level with the pivot is not the ground when the pivot is far away or on
   // higher ground. Once the view is level, the rest of the gesture lowers the
   // camera and its pivot together until it stands on the ground.
-  const room = position.y - ground.minimum(position.x, position.z);
+  const room = position.y - ground.rest;
   if (past > 0 && room > 0) {
    const drop = Math.min(room, past * (2 * room + 5));
    position.y -= drop;

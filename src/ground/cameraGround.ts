@@ -1,5 +1,6 @@
 import type {TerrainGrid} from '../data/geography';
 import {keepArray} from '../rendering/releaseCopies';
+import type {RoofMap} from './roofMap';
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};
@@ -45,6 +46,21 @@ export class CameraGround {
  private z = NaN;
  private floor = 0;
  private lastY = NaN;
+ private free = true;
+ /** Buildings, once loaded. Tours, named views and their transitions ignore them. */
+ roofs?: RoofMap;
+ /** The last move met a wall and ended somewhere else than asked. */
+ blocked = false;
+
+ /** Lowest camera height at the spot last constrained, roofs included. */
+ get rest() {
+  return this.floor;
+ }
+
+ /** Ground or roof, whichever is higher: what a zoom aims at. */
+ surface(x: number, z: number) {
+  return Math.max(this.height(x, z), this.roofs?.top(x, z) ?? 0);
+ }
 
  add(grid: Grid, xyz: ArrayLike<number>, shiftedRows = false) {
   keepArray(xyz);
@@ -110,11 +126,24 @@ export class CameraGround {
  }
 
  // Return the lift so flight can translate the aim by the same amount.
- constrain(p: Point, scripted: boolean) {
-  if (this.x !== p.x || this.z !== p.z) {
+ // `placed` is for a caller that did not move the camera itself: a jump of
+ // more than 5 m is then a camera set down from outside, not a move to follow.
+ constrain(p: Point, scripted: boolean, placed = false) {
+  this.blocked = false;
+  if (this.x !== p.x || this.z !== p.z || this.free !== scripted) {
+   // A hand-made move stops at walls and rests on roofs. The first one after
+   // a scripted pose starts from wherever that pose left the camera.
+   let roof = -Infinity;
+   if (this.roofs && !scripted && !Number.isNaN(this.x + this.lastY)) {
+    const {x, z} = p,
+     jump = placed && Math.hypot(x - this.x, z - this.z) > 5;
+    roof = this.roofs.move(jump ? {x, y: p.y, z} : {x: this.x, y: this.lastY, z: this.z}, p);
+    this.blocked = p.x !== x || p.z !== z;
+   }
    this.x = p.x;
    this.z = p.z;
-   this.floor = this.minimum(p.x, p.z);
+   this.free = scripted;
+   this.floor = Math.max(this.minimum(p.x, p.z), roof);
   }
   const requested = p.y,
    gap = requested - this.floor;

@@ -351,7 +351,7 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 
 **Files to touch**
 
-- A view: one row in `src/stages.json`. Choose `eye`, `target` and `fov` by hand: frame the view in the viewer, use the share link to read the numbers, then round them. `hour` sets the light. Nothing checks a row, so open `#id` and look.
+- A view: one row in `src/stages.json`. Choose `eye`, `target` and `fov` by hand: frame the view in the viewer, use the share link to read the numbers, then round them. `hour` sets the light. Nothing checks a row, so open `#id` and look. A view may sit under a roof or inside a building: views, walks and the tour go where they are told. Only moves made by hand stop at walls and rest on roofs, from the roof map in `src/ground/roofMap.ts`. That map holds the surveyed buildings that have walls, not the places built by hand, and `check-buildings` tests it.
 - The Places page: the id in one area of `src/app/destinations.ts`. An id in no area still appears in "All views" and in search, but on no area page. Views whose names share the text before ` · ` are grouped as one landmark. A thumbnail needs `public/places/<id>.webp` and the id in `pictures`.
 - A walk stop: an entry in `src/app/stories.ts` whose key equals a view id, with a name, a source link and text in English, French, German and Italian. The title shown is the part of the view name before ` · `, and the source link must use https. Add the stop to the route there and to the same list in `tests/browser/check-walks.mjs`.
 - A word: `src/app/locale.ts` maps an English key to French, German and Italian. View names are split on ` · ` and each part is translated if it has a key. Official place names stay as they are, on purpose.

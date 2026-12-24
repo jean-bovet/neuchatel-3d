@@ -663,13 +663,15 @@ renderer.domElement.addEventListener('dblclick', e => {
 });
 // Distance along a ray to the ground or the lake, read from the height grid
 // alone: microseconds, where a scene raycast takes tens of milliseconds.
-// Buildings are ignored. Undefined when the ray stays above ground.
+// Buildings count only when asked, from the roof map. Undefined when the ray
+// stays above ground.
 const marchPoint = new THREE.Vector3();
-function groundDistance(origin: THREE.Vector3, direction: THREE.Vector3) {
+function groundDistance(origin: THREE.Vector3, direction: THREE.Vector3, buildings = false) {
  if (!ready) return;
  const clearance = (t: number) => {
   marchPoint.copy(origin).addScaledVector(direction, t);
-  return marchPoint.y - Math.max(0.05, ground.height(marchPoint.x, marchPoint.z));
+  const {x, z} = marchPoint;
+  return marchPoint.y - Math.max(0.05, buildings ? ground.surface(x, z) : ground.height(x, z));
  };
  if (clearance(0) <= 0) return;
  for (let near = 0, far = 1; near < controls.maxDistance; near = far, far += Math.max(1, far * 0.02)) {
@@ -1027,11 +1029,12 @@ function animate(now: number) {
   pivotLastFrame.copy(controls.target);
  }
  if (tourInput.checked) tour.pose(now);
- const lift = ground.constrain(camera.position, scripted);
- if (lift > 0) {
+ // The map's own moves are constrained as they happen. Flight moves here.
+ const lift = ground.constrain(camera.position, scripted, !fly);
+ if (lift > 0 || ground.blocked) {
   if (fly && !scripted) {
    controls.target.y += lift;
-   if (velocity.y < 0) velocity.y = 0;
+   if (lift > 0 && velocity.y < 0) velocity.y = 0;
   } else camera.lookAt(controls.target);
  }
  map.sync();
@@ -1078,6 +1081,7 @@ Object.assign(window, {
   layers,
   goTo,
   groundDistance,
+  ground,
   get ready() {
    return ready;
   }

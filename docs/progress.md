@@ -5,16 +5,10 @@ Written by a script on 24 December 2026 from the street checklist, the GitHub is
 | | |
 | --- | --- |
 | Streets, places and areas checked | **213 of 330** in the model · ██████░░░░ 65% |
-| Issues | **12 open**, 66 closed |
-| Improvements shipped | **38** on the What's new page |
+| Issues | **11 open**, 67 closed |
+| Improvements shipped | **39** on the What's new page |
 
 ## Open work
-
-### Every box ticked, waiting for review or landing (1)
-
-| Issue | Steps done | Who | Last change |
-| --- | --- | --- | --- |
-| [#75](https://github.com/jean-bovet/neuchatel-3d/issues/75) Size check fails on main: buildings manifest and landmarks file over their limits | 4 of 4 | open to anyone | 24 December 2026 |
 
 ### Under way (2)
 
@@ -113,15 +107,16 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 
 ## Recently shipped
 
-- **24 December 2026**: Hillside streets, Houses on their slopes, Pierre-à-Bot farm and meadows, Maladière entrances.
+- **24 December 2026**: Walls stop the camera, Hillside streets, Houses on their slopes, Pierre-à-Bot farm and meadows, Maladière entrances.
 - **23 December 2026**: Streets of La Boine, Streets and bridges.
 - **22 December 2026**: Hôtel Palafitte, Piscines du Nid-du-Crô, Port du Nid-du-Crô, La Maladière, Jeunes-Rives, Quai Ostervald, Passerelle de l’Utopie, Place des Halles cafés, Rue du Coq-d’Inde, Littorail · Port-de-Serrières.
 - **21 December 2026**: Littorail · Évole, Live streets, Paddle steamer, Chaumont funicular, Musée d’ethnographie, Centre Dürrenmatt, Jardin botanique, Station entrance, Passenger trains.
 
-The full list is on the site's What's new page (38 improvements since 16 December 2026).
+The full list is on the site's What's new page (39 improvements since 16 December 2026).
 
 ### Issues closed lately
 
+- 24 December 2026: [#75](https://github.com/jean-bovet/neuchatel-3d/issues/75) Size check fails on main: buildings manifest and landmarks file over their limits
 - 24 December 2026: [#77](https://github.com/jean-bovet/neuchatel-3d/issues/77) Remove the temporary memory switches from Settings → Performance
 - 24 December 2026: [#50](https://github.com/jean-bovet/neuchatel-3d/issues/50) Movement test: "Test stopped" message blames the window for any failure
 - 24 December 2026: [#37](https://github.com/jean-bovet/neuchatel-3d/issues/37) Reduce memory: second copies, uncompressed imagery, per-frame geometry
@@ -129,7 +124,6 @@ The full list is on the site's What's new page (38 improvements since 16 Decembe
 - 24 December 2026: [#57](https://github.com/jean-bovet/neuchatel-3d/issues/57) Add optional moving passenger trains on the Neuchâtel railway
 - 24 December 2026: [#68](https://github.com/jean-bovet/neuchatel-3d/issues/68) Add a “Go to my location” option to the 3D viewer
 - 24 December 2026: [#69](https://github.com/jean-bovet/neuchatel-3d/issues/69) Phone gestures are too sensitive for precise camera movement
-- 24 December 2026: [#48](https://github.com/jean-bovet/neuchatel-3d/issues/48) Replace aerial ground details with reusable greenery and path surfaces
 
 ## Performance budgets
 

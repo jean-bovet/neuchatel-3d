@@ -4,6 +4,7 @@ import {createCityMaterial} from './buildingMaterials';
 import {facadeLayout, central} from './facadeLayout';
 import {chimneyStacks} from './chimneys';
 import type {CameraGround} from '../ground/cameraGround';
+import {RoofMap} from '../ground/roofMap';
 import type {Geography} from '../data/geography';
 import {createLandmarks} from './landmarks';
 import {dressHouses, type District} from '../ground/district';
@@ -83,6 +84,16 @@ export function loadBuildings(
 ) {
  const start = performance.now();
  const group = new THREE.Group();
+ // What the camera may not enter. A roof with no walls is a canopy or a
+ // platform shelter: the camera passes under it.
+ const roofs = new RoofMap();
+ const {offset, count} = data.meshes.roofs.positions,
+  array = new Float32Array(buffer, offset, count);
+ for (const {meshes} of data.buildings)
+  if (meshes.walls.vertexCount) roofs.add(array, meshes.roofs.firstVertex, meshes.roofs.vertexCount);
+ roofs.trim();
+ ground.roofs = roofs;
+ performance.measure('city-roof-map', {start});
  const geometry = {} as Record<'walls' | 'roofs', THREE.BufferGeometry>;
  for (const [key, roof] of [
   ['walls', false],
