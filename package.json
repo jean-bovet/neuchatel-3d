@@ -17,7 +17,7 @@
     "test:unit": "node --experimental-strip-types --test \"tests/unit/*.test.mjs\"",
     "test:options": "node tests/run-options.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "lint": "biome lint",
+    "lint": "biome ci",
     "format": "biome format --write",
     "check": "node scripts/check.mjs"
   },

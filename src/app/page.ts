@@ -1,9 +1,10 @@
 import {t} from './locale';
 
-export const touch=matchMedia('(pointer: coarse)').matches;
+export const touch = matchMedia('(pointer: coarse)').matches;
 // The controls around the city. Everything else finds them by id.
-export function buildPage(){
- document.querySelector('#app')!.innerHTML=`<header class="panel"><p>${t('Switzerland · 46.99° N / 6.93° E')}</p><h1>Neuchâtel</h1></header>
+export function buildPage() {
+ document.querySelector('#app')!.innerHTML =
+  `<header class="panel"><p>${t('Switzerland · 46.99° N / 6.93° E')}</p><h1>Neuchâtel</h1></header>
 <div class="top-actions">
  <button id="capture" aria-label="${t('Save a screenshot')}" title="${t('Save a screenshot')}">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.75H7l1.7-3h6.6l1.7 3h2.5a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9.5a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.15"/></svg>
@@ -13,55 +14,82 @@ export function buildPage(){
  </button>
 </div>
 <div id="restore-hint" role="status" hidden></div>
-<aside class="settings panel hidden" id="settings-panel"><div role="tablist" aria-label="${t('Settings')}">${['Scene','Graphics','Performance'].map((name,i)=>`<button type="button" role="tab" id="tab-${name.toLowerCase()}" aria-controls="${i<2?'pane-':''}${name.toLowerCase()}" aria-selected="${!i}">${t(name)}</button>`).join('')}</div>
+<aside class="settings panel hidden" id="settings-panel"><div role="tablist" aria-label="${t('Settings')}">${['Scene', 'Graphics', 'Performance'].map((name, i) => `<button type="button" role="tab" id="tab-${name.toLowerCase()}" aria-controls="${i < 2 ? 'pane-' : ''}${name.toLowerCase()}" aria-selected="${!i}">${t(name)}</button>`).join('')}</div>
 <section id="pane-scene" role="tabpanel" aria-labelledby="tab-scene"><label>${t('Landmark')}<select id="landmark"><option value="">${t('Choose a place')}</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">${t('Railway station')}</option></select></label>
 <label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label>
 <label>${t('Navigation')}<select id="navigation"><option value="orbit">${t('Map')}</option><option value="fly">${t('Free flight')}</option></select></label>
 <label>${t('Atmosphere')}<select id="weather"><option value="clear">${t('Clear')}</option><option value="haze">${t('Lake haze')}</option><option value="overcast">${t('Overcast')}</option></select></label>
 <label><span>${t('Automatic tour')}</span><input type="checkbox" id="tour"></label>
 <label><span>${t('Fullscreen')}</span><input type="checkbox" id="fullscreen"></label><p></p></section>
-<section id="pane-graphics" role="tabpanel" aria-labelledby="tab-graphics" hidden><label>${t('Quality')}<select id="quality"><option value="high">Ultra</option><option value="balanced" selected>${t('Balanced')}</option><option value="low">${t("Battery Saver")}</option></select></label>
+<section id="pane-graphics" role="tabpanel" aria-labelledby="tab-graphics" hidden><label>${t('Quality')}<select id="quality"><option value="high">Ultra</option><option value="balanced" selected>${t('Balanced')}</option><option value="low">${t('Battery Saver')}</option></select></label>
 <label><span>${t('Live activity')}</span><input type="checkbox" id="live-activity" autocomplete="off" disabled></label>
-<span class="tag">${t('Layers')}</span>${['Terrain','Buildings','Roads','Water','Vegetation','Activity'].map(n=>`<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}
-<span class="tag">${t('Effects')}</span>${[['Sun shadows','layer="shadows'],['Contact shadows','effect="occlusion'],['Bloom','effect="bloom'],['Distance haze','effect="haze']].map(([n,data])=>`<label><span>${t(n)}</span><input type="checkbox" data-${data}" checked></label>`).join('')}</section>
+<span class="tag">${t('Layers')}</span>${['Terrain', 'Buildings', 'Roads', 'Water', 'Vegetation', 'Activity'].map(n => `<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}
+<span class="tag">${t('Effects')}</span>${[
+   ['Sun shadows', 'layer="shadows'],
+   ['Contact shadows', 'effect="occlusion'],
+   ['Bloom', 'effect="bloom'],
+   ['Distance haze', 'effect="haze']
+  ]
+   .map(([n, data]) => `<label><span>${t(n)}</span><input type="checkbox" data-${data}" checked></label>`)
+   .join('')}</section>
 <section id="performance" role="tabpanel" aria-labelledby="tab-performance" hidden></section></aside><section class="controls"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
 <button data-view="roofs">${t('Old town')}</button>
 <button data-view="port">${t('Port')}</button>
 </div><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
 <input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div></div><div class="divider"></div><div class="row"><span class="hint">${t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide')}</span></div></section><div class="status" id="status">${t('Loading geographic data')}</div>`;
- document.querySelector('#app')!.insertAdjacentHTML('beforeend',`<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t("Sky: Poly Haven")}</div>`);
- document.querySelector('.credits')!.insertAdjacentHTML('beforeend',`<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">${t('Data credits')}</a> · <a href="/whats-new.html" aria-haspopup="dialog">${t('What’s new')}</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">${t('Source code')}</a></span>`);
- pageDialog('credits','/credits.html',t('Data & credits'),t('Close credits'),t('City data, sources and licenses'));
- pageDialog('news','/whats-new.html',t('What’s new'),t('Close'),t('Improvements to the city by date'));
+ document
+  .querySelector('#app')!
+  .insertAdjacentHTML(
+   'beforeend',
+   `<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t('Sky: Poly Haven')}</div>`
+  );
+ document
+  .querySelector('.credits')!
+  .insertAdjacentHTML(
+   'beforeend',
+   `<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">${t('Data credits')}</a> · <a href="/whats-new.html" aria-haspopup="dialog">${t('What’s new')}</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">${t('Source code')}</a></span>`
+  );
+ pageDialog('credits', '/credits.html', t('Data & credits'), t('Close credits'), t('City data, sources and licenses'));
+ pageDialog('news', '/whats-new.html', t('What’s new'), t('Close'), t('Improvements to the city by date'));
  showNavigationHelp(false);
- document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Tour des Prisons','prisons'),3);
+ document.querySelector<HTMLSelectElement>('#landmark')!.add(new Option('Tour des Prisons', 'prisons'), 3);
 }
 // Each project page opens over the city and loads on first use.
-function pageDialog(id:string,href:string,title:string,close:string,frameTitle:string){
- const link=document.querySelector<HTMLAnchorElement>('.credits a[href="'+href+'"]')!;
- const dialog=document.createElement('dialog');
- dialog.id=id+'-dialog';
- dialog.className='page-dialog';
- dialog.setAttribute('aria-labelledby',id+'-title');
- dialog.innerHTML=`<form method="dialog">
+function pageDialog(id: string, href: string, title: string, close: string, frameTitle: string) {
+ const link = document.querySelector<HTMLAnchorElement>('.credits a[href="' + href + '"]')!;
+ const dialog = document.createElement('dialog');
+ dialog.id = id + '-dialog';
+ dialog.className = 'page-dialog';
+ dialog.setAttribute('aria-labelledby', id + '-title');
+ dialog.innerHTML = `<form method="dialog">
  <h2 id="${id}-title">${title}</h2>
  <button autofocus aria-label="${close}" title="${close}">×</button>
 </form><iframe title="${frameTitle}"></iframe>`;
  document.body.append(dialog);
- link.onclick=e=>{
-  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ link.onclick = e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  const frame=dialog.querySelector('iframe')!;
-  if(!frame.hasAttribute('src'))frame.src=link.href;
+  const frame = dialog.querySelector('iframe')!;
+  if (!frame.hasAttribute('src')) frame.src = link.href;
   dialog.showModal();
  };
- dialog.addEventListener('keydown',e=>e.stopPropagation());
- dialog.onclick=e=>{
-  if(e.target===dialog)dialog.close();
+ dialog.addEventListener('keydown', e => e.stopPropagation());
+ dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
  };
 }
-export function showNavigationHelp(flying:boolean){
- document.querySelector('#pane-scene p')!.textContent=flying
-  ?(touch?t('Drag to look around. Spread two fingers to fly forward or pinch to go back. Drag with two fingers to move sideways or change altitude.'):t('Drag to look around. Use W/A/S/D to move, Q to descend and E to rise. Hold Shift to travel faster.'))
-  :(touch?t('Drag to move. Pinch to zoom, twist to rotate or slide two fingers up or down to tilt. Double-tap and drag to zoom with one hand.'):t('Drag to move. Scroll or pinch to zoom. Option-drag (Alt), right-drag or drag the compass to rotate or tilt. Use the arrow keys to move. Hold Shift with the arrows to rotate and tilt, or Option to rotate.'));
+export function showNavigationHelp(flying: boolean) {
+ document.querySelector('#pane-scene p')!.textContent = flying
+  ? touch
+   ? t(
+      'Drag to look around. Spread two fingers to fly forward or pinch to go back. Drag with two fingers to move sideways or change altitude.'
+     )
+   : t('Drag to look around. Use W/A/S/D to move, Q to descend and E to rise. Hold Shift to travel faster.')
+  : touch
+    ? t(
+       'Drag to move. Pinch to zoom, twist to rotate or slide two fingers up or down to tilt. Double-tap and drag to zoom with one hand.'
+      )
+    : t(
+       'Drag to move. Scroll or pinch to zoom. Option-drag (Alt), right-drag or drag the compass to rotate or tilt. Use the arrow keys to move. Hold Shift with the arrows to rotate and tilt, or Option to rotate.'
+      );
 }

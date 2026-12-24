@@ -1,20 +1,34 @@
 import * as THREE from 'three';
 
-type LandmarkKind='collegiale'|'chateau'|'prisons';
+type LandmarkKind = 'collegiale' | 'chateau' | 'prisons';
 
 /** Photographic surface studies on the unchanged, measured monument shells. */
-export function landmarkMaterial(kind:LandmarkKind,roof:boolean,night:{value:number}) {
- const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:roof?(kind==='collegiale'?.43:.78):.94,side:THREE.DoubleSide});
+export function landmarkMaterial(kind: LandmarkKind, roof: boolean, night: {value: number}) {
+ const material = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  roughness: roof ? (kind === 'collegiale' ? 0.43 : 0.78) : 0.94,
+  side: THREE.DoubleSide
+ });
  // One program for all six surfaces. These branches are uniform per draw.
- material.customProgramCacheKey=()=>'monument';
- material.onBeforeCompile=shader=>{
-  shader.uniforms.monument={value:kind==='collegiale'?0:kind==='chateau'?1:2};
-  shader.uniforms.roof={value:roof};
-  shader.uniforms.uLandmarkNight=night;
-  shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
-varying vec3 vMonumentPosition;varying vec3 vMonumentNormal;`).replace('#include <begin_vertex>',`#include <begin_vertex>
-vMonumentPosition=position;vMonumentNormal=normal;`);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+ material.customProgramCacheKey = () => 'monument';
+ material.onBeforeCompile = shader => {
+  shader.uniforms.monument = {value: kind === 'collegiale' ? 0 : kind === 'chateau' ? 1 : 2};
+  shader.uniforms.roof = {value: roof};
+  shader.uniforms.uLandmarkNight = night;
+  shader.vertexShader = shader.vertexShader
+   .replace(
+    '#include <common>',
+    `#include <common>
+varying vec3 vMonumentPosition;varying vec3 vMonumentNormal;`
+   )
+   .replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
+vMonumentPosition=position;vMonumentNormal=normal;`
+   );
+  shader.fragmentShader = shader.fragmentShader.replace(
+   '#include <common>',
+   `#include <common>
 uniform int monument;
 uniform bool roof;
 uniform float uLandmarkNight;varying vec3 vMonumentPosition;varying vec3 vMonumentNormal;
@@ -55,8 +69,11 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
  vec2 f=fract(tile+vec2(mod(floor(tile.y),2.)*.5,0.));
  float joint=max(1.-smoothstep(.025,.025+aa.x,min(f.x,1.-f.x)),1.-smoothstep(.03,.03+aa.y,min(f.y,1.-f.y)));
  float variation=monumentHash(floor(tile));return color*(1.+((variation-.5)*.32-joint*.33+.21*(f.y-.5))*detail+.13*weathering(tile*.12));
-}`);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+}`
+  );
+  shader.fragmentShader = shader.fragmentShader.replace(
+   '#include <color_fragment>',
+   `#include <color_fragment>
   vec3 p=vMonumentPosition,n=normalize(vMonumentNormal);
   if(monument==0){
     bool spire=abs(n.y)<.38&&p.y>67.8;
@@ -78,8 +95,11 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
     vec3 blocks=monumentStone(p+vec3(weathering(wall*2.)*.24,weathering(wall*4.)*.076,0.),n,true);
     blocks*=vec3(1.31,1.12,.88)*(1.+.34*weathering(wall*11.)+.16*weathering(wall*2.));
     diffuseColor.rgb=mix(diffuseColor.rgb,blocks,max(wing,tower));
-  }`);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  }`
+  );
+  shader.fragmentShader = shader.fragmentShader.replace(
+   '#include <emissivemap_fragment>',
+   `#include <emissivemap_fragment>
   if(monument!=2){
     vec2 along=vec2(-n.z,n.x);
     float bay=dot(p.xz,along);
@@ -90,7 +110,8 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
     if(monument==0)wash+=.29*exp(-abs(p.y-64.)*.081);
     if(roof)wash*=abs(n.y)<.38?.85:.09;
     totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.47)*wash*uLandmarkNight*1.09;
-  }`);
+  }`
+  );
  };
  return material;
 }

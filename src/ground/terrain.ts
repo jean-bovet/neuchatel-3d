@@ -1,52 +1,65 @@
 import * as THREE from 'three';
-import {packColors,smoothNormals} from '../rendering/vertexStorage';
+import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutPositions,cutting,eastCut,hiddenTunnel,railBeds,railCut,roadOffsets} from '../roads/rail';
+import {cutPositions, cutting, eastCut, hiddenTunnel, railBeds, railCut, roadOffsets} from '../roads/rail';
 import {hasGrade} from './streetGrades';
-import {fineAreas,gradedGround,groundCuts,rimGaps} from './groundCuts';
+import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
-import {network,type Audit} from '../roads/network';
+import {network, type Audit} from '../roads/network';
 import {pathStyle} from '../roads/paths';
 import {nearbyPavements} from '../roads/pavements';
 import {streetFurniture} from '../roads/streetFurniture';
 import {litGround} from '../rendering/cityLight';
-import {groundCover,rives,vegetatedGround} from './green';
-import {greenMask,type Planting} from './greenMask';
+import {groundCover, rives, vegetatedGround} from './green';
+import {greenMask, type Planting} from './greenMask';
 import {asphaltFinish} from '../places/shared/ground';
-import {crossingUniform,crossingPaint} from '../roads/crossings';
+import {crossingUniform, crossingPaint} from '../roads/crossings';
 import {inside} from '../data/geography';
-import {centreImagery,cityImagery,cityPhoto} from './centreImagery';
-import {sampleHeight,type Geography,type TerrainGrid} from '../data/geography';
-export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
- const group=new THREE.Group();
- const districts=new Map<TerrainGrid,THREE.BufferGeometry>();
- const texture=cityImagery();
- const material=new THREE.MeshStandardMaterial({map:texture,roughness:1});
- const centre=centreImagery();
- const evole=cityPhoto('/data/evole.webp');
- const rochette=cityPhoto('/data/rochette.webp');
- const gare=cityPhoto('/data/gare.jpg');
- const cover=greenMask(g,plants);
+import {centreImagery, cityImagery, cityPhoto} from './centreImagery';
+import {sampleHeight, type Geography, type TerrainGrid} from '../data/geography';
+export function createTerrain(g: Geography, ground: CameraGround, plants: Planting) {
+ const group = new THREE.Group();
+ const districts = new Map<TerrainGrid, THREE.BufferGeometry>();
+ const texture = cityImagery();
+ const material = new THREE.MeshStandardMaterial({map: texture, roughness: 1});
+ const centre = centreImagery();
+ const evole = cityPhoto('/data/evole.webp');
+ const rochette = cityPhoto('/data/rochette.webp');
+ const gare = cityPhoto('/data/gare.jpg');
+ const cover = greenMask(g, plants);
  // onBeforeCompile uniforms aren't enumerable on MeshStandardMaterial.
- group.userData.groundCover=cover;
- function finish(surface:THREE.MeshStandardMaterial,photos:string){
-  surface.onBeforeCompile=s=>{
-   s.uniforms.cover={value:cover};
-   s.uniforms.gare={value:gare};
-   s.uniforms.evole={value:evole};s.uniforms.rochette={value:rochette};
-   s.uniforms.centre={value:centre};
+ group.userData.groundCover = cover;
+ function finish(surface: THREE.MeshStandardMaterial, photos: string) {
+  surface.onBeforeCompile = s => {
+   s.uniforms.cover = {value: cover};
+   s.uniforms.gare = {value: gare};
+   s.uniforms.evole = {value: evole};
+   s.uniforms.rochette = {value: rochette};
+   s.uniforms.centre = {value: centre};
    // District UVs are cropped. Use survey positions and normals for
    // continuous world-scale detail across all terrain tile boundaries.
-   const varyings='varying float bank; varying vec2 metres;\n';
-   s.vertexShader=varyings+s.vertexShader.replace('#include <uv_vertex>','vMapUv=(mapTransform*vec3(position.x/6000.+.5,.5-position.z/5000.,1)).xy;').replace('#include <begin_vertex>',
-    '#include <begin_vertex>\nmetres=position.xz;bank=1.-smoothstep(.72,.98,normal.y);');
-   s.fragmentShader=groundCover+rives+varyings+'uniform sampler2D cover,centre,gare,evole,rochette;\n'+s.fragmentShader.replace('#include <map_fragment>',
-    '#include <map_fragment>\n'+photos+vegetatedGround);
+   const varyings = 'varying float bank; varying vec2 metres;\n';
+   s.vertexShader =
+    varyings +
+    s.vertexShader
+     .replace('#include <uv_vertex>', 'vMapUv=(mapTransform*vec3(position.x/6000.+.5,.5-position.z/5000.,1)).xy;')
+     .replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nmetres=position.xz;bank=1.-smoothstep(.72,.98,normal.y);'
+     );
+   s.fragmentShader =
+    groundCover +
+    rives +
+    varyings +
+    'uniform sampler2D cover,centre,gare,evole,rochette;\n' +
+    s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + photos + vegetatedGround);
   };
   litGround(surface);
  }
- finish(material,`
+ finish(
+  material,
+  `
    vec2 cityUV=(vMapUv*vec2(6000.,5000.)-vec2(2700.,2100.))/vec2(1400.,800.);
    vec2 edge=min(cityUV,1.-cityUV)*vec2(1400.,800.);
    diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(centre,cityUV).rgb,smoothstep(0.,28.,min(edge.x,edge.y)));
@@ -58,117 +71,162 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
    vec2 ee=min(eu,1.-eu),re=min(ru,1.-ru);
    diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(evole,eu).rgb,smoothstep(0.,.08,min(ee.x,ee.y)));
    diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(rochette,ru).rgb,smoothstep(0.,.08,min(re.x,re.y)));
-  `);
- material.customProgramCacheKey=()=>'central-ortho';
- function grid(t:TerrainGrid,core:boolean,surface=material){
+  `
+ );
+ material.customProgramCacheKey = () => 'central-ortho';
+ function grid(t: TerrainGrid, core: boolean, surface = material) {
   // Fill the final horizontal grid directly. Preserve the centred plane's
   // Float32 rounding before translation, including at shared district edges.
-  const cuts=t===g.terrain?groundCuts(g):[];
-  const geo=new THREE.BufferGeometry(),size=t.columns*t.rows;
+  const cuts = t === g.terrain ? groundCuts(g) : [];
+  const geo = new THREE.BufferGeometry(),
+   size = t.columns * t.rows;
   // The railway cuttings are separate grids, the other inserts part of this one.
-  const gaps=core||cuts.length?[]:rimGaps(t,ground);
-  const start=cuts.reduce((n,c)=>n+c.columns*c.rows,size);
-  const count=start+gaps.length/3+(cuts.length&&3000);
-  const dx=t.width/(t.columns-1),dz=t.depth/(t.rows-1);
-  const xyz=new Float32Array(count*3);
-  geo.setAttribute('position',new THREE.BufferAttribute(xyz,3));
-  for(let i=0;i<size;i++){
-   const x=Math.fround(i%t.columns*dx-t.width/2)+t.minX+t.width/2;
-   const z=Math.fround(Math.floor(i/t.columns)*dz-t.depth/2)+t.minZ+t.depth/2;
-   const height=core?sampleHeight(g,x,z,true):t.waterMask?.[i]?Math.min(t.heights[i]-429,-.7):t.heights[i]-429;
-   xyz[3*i]=x;xyz[3*i+1]=height;xyz[3*i+2]=z;
+  const gaps = core || cuts.length ? [] : rimGaps(t, ground);
+  const start = cuts.reduce((n, c) => n + c.columns * c.rows, size);
+  const count = start + gaps.length / 3 + (cuts.length && 3000);
+  const dx = t.width / (t.columns - 1),
+   dz = t.depth / (t.rows - 1);
+  const xyz = new Float32Array(count * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(xyz, 3));
+  for (let i = 0; i < size; i++) {
+   const x = Math.fround((i % t.columns) * dx - t.width / 2) + t.minX + t.width / 2;
+   const z = Math.fround(Math.floor(i / t.columns) * dz - t.depth / 2) + t.minZ + t.depth / 2;
+   const height = core
+    ? sampleHeight(g, x, z, true)
+    : t.waterMask?.[i]
+      ? Math.min(t.heights[i] - 429, -0.7)
+      : t.heights[i] - 429;
+   xyz[3 * i] = x;
+   xyz[3 * i + 1] = height;
+   xyz[3 * i + 2] = z;
   }
-  ground.add(t,xyz);
-  const insets=core?[g.hill]:cuts.length?fineAreas(g):[];
-  const Index=count>65535?Uint32Array:Uint16Array;
-  const faces=new Index(6*((t.columns-1)*(t.rows-1)+count-size));
-  let used=0;
-  function triangle(a:number,b:number,d:number){
-   const x=(xyz[3*a]+xyz[3*b]+xyz[3*d])/3,z=(xyz[3*a+2]+xyz[3*b+2]+xyz[3*d+2])/3;
-   if(cuts.length&&hasGrade(x,z)||insets.some(c=>c&&inside(c,x,z)))return;
-   faces[used++]=a;faces[used++]=b;faces[used++]=d;
+  ground.add(t, xyz);
+  const insets = core ? [g.hill] : cuts.length ? fineAreas(g) : [];
+  const Index = count > 65535 ? Uint32Array : Uint16Array;
+  const faces = new Index(6 * ((t.columns - 1) * (t.rows - 1) + count - size));
+  let used = 0;
+  function triangle(a: number, b: number, d: number) {
+   const x = (xyz[3 * a] + xyz[3 * b] + xyz[3 * d]) / 3,
+    z = (xyz[3 * a + 2] + xyz[3 * b + 2] + xyz[3 * d + 2]) / 3;
+   if ((cuts.length && hasGrade(x, z)) || insets.some(c => c && inside(c, x, z))) return;
+   faces[used++] = a;
+   faces[used++] = b;
+   faces[used++] = d;
   }
-  for(let row=0;row<t.rows-1;row++)for(let col=0;col<t.columns-1;col++){
-   const a=row*t.columns+col,b=a+t.columns;
-   triangle(a,b,a+1);
-   triangle(b,b+1,a+1);
-  }
+  for (let row = 0; row < t.rows - 1; row++)
+   for (let col = 0; col < t.columns - 1; col++) {
+    const a = row * t.columns + col,
+     b = a + t.columns;
+    triangle(a, b, a + 1);
+    triangle(b, b + 1, a + 1);
+   }
   // Append to the same buffers and draw tiles as the surrounding terrain.
-  let first=size;
-  for(const cut of cuts){
-   const {columns,rows}=cut;
-   const points=cutPositions(cut,ground);
-   xyz.set(points,first*3);
-   if(!cut.open)gaps.push(...rimGaps({...cut,heights:Array.from({length:columns*rows},(_,i)=>429+points[3*i+1])},ground));
+  let first = size;
+  for (const cut of cuts) {
+   const {columns, rows} = cut;
+   const points = cutPositions(cut, ground);
+   xyz.set(points, first * 3);
+   if (!cut.open)
+    gaps.push(
+     ...rimGaps({...cut, heights: Array.from({length: columns * rows}, (_, i) => 429 + points[3 * i + 1])}, ground)
+    );
    // Along graded streets, one pair of triangles covers each rectangle that
    // is flat to within 8 cm, inside a 20 m square.
-   const flat=(a:number,w:number,h:number)=>{
-    const o=3*a+1,down=3*columns,p=xyz[o],q=xyz[o+3*w],r=xyz[o+h*down],s=xyz[o+3*w+h*down];
+   const flat = (a: number, w: number, h: number) => {
+    const o = 3 * a + 1,
+     down = 3 * columns,
+     p = xyz[o],
+     q = xyz[o + 3 * w],
+     r = xyz[o + h * down],
+     s = xyz[o + 3 * w + h * down];
     // Start with the far side, where a rectangle that grew stops being flat.
-    for(let j=h;j>=0;j--){
+    for (let j = h; j >= 0; j--) {
      // The next run merges its side of a shared edge on its own.
-     const v=j/h,k=a-first+j*columns,border=!((k/columns|0)%(rows-1));
-     for(let i=0;i<=w;i++){
-      const u=i/w,limit=border||!((k+i)%columns%(columns-1))?.003:.08,y=u+v<1?p+u*(q-p)+v*(r-p):s+(1-u)*(r-s)+(1-v)*(q-s);
-      if(Math.abs(y-xyz[o+3*i+j*down])>limit)return;
+     const v = j / h,
+      k = a - first + j * columns,
+      border = !(((k / columns) | 0) % (rows - 1));
+     for (let i = 0; i <= w; i++) {
+      const u = i / w,
+       limit = border || !(((k + i) % columns) % (columns - 1)) ? 0.003 : 0.08,
+       y = u + v < 1 ? p + u * (q - p) + v * (r - p) : s + (1 - u) * (r - s) + (1 - v) * (q - s);
+      if (Math.abs(y - xyz[o + 3 * i + j * down]) > limit) return;
      }
     }
     // Between its points, the ground differs most where the new diagonal
     // crosses the lines of the old squares. Paths lie 10 cm above it.
-    const near=(t:number,x:number,z:number,x2:number,z2:number,m:number)=>
-     Math.abs(r+t*(q-r)-xyz[o+3*x+z*down]*(1-m)-xyz[o+3*x2+z2*down]*m)<=.08;
-    for(let i=1;i<w;i++){
-     const z=h-i*h/w,n=Math.min(h-1,z|0);
-     if(!near(i/w,i,n,i,n+1,z-n))return;
+    const near = (t: number, x: number, z: number, x2: number, z2: number, m: number) =>
+     Math.abs(r + t * (q - r) - xyz[o + 3 * x + z * down] * (1 - m) - xyz[o + 3 * x2 + z2 * down] * m) <= 0.08;
+    for (let i = 1; i < w; i++) {
+     const z = h - (i * h) / w,
+      n = Math.min(h - 1, z | 0);
+     if (!near(i / w, i, n, i, n + 1, z - n)) return;
     }
-    for(let j=1;j<h;j++){
-     const x=w-j*w/h,n=Math.min(w-1,x|0);
-     if(!near(1-j/h,n,j,n+1,j,x-n))return;
+    for (let j = 1; j < h; j++) {
+     const x = w - (j * w) / h,
+      n = Math.min(w - 1, x | 0);
+     if (!near(1 - j / h, n, j, n + 1, j, x - n)) return;
     }
-    for(let c=Math.min(w,h)+1;c<Math.max(w,h);c++){
-     const t=(c-h)/(w-h),n=Math.min(w-1,t*w|0);
-     if(!near(t,n,c-n,n+1,c-n-1,t*w-n))return;
+    for (let c = Math.min(w, h) + 1; c < Math.max(w, h); c++) {
+     const t = (c - h) / (w - h),
+      n = Math.min(w - 1, (t * w) | 0);
+     if (!near(t, n, c - n, n + 1, c - n - 1, t * w - n)) return;
     }
     return true;
    };
-   const done=new Uint8Array(rows*columns),merged:number[][]=[];
-   for(let j=0;j<rows-1;j++)for(let i=0;i<columns-1;i++){
-    const k=i+j*columns,a=first+k;
-    if(done[k])continue;
-    let w=1,h=1;
-    if(cut.open){
-     while((i+w)%7&&!done[k+w]&&flat(a,w+1,1))w++;
-     while(j+h<rows-1&&flat(a,w,h+1))h++;
-     for(let n=0;n<h;n++)done.fill(1,k+n*columns,k+n*columns+w);
+   const done = new Uint8Array(rows * columns),
+    merged: number[][] = [];
+   for (let j = 0; j < rows - 1; j++)
+    for (let i = 0; i < columns - 1; i++) {
+     const k = i + j * columns,
+      a = first + k;
+     if (done[k]) continue;
+     let w = 1,
+      h = 1;
+     if (cut.open) {
+      while ((i + w) % 7 && !done[k + w] && flat(a, w + 1, 1)) w++;
+      while (j + h < rows - 1 && flat(a, w, h + 1)) h++;
+      for (let n = 0; n < h; n++) done.fill(1, k + n * columns, k + n * columns + w);
+     }
+     const b = a + h * columns;
+     faces[used++] = a;
+     faces[used++] = b;
+     faces[used++] = a + w;
+     faces[used++] = b;
+     faces[used++] = b + w;
+     faces[used++] = a + w;
+     if (w > 1) merged.push([a, 1, w], [b, 1, w]);
+     if (h > 1) merged.push([a, columns, h], [a + w, columns, h]);
     }
-    const b=a+h*columns;
-    faces[used++]=a;faces[used++]=b;faces[used++]=a+w;faces[used++]=b;faces[used++]=b+w;faces[used++]=a+w;
-    if(w>1)merged.push([a,1,w],[b,1,w]);
-    if(h>1)merged.push([a,columns,h],[a+w,columns,h]);
-   }
    // Bring the points along each merged side onto its line, so that smaller
    // neighbours meet it without a crack. A line can end on another one.
-   for(let n=0;n<12;n++)for(const [a,step,count] of merged){
-    const y=xyz[3*a+1],rise=(xyz[3*(a+step*count)+1]-y)/count;
-    for(let i=1;i<count;i++)xyz[3*(a+step*i)+1]=y+i*rise;
-   }
-   ground.add(cut,xyz.subarray(first*3,(first+=rows*columns)*3));
+   for (let n = 0; n < 12; n++)
+    for (const [a, step, count] of merged) {
+     const y = xyz[3 * a + 1],
+      rise = (xyz[3 * (a + step * count) + 1] - y) / count;
+     for (let i = 1; i < count; i++) xyz[3 * (a + step * i) + 1] = y + i * rise;
+    }
+   ground.add(cut, xyz.subarray(first * 3, (first += rows * columns) * 3));
   }
-  xyz.set(gaps,start*3);
-  for(let a=start,end=a+gaps.length/3;a<end;a+=4)for(const i of [0,2,3,0,3,1])faces[used++]=a+i;
+  xyz.set(gaps, start * 3);
+  for (let a = start, end = a + gaps.length / 3; a < end; a += 4)
+   for (const i of [0, 2, 3, 0, 3, 1]) faces[used++] = a + i;
   // Only the insets need these, for their street masks. The shader works the
   // same values out for the photographs.
-  if(core){
-   const uv=new THREE.Float32BufferAttribute(count*2,2);geo.setAttribute('uv',uv);
-   for(let i=0;i<count;i++)uv.setXY(i,(xyz[3*i]+3000)/6000,1-(xyz[3*i+2]+2500)/5000);
+  if (core) {
+   const uv = new THREE.Float32BufferAttribute(count * 2, 2);
+   geo.setAttribute('uv', uv);
+   for (let i = 0; i < count; i++) uv.setXY(i, (xyz[3 * i] + 3000) / 6000, 1 - (xyz[3 * i + 2] + 2500) / 5000);
   }
-  geo.setIndex(new THREE.BufferAttribute(faces.slice(0,used),1));
+  geo.setIndex(new THREE.BufferAttribute(faces.slice(0, used), 1));
   smoothNormals(geo);
   // Lit like the ground above and below them.
-  for(let i=start;i<count;i++)geo.attributes.normal.setXYZ(i,0,1,0);
-  if(t!==g.terrain)districts.set(t,geo);
-  if(districts.has(t)&&t!==g.coreTerrain){
-   const mesh=new THREE.Mesh(geo,surface);mesh.receiveShadow=true;trimTerrain(mesh);group.add(mesh);
+  for (let i = start; i < count; i++) geo.attributes.normal.setXYZ(i, 0, 1, 0);
+  if (t !== g.terrain) districts.set(t, geo);
+  if (districts.has(t) && t !== g.coreTerrain) {
+   const mesh = new THREE.Mesh(geo, surface);
+   mesh.receiveShadow = true;
+   trimTerrain(mesh);
+   group.add(mesh);
    return;
   }
   // Give each outer tile its own vertices, so that 16-bit indices are
@@ -176,179 +234,222 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
   // street sheets share the vertices, so only the bounds differ there.
   // Outer tiles fill from west to east in narrow strips: most views look up
   // the slope, and trimTerrain then leaves out the strips on either side.
-  const strips=core?1:25,columns=core?5:100;
-  const slices=Array.from({length:columns*4},()=>[] as number[]);
-  for(let i=0;i<used;i+=3){
-   const a=faces[i];
+  const strips = core ? 1 : 25,
+   columns = core ? 5 : 100;
+  const slices = Array.from({length: columns * 4}, () => [] as number[]);
+  for (let i = 0; i < used; i += 3) {
+   const a = faces[i];
    // The first corner is always on the west side, so x stays in range.
-   const x=(xyz[3*a]-t.minX)*columns/t.width|0;
-   const z=Math.min(3,(xyz[3*a+2]-t.minZ)*4/t.depth|0);
-   slices[x+z*columns].push(a,faces[i+1],faces[i+2]);
+   const x = (((xyz[3 * a] - t.minX) * columns) / t.width) | 0;
+   const z = Math.min(3, (((xyz[3 * a + 2] - t.minZ) * 4) / t.depth) | 0);
+   slices[x + z * columns].push(a, faces[i + 1], faces[i + 2]);
   }
-  const at=new Uint32Array(count);
-  while(slices.length){
-   const indices=slices.splice(0,strips).flat();
-   if(!indices.length)continue;
-   const tile=new THREE.BufferGeometry(),own:number[]=[];
-   tile.setIndex(indices.map(i=>(at[i]||=own.push(i))-1));
-   for(const i of own)at[i]=0;
-   for(const [key,{array,itemSize:n,normalized}] of Object.entries(geo.attributes)){
-    const copy=array.slice(0,own.length*n);
-    for(let i=0,j=0;i<own.length;i++)for(let k=own[i]*n,end=k+n;k<end;)copy[j++]=array[k++];
-    tile.setAttribute(key,new THREE.BufferAttribute(copy,n,normalized));
+  const at = new Uint32Array(count);
+  while (slices.length) {
+   const indices = slices.splice(0, strips).flat();
+   if (!indices.length) continue;
+   const tile = new THREE.BufferGeometry(),
+    own: number[] = [];
+   tile.setIndex(indices.map(i => (at[i] ||= own.push(i)) - 1));
+   for (const i of own) at[i] = 0;
+   for (const [key, {array, itemSize: n, normalized}] of Object.entries(geo.attributes)) {
+    const copy = array.slice(0, own.length * n);
+    for (let i = 0, j = 0; i < own.length; i++) for (let k = own[i] * n, end = k + n; k < end; ) copy[j++] = array[k++];
+    tile.setAttribute(key, new THREE.BufferAttribute(copy, n, normalized));
    }
    tile.computeBoundingSphere();
-   if(core)tile.setIndex(indices).attributes=geo.attributes;
-   const mesh=new THREE.Mesh(tile,surface);
+   if (core) tile.setIndex(indices).attributes = geo.attributes;
+   const mesh = new THREE.Mesh(tile, surface);
    trimTerrain(mesh);
-   mesh.name=core?'Central terrain':'Outer terrain';
-   mesh.receiveShadow=true;group.add(mesh);
+   mesh.name = core ? 'Central terrain' : 'Outer terrain';
+   mesh.receiveShadow = true;
+   group.add(mesh);
   }
  }
- for(const tile of g.districts??[]){
-  const name=tile.name;
-  const url='/data/'+name+'.webp';
-  const map=cityPhoto(url);
-  map.repeat.set(6000/(tile.width+20),5000/(tile.depth+20));
-  map.offset.set(-(tile.minX+2990)/(tile.width+20),(tile.minZ+tile.depth-2490)/(tile.depth+20));
-  const local=new THREE.MeshStandardMaterial({map,roughness:1});
-  finish(local,'');local.customProgramCacheKey=()=>'district';
-  grid(tile,true,local);
+ for (const tile of g.districts ?? []) {
+  const name = tile.name;
+  const url = '/data/' + name + '.webp';
+  const map = cityPhoto(url);
+  map.repeat.set(6000 / (tile.width + 20), 5000 / (tile.depth + 20));
+  map.offset.set(-(tile.minX + 2990) / (tile.width + 20), (tile.minZ + tile.depth - 2490) / (tile.depth + 20));
+  const local = new THREE.MeshStandardMaterial({map, roughness: 1});
+  finish(local, '');
+  local.customProgramCacheKey = () => 'district';
+  grid(tile, true, local);
  }
- grid(g.terrain,false);
- for(const area of [cutting,eastCut])grid(railCut(g,gradedGround(g,ground),area),false);
- if(g.coreTerrain)grid(g.coreTerrain,true);
- return {group,districts};
+ grid(g.terrain, false);
+ for (const area of [cutting, eastCut]) grid(railCut(g, gradedGround(g, ground), area), false);
+ if (g.coreTerrain) grid(g.coreTerrain, true);
+ return {group, districts};
 }
 export {roadOffsets};
-export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
+export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
  g.surfaceAreaIds?.add(31144326); // Rue de l'Hôpital, filled by historicSurfaces.
- const positions:number[]=[],colors:number[]=[],edges:number[]=[],indices:number[]=[];
- const {ways,mesh,radii}=network(g,ground,{positions,colors,edges,indices},audit);
- const railway=railDetails(g,ground);
- railBeds(g,ground,{positions,colors,edges,indices},roadOffsets,railway.span);
- const showWires=railway.finish();
- for(const road of (g.roads||[])){
-  if(road.id===31976953)continue; // Rue de la Treille has a full-width surface.
-  if(road.id!==undefined&&(ways.has(road.id)||g.surfaceAreaIds?.has(road.id)))continue;
-  if(hiddenTunnel(road)||(road.bridge&&road.bridge!=='no'))continue;
-  if(road.points.length<2)continue;
-  const path=pathStyle(road);
-  const walking=path||road.kind==='steps';
+ const positions: number[] = [],
+  colors: number[] = [],
+  edges: number[] = [],
+  indices: number[] = [];
+ const {ways, mesh, radii} = network(g, ground, {positions, colors, edges, indices}, audit);
+ const railway = railDetails(g, ground);
+ railBeds(g, ground, {positions, colors, edges, indices}, roadOffsets, railway.span);
+ const showWires = railway.finish();
+ for (const road of g.roads || []) {
+  if (road.id === 31976953) continue; // Rue de la Treille has a full-width surface.
+  if (road.id !== undefined && (ways.has(road.id) || g.surfaceAreaIds?.has(road.id))) continue;
+  if (hiddenTunnel(road) || (road.bridge && road.bridge !== 'no')) continue;
+  if (road.points.length < 2) continue;
+  const path = pathStyle(road);
+  const walking = path || road.kind === 'steps';
   // The network and street sheets already own all motor pavements.
-  const width=path?.width??(walking?1:2.1);
-  const color=new THREE.Color(path?.color??(walking?0xa9a39a:0x646868));
-  const offsets=roadOffsets(road.points,width);
-  let chainage=0;
-  for(let i=1;i<road.points.length;i++){
+  const width = path?.width ?? (walking ? 1 : 2.1);
+  const color = new THREE.Color(path?.color ?? (walking ? 0xa9a39a : 0x646868));
+  const offsets = roadOffsets(road.points, width);
+  let chainage = 0;
+  for (let i = 1; i < road.points.length; i++) {
    // The terminal segments meet the mapped Halles polygon at existing nodes.
-   if((road.id===27654532&&i===road.points.length-1)||(road.id===31976948&&i===1))continue;
+   if ((road.id === 27654532 && i === road.points.length - 1) || (road.id === 31976948 && i === 1)) continue;
    // The Vieux-Châtel steps end at the kerb before the centreline node.
-   if(road.id===215311995&&i===road.points.length-1)continue;
-   const from=road.points[i-1],to=road.points[i],length=Math.hypot(to[0]-from[0],to[1]-from[1]);
-   const local=Math.abs(from[0])<1100&&Math.abs(from[1])<1000;
-   const start=chainage;
-   chainage+=length;
+   if (road.id === 215311995 && i === road.points.length - 1) continue;
+   const from = road.points[i - 1],
+    to = road.points[i],
+    length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+   const local = Math.abs(from[0]) < 1100 && Math.abs(from[1]) < 1000;
+   const start = chainage;
+   chainage += length;
    // Keep the approach shorter than the three-metre overlap where a
    // road crosses a street sheet, including on steep slopes.
-   const approach=g.districts?.some(t=>(t.name==='bellevaux'||g.streetApproaches?.has(road.id!))&&
-    (inside(t,from[0],from[1],-12)||inside(t,to[0],to[1],-12)));
+   const approach = g.districts?.some(
+    t =>
+     (t.name === 'bellevaux' || g.streetApproaches?.has(road.id!)) &&
+     (inside(t, from[0], from[1], -12) || inside(t, to[0], to[1], -12))
+   );
    // Sheet roads have no network node radius.
-   const head=walking?radii.get(String(from))??(i===1?path?.setback??0:0):0;
-   const tail=walking?radii.get(String(to))??0:0;
-   if(length<=head+tail)continue;
-   const levelled=hasGrade(from[0],from[1])||hasGrade(to[0],to[1]);
+   const head = walking ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0)) : 0;
+   const tail = walking ? (radii.get(String(to)) ?? 0) : 0;
+   if (length <= head + tail) continue;
+   const levelled = hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]);
    // The switchbacks and the approach to the footbridge cross sharp
    // changes in grade along AND across the path. Sample the actual ground
    // triangles every 35 cm along and ~40 cm across, sharing adjacent edges.
-   const across=path?.fine?4:1;
-   const steps=Math.ceil(length/(path?.fine ? .35 : path?.inset?1:approach?2:local||path?.cycle?3.1:levelled?2:10));
-   let previous=-1;
-   const l=(length-head-tail)/steps;
-   if(l<.01)continue;
-   const point=(s:number)=>{
-    const t=(head+(length-head-tail)*s/steps)/length;
-    return [THREE.MathUtils.lerp(from[0],to[0],t),THREE.MathUtils.lerp(from[1],to[1],t)];
+   const across = path?.fine ? 4 : 1;
+   const steps = Math.ceil(
+    length / (path?.fine ? 0.35 : path?.inset ? 1 : approach ? 2 : local || path?.cycle ? 3.1 : levelled ? 2 : 10)
+   );
+   let previous = -1;
+   const l = (length - head - tail) / steps;
+   if (l < 0.01) continue;
+   const point = (s: number) => {
+    const t = (head + ((length - head - tail) * s) / steps) / length;
+    return [THREE.MathUtils.lerp(from[0], to[0], t), THREE.MathUtils.lerp(from[1], to[1], t)];
    };
-   const edge=(s:number,axis:number)=>THREE.MathUtils.lerp(offsets[i-1][axis],offsets[i][axis],s/steps);
-   const finer=(x:number,z:number)=>!path?.inset&&g.districts?.some(tile=>inside(tile,x,z,3));
+   const edge = (s: number, axis: number) => THREE.MathUtils.lerp(offsets[i - 1][axis], offsets[i][axis], s / steps);
+   const finer = (x: number, z: number) => !path?.inset && g.districts?.some(tile => inside(tile, x, z, 3));
    // On levelled ground, one span covers up to 10 m that are straight to
    // within 3 cm at both edges, and stops where another ground takes over.
-   const sides:number[][]=[];
-   const straight=(step:number,next:number)=>{
-    for(let s=step;s<=next;s++)if(!sides[s]){
-     const [x,z]=point(s),u=edge(s,0),v=edge(s,1);
-     sides[s]=finer(x,z)?[]:[ground.height(x+u,z+v),ground.height(x-u,z-v)];
-    }
-    const a=sides[step],b=sides[next];
-    if(!a.length||!b.length)return;
-    for(let s=step;++s<next;)for(let k=0;k<2;k++)
-     if(!(Math.abs(a[k]+(b[k]-a[k])*(s-step)/(next-step)-sides[s][k])<=.03))return;
+   const sides: number[][] = [];
+   const straight = (step: number, next: number) => {
+    for (let s = step; s <= next; s++)
+     if (!sides[s]) {
+      const [x, z] = point(s),
+       u = edge(s, 0),
+       v = edge(s, 1);
+      sides[s] = finer(x, z) ? [] : [ground.height(x + u, z + v), ground.height(x - u, z - v)];
+     }
+    const a = sides[step],
+     b = sides[next];
+    if (!a.length || !b.length) return;
+    for (let s = step; ++s < next; )
+     for (let k = 0; k < 2; k++)
+      if (!(Math.abs(a[k] + ((b[k] - a[k]) * (s - step)) / (next - step) - sides[s][k]) <= 0.03)) return;
     return true;
    };
-   for(let step=0,next=1;step<steps;step=next++){
-    if(levelled&&!path?.fine&&road.id!==1396034731)while(next<steps&&(next+1-step)*l<=10&&straight(step,next+1))next++;
-    const a=point(step),b=point(next);
+   for (let step = 0, next = 1; step < steps; step = next++) {
+    if (levelled && !path?.fine && road.id !== 1396034731)
+     while (next < steps && (next + 1 - step) * l <= 10 && straight(step, next + 1)) next++;
+    const a = point(step),
+     b = point(next);
     // This footway runs along Chemin de la Caille inside its existing
     // road footprint. A second strip would cut across the lower passage.
-    if(road.id===1541238790&&Math.abs(a[0]+1407)<31)continue;
-    if(finer(a[0],a[1]))continue;
+    if (road.id === 1541238790 && Math.abs(a[0] + 1407) < 31) continue;
+    if (finer(a[0], a[1])) continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.
-    if(road.id===1396034731&&Math.hypot((a[0]+b[0])/2+104.08,(a[1]+b[1])/2+747)<3)continue;
-    const nx=edge(step,0),nz=edge(step,1),mx=edge(next,0),mz=edge(next,1);
-    audit?.(road.id!,'legacy',l*(next-step),start+head+step*l);
+    if (road.id === 1396034731 && Math.hypot((a[0] + b[0]) / 2 + 104.08, (a[1] + b[1]) / 2 + 747) < 3) continue;
+    const nx = edge(step, 0),
+     nz = edge(step, 1),
+     mx = edge(next, 0),
+     mz = edge(next, 1);
+    audit?.(road.id!, 'legacy', l * (next - step), start + head + step * l);
     // Share rows only within an uninterrupted span. Keep ordinary walks
     // below asphalt (+.115 m). Lift the separate inset trails and cycle
     // tracks a little higher over creases in the terrain.
-    const reuse=path&&previous===step&&step>0;
-    const stride=across+1,first=positions.length/3-(reuse?stride:0);
-    for(let n=first;n<first+across;n++)indices.push(n,n+1,n+stride,n+stride,n+1,n+stride+1);
-    previous=next;
-    for(let row=reuse?1:0;row<2;row++)for(let k=0;k<=across;k++){
-     const j=row*2+k/across,side=1-2*k/across;
-     const x=row?b[0]+side*mx:a[0]+side*nx,z=row?b[1]+side*mz:a[1]+side*nz;
-     const h=road.id===386334775?45.72:path?ground.height(x,z):sampleHeight(g,x,z);
-     const lift=path?(path.cycle||path.inset ? .16 : hasGrade(x,z) ? .1 : approach ? .04 : .08):.18;
-     positions.push(x,h+lift,z);
-     if(road.id===43141407&&i>=7&&i<=14)colors.push(.22,.095,.065);
-     else colors.push(color.r,color.g,color.b);
-     const s=row?next:step;
-     edges.push(path?.paved ? .245+j%2*2*width : 0, start+(path?head:0)+l*s);
-    }
+    const reuse = path && previous === step && step > 0;
+    const stride = across + 1,
+     first = positions.length / 3 - (reuse ? stride : 0);
+    for (let n = first; n < first + across; n++) indices.push(n, n + 1, n + stride, n + stride, n + 1, n + stride + 1);
+    previous = next;
+    for (let row = reuse ? 1 : 0; row < 2; row++)
+     for (let k = 0; k <= across; k++) {
+      const j = row * 2 + k / across,
+       side = 1 - (2 * k) / across;
+      const x = row ? b[0] + side * mx : a[0] + side * nx,
+       z = row ? b[1] + side * mz : a[1] + side * nz;
+      const h = road.id === 386334775 ? 45.72 : path ? ground.height(x, z) : sampleHeight(g, x, z);
+      const lift = path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18;
+      positions.push(x, h + lift, z);
+      if (road.id === 43141407 && i >= 7 && i <= 14) colors.push(0.22, 0.095, 0.065);
+      else colors.push(color.r, color.g, color.b);
+      const s = row ? next : step;
+      edges.push(path?.paved ? 0.245 + (j % 2) * 2 * width : 0, start + (path ? head : 0) + l * s);
+     }
    }
   }
  }
- const roads=streetMesh(streetGeometry(positions,colors,edges,indices));
- roads.add(mesh,railway.group);
- const pavements=nearbyPavements(mesh),furniture=streetFurniture(g,ground,roads);
- return Object.assign(roads,{updatePavements(eye:THREE.Vector3){
-  pavements(eye);
-  showWires(eye);
-  furniture(eye);
- }});
+ const roads = streetMesh(streetGeometry(positions, colors, edges, indices));
+ roads.add(mesh, railway.group);
+ const pavements = nearbyPavements(mesh),
+  furniture = streetFurniture(g, ground, roads);
+ return Object.assign(roads, {
+  updatePavements(eye: THREE.Vector3) {
+   pavements(eye);
+   showWires(eye);
+   furniture(eye);
+  }
+ });
 }
 
-export function streetGeometry(positions:number[],colors:number[],edges:number[],indices:number[]){
- const geo=new THREE.BufferGeometry();
+export function streetGeometry(positions: number[], colors: number[], edges: number[], indices: number[]) {
+ const geo = new THREE.BufferGeometry();
  geo.setIndex(indices);
- geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
- geo.setAttribute('color',new THREE.BufferAttribute(packColors(new Float32Array(colors)),3,true));
+ geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+ geo.setAttribute('color', new THREE.BufferAttribute(packColors(new Float32Array(colors)), 3, true));
  smoothNormals(geo);
- geo.setAttribute('edgeMetres',new THREE.Float32BufferAttribute(edges,2));
+ geo.setAttribute('edgeMetres', new THREE.Float32BufferAttribute(edges, 2));
  return geo;
 }
 
-export function streetMesh(geo:THREE.BufferGeometry){
- const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));
- mesh.material.customProgramCacheKey=()=>'street-surface';
- mesh.material.onBeforeCompile=s=>{
-  s.vertexShader='attribute vec2 edgeMetres;varying vec4 vStreet;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+export function streetMesh(geo: THREE.BufferGeometry) {
+ const mesh = new THREE.Mesh(
+  geo,
+  new THREE.MeshStandardMaterial({vertexColors: true, roughness: 1, side: THREE.DoubleSide})
+ );
+ mesh.material.customProgramCacheKey = () => 'street-surface';
+ mesh.material.onBeforeCompile = s => {
+  s.vertexShader =
+   'attribute vec2 edgeMetres;varying vec4 vStreet;\n' +
+   s.vertexShader.replace(
+    '#include <begin_vertex>',
+    `
    #include <begin_vertex>
-   vStreet=vec4(transformed.xz,edgeMetres);`);
+   vStreet=vec4(transformed.xz,edgeMetres);`
+   );
   // Negative for paint, positive for paving, 30+ for inferred track detail.
   // Dither the ballast shoulders and ends into the underlying aerial image.
-  s.fragmentShader='varying vec4 vStreet;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  s.fragmentShader =
+   'varying vec4 vStreet;\n' +
+   s.fragmentShader.replace(
+    '#include <color_fragment>',
+    `
    #include <color_fragment>
    vec2 roadXZ=vStreet.xy;
    float pixel=length(fwidth(roadXZ)),z=vStreet.z,w=vStreet.w;
@@ -381,8 +482,11 @@ export function streetMesh(geo:THREE.BufferGeometry){
     float seam=1.-smoothstep(.003,.013+pixel,min(gap.x,gap.y+kerb));
     float tint=fract(dot(floor(vec2(along,row)),vec2(.618,.387)))-.5;
     diffuseColor.rgb*=1.+.26*kerb+detail*(.12*tint-.32*seam-.46*joint);
-   }`);
+   }`
+   );
  };
  crossingUniform(mesh.material);
- litGround(mesh.material);mesh.receiveShadow=true;return mesh;
+ litGround(mesh.material);
+ mesh.receiveShadow = true;
+ return mesh;
 }

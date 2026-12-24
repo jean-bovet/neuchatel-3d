@@ -2,55 +2,69 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {P} from './kit';
 
-export const fountainTime={value:0};
-export const breeze={value:1};
-interface Fountain{
- origin:P;radius:number;sides:number;count:number;yaw:number;
- start:number;reach:number;height:number;lift:number;thickness:number;
+export const fountainTime = {value: 0};
+export const breeze = {value: 1};
+interface Fountain {
+ origin: P;
+ radius: number;
+ sides: number;
+ count: number;
+ yaw: number;
+ start: number;
+ reach: number;
+ height: number;
+ lift: number;
+ thickness: number;
 }
 
 // The path parameter is elapsed flight time divided by the flight duration.
 // Linear horizontal flow and constant downward acceleration give a parabola.
-export function fountainWater({origin,radius,sides,count,yaw,start,reach,height,lift,thickness}:Fountain){
- const pool=new T.CircleGeometry(radius,sides,Math.PI/2).rotateX(-Math.PI/2);
- const position=pool.attributes.position;
- for(let i=0;i<position.count;i++)pool.attributes.uv.setXY(i,position.getX(i),position.getZ(i));
- const parts:T.BufferGeometry[]=[pool];
- const flight=Math.sqrt(8*lift/9.81);
- for(let i=0;i<count;i++){
-  const angle=2*Math.PI*i/count-yaw;
-  const point=(u:number)=>{
-   const r=start+(reach-start)*u;
-   return new T.Vector3(Math.cos(angle)*r,height*(1-u)+4*lift*u*(1-u),Math.sin(angle)*r);
+export function fountainWater({origin, radius, sides, count, yaw, start, reach, height, lift, thickness}: Fountain) {
+ const pool = new T.CircleGeometry(radius, sides, Math.PI / 2).rotateX(-Math.PI / 2);
+ const position = pool.attributes.position;
+ for (let i = 0; i < position.count; i++) pool.attributes.uv.setXY(i, position.getX(i), position.getZ(i));
+ const parts: T.BufferGeometry[] = [pool];
+ const flight = Math.sqrt((8 * lift) / 9.81);
+ for (let i = 0; i < count; i++) {
+  const angle = (2 * Math.PI * i) / count - yaw;
+  const point = (u: number) => {
+   const r = start + (reach - start) * u;
+   return new T.Vector3(Math.cos(angle) * r, height * (1 - u) + 4 * lift * u * (1 - u), Math.sin(angle) * r);
   };
-  const arc=new T.QuadraticBezierCurve3(point(0),point(.5).add(new T.Vector3(0,lift,0)),point(1));
-  const tube=new T.TubeGeometry(arc,32,thickness,8);
+  const arc = new T.QuadraticBezierCurve3(point(0), point(0.5).add(new T.Vector3(0, lift, 0)), point(1));
+  const tube = new T.TubeGeometry(arc, 32, thickness, 8);
   // TubeGeometry uses arc length. Recover the time parameter from the curve
   // and taper the stream as gravity increases the velocity near the pool.
-  for(let j=0;j<=32;j++){
-   const centre=arc.getPointAt(j/32);
-   const u=(Math.hypot(centre.x,centre.z)-start)/(reach-start);
-   const speed=Math.hypot(reach-start,4*lift*(1-2*u)-height);
-   const scale=Math.sqrt((reach-start)/speed);
-   for(let n=0;n<=8;n++){
-    const index=j*9+n;
-    const p=new T.Vector3().fromBufferAttribute(tube.attributes.position,index);
+  for (let j = 0; j <= 32; j++) {
+   const centre = arc.getPointAt(j / 32);
+   const u = (Math.hypot(centre.x, centre.z) - start) / (reach - start);
+   const speed = Math.hypot(reach - start, 4 * lift * (1 - 2 * u) - height);
+   const scale = Math.sqrt((reach - start) / speed);
+   for (let n = 0; n <= 8; n++) {
+    const index = j * 9 + n;
+    const p = new T.Vector3().fromBufferAttribute(tube.attributes.position, index);
     p.sub(centre).multiplyScalar(scale).add(centre);
-    tube.attributes.position.setXYZ(index,p.x,p.y,p.z);
-    tube.attributes.uv.setXY(index,u,10+n/8);
+    tube.attributes.position.setXYZ(index, p.x, p.y, p.z);
+    tube.attributes.uv.setXY(index, u, 10 + n / 8);
    }
   }
   parts.push(tube);
  }
- const geometry=mergeGeometries(parts);
- const material=new T.MeshStandardMaterial({roughness:.27,side:T.DoubleSide});
- material.customProgramCacheKey=()=>'fountain-water';
- material.onBeforeCompile=shader=>{
-  shader.uniforms.uFlow=fountainTime;
-  shader.uniforms.uJet={value:new T.Vector4(count,reach,yaw,flight)};
-  shader.uniforms.uRadius={value:radius};
-  shader.vertexShader='varying vec2 vFlow;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFlow=uv;');
-  shader.fragmentShader='varying vec2 vFlow;uniform vec4 uJet;uniform float uFlow,uRadius;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+ const geometry = mergeGeometries(parts);
+ const material = new T.MeshStandardMaterial({roughness: 0.27, side: T.DoubleSide});
+ material.customProgramCacheKey = () => 'fountain-water';
+ material.onBeforeCompile = shader => {
+  shader.uniforms.uFlow = fountainTime;
+  shader.uniforms.uJet = {value: new T.Vector4(count, reach, yaw, flight)};
+  shader.uniforms.uRadius = {value: radius};
+  shader.vertexShader =
+   'varying vec2 vFlow;\n' +
+   shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlow=uv;');
+  shader.fragmentShader =
+   'varying vec2 vFlow;uniform vec4 uJet;uniform float uFlow,uRadius;\n' +
+   shader.fragmentShader.replace(
+    '#include <color_fragment>',
+    `
    if(vFlow.y>8.){
     float phase=6.283185*(vFlow.x-uFlow/uJet.w);
     float sparkle=pow(.5+.5*sin(phase*7.+sin(phase*3.)+vFlow.y*6.),4.);
@@ -75,9 +89,12 @@ export function fountainWater({origin,radius,sides,count,yaw,start,reach,height,
     pool+=.255*pow(max(0.,wave),6.)*fade+.088*pow(max(0.,turbulence),5.);
     diffuseColor.rgb=mix(pool,vec3(.74,.91,.92),foam);
    }
-  `);
+  `
+   );
  };
- const mesh=new T.Mesh(geometry,material);
- mesh.name='Fountain water';mesh.position.set(...origin);mesh.receiveShadow=true;
+ const mesh = new T.Mesh(geometry, material);
+ mesh.name = 'Fountain water';
+ mesh.position.set(...origin);
+ mesh.receiveShadow = true;
  return mesh;
 }

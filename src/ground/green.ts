@@ -2,7 +2,7 @@ import {Color} from 'three';
 
 // Coordinates in metres (east, south). Fade each frequency before its
 // footprint falls below a pixel, including in oblique views.
-export const groundCover=`
+export const groundCover = `
 float grain(vec2 cell){
  vec3 h=fract(cell.xyx*vec3(.1031,.1030,.0973));
  h+=dot(h,h.yzx+33.33);
@@ -35,17 +35,31 @@ vec3 looseGround(vec3 base,vec2 p,float pixel,float gravel){
 // centre.jpg (3 pixels/m, upper left at 300,-400). Exclude the temporary
 // structures, shore, paths and car park. These are approximate interiors,
 // not surveyed boundaries. Feather inward and retain the photo's shadows.
-const lawns=[
- [[805,-187],[829,-209],[865,-171],[824,-132]],
- [[937,-276],[985,-296],[1008,-293],[1021,-266],[954,-237]],
+const lawns = [
+ [
+  [805, -187],
+  [829, -209],
+  [865, -171],
+  [824, -132]
+ ],
+ [
+  [937, -276],
+  [985, -296],
+  [1008, -293],
+  [1021, -266],
+  [954, -237]
+ ]
 ];
-function interior(ring:number[][]){
- return ring.map(([x,z],i)=>{
-  const [u,v]=ring[(i+1)%ring.length],d=Math.hypot(u-x,v-z);
-  return `dot(p-vec2(${x}.,${z}.),vec2(${((z-v)/d).toFixed(5)},${((u-x)/d).toFixed(5)}))`;
- }).reduce((a,b)=>`min(${a},${b})`);
+function interior(ring: number[][]) {
+ return ring
+  .map(([x, z], i) => {
+   const [u, v] = ring[(i + 1) % ring.length],
+    d = Math.hypot(u - x, v - z);
+   return `dot(p-vec2(${x}.,${z}.),vec2(${((z - v) / d).toFixed(5)},${((u - x) / d).toFixed(5)}))`;
+  })
+  .reduce((a, b) => `min(${a},${b})`);
 }
-export const rives=`
+export const rives = `
 float lawnCoverage(vec2 p){
  if(p.x<805.||p.x>1021.||p.y< -296.||p.y> -132.)return 0.;
  return smoothstep(0.,5.,max(${lawns.map(interior).join(',')}));
@@ -54,7 +68,7 @@ float lawnCoverage(vec2 p){
 // Reject neutral paving, roofs and blue-green water even inside mapped
 // outlines. Light clearings retain grass, shaded woods get leaf litter.
 // Slopes and rough meadow clumps break up the mowing pattern.
-export const vegetatedGround=`
+export const vegetatedGround = `
  vec3 ground=diffuseColor.rgb;
  float pixel=length(fwidth(metres));
  // Steep cut faces would stretch a single aerial pixel across the
@@ -104,8 +118,8 @@ export const vegetatedGround=`
 `;
 // Match existing batch colours within Uint16 packing error. Jardin and
 // Faubourgs modulate brightness per vertex, so compare chromaticity there.
-export function tint(hex:number,variable=false){
- const rgb=new Color(hex).toArray();
- const value=variable?rgb.map(v=>v/rgb[1]):rgb;
- return `distance(${variable?'vColor.rgb/max(vColor.g,.001)':'vColor.rgb'},vec3(${value.map(v=>v.toFixed(6))}))<.0003`;
+export function tint(hex: number, variable = false) {
+ const rgb = new Color(hex).toArray();
+ const value = variable ? rgb.map(v => v / rgb[1]) : rgb;
+ return `distance(${variable ? 'vColor.rgb/max(vColor.g,.001)' : 'vColor.rgb'},vec3(${value.map(v => v.toFixed(6))}))<.0003`;
 }

@@ -1,27 +1,56 @@
 import {cityData} from '../data/cityData';
 import * as THREE from 'three';
 import {lightWater} from './cityLight';
-import { Reflector } from 'three/addons/objects/Reflector.js';
-export function createWater(onReady:()=>void){
+import {Reflector} from 'three/addons/objects/Reflector.js';
+export function createWater(onReady: () => void) {
  // Ripple distortion already filters the reflected view. Keep its full
  // resolution without a separate multisampled colour and depth buffer.
- const water=new Reflector(new THREE.PlaneGeometry(90000,90000),{textureWidth:1024,textureHeight:1024,clipBias:.004,multisample:0});
- water.rotation.x=-Math.PI/2;water.position.y=.05;
- const material=water.material as THREE.ShaderMaterial;
- material.fog=true;
- Object.assign(material.uniforms,THREE.UniformsUtils.clone(THREE.UniformsLib.fog));
- material.uniforms.time={value:0};material.uniforms.sunDirection={value:new THREE.Vector3()};material.uniforms.sunTint={value:new THREE.Color()};material.uniforms.wind={value:1};material.uniforms.lightLevel={value:1};
- const fallback=new THREE.DataTexture(new Uint8Array([255]),1,1,THREE.RedFormat);fallback.needsUpdate=true;
- material.uniforms.shoreMap={value:fallback};material.uniforms.shoreBounds={value:new THREE.Vector4(-3000,-2500,6000,5000)};material.uniforms.shoreMax={value:150};
- void fetch('/data/shore-distance.json').then(r=>{if(!r.ok)throw Error('Shore-distance field unavailable');return r.json();}).then(async data=>{
-  const response=await cityData(String(data.dataUrl));if(!response.ok)throw Error('Shore field binary unavailable');const buffer:ArrayBuffer=await response.arrayBuffer();
-  const bytes=new Uint8Array(buffer);if(bytes.length!==data.columns*data.rows)throw Error('Shore field sample count mismatch');
-  const texture=new THREE.DataTexture(bytes,data.columns,data.rows,THREE.RedFormat);texture.minFilter=texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
-  material.uniforms.shoreMap.value=texture;material.uniforms.shoreMax.value=data.maxDistance;const b=data.bounds;material.uniforms.shoreBounds.value.set(b.minX,b.minZ,b.width,b.depth);fallback.dispose();water.userData.shorelineReady=true;
-  onReady();
- }).catch(error=>console.warn(error));
- material.vertexShader=`uniform mat4 textureMatrix; varying vec4 mirrorCoord; varying vec3 worldPosition; void main(){vec4 world=modelMatrix*vec4(position,1.);worldPosition=world.xyz;mirrorCoord=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*world;}`;
- material.fragmentShader=`
+ const water = new Reflector(new THREE.PlaneGeometry(90000, 90000), {
+  textureWidth: 1024,
+  textureHeight: 1024,
+  clipBias: 0.004,
+  multisample: 0
+ });
+ water.rotation.x = -Math.PI / 2;
+ water.position.y = 0.05;
+ const material = water.material as THREE.ShaderMaterial;
+ material.fog = true;
+ Object.assign(material.uniforms, THREE.UniformsUtils.clone(THREE.UniformsLib.fog));
+ material.uniforms.time = {value: 0};
+ material.uniforms.sunDirection = {value: new THREE.Vector3()};
+ material.uniforms.sunTint = {value: new THREE.Color()};
+ material.uniforms.wind = {value: 1};
+ material.uniforms.lightLevel = {value: 1};
+ const fallback = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat);
+ fallback.needsUpdate = true;
+ material.uniforms.shoreMap = {value: fallback};
+ material.uniforms.shoreBounds = {value: new THREE.Vector4(-3000, -2500, 6000, 5000)};
+ material.uniforms.shoreMax = {value: 150};
+ void fetch('/data/shore-distance.json')
+  .then(r => {
+   if (!r.ok) throw Error('Shore-distance field unavailable');
+   return r.json();
+  })
+  .then(async data => {
+   const response = await cityData(String(data.dataUrl));
+   if (!response.ok) throw Error('Shore field binary unavailable');
+   const buffer: ArrayBuffer = await response.arrayBuffer();
+   const bytes = new Uint8Array(buffer);
+   if (bytes.length !== data.columns * data.rows) throw Error('Shore field sample count mismatch');
+   const texture = new THREE.DataTexture(bytes, data.columns, data.rows, THREE.RedFormat);
+   texture.minFilter = texture.magFilter = THREE.LinearFilter;
+   texture.needsUpdate = true;
+   material.uniforms.shoreMap.value = texture;
+   material.uniforms.shoreMax.value = data.maxDistance;
+   const b = data.bounds;
+   material.uniforms.shoreBounds.value.set(b.minX, b.minZ, b.width, b.depth);
+   fallback.dispose();
+   water.userData.shorelineReady = true;
+   onReady();
+  })
+  .catch(error => console.warn(error));
+ material.vertexShader = `uniform mat4 textureMatrix; varying vec4 mirrorCoord; varying vec3 worldPosition; void main(){vec4 world=modelMatrix*vec4(position,1.);worldPosition=world.xyz;mirrorCoord=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*world;}`;
+ material.fragmentShader = `
 uniform sampler2D tDiffuse;uniform sampler2D shoreMap;uniform vec4 shoreBounds;uniform float shoreMax;
 uniform float time;uniform float wind;uniform float lightLevel;uniform vec3 sunDirection;uniform vec3 sunTint;
 varying vec4 mirrorCoord;varying vec3 worldPosition;
@@ -115,5 +144,6 @@ void main(){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`;
- lightWater(material);return water;
+ lightWater(material);
+ return water;
 }

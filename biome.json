@@ -1,6 +1,6 @@
 {
  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
- "files": {"includes": ["src/**/*.ts", "scripts/**/*.mjs", "tests/**/*.mjs", "*.mjs"]},
+ "files": { "includes": ["src/**/*.ts", "scripts/**/*.mjs", "tests/**/*.mjs", "*.mjs"] },
  "linter": {
   "rules": {
    "preset": "none",
@@ -21,7 +21,7 @@
    }
   }
  },
- "assist": {"enabled": false},
+ "assist": { "enabled": false },
  "formatter": {
   "enabled": true,
   "indentStyle": "space",

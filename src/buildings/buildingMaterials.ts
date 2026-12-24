@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {glazing} from './glazing';
-import {centreImagery,cityPhoto} from '../ground/centreImagery';
+import {centreImagery, cityPhoto} from '../ground/centreImagery';
 
 // Original procedural material study. Geometry remains the measured source mesh.
 // The loader supplies building-level attributes so adjoining triangles agree.
@@ -333,36 +333,41 @@ if(vBuilding.z== -3.25){
 `;
 
 /** Swiss residential materials; hero monuments use their own architectural model. */
-export function createCityMaterial(
-  roof: boolean,
-  night: { value: number },
-): THREE.MeshStandardMaterial {
-  const material = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    vertexColors: true,
-    roughness: roof ? .84 : .94,
-    side: THREE.DoubleSide,
-  });
-  const oldTown=roof?cityPhoto('/data/toits.webp'):null;
-  material.customProgramCacheKey = () => `swiss-city-${roof ? 'roof' : 'wall'}-v2`;
-  material.onBeforeCompile = shader => {
-    shader.uniforms.uCityNight = night;
-    if(roof){
-      shader.uniforms.uRoofPhoto={value:centreImagery()};
-      shader.uniforms.uOldTown={value:oldTown};
-      shader.fragmentShader='uniform sampler2D uRoofPhoto, uOldTown;\n'+shader.fragmentShader;
-    }
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${vertexDeclarations}${roof?'':'attribute float aBuildingBase;'}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
+export function createCityMaterial(roof: boolean, night: {value: number}): THREE.MeshStandardMaterial {
+ const material = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  vertexColors: true,
+  roughness: roof ? 0.84 : 0.94,
+  side: THREE.DoubleSide
+ });
+ const oldTown = roof ? cityPhoto('/data/toits.webp') : null;
+ material.customProgramCacheKey = () => `swiss-city-${roof ? 'roof' : 'wall'}-v2`;
+ material.onBeforeCompile = shader => {
+  shader.uniforms.uCityNight = night;
+  if (roof) {
+   shader.uniforms.uRoofPhoto = {value: centreImagery()};
+   shader.uniforms.uOldTown = {value: oldTown};
+   shader.fragmentShader = 'uniform sampler2D uRoofPhoto, uOldTown;\n' + shader.fragmentShader;
+  }
+  shader.vertexShader = shader.vertexShader
+   .replace(
+    '#include <common>',
+    `#include <common>\n${vertexDeclarations}${roof ? '' : 'attribute float aBuildingBase;'}`
+   )
+   .replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
 vCityPos = position;
 vFacade = uv;
 vCityNormal = normal;
-vBuilding = vec3(${roof?'0.0':'aBuildingBase'}, 0.0, aBuildingSeed);`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${fragmentDeclarations}\n${glazing}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${roof ? roofColor : wallColor}`);
-    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+vBuilding = vec3(${roof ? '0.0' : 'aBuildingBase'}, 0.0, aBuildingSeed);`
+   );
+  shader.fragmentShader = shader.fragmentShader
+   .replace('#include <common>', `#include <common>\n${fragmentDeclarations}\n${glazing}`)
+   .replace('#include <color_fragment>', `#include <color_fragment>\n${roof ? roofColor : wallColor}`);
+  shader.fragmentShader = shader.fragmentShader.replace(
+   '#include <roughnessmap_fragment>',
+   `
 if(vBuilding.z<0.&&vBuilding.z> -1.5){
  vec3 p=vCityPos,n=normalize(vCityNormal);
  vec2 q=abs(n.y)>.6?p.xz:vec2(dot(p.xz,normalize(vec2(-n.z,n.x)+.00001)),p.y);
@@ -374,24 +379,33 @@ if(vBuilding.z<0.&&vBuilding.z> -1.5){
  float tone=cityHash(floor(q))-.5;
  diffuseColor.rgb=vec3(.35,.288,.197)*(.91+detail*(tone*.39-.32*(1.-edge.x*edge.y))+.085*cityHash(floor(q*10.)));
 }
-#include <roughnessmap_fragment>`);
-    if(roof){
-      shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+#include <roughnessmap_fragment>`
+  );
+  if (roof) {
+   shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <normal_fragment_maps>',
+    `
        #include <normal_fragment_maps>
        if(vBuilding.z>=0.){
         vec3 ripple=.112*rowAxis*sin(f.x*6.283)*clay+.092*slopeAxis*(lip-.14);
         normal=normalize(normal+mat3(viewMatrix)*ripple*pitch*detail);
-       }`);
-    }
-    if (!roof) {
-      shader.vertexShader='attribute vec2 facadeExtent;varying vec2 vExtent;\n'+shader.vertexShader.replace('vFacade = uv;','vFacade = uv; vExtent=facadeExtent;');
-      shader.fragmentShader='varying vec2 vExtent;\n'+shader.fragmentShader;
-      shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`
+       }`
+   );
+  }
+  if (!roof) {
+   shader.vertexShader =
+    'attribute vec2 facadeExtent;varying vec2 vExtent;\n' +
+    shader.vertexShader.replace('vFacade = uv;', 'vFacade = uv; vExtent=facadeExtent;');
+   shader.fragmentShader = 'varying vec2 vExtent;\n' + shader.fragmentShader;
+   shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <aomap_fragment>',
+    `
 #include <aomap_fragment>
-reflectedLight.indirectDiffuse*=skyAccess;`);
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>
+reflectedLight.indirectDiffuse*=skyAccess;`
+   );
+   shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <emissivemap_fragment>',
+    `#include <emissivemap_fragment>
 vec3 nightN = normalize(vCityNormal);
 // OFS glazing approximates horizon and sky on surveyed walls.
 if(vBuilding.z< -8.5){
@@ -418,9 +432,9 @@ if(vBuilding.z< -6.5&&vBuilding.z> -7.5){
  float uplight=exp(-max(0.,vCityPos.y-6.)*.079);
  totalEmissiveRadiance+=vec3(.31,.069,.027)*uCityNight*(uplight+.39*tower);
 }
-totalEmissiveRadiance+=glow;`,
-      );
-    }
-  };
-  return material;
+totalEmissiveRadiance+=glow;`
+   );
+  }
+ };
+ return material;
 }

@@ -2,64 +2,84 @@ import {defineConfig} from 'vite';
 import sharp from 'sharp';
 
 // Keep line boundaries, macro definitions and Three's include directives.
-function compactShader(source){
- return source.split('\n').map(line=>{
-  const text=line.trim();
-  if(text.startsWith('#'))return text;
-  return text.replace(/\/\/.*$/,'').replace(/ *([(),;{}=<>*]) */g,'$1');
- }).join('\n');
+function compactShader(source) {
+ return source
+  .split('\n')
+  .map(line => {
+   const text = line.trim();
+   if (text.startsWith('#')) return text;
+   return text.replace(/\/\/.*$/, '').replace(/ *([(),;{}=<>*]) */g, '$1');
+  })
+  .join('\n');
 }
 
-let phoneDetail=false;
+let phoneDetail = false;
 // Three embeds the SMAA area lookup table in the pass. Keep it inline so
 // antialiasing never needs another request. Every channel is shader data.
 export default defineConfig({
- build:{minify:'terser',terserOptions:{ecma:2022,module:true,compress:{passes:3}}},
- plugins:[{
-  // Vite emits workers before tree shaking, even from a disabled branch.
-  name:'optional-phone-detail',
-  apply:'build',
-  enforce:'pre',
-  configResolved(config){phoneDetail=config.env.VITE_PHONE_DETAIL==='1';},
-  load(id){
-   if(!phoneDetail&&id.endsWith('/places/shared/phoneDetail.ts'))
-    return 'export const phoneDetail=undefined';
+ build: {minify: 'terser', terserOptions: {ecma: 2022, module: true, compress: {passes: 3}}},
+ plugins: [
+  {
+   // Vite emits workers before tree shaking, even from a disabled branch.
+   name: 'optional-phone-detail',
+   apply: 'build',
+   enforce: 'pre',
+   configResolved(config) {
+    phoneDetail = config.env.VITE_PHONE_DETAIL === '1';
+   },
+   load(id) {
+    if (!phoneDetail && id.endsWith('/places/shared/phoneDetail.ts')) return 'export const phoneDetail=undefined';
+   }
+  },
+  {
+   name: 'three-shaders',
+   apply: 'build',
+   enforce: 'pre',
+   async transform(code, id) {
+    // Only static GLSL literals. Leave interpolations, escaped strings and
+    // exact-match shader replacement patterns untouched.
+    if (id.includes('/src/') && id.endsWith('.ts')) {
+     const literal =
+      /(const (?:fragmentDeclarations|wallColor|roofColor|glazing|groundCover|vegetatedGround|asphaltFinish|crossingPaint)\s*=\s*|fragmentShader\s*[:=]\s*|\.replace\(\s*'#include <\w+>',\s*)`([^`$\\]*)`/g;
+     return {
+      code: code.replace(literal, (_, prefix, source) => prefix + JSON.stringify(compactShader(source))),
+      map: null
+     };
+    }
+    if (
+     id.endsWith('/three/build/three.module.js') ||
+     id.includes('/three/examples/jsm/shaders/') ||
+     id.endsWith('/three/examples/jsm/objects/Sky.js')
+    ) {
+     // Three exports the complete shaders as const vertex$N / fragment$N.
+     const chunks = code.replace(
+      /^((?:var \w+|const (?:vertex|fragment)(?:\$\d+)?) = )(".*\\n.*");$/gm,
+      (_, prefix, value) => prefix + JSON.stringify(compactShader(JSON.parse(value))) + ';'
+     );
+     return {
+      code: chunks.replace(/\/\* glsl \*\/`([^`]*)`/g, (match, source) =>
+       source.includes('${') ? match : '`' + compactShader(source) + '`'
+      ),
+      map: null
+     };
+    }
+    if (!id.endsWith('/postprocessing/SMAAPass.js')) return;
+    const png = code.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
+    if (!png) return;
+    try {
+     const original = sharp(Buffer.from(png[1], 'base64'));
+     const webp = await original.clone().webp({lossless: true, effort: 6}).toBuffer();
+     const decoded = sharp(webp);
+     const a = await original.raw().toBuffer({resolveWithObject: true});
+     const b = await decoded.raw().toBuffer({resolveWithObject: true});
+     if (a.info.width !== b.info.width || a.info.height !== b.info.height || !a.data.equals(b.data))
+      throw Error('SMAA pixel mismatch');
+     const uri = 'data:image/webp;base64,' + webp.toString('base64');
+     if (uri.length < png[0].length) return {code: code.replace(png[0], uri), map: null};
+    } catch (error) {
+     this.warn('Keeping original SMAA texture: ' + error.message);
+    }
+   }
   }
- },{
-  name:'three-shaders',
-  apply:'build',
-  enforce:'pre',
-  async transform(code,id){
-   // Only static GLSL literals. Leave interpolations, escaped strings and
-   // exact-match shader replacement patterns untouched.
-   if(id.includes('/src/')&&id.endsWith('.ts')){
-    const literal=/(const (?:fragmentDeclarations|wallColor|roofColor|glazing|groundCover|vegetatedGround|asphaltFinish|crossingPaint)\s*=\s*|fragmentShader\s*[:=]\s*|\.replace\(\s*'#include <\w+>',\s*)`([^`$\\]*)`/g;
-    return {code:code.replace(literal,
-     (_,prefix,source)=>prefix+JSON.stringify(compactShader(source))),map:null};
-   }
-   if(id.endsWith('/three/build/three.module.js')||id.includes('/three/examples/jsm/shaders/')||id.endsWith('/three/examples/jsm/objects/Sky.js')){
-    // Three exports the complete shaders as const vertex$N / fragment$N.
-    const chunks=code.replace(/^((?:var \w+|const (?:vertex|fragment)(?:\$\d+)?) = )(".*\\n.*");$/gm,(_,prefix,value)=>
-     prefix+JSON.stringify(compactShader(JSON.parse(value)))+';');
-    return {code:chunks.replace(/\/\* glsl \*\/`([^`]*)`/g,(match,source)=>
-     source.includes('${')?match:'`'+compactShader(source)+'`'),map:null};
-   }
-   if(!id.endsWith('/postprocessing/SMAAPass.js'))return;
-   const png=code.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
-   if(!png)return;
-   try{
-    const original=sharp(Buffer.from(png[1],'base64'));
-    const webp=await original.clone().webp({lossless:true,effort:6}).toBuffer();
-    const decoded=sharp(webp);
-    const a=await original.raw().toBuffer({resolveWithObject:true});
-    const b=await decoded.raw().toBuffer({resolveWithObject:true});
-    if(a.info.width!==b.info.width||a.info.height!==b.info.height||!a.data.equals(b.data))
-     throw Error('SMAA pixel mismatch');
-    const uri='data:image/webp;base64,'+webp.toString('base64');
-    if(uri.length<png[0].length)return {code:code.replace(png[0],uri),map:null};
-   }catch(error){
-    this.warn('Keeping original SMAA texture: '+error.message);
-   }
-  }
- }]
+ ]
 });

@@ -7,41 +7,55 @@ import {cityImagery} from './centreImagery';
 
 // Material IDs are stored in a lossless, south-up mask.
 // The relief and paving share vertices so that no ribbons float at junctions.
-export function hillGround(t:TerrainGrid,paving:THREE.Texture,edge:number[][],light:THREE.Texture){
- const geo=new THREE.PlaneGeometry(t.width,t.depth,t.columns-1,t.rows-1);
- geo.rotateX(-Math.PI/2);geo.translate(t.minX+t.width/2,0,t.minZ+t.depth/2);
- const pos=geo.attributes.position;
- for(let i=0;i<pos.count;i++){
-  pos.setY(i,t.heights[i]-429);
+export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[][], light: THREE.Texture) {
+ const geo = new THREE.PlaneGeometry(t.width, t.depth, t.columns - 1, t.rows - 1);
+ geo.rotateX(-Math.PI / 2);
+ geo.translate(t.minX + t.width / 2, 0, t.minZ + t.depth / 2);
+ const pos = geo.attributes.position;
+ for (let i = 0; i < pos.count; i++) {
+  pos.setY(i, t.heights[i] - 429);
   // Bring the adjacent high and low rows inside the 35 cm surveyed shell.
   // Otherwise the diagonal of each half-metre cell protrudes through stone.
-  const x=pos.getX(i),z=pos.getZ(i);
-  const k=edge.findIndex(p=>p[0]>=x);
-  if(k<=0)continue;
-  const [a,b]=edge[k-1],[c,d]=edge[k];
-  const front=THREE.MathUtils.lerp(b,d,(x-a)/(c-a));
-  const delta=z-front;
-  if(delta>=-.67&&delta<.33)pos.setZ(i,front+(delta<-.17?-.26:-.08));
+  const x = pos.getX(i),
+   z = pos.getZ(i);
+  const k = edge.findIndex(p => p[0] >= x);
+  if (k <= 0) continue;
+  const [a, b] = edge[k - 1],
+   [c, d] = edge[k];
+  const front = THREE.MathUtils.lerp(b, d, (x - a) / (c - a));
+  const delta = z - front;
+  if (delta >= -0.67 && delta < 0.33) pos.setZ(i, front + (delta < -0.17 ? -0.26 : -0.08));
  }
  smoothNormals(geo);
- const aerial=cityImagery();
+ const aerial = cityImagery();
  // Paving and ground use the identical half-metre mesh. Select their colour
  // in a single fragment pass, retaining the independent layer controls.
- paving.flipY=false;paving.needsUpdate=true;
- paving.generateMipmaps=false;paving.magFilter=paving.minFilter=THREE.NearestFilter;
- const ground=new THREE.MeshStandardMaterial({map:paving,roughness:1});
- const showRoads={value:true},showTerrain={value:true};
- ground.onBeforeCompile=s=>{
-  s.uniforms.uPhoto={value:aerial};
-  s.uniforms.uShowRoads=showRoads;s.uniforms.uShowTerrain=showTerrain;
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vHill;')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\nvHill=position;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+ paving.flipY = false;
+ paving.needsUpdate = true;
+ paving.generateMipmaps = false;
+ paving.magFilter = paving.minFilter = THREE.NearestFilter;
+ const ground = new THREE.MeshStandardMaterial({map: paving, roughness: 1});
+ const showRoads = {value: true},
+  showTerrain = {value: true};
+ ground.onBeforeCompile = s => {
+  s.uniforms.uPhoto = {value: aerial};
+  s.uniforms.uShowRoads = showRoads;
+  s.uniforms.uShowTerrain = showTerrain;
+  s.vertexShader = s.vertexShader
+   .replace('#include <common>', '#include <common>\nvarying vec3 vHill;')
+   .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHill=position;');
+  s.fragmentShader = s.fragmentShader
+   .replace(
+    '#include <common>',
+    `#include <common>
    uniform sampler2D uPhoto;
    uniform bool uShowRoads,uShowTerrain;
    varying vec3 vHill;
-   float stoneRand(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`)
-   .replace('#include <map_fragment>',`
+   float stoneRand(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`
+   )
+   .replace(
+    '#include <map_fragment>',
+    `
     float id=texture2D(map,vMapUv).r*255.;
     bool pavement=uShowRoads&&id>=10.;
     if(!pavement&&!uShowTerrain)discard;
@@ -80,15 +94,26 @@ export function hillGround(t:TerrainGrid,paving:THREE.Texture,edge:number[][],li
      vec3 turf=mix(vec3(.067,.132,.038),vec3(.162,.208,.054),growth);
      diffuseColor.rgb=turf*(1.+swath+(grain-.5)*.27*detail);
     }
-   `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(pavement)roughnessFactor=.86;');
-  shadeGround(s,light);
+   `
+   )
+   .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(pavement)roughnessFactor=.86;');
+  shadeGround(s, light);
  };
- const terrain=new THREE.Mesh(geo,ground);terrain.receiveShadow=true;terrain.name='Hill relief';
+ const terrain = new THREE.Mesh(geo, ground);
+ terrain.receiveShadow = true;
+ terrain.name = 'Hill relief';
  trimTerrain(terrain);
- const roads=new THREE.Mesh(geo,ground);roads.receiveShadow=true;roads.name='Continuous stone paving';
- roads.visible=false;
- return {terrain,roads,setLayers(land:boolean,streets:boolean){
-  showTerrain.value=land;showRoads.value=streets;
-  roads.visible=!land&&streets;
- }};
+ const roads = new THREE.Mesh(geo, ground);
+ roads.receiveShadow = true;
+ roads.name = 'Continuous stone paving';
+ roads.visible = false;
+ return {
+  terrain,
+  roads,
+  setLayers(land: boolean, streets: boolean) {
+   showTerrain.value = land;
+   showRoads.value = streets;
+   roads.visible = !land && streets;
+  }
+ };
 }

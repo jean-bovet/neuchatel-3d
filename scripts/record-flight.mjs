@@ -1,8 +1,8 @@
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {spawn} from 'node:child_process';
-import {mkdirSync,writeFileSync} from 'node:fs';
-import {dirname,resolve} from 'node:path';
+import {mkdirSync, writeFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
 
 // Record a fixed flight from the lake to the Château as an MP4, or one frame
 // of it as a still. Run `npm run build` first. Frames are drawn one by one on
@@ -22,206 +22,356 @@ import {dirname,resolve} from 'node:path';
 //
 // Video needs ffmpeg on the PATH (or its path in FFMPEG). Write videos outside
 // the project: they are large and do not belong in the repository.
-const args=process.argv.slice(2);
-const option=(name,fallback)=>{const i=args.indexOf('--'+name);return i<0?fallback:args[i+1];};
-const home=path=>path?.replace(/^~(?=\/)/,process.env.HOME);
-const out=home(option('out')),still=home(option('still')),sheet=home(option('sheet')),watch=args.includes('--watch');
-if(!out&&!still&&!sheet&&!watch){console.error('Give --out video.mp4, --still image.jpg, --sheet folder or --watch');process.exit(1);}
-const [width,height]=option('size',watch?'1280x720':'1920x1080').split('x').map(Number);
-const fps=+option('fps',30),seconds=+option('seconds',40),at=+option('at',.3);
-const date=option('date','2026-09-24'),port=+option('port',4187);
+const args = process.argv.slice(2);
+const option = (name, fallback) => {
+ const i = args.indexOf('--' + name);
+ return i < 0 ? fallback : args[i + 1];
+};
+const home = path => path?.replace(/^~(?=\/)/, process.env.HOME);
+const out = home(option('out')),
+ still = home(option('still')),
+ sheet = home(option('sheet')),
+ watch = args.includes('--watch');
+if (!out && !still && !sheet && !watch) {
+ console.error('Give --out video.mp4, --still image.jpg, --sheet folder or --watch');
+ process.exit(1);
+}
+const [width, height] = option('size', watch ? '1280x720' : '1920x1080')
+ .split('x')
+ .map(Number);
+const fps = +option('fps', 30),
+ seconds = +option('seconds', 40),
+ at = +option('at', 0.3);
+const date = option('date', '2026-09-24'),
+ port = +option('port', 4187);
 // Twice the pixels in each direction, reduced on capture, for clean edges.
-const oversample=watch?1:+option('oversample',2);
+const oversample = watch ? 1 : +option('oversample', 2);
 // A still may show one of the viewer's own places instead of the flight.
-const place=option('place');
+const place = option('place');
 // Or its own camera, in the same metres as the flight below.
-const numbers=name=>option(name)?.split(',').map(Number);
-const view=option('eye')&&{eye:numbers('eye'),target:numbers('target'),fov:+option('fov',40)};
+const numbers = name => option(name)?.split(',').map(Number);
+const view = option('eye') && {eye: numbers('eye'), target: numbers('target'), fov: +option('fov', 40)};
 
 // East, up and south of the viewer's origin, in metres. Each row is where the
 // camera is and what it looks at. The flight passes through them in order.
-const flight=[
+const flight = [
  // Off the Esplanade du Mont-Blanc, then east along the quays.
- {eye:[-30,13,340],target:[-27,8,150]},
- {eye:[20,18,285],target:[40,8,140]},
- {eye:[160,22,255],target:[230,8,110]},
- {eye:[330,28,230],target:[390,6,40]},
+ {eye: [-30, 13, 340], target: [-27, 8, 150]},
+ {eye: [20, 18, 285], target: [40, 8, 140]},
+ {eye: [160, 22, 255], target: [230, 8, 110]},
+ {eye: [330, 28, 230], target: [390, 6, 40]},
  // Around the harbour, from the lake side to the town side.
- {eye:[500,34,190],target:[410,6,-10]},
- {eye:[610,38,40],target:[410,6,-25]},
- {eye:[545,72,-125],target:[380,8,-20]},
+ {eye: [500, 34, 190], target: [410, 6, -10]},
+ {eye: [610, 38, 40], target: [410, 6, -25]},
+ {eye: [545, 72, -125], target: [380, 8, -20]},
  // West over the old town and around the Château.
- {eye:[330,72,-60],target:[150,20,-30]},
- {eye:[150,92,10],target:[-40,34,-110]},
- {eye:[25,104,-45],target:[-122,48,-198]},
- {eye:[-70,112,-330],target:[-128,50,-196]},
- {eye:[-250,104,-330],target:[-110,44,-150]}
+ {eye: [330, 72, -60], target: [150, 20, -30]},
+ {eye: [150, 92, 10], target: [-40, 34, -110]},
+ {eye: [25, 104, -45], target: [-122, 48, -198]},
+ {eye: [-70, 112, -330], target: [-128, 50, -196]},
+ {eye: [-250, 104, -330], target: [-110, 44, -150]}
 ];
 // Swiss local time at the start and the end: late afternoon into dusk.
-const hours=[+option('from',17.4),+option('to',19.55)];
+const hours = [+option('from', 17.4), +option('to', 19.55)];
 // A still may pick its own hour instead of the one the flight has reached.
-const stillHour=option('hour');
-const credit='© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven';
+const stillHour = option('hour');
+const credit = '© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven';
 
-const server=await preview({preview:{host:'127.0.0.1',port,strictPort:true}});
-const browser=await chromium.launch({headless:!watch,args:['--use-angle=metal','--enable-gpu']});
+const server = await preview({preview: {host: '127.0.0.1', port, strictPort: true}});
+const browser = await chromium.launch({headless: !watch, args: ['--use-angle=metal', '--enable-gpu']});
 let encoder;
-try{
- const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:oversample,locale:'en-GB'});
- page.on('pageerror',error=>{throw error;});
+try {
+ const page = await browser.newPage({viewport: {width, height}, deviceScaleFactor: oversample, locale: 'en-GB'});
+ page.on('pageerror', error => {
+  throw error;
+ });
  await page.goto(`http://127.0.0.1:${port}/`);
- const rest=()=>page.waitForFunction(()=>window.neuchatel?.ready&&document.querySelector('#status').textContent.includes('At rest'),null,{timeout:180000});
+ const rest = () =>
+  page.waitForFunction(
+   () => window.neuchatel?.ready && document.querySelector('#status').textContent.includes('At rest'),
+   null,
+   {timeout: 180000}
+  );
  await rest();
  await page.waitForLoadState('networkidle');
 
- await page.evaluate(({flight,hours,date,credit,width,height,watch,seconds})=>{
-  const {camera,controls}=neuchatel;
-  const set=(selector,change)=>{const e=document.querySelector(selector);change(e);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};
-  document.body.classList.add('ui-hidden');
-  // The page's own clock, advanced by the script one frame at a time.
-  let clock=performance.now();
-  const pending=new Map();let handle=1e6;
-  if(!watch){
-   performance.now=()=>clock;
-   window.requestAnimationFrame=callback=>{pending.set(++handle,callback);return handle;};
-   window.cancelAnimationFrame=id=>pending.delete(id);
-  }
-  const draw=ms=>{
-   clock+=ms;
-   const due=[...pending.values()];pending.clear();
-   if(!due.length)window.dispatchEvent(new Event('resize'));
-   for(const callback of due)callback(clock);
-  };
-  set('#quality',e=>e.value=watch?'balanced':'high');
-  set('#live-activity',e=>e.checked=true);
-  set('#weather',e=>e.value='clear');
-  set('#date',e=>e.value=date);
-  const time=document.querySelector('#time');time.step='any';
-
-  // Centripetal Catmull-Rom through the poses, eased at both ends.
-  const point=(key,u)=>{
-   const n=flight.length-1,f=Math.min(n-1e-9,Math.max(0,u)*n),i=Math.floor(f),t=f-i;
-   const p=j=>flight[Math.min(n,Math.max(0,j))][key];
-   const [a,b,c,d]=[p(i-1),p(i),p(i+1),p(i+2)];
-   return b.map((_,k)=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(-a[k]+3*b[k]-3*c[k]+d[k])*t*t*t));
-  };
-  const ease=u=>{const e=.12;return u<e?u*u/(2*e*(1-e)):u>1-e?1-(1-u)*(1-u)/(2*e*(1-e)):(u-e/2)/(1-e);};
-  const pose=(progress,fixedHour,view)=>{
-   const u=ease(progress);
-   camera.position.fromArray(view?.eye??point('eye',u));
-   controls.target.fromArray(view?.target??point('target',u));
-   camera.fov=view?.fov??40;camera.updateProjectionMatrix();
-   camera.lookAt(controls.target);
-   time.value=String(fixedHour??hours[0]+(hours[1]-hours[0])*progress);
-   time.dispatchEvent(new Event('input',{bubbles:true}));
-  };
-
-  const frame=document.createElement('canvas');frame.width=width;frame.height=height;
-  const ctx=frame.getContext('2d');ctx.imageSmoothingQuality='high';
-  const source=document.querySelector('canvas');
-  const paint=(card,regional)=>{
-   ctx.globalAlpha=1;ctx.shadowBlur=0;
-   ctx.drawImage(source,0,0,width,height);
-   const unit=Math.min(width,height)/1080;
-   ctx.fillStyle='#ffffff';ctx.shadowColor='#000000';ctx.textBaseline='alphabetic';
-   const wrap=(text,size,limit)=>{
-    ctx.font=`${size}px system-ui,sans-serif`;
-    const lines=[];let line='';
-    for(const word of text.split(/\s+/)){
-     const next=line?line+' '+word:word;
-     if(line&&ctx.measureText(next).width>limit){lines.push(line);line=word;}else line=next;
-    }
-    lines.push(line);return lines;
+ await page.evaluate(
+  ({flight, hours, date, credit, width, height, watch, seconds}) => {
+   const {camera, controls} = neuchatel;
+   const set = (selector, change) => {
+    const e = document.querySelector(selector);
+    change(e);
+    e.dispatchEvent(new Event('input', {bubbles: true}));
+    e.dispatchEvent(new Event('change', {bubbles: true}));
    };
-   const margin=Math.round(28*unit);
-   if(card>0){
-    // Closing card: name, address and the full source statement.
-    ctx.globalAlpha=card*.5;ctx.shadowBlur=0;ctx.fillStyle='#0c1c22';ctx.fillRect(0,0,width,height);
-    ctx.globalAlpha=card;ctx.fillStyle='#f7f4e9';ctx.textAlign='center';ctx.shadowBlur=12*unit;
-    ctx.font=`${Math.round(92*unit)}px Georgia,serif`;ctx.fillText('Neuchâtel 3D',width/2,height*.22);
-    ctx.font=`${Math.round(38*unit)}px system-ui,sans-serif`;ctx.fillStyle='#edd7a0';ctx.fillText('neuchatel-3d.ch',width/2,height*.22+70*unit);
-    ctx.fillStyle='#ffffff';ctx.textAlign='left';ctx.shadowBlur=5*unit;
-    const size=Math.round(15*unit),lines=[...wrap(credit+' (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0',size,width-2*margin),...wrap(regional,size,width-2*margin)];
-    let y=height-margin;
-    for(const row of lines.reverse()){ctx.fillText(row,margin,y);y-=size*1.35;}
+   document.body.classList.add('ui-hidden');
+   // The page's own clock, advanced by the script one frame at a time.
+   let clock = performance.now();
+   const pending = new Map();
+   let handle = 1e6;
+   if (!watch) {
+    performance.now = () => clock;
+    window.requestAnimationFrame = callback => {
+     pending.set(++handle, callback);
+     return handle;
+    };
+    window.cancelAnimationFrame = id => pending.delete(id);
    }
-   if(card<1){
-    ctx.globalAlpha=1-card;ctx.textAlign='left';ctx.shadowBlur=5*unit;ctx.fillStyle='#ffffff';
-    const size=Math.max(11,Math.round(17*unit));
-    let y=height-margin*.8;
-    for(const row of wrap(credit,size,width-2*margin).reverse()){ctx.fillText(row,margin,y);y-=size*1.3;}
+   const draw = ms => {
+    clock += ms;
+    const due = [...pending.values()];
+    pending.clear();
+    if (!due.length) window.dispatchEvent(new Event('resize'));
+    for (const callback of due) callback(clock);
+   };
+   set('#quality', e => (e.value = watch ? 'balanced' : 'high'));
+   set('#live-activity', e => (e.checked = true));
+   set('#weather', e => (e.value = 'clear'));
+   set('#date', e => (e.value = date));
+   const time = document.querySelector('#time');
+   time.step = 'any';
+
+   // Centripetal Catmull-Rom through the poses, eased at both ends.
+   const point = (key, u) => {
+    const n = flight.length - 1,
+     f = Math.min(n - 1e-9, Math.max(0, u) * n),
+     i = Math.floor(f),
+     t = f - i;
+    const p = j => flight[Math.min(n, Math.max(0, j))][key];
+    const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
+    return b.map(
+     (_, k) =>
+      0.5 *
+      (2 * b[k] +
+       (-a[k] + c[k]) * t +
+       (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t +
+       (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * t * t * t)
+    );
+   };
+   const ease = u => {
+    const e = 0.12;
+    return u < e
+     ? (u * u) / (2 * e * (1 - e))
+     : u > 1 - e
+       ? 1 - ((1 - u) * (1 - u)) / (2 * e * (1 - e))
+       : (u - e / 2) / (1 - e);
+   };
+   const pose = (progress, fixedHour, view) => {
+    const u = ease(progress);
+    camera.position.fromArray(view?.eye ?? point('eye', u));
+    controls.target.fromArray(view?.target ?? point('target', u));
+    camera.fov = view?.fov ?? 40;
+    camera.updateProjectionMatrix();
+    camera.lookAt(controls.target);
+    time.value = String(fixedHour ?? hours[0] + (hours[1] - hours[0]) * progress);
+    time.dispatchEvent(new Event('input', {bubbles: true}));
+   };
+
+   const frame = document.createElement('canvas');
+   frame.width = width;
+   frame.height = height;
+   const ctx = frame.getContext('2d');
+   ctx.imageSmoothingQuality = 'high';
+   const source = document.querySelector('canvas');
+   const paint = (card, regional) => {
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    ctx.drawImage(source, 0, 0, width, height);
+    const unit = Math.min(width, height) / 1080;
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = '#000000';
+    ctx.textBaseline = 'alphabetic';
+    const wrap = (text, size, limit) => {
+     ctx.font = `${size}px system-ui,sans-serif`;
+     const lines = [];
+     let line = '';
+     for (const word of text.split(/\s+/)) {
+      const next = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(next).width > limit) {
+       lines.push(line);
+       line = word;
+      } else line = next;
+     }
+     lines.push(line);
+     return lines;
+    };
+    const margin = Math.round(28 * unit);
+    if (card > 0) {
+     // Closing card: name, address and the full source statement.
+     ctx.globalAlpha = card * 0.5;
+     ctx.shadowBlur = 0;
+     ctx.fillStyle = '#0c1c22';
+     ctx.fillRect(0, 0, width, height);
+     ctx.globalAlpha = card;
+     ctx.fillStyle = '#f7f4e9';
+     ctx.textAlign = 'center';
+     ctx.shadowBlur = 12 * unit;
+     ctx.font = `${Math.round(92 * unit)}px Georgia,serif`;
+     ctx.fillText('Neuchâtel 3D', width / 2, height * 0.22);
+     ctx.font = `${Math.round(38 * unit)}px system-ui,sans-serif`;
+     ctx.fillStyle = '#edd7a0';
+     ctx.fillText('neuchatel-3d.ch', width / 2, height * 0.22 + 70 * unit);
+     ctx.fillStyle = '#ffffff';
+     ctx.textAlign = 'left';
+     ctx.shadowBlur = 5 * unit;
+     const size = Math.round(15 * unit),
+      lines = [
+       ...wrap(
+        credit + ' (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0',
+        size,
+        width - 2 * margin
+       ),
+       ...wrap(regional, size, width - 2 * margin)
+      ];
+     let y = height - margin;
+     for (const row of lines.reverse()) {
+      ctx.fillText(row, margin, y);
+      y -= size * 1.35;
+     }
+    }
+    if (card < 1) {
+     ctx.globalAlpha = 1 - card;
+     ctx.textAlign = 'left';
+     ctx.shadowBlur = 5 * unit;
+     ctx.fillStyle = '#ffffff';
+     const size = Math.max(11, Math.round(17 * unit));
+     let y = height - margin * 0.8;
+     for (const row of wrap(credit, size, width - 2 * margin).reverse()) {
+      ctx.fillText(row, margin, y);
+      y -= size * 1.3;
+     }
+    }
+    ctx.globalAlpha = 1;
+   };
+   window.flight = {pose, draw, paint, frame};
+   if (watch) {
+    // Play at real speed, hold the last view, then start again.
+    const start = performance.now();
+    const play = now => {
+     pose(Math.min(1, (((now - start) / 1000) % (seconds + 3)) / seconds));
+     requestAnimationFrame(play);
+    };
+    requestAnimationFrame(play);
    }
-   ctx.globalAlpha=1;
-  };
-  window.flight={pose,draw,paint,frame};
-  if(watch){
-   // Play at real speed, hold the last view, then start again.
-   const start=performance.now();
-   const play=now=>{pose(Math.min(1,(now-start)/1000%(seconds+3)/seconds));requestAnimationFrame(play);};
-   requestAnimationFrame(play);
-  }
- },{flight,hours,date,credit,width,height,watch,seconds});
- if(watch){
+  },
+  {flight, hours, date, credit, width, height, watch, seconds}
+ );
+ if (watch) {
   console.log('Playing the flight. Close the browser window to stop.');
-  await page.waitForEvent('close',{timeout:0});
- }else{
+  await page.waitForEvent('close', {timeout: 0});
+ } else {
+  const regional = await page.evaluate(async () => {
+   const text = await (await fetch('/data/REGIONAL_CREDITS.txt')).text();
+   return text.match(/Bundesamt[\s\S]*?(?=\n\nVertical|$)/)?.[0] || text;
+  });
+  // Draw a frame, give streamed detail a moment of real time, and read it.
+  const capture = (progress, {card = 0, type = 'image/jpeg', settle = 0, hour, quality = 0.96, place, view} = {}) =>
+   page.evaluate(
+    async ({progress, card, type, settle, regional, step, hour, quality, place, view}) => {
+     const pause = ms => new Promise(done => setTimeout(done, ms));
+     if (place) {
+      // Let the viewer fly to its own view of the place and come to rest.
+      neuchatel.goTo(place);
+      for (let i = 0; i < 40; i++) {
+       flight.draw(100);
+       await pause(80);
+      }
+     } else {
+      flight.pose(progress, hour, view);
+      for (let i = 0; i < settle; i++) {
+       flight.draw(0);
+       await pause(120);
+       flight.pose(progress, hour, view);
+      }
+     }
+     flight.draw(step);
+     flight.paint(card, regional);
+     return flight.frame.toDataURL(type, quality).split(',')[1];
+    },
+    {progress, card, type, settle, regional, step: 1000 / fps, hour, quality, place, view}
+   );
 
+  // Visit the route once so every place on it has its detail in memory.
+  if (!place && !view) for (let i = 0; i <= 24; i++) await capture(i / 24, {settle: 3});
 
- const regional=await page.evaluate(async()=>{
-  const text=await (await fetch('/data/REGIONAL_CREDITS.txt')).text();
-  return text.match(/Bundesamt[\s\S]*?(?=\n\nVertical|$)/)?.[0]||text;
- });
- // Draw a frame, give streamed detail a moment of real time, and read it.
- const capture=(progress,{card=0,type='image/jpeg',settle=0,hour,quality=.96,place,view}={})=>page.evaluate(async({progress,card,type,settle,regional,step,hour,quality,place,view})=>{
-  const pause=ms=>new Promise(done=>setTimeout(done,ms));
-  if(place){
-   // Let the viewer fly to its own view of the place and come to rest.
-   neuchatel.goTo(place);
-   for(let i=0;i<40;i++){flight.draw(100);await pause(80);}
-  }else{
-   flight.pose(progress,hour,view);
-   for(let i=0;i<settle;i++){flight.draw(0);await pause(120);flight.pose(progress,hour,view);}
+  if (still) {
+   mkdirSync(dirname(resolve(still)), {recursive: true});
+   const data = Buffer.from(
+    await capture(at, {
+     settle: view ? 14 : 8,
+     quality: 0.86,
+     place,
+     view,
+     hour: stillHour ? +stillHour : undefined,
+     type: /\.png$/.test(still) ? 'image/png' : 'image/jpeg'
+    }),
+    'base64'
+   );
+   writeFileSync(still, data);
+   console.log('Still', still, (data.length / 1e3).toFixed(0), 'KB');
   }
-  flight.draw(step);
-  flight.paint(card,regional);
-  return flight.frame.toDataURL(type,quality).split(',')[1];
- },{progress,card,type,settle,regional,step:1000/fps,hour,quality,place,view});
-
- // Visit the route once so every place on it has its detail in memory.
- if(!place&&!view)for(let i=0;i<=24;i++)await capture(i/24,{settle:3});
-
- if(still){
-  mkdirSync(dirname(resolve(still)),{recursive:true});
-  const data=Buffer.from(await capture(at,{settle:view?14:8,quality:.86,place,view,hour:stillHour?+stillHour:undefined,type:/\.png$/.test(still)?'image/png':'image/jpeg'}),'base64');
-  writeFileSync(still,data);
-  console.log('Still',still,(data.length/1e3).toFixed(0),'KB');
- }
- if(sheet){
-  mkdirSync(sheet,{recursive:true});
-  for(let i=0;i<=15;i++)writeFileSync(`${sheet}/flight-${String(i).padStart(2,'0')}.jpg`,Buffer.from(await capture(i/15,{settle:3,card:i===15?1:0}),'base64'));
-  console.log('Sheet',sheet);
- }
- if(out){
-  mkdirSync(dirname(resolve(out)),{recursive:true});
-  encoder=spawn(process.env.FFMPEG||'ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-',
-   '-c:v','libx264','-preset','slow','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart','-an',out],{stdio:['pipe','inherit','inherit']});
-  const finished=new Promise((done,fail)=>{encoder.on('error',fail);encoder.on('close',code=>code?fail(Error('ffmpeg exited with '+code)):done());});
-  // Hold the last view under the closing card.
-  const total=Math.round(seconds*fps),hold=Math.round(3.5*fps),fade=Math.round(.9*fps);
-  await capture(0,{settle:6});
-  for(let i=0;i<total+hold;i++){
-   const progress=Math.min(1,i/(total-1));
-   const card=Math.min(1,Math.max(0,(i-(total-fade*.4))/fade));
-   const data=Buffer.from(await capture(progress,{card}),'base64');
-   if(!encoder.stdin.write(data))await new Promise(done=>encoder.stdin.once('drain',done));
-   if(i%fps===0)process.stdout.write(`\r${Math.round(i/(total+hold)*100)}%`);
+  if (sheet) {
+   mkdirSync(sheet, {recursive: true});
+   for (let i = 0; i <= 15; i++)
+    writeFileSync(
+     `${sheet}/flight-${String(i).padStart(2, '0')}.jpg`,
+     Buffer.from(await capture(i / 15, {settle: 3, card: i === 15 ? 1 : 0}), 'base64')
+    );
+   console.log('Sheet', sheet);
   }
-  encoder.stdin.end();
-  await finished;
-  console.log('\rVideo',out);
+  if (out) {
+   mkdirSync(dirname(resolve(out)), {recursive: true});
+   encoder = spawn(
+    process.env.FFMPEG || 'ffmpeg',
+    [
+     '-y',
+     '-loglevel',
+     'error',
+     '-f',
+     'image2pipe',
+     '-framerate',
+     String(fps),
+     '-c:v',
+     'mjpeg',
+     '-i',
+     '-',
+     '-c:v',
+     'libx264',
+     '-preset',
+     'slow',
+     '-crf',
+     '21',
+     '-pix_fmt',
+     'yuv420p',
+     '-movflags',
+     '+faststart',
+     '-an',
+     out
+    ],
+    {stdio: ['pipe', 'inherit', 'inherit']}
+   );
+   const finished = new Promise((done, fail) => {
+    encoder.on('error', fail);
+    encoder.on('close', code => (code ? fail(Error('ffmpeg exited with ' + code)) : done()));
+   });
+   // Hold the last view under the closing card.
+   const total = Math.round(seconds * fps),
+    hold = Math.round(3.5 * fps),
+    fade = Math.round(0.9 * fps);
+   await capture(0, {settle: 6});
+   for (let i = 0; i < total + hold; i++) {
+    const progress = Math.min(1, i / (total - 1));
+    const card = Math.min(1, Math.max(0, (i - (total - fade * 0.4)) / fade));
+    const data = Buffer.from(await capture(progress, {card}), 'base64');
+    if (!encoder.stdin.write(data)) await new Promise(done => encoder.stdin.once('drain', done));
+    if (i % fps === 0) process.stdout.write(`\r${Math.round((i / (total + hold)) * 100)}%`);
+   }
+   encoder.stdin.end();
+   await finished;
+   console.log('\rVideo', out);
+  }
  }
- }
-}finally{
+} finally {
  await browser.close();
  await server.close();
 }

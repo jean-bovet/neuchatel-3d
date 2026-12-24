@@ -63,7 +63,7 @@ Every pull request runs `npm run check` on GitHub. Run the same command first on
 - It builds the site, so it replaces your `dist/` folder.
 - It does not open the city. A green check does not replace `npm test` and a look at the result. Say in the pull request what you ran.
 
-The linter only reports likely mistakes, not style. Warnings do not fail the check, but do not add new ones. Nothing formats the code yet, so keep the style of the file you edit and leave the lines you did not change alone. [Development notes](development.md#format-the-whole-code-once) hold the plan for formatting everything.
+The linter only reports likely mistakes, not style. Warnings do not fail the check, but do not add new ones. The layout of the code is checked too: run `npm run format` before you commit, and every file gets the same style.
 
 ## Rules that keep it fast
 

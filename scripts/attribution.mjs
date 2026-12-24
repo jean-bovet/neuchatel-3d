@@ -1,37 +1,49 @@
 import {readFileSync, writeFileSync, readdirSync} from 'node:fs';
 
 const read = path => readFileSync(path, 'utf8');
-const notices = ['LICENSE', 'LICENSES.md', 'public/data/REGIONAL_CREDITS.txt',
-  'node_modules/three/LICENSE', 'node_modules/suncalc/LICENSE'];
-writeFileSync('public/NOTICES.txt', notices.map(path =>
-  path + '\n\n' + read(path).trim()).join('\n\n--------------------\n\n') + '\n');
+const notices = [
+ 'LICENSE',
+ 'LICENSES.md',
+ 'public/data/REGIONAL_CREDITS.txt',
+ 'node_modules/three/LICENSE',
+ 'node_modules/suncalc/LICENSE'
+];
+writeFileSync(
+ 'public/NOTICES.txt',
+ notices.map(path => path + '\n\n' + read(path).trim()).join('\n\n--------------------\n\n') + '\n'
+);
 
 // Offer the uncompressed map inputs independently of the WebGL client.
 // Include the source of mapped coordinates embedded in geometry definitions.
 const inputs = {};
 for (const [root, pattern] of [
-  ['public/data', /^[\w-]+\.(json|bin|png)$/],
-  ['src', /^([\w-]+\/)*[\w-]+\.ts$/],
-  ['scripts', /^(download\/)?[\w-]+\.py$/]
+ ['public/data', /^[\w-]+\.(json|bin|png)$/],
+ ['src', /^([\w-]+\/)*[\w-]+\.ts$/],
+ ['scripts', /^(download\/)?[\w-]+\.py$/]
 ]) {
-  for (const entry of readdirSync(root, {recursive:true}).sort()) {
-    const name = entry.replaceAll('\\', '/');
-    if (!pattern.test(name)) continue;
-    const path = root + '/' + name;
-    // The diagnostics panel and its timing controls contain no map inputs.
-    if (root==='src' && /^app\/(performance|firstDraw|switches)\.ts$/.test(name)) continue;
-    if (/\.(png|bin)$/.test(name)) {
-      if (/^(shore-distance|hill-heights|distant-water-mask|hill-paving)\./.test(name))
-        inputs[path] = {base64:readFileSync(path, 'base64')};
-    } else if (name.endsWith('.json')) {
-      inputs[path] = JSON.parse(read(path));
-    } else inputs[path] = read(path);
-  }
+ for (const entry of readdirSync(root, {recursive: true}).sort()) {
+  const name = entry.replaceAll('\\', '/');
+  if (!pattern.test(name)) continue;
+  const path = root + '/' + name;
+  // The diagnostics panel and its timing controls contain no map inputs.
+  if (root === 'src' && /^app\/(performance|firstDraw|switches)\.ts$/.test(name)) continue;
+  if (/\.(png|bin)$/.test(name)) {
+   if (/^(shore-distance|hill-heights|distant-water-mask|hill-paving)\./.test(name))
+    inputs[path] = {base64: readFileSync(path, 'base64')};
+  } else if (name.endsWith('.json')) {
+   inputs[path] = JSON.parse(read(path));
+  } else inputs[path] = read(path);
+ }
 }
-inputs['scripts/prepare-details.mjs']=read('scripts/prepare-details.mjs');
-inputs['scripts/pack-data.mjs']=read('scripts/pack-data.mjs');
-inputs['scripts/map-encoding.mjs']=read('scripts/map-encoding.mjs');
-writeFileSync('public/map-source.json', JSON.stringify({
-  attribution:'© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including swissSURFACE3D 2025 for city trees. See notices for scope.',
-  notices:read('public/NOTICES.txt'), files:inputs
-}));
+inputs['scripts/prepare-details.mjs'] = read('scripts/prepare-details.mjs');
+inputs['scripts/pack-data.mjs'] = read('scripts/pack-data.mjs');
+inputs['scripts/map-encoding.mjs'] = read('scripts/map-encoding.mjs');
+writeFileSync(
+ 'public/map-source.json',
+ JSON.stringify({
+  attribution:
+   '© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including swissSURFACE3D 2025 for city trees. See notices for scope.',
+  notices: read('public/NOTICES.txt'),
+  files: inputs
+ })
+);

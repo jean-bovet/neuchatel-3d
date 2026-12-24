@@ -1,56 +1,56 @@
 import {t} from './app/locale';
 import {cityJson} from './data/cityData';
-import {checkpoint,performancePanel} from './app/performance';
-import {watchFirstDraw,firstDrawFrame,firstDrawDone,freshShaders,prepareShadersFromScratch} from './app/firstDraw';
+import {checkpoint, performancePanel} from './app/performance';
+import {watchFirstDraw, firstDrawFrame, firstDrawDone, freshShaders, prepareShadersFromScratch} from './app/firstDraw';
 import * as THREE from 'three';
 import {destinations} from './app/destinations';
-import {frameLocation,neighbourhoods} from './app/addressSearch';
-import {readView,shareView,viewLink} from './app/shareView';
+import {frameLocation, neighbourhoods} from './app/addressSearch';
+import {readView, shareView, viewLink} from './app/shareView';
 import {locationControl} from './app/locationControl';
 import {guidedWalks} from './app/walks';
-import {onStoryTap,storyPicker} from './app/storyPicking';
+import {onStoryTap, storyPicker} from './app/storyPicking';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mapNavigation} from './app/mapNavigation';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {photographicSky} from './rendering/atmosphere';
 import {createWater} from './rendering/water';
 import {lakeShape} from './places/breakwater';
-import {createTerrain,createRoads} from './ground/terrain';
+import {createTerrain, createRoads} from './ground/terrain';
 import {releaseArraysAfterUpload} from './rendering/releaseCopies';
 import {graphicsLost} from './app/switches';
 import {loadDistricts} from './data/geography';
-import {loadHill,prepareHill} from './ground/hill';
-import {createPlaces,sites,gradePlaces} from './places';
+import {loadHill, prepareHill} from './ground/hill';
+import {createPlaces, sites, gradePlaces} from './places';
 import {phone} from './app/phone';
 import {prepareArchitecture} from './places/shared/prepare';
 import {godetSurface} from './places/godet';
-import {stationClock,stationSign,stationTrain} from './places/gare';
+import {stationClock, stationSign, stationTrain} from './places/gare';
 import {postalClock} from './places/poste';
 import {cellarClock} from './places/terreaux';
 import {basilicaClocks} from './places/rouge';
 import {diesseClock} from './places/diesseTower';
 import {createMarket} from './places/marche';
-import {centralStreets,terreaux,ecluse} from './roads/streets';
+import {centralStreets, terreaux, ecluse} from './roads/streets';
 import {westStreets} from './places/west';
 import {streetSheet} from './places/bellevaux';
 import {westBridges} from './roads/westBridges';
-import {vineyardPaths,vineyards} from './places/vines';
+import {vineyardPaths, vineyards} from './places/vines';
 import {fieldRows} from './ground/fieldRows';
-import {plantDistrict,streetLanterns,type District} from './ground/district';
-import {lampsOn,treesOn} from './rendering/hillLight';
-import {buildingData,loadBuildings,buildingNight} from './buildings/buildings';
+import {plantDistrict, streetLanterns, type District} from './ground/district';
+import {lampsOn, treesOn} from './rendering/hillLight';
+import {buildingData, loadBuildings, buildingNight} from './buildings/buildings';
 import type {Geography} from './data/geography';
 import {CameraGround} from './ground/cameraGround';
 import {createFarel} from './places/farel';
-import {createVegetation,foliageTime} from './ground/vegetation';
+import {createVegetation, foliageTime} from './ground/vegetation';
 import {fountainTime} from './places/shared/fountain';
 import {setSeason} from './ground/season';
 import {createActivity} from './moving/activity';
 import {steamer} from './moving/steamer';
-import {funicular,clearFunicular} from './moving/funicular';
+import {funicular, clearFunicular} from './moving/funicular';
 import {createRenderPipeline} from './rendering/renderPipeline';
-import {buildPage,showNavigationHelp} from './app/page';
-import {views,monumentViews,districtHours,fillLandmarkMenu} from './app/views';
+import {buildPage, showNavigationHelp} from './app/page';
+import {views, monumentViews, districtHours, fillLandmarkMenu} from './app/views';
 import {settingsTabs} from './app/settingsTabs';
 import {hideControls} from './app/hideControls';
 import {sunToggle} from './app/sunToggle';
@@ -59,387 +59,626 @@ import {cityTour} from './app/cityTour';
 import {createDaylight} from './rendering/daylight';
 import {lakeReflection} from './rendering/lakeReflection';
 import {createDistantTerrain} from './ground/distantTerrain';
-import {createHistoricSurfaces,type HistoricSurface} from './ground/historicSurfaces';
+import {createHistoricSurfaces, type HistoricSurface} from './ground/historicSurfaces';
 import './app/style.css';
 import './app/settings.css';
 
 declare global {
- interface Window {cityStartup:{step(name:string):void;finish():void;fail():void}}
+ interface Window {
+  cityStartup: {step(name: string): void; finish(): void; fail(): void};
+ }
 }
-const startup=window.cityStartup;
-let firstFrame=true;
+const startup = window.cityStartup;
+let firstFrame = true;
 // Let the browser paint the new label before synchronous geometry work.
-async function stage(name:string,key:string){
+async function stage(name: string, key: string) {
  checkpoint(key);
  startup.step(t(name));
- await new Promise<void>(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+ await new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
 }
 checkpoint('graphics');
 startup.step(t('Starting graphics'));
 buildPage();
 // The composer handles antialiasing. Photo export copies the frame synchronously.
-const renderer=new THREE.WebGLRenderer();if(freshShaders)prepareShadersFromScratch(renderer.getContext());renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;document.body.prepend(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9cf);const distanceFog=new THREE.FogExp2(0xb6c9cf,.00013);scene.fog=distanceFog;
-const dateInput=document.querySelector<HTMLInputElement>('#date')!;
-const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,1,300000);camera.position.set(80,20,400);
+const renderer = new THREE.WebGLRenderer();
+if (freshShaders) prepareShadersFromScratch(renderer.getContext());
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb6c9cf);
+const distanceFog = new THREE.FogExp2(0xb6c9cf, 0.00013);
+scene.fog = distanceFog;
+const dateInput = document.querySelector<HTMLInputElement>('#date')!;
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 1, 300000);
+camera.position.set(80, 20, 400);
 // Use the spherical pose solver without registering its default orbit gestures.
-const controls=new OrbitControls(camera);
-controls.minDistance=8;controls.maxDistance=25000;controls.target.set(-150,44,-170);
-const sky=new Sky();sky.scale.setScalar(90000);scene.add(sky);const skyU=sky.material.uniforms;skyU.turbidity.value=3;skyU.rayleigh.value=1.5;skyU.mieCoefficient.value=.005;skyU.mieDirectionalG.value=.82;
-const photoSky=photographicSky(scene,sky,renderer);
-const water=createWater(wake);scene.add(water);const waterMaterial=water.material as THREE.ShaderMaterial;
+const controls = new OrbitControls(camera);
+controls.minDistance = 8;
+controls.maxDistance = 25000;
+controls.target.set(-150, 44, -170);
+const sky = new Sky();
+sky.scale.setScalar(90000);
+scene.add(sky);
+const skyU = sky.material.uniforms;
+skyU.turbidity.value = 3;
+skyU.rayleigh.value = 1.5;
+skyU.mieCoefficient.value = 0.005;
+skyU.mieDirectionalG.value = 0.82;
+const photoSky = photographicSky(scene, sky, renderer);
+const water = createWater(wake);
+scene.add(water);
+const waterMaterial = water.material as THREE.ShaderMaterial;
 // The boat and tram views are framed at this instant.
-waterMaterial.uniforms.time.value=4;
-const quality=document.querySelector<HTMLSelectElement>('#quality')!;
-const reflection=lakeReflection(water,camera,()=>phone&&quality.value==='low');
-const layers:Record<string,THREE.Object3D>={water};let geography:Geography;let ready=false;
-const pipeline=createRenderPipeline(renderer,scene,camera,{excludeFromAO:()=>[water,sky,photoSky.mesh,...(layers.distant?[layers.distant]:[]),...(layers.vegetation?layers.vegetation.children.filter(c=>c.userData.excludeFromAO):[])]});
-let activity:ReturnType<typeof createActivity>|undefined;
-let cableCar:ReturnType<typeof funicular>;
-let cruise:ReturnType<typeof steamer>;
-let regionalCredits='';
-const timeInput=document.querySelector<HTMLInputElement>('#time')!;
-const weather=document.querySelector<HTMLSelectElement>('#weather')!;
-timeInput.min='0';timeInput.max='23.95';timeInput.value='20.2';
-const postalTime=postalClock();
-const stationTime=stationClock();
-const towerClocks=[...basilicaClocks(),diesseClock(),cellarClock()];
-const sunButton=sunToggle(timeInput);
-const {updateSun,updateShadowExtent}=createDaylight({scene,renderer,pipeline,camera,controls,sky,photoSky,water,fog:distanceFog,layers,dateInput,timeInput,weather,clocks:[postalTime,...towerClocks,stationTime]});
-timeInput.oninput=updateSun;dateInput.onchange=updateSun;weather.onchange=updateSun;updateSun();
-const ground=new CameraGround();
-async function init(){try{
- checkpoint('data');
- startup.step(t('Loading and decoding city data'));
- const architecture=prepareArchitecture();
- const json=<T,>(file:string)=>cityJson<T>('/data/'+file+'.json');
- // District edge blending only needs the base terrain. Start it as soon as that arrives.
- const [land,core,historic,credits,district,measured,plants,hillData]=await Promise.all([
-  json<Geography>('geography').then(async g=>{await loadDistricts(g);return g;}),
-  json<Pick<Geography,'terrain'>>('terrain-core'),
-  json<{polygons:HistoricSurface[]}>('historic-surfaces'),
-  fetch('/data/REGIONAL_CREDITS.txt').then(r=>{if(!r.ok)throw Error('Regional source credits missing');return r.text();}),
-  json<District>('district'),buildingData(),json<Parameters<typeof createVegetation>[1]>('vegetation'),loadHill()
- ]);
- await stage('Shaping the terrain and lake','terrain');
- geography=land;geography.coreTerrain=core.terrain;
- geography.surfaceAreaIds=new Set(historic.polygons.map(p=>p.id));
- regionalCredits=credits;
- // Reflect only within the actual lake perimeter, not an infinite flooded plane.
- const shape=lakeShape(geography.water);
- water.geometry.dispose();water.geometry=new THREE.ShapeGeometry(shape);
- const hill=prepareHill(geography,district,hillData);
- hillLayers=hill.setLayers;
- const streetPlan=gradePlaces(geography);
- const west=westStreets(geography);
- const vinePaths=vineyardPaths(geography,plants.vineyards);
- // The worker can assemble the surrounding mountains while we build the city.
- const regionalTerrain=createDistantTerrain(geography,ground);
- ground.add(geography.hill!,hill.terrain.geometry.attributes.position.array,true);
- const {group:landscape,districts}=createTerrain(geography,ground,plants);
- layers.terrain=landscape;landscape.add(hill.terrain);
- const sheets=streetPlan.map(plan=>streetSheet(plan,districts.get(plan.tile)!));
- geography.surfaceAreaIds.add(1349177644); // footway through the paved market
- for(const id of [45068587,45068588])geography.surfaceAreaIds.add(id); // garden paths on the Faubourg du Lac
- for(const id of [31131505,1149417967,1149417970])geography.surfaceAreaIds.add(id); // Rue des Chavannes
- await stage('Laying out streets and squares','streets');
- const streets=centralStreets(geography);
- const stationRoad=terreaux(geography);
- const ecluseRoad=ecluse(geography);
- const bayRoad=godetSurface(geography);
- const roadNetwork=createRoads(geography,ground);
- layers.roads=roadNetwork;
- layers.roads.add(westBridges(geography,ground));
- layers.roads.add(...west,...vinePaths,...sheets);
- layers.roads.add(streets,bayRoad,stationRoad,ecluseRoad);
- const squares=createHistoricSurfaces(geography,historic.polygons.filter(p=>!hill.ids.has(p.id)));
- layers.roads.add(hill.group,squares);
- // Ground-level strips and inland paving sit behind the shoreline in the
- // small lake reflection. Leave bridges and other child meshes visible.
- reflection.paving.push(roadNetwork.material);
- squares.children.forEach(o=>reflection.paving.push((o as THREE.Mesh<THREE.BufferGeometry,THREE.Material>).material));
- // Link water, terrain and street programs while the CPU builds the city.
- // If the sky is still loading, avoid preparing a second lighting variant.
- // Phones hide most street detail in the first view: prepare the ground only.
- if(scene.environment&&!renderer.getContext().isContextLost())
-  pipeline.prewarm(phone?[landscape]:Object.values(layers));
- await stage('Preparing buildings and landmarks','buildings');
- const buildings=loadBuildings(district,geography,measured,ground);
- layers.buildings=buildings.group;
- // Link the measured city's programs while the CPU assembles the places. The
- // sky often arrives too late for the ground's to be queued above.
- camera.lookAt(controls.target);
- if(scene.environment&&!renderer.getContext().isContextLost())
-  pipeline.prewarm([buildings.group,inView([landscape])]);
- const prepared=await architecture();
- const placesStart=performance.now();
- const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,()=>{
-  // Places come and go near the camera. Mark them before their first frame.
-  releaseArraysAfterUpload(layers.buildings);releaseArraysAfterUpload(layers.roads);
-  pipeline.sceneChanged();renderer.shadowMap.needsUpdate=true;wake();
- },phone,()=>transition?.to);
- performance.measure('city-places',{start:placesStart});
- const finishingStart=performance.now();
- // Keep the measured skyline and waterfront in the moving lake reflection.
- // Narrow inland features return for the settled frame and photo export.
- reflection.extras.push(layers.roads);
- for(const name of ['Old town joinery','Residential chimney stacks','Maladière seating','harbour fittings','seyon','chavannes']){
-  const detail=layers.buildings.getObjectByName(name);
-  if(detail)reflection.extras.push(detail);
- }
- // Landmark detail far from the camera is too small to read in a moving
- // reflection, yet drawing it again nearly doubled those frames. The
- // measured city, trees and boats stay. Phone groups are already nearby.
- if(!phone){
-  const groups=new Map(layers.buildings.children.map(group=>[group.name,group]));
-  for(const {id,target} of sites){
-   const group=groups.get(id);
-   if(group&&!reflection.extras.includes(group))reflection.places.push({group,target:new THREE.Vector3().fromArray(target)});
+waterMaterial.uniforms.time.value = 4;
+const quality = document.querySelector<HTMLSelectElement>('#quality')!;
+const reflection = lakeReflection(water, camera, () => phone && quality.value === 'low');
+const layers: Record<string, THREE.Object3D> = {water};
+let geography: Geography;
+let ready = false;
+const pipeline = createRenderPipeline(renderer, scene, camera, {
+ excludeFromAO: () => [
+  water,
+  sky,
+  photoSky.mesh,
+  ...(layers.distant ? [layers.distant] : []),
+  ...(layers.vegetation ? layers.vegetation.children.filter(c => c.userData.excludeFromAO) : [])
+ ]
+});
+let activity: ReturnType<typeof createActivity> | undefined;
+let cableCar: ReturnType<typeof funicular>;
+let cruise: ReturnType<typeof steamer>;
+let regionalCredits = '';
+const timeInput = document.querySelector<HTMLInputElement>('#time')!;
+const weather = document.querySelector<HTMLSelectElement>('#weather')!;
+timeInput.min = '0';
+timeInput.max = '23.95';
+timeInput.value = '20.2';
+const postalTime = postalClock();
+const stationTime = stationClock();
+const towerClocks = [...basilicaClocks(), diesseClock(), cellarClock()];
+const sunButton = sunToggle(timeInput);
+const {updateSun, updateShadowExtent} = createDaylight({
+ scene,
+ renderer,
+ pipeline,
+ camera,
+ controls,
+ sky,
+ photoSky,
+ water,
+ fog: distanceFog,
+ layers,
+ dateInput,
+ timeInput,
+ weather,
+ clocks: [postalTime, ...towerClocks, stationTime]
+});
+timeInput.oninput = updateSun;
+dateInput.onchange = updateSun;
+weather.onchange = updateSun;
+updateSun();
+const ground = new CameraGround();
+async function init() {
+ try {
+  checkpoint('data');
+  startup.step(t('Loading and decoding city data'));
+  const architecture = prepareArchitecture();
+  const json = <T>(file: string) => cityJson<T>('/data/' + file + '.json');
+  // District edge blending only needs the base terrain. Start it as soon as that arrives.
+  const [land, core, historic, credits, district, measured, plants, hillData] = await Promise.all([
+   json<Geography>('geography').then(async g => {
+    await loadDistricts(g);
+    return g;
+   }),
+   json<Pick<Geography, 'terrain'>>('terrain-core'),
+   json<{polygons: HistoricSurface[]}>('historic-surfaces'),
+   fetch('/data/REGIONAL_CREDITS.txt').then(r => {
+    if (!r.ok) throw Error('Regional source credits missing');
+    return r.text();
+   }),
+   json<District>('district'),
+   buildingData(),
+   json<Parameters<typeof createVegetation>[1]>('vegetation'),
+   loadHill()
+  ]);
+  await stage('Shaping the terrain and lake', 'terrain');
+  geography = land;
+  geography.coreTerrain = core.terrain;
+  geography.surfaceAreaIds = new Set(historic.polygons.map(p => p.id));
+  regionalCredits = credits;
+  // Reflect only within the actual lake perimeter, not an infinite flooded plane.
+  const shape = lakeShape(geography.water);
+  water.geometry.dispose();
+  water.geometry = new THREE.ShapeGeometry(shape);
+  const hill = prepareHill(geography, district, hillData);
+  hillLayers = hill.setLayers;
+  const streetPlan = gradePlaces(geography);
+  const west = westStreets(geography);
+  const vinePaths = vineyardPaths(geography, plants.vineyards);
+  // The worker can assemble the surrounding mountains while we build the city.
+  const regionalTerrain = createDistantTerrain(geography, ground);
+  ground.add(geography.hill!, hill.terrain.geometry.attributes.position.array, true);
+  const {group: landscape, districts} = createTerrain(geography, ground, plants);
+  layers.terrain = landscape;
+  landscape.add(hill.terrain);
+  const sheets = streetPlan.map(plan => streetSheet(plan, districts.get(plan.tile)!));
+  geography.surfaceAreaIds.add(1349177644); // footway through the paved market
+  for (const id of [45068587, 45068588]) geography.surfaceAreaIds.add(id); // garden paths on the Faubourg du Lac
+  for (const id of [31131505, 1149417967, 1149417970]) geography.surfaceAreaIds.add(id); // Rue des Chavannes
+  await stage('Laying out streets and squares', 'streets');
+  const streets = centralStreets(geography);
+  const stationRoad = terreaux(geography);
+  const ecluseRoad = ecluse(geography);
+  const bayRoad = godetSurface(geography);
+  const roadNetwork = createRoads(geography, ground);
+  layers.roads = roadNetwork;
+  layers.roads.add(westBridges(geography, ground));
+  layers.roads.add(...west, ...vinePaths, ...sheets);
+  layers.roads.add(streets, bayRoad, stationRoad, ecluseRoad);
+  const squares = createHistoricSurfaces(
+   geography,
+   historic.polygons.filter(p => !hill.ids.has(p.id))
+  );
+  layers.roads.add(hill.group, squares);
+  // Ground-level strips and inland paving sit behind the shoreline in the
+  // small lake reflection. Leave bridges and other child meshes visible.
+  reflection.paving.push(roadNetwork.material);
+  squares.children.forEach(o =>
+   reflection.paving.push((o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material)
+  );
+  // Link water, terrain and street programs while the CPU builds the city.
+  // If the sky is still loading, avoid preparing a second lighting variant.
+  // Phones hide most street detail in the first view: prepare the ground only.
+  if (scene.environment && !renderer.getContext().isContextLost())
+   pipeline.prewarm(phone ? [landscape] : Object.values(layers));
+  await stage('Preparing buildings and landmarks', 'buildings');
+  const buildings = loadBuildings(district, geography, measured, ground);
+  layers.buildings = buildings.group;
+  // Link the measured city's programs while the CPU assembles the places. The
+  // sky often arrives too late for the ground's to be queued above.
+  camera.lookAt(controls.target);
+  if (scene.environment && !renderer.getContext().isContextLost())
+   pipeline.prewarm([buildings.group, inView([landscape])]);
+  const prepared = await architecture();
+  const placesStart = performance.now();
+  const fittings = createPlaces(
+   geography,
+   layers.buildings,
+   layers.roads,
+   district.trees,
+   buildingNight,
+   prepared,
+   () => {
+    // Places come and go near the camera. Mark them before their first frame.
+    releaseArraysAfterUpload(layers.buildings);
+    releaseArraysAfterUpload(layers.roads);
+    pipeline.sceneChanged();
+    renderer.shadowMap.needsUpdate = true;
+    wake();
+   },
+   phone,
+   () => transition?.to
+  );
+  performance.measure('city-places', {start: placesStart});
+  const finishingStart = performance.now();
+  // Keep the measured skyline and waterfront in the moving lake reflection.
+  // Narrow inland features return for the settled frame and photo export.
+  reflection.extras.push(layers.roads);
+  for (const name of [
+   'Old town joinery',
+   'Residential chimney stacks',
+   'Maladière seating',
+   'harbour fittings',
+   'seyon',
+   'chavannes'
+  ]) {
+   const detail = layers.buildings.getObjectByName(name);
+   if (detail) reflection.extras.push(detail);
   }
- }
- layers.buildings.add(postalTime.dial);
- for(const clock of towerClocks)layers.buildings.add(clock.dial);
- layers.buildings.add(stationSign());
- layers.buildings.add(stationTime.dial);
- for(const landmark of layers.buildings.userData.landmarks){
-  const target=landmark.cameraTarget as number[];
-  views[landmark.key]={position:[target[0]+95,target[1]+28,target[2]+115],target};
-  if(landmark.key==='prisons')views.prisons={position:[-257,65,-15],target:[-209,47,-82]};
- }
- Object.assign(views,monumentViews);
- const farel=createFarel(geography);
- layers.buildings.add(farel);
- const {x:fx,y:fy,z:fz}=farel.position;
- views.farel={position:[fx+10.3,fy+4,fz-.85],target:[fx,fy+2.23,fz],fov:45};
- performance.measure('city-finishing',{start:finishingStart});
- await stage('Planting trees and vineyards','trees');
- clearFunicular(plants.survey);
- const vegetation=createVegetation(geography,plants,measured.data,ground);
- layers.vegetation=vegetation;
- layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight,ground));
- const crops=fieldRows(geography,plants,measured.data.buildings,ground);
- layers.vegetation.add(...crops);
- const trees=plantDistrict(district,geography,layers.vegetation);
- sceneDetail=(camera,moving,maximum,inMotion)=>{
-  buildings.updateTrim(camera,maximum);
-  roadNetwork.updatePavements(camera.position);
-  trees(camera,moving,maximum);
-  vegetation.updateCrowns(camera,moving&&!maximum);
-  for(const mesh of crops){
-   const distance=mesh.geometry.boundingBox!.distanceToPoint(camera.position);
-   mesh.visible=distance<1350;
-   mesh.geometry.setDrawRange(0,distance<180?Infinity:mesh.geometry.index!.count*.8);
+  // Landmark detail far from the camera is too small to read in a moving
+  // reflection, yet drawing it again nearly doubled those frames. The
+  // measured city, trees and boats stay. Phone groups are already nearby.
+  if (!phone) {
+   const groups = new Map(layers.buildings.children.map(group => [group.name, group]));
+   for (const {id, target} of sites) {
+    const group = groups.get(id);
+    if (group && !reflection.extras.includes(group))
+     reflection.places.push({group, target: new THREE.Vector3().fromArray(target)});
+   }
   }
-  fittings(camera,maximum,moving,tourInput.checked?'':transition?.name,inMotion);
- };
- setSeason(layers.vegetation,dateInput.value);
- await stage('Adding lights and street details','lights');
- activity=createActivity(geography);layers.activity=activity.group;
- cableCar=funicular(geography,layers.roads,layers.activity);
- cruise=steamer(geography,layers.buildings,buildingNight);
- activity.group.add(createMarket(geography,buildingNight));
- activity.group.add(stationTrain(geography,buildingNight));
- activity.group.add(streetLanterns(geography));
- for(const [name,object] of Object.entries(layers))if(name!=='water'){
-  releaseArraysAfterUpload(object);
-  scene.add(object);
+  layers.buildings.add(postalTime.dial);
+  for (const clock of towerClocks) layers.buildings.add(clock.dial);
+  layers.buildings.add(stationSign());
+  layers.buildings.add(stationTime.dial);
+  for (const landmark of layers.buildings.userData.landmarks) {
+   const target = landmark.cameraTarget as number[];
+   views[landmark.key] = {position: [target[0] + 95, target[1] + 28, target[2] + 115], target};
+   if (landmark.key === 'prisons') views.prisons = {position: [-257, 65, -15], target: [-209, 47, -82]};
+  }
+  Object.assign(views, monumentViews);
+  const farel = createFarel(geography);
+  layers.buildings.add(farel);
+  const {x: fx, y: fy, z: fz} = farel.position;
+  views.farel = {position: [fx + 10.3, fy + 4, fz - 0.85], target: [fx, fy + 2.23, fz], fov: 45};
+  performance.measure('city-finishing', {start: finishingStart});
+  await stage('Planting trees and vineyards', 'trees');
+  clearFunicular(plants.survey);
+  const vegetation = createVegetation(geography, plants, measured.data, ground);
+  layers.vegetation = vegetation;
+  layers.vegetation.add(vineyards(geography, plants.vineyards, buildingNight, ground));
+  const crops = fieldRows(geography, plants, measured.data.buildings, ground);
+  layers.vegetation.add(...crops);
+  const trees = plantDistrict(district, geography, layers.vegetation);
+  sceneDetail = (camera, moving, maximum, inMotion) => {
+   buildings.updateTrim(camera, maximum);
+   roadNetwork.updatePavements(camera.position);
+   trees(camera, moving, maximum);
+   vegetation.updateCrowns(camera, moving && !maximum);
+   for (const mesh of crops) {
+    const distance = mesh.geometry.boundingBox!.distanceToPoint(camera.position);
+    mesh.visible = distance < 1350;
+    mesh.geometry.setDrawRange(0, distance < 180 ? Infinity : mesh.geometry.index!.count * 0.8);
+   }
+   fittings(camera, maximum, moving, tourInput.checked ? '' : transition?.name, inMotion);
+  };
+  setSeason(layers.vegetation, dateInput.value);
+  await stage('Adding lights and street details', 'lights');
+  activity = createActivity(geography);
+  layers.activity = activity.group;
+  cableCar = funicular(geography, layers.roads, layers.activity);
+  cruise = steamer(geography, layers.buildings, buildingNight);
+  activity.group.add(createMarket(geography, buildingNight));
+  activity.group.add(stationTrain(geography, buildingNight));
+  activity.group.add(streetLanterns(geography));
+  for (const [name, object] of Object.entries(layers))
+   if (name !== 'water') {
+    releaseArraysAfterUpload(object);
+    scene.add(object);
+   }
+  pipeline.sceneChanged();
+  // Queue the rest of the first view too: a draw waits for each missing program.
+  if (scene.environment && !renderer.getContext().isContextLost())
+   pipeline.prewarm([inView([water, layers.roads, layers.vegetation])]);
+  watchFirstDraw(renderer.getContext());
+  await stage('Compiling shaders and drawing the city', 'draw');
+  renderer.shadowMap.needsUpdate = true;
+  ready = true;
+  live.disabled = false;
+  try {
+   live.checked = sessionStorage.getItem('restore-trains') === 'yes';
+   sessionStorage.removeItem('restore-trains');
+  } catch {
+   /* Storage can be off. */
+  }
+  if (live.checked) void toggleLive();
+  walks = guidedWalks(views, monumentMenu);
+  const picker = storyPicker(measured, views, walks.stops, groundDistance);
+  surface = picker.surface;
+  cancelPick = onStoryTap(
+   canvas,
+   () =>
+    !map.quickZoom && layers.buildings.visible && !tourInput.checked && !document.body.classList.contains('ui-hidden'),
+   (x, y) => {
+    const id = picker.pick(camera, x, y);
+    if (id) walks.show(id);
+   }
+  );
+  previewMonument();
+  void regionalTerrain
+   .then(terrain => {
+    layers.distant = terrain;
+    terrain.visible = document.querySelector<HTMLInputElement>('[data-layer="terrain"]')!.checked;
+    releaseArraysAfterUpload(terrain);
+    scene.add(terrain);
+    pipeline.sceneChanged();
+    wake();
+   })
+   .catch(error => console.error('Regional terrain could not load', error));
+  wake();
+ } catch (error) {
+  startup.fail();
+  console.error(error);
  }
- pipeline.sceneChanged();
- // Queue the rest of the first view too: a draw waits for each missing program.
- if(scene.environment&&!renderer.getContext().isContextLost())
-  pipeline.prewarm([inView([water,layers.roads,layers.vegetation])]);
- watchFirstDraw(renderer.getContext());
- await stage('Compiling shaders and drawing the city','draw');
- renderer.shadowMap.needsUpdate=true;ready=true;
- live.disabled=false;
- try{
-  live.checked=sessionStorage.getItem('restore-trains')==='yes';
-  sessionStorage.removeItem('restore-trains');
- }catch{ /* Storage can be off. */ }
- if(live.checked)void toggleLive();
- walks=guidedWalks(views,monumentMenu);
- const picker=storyPicker(measured,views,walks.stops,groundDistance);
- surface=picker.surface;
- cancelPick=onStoryTap(canvas,()=>!map.quickZoom&&layers.buildings.visible&&!tourInput.checked&&!document.body.classList.contains('ui-hidden'),(x,y)=>{
-  const id=picker.pick(camera,x,y);
-  if(id)walks.show(id);
- });
- previewMonument();
- void regionalTerrain.then(terrain=>{
-  layers.distant=terrain;
-  terrain.visible=document.querySelector<HTMLInputElement>('[data-layer="terrain"]')!.checked;
-  releaseArraysAfterUpload(terrain);
-  scene.add(terrain);pipeline.sceneChanged();wake();
- }).catch(error=>console.error('Regional terrain could not load',error));
- wake();
- }catch(error){startup.fail();console.error(error);}}
-void init();
-const monumentMenu=document.querySelector<HTMLSelectElement>('#landmark')!;
-fillLandmarkMenu(monumentMenu);
-let previousDate:string|undefined;
-function setDistrictHour(key:string){
- if(key==='automne'){
-  previousDate??=dateInput.value;
-  dateInput.value='2026-10-18';
- }else if(previousDate!==undefined){
-  if(dateInput.value==='2026-10-18')dateInput.value=previousDate;
-  previousDate=undefined;
- }
- timeInput.value=String(districtHours[key]);updateSun();
 }
-function previewMonument(){
- if(!ready)return;
- const key=location.hash.slice(1);
- const shared=readView(location.hash);
- if(shared){
-  previousDate=undefined;
-  dateInput.value=shared.date;
-  timeInput.value=String(shared.hour);
-  weather.value=shared.weather;
+void init();
+const monumentMenu = document.querySelector<HTMLSelectElement>('#landmark')!;
+fillLandmarkMenu(monumentMenu);
+let previousDate: string | undefined;
+function setDistrictHour(key: string) {
+ if (key === 'automne') {
+  previousDate ??= dateInput.value;
+  dateInput.value = '2026-10-18';
+ } else if (previousDate !== undefined) {
+  if (dateInput.value === '2026-10-18') dateInput.value = previousDate;
+  previousDate = undefined;
+ }
+ timeInput.value = String(districtHours[key]);
+ updateSun();
+}
+function previewMonument() {
+ if (!ready) return;
+ const key = location.hash.slice(1);
+ const shared = readView(location.hash);
+ if (shared) {
+  previousDate = undefined;
+  dateInput.value = shared.date;
+  timeInput.value = String(shared.hour);
+  weather.value = shared.weather;
   updateSun();
-  monumentMenu.value='';
-  goTo('',shared);
+  monumentMenu.value = '';
+  goTo('', shared);
   return;
  }
- if(!Object.hasOwn(views,key)){
-  const district=neighbourhoods.find(d=>d.id===key);
-  if(district?.x!==undefined&&district.z!==undefined)locate(district.x,district.z,true);
+ if (!Object.hasOwn(views, key)) {
+  const district = neighbourhoods.find(d => d.id === key);
+  if (district?.x !== undefined && district.z !== undefined) locate(district.x, district.z, true);
   return;
  }
- monumentMenu.value=key;
- if(!Object.hasOwn(monumentViews,key)&&!Object.hasOwn(districtHours,key)&&key!=='farel'){
-  goTo(key);return;
+ monumentMenu.value = key;
+ if (!Object.hasOwn(monumentViews, key) && !Object.hasOwn(districtHours, key) && key !== 'farel') {
+  goTo(key);
+  return;
  }
- if(districtHours[key])setDistrictHour(key);
- else {timeInput.value=key==='farel'?'10':key==='hochberg'?'11.5':['parviseglise','ascent','escalier','cour','landing','bend'].includes(key)?'14.5':'15.5';updateSun();}
+ if (districtHours[key]) setDistrictHour(key);
+ else {
+  timeInput.value =
+   key === 'farel'
+    ? '10'
+    : key === 'hochberg'
+      ? '11.5'
+      : ['parviseglise', 'ascent', 'escalier', 'cour', 'landing', 'bend'].includes(key)
+        ? '14.5'
+        : '15.5';
+  updateSun();
+ }
  goTo(key);
 }
-window.addEventListener('hashchange',previewMonument);
-monumentMenu.onchange=()=>{
- const key=monumentMenu.value;
- if(!key)return;
- history.replaceState(null,'','#'+key);
+window.addEventListener('hashchange', previewMonument);
+monumentMenu.onchange = () => {
+ const key = monumentMenu.value;
+ if (!key) return;
+ history.replaceState(null, '', '#' + key);
  previewMonument();
 };
-let transition:{name:string;start:number;arc:number;from:THREE.Vector3;to:THREE.Vector3;targetFrom:THREE.Vector3;targetTo:THREE.Vector3;fovFrom:number;fovTo:number}|undefined;
-let walks:ReturnType<typeof guidedWalks>,cancelPick:()=>void,forgetLocation:(()=>void)|undefined,located=false;
-let surface:ReturnType<typeof storyPicker>['surface']|undefined;
-function goTo(name:string,v=views[name]){
- forgetLocation?.();located=false;
+let transition:
+ | {
+    name: string;
+    start: number;
+    arc: number;
+    from: THREE.Vector3;
+    to: THREE.Vector3;
+    targetFrom: THREE.Vector3;
+    targetTo: THREE.Vector3;
+    fovFrom: number;
+    fovTo: number;
+   }
+ | undefined;
+let walks: ReturnType<typeof guidedWalks>,
+ cancelPick: () => void,
+ forgetLocation: (() => void) | undefined,
+ located = false;
+let surface: ReturnType<typeof storyPicker>['surface'] | undefined;
+function goTo(name: string, v = views[name]) {
+ forgetLocation?.();
+ located = false;
  cancelPick?.();
- const story=walks?.view(name);
+ const story = walks?.view(name);
  map.reset();
  wake();
- const from=camera.position.clone(),to=new THREE.Vector3(...v.position as [number,number,number]);
- tourInput.checked=false;controls.enabled=!fly;
- const instant=story&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- transition={name,start:performance.now()-(instant?2200:0),from,to,arc:ground.arc(from,to),
-  targetFrom:controls.target.clone(),targetTo:new THREE.Vector3(...v.target as [number,number,number]),
-  fovFrom:camera.fov,fovTo:v.fov||48};
- document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',(b as HTMLElement).dataset.view===name));
+ const from = camera.position.clone(),
+  to = new THREE.Vector3(...(v.position as [number, number, number]));
+ tourInput.checked = false;
+ controls.enabled = !fly;
+ const instant = story && matchMedia('(prefers-reduced-motion: reduce)').matches;
+ transition = {
+  name,
+  start: performance.now() - (instant ? 2200 : 0),
+  from,
+  to,
+  arc: ground.arc(from, to),
+  targetFrom: controls.target.clone(),
+  targetTo: new THREE.Vector3(...(v.target as [number, number, number])),
+  fovFrom: camera.fov,
+  fovTo: v.fov || 48
+ };
+ document
+  .querySelectorAll('[data-view]')
+  .forEach(b => b.classList.toggle('active', (b as HTMLElement).dataset.view === name));
 }
-document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick=()=>{
- monumentMenu.value='';
- history.replaceState(null,'',location.pathname+location.search);
- goTo(b.dataset.view!);
-});
-function locate(x:number,z:number,wide:boolean){
- monumentMenu.value='';
- goTo('',frameLocation(x,z,wide,(e,s)=>ground.height(e,s)));
+document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(
+ b =>
+  (b.onclick = () => {
+   monumentMenu.value = '';
+   history.replaceState(null, '', location.pathname + location.search);
+   goTo(b.dataset.view!);
+  })
+);
+function locate(x: number, z: number, wide: boolean) {
+ monumentMenu.value = '';
+ goTo(
+  '',
+  frameLocation(x, z, wide, (e, s) => ground.height(e, s))
+ );
 }
-destinations(monumentMenu,(x,z,wide,id)=>{
- history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''));
- locate(x,z,wide);
+destinations(monumentMenu, (x, z, wide, id) => {
+ history.replaceState(null, '', location.pathname + location.search + (id ? '#' + id : ''));
+ locate(x, z, wide);
 });
 // The position stays in memory just long enough to frame it: nothing in the
 // address bar, nothing kept. A later choice or gesture drops a pending
 // request. Until the next named view, a graphics restart must not write this
 // view into the link either; only Share and Copy link do, when asked.
-forgetLocation=locationControl((x,z)=>{
- history.replaceState(null,'',location.pathname+location.search);
- locate(x,z,true);
- located=true;
+forgetLocation = locationControl((x, z) => {
+ history.replaceState(null, '', location.pathname + location.search);
+ locate(x, z, true);
+ located = true;
 });
-for(const type of ['pointerdown','wheel'] as const)renderer.domElement.addEventListener(type,forgetLocation,{passive:true});
-window.addEventListener('keydown',e=>{
- if(!['Tab','Shift','Control','Alt','Meta'].includes(e.key)&&!(e.target as HTMLElement).matches('input,select,textarea,button'))forgetLocation!();
+for (const type of ['pointerdown', 'wheel'] as const)
+ renderer.domElement.addEventListener(type, forgetLocation, {passive: true});
+window.addEventListener('keydown', e => {
+ if (
+  !['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) &&
+  !(e.target as HTMLElement).matches('input,select,textarea,button')
+ )
+  forgetLocation!();
 });
-for(const id of ['#navigation','#tour'])document.querySelector(id)!.addEventListener('change',forgetLocation);
-const currentView=()=>({position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,
- date:dateInput.value||'2026-06-21',hour:+timeInput.value,weather:weather.value});
+for (const id of ['#navigation', '#tour']) document.querySelector(id)!.addEventListener('change', forgetLocation);
+const currentView = () => ({
+ position: camera.position.toArray(),
+ target: controls.target.toArray(),
+ fov: camera.fov,
+ date: dateInput.value || '2026-06-21',
+ hour: +timeInput.value,
+ weather: weather.value
+});
 shareView(currentView);
-const {settingsPanel,settingsButton}=settingsTabs();
-const canvas=renderer.domElement;
-const setHidden=hideControls(canvas,settingsPanel,settingsButton,sunButton);
-savePhoto(renderer,pipeline,water,()=>{
- wake();
- reflection.due=true;
- sceneDetail?.(camera,false,true);
- return regionalCredits;
-},()=>{
- sceneDetail?.(camera,false,quality.value==='high');
- reflection.fov=0;
-});
-document.querySelector<HTMLSelectElement>('#quality')!.onchange=e=>{const q=(e.target as HTMLSelectElement).value as 'low'|'balanced'|'high';renderer.setPixelRatio(q==='high'?Math.min(devicePixelRatio,2):q==='low'?1:Math.min(devicePixelRatio,1.5));const size=q==='high'?1536:q==='low'?512:1024;water.getRenderTarget().setSize(size,size);reflection.fov=0;pipeline.setQuality(q);pipeline.resize(innerWidth,innerHeight);};
-document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(c=>c.onchange=()=>{if(c.dataset.layer==='shadows')renderer.shadowMap.enabled=c.checked;else if(layers[c.dataset.layer!])layers[c.dataset.layer!].visible=c.checked;if(c.dataset.layer==='terrain'&&layers.distant)layers.distant.visible=c.checked;renderer.shadowMap.needsUpdate=true;});
-document.querySelectorAll<HTMLInputElement>('[data-effect]').forEach(c=>c.onchange=()=>{pipeline.setEffects({occlusion:document.querySelector<HTMLInputElement>('[data-effect="occlusion"]')!.checked,bloom:document.querySelector<HTMLInputElement>('[data-effect="bloom"]')!.checked});scene.fog=document.querySelector<HTMLInputElement>('[data-effect="haze"]')!.checked?distanceFog:null;});
-let fly=false;
-const pointers=new Map<number,THREE.Vector2>();
-document.querySelector<HTMLSelectElement>('#navigation')!.onchange=e=>{
- fly=(e.target as HTMLSelectElement).value==='fly';
- map.reset();showNavigationHelp(fly);
- document.querySelector<HTMLElement>('.hint')!.textContent=fly?t('Drag to look · W/A/S/D to fly · Q/E to descend or rise · H to hide'):t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide');
- controls.enabled=!fly&&!tourInput.checked;
+const {settingsPanel, settingsButton} = settingsTabs();
+const canvas = renderer.domElement;
+const setHidden = hideControls(canvas, settingsPanel, settingsButton, sunButton);
+savePhoto(
+ renderer,
+ pipeline,
+ water,
+ () => {
+  wake();
+  reflection.due = true;
+  sceneDetail?.(camera, false, true);
+  return regionalCredits;
+ },
+ () => {
+  sceneDetail?.(camera, false, quality.value === 'high');
+  reflection.fov = 0;
+ }
+);
+document.querySelector<HTMLSelectElement>('#quality')!.onchange = e => {
+ const q = (e.target as HTMLSelectElement).value as 'low' | 'balanced' | 'high';
+ renderer.setPixelRatio(
+  q === 'high' ? Math.min(devicePixelRatio, 2) : q === 'low' ? 1 : Math.min(devicePixelRatio, 1.5)
+ );
+ const size = q === 'high' ? 1536 : q === 'low' ? 512 : 1024;
+ water.getRenderTarget().setSize(size, size);
+ reflection.fov = 0;
+ pipeline.setQuality(q);
+ pipeline.resize(innerWidth, innerHeight);
+};
+document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(
+ c =>
+  (c.onchange = () => {
+   if (c.dataset.layer === 'shadows') renderer.shadowMap.enabled = c.checked;
+   else if (layers[c.dataset.layer!]) layers[c.dataset.layer!].visible = c.checked;
+   if (c.dataset.layer === 'terrain' && layers.distant) layers.distant.visible = c.checked;
+   renderer.shadowMap.needsUpdate = true;
+  })
+);
+document.querySelectorAll<HTMLInputElement>('[data-effect]').forEach(
+ c =>
+  (c.onchange = () => {
+   pipeline.setEffects({
+    occlusion: document.querySelector<HTMLInputElement>('[data-effect="occlusion"]')!.checked,
+    bloom: document.querySelector<HTMLInputElement>('[data-effect="bloom"]')!.checked
+   });
+   scene.fog = document.querySelector<HTMLInputElement>('[data-effect="haze"]')!.checked ? distanceFog : null;
+  })
+);
+let fly = false;
+const pointers = new Map<number, THREE.Vector2>();
+document.querySelector<HTMLSelectElement>('#navigation')!.onchange = e => {
+ fly = (e.target as HTMLSelectElement).value === 'fly';
+ map.reset();
+ showNavigationHelp(fly);
+ document.querySelector<HTMLElement>('.hint')!.textContent = fly
+  ? t('Drag to look · W/A/S/D to fly · Q/E to descend or rise · H to hide')
+  : t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide');
+ controls.enabled = !fly && !tourInput.checked;
  pointers.clear();
 };
-canvas.tabIndex=0;
-canvas.addEventListener('pointerdown',e=>{
+canvas.tabIndex = 0;
+canvas.addEventListener('pointerdown', e => {
  canvas.focus();
- if(!fly||tourInput.checked||e.button!==0||pointers.size>=2)return;
+ if (!fly || tourInput.checked || e.button !== 0 || pointers.size >= 2) return;
  canvas.setPointerCapture(e.pointerId);
- pointers.set(e.pointerId,new THREE.Vector2(e.clientX,e.clientY));
+ pointers.set(e.pointerId, new THREE.Vector2(e.clientX, e.clientY));
 });
-for(const type of ['pointerup','pointercancel','lostpointercapture'] as const)
- canvas.addEventListener(type,e=>pointers.delete(e.pointerId));
-window.addEventListener('blur',()=>pointers.clear());
-canvas.addEventListener('pointermove',e=>{
- const previous=pointers.get(e.pointerId);
- if(!previous||tourInput.checked)return;
- transition=undefined;
- const dx=e.clientX-previous.x,dy=e.clientY-previous.y;
- if(pointers.size===1){
-  const angles=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');
-  angles.y-=dx*.003;
-  angles.x=THREE.MathUtils.clamp(angles.x-dy*.003,-1.5,1.5);
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+ canvas.addEventListener(type, e => pointers.delete(e.pointerId));
+window.addEventListener('blur', () => pointers.clear());
+canvas.addEventListener('pointermove', e => {
+ const previous = pointers.get(e.pointerId);
+ if (!previous || tourInput.checked) return;
+ transition = undefined;
+ const dx = e.clientX - previous.x,
+  dy = e.clientY - previous.y;
+ if (pointers.size === 1) {
+  const angles = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+  angles.y -= dx * 0.003;
+  angles.x = THREE.MathUtils.clamp(angles.x - dy * 0.003, -1.5, 1.5);
   camera.quaternion.setFromEuler(angles);
- }else{
+ } else {
   // Track changes in finger separation and midpoint independently.
-  const [a,b]=pointers.values();
-  const other=previous===a?b:a;
-  const spread=Math.hypot(e.clientX-other.x,e.clientY-other.y)-previous.distanceTo(other);
+  const [a, b] = pointers.values();
+  const other = previous === a ? b : a;
+  const spread = Math.hypot(e.clientX - other.x, e.clientY - other.y) - previous.distanceTo(other);
   camera.translateZ(-spread);
-  camera.translateX(dx*.25);
-  camera.position.y-=dy*.25;
+  camera.translateX(dx * 0.25);
+  camera.position.y -= dy * 0.25;
  }
- previous.set(e.clientX,e.clientY);
+ previous.set(e.clientX, e.clientY);
  wake();
 });
-document.querySelector<HTMLInputElement>('#fullscreen')!.onchange=async e=>{try{if((e.target as HTMLInputElement).checked)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();}catch{(e.target as HTMLInputElement).checked=false;}};
-document.addEventListener('fullscreenchange',()=>{document.querySelector<HTMLInputElement>('#fullscreen')!.checked=!!document.fullscreenElement;});
-const keys=new Set<string>();window.addEventListener('keydown',e=>{if((e.target as HTMLElement).matches('input,select,textarea'))return;keys.add(e.code);if(e.code==='KeyH'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)setHidden(!document.body.classList.contains('ui-hidden'));});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
+document.querySelector<HTMLInputElement>('#fullscreen')!.onchange = async e => {
+ try {
+  if ((e.target as HTMLInputElement).checked) await document.documentElement.requestFullscreen();
+  else if (document.fullscreenElement) await document.exitFullscreen();
+ } catch {
+  (e.target as HTMLInputElement).checked = false;
+ }
+};
+document.addEventListener('fullscreenchange', () => {
+ document.querySelector<HTMLInputElement>('#fullscreen')!.checked = !!document.fullscreenElement;
+});
+const keys = new Set<string>();
+window.addEventListener('keydown', e => {
+ if ((e.target as HTMLElement).matches('input,select,textarea')) return;
+ keys.add(e.code);
+ if (e.code === 'KeyH' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey)
+  setHidden(!document.body.classList.contains('ui-hidden'));
+});
+window.addEventListener('keyup', e => keys.delete(e.code));
+window.addEventListener('blur', () => keys.clear());
 // Fly mode: look at the double-clicked wall, roof, ground or lake.
-renderer.domElement.addEventListener('dblclick',e=>{if(!fly)return;const point=surface?.(camera,e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);if(point){controls.target.copy(point);settledPivot.copy(point);camera.lookAt(point);}});
+renderer.domElement.addEventListener('dblclick', e => {
+ if (!fly) return;
+ const point = surface?.(camera, (e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+ if (point) {
+  controls.target.copy(point);
+  settledPivot.copy(point);
+  camera.lookAt(point);
+ }
+});
 // Distance along a ray to the ground or the lake, read from the height grid
 // alone: microseconds, where a scene raycast takes tens of milliseconds.
 // Buildings are ignored. Undefined when the ray stays above ground.
-const marchPoint=new THREE.Vector3();
-function groundDistance(origin:THREE.Vector3,direction:THREE.Vector3){
- if(!ready)return;
- const clearance=(t:number)=>{marchPoint.copy(origin).addScaledVector(direction,t);return marchPoint.y-Math.max(.05,ground.height(marchPoint.x,marchPoint.z));};
- if(clearance(0)<=0)return;
- for(let near=0,far=1;near<controls.maxDistance;near=far,far+=Math.max(1,far*.02)){
-  if(clearance(far)>0)continue;
-  for(let i=0;i<12;i++){const mid=(near+far)/2;if(clearance(mid)>0)near=mid;else far=mid;}
+const marchPoint = new THREE.Vector3();
+function groundDistance(origin: THREE.Vector3, direction: THREE.Vector3) {
+ if (!ready) return;
+ const clearance = (t: number) => {
+  marchPoint.copy(origin).addScaledVector(direction, t);
+  return marchPoint.y - Math.max(0.05, ground.height(marchPoint.x, marchPoint.z));
+ };
+ if (clearance(0) <= 0) return;
+ for (let near = 0, far = 1; near < controls.maxDistance; near = far, far += Math.max(1, far * 0.02)) {
+  if (clearance(far) > 0) continue;
+  for (let i = 0; i < 12; i++) {
+   const mid = (near + far) / 2;
+   if (clearance(mid) > 0) near = mid;
+   else far = mid;
+  }
   return far;
  }
 }
@@ -447,264 +686,400 @@ function groundDistance(origin:THREE.Vector3,direction:THREE.Vector3){
 // end inside the slope. When the line of sight meets the ground before the pivot,
 // pull the pivot forward to that point. It stays on the view axis, so the picture
 // does not move. A pivot above the ground (on a roof or a tower) is kept.
-const viewAxis=new THREE.Vector3(),settledPivot=controls.target.clone(),pivotLastFrame=controls.target.clone();
-function liftPivot(){
+const viewAxis = new THREE.Vector3(),
+ settledPivot = controls.target.clone(),
+ pivotLastFrame = controls.target.clone();
+function liftPivot() {
  camera.getWorldDirection(viewAxis);
- const ground=groundDistance(camera.position,viewAxis);
- if(ground!==undefined&&ground<camera.position.distanceTo(controls.target))controls.target.copy(camera.position).addScaledVector(viewAxis,Math.max(controls.minDistance,ground));
+ const ground = groundDistance(camera.position, viewAxis);
+ if (ground !== undefined && ground < camera.position.distanceTo(controls.target))
+  controls.target.copy(camera.position).addScaledVector(viewAxis, Math.max(controls.minDistance, ground));
  settledPivot.copy(controls.target);
 }
-const map=mapNavigation(canvas,camera,controls,ground,groundDistance,()=>{
- transition=undefined;
-},wake);
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);pipeline.resize(innerWidth,innerHeight);});
-let frames=0,lastStats=0,lastFrame=0;const velocity=new THREE.Vector3();
-const flyDirection=new THREE.Vector3(),flyRight=new THREE.Vector3(),flyDesired=new THREE.Vector3();
-const tourInput=document.querySelector<HTMLInputElement>('#tour')!;
-const tour=cityTour(camera,controls.target);
-tourInput.onchange=()=>{
+const map = mapNavigation(
+ canvas,
+ camera,
+ controls,
+ ground,
+ groundDistance,
+ () => {
+  transition = undefined;
+ },
+ wake
+);
+window.addEventListener('resize', () => {
+ camera.aspect = innerWidth / innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth, innerHeight);
+ pipeline.resize(innerWidth, innerHeight);
+});
+let frames = 0,
+ lastStats = 0,
+ lastFrame = 0;
+const velocity = new THREE.Vector3();
+const flyDirection = new THREE.Vector3(),
+ flyRight = new THREE.Vector3(),
+ flyDesired = new THREE.Vector3();
+const tourInput = document.querySelector<HTMLInputElement>('#tour')!;
+const tour = cityTour(camera, controls.target);
+tourInput.onchange = () => {
  map.reset();
  pointers.clear();
- controls.enabled=!fly&&!tourInput.checked;
- if(!tourInput.checked)return;
+ controls.enabled = !fly && !tourInput.checked;
+ if (!tourInput.checked) return;
  walks?.pause();
  cancelPick?.();
  tour.start();
- transition=undefined;
+ transition = undefined;
 };
-const diagnostics=performancePanel(settingsPanel.querySelector<HTMLElement>('#performance')!,renderer,quality,
- async(say,stop)=>(await import('./app/benchmark')).movementTest({renderer,pipeline,water,goTo,saver:()=>quality.value==='low'},say,stop));
-if(phone){
- quality.value='low';
+const diagnostics = performancePanel(
+ settingsPanel.querySelector<HTMLElement>('#performance')!,
+ renderer,
+ quality,
+ async (say, stop) =>
+  (await import('./app/benchmark')).movementTest(
+   {renderer, pipeline, water, goTo, saver: () => quality.value === 'low'},
+   say,
+   stop
+  )
+);
+if (phone) {
+ quality.value = 'low';
  quality.dispatchEvent(new Event('change'));
- window.addEventListener('city-photo',wake);
+ window.addEventListener('city-photo', wake);
 }
-const live=document.querySelector<HTMLInputElement>('#live-activity')!;
-let fleet:ReturnType<typeof import('./moving/trains').trains>|undefined,loadingTrains=false;
-async function toggleLive(){
- if(live.checked&&!fleet&&!loadingTrains){
+const live = document.querySelector<HTMLInputElement>('#live-activity')!;
+let fleet: ReturnType<typeof import('./moving/trains').trains> | undefined,
+ loadingTrains = false;
+async function toggleLive() {
+ if (live.checked && !fleet && !loadingTrains) {
   // The city can animate while the optional passenger trains load.
   wake();
-  loadingTrains=true;
-  try{
-   const {trains}=await import('./moving/trains');
-   if(!live.checked)return;
-   fleet=trains(geography,ground,buildingNight);
+  loadingTrains = true;
+  try {
+   const {trains} = await import('./moving/trains');
+   if (!live.checked) return;
+   fleet = trains(geography, ground, buildingNight);
    layers.activity.add(fleet.group);
    pipeline.sceneChanged();
-  }catch(error){
-   console.error('Passenger trains unavailable',error);
-  }finally{loadingTrains=false;}
+  } catch (error) {
+   console.error('Passenger trains unavailable', error);
+  } finally {
+   loadingTrains = false;
+  }
  }
- if(fleet)fleet.group.visible=live.checked;
+ if (fleet) fleet.group.visible = live.checked;
  wake();
 }
-live.onchange=toggleLive;
-const status=document.querySelector<HTMLElement>('#status')!;
-let request=0,until=0,nextAmbient=0,dirty=false,contextLost=false;
-function schedule(){
- if(ready&&!contextLost&&!document.hidden&&!request)request=requestAnimationFrame(animate);
+live.onchange = toggleLive;
+const status = document.querySelector<HTMLElement>('#status')!;
+let request = 0,
+ until = 0,
+ nextAmbient = 0,
+ dirty = false,
+ contextLost = false;
+function schedule() {
+ if (ready && !contextLost && !document.hidden && !request) request = requestAnimationFrame(animate);
 }
-function wake(){
- dirty=true;
- const now=performance.now();
- nextAmbient=0;
- if(!request&&ready){
-  lastFrame=lastStats=now;frames=0;
-  status.textContent='';
-  status.hidden=true;
+function wake() {
+ dirty = true;
+ const now = performance.now();
+ nextAmbient = 0;
+ if (!request && ready) {
+  lastFrame = lastStats = now;
+  frames = 0;
+  status.textContent = '';
+  status.hidden = true;
  }
- until=now+100;
+ until = now + 100;
  schedule();
 }
-controls.addEventListener('change',wake);
-renderer.domElement.addEventListener('webglcontextlost',()=>{
- contextLost=true;
+controls.addEventListener('change', wake);
+renderer.domElement.addEventListener('webglcontextlost', () => {
+ contextLost = true;
  graphicsLost(true);
- cancelAnimationFrame(request);request=0;
+ cancelAnimationFrame(request);
+ request = 0;
 });
 // Geometry and photos keep no page copy once on the graphics chip, so a
 // restored context starts again: reload at the same view (the share link
 // keeps the place, date, hour and weather). At most once in ten seconds.
-renderer.domElement.addEventListener('webglcontextrestored',()=>{
- if(ready&&!located)history.replaceState(null,'',viewLink(currentView()));
- let last=0;
- try{last=Number(sessionStorage.getItem('context-reload'))||0;}catch{ /* Storage can be off. */ }
- setTimeout(()=>{
-  try{if(live.checked)sessionStorage.setItem('restore-trains','yes');}catch{ /* Storage can be off. */ }
-  try{sessionStorage.setItem('context-reload',String(Date.now()));}catch{ /* Storage can be off. */ }
-  location.reload();
- },Math.max(0,last+10000-Date.now()));
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+ if (ready && !located) history.replaceState(null, '', viewLink(currentView()));
+ let last = 0;
+ try {
+  last = Number(sessionStorage.getItem('context-reload')) || 0;
+ } catch {
+  /* Storage can be off. */
+ }
+ setTimeout(
+  () => {
+   try {
+    if (live.checked) sessionStorage.setItem('restore-trains', 'yes');
+   } catch {
+    /* Storage can be off. */
+   }
+   try {
+    sessionStorage.setItem('context-reload', String(Date.now()));
+   } catch {
+    /* Storage can be off. */
+   }
+   location.reload();
+  },
+  Math.max(0, last + 10000 - Date.now())
+ );
 });
-for(const event of ['input','change','resize'])
- window.addEventListener(event,wake,{capture:true,passive:true});
-renderer.domElement.addEventListener('dblclick',wake);
-window.addEventListener('keydown',()=>{if(fly)wake();});
-THREE.DefaultLoadingManager.onLoad=()=>{performance.mark('city-assets-loaded');wake();};
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){cancelAnimationFrame(request);request=0;keys.clear();velocity.set(0,0,0);}
- else wake();
+for (const event of ['input', 'change', 'resize']) window.addEventListener(event, wake, {capture: true, passive: true});
+renderer.domElement.addEventListener('dblclick', wake);
+window.addEventListener('keydown', () => {
+ if (fly) wake();
 });
-let wasMoving=false;
-const previousView=new THREE.Matrix4(),previousProjection=new THREE.Matrix4();
-let sceneDetail:((camera:THREE.PerspectiveCamera,moving:boolean,maximum:boolean,inMotion?:boolean)=>void)|undefined;
-let hillLayers:((land:boolean,streets:boolean)=>void)|undefined;
+THREE.DefaultLoadingManager.onLoad = () => {
+ performance.mark('city-assets-loaded');
+ wake();
+};
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden) {
+  cancelAnimationFrame(request);
+  request = 0;
+  keys.clear();
+  velocity.set(0, 0, 0);
+ } else wake();
+});
+let wasMoving = false;
+const previousView = new THREE.Matrix4(),
+ previousProjection = new THREE.Matrix4();
+let sceneDetail:
+ | ((camera: THREE.PerspectiveCamera, moving: boolean, maximum: boolean, inMotion?: boolean) => void)
+ | undefined;
+let hillLayers: ((land: boolean, streets: boolean) => void) | undefined;
 // A slow drag or a short pause leaves frames without a camera change. Keep
 // the moving view through them, then draw the settled view once. Switching
 // on every such frame resized the scene buffers twice per pointer event.
-const settleDelay=200;
-let lastManual=-Infinity;
+const settleDelay = 200;
+let lastManual = -Infinity;
 // The meshes in view, listed alone: a hidden child needs no program yet.
-function inView(roots:THREE.Object3D[]){
- const group=new THREE.Group(),meshes:THREE.Object3D[]=[];
+function inView(roots: THREE.Object3D[]) {
+ const group = new THREE.Group(),
+  meshes: THREE.Object3D[] = [];
  camera.updateMatrixWorld();
- const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
- for(const root of roots){
+ const frustum = new THREE.Frustum().setFromProjectionMatrix(
+  new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+ );
+ for (const root of roots) {
   root.updateMatrixWorld();
-  root.traverseVisible(o=>{if(o instanceof THREE.Mesh&&frustum.intersectsObject(o))meshes.push(o);});
+  root.traverseVisible(o => {
+   if (o instanceof THREE.Mesh && frustum.intersectsObject(o)) meshes.push(o);
+  });
  }
- group.traverse=visit=>meshes.forEach(visit);
+ group.traverse = visit => meshes.forEach(visit);
  return group;
 }
-function renderCity(now:number,scripted=false,requested=true){
- hillLayers?.(layers.terrain.visible,layers.roads.visible);
+function renderCity(now: number, scripted = false, requested = true) {
+ hillLayers?.(layers.terrain.visible, layers.roads.visible);
  camera.updateMatrixWorld();
- const changed=!previousView.equals(camera.matrixWorld)||!previousProjection.equals(camera.projectionMatrix);
+ const changed = !previousView.equals(camera.matrixWorld) || !previousProjection.equals(camera.projectionMatrix);
  previousView.copy(camera.matrixWorld);
  previousProjection.copy(camera.projectionMatrix);
- const input=changed&&now<until;
+ const input = changed && now < until;
  // Flights and jumps settle on their first still frame, as before.
- if(input&&!scripted)lastManual=now;
- const holding=!firstFrame&&!input&&now-lastManual<settleDelay;
- const moving=!firstFrame&&(!!transition||tourInput.checked||input)||holding;
- const navigating=moving&&quality.value!=='high';
- updateShadowExtent(now,navigating);
+ if (input && !scripted) lastManual = now;
+ const holding = !firstFrame && !input && now - lastManual < settleDelay;
+ const moving = (!firstFrame && (!!transition || tourInput.checked || input)) || holding;
+ const navigating = moving && quality.value !== 'high';
+ updateShadowExtent(now, navigating);
  // Nothing new to show: leave the last moving frame on screen.
- if(holding&&!changed&&!requested&&!live.checked&&!renderer.shadowMap.needsUpdate){
+ if (holding && !changed && !requested && !live.checked && !renderer.shadowMap.needsUpdate) {
   pipeline.pause(now);
   return true;
  }
- const elapsed=performance.now()-reflection.last;
+ const elapsed = performance.now() - reflection.last;
  // People watch the city, not the water. Where frames have arrived late, a
  // drag by hand keeps the reflection it has, which stays anchored to the
  // lake, until the view has travelled or turned far. Flights refresh it as
  // before, and so does the settled frame.
- const byHand=pipeline.strained&&!scripted&&now-lastManual<settleDelay;
- const [reach,turn]=byHand?[Math.max(60,camera.position.y*.5),.985]:[Math.max(4,camera.position.y*.08),.99965];
- const movedFar=reflection.movedFar(reach,turn);
- reflection.due=renderer.shadowMap.needsUpdate||quality.value==='high'||
-  (navigating?(movedFar||!byHand&&(!wasMoving||elapsed>=40)):(wasMoving||changed||!live.checked||now<until||elapsed>=100));
- wasMoving=navigating;
- sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high',moving);
- if(firstFrame){
+ const byHand = pipeline.strained && !scripted && now - lastManual < settleDelay;
+ const [reach, turn] = byHand
+  ? [Math.max(60, camera.position.y * 0.5), 0.985]
+  : [Math.max(4, camera.position.y * 0.08), 0.99965];
+ const movedFar = reflection.movedFar(reach, turn);
+ reflection.due =
+  renderer.shadowMap.needsUpdate ||
+  quality.value === 'high' ||
+  (navigating
+   ? movedFar || (!byHand && (!wasMoving || elapsed >= 40))
+   : wasMoving || changed || !live.checked || now < until || elapsed >= 100);
+ wasMoving = navigating;
+ sceneDetail?.(camera, moving && !renderer.shadowMap.needsUpdate, quality.value === 'high', moving);
+ if (firstFrame) {
   // Queue the first view's shaders together before any draw waits for linking.
   pipeline.prewarm([inView([layers.buildings])]);
  }
- reflection.moving=navigating;
- try{pipeline.render(moving,now);}finally{reflection.moving=false;}
+ reflection.moving = navigating;
+ try {
+  pipeline.render(moving, now);
+ } finally {
+  reflection.moving = false;
+ }
  return moving;
 }
-function animate(now:number){
- if(document.hidden){request=0;return;}
+function animate(now: number) {
+ if (document.hidden) {
+  request = 0;
+  return;
+ }
  // Ambient motion needs fewer redraws than orbit, flight or a camera tour.
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
- const running=live.checked&&layers.activity.visible;
- const ambientOnly=live.checked&&now>=until&&!transition&&!tourInput.checked&&
-  !(fly&&(keys.size||velocity.lengthSq()>.001))&&quality.value!=='high';
- if(ambientOnly){
-  const interval=1000/(quality.value==='low'?20:30);
-  if(now+.6<nextAmbient){request=requestAnimationFrame(animate);return;}
-  nextAmbient=(Math.abs(now-nextAmbient)>interval?now:nextAmbient)+interval;
- }else{
-  nextAmbient=0;
-  if(quality.value==='low'&&now-lastFrame<31){request=requestAnimationFrame(animate);return;}
+ const running = live.checked && layers.activity.visible;
+ const ambientOnly =
+  live.checked &&
+  now >= until &&
+  !transition &&
+  !tourInput.checked &&
+  !(fly && (keys.size || velocity.lengthSq() > 0.001)) &&
+  quality.value !== 'high';
+ if (ambientOnly) {
+  const interval = 1000 / (quality.value === 'low' ? 20 : 30);
+  if (now + 0.6 < nextAmbient) {
+   request = requestAnimationFrame(animate);
+   return;
+  }
+  nextAmbient = (Math.abs(now - nextAmbient) > interval ? now : nextAmbient) + interval;
+ } else {
+  nextAmbient = 0;
+  if (quality.value === 'low' && now - lastFrame < 31) {
+   request = requestAnimationFrame(animate);
+   return;
+  }
  }
- const requested=dirty;
- dirty=false;
- const dt=Math.max(0,Math.min((now-lastFrame)/1000,ambientOnly?.1:.05));
- lastFrame=now;
- if(running){fleet?.update(dt);cableCar(dt);cruise(dt);}
- if(live.checked){
-  waterMaterial.uniforms.time.value+=dt;foliageTime.value+=dt;
-  if(layers.activity?.visible)fountainTime.value+=dt;
+ const requested = dirty;
+ dirty = false;
+ const dt = Math.max(0, Math.min((now - lastFrame) / 1000, ambientOnly ? 0.1 : 0.05));
+ lastFrame = now;
+ if (running) {
+  fleet?.update(dt);
+  cableCar(dt);
+  cruise(dt);
  }
- const arriving=transition&&now-transition.start>=2200&&['autobus','flaneurs','arret','pedalier','courses','regate','rame','voitures','virageauto'].includes(transition.name);
- const scripted=!!transition||tourInput.checked;
- if(transition){
-  const f=THREE.MathUtils.clamp((now-transition.start)/2200,0,1),s=f*f*(3-2*f);
-  camera.position.lerpVectors(transition.from,transition.to,s);
-  camera.position.y+=4*s*(1-s)*transition.arc;
-  controls.target.lerpVectors(transition.targetFrom,transition.targetTo,s);
-  camera.fov=THREE.MathUtils.lerp(transition.fovFrom,transition.fovTo,s);camera.updateProjectionMatrix();camera.lookAt(controls.target);
-  if(live.checked)activity?.cue(transition.name,waterMaterial.uniforms.time.value,(1-f)*2.2);
-  if(f===1){transition=undefined;settledPivot.copy(controls.target);}
+ if (live.checked) {
+  waterMaterial.uniforms.time.value += dt;
+  foliageTime.value += dt;
+  if (layers.activity?.visible) fountainTime.value += dt;
  }
- if(fly&&!transition&&!tourInput.checked){
-  const direction=camera.getWorldDirection(flyDirection);
-  const right=flyRight.crossVectors(direction,camera.up).normalize(),desired=flyDesired.set(0,0,0);
-  const speed=keys.has('ShiftLeft')?250:85;
-  if(keys.has('KeyW'))desired.add(direction);if(keys.has('KeyS'))desired.sub(direction);
-  if(keys.has('KeyD'))desired.add(right);if(keys.has('KeyA'))desired.sub(right);
-  if(keys.has('KeyE'))desired.y+=1;if(keys.has('KeyQ'))desired.y-=1;
-  if(desired.lengthSq()>0)desired.normalize().multiplyScalar(speed);
-  velocity.lerp(desired,1-Math.exp(-dt*4));camera.position.addScaledVector(velocity,dt);
-  controls.target.copy(camera.position).addScaledVector(direction,100);
- }else if(!fly&&!tourInput.checked){
-  velocity.set(0,0,0);
-  if(!transition)map.update(now,dt);
+ const arriving =
+  transition &&
+  now - transition.start >= 2200 &&
+  ['autobus', 'flaneurs', 'arret', 'pedalier', 'courses', 'regate', 'rame', 'voitures', 'virageauto'].includes(
+   transition.name
+  );
+ const scripted = !!transition || tourInput.checked;
+ if (transition) {
+  const f = THREE.MathUtils.clamp((now - transition.start) / 2200, 0, 1),
+   s = f * f * (3 - 2 * f);
+  camera.position.lerpVectors(transition.from, transition.to, s);
+  camera.position.y += 4 * s * (1 - s) * transition.arc;
+  controls.target.lerpVectors(transition.targetFrom, transition.targetTo, s);
+  camera.fov = THREE.MathUtils.lerp(transition.fovFrom, transition.fovTo, s);
+  camera.updateProjectionMatrix();
+  camera.lookAt(controls.target);
+  if (live.checked) activity?.cue(transition.name, waterMaterial.uniforms.time.value, (1 - f) * 2.2);
+  if (f === 1) {
+   transition = undefined;
+   settledPivot.copy(controls.target);
+  }
+ }
+ if (fly && !transition && !tourInput.checked) {
+  const direction = camera.getWorldDirection(flyDirection);
+  const right = flyRight.crossVectors(direction, camera.up).normalize(),
+   desired = flyDesired.set(0, 0, 0);
+  const speed = keys.has('ShiftLeft') ? 250 : 85;
+  if (keys.has('KeyW')) desired.add(direction);
+  if (keys.has('KeyS')) desired.sub(direction);
+  if (keys.has('KeyD')) desired.add(right);
+  if (keys.has('KeyA')) desired.sub(right);
+  if (keys.has('KeyE')) desired.y += 1;
+  if (keys.has('KeyQ')) desired.y -= 1;
+  if (desired.lengthSq() > 0) desired.normalize().multiplyScalar(speed);
+  velocity.lerp(desired, 1 - Math.exp(-dt * 4));
+  camera.position.addScaledVector(velocity, dt);
+  controls.target.copy(camera.position).addScaledVector(direction, 100);
+ } else if (!fly && !tourInput.checked) {
+  velocity.set(0, 0, 0);
+  if (!transition) map.update(now, dt);
   // Keep upward-looking street presets stable when the user takes over.
   // Tighten back to the usual limit as the camera orbits above its target.
-  const {x,y,z}=camera.position,t=controls.target;
-  const polar=Math.atan2(Math.hypot(x-t.x,z-t.z),y-t.y);
-  controls.maxPolarAngle=Math.max(Math.PI*.52,polar+1e-8);
+  const {x, y, z} = camera.position,
+   t = controls.target;
+  const polar = Math.atan2(Math.hypot(x - t.x, z - t.z), y - t.y);
+  controls.maxPolarAngle = Math.max(Math.PI * 0.52, polar + 1e-8);
   // The pose solver reports this frame's own gesture as a change. That view
   // is drawn below, so it must not request one more frame.
-  const pending=dirty;
+  const pending = dirty;
   controls.update();
-  dirty=pending;
+  dirty = pending;
   // Once a pan comes to rest, make sure the pivot did not end inside a hill.
-  if(transition)settledPivot.copy(controls.target);
-  else if(controls.target.distanceToSquared(settledPivot)>1e-4&&controls.target.distanceToSquared(pivotLastFrame)<1e-6)liftPivot();
+  if (transition) settledPivot.copy(controls.target);
+  else if (
+   controls.target.distanceToSquared(settledPivot) > 1e-4 &&
+   controls.target.distanceToSquared(pivotLastFrame) < 1e-6
+  )
+   liftPivot();
   pivotLastFrame.copy(controls.target);
  }
- if(tourInput.checked)tour.pose(now);
- const lift=ground.constrain(camera.position,scripted);
- if(lift>0){
-  if(fly&&!scripted){
-   controls.target.y+=lift;
-   if(velocity.y<0)velocity.y=0;
-  }else camera.lookAt(controls.target);
+ if (tourInput.checked) tour.pose(now);
+ const lift = ground.constrain(camera.position, scripted);
+ if (lift > 0) {
+  if (fly && !scripted) {
+   controls.target.y += lift;
+   if (velocity.y < 0) velocity.y = 0;
+  } else camera.lookAt(controls.target);
  }
  map.sync();
- if(arriving)until=now;
- activity?.update(waterMaterial.uniforms.time.value,buildingNight.value,camera.position,running ? dt : 0);
- lampsOn.value=layers.activity?.visible?buildingNight.value:0;
- treesOn.value=layers.vegetation?.visible?1:0;
- if(firstFrame)firstDrawFrame();
- const movingFrame=renderCity(now,scripted,requested);frames++;
- if(firstFrame){
-  firstFrame=false;
+ if (arriving) until = now;
+ activity?.update(waterMaterial.uniforms.time.value, buildingNight.value, camera.position, running ? dt : 0);
+ lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
+ treesOn.value = layers.vegetation?.visible ? 1 : 0;
+ if (firstFrame) firstDrawFrame();
+ const movingFrame = renderCity(now, scripted, requested);
+ frames++;
+ if (firstFrame) {
+  firstFrame = false;
   firstDrawDone();
   checkpoint('first-frame');
   startup.finish();
-  requestAnimationFrame(()=>diagnostics.complete());
+  requestAnimationFrame(() => diagnostics.complete());
  }
- request=0;
- const moving=transition||tourInput.checked||(fly&&(keys.size||velocity.lengthSq()>.001));
+ request = 0;
+ const moving = transition || tourInput.checked || (fly && (keys.size || velocity.lengthSq() > 0.001));
  // Orbit damping can invalidate the view during controls.update(). After a
  // reduced frame, always draw the settled view once before going to sleep.
- if(moving||live.checked||dirty||movingFrame){
-  if(now-lastStats>750){
-   const fps=Math.round(frames*1000/(now-lastStats));
+ if (moving || live.checked || dirty || movingFrame) {
+  if (now - lastStats > 750) {
+   const fps = Math.round((frames * 1000) / (now - lastStats));
    diagnostics.sample(fps);
-   status.textContent=fps+' FPS';
-   status.hidden=false;
-   lastStats=now;frames=0;
+   status.textContent = fps + ' FPS';
+   status.hidden = false;
+   lastStats = now;
+   frames = 0;
   }
   schedule();
- }else{
-  status.hidden=true;
-  status.textContent=t('At rest');
+ } else {
+  status.hidden = true;
+  status.textContent = t('At rest');
  }
 }
-Object.assign(window,{neuchatel:{scene,camera,controls,renderer,pipeline,layers,goTo,groundDistance,get ready(){return ready;}}});
+Object.assign(window, {
+ neuchatel: {
+  scene,
+  camera,
+  controls,
+  renderer,
+  pipeline,
+  layers,
+  goTo,
+  groundDistance,
+  get ready() {
+   return ready;
+  }
+ }
+});

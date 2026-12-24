@@ -1,71 +1,91 @@
 import {findText} from './findLocale';
 
-type Pose={position:number[],target:number[],fov:number};
-type Snapshot=Pose&{date:string,hour:number,weather:string};
+type Pose = {position: number[]; target: number[]; fov: number};
+type Snapshot = Pose & {date: string; hour: number; weather: string};
 
-export function viewLink({position,target,fov,date,hour,weather}:Snapshot){
- const numbers=[...position,...target,fov,hour].map(n=>n.toFixed(8).replace(/\.?0+$/,''));
- return location.origin+location.pathname+'#v1/'+[...numbers,date,weather].join(',');
+export function viewLink({position, target, fov, date, hour, weather}: Snapshot) {
+ const numbers = [...position, ...target, fov, hour].map(n => n.toFixed(8).replace(/\.?0+$/, ''));
+ return location.origin + location.pathname + '#v1/' + [...numbers, date, weather].join(',');
 }
 
-export function readView(hash:string):Snapshot|undefined{
- if(!hash.startsWith('#v1/')||hash.length>240)return;
- const parts=hash.slice(4).split(',');
- if(parts.length!==10||!parts.slice(0,8).every(v=>/^-?\d{1,6}(\.\d{1,10})?$/.test(v)))return;
- const [x,y,z,a,b,c,fov,hour]=parts.map(Number);
- const [date,weather]=parts.slice(8);
- const distance=Math.hypot(x-a,y-b,z-c);
- if(Math.max(...[x,y,z,a,b,c].map(Math.abs))>100000||distance<7.99999||distance>25000.00001||
-    fov<5||fov>150||hour<0||hour>23.95||!['clear','haze','overcast'].includes(weather))return;
- if(!/^[1-9]\d{3}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||
-    new Date(date).toISOString().slice(0,10)!==date)return;
- return {position:[x,y,z],target:[a,b,c],fov,date,hour,weather};
+export function readView(hash: string): Snapshot | undefined {
+ if (!hash.startsWith('#v1/') || hash.length > 240) return;
+ const parts = hash.slice(4).split(',');
+ if (parts.length !== 10 || !parts.slice(0, 8).every(v => /^-?\d{1,6}(\.\d{1,10})?$/.test(v))) return;
+ const [x, y, z, a, b, c, fov, hour] = parts.map(Number);
+ const [date, weather] = parts.slice(8);
+ const distance = Math.hypot(x - a, y - b, z - c);
+ if (
+  Math.max(...[x, y, z, a, b, c].map(Math.abs)) > 100000 ||
+  distance < 7.99999 ||
+  distance > 25000.00001 ||
+  fov < 5 ||
+  fov > 150 ||
+  hour < 0 ||
+  hour > 23.95 ||
+  !['clear', 'haze', 'overcast'].includes(weather)
+ )
+  return;
+ if (
+  !/^[1-9]\d{3}-\d\d-\d\d$/.test(date) ||
+  !Number.isFinite(Date.parse(date)) ||
+  new Date(date).toISOString().slice(0, 10) !== date
+ )
+  return;
+ return {position: [x, y, z], target: [a, b, c], fov, date, hour, weather};
 }
 
-export function shareView(snapshot:()=>Snapshot){
- const dialog=document.querySelector<HTMLDialogElement>('#destinations')!;
- const row=document.createElement('div');
- row.className='share-view';
- const share=document.createElement('button'),copy=document.createElement('button');
- const manual=document.createElement('textarea');
- manual.readOnly=true;
- manual.setAttribute('aria-label',findText('copy'));
- manual.hidden=true;
- const paths={
-  share:'M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2',
-  copy:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19',
-  copied:'M4 12l5 5L20 6'
+export function shareView(snapshot: () => Snapshot) {
+ const dialog = document.querySelector<HTMLDialogElement>('#destinations')!;
+ const row = document.createElement('div');
+ row.className = 'share-view';
+ const share = document.createElement('button'),
+  copy = document.createElement('button');
+ const manual = document.createElement('textarea');
+ manual.readOnly = true;
+ manual.setAttribute('aria-label', findText('copy'));
+ manual.hidden = true;
+ const paths = {
+  share: 'M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2',
+  copy: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19',
+  copied: 'M4 12l5 5L20 6'
  };
- function icon(button:HTMLButtonElement,key:keyof typeof paths){
-  button.title=findText(key);
-  button.setAttribute('aria-label',button.title);
-  button.innerHTML=`<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+ function icon(button: HTMLButtonElement, key: keyof typeof paths) {
+  button.title = findText(key);
+  button.setAttribute('aria-label', button.title);
+  button.innerHTML = `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
  }
- icon(share,'share');
- icon(copy,'copy');
- copy.setAttribute('aria-live','polite');
- if(navigator.share!==undefined)row.append(share);
- row.append(copy,manual);
+ icon(share, 'share');
+ icon(copy, 'copy');
+ copy.setAttribute('aria-live', 'polite');
+ if (navigator.share !== undefined) row.append(share);
+ row.append(copy, manual);
  dialog.querySelector('footer')!.before(row);
- function reset(){
-  manual.hidden=true;
-  icon(copy,'copy');
+ function reset() {
+  manual.hidden = true;
+  icon(copy, 'copy');
  }
- dialog.addEventListener('close',reset);
- async function write(url:string){
+ dialog.addEventListener('close', reset);
+ async function write(url: string) {
   reset();
-  try{
+  try {
    await navigator.clipboard.writeText(url);
-   icon(copy,'copied');
-  }catch{
-   manual.value=url;manual.hidden=false;manual.focus();manual.select();
+   icon(copy, 'copied');
+  } catch {
+   manual.value = url;
+   manual.hidden = false;
+   manual.focus();
+   manual.select();
   }
  }
- copy.onclick=()=>write(viewLink(snapshot()));
- share.onclick=async()=>{
-  const url=viewLink(snapshot());
+ copy.onclick = () => write(viewLink(snapshot()));
+ share.onclick = async () => {
+  const url = viewLink(snapshot());
   reset();
-  try{await navigator.share({url});}
-  catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))copy.focus();}
+  try {
+   await navigator.share({url});
+  } catch (e) {
+   if (!(e instanceof DOMException && e.name === 'AbortError')) copy.focus();
+  }
  };
 }
