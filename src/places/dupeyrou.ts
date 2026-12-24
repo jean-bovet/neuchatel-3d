@@ -209,9 +209,13 @@ function garden(k: Kit) {
   [429, -358],
   [419, -350]
  ];
- for (const path of [west, east]) {
-  walk(k, path, 3.5, 0xb5aa94, 0.28);
-  walk(k, path, 2.92, 0xcfc3aa, 0.303);
+ // The street at the east bend stands up to half a metre above the ground.
+ for (const [path, lift] of [
+  [west, 0.28],
+  [east, 0.5]
+ ] as const) {
+  walk(k, path, 3.5, 0xb5aa94, lift);
+  walk(k, path, 2.92, 0xcfc3aa, lift + 0.023);
  }
  for (const [a, b, c, d] of [
   [361, -365, 386, -334],

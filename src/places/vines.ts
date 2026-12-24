@@ -3,7 +3,7 @@ import {sampleHeight, type Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
 import {Kit, type XY, stone, cream, iron, oak, glass} from './shared/kit';
 import {front, sash} from './shared/craft';
-import {mappedSheet} from '../roads/streets';
+import {sheetMaterial} from '../roads/streets';
 
 // First mapped corner of each verified quadrilateral.
 function parcel([[x, z]]: number[][]) {
@@ -95,7 +95,59 @@ function beds(ctx: CanvasRenderingContext2D, polygon: number[][]) {
  }
 }
 
-export function vineyardPaths(g: Geography, parcels: number[][][]) {
+// Paint on the drawn ground, which is as fine as 20/7 m beside a street.
+// Only the cells around the painted shapes are drawn.
+function groundSheet(
+ ground: CameraGround,
+ canvas: HTMLCanvasElement,
+ name: string,
+ [left, north, width, depth]: number[],
+ [w, h]: number[],
+ shapes: number[][][]
+) {
+ const step = 20 / 7,
+  columns = Math.round(width / step),
+  rows = Math.round(depth / step);
+ const position: number[] = [],
+  uv: number[] = [],
+  index: number[] = [];
+ const close = (x: number, z: number) =>
+  shapes.some(shape => {
+   let within = false;
+   for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+    const [ax, az] = shape[j],
+     [bx, bz] = shape[i];
+    const dx = bx - ax,
+     dz = bz - az;
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    if (Math.hypot(ax + t * dx - x, az + t * dz - z) < 3.5) return true;
+    if (az > z !== bz > z && x < ax + ((z - az) / dz) * dx) within = !within;
+   }
+   return within;
+  });
+ for (let j = 0; j <= rows; j++)
+  for (let i = 0; i <= columns; i++) {
+   const x = left + i * step,
+    z = north + j * step;
+   position.push(x, ground.height(x, z) + 0.09, z);
+   uv.push((x - left) / w, 1 - (z - north) / h);
+   if (i === columns || j === rows || !close(x + step / 2, z + step / 2)) continue;
+   const a = j * (columns + 1) + i,
+    b = a + columns + 1;
+   index.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+ const geo = new T.BufferGeometry();
+ geo.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+ geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+ geo.setIndex(index);
+ geo.computeVertexNormals();
+ const mesh = new T.Mesh(geo, sheetMaterial(canvas));
+ mesh.name = name;
+ mesh.receiveShadow = true;
+ return mesh;
+}
+
+export function vineyardPaths(g: Geography, parcels: number[][][], ground: CameraGround) {
  const canvas = document.createElement('canvas');
  canvas.width = 1040;
  canvas.height = 960;
@@ -111,13 +163,13 @@ export function vineyardPaths(g: Geography, parcels: number[][][]) {
   if (parcel(polygon) === 2) beds(verge, polygon);
  }
  ctx.beginPath();
- for (const [x, z] of [
+ const garden = [
   [-1110, 400],
   [-1092, 390],
   [-1081, 409],
   [-1100, 417]
- ])
-  ctx.lineTo(x, z);
+ ];
+ for (const [x, z] of garden) ctx.lineTo(x, z);
  ctx.fillStyle = '#74894e';
  ctx.fill();
  ctx.beginPath();
@@ -127,11 +179,13 @@ export function vineyardPaths(g: Geography, parcels: number[][][]) {
  ctx.strokeStyle = '#c4b69b';
  ctx.stroke();
  ctx.lineJoin = 'round';
+ const painted = [garden, ...parcels.filter(p => parcel(p) === 1)];
  for (const road of g.roads) {
   if (![1125452026, 1125452027, 1541266531].includes(road.id ?? 0)) continue;
   g.surfaceAreaIds?.add(road.id!);
   ctx.beginPath();
   for (const [x, z] of road.points) ctx.lineTo(x, z);
+  for (const [i, end] of road.points.slice(1).entries()) painted.push([road.points[i], end]);
   ctx.setLineDash([]);
   ctx.strokeStyle = '#b9ad95';
   ctx.lineWidth = 2;
@@ -144,8 +198,15 @@ export function vineyardPaths(g: Geography, parcels: number[][][]) {
   }
  }
  return [
-  mappedSheet(g, canvas, 'Évole vineyard stairs', -1170, 350, 140, 120, 20, -1170, 350, 130, 120),
-  mappedSheet(g, west, 'Serrières vineyard', -2630, 990, 320, 140, 20)
+  groundSheet(ground, canvas, 'Évole vineyard stairs', [-1170, 350, 140, 120], [130, 120], painted),
+  groundSheet(
+   ground,
+   west,
+   'Serrières vineyard',
+   [-2630, 990, 320, 140],
+   [320, 140],
+   parcels.filter(p => parcel(p) === 2)
+  )
  ];
 }
 

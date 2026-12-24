@@ -153,7 +153,7 @@ try {
  globalThis.Path2D = class {};
  globalThis.document = {createElement: () => ({getContext: () => new Proxy({}, {get: () => () => {}})})};
  westStreets(g);
- vineyardPaths(g, json('vegetation').vineyards);
+ vineyardPaths(g, json('vegetation').vineyards, {height: () => 0});
  for (const id of [1349177644, 45068587, 45068588, 31131505, 1149417967, 1149417970]) g.surfaceAreaIds.add(id);
  centralStreets(g);
  terreaux(g);
