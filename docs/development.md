@@ -52,17 +52,25 @@ The build prepares static architectural details and verifies their geometry agai
 
 The build generates notices and a separate map-source download from the included data, TypeScript and Python sources. Review these inputs before distributing a modified build. Python preprocessing scripts document the data pipeline. Some steps require external downloads and local source caches. They are optional for viewing the city.
 
-## Format the whole code once
+## Formatting
 
-The formatter ([Biome](https://biomejs.dev/), the same tool as the linter) is set up in `biome.json` but switched off. The code is dense, and formatting one file rewrites most of its lines. So format everything in one commit, on a day when no other branch or worktree is open.
+[Biome](https://biomejs.dev/) formats the TypeScript and the scripts. `npm run format` rewrites your files, and `npm run check` fails when one is not formatted. The rules are in `biome.json`. After running a Python script that writes a source file, such as `scripts/crossings.py`, format again.
 
-1. Check that every branch is merged or abandoned. Start from a clean checkout and run `npm ci` and `npm run check`. Keep a copy of `dist/`.
-2. In `biome.json`, set `enabled` to `true` under `formatter`.
-3. Adapt the two places that read the source as text. In `vite.config.mjs`, allow a line break after `.replace(` in the shader pattern: `\.replace\(\s*'#include`. In `tests/unit/whats-new.test.mjs`, allow spaces in the pattern that finds the built-in views.
-4. Run `npx biome format --write`. Commit the source changes alone.
-5. Run `npm run build` and compare the main script with the copy. In a trial, only one shader changed, by losing its spaces and comments. The map source download grows by about 1.5 % because it contains the source, so record its new limit with `node scripts/check-budgets.mjs --update`. Then run `npm run check` and `npm test`.
-6. Change the `lint` script to `biome ci`, so that later changes must be formatted.
-7. Put the hash of the formatting commit, as it is on `main`, in a file named `.git-blame-ignore-revs`. GitHub then skips it when showing who changed a line.
+The whole code was reformatted once, in commit `20f11736ed`. A branch from before that date needs these steps, in this order, with all its work committed:
+
+```sh
+git fetch origin
+git merge 48faaebb7e
+npm ci
+npm run format
+git commit -am "Format my changes"
+git merge -X ours 20f11736ed
+git merge origin/main
+```
+
+The first merge brings the folders and may show a few conflicts, mostly in import lines. `-X ours` is safe for the second one alone, because that commit changes only the layout. A file you added yourself may need its imports corrected; `npx tsc` lists them.
+
+`.git-blame-ignore-revs` names the reformatting commit, so GitHub skips it when showing who changed a line. For the same on your computer: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Record a fly-through
 
