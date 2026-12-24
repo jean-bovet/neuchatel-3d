@@ -5,23 +5,21 @@ Written by a script on 24 December 2026 from the street checklist, the GitHub is
 | | |
 | --- | --- |
 | Streets, places and areas checked | **213 of 330** in the model · ██████░░░░ 65% |
-| Issues | **11 open**, 67 closed |
-| Improvements shipped | **39** on the What's new page |
+| Issues | **9 open**, 69 closed |
+| Improvements shipped | **40** on the What's new page |
 
 ## Open work
 
-### Under way (2)
+### Under way (1)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
-| [#74](https://github.com/jean-bovet/neuchatel-3d/issues/74) Keep the camera out of buildings | 8 of 10 | open to anyone | 24 December 2026 |
 | [#70](https://github.com/jean-bovet/neuchatel-3d/issues/70) Audit Neuchâtel streets and fix the La Boine railway underpass | 5 of 7 | open to anyone | 24 December 2026 |
 
-### Not started (9)
+### Not started (8)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
-| [#78](https://github.com/jean-bovet/neuchatel-3d/issues/78) Check every pedestrian crossing against the aerial photo and correct the wrong ones | 0 of 6 | open to anyone | 24 December 2026 |
 | [#76](https://github.com/jean-bovet/neuchatel-3d/issues/76) Memory experiments needing a visual comparison | 0 of 3 | open to anyone | 24 December 2026 |
 | [#71](https://github.com/jean-bovet/neuchatel-3d/issues/71) Review the streets in the centre of Neuchâtel | 0 of 5 | @noambovet | 24 December 2026 |
 | [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 0 of 5 | open to anyone | 20 December 2026 |
@@ -107,23 +105,23 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 
 ## Recently shipped
 
-- **24 December 2026**: Walls stop the camera, Hillside streets, Houses on their slopes, Pierre-à-Bot farm and meadows, Maladière entrances.
+- **24 December 2026**: Place Pury crossings, Walls stop the camera, Hillside streets, Houses on their slopes, Pierre-à-Bot farm and meadows, Maladière entrances.
 - **23 December 2026**: Streets of La Boine, Streets and bridges.
 - **22 December 2026**: Hôtel Palafitte, Piscines du Nid-du-Crô, Port du Nid-du-Crô, La Maladière, Jeunes-Rives, Quai Ostervald, Passerelle de l’Utopie, Place des Halles cafés, Rue du Coq-d’Inde, Littorail · Port-de-Serrières.
 - **21 December 2026**: Littorail · Évole, Live streets, Paddle steamer, Chaumont funicular, Musée d’ethnographie, Centre Dürrenmatt, Jardin botanique, Station entrance, Passenger trains.
 
-The full list is on the site's What's new page (39 improvements since 16 December 2026).
+The full list is on the site's What's new page (40 improvements since 16 December 2026).
 
 ### Issues closed lately
 
+- 24 December 2026: [#78](https://github.com/jean-bovet/neuchatel-3d/issues/78) Check every pedestrian crossing against the aerial photo and correct the wrong ones
+- 24 December 2026: [#74](https://github.com/jean-bovet/neuchatel-3d/issues/74) Keep the camera out of buildings
 - 24 December 2026: [#75](https://github.com/jean-bovet/neuchatel-3d/issues/75) Size check fails on main: buildings manifest and landmarks file over their limits
 - 24 December 2026: [#77](https://github.com/jean-bovet/neuchatel-3d/issues/77) Remove the temporary memory switches from Settings → Performance
 - 24 December 2026: [#50](https://github.com/jean-bovet/neuchatel-3d/issues/50) Movement test: "Test stopped" message blames the window for any failure
 - 24 December 2026: [#37](https://github.com/jean-bovet/neuchatel-3d/issues/37) Reduce memory: second copies, uncompressed imagery, per-frame geometry
 - 24 December 2026: [#13](https://github.com/jean-bovet/neuchatel-3d/issues/13) Performance and memory: regression gates first, then quick fixes
 - 24 December 2026: [#57](https://github.com/jean-bovet/neuchatel-3d/issues/57) Add optional moving passenger trains on the Neuchâtel railway
-- 24 December 2026: [#68](https://github.com/jean-bovet/neuchatel-3d/issues/68) Add a “Go to my location” option to the 3D viewer
-- 24 December 2026: [#69](https://github.com/jean-bovet/neuchatel-3d/issues/69) Phone gestures are too sensitive for precise camera movement
 
 ## Performance budgets
 
