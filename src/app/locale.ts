@@ -208,6 +208,13 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
   'Test abgebrochen. Lassen Sie dieses Fenster im Vordergrund und versuchen Sie es erneut.',
   'Test interrotto. Tieni questa finestra in primo piano e riprova.'
  ],
+ 'The test failed. Reload the page and try again.': [
+  'Le test a échoué. Rechargez la page et réessayez.',
+  'Der Test ist fehlgeschlagen. Laden Sie die Seite neu und versuchen Sie es erneut.',
+  'Il test non è riuscito. Ricarica la pagina e riprova.'
+ ],
+ Failed: ['Échec', 'Fehlgeschlagen', 'Non riuscito'],
+ Cause: ['Cause', 'Ursache', 'Causa'],
  late: ['en retard', 'verspätet', 'in ritardo'],
  'Late frames': ['Images en retard', 'Verspätete Bilder', 'Fotogrammi in ritardo'],
  'Frame, moving · still': ['Image, mouvement · arrêt', 'Bild, bewegt · ruhend', 'Fotogramma, movimento · fermo'],

@@ -5,37 +5,27 @@ Written by a script on 24 December 2026 from the street checklist, the GitHub is
 | | |
 | --- | --- |
 | Streets, places and areas checked | **213 of 330** in the model · ██████░░░░ 65% |
-| Issues | **18 open**, 55 closed |
+| Issues | **13 open**, 61 closed |
 | Improvements shipped | **38** on the What's new page |
 
 ## Open work
 
-### Every box ticked, waiting for review or landing (1)
-
-| Issue | Steps done | Who | Last change |
-| --- | --- | --- | --- |
-| [#30](https://github.com/jean-bovet/neuchatel-3d/issues/30) Landmark scalability P1 · Measure navigation and memory on repeat journeys | 5 of 5 | open to anyone | 17 December 2026 |
-
-### Under way (8)
+### Under way (5)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
 | [#13](https://github.com/jean-bovet/neuchatel-3d/issues/13) Performance and memory: regression gates first, then quick fixes | 19 of 22 | open to anyone | 19 December 2026 |
-| [#35](https://github.com/jean-bovet/neuchatel-3d/issues/35) Use swisstopo LiDAR (swissSURFACE3D) to place and size trees | 6 of 7 | open to anyone | 20 December 2026 |
-| [#48](https://github.com/jean-bovet/neuchatel-3d/issues/48) Replace aerial ground details with reusable greenery and path surfaces | 5 of 6 | open to anyone | 20 December 2026 |
-| [#68](https://github.com/jean-bovet/neuchatel-3d/issues/68) Add a “Go to my location” option to the 3D viewer | 4 of 5 | open to anyone | 22 December 2026 |
+| [#50](https://github.com/jean-bovet/neuchatel-3d/issues/50) Movement test: "Test stopped" message blames the window for any failure 🐞 | 4 of 5 | open to anyone | 24 December 2026 |
 | [#57](https://github.com/jean-bovet/neuchatel-3d/issues/57) Add optional moving passenger trains on the Neuchâtel railway | 3 of 4 | open to anyone | 21 December 2026 |
 | [#70](https://github.com/jean-bovet/neuchatel-3d/issues/70) Audit Neuchâtel streets and fix the La Boine railway underpass | 5 of 7 | open to anyone | 24 December 2026 |
 | [#37](https://github.com/jean-bovet/neuchatel-3d/issues/37) Reduce memory: second copies, uncompressed imagery, per-frame geometry | 5 of 7 | open to anyone | 20 December 2026 |
-| [#69](https://github.com/jean-bovet/neuchatel-3d/issues/69) Phone gestures are too sensitive for precise camera movement 🐞 | 2 of 3 | open to anyone | 22 December 2026 |
 
-### Not started (9)
+### Not started (8)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
-| [#73](https://github.com/jean-bovet/neuchatel-3d/issues/73) Add a progress page generated from the project's records | 0 of 4 | open to anyone | 24 December 2026 |
+| [#74](https://github.com/jean-bovet/neuchatel-3d/issues/74) Keep the camera out of buildings | 0 of 8 | open to anyone | 24 December 2026 |
 | [#71](https://github.com/jean-bovet/neuchatel-3d/issues/71) Review the streets in the centre of Neuchâtel | 0 of 5 | @noambovet | 24 December 2026 |
-| [#50](https://github.com/jean-bovet/neuchatel-3d/issues/50) Movement test: "Test stopped" message blames the window for any failure 🐞 | 0 of 5 | open to anyone | 20 December 2026 |
 | [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 0 of 5 | open to anyone | 20 December 2026 |
 | [#34](https://github.com/jean-bovet/neuchatel-3d/issues/34) Landmark scalability P5 · Track performance and optimise measured bottlenecks | 0 of 5 | open to anyone | 17 December 2026 |
 | [#33](https://github.com/jean-bovet/neuchatel-3d/issues/33) Landmark scalability P4 · Expand proven landmark loading across the city | 0 of 4 | open to anyone | 17 December 2026 |
@@ -128,14 +118,14 @@ The full list is on the site's What's new page (38 improvements since 16 Decembe
 
 ### Issues closed lately
 
+- 24 December 2026: [#68](https://github.com/jean-bovet/neuchatel-3d/issues/68) Add a “Go to my location” option to the 3D viewer
+- 24 December 2026: [#69](https://github.com/jean-bovet/neuchatel-3d/issues/69) Phone gestures are too sensitive for precise camera movement
+- 24 December 2026: [#48](https://github.com/jean-bovet/neuchatel-3d/issues/48) Replace aerial ground details with reusable greenery and path surfaces
+- 24 December 2026: [#35](https://github.com/jean-bovet/neuchatel-3d/issues/35) Use swisstopo LiDAR (swissSURFACE3D) to place and size trees
+- 24 December 2026: [#30](https://github.com/jean-bovet/neuchatel-3d/issues/30) Landmark scalability P1 · Measure navigation and memory on repeat journeys
+- 24 December 2026: [#73](https://github.com/jean-bovet/neuchatel-3d/issues/73) Add a progress page generated from the project's records
 - 24 December 2026: [#72](https://github.com/jean-bovet/neuchatel-3d/issues/72) Prepare the project for several contributors
 - 23 December 2026: [#67](https://github.com/jean-bovet/neuchatel-3d/issues/67) Add a What's new page listing city improvements by date
-- 22 December 2026: [#66](https://github.com/jean-bovet/neuchatel-3d/issues/66) Refine the eastern waterfront and document cross-provider orchestration
-- 22 December 2026: [#56](https://github.com/jean-bovet/neuchatel-3d/issues/56) Write a contributor guide: what can be added to the city, how, and what to measure
-- 22 December 2026: [#65](https://github.com/jean-bovet/neuchatel-3d/issues/65) Refine the waterfront from photographs and improve progressive loading
-- 22 December 2026: [#64](https://github.com/jean-bovet/neuchatel-3d/issues/64) Improve the Serrières tram approaches and old town at street level
-- 22 December 2026: [#63](https://github.com/jean-bovet/neuchatel-3d/issues/63) Use Live activity as the single switch for automatic city animation
-- 22 December 2026: [#62](https://github.com/jean-bovet/neuchatel-3d/issues/62) Extend Littorail from Évole through Champ-Bougin to Port-de-Serrières
 
 ## Performance budgets
 

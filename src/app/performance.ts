@@ -116,7 +116,8 @@ export function performancePanel(
   manual = panel.querySelector('textarea')!;
  const startup: string[][] = [];
  let fps = 0,
-  tested: string[][] = [];
+  tested: string[][] = [],
+  failure = '';
  // A switch applies from the next load: reload, and come back to this panel.
  panel.querySelectorAll<HTMLInputElement>('[data-switch]').forEach(
   input =>
@@ -207,7 +208,7 @@ export function performancePanel(
    i >= draw && i < details ? t('First draw') + ' · ' + t(key) : key,
    text
   ]);
-  const rows = [...named, ...rendering, ...switches, ...pack(), ...tested];
+  const rows = [...named, ...rendering, ...switches, ...pack(), ...tested, ...(failure ? [['Cause', failure]] : [])];
   return [
    'Neuchâtel 3D · ' + t('Performance'),
    t(window.isSecureContext ? 'Secure context' : 'Insecure context'),
@@ -227,6 +228,8 @@ export function performancePanel(
   run.disabled = true;
   manual.hidden = true;
   message.textContent = '';
+  let finished = false;
+  failure = '';
   // The test takes over the screen: the city alone, a pill with its
   // progress, and no control, pointer or key that could move the view.
   const app = document.querySelector<HTMLElement>('#app')!,
@@ -257,10 +260,20 @@ export function performancePanel(
   try {
    tested = await movementTest(say, stop.signal);
    message.textContent = t('Test finished');
-  } catch {
-   message.textContent = t(
-    stop.signal.aborted ? 'Test stopped' : 'Test stopped. Keep this window in front and try again.'
-   );
+   finished = true;
+  } catch (error) {
+   const background = error instanceof Error && error.message === 'background';
+   if (stop.signal.aborted) message.textContent = t('Test stopped');
+   else if (background) message.textContent = t('Test stopped. Keep this window in front and try again.');
+   else {
+    // Anything else: the test's code did not load (a tab older than the
+    // published site asks for a file that is gone) or the test broke.
+    message.textContent = t('The test failed. Reload the page and try again.');
+    console.error('Movement test', error);
+    // The cause is for whoever reads the copied report, not for the screen.
+    tested = [['Movement test', 'Failed']];
+    failure = String(error);
+   }
   }
   awake?.release().catch(() => {});
   removeEventListener('keydown', key, true);
@@ -271,7 +284,7 @@ export function performancePanel(
   run.disabled = false;
   run.focus();
   refresh();
-  if (tested.length) {
+  if (finished) {
    testGroup.open = true;
    testGroup.scrollIntoView({block: 'start'});
   }

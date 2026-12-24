@@ -39,11 +39,14 @@ export async function movementTest(
   lastRender = performance.now(),
   keepReflection = false,
   hidden = document.hidden;
+ // The event also fires when the window comes back to the front.
  const background = () => {
-  hidden = true;
+  if (document.hidden) hidden = true;
  };
+ // The Performance tab tells the two apart by these names.
  const check = () => {
-  if (hidden || stop.aborted) throw Error('stopped');
+  if (stop.aborted) throw Error('stopped');
+  if (hidden) throw Error('background');
  };
  const sleep = (ms: number) => new Promise(r => setTimeout(r, ms)).then(check);
  document.addEventListener('visibilitychange', background);
