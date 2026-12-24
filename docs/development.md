@@ -52,6 +52,10 @@ The build prepares static architectural details and verifies their geometry agai
 
 The build generates notices and a separate map-source download from the included data, TypeScript and Python sources. Review these inputs before distributing a modified build. Python preprocessing scripts document the data pipeline. Some steps require external downloads and local source caches. They are optional for viewing the city.
 
+## Progress page
+
+`npm run progress` rewrites [the progress page](progress.md) from the street checklist, the GitHub issues, What's new and the performance budgets. Run it at the end of a session that changed one of them, and commit the result. It reads the issues with the GitHub command line tool (`gh`), so sign in first. Never edit the page by hand.
+
 ## Formatting
 
 [Biome](https://biomejs.dev/) formats the TypeScript and the scripts. `npm run format` rewrites your files, and `npm run check` fails when one is not formatted. The rules are in `biome.json`. After running a Python script that writes a source file, such as `scripts/crossings.py`, format again.

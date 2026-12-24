@@ -20,7 +20,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "lint": "biome ci",
     "format": "biome format --write",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "progress": "node scripts/progress.mjs"
   },
   "dependencies": {
     "suncalc": "^2.1.4",

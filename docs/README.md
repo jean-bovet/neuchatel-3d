@@ -1,5 +1,7 @@
 # Documentation
 
+**[Progress](progress.md)**: where the project stands today, from open work to streets checked. A script writes it.
+
 ## Guides
 
 Keep these up to date. They describe how things work now.
