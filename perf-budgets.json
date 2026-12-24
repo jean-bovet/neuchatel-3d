@@ -287,7 +287,7 @@
     "triangles": 12345000,
     "geometries": 363,
     "textures": 76,
-    "programs": 78,
+    "programs": 74,
     "geometryBytes": 368608448,
     "texturePixels": 104883548
    },
@@ -296,7 +296,7 @@
     "triangles": 15571695,
     "geometries": 633,
     "textures": 95,
-    "programs": 91,
+    "programs": 86,
     "geometryBytes": 368597906,
     "texturePixels": 104883548
    }
@@ -307,7 +307,7 @@
     "triangles": 4675000,
     "geometries": 132,
     "textures": 33,
-    "programs": 49,
+    "programs": 46,
     "geometryBytes": 220749594,
     "texturePixels": 46973102
    },
@@ -316,7 +316,7 @@
     "triangles": 5010469,
     "geometries": 264,
     "textures": 45,
-    "programs": 61,
+    "programs": 55,
     "geometryBytes": 220739052,
     "texturePixels": 46973102
    }

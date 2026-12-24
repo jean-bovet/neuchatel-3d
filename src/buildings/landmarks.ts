@@ -413,12 +413,15 @@ export function createLandmarks(
       : prisonDetails(record);
   detail.name = `${record.key}-architectural-details`;
   model.userData.details = detail.userData.counters;
-  if (record.key !== 'prisons')
+  // The prison's details take no carving and no evening light. They share
+  // the trim's shader, with the light held at zero, instead of their own.
+  const plain = record.key === 'prisons';
+  {
    for (const child of detail.children) {
     if (!(child instanceof THREE.Mesh)) continue;
-    if (child.name !== 'landmark-glass') {
+    if (plain || child.name !== 'landmark-glass') {
      const material: THREE.MeshStandardMaterial = child.material;
-     const stone = child.name === 'landmark-stone';
+     const stone = !plain && child.name === 'landmark-stone';
      material.customProgramCacheKey = () => (stone ? 'carved-limestone' : 'landmark-trim');
      material.onBeforeCompile = s => {
       if (stone) {
@@ -438,7 +441,7 @@ export function createLandmarks(
       `
         );
       }
-      s.uniforms.uEvening = night;
+      s.uniforms.uEvening = plain ? {value: 0} : night;
       s.fragmentShader =
        'uniform float uEvening;\n' +
        s.fragmentShader.replace(
@@ -483,6 +486,7 @@ export function createLandmarks(
       );
     };
    }
+  }
   model.add(detail);
   fittings.push({detail, center: parts.walls.boundingSphere!.center});
   group.add(model);

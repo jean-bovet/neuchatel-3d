@@ -227,9 +227,16 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
  const glazed = kind === 'pane' || kind === 'glass';
  const material = new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide, roughness: glazed ? 0.25 : 0.89});
  material.shadowSide = T.BackSide;
- material.customProgramCacheKey = () => 'place-' + kind + paving + limestone;
+ // Kinds that differ only by the colour of their dusk light share a shader:
+ // the colour is passed in.
+ const family = glazed ? 'glazed' : kind === 'asphalt' ? kind : 'plain';
+ material.customProgramCacheKey = () => 'place-' + family + paving + limestone;
+ const glow = kind === 'lamp' ? [4, 2.14, 0.65] : kind === 'pane' ? [0.63, 0.35, 0.15] : undefined;
  material.onBeforeCompile = s => {
   s.uniforms.uDusk = night;
+  // Light of its own, and light tinted by its surface.
+  s.uniforms.uGlow = {value: new T.Vector3(...(glow ?? [0, 0, 0]))};
+  s.uniforms.uTint = {value: new T.Vector3(...(glow ? [0, 0, 0] : [0.14, 0.09, 0.048]))};
   if (kind === 'asphalt') {
    s.uniforms.allowCrossings = {value: !deck};
    s.fragmentShader = 'uniform bool allowCrossings;\n' + s.fragmentShader;
@@ -315,11 +322,11 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
     `
    );
   s.fragmentShader =
-   'varying vec3 vPlace;uniform float uDusk;\n' +
+   'varying vec3 vPlace;uniform float uDusk;uniform vec3 uGlow,uTint;\n' +
    s.fragmentShader.replace(
     '#include <emissivemap_fragment>',
     `#include <emissivemap_fragment>
-      totalEmissiveRadiance+=uDusk*${kind === 'lamp' ? 'vec3(4.,2.14,.65)' : kind === 'pane' ? 'vec3(.63,.35,.15)' : 'diffuseColor.rgb*vec3(.14,.09,.048)'};
+      totalEmissiveRadiance+=uDusk*uGlow+uDusk*diffuseColor.rgb*uTint;
     `
    );
   if (glazed)

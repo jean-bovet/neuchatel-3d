@@ -10,19 +10,19 @@ Written by a script on 24 December 2026 from the street checklist, the GitHub is
 
 ## Open work
 
-### Under way (1)
+### Under way (2)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
 | [#70](https://github.com/jean-bovet/neuchatel-3d/issues/70) Audit Neuchâtel streets and fix the La Boine railway underpass | 5 of 7 | open to anyone | 24 December 2026 |
+| [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 1 of 5 | open to anyone | 24 December 2026 |
 
-### Not started (8)
+### Not started (7)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
 | [#76](https://github.com/jean-bovet/neuchatel-3d/issues/76) Memory experiments needing a visual comparison | 0 of 3 | open to anyone | 24 December 2026 |
 | [#71](https://github.com/jean-bovet/neuchatel-3d/issues/71) Review the streets in the centre of Neuchâtel | 0 of 5 | @noambovet | 24 December 2026 |
-| [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 0 of 5 | open to anyone | 20 December 2026 |
 | [#34](https://github.com/jean-bovet/neuchatel-3d/issues/34) Landmark scalability P5 · Track performance and optimise measured bottlenecks | 0 of 5 | open to anyone | 17 December 2026 |
 | [#33](https://github.com/jean-bovet/neuchatel-3d/issues/33) Landmark scalability P4 · Expand proven landmark loading across the city | 0 of 4 | open to anyone | 17 December 2026 |
 | [#32](https://github.com/jean-bovet/neuchatel-3d/issues/32) Landmark scalability P3 · Select landmark detail by visible screen size | 0 of 4 | open to anyone | 24 December 2026 |
