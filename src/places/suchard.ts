@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit,cream,stone,iron,glass} from './kit';
+import {type Kit,cream,stone,iron,glass} from './shared/kit';
 
 // Segmental brick heads over recessed steel casements. Reuse the same
 // templates for the lit and unlit bays in the architecture archive.

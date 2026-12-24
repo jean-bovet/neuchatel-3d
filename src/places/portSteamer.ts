@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit,glass,iron,oak} from './kit';
+import {type Kit,glass,iron,oak} from './shared/kit';
 
 const white=0xfaf3df,red=0xb32e23,black=0x24292a,brass=0xdc9932;
 

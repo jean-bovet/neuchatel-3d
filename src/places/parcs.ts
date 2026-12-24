@@ -1,5 +1,5 @@
 import {CanvasTexture,CircleGeometry,Mesh,MeshStandardMaterial,PlaneGeometry,Quaternion,SRGBColorSpace,Vector3} from 'three';
-import {type Kit,type P,glass,iron,oak,stone} from './kit';
+import {type Kit,type P,glass,iron,oak,stone} from './shared/kit';
 import {schoolGrounds,templeApproach} from './parcsGrounds';
 
 const school:P=[-460.748,0,-343.919],yaw=Math.atan2(31.721,60.301);

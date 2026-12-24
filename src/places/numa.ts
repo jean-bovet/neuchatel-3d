@@ -1,5 +1,5 @@
-import {type Kit,iron,cream} from './kit';
-import {cafe} from './craft';
+import {type Kit,iron,cream} from './shared/kit';
+import {cafe} from './shared/craft';
 
 export function numa(k:Kit){
  for(const [x,z,r] of [[218,-8,4.7],[226,-12,5],[232,-16,4.6],[239,-21,5.3],[246,-26,4.4],[221,15,4.3],[233,10,4.8],[246,-1,4.7],[253,-8,4.6],[184,6,2.7],[191,-2,2.9],[197,-10,2.8]])k.trees.push([x,z,r]);

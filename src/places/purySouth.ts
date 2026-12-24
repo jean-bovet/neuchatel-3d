@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,stone,iron,glass} from './kit';
-import {front,sash} from './craft';
-import {sidewalk} from './ground';
+import {type Kit,cream,stone,iron,glass} from './shared/kit';
+import {front,sash} from './shared/craft';
+import {sidewalk} from './shared/ground';
 
 function arcade(k:Kit,x:number,r:number,base:number,spring:number,door:boolean){
  const brass=0xb68949;

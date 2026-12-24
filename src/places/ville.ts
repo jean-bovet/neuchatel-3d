@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {type Kit,iron,stone,cream,glass} from './kit';
-import {front,sash} from './craft';
+import {type Kit,iron,stone,cream,glass} from './shared/kit';
+import {front,sash} from './shared/craft';
 import {concert} from './concert';
-import {banner} from './flags';
+import {banner} from './shared/flags';
 
 export function ville(k:Kit){
  concert(k);

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit,type P,stone,cream,iron} from './kit';
+import {type Kit,type P,stone,cream,iron} from './shared/kit';
 
 // Measured square and eaves of ID_204BD7. Rounded hoods and dials are
 // reconstructed in elevation. Each face shares the same painted chapter ring.

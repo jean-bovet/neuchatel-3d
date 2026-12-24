@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,type XY,iron,glass} from './kit';
-import {front} from './craft';
-import {walk} from './ground';
+import {type Kit,type XY,iron,glass} from './shared/kit';
+import {front} from './shared/craft';
+import {walk} from './shared/ground';
 import {evolution,shrub} from './botanique';
 
 const metal=0xdde1db,navy=0x2e4655;

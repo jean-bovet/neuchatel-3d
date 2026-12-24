@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,stone,iron,glass,oak} from './kit';
-import {front,sash,cafe} from './craft';
-import {strip} from './ground';
+import {type Kit,cream,stone,iron,glass,oak} from './shared/kit';
+import {front,sash,cafe} from './shared/craft';
+import {strip} from './shared/ground';
 
 const ochre=0xd0a469,copper=0x5b8b79,slate=0x464b4d;
 

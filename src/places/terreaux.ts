@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {type Kit,glass,cream,iron,oak,stone} from './kit';
-import {front} from './craft';
+import {type Kit,glass,cream,iron,oak,stone} from './shared/kit';
+import {front} from './shared/craft';
 import {clockHands} from './poste';
-import type {Geography} from '../geography';
-import {walk,sidewalk} from './ground';
+import type {Geography} from '../data/geography';
+import {walk,sidewalk} from './shared/ground';
 
 // Interpolate the two levels separately. The survey grid smears the
 // retaining wall into a grass slope across the lower lane.

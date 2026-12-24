@@ -11,7 +11,7 @@ writeFileSync('public/NOTICES.txt', notices.map(path =>
 const inputs = {};
 for (const [root, pattern] of [
   ['public/data', /^[\w-]+\.(json|bin|png)$/],
-  ['src', /^(places\/)?[\w-]+\.ts$/],
+  ['src', /^([\w-]+\/)*[\w-]+\.ts$/],
   ['scripts', /^(download\/)?[\w-]+\.py$/]
 ]) {
   for (const entry of readdirSync(root, {recursive:true}).sort()) {
@@ -19,7 +19,7 @@ for (const [root, pattern] of [
     if (!pattern.test(name)) continue;
     const path = root + '/' + name;
     // The diagnostics panel and its timing controls contain no map inputs.
-    if (root==='src' && /^(performance|firstDraw|switches)\.ts$/.test(name)) continue;
+    if (root==='src' && /^app\/(performance|firstDraw|switches)\.ts$/.test(name)) continue;
     if (/\.(png|bin)$/.test(name)) {
       if (/^(shore-distance|hill-heights|distant-water-mask|hill-paving)\./.test(name))
         inputs[path] = {base64:readFileSync(path, 'base64')};

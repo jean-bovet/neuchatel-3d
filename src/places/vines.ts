@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {sampleHeight,type Geography} from '../geography';
-import type {CameraGround} from '../cameraGround';
-import {Kit,type XY,stone,cream,iron,oak,glass} from './kit';
-import {front,sash} from './craft';
-import {mappedSheet} from './streets';
+import {sampleHeight,type Geography} from '../data/geography';
+import type {CameraGround} from '../ground/cameraGround';
+import {Kit,type XY,stone,cream,iron,oak,glass} from './shared/kit';
+import {front,sash} from './shared/craft';
+import {mappedSheet} from '../roads/streets';
 
 // First mapped corner of each verified quadrilateral.
 function parcel([[x,z]]:number[][]){

@@ -1,7 +1,7 @@
 import {IcosahedronGeometry} from 'three';
-import {front} from './craft';
-import {walk} from './ground';
-import {iron,type Kit} from './kit';
+import {front} from './shared/craft';
+import {walk} from './shared/ground';
+import {iron,type Kit} from './shared/kit';
 
 // Approximate sections and fittings, see docs/jeunes-rives.md.
 export function beachPark(k:Kit){

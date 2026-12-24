@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {portRocks} from './portRocks';
-import {type Kit,type XY,iron,cream} from './kit';
-import {front} from './craft';
+import {type Kit,type XY,iron,cream} from './shared/kit';
+import {front} from './shared/craft';
 
 const {hypot,max,ceil}=Math;
 const {lerp}=T.MathUtils;

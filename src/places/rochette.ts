@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {Kit,cream,stone,oak,iron,type XY} from './kit';
-import {front,sash} from './craft';
-import {walk,strip} from './ground';
+import {Kit,cream,stone,oak,iron,type XY} from './shared/kit';
+import {front,sash} from './shared/craft';
+import {walk,strip} from './shared/ground';
 
 function chimney(k:Kit,x:number,y:number,z:number){
  k.at([x,y,z],.61,()=>{

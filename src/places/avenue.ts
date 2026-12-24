@@ -1,8 +1,8 @@
-import {roadCanvas} from '../phone';
-import {Kit,type XY} from './kit';
-import {roadSheet} from './ground';
-import {front} from './craft';
-import {motorcar} from '../motorcar';
+import {roadCanvas} from '../app/phone';
+import {Kit,type XY} from './shared/kit';
+import {roadSheet} from './shared/ground';
+import {front} from './shared/craft';
+import {motorcar} from '../moving/motorcar';
 
 const centre:XY=[608.3,-310.1];
 const west:XY[]=[[490,-234.8],[501,-241.9],[581.8,-293.85],[590.8,-299.1],[600,-306.3],[608.3,-310.1]];

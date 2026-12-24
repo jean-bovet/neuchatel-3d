@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,type XY,cream,iron} from './kit';
-import {cylinder,unitBox} from './batch';
+import {type Kit,type XY,cream,iron} from './shared/kit';
+import {cylinder,unitBox} from './shared/batch';
 
 // Piscines and Port du Nid-du-Crô. Plan positions are traced on the 2023
 // SWISSIMAGE 10 cm flight. Heights, colours and fittings follow the 2024

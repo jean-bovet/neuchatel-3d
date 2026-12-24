@@ -323,7 +323,7 @@ same uploads. Do not expand this design or ship the experimental build.
 
 ### Checks and limitations
 
-Run `node scripts/check-harbour.mjs dist` with the pilot build under the same
+Run `node tests/browser/check-harbour.mjs dist` with the pilot build under the same
 lock. To capture paired views, append an external gallery directory and
 either `baseline` or `pilot`. Preview uses port 5321. Focused Chromium checks
 passed for direct entry, return, offshore waypoint, cancellation during a

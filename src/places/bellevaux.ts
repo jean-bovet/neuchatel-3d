@@ -1,10 +1,10 @@
-import {ORIGIN,sampleGrid,type Geography,type TerrainGrid} from '../geography';
-import {phone,roadCanvas} from '../phone';
+import {ORIGIN,sampleGrid,type Geography,type TerrainGrid} from '../data/geography';
+import {phone,roadCanvas} from '../app/phone';
 import * as T from 'three';
-import {sheetMaterial} from './streets';
-import {Pavements} from './pavements';
-import {westRoads} from './westRoads';
-import {crossingRamp} from './crossings';
+import {sheetMaterial} from '../roads/streets';
+import {Pavements} from '../roads/pavements';
+import {westRoads} from '../roads/westRoads';
+import {crossingRamp} from '../roads/crossings';
 
 type Street={points:number[][],width:number,walk:number};
 type Bounds=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'>;

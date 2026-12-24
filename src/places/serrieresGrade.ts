@@ -1,4 +1,4 @@
-import type {TerrainGrid} from '../geography';
+import type {TerrainGrid} from '../data/geography';
 
 // OpenStreetMap 40703471, stopping at the two covered reaches.
 // Local east, south, estimated water surface and top of quay.

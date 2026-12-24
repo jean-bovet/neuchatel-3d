@@ -1,5 +1,5 @@
 import {BufferGeometry,Float32BufferAttribute} from 'three';
-import {type Kit,type XY,iron} from './kit';
+import {type Kit,type XY,iron} from './shared/kit';
 
 // Origin is the official Bellevaux 52 address. Positive v points into the south yard.
 export const yaw=.415;

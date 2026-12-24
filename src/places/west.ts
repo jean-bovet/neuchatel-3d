@@ -1,8 +1,8 @@
-import {roadCanvas} from '../phone';
-import {type Geography} from '../geography';
-import {type Kit,type XY,iron,cream} from './kit';
-import {mappedSheet} from './streets';
-import {front,sash} from './craft';
+import {roadCanvas} from '../app/phone';
+import {type Geography} from '../data/geography';
+import {type Kit,type XY,iron,cream} from './shared/kit';
+import {mappedSheet} from '../roads/streets';
+import {front,sash} from './shared/craft';
 
 type Path=number[][];
 function drawing(x:number,z:number,w:number,h:number,pixels:number){

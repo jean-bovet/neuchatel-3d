@@ -1,6 +1,6 @@
 # Les Parcs and Valangines
 
-Open [the hillside](http://127.0.0.1:5173/#lesparcs), [the lower yard](http://127.0.0.1:5173/#parcs) or [the temple](http://127.0.0.1:5173/#valangines). `npm test` checks these views with `scripts/check-parcs.mjs`. Run that script alone after a production build to pass an external directory for screenshots.
+Open [the hillside](http://127.0.0.1:5173/#lesparcs), [the lower yard](http://127.0.0.1:5173/#parcs) or [the temple](http://127.0.0.1:5173/#valangines). `npm test` checks these views with `tests/browser/check-parcs.mjs`. Run that script alone after a production build to pass an external directory for screenshots.
 
 ## Survey and interpretation
 

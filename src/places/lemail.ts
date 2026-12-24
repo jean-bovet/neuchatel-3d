@@ -1,4 +1,4 @@
-import {type Kit,glass} from './kit';
+import {type Kit,glass} from './shared/kit';
 import {mailGrounds,yaw} from './lemailGrounds';
 
 const blue=0x24548a,metal=0x334451,concrete=0xbabbb4,trim=0xe0dfd4;

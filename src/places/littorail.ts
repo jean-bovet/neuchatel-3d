@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {Kit,iron,type P} from './kit';
+import {Kit,iron,type P} from './shared/kit';
 
-import {west,east,railLine,champ,evole} from '../littorailRoute';
+import {west,east,railLine,champ,evole} from '../moving/littorailRoute';
 import {serrieresStops} from './serrieresStops';
 // Build outside the proximity-loaded landmark, which disappears on phones
 // when following the line west. Batch the long runs as indexed ribbons.

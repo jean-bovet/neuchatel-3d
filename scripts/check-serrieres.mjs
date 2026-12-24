@@ -8,8 +8,8 @@ import {Raycaster,Vector3} from 'three';
 const server=await createServer({configFile:false,appType:'custom',server:{middlewareMode:true,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
 try{
  const read=name=>JSON.parse(readFileSync('public/data/'+name+'.json','utf8'));
- const {loadDistricts}=await server.ssrLoadModule('/src/geography.ts');
- const {CameraGround}=await server.ssrLoadModule('/src/cameraGround.ts');
+ const {loadDistricts}=await server.ssrLoadModule('/src/data/geography.ts');
+ const {CameraGround}=await server.ssrLoadModule('/src/ground/cameraGround.ts');
  const {river}=await server.ssrLoadModule('/src/places/serrieresGrade.ts');
  const {makePlace}=await server.ssrLoadModule('/src/places/index.ts');
  const g=read('geography');

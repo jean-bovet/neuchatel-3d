@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Kit,cream,iron,stone} from './kit';
+import {Kit,cream,iron,stone} from './shared/kit';
 import {clockHands} from './poste';
 
 // Centre of the short west wall, facing down the approach ramp.

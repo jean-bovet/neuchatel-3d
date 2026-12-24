@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,type P,iron,cream,stone} from './kit';
+import {type Kit,type P,iron,cream,stone} from './shared/kit';
 import {river} from './serrieresGrade';
-import {usinesJoint} from './westRoads';
+import {usinesJoint} from '../roads/westRoads';
 
 // Chainage increases downstream. Positive offsets point toward the lane.
 type Section={x:number,z:number,y:number,nx:number,nz:number};

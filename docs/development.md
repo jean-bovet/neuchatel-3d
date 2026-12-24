@@ -35,15 +35,16 @@ After building, run `npm run benchmark:navigation` on a GPU to compare orbit, zo
 npm run build
 npx playwright install chromium
 npm test
-npm run test:find
 npm run preview
 ```
+
+`npm test` runs three browser tests at a time, then alone the two that measure. It prints a summary at the end and carries on after a failure. Name tests to run only those: `npm test -- check-find check-walks`.
 
 The tests load the production viewer with compressed and fallback data and check the downloadable source and credits. Serve `dist/` at the root of a domain. Paths such as `/data/` assume a root deployment.
 
 `npm test` also guards performance against the limits in `perf-budgets.json`. It checks the size of every built file and image, the files a desktop and a phone download at startup, and the draw calls, triangles, geometry and texture counts of a settled frame on two fixed views. It prints startup times and memory for information only, because they vary by machine. The browser checks need a GPU, so run `npm test` locally before merging to `main`. The Pages workflow repeats the size check alone.
 
-A check fails above its limit. Fix the regression, or record a new limit with `node scripts/check-budgets.mjs --update` or `node scripts/check-performance.mjs --update` and give the reason in the commit. Tighten the limits the same way in the commit that makes something smaller. Always record a limit with `--update`, which adds up to 2 % of room to sizes and 5 % to frame counts, rounded down to a round number, and none to image pixels. It rewrites only the limits that fail or have become loose, by 6 % for a size and 10 % for a frame count. It never passes the approved `caps` at the top of the file: only Jean raises those. A limit raised by hand to just above one measurement fails again on the next change.
+A check fails above its limit. Fix the regression, or record a new limit with `node scripts/check-budgets.mjs --update` or `node tests/browser/check-performance.mjs --update` and give the reason in the commit. Tighten the limits the same way in the commit that makes something smaller. Always record a limit with `--update`, which adds up to 2 % of room to sizes and 5 % to frame counts, rounded down to a round number, and none to image pixels. It rewrites only the limits that fail or have become loose, by 6 % for a size and 10 % for a frame count. It never passes the approved `caps` at the top of the file: only Jean raises those. A limit raised by hand to just above one measurement fails again on the next change.
 
 Compressed sizes depend on the zlib inside Node.js. Pages builds with the Node.js from nodejs.org. A Node.js that uses the system zlib, such as Homebrew's, packs the same data up to 1.7 % smaller, and some files larger. On such a Node.js the size check keeps a 2 % reserve on data packs and compressed scripts and 0.2 % on the site total, so a check that passes locally also passes on Pages.
 
@@ -57,7 +58,7 @@ The formatter ([Biome](https://biomejs.dev/), the same tool as the linter) is se
 
 1. Check that every branch is merged or abandoned. Start from a clean checkout and run `npm ci` and `npm run check`. Keep a copy of `dist/`.
 2. In `biome.json`, set `enabled` to `true` under `formatter`.
-3. Adapt the two places that read the source as text. In `vite.config.mjs`, allow a line break after `.replace(` in the shader pattern: `\.replace\(\s*'#include`. In `scripts/whats-new.test.mjs`, allow spaces in the pattern that finds the built-in views.
+3. Adapt the two places that read the source as text. In `vite.config.mjs`, allow a line break after `.replace(` in the shader pattern: `\.replace\(\s*'#include`. In `tests/unit/whats-new.test.mjs`, allow spaces in the pattern that finds the built-in views.
 4. Run `npx biome format --write`. Commit the source changes alone.
 5. Run `npm run build` and compare the main script with the copy. In a trial, only one shader changed, by losing its spaces and comments. The map source download grows by about 1.5 % because it contains the source, so record its new limit with `node scripts/check-budgets.mjs --update`. Then run `npm run check` and `npm test`.
 6. Change the `lint` script to `biome ci`, so that later changes must be formatted.

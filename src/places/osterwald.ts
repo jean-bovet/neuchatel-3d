@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,iron} from './kit';
-import {front} from './craft';
-import type {Geography} from '../geography';
+import {type Kit,cream,iron} from './shared/kit';
+import {front} from './shared/craft';
+import type {Geography} from '../data/geography';
 
 // The DEM blends the shore into the lake. Recover the walkable bench on dry cells
 // without changing the water mask or the surveyed heights farther inland.

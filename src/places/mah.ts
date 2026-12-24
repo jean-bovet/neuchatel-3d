@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,stone,cream,oak,iron,glass} from './kit';
-import {front,sash} from './craft';
-import {strip} from './ground';
+import {type Kit,stone,cream,oak,iron,glass} from './shared/kit';
+import {front,sash} from './shared/craft';
+import {strip} from './shared/ground';
 
 export function mah(k:Kit){
  const ochre=0xc6a275,gold=0xd9b16d;

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Kit} from './kit';
+import {Kit} from './shared/kit';
 import {maladiere} from './maladiere';
 
 const chalk=0xf4f4e7,steel=0x90979d,red=0xb92831;

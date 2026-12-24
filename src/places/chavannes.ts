@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit, type P, iron, cream, glass, stone, oak} from './kit';
-import {sash} from './craft';
+import {type Kit, type P, iron, cream, glass, stone, oak} from './shared/kit';
+import {sash} from './shared/craft';
 
 // Local x climbs from the junction with Grand Rue. Local z is camera-right.
 // Survey wall ends projected onto that frame, followed by the measured eave.

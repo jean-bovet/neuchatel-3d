@@ -9,7 +9,7 @@ for release pending review of the new asset and the arrival tradeoffs.
 The revised experiment is off by default. Build with
 `VITE_PHONE_DETAIL=1 npm run build`, leaving the harbour pilot and shaders
 off. The default build excludes the extra worker. Run
-`node --test scripts/phone-detail.test.mjs` for lifecycle checks.
+`node --test tests/unit/phone-detail.test.mjs` for lifecycle checks.
 
 Phone shadow redraws can request full detail during a flight. The original
 route built Osterwald 20 times even though none of its stops needed that

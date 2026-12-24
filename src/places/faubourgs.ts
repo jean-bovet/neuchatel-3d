@@ -1,8 +1,8 @@
-import {Kit,type XY,stone,cream,iron,oak,glass} from './kit';
-import {front,sash} from './craft';
+import {Kit,type XY,stone,cream,iron,oak,glass} from './shared/kit';
+import {front,sash} from './shared/craft';
 import {surface} from './jardin';
-import {walk} from './ground';
-import {hopitalAxis as axis} from './centralRoads';
+import {walk} from './shared/ground';
+import {hopitalAxis as axis} from '../roads/centralRoads';
 
 const lime=[0xe4c794,0xdcc3a4,0xcaba93,0xf0d9b0,0xbec3ac];
 const shutters=[0x40594a,0x6a4740,0x364b55,0x495844,0x55463d];

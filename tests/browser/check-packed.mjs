@@ -1,0 +1,583 @@
+import {chromium} from 'playwright';
+import {CatmullRomCurve3,Vector3} from 'three';
+import {createServer,preview} from 'vite';
+import {readFileSync,readdirSync} from 'node:fs';
+import {stable} from '../../scripts/budgets.mjs';
+import {gzipSync} from 'node:zlib';
+import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+
+// The build bakes every place of this list. Read it, so a new place needs no edit here.
+const loader=await createServer({configFile:false,server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
+const {staticPlaces}=await loader.ssrLoadModule('/src/places/shared/architecture.ts').finally(()=>loader.close());
+assert.ok(staticPlaces.length>=80,'A baked place is gone. Lower this number only when that is intended');
+const paths=JSON.parse(readFileSync('src/data/packed.json','utf8'));
+const assets=readdirSync('dist/assets');
+const packPath=name=>'/assets/'+assets.find(f=>stable('assets/'+f)==='assets/'+name+'.pack');
+const server=await preview({preview:{host:'127.0.0.1',port:4178,strictPort:true}});
+const browser=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});
+try{
+ const notices=readFileSync('dist/NOTICES.txt','utf8');
+ for(const file of ['node_modules/three/LICENSE','node_modules/suncalc/LICENSE','public/data/REGIONAL_CREDITS.txt'])
+  assert.ok(notices.includes(readFileSync(file,'utf8').trim()),file);
+ const {files}=JSON.parse(readFileSync('dist/map-source.json','utf8'));
+ assert.ok(files['public/data/geography.json'].roads.length);
+ assert.equal(files['src/places/jardinData.ts'],readFileSync('src/places/jardinData.ts','utf8'));
+ for(const [path,entry] of Object.entries(files))
+  if(entry.base64)assert.deepEqual(Buffer.from(entry.base64,'base64'),readFileSync(path));
+ mkdirSync('test-results',{recursive:true});
+ const cases=[];
+ const meshes=[];
+ for(const pack of [true,false]){
+  const colorScheme=pack?'light':'dark';
+  const page=await browser.newPage({colorScheme,viewport:{width:1000,height:650}});
+  const errors=[],requested=new Set();
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+  page.on('response',r=>{
+   if(r.status()>=400)errors.push(r.url());
+   requested.add(new URL(r.url()).pathname);
+  });
+  if(!pack)await page.addInitScript(()=>Object.defineProperty(window,'DecompressionStream',{value:undefined}));
+  await page.goto('http://127.0.0.1:4178/'+(pack?'':'?performance=1')+'#chateau');
+  await page.waitForSelector('#startup',{state:'detached'});
+  assert.equal(await page.inputValue('#quality'),'balanced','desktop keeps its full default rendering');
+  assert.ok(await page.evaluate(()=>{
+   const buildings=neuchatel.layers.buildings;
+   return ['latin','halles','cadran','duerrenmatt','observatoire'].every(id=>
+    buildings.getObjectByName(id+' solid')&&!buildings.getObjectByName(id+' distant'));
+  }),'Desktop keeps the detailed landmarks at every distance');
+  assert.equal(await page.locator('#app').evaluate(app=>app.inert),false);
+  assert.equal(await page.locator('#network-warning').count(),0,'localhost is a secure context');
+  assert.equal(await page.locator('#continuous').count(),0);
+  assert.equal(await page.isChecked('#live-activity'),false);
+  assert.equal(await page.isChecked('#tour'),false);
+  assert.ok(await page.evaluate(()=>{
+   let complete=true;
+   neuchatel.layers.terrain.traverse(o=>{
+    if(o.geometry&&(o.geometry.drawRange.start!==0||o.geometry.drawRange.count!==Infinity))complete=false;
+   });
+   return complete;
+  }),'Terrain must remain complete for picking after rendering');
+  assert.ok(await page.evaluate(()=>{
+   const {roads,terrain}=neuchatel.layers;
+   const sheet=roads.getObjectByName('Bellevaux streets');
+   const mesh=sheet?.getObjectByName('Bellevaux pavements');
+   if(!mesh||!terrain.children.some(t=>t.geometry===sheet.geometry))return false;
+   const g=mesh.geometry;
+   if(!g.isInstancedBufferGeometry||!Number.isFinite(g.instanceCount)||g.instanceCount<1)return false;
+   const buffers=[g.index,...Object.values(g.attributes)];
+   const bytes=buffers.reduce((size,a)=>size+a.count*a.itemSize*a.array.BYTES_PER_ELEMENT,0);
+   return bytes<500000&&g.attributes.startPoint.count===g.instanceCount&&
+    g.attributes.endPoint.count===g.instanceCount&&mesh.material.isMeshStandardMaterial;
+  }),'Bellevaux shares the terrain and keeps the complete instanced pavement under 0.5 MB');
+  assert.ok(await page.evaluate(()=>neuchatel.layers.buildings.getObjectByName('bcn solid')?.geometry.attributes.position.count>0));
+  assert.ok(await page.evaluate(()=>{
+   const buildings=neuchatel.layers.buildings;
+   const {position,normal,color}=buildings.getObjectByName('bcn solid').geometry.attributes;
+   const walls=buildings.getObjectByName('city-walls').geometry.attributes;
+   return position.array instanceof Float32Array&&normal.array instanceof Int16Array&&normal.normalized&&
+    color.array instanceof Uint16Array&&color.normalized&&walls.normal.array instanceof Float32Array&&
+    walls.color.array instanceof Uint8Array&&walls.color.normalized;
+  }),'Keep measured wall attributes intact and normalize compact landmark data');
+  assert.ok(await page.evaluate(()=>{
+   const finish=id=>neuchatel.layers.buildings.getObjectByName(id+' solid').material;
+   return finish('halles')===finish('latin')&&finish('bcn')!==finish('latin')&&finish('gare')!==finish('latin');
+  }),'Only matching landmark finishes should share a material');
+  assert.ok(await page.evaluate(()=>{
+   const group=neuchatel.layers.buildings;
+   return group.getObjectByName('Tour de Diesse · dials')?.count===4
+    &&group.getObjectByName('Musée · lunette')?.material.map.isCanvasTexture;
+  }),'Missing clock or painted detail');
+  const own=readdirSync('src/places').filter(f=>f.endsWith('-place.ts')).map(f=>f.slice(0,-9));
+  // The last four names are drawn in the viewer, not baked. The harbour trial
+  // builds its port only when the camera comes near.
+  const central=[...staticPlaces,'ville','dupeyrou','prison','stade'].filter(id=>id!=='harbour'||process.env.VITE_PORT_PILOT!=='1');
+  assert.deepEqual(await page.evaluate(ids=>ids.filter(id=>
+   !(neuchatel.layers.buildings.getObjectByName(id+' solid')?.geometry.attributes.position.count>0)),
+   central),[],'Places without geometry');
+  // A place in its own file may hold only glass, paving or meshes of its own.
+  assert.deepEqual(await page.evaluate(ids=>ids.filter(id=>{
+   let drawn=false;
+   for(const layer of [neuchatel.layers.buildings,neuchatel.layers.roads])for(const part of ['',' fittings',' paving'])
+    layer.getObjectByName(id+part)?.traverse(o=>{if(o.geometry?.attributes.position.count>0)drawn=true;});
+   return !drawn;
+  }),own),[],'Places in their own file without geometry');
+  assert.equal(await page.locator('a[href^="/review/"]').count(),0);
+  await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
+  // The worker has its own global scope and may support decoding independently.
+  for(const name of paths.filter(s=>!s.startsWith('distant-'))){
+   const path='/data/'+name;
+   assert.ok(requested.has(pack?packPath(name):path),path);
+   assert.ok(!requested.has(pack?path:packPath(name)),path);
+  }
+  const result=await page.evaluate(()=>{
+   const n=neuchatel;
+   return [n.layers.buildings.userData.count,n.layers.vegetation.userData.districtTrees,n.layers.distant.children.length,n.layers.vegetation.userData.count];
+  });
+  assert.ok(result[3]>57000,'City survey should populate the full terrain');
+  cases.push(result);
+  // Check the complete viewer too. Some generators add extra pieces after
+  // construction, outside the build-time geometry verification.
+  meshes.push(await page.evaluate(()=>{
+   const counts=[];
+   for(const layer of [neuchatel.layers.buildings,neuchatel.layers.roads]){
+    layer.traverse(o=>{
+     if(!o.geometry)return;
+     counts.push([o.name,o.geometry.attributes.position.count,o.geometry.index?.count,o.count]);
+    });
+   }
+   return counts;
+  }));
+  assert.ok(!requested.has('/map-source.json'));
+  const nightSky='/assets/qwantani_night_puresky_2k.hdr';
+  assert.ok(!requested.has(nightSky),'daytime startup downloaded the night sky');
+  await page.screenshot({path:'test-results/city-'+colorScheme+'.png'});
+  const markers=await page.evaluate(()=>performance.getEntriesByType('mark').map(e=>e.name));
+  assert.ok(markers.includes('city-first-frame')&&markers.includes('city-visible'));
+  if(pack){
+   await page.click('#settings');
+   assert.ok(await page.isHidden('#hide'));
+   assert.ok(await page.isHidden('#performance'));
+   await page.click('#tab-graphics');
+   assert.ok(await page.isVisible('#quality')&&await page.isHidden('#landmark'));
+   await page.screenshot({path:'test-results/settings-graphics.png'});
+   await page.click('#tab-performance');
+  }
+  assert.equal(await page.getAttribute('#settings','aria-expanded'),'true');
+  assert.equal(await page.locator('#tab-performance').getAttribute('aria-selected'),'true');
+  assert.ok(await page.isHidden('#pane-scene')&&await page.isHidden('#pane-graphics'));
+  assert.ok(await page.locator('#copy-report').isVisible());
+  assert.ok(await page.locator('#copy-report').evaluate(button=>button.getBoundingClientRect().bottom<=button.closest('aside').getBoundingClientRect().bottom));
+  assert.match(await page.innerText('#performance .tiles'),/\d\s*(ms|s)\b/);
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
+  await page.click('#copy-report');
+  const report=await page.locator('#performance textarea').inputValue();
+  assert.match(report,pack?/Prebuilt areas\s+[1-9]\d*/:/Prebuilt areas\s+0/);
+  assert.match(report,/Local details\s+\d/);
+  // The first draw is split into its parts, and programs were prepared in it.
+  assert.match(report,/First draw · Shaders\s+\d[\d.]* m?s · [1-9]/);
+  assert.match(report,/First draw · Longest call\s+\S/);
+  for(const label of ['First frame','Resource loading','JSON decoding','Buildings','Last active FPS','Draw calls','Triangles'])
+   assert.ok(report.includes(label),label);
+  assert.doesNotMatch(report,/https?:|NaN|undefined/);
+  // The two start-up switches are on, and the report says what they did.
+  assert.match(report,/Use less memory\s+On/);
+  assert.match(report,/Wait for the building pack\s+On/);
+  assert.match(report,/Graphics lost\s+0/);
+  if(pack)assert.match(report,/Building pack\s+Used · \d/);
+  await page.click('#settings');
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+  if(pack){
+   const capture=()=>page.evaluate(()=>{
+    const actors=[];
+    neuchatel.layers.activity.traverse(o=>{
+     if(['Promenade walkers','Market walkers','Bicycle pedals and legs','Bus wheels'].includes(o.name))
+      actors.push([o.name,o.matrixWorld.toArray(),o.instanceMatrix.version]);
+    });
+    return {actors,frame:neuchatel.renderer.info.render.frame};
+   });
+   const still=await capture();
+   assert.equal(still.actors.length,5);
+   await page.waitForTimeout(400);
+   assert.equal((await capture()).frame,still.frame,'idle renderer should sleep');
+   await page.click('#settings');
+   await page.click('#settings');
+   await page.waitForTimeout(120);
+   assert.equal((await capture()).frame,still.frame,'opening Settings woke the scene');
+   const lakeTime=()=>page.evaluate(()=>neuchatel.layers.water.material.uniforms.time.value);
+   const paused=await lakeTime();
+   await page.setViewportSize({width:1800,height:1400});
+   await page.evaluate(()=>neuchatel.goTo('regate'));
+   await page.waitForFunction(()=>neuchatel.pipeline.renderScale<1);
+   await page.waitForFunction(frame=>neuchatel.renderer.info.render.frame>frame+10,still.frame);
+   assert.equal(await lakeTime(),paused,'navigation advanced ambient motion');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+   assert.equal(await page.evaluate(()=>neuchatel.pipeline.renderScale),1);
+   // The moving resolution follows late frames, judged on given frame times.
+   const governor=await page.evaluate(()=>{
+    const {pipeline}=neuchatel;
+    let t=performance.now()+1e4;
+    const gesture=(gaps,frames=60)=>{
+     for(let i=0;i<frames;i++)pipeline.render(true,t+=gaps[i%gaps.length]);
+     const scale=pipeline.renderScale;
+     pipeline.render(false);
+     t+=1000;
+     return scale;
+    };
+    const fresh=()=>pipeline.resize(innerWidth,innerHeight);
+    const smooth=[1000/60],result={};
+    fresh();result.steady=gesture(smooth);
+    fresh();result.capped=gesture([1000/30]);result.easy=pipeline.strained;
+    fresh();result.late=gesture([1000/60,1000/60,1000/30]);result.strained=pipeline.strained;
+    for(let i=0;i<5;i++)result.held=gesture(smooth);
+    for(let i=0;i<10;i++)result.recovered=gesture(smooth);
+    fresh();
+    return result;
+   });
+   assert.ok(governor.steady<1,'test window too small to lower the moving resolution');
+   assert.equal(governor.capped,governor.steady,'a 30 Hz display lowered the resolution');
+   assert.ok(governor.late<governor.steady*.9,'late frames kept the resolution');
+   assert.deepEqual([governor.easy,governor.strained],[false,true],'the lake hold follows late frames');
+   assert.equal(governor.held,governor.late,'resolution rose again at once');
+   assert.ok(governor.recovered>governor.late,'resolution never recovered');
+   assert.ok(await page.evaluate(()=>{
+    const {camera,layers:{vegetation}}=neuchatel;
+    const crowns=vegetation.children.filter(o=>o.name==='Deciduous trees'||o.name==='Conifers');
+    const settled=crowns.map(o=>o.geometry);
+    vegetation.updateCrowns(camera,false);
+    return crowns.some(o=>o.geometry.index.count===24)&&crowns.every((o,i)=>o.geometry===settled[i]);
+   }),'canopy detail restored by distance at rest');
+   const settled=await capture();
+   await page.waitForTimeout(300);
+   assert.equal((await capture()).frame,settled.frame,'flight stopped rendering at full quality');
+   await page.setViewportSize({width:1000,height:650});
+   const optInFrame=await page.evaluate(()=>{
+    document.querySelector('#live-activity').click();
+    return neuchatel.renderer.info.render.frame;
+   });
+   // One animation frame can contain many renderer passes and its first
+   // timestamp can precede the click. Wait for simulation time as well.
+   await page.waitForFunction(([frame,time])=>neuchatel.renderer.info.render.frame>frame+10&&
+    neuchatel.layers.water.material.uniforms.time.value>time,[optInFrame,paused]);
+   assert.ok(await lakeTime()>paused,'Live activity advances the water');
+   await page.waitForFunction(()=>neuchatel.layers.activity.getObjectByName('Passenger trains')?.visible);
+   await page.evaluate(()=>document.querySelector('#live-activity').click());
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+   const idle=await capture();
+   await page.waitForTimeout(500);
+   assert.deepEqual(await capture(),idle,'renderer and street animation should both sleep after Live activity');
+   const stopped=await lakeTime();
+   for(const view of ['nuit','baignade']){
+    await page.evaluate(name=>{location.hash=name},view);
+    await page.waitForFunction(night=>neuchatel.scene.children.some(o=>
+     o.visible&&o.material?.uniforms?.nightB?.value===night
+    )&&document.querySelector('#status').textContent.includes('At rest'),view==='nuit');
+    assert.ok(requested.has(nightSky));
+    assert.equal(await lakeTime(),stopped,'sky change restarted ambient motion');
+   }
+   assert.equal(await page.locator('.top-actions button').count(),2);
+   await page.keyboard.press('h');
+   assert.ok(await page.isVisible('#restore-hint'));
+   await page.mouse.move(400,300);
+   await page.mouse.down();
+   await page.mouse.move(490,300,{steps:5});
+   await page.mouse.move(400,300,{steps:5});
+   await page.mouse.up();
+   await page.mouse.wheel(0,150);
+   assert.ok(await page.isHidden('#settings'),'drag and zoom should keep controls hidden');
+   await page.mouse.click(450,300);
+   assert.ok(await page.isVisible('#settings'));
+   assert.ok(await page.isHidden('#restore-hint'));
+   await page.keyboard.press('h');
+   assert.ok(await page.isHidden('#capture'));
+   await page.keyboard.press('h');
+   assert.ok(await page.getByRole('button',{name:'Save a screenshot'}).isVisible());
+   assert.equal(await page.locator('.views [data-view="panorama"]').count(),0);
+   assert.equal(await page.locator('.views [data-view]:visible').count(),7);
+   assert.ok(await page.locator('#time').isHidden());
+   await page.click('#sun-toggle');
+   assert.ok(await page.locator('#time').isVisible());
+   await page.keyboard.press('Escape');
+   assert.ok(await page.locator('#time').isHidden());
+   assert.ok(await page.locator('#sun-toggle').evaluate(b=>document.activeElement===b));
+   assert.ok(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/places/'))));
+   await page.click('#browse-places');
+   const places=page.locator('#options');
+   assert.equal(await places.locator('.place-tile').count(),6);
+   await places.getByText('Château',{exact:true}).click();
+   assert.equal(await page.textContent('#places-title'),'Château');
+   const perspectives=await places.locator('[data-place]').allTextContents();
+   assert.ok(perspectives.length>=9);
+   await page.click('#places-back');
+   await places.getByText('Castle hill',{exact:true}).click();
+   assert.equal(await page.textContent('#places-title'),'Castle hill');
+   await places.getByText('Château',{exact:true}).click();
+   assert.deepEqual(await places.locator('[data-place]').allTextContents(),perspectives);
+   await places.locator('[data-place="courtyard"]').click();
+   assert.ok(await page.isHidden('#destinations'));
+   assert.equal(new URL(page.url()).hash,'#courtyard');
+   await page.click('#browse-places');
+   assert.equal(await page.textContent('#places-title'),'Château');
+   await page.click('#places-back');
+   await page.click('#places-back');
+   assert.ok(await places.locator('.recent [data-place="courtyard"]').isVisible());
+   await places.getByText('All views',{exact:true}).click();
+   const registered=await page.evaluate(()=>[...new Set([
+    ...Array.from(document.querySelectorAll('#landmark option'),o=>o.value).filter(Boolean),
+    ...Array.from(document.querySelectorAll('.views [data-view]'),b=>b.dataset.view)
+   ])].sort());
+   assert.deepEqual(await places.locator('[data-place]').evaluateAll(rows=>rows.map(b=>b.dataset.place).sort()),registered);
+   await page.click('#places-back');
+   await page.getByRole('searchbox').fill('Banque Cantonale');
+   await page.click('[data-place="bcn"]');
+   assert.equal(new URL(page.url()).hash,'#bcn');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest')&&Math.abs(neuchatel.camera.position.x-51.945)<.1);
+   await page.screenshot({path:'test-results/bank.png'});
+   await page.click('#browse-places');
+   await page.getByRole('searchbox').fill('Tour de Diesse');
+   await page.click('[data-place="cadran"]');
+   assert.equal(new URL(page.url()).hash,'#cadran');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest')&&Math.abs(neuchatel.camera.position.x+1)<.1);
+   assert.ok(await page.evaluate(()=>{
+    const time=document.querySelector('#time');
+    time.value='9.5';time.dispatchEvent(new Event('input'));
+    // The local Y axis of each hand points along its length on every face.
+    const hands=neuchatel.layers.buildings.getObjectByName('Tour de Diesse · hands');
+    return hands.count===8&&[0,1,2,3].every(i=>{
+     const matrices=hands.instanceMatrix.array;
+     return Math.abs(matrices[i*32+5]+1.85)<.001
+      &&Math.abs(matrices[i*32+21]-1.32*Math.cos(9.5*Math.PI/6))<.001;
+    });
+   }),'Tower hands must follow the Sun slider');
+   await page.click('#browse-places');
+   assert.equal(await page.getByRole('searchbox').inputValue(),'Tour de Diesse');
+   await page.click('#places-back');
+   await page.click('.place-tile[data-place="panorama"]');
+   assert.equal(new URL(page.url()).hash,'#panorama');
+   await page.click('[data-view="roofs"]');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+   assert.ok(await page.evaluate(()=>neuchatel.camera.position.x>300&&neuchatel.controls.target.x<0));
+  }
+  await page.setViewportSize({width:pack?950:390,height:820});
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+  assert.equal(await page.locator('.controls').getByText(/LV95/).count(),0);
+  const currentView=()=>page.evaluate(()=>[performance.timeOrigin,location.href,neuchatel.camera.position.toArray(),neuchatel.controls.target.toArray(),document.querySelector('#time').value]);
+  const beforeCredits=await currentView();
+  const credits=page.frameLocator('#credits-dialog iframe');
+  const source='https://github.com/jean-bovet/neuchatel-3d';
+  assert.equal(await page.getByRole('link',{name:'Source code'}).getAttribute('href'),source);
+  await page.getByRole('link',{name:'Data credits'}).click();
+  await credits.getByText(/Local · LV95/).waitFor();
+  assert.equal(await credits.getByRole('link',{name:'Source code'}).getAttribute('href'),source);
+  await credits.locator('#regional').filter({hasText:'TINITALY'}).waitFor();
+  assert.ok(await credits.locator('body').evaluate(body=>body.scrollWidth<=body.clientWidth));
+  await page.screenshot({path:'test-results/credits-frame-'+colorScheme+'.png'});
+  if(pack){
+   await credits.locator('h2').first().click();
+   await page.keyboard.press('Escape');
+  }else await page.getByRole('button',{name:'Close credits'}).click();
+  await page.waitForSelector('#credits-dialog',{state:'hidden'});
+  const afterCredits=await currentView();
+  // Orbit damping can still move the camera by a few millimetres after a gesture.
+  for(const index of [2,3]){
+   assert.ok(Math.hypot(...afterCredits[index].map((v,i)=>v-beforeCredits[index][i]))<0.01);
+  }
+  for(const index of [0,1,4])assert.equal(afterCredits[index],beforeCredits[index]);
+  // Force a low orbit on Castle Hill. Read the actual mesh vertex so a
+  // change to the height survey won't make the expected elevation stale.
+  const floor=await page.evaluate(()=>{
+   const {camera,controls,layers}=neuchatel;
+   const positions=layers.terrain.getObjectByName('Hill relief').geometry.attributes.position;
+   // Include a row shifted to the face of the surveyed retaining wall.
+   let i=0;
+   while(i<positions.count&&(positions.getX(i)!==-182||Math.abs(positions.getZ(i)+136.6)>.05))i++;
+   if(i===positions.count)throw Error('Missing Castle Hill wall sample');
+   const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i);
+   camera.position.set(x,y-5,z);
+   // Aim out over the lower street. A buried pivot is intentionally
+   // repositioned by the desktop pan controls.
+   controls.target.set(x,y+2,z+24);
+   controls.dispatchEvent({type:'change'});
+   return {y:y+1.8,target:controls.target.toArray()};
+  });
+  await page.waitForFunction(y=>neuchatel.camera.position.y>=y-1e-5&&
+   document.querySelector('#status').textContent.includes('At rest'),floor.y);
+  const resting=await page.evaluate(()=>neuchatel.renderer.info.render.frame);
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>neuchatel.renderer.info.render.frame),resting,'contact kept rendering');
+  const pivot=await page.evaluate(()=>neuchatel.controls.target.toArray());
+  assert.ok(new Vector3(...pivot).distanceTo(new Vector3(...floor.target))<1e-6,'contact moved the orbit pivot');
+  await page.evaluate(()=>neuchatel.goTo('justice'));
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest')&&
+   Math.abs(neuchatel.camera.position.x+79)<.01);
+  assert.ok(await page.evaluate(()=>neuchatel.camera.position.y>21.39),'street view cleared the hill');
+  const zoom=await page.evaluate(()=>{
+   const {camera,renderer}=neuchatel;
+   const before=camera.quaternion.clone(),eye=camera.position.clone();
+   renderer.domElement.dispatchEvent(new WheelEvent('wheel',{deltaY:500,clientX:innerWidth/2,clientY:0,bubbles:true}));
+   return [eye.distanceTo(camera.position),before.angleTo(camera.quaternion),camera.position.y];
+  });
+  assert.ok(zoom[0]>0&&zoom[1]<1e-6&&zoom[2]>=2,'wheel zoom preserves heading and surface clearance');
+  // A free-flight descent must keep its heading even at the lake surface.
+  const heading=await page.evaluate(()=>{
+   const {camera}=neuchatel,mode=document.querySelector('#navigation');
+   mode.value='fly';mode.dispatchEvent(new Event('change'));
+   camera.position.set(80,-4,400);
+   return camera.quaternion.toArray();
+  });
+  await page.waitForFunction(()=>neuchatel.camera.position.y>=2&&
+   document.querySelector('#status').textContent.includes('At rest'));
+  assert.deepEqual(await page.evaluate(()=>neuchatel.camera.quaternion.toArray()),heading);
+  await page.goto('http://127.0.0.1:4178/credits.html');
+  await page.waitForFunction(()=>document.querySelector('#regional').textContent.includes('TINITALY'));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:'test-results/credits-'+colorScheme+'.png',fullPage:true});
+  console.log(pack,result);
+  assert.deepEqual(errors,[]);
+  await page.close();
+ }
+ assert.deepEqual(cases[0],cases[1]);
+ assert.deepEqual(meshes[0],meshes[1]);
+ // Exercise both fetch rejection and late stream errors in the same startup.
+ const recovery=await browser.newPage({hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2});
+ const phoneAssets=[],phoneErrors=[];
+ recovery.on('pageerror',error=>phoneErrors.push(error.message));
+ const retries=[];
+ recovery.on('request',request=>{
+  const path=new URL(request.url()).pathname;
+  phoneAssets.push(path);
+  if(['/data/geography.json','/data/terrain-core.json','/data/buildings.bin','/data/vegetation.json'].includes(path))retries.push(path);
+ });
+ await recovery.route('**/phone/data/centre.webp',route=>route.fulfill({body:'invalid image'}));
+ await recovery.route('**/ground-*.pack',route=>route.fulfill({body:'invalid gzip'}));
+ await recovery.route('**'+packPath('geography.json'),route=>route.abort());
+ await recovery.route('**'+packPath('vegetation.json'),route=>route.fulfill({body:gzipSync('bad')}));
+ await recovery.route('**'+packPath('terrain-core.json'),route=>route.fulfill({body:gzipSync('invalid grid')}));
+ await recovery.route('**'+packPath('buildings.bin'),route=>route.fulfill({
+  body:readFileSync('dist'+packPath('buildings.bin')).subarray(0,-8)
+ }));
+ await recovery.goto('http://127.0.0.1:4178/');
+ await recovery.waitForSelector('#startup',{state:'detached'});
+ assert.equal(await recovery.inputValue('#quality'),'low');
+ assert.ok(phoneAssets.some(path=>/\/ground-.*\.pack$/.test(path)));
+ assert.ok(phoneAssets.some(path=>/\/ground-.*\.bin$/.test(path)));
+ await recovery.waitForLoadState('networkidle');
+ assert.ok(phoneAssets.includes('/phone/data/centre.webp')&&phoneAssets.includes('/data/centre.jpg'));
+ assert.ok(!phoneAssets.some(path=>path.includes('/architecture-')));
+ assert.equal(await recovery.evaluate(()=>!!neuchatel.layers.buildings.getObjectByName('caves solid')),false);
+ assert.deepEqual(retries.sort(),['/data/buildings.bin','/data/geography.json','/data/terrain-core.json','/data/vegetation.json']);
+ assert.equal(await recovery.evaluate(()=>neuchatel.layers.vegetation.userData.count),cases[0][3]);
+ assert.equal(await recovery.evaluate(()=>neuchatel.layers.buildings.userData.count),cases[0][0]);
+ await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+ // Advance one frame to Port, halfway through the four legs by waypoint.
+ const path=new CatmullRomCurve3([[80,20,400],[353,130,76],[950,150,460],[-800,1150,-1700]].map(p=>new Vector3(...p)),true);
+ const portTime=120000*path.getLengths(200)[100]/path.getLength();
+ const port=await recovery.evaluate(async elapsed=>{
+  const raf=window.requestAnimationFrame;
+  const start=performance.now();
+  window.requestAnimationFrame=callback=>raf(()=>callback(start+elapsed));
+  document.querySelector('#tour').click();
+  await new Promise(resolve=>raf(resolve));
+  window.requestAnimationFrame=raf;
+  return [neuchatel.camera.position.toArray(),neuchatel.controls.target.toArray()];
+ },portTime);
+ assert.ok(new Vector3(...port[0]).distanceTo(path.points[2])<1);
+ assert.ok(new Vector3(...port[1]).distanceTo(new Vector3(300,15,-40))<1);
+ await recovery.evaluate(()=>document.querySelector('#tour').click());
+ await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+ for(const colorScheme of ['light','dark']){
+  await recovery.emulateMedia({colorScheme});
+  await recovery.screenshot({path:`test-results/phone-${colorScheme}.png`});
+  assert.ok(await recovery.locator('.views [data-view]').first().isHidden());
+  assert.ok(await recovery.locator('#time').isHidden());
+  await recovery.tap('#sun-toggle');
+  await recovery.locator('#time').press('ArrowRight');
+  assert.equal(await recovery.textContent('#sun-toggle'),await recovery.textContent('#clock'));
+  await recovery.screenshot({path:`test-results/phone-sun-${colorScheme}.png`});
+  await recovery.tap('#browse-places');
+  assert.ok(await recovery.locator('#time').isHidden());
+  await recovery.screenshot({path:`test-results/phone-places-${colorScheme}.png`});
+  await recovery.tap('[aria-label="Close places"]');
+  await recovery.tap('#settings');
+  await recovery.selectOption('#navigation','fly');
+  await recovery.screenshot({path:`test-results/phone-settings-${colorScheme}.png`});
+  await recovery.tap('#settings');
+ }
+ const session=await recovery.context().newCDPSession(recovery);
+ const gesture=(type,...points)=>session.send('Input.dispatchTouchEvent',{
+  type,touchPoints:points.map(([x,y],id)=>({x,y,id}))
+ });
+ const pose=()=>recovery.evaluate(()=>[neuchatel.camera.position.toArray(),neuchatel.camera.quaternion.toArray()]);
+ const before=await pose();
+ await gesture('touchStart',[150,300]);
+ await gesture('touchMove',[200,300]);
+ await recovery.waitForSelector('#sun-toggle',{state:'hidden'});
+ await gesture('touchEnd');
+ await recovery.waitForSelector('#sun-toggle',{state:'visible'});
+ assert.notDeepEqual((await pose())[1],before[1]);
+ await gesture('touchStart',[130,300],[230,300]);
+ await gesture('touchMove',[90,300],[270,300]);
+ const spread=await pose();
+ assert.ok(Math.abs(new Vector3(...spread[0]).distanceTo(new Vector3(...before[0]))-80)<1);
+ await gesture('touchMove',[90,240],[270,240]);
+ await gesture('touchEnd');
+ assert.ok(Math.abs((await pose())[0][1]-spread[0][1]-30)<1);
+ await recovery.waitForFunction(()=>document.querySelector('#status').textContent.includes('At rest'));
+ const dimensions=()=>recovery.evaluate(()=>[neuchatel.renderer.domElement.width,neuchatel.renderer.domElement.height]);
+ const original=await dimensions();
+ const download=recovery.waitForEvent('download');
+ await recovery.tap('#capture');
+ await (await download).saveAs('test-results/portrait.png');
+ const png=readFileSync('test-results/portrait.png');
+ assert.equal(png.readUInt32BE(16),Math.floor(375*2560/812));
+ assert.equal(png.readUInt32BE(20),2560);
+ assert.deepEqual(await dimensions(),original);
+ await recovery.tap('#settings');
+ await recovery.selectOption('#navigation','orbit');
+ await recovery.tap('#settings');
+ // Choosing a place moves the camera, so do it after the fixed-distance flight checks.
+ await recovery.tap('#browse-places');
+ await recovery.locator('.place-tile').getByText('Château').tap();
+ assert.equal(await recovery.textContent('.picker-head small'),`Castle hill · ${await recovery.locator('#options [data-place]').count()} views`);
+ await recovery.getByRole('searchbox').fill('collegiale');
+ assert.ok(await recovery.isVisible('[data-place="collegiale"]'));
+ await recovery.tap('#places-back');
+ assert.equal(await recovery.textContent('#places-title'),'Château');
+ await recovery.getByRole('searchbox').fill('roofs');
+ await recovery.tap('[data-place="roofs"]');
+ assert.ok(await recovery.locator('#destinations').isHidden());
+ assert.ok(await recovery.locator('[data-view="roofs"].active').count());
+ let stone;
+ for(const id of ['caves','gare','caves']){
+  await recovery.evaluate(id=>neuchatel.goTo(id),id);
+  await recovery.waitForFunction(id=>{
+   const group=neuchatel.layers.buildings;
+   return group.getObjectByName(id+' solid')!==undefined&&
+    !group.getObjectByName((id==='gare'?'caves':'gare')+' solid')&&
+    document.querySelector('#status').textContent.includes('At rest');
+  },id);
+  if(id==='caves'){
+   if(!stone)stone=await recovery.evaluateHandle(()=>{
+    const material=neuchatel.layers.buildings.getObjectByName('caves solid').material;
+    const state={material,disposed:false};
+    material.addEventListener('dispose',()=>{state.disposed=true;});
+    return state;
+   });
+   else assert.ok(await stone.evaluate(({material,disposed})=>!disposed&&
+    neuchatel.layers.buildings.getObjectByName('caves solid').material===material),
+    'Returning to a landmark should reuse the live shared material');
+  }
+ }
+ for(const view of ['latin','halles','cadran','duerrenmatt','observatoire','panorama']){
+  await recovery.evaluate(id=>neuchatel.goTo(id),view);
+  await recovery.waitForFunction(id=>{
+   const buildings=neuchatel.layers.buildings;
+   return (id==='panorama'?!buildings.getObjectByName('observatoire solid'):!!buildings.getObjectByName(id+' solid'))&&
+    document.querySelector('#status').textContent.includes('At rest');
+  },view);
+  assert.ok(await recovery.evaluate(()=>['latin','halles','cadran','duerrenmatt','observatoire'].every(id=>{
+   const buildings=neuchatel.layers.buildings,far=buildings.getObjectByName(id+' distant');
+   return far?.children.length===1&&far.children[0].geometry.index.count>0&&
+    far.visible===!buildings.getObjectByName(id+' solid');
+  })),view+' should show exactly one façade per landmark');
+ }
+ assert.deepEqual(phoneErrors,[]);
+ await recovery.close();
+ // Check a cold arrival offshore and a street arrival with market detail
+ // already retained. An empty overview can otherwise look ready.
+ const narrow=await browser.newPage({hasTouch:true,viewport:{width:320,height:690}});
+ const stages=JSON.parse(readFileSync('src/stages.json','utf8'));
+ for(const [view,...required] of [['harbour','harbour'],['marche','marche'],['puryseyon','seyon','puryest']]){
+  await narrow.goto(server.resolvedUrls.local[0]+'#'+view);
+  await narrow.waitForSelector('#startup',{state:'detached'});
+  const {eye}=stages.find(s=>s.id===view);
+  await narrow.waitForFunction(({eye,required})=>{
+   const {camera,layers}=neuchatel;
+   return camera.position.distanceTo(camera.position.clone().fromArray(eye))<1&&
+    required.every(id=>layers.buildings.getObjectByName(id+' solid'))&&
+    document.querySelector('#status').textContent.includes('At rest');
+  },{eye,required});
+ }
+ await narrow.close();
+}finally{await browser.close();server.httpServer.close()}

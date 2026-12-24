@@ -1,5 +1,5 @@
 import {BufferGeometry,Float32BufferAttribute} from 'three';
-import {Kit,iron} from './kit';
+import {Kit,iron} from './shared/kit';
 
 // From the NW corner of the surveyed roof, u runs lakeward, v out to Pury.
 // Keep the actual walls and barrel vault. Only their fittings are local.

@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {type Kit,type XY,cream,stone,iron} from './kit';
-import {front,sash,basin} from './craft';
-import {fountainWater} from './fountain';
-import {strip,walk} from './ground';
-import type {Geography} from '../geography';
+import {type Kit,type XY,cream,stone,iron} from './shared/kit';
+import {front,sash,basin} from './shared/craft';
+import {fountainWater} from './shared/fountain';
+import {strip,walk} from './shared/ground';
+import type {Geography} from '../data/geography';
 
 const gardenYaw=Math.atan2(.636,.772);
 export function levelDuPeyrou(g:Geography){

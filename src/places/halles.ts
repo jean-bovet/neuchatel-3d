@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,type XY,iron,stone,cream,oak,glass} from './kit';
-import {sash,front,cafe,terraceFront} from './craft';
+import {type Kit,type XY,iron,stone,cream,oak,glass} from './shared/kit';
+import {sash,front,cafe,terraceFront} from './shared/craft';
 import {terraceDetail,fanlight} from './marketCraft';
 import {cafeFronts} from './oldTown';
 

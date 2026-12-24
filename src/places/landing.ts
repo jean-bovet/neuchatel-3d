@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,type XY,cream,iron,glass,stone} from './kit';
-import {front} from './craft';
+import {type Kit,type XY,cream,iron,glass,stone} from './shared/kit';
+import {front} from './shared/craft';
 
 const ivory=0xf4efe0,teal=0x215157,red=0xa53528;
 

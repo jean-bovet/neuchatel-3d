@@ -41,7 +41,7 @@ For a detailed surface check, append an output CSV path outside the checkout and
 node scripts/road-coverage.mjs /tmp/neuchatel-tivoli.csv 157637741 32795606
 ```
 
-Run the additional checks that apply to the affected area. The previous review used `node scripts/check-crossings.mjs` for painted crossings, `node scripts/check-serrieres.mjs` for valley and bridge clearance and `node scripts/check-lemail.mjs` for phone detail transitions.
+Run the additional checks that apply to the affected area. The previous review used `node tests/browser/check-crossings.mjs` for painted crossings, `node scripts/check-serrieres.mjs` for valley and bridge clearance and `node tests/browser/check-lemail.mjs` for phone detail transitions.
 
 ## Leave a handoff
 

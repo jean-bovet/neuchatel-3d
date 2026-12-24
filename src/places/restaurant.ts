@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {type Kit,iron,cream,glass} from './kit';
-import {front} from './craft';
-import type {Geography} from '../geography';
-import {walk} from './ground';
+import {type Kit,iron,cream,glass} from './shared/kit';
+import {front} from './shared/craft';
+import type {Geography} from '../data/geography';
+import {walk} from './shared/ground';
 
 export function restaurantGrade(g:Geography){
  for(const id of [1150981910,1535833950])g.surfaceAreaIds?.add(id);

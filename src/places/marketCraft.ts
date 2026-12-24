@@ -1,4 +1,4 @@
-import {type Kit,cream,iron,oak} from './kit';
+import {type Kit,cream,iron,oak} from './shared/kit';
 
 const brass=0xc49652;
 

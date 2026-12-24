@@ -5,6 +5,7 @@ First run node scripts/prepare-details.mjs. Use an empty tile cache to rebuild
 from scratch. The raw files and generated NPZ rasters stay outside the project.
 """
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -69,7 +70,7 @@ custom.extend([[68.7,-279.4], [363,-376], [360,-369], [375,-338], [382,-330],
                [356,-136], [369,-143], [397,-162]])
 custom.extend([4+i*10.3, 179.6-i*.57] for i in range(9))
 jardin = (root/'src/places/jardinData.ts').read_text()
-custom.extend(json.loads(jardin.split('const trees:XY[]=')[1].split(';')[0]))
+custom.extend(json.loads(re.search(r'const trees:\s*XY\[\]\s*=([^;]*);', jardin)[1]))
 planted = cKDTree([p[:2] for p in custom])
 mapped = vegetation['trees']
 trunks = cKDTree(mapped)

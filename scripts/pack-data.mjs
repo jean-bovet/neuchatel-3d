@@ -9,12 +9,12 @@ import {stable} from './budgets.mjs';
 // Static preview hosts do not have to set Content-Encoding. The viewer
 // streams the compressed payload and retains the original files as fallback.
 const server=await createServer({configFile:false,server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
-const {grids,unpackGrid,unpackBuildings,unpackPlants}=await server.ssrLoadModule('/src/transport.ts');
+const {grids,unpackGrid,unpackBuildings,unpackPlants}=await server.ssrLoadModule('/src/data/transport.ts');
 await server.close();
 const prepare=process.argv.includes('--prepare');
 const root=prepare?'public':'dist';
 const manifest=JSON.parse(readFileSync(root+'/data/buildings-manifest.json'));
-const names=JSON.parse(readFileSync('src/packed.json','utf8'));
+const names=JSON.parse(readFileSync('src/data/packed.json','utf8'));
 if(prepare)mkdirSync('.generated/maps',{recursive:true});
 const dir=prepare?'.generated/maps':'dist/assets';
 const files=readdirSync(dir);

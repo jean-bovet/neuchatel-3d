@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,cream,stone,glass,iron} from './kit';
-import {sash} from './craft';
+import {type Kit,cream,stone,glass,iron} from './shared/kit';
+import {sash} from './shared/craft';
 
 const jaune=0xd5af73,shade=0x926940;
 // The openings, sculpture and stair profiles are interpretations within the

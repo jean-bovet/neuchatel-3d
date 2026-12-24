@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit,cream,stone,iron,glass,oak} from './kit';
+import {type Kit,cream,stone,iron,glass,oak} from './shared/kit';
 
 const brass=0xc9974c;
 const stripe=new T.PlaneGeometry(1,1.51).rotateX(.28-Math.PI/2);

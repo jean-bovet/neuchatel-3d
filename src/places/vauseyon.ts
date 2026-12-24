@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit,type P} from './kit';
+import {type Kit,type P} from './shared/kit';
 
 export function vauseyon(k:Kit){
  for(const road of k.g.roads){

@@ -1,7 +1,7 @@
 import {Box3,Vector3,type PerspectiveCamera} from 'three';
-import {front} from './craft';
+import {front} from './shared/craft';
 import {harbourDecks} from './harbour';
-import type {Kit} from './kit';
+import type {Kit} from './shared/kit';
 import {quayOffsets} from './portStages';
 
 // Reuse the marina's seeded moorings. The independently moving steamer

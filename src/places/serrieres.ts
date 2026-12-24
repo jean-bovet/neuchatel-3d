@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,glass,cream,stone,iron,oak} from './kit';
-import {front} from './craft';
+import {type Kit,glass,cream,stone,iron,oak} from './shared/kit';
+import {front} from './shared/craft';
 import {valley,railWalk} from './serrieresWater';
 import {millRoof,industrialBay} from './suchard';
 

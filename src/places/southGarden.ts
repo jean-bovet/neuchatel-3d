@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,iron,glass,oak,stone} from './kit';
-import {front} from './craft';
-import {banner} from './flags';
+import {type Kit,cream,iron,glass,oak,stone} from './shared/kit';
+import {front} from './shared/craft';
+import {banner} from './shared/flags';
 
 function windowCross(k:Kit,x:number,y:number,w:number,h:number,split=true){
  k.box([x,y,.134],[w+.314,h+.34,.241],stone);

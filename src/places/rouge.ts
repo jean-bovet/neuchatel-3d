@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {type Kit,type XY,cream,iron,oak} from './kit';
-import {front} from './craft';
-import {strip,walk} from './ground';
+import {type Kit,type XY,cream,iron,oak} from './shared/kit';
+import {front} from './shared/craft';
+import {strip,walk} from './shared/ground';
 import {postalClock} from './poste';
-import {desor,breguet} from './centralRoads';
+import {desor,breguet} from '../roads/centralRoads';
 
 const red=0xae4c35,rust=0x7e3026,light=0xd06b4d,slate=0x202c43;
 const faces=[

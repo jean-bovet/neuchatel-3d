@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,glass,iron,oak,stone} from './kit';
-import {front,sash} from './craft';
-import {sidewalk} from './ground';
+import {type Kit,cream,glass,iron,oak,stone} from './shared/kit';
+import {front,sash} from './shared/craft';
+import {sidewalk} from './shared/ground';
 
 const slate=0x494c4c,green=0x335348;
 

@@ -1,9 +1,9 @@
-import type {Geography} from '../geography';
-import {gradeUnderpasses} from '../rail';
+import type {Geography} from '../data/geography';
+import {gradeUnderpasses} from '../roads/rail';
 import {Box3,Group,InstancedMesh,Mesh,type Object3D,type PerspectiveCamera} from 'three';
-import {Kit,limestonePlaces,type Place,type PlaceFinishes,type Maker} from './kit';
+import {Kit,limestonePlaces,type Place,type PlaceFinishes,type Maker} from './shared/kit';
 import {gradeStreets} from './bellevaux';
-import {staticPlaces,type PreparedPlace} from './architecture';
+import {staticPlaces,type PreparedPlace} from './shared/architecture';
 import {cloister} from './cloister';
 import views from '../stages.json';
 
@@ -32,11 +32,11 @@ import {diesseTower} from './diesseTower';
 import {harbour,harbourTrees} from './harbour';
 import {harbourPilot} from './harbourPilot';
 import {harbourOverview,harbourRange} from './harbourOverview';
-import {phoneDetail} from './phoneDetail';
+import {phoneDetail} from './shared/phoneDetail';
 import {breakwater,breakwaterGround} from './breakwater';
 import {restaurant,cafebain,restaurantGrade} from './restaurant';
 import {galets} from './galets';
-import {stopSigns} from './streets';
+import {stopSigns} from '../roads/streets';
 import {dupeyrou,levelDuPeyrou} from './dupeyrou';
 import {prison,banneret} from './prison';
 import {osterwald,levelQuay} from './osterwald';
@@ -71,7 +71,7 @@ import {regional,clos} from './west';
 import {coteau} from './vines';
 import {borel,levelBorel} from './borel';
 import {littorail} from './littorail';
-import {gradeLittorail} from '../littorailRoute';
+import {gradeLittorail} from '../moving/littorailRoute';
 import {depot} from './depot';
 import {godet} from './godet';
 

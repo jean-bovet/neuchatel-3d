@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit,type XY,iron} from './kit';
+import {type Kit,type XY,iron} from './shared/kit';
 
 // The garden is outside the fine tiles. Interpolate the actual PlaneGeometry
 // triangles across the hillside, including the NE–SW diagonal in each cell.

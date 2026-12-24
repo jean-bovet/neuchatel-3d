@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit,glass,cream} from './kit';
+import {type Kit,glass,cream} from './shared/kit';
 
 // Place Pury 4. Axes fitted to the swissBUILDINGS3D wall endpoints.
 // The entrance projects 2.45 m beyond the wings. Local +z faces the square.

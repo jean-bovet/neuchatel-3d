@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,iron,cream,stone,glass} from './kit';
-import {front,sash} from './craft';
+import {type Kit,iron,cream,stone,glass} from './shared/kit';
+import {front,sash} from './shared/craft';
 
 const white=0xebece5,steel=0x46555b;
 export function beaulac(k:Kit){

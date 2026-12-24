@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {type Kit,iron,stone} from './kit';
-import {strip,walk} from './ground';
+import {type Kit,iron,stone} from './shared/kit';
+import {strip,walk} from './shared/ground';
 import {platform} from './puryPlatforms';
-import {puryLane} from './centralRoads';
+import {puryLane} from '../roads/centralRoads';
 export function pury(k:Kit){
  const road=0x757471,pale=0xc2b8a7;
  // Fill to the shop thresholds on both sides of the pavilion.

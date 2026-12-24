@@ -15,7 +15,7 @@ vegetation = json.loads((data/'vegetation.json').read_text())
 geo = json.loads((data/'geography.json').read_text())
 core = json.loads((data/'terrain-core.json').read_text())['terrain']
 buildings = json.loads((data/'buildings-manifest.json').read_text())['buildings']
-# Drawn half widths: src/terrain.ts, places/network.ts and places/paths.ts.
+# Drawn half widths: src/ground/terrain.ts, places/network.ts and places/paths.ts.
 half = dict(motorway=3.5, primary=3.5, secondary=3.5, tertiary=3, residential=2.63,
             service=1.7, unclassified=2.1, living_street=2.1, track=2.1, cycleway=1.5,
             path=.83, footway=1, pedestrian=1, steps=1, rail=2)

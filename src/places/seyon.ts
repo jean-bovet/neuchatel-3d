@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,stone,iron,glass,oak} from './kit';
-import {front,sash} from './craft';
-import {walk} from './ground';
+import {type Kit,cream,stone,iron,glass,oak} from './shared/kit';
+import {front,sash} from './shared/craft';
+import {walk} from './shared/ground';
 
 // Endpoints of street-facing swissBUILDINGS3D wall charts, with eave heights.
 // Shorter segments on long charts break the shopfronts into separate units.

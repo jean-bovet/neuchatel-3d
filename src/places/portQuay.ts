@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,cream,iron,oak} from './kit';
-import {front} from './craft';
+import {type Kit,cream,iron,oak} from './shared/kit';
+import {front} from './shared/craft';
 
 const linen=0xffefd0,green=0x175957,coral=0xb74732;
 

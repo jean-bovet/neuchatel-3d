@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,type XY,glass,cream,stone,iron,oak} from './kit';
-import {front,sash,cafe} from './craft';
-import {sidewalk,walk} from './ground';
+import {type Kit,type XY,glass,cream,stone,iron,oak} from './shared/kit';
+import {front,sash,cafe} from './shared/craft';
+import {sidewalk,walk} from './shared/ground';
 import {fanlight,terraceDetail} from './marketCraft';
 
 // Wall ends and eaves from the local building mesh. The painted woodwork,

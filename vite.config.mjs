@@ -22,7 +22,7 @@ export default defineConfig({
   enforce:'pre',
   configResolved(config){phoneDetail=config.env.VITE_PHONE_DETAIL==='1';},
   load(id){
-   if(!phoneDetail&&id.endsWith('/places/phoneDetail.ts'))
+   if(!phoneDetail&&id.endsWith('/places/shared/phoneDetail.ts'))
     return 'export const phoneDetail=undefined';
   }
  },{
@@ -33,7 +33,7 @@ export default defineConfig({
    // Only static GLSL literals. Leave interpolations, escaped strings and
    // exact-match shader replacement patterns untouched.
    if(id.includes('/src/')&&id.endsWith('.ts')){
-    const literal=/(const (?:fragmentDeclarations|wallColor|roofColor|glazing|groundCover|vegetatedGround|asphaltFinish|crossingPaint)\s*=\s*|fragmentShader\s*[:=]\s*|\.replace\('#include <\w+>',\s*)`([^`$\\]*)`/g;
+    const literal=/(const (?:fragmentDeclarations|wallColor|roofColor|glazing|groundCover|vegetatedGround|asphaltFinish|crossingPaint)\s*=\s*|fragmentShader\s*[:=]\s*|\.replace\(\s*'#include <\w+>',\s*)`([^`$\\]*)`/g;
     return {code:code.replace(literal,
      (_,prefix,source)=>prefix+JSON.stringify(compactShader(source))),map:null};
    }

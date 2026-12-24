@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,type XY,iron,cream} from './kit';
-import {front} from './craft';
-import type {Geography} from '../geography';
+import {type Kit,type XY,iron,cream} from './shared/kit';
+import {front} from './shared/craft';
+import type {Geography} from '../data/geography';
 
 const steel=0x39444a,concrete=0xbdb9ac;
 const edge:XY[]=[[-65,125],[-70,171],[-68,183],[-63,190],[-54,194],[-43,194],[104,186],[114,185]];

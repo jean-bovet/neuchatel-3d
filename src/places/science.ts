@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,type XY,glass,stone,cream,iron} from './kit';
-import {front,sash} from './craft';
+import {type Kit,type XY,glass,stone,cream,iron} from './shared/kit';
+import {front,sash} from './shared/craft';
 
 // Points sampled along the curved outer wall of the survey model.
 export const arc:XY[]=[[-22.39,13.93],[-15.41,18.55],[-9.32,20.6],[-4.01,21.25],[-.79,21.16],[4.48,20.23],[9.5,18.35],[14.08,15.58],[16.02,13.97]];

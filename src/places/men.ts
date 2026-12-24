@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,type XY,cream,stone,iron,glass} from './kit';
-import {front} from './craft';
-import {walk} from './ground';
+import {type Kit,type XY,cream,stone,iron,glass} from './shared/kit';
+import {front} from './shared/craft';
+import {walk} from './shared/ground';
 
 const plaster=0xeee7d7, limestone=0xd4c6ac, slate=0x37414f;
 

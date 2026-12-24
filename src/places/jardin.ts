@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {Kit,type XY,cream} from './kit';
-import {walk,strip} from './ground';
+import {Kit,type XY,cream} from './shared/kit';
+import {walk,strip} from './shared/ground';
 import {lawn,paths,trees,rows,benches,beds,pond} from './jardinData';
-import {fountainWater} from './fountain';
+import {fountainWater} from './shared/fountain';
 
 export function surface(k:Kit,ring:XY[],lift:number,tone:number,flowers=false,grass=ring===lawn){
  const points=ring.map(([x,z])=>new T.Vector2(x,z));

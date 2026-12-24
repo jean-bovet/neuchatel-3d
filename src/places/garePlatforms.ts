@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Kit,iron,cream,glass} from './kit';
+import {Kit,iron,cream,glass} from './shared/kit';
 
 export const halfGauge=.7175,railTop=50.436;
 const steel=0x686c68,blue=0x183971;

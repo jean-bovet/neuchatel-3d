@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,cream,iron,glass,oak} from './kit';
-import {front,sash} from './craft';
+import {type Kit,cream,iron,glass,oak} from './shared/kit';
+import {front,sash} from './shared/craft';
 export {ethno} from './men';
 
 const timber=0xce9b63,green=0x376661;

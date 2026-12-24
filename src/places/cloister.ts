@@ -1,4 +1,4 @@
-import {type Kit,stone,cream,iron,type XY} from './kit';
+import {type Kit,stone,cream,iron,type XY} from './shared/kit';
 import {BoxGeometry,CircleGeometry,IcosahedronGeometry,RingGeometry} from 'three';
 import {southGarden} from './southGarden';
 

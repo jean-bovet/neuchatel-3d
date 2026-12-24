@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit,cream,iron} from './kit';
+import {type Kit,cream,iron} from './shared/kit';
 import {passengerLaunch} from './landing';
 
 // Distances along the four mapped axes to their intersections with the quay.

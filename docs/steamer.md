@@ -29,7 +29,7 @@ six to fourteen seconds after stopping. See [reference notes](harbour-observatio
 
 ## Checks and cost
 
-Run `node --experimental-strip-types --test scripts/steamer.test.mjs`.
+Run `node --experimental-strip-types --test tests/unit/steamer.test.mjs`.
 The test samples every 50 ms against shoreline segments and projected
 triangles from both detailed and simplified harbour batches, including the
 launch and generated moorings. The padded rectangle extends 24.3 m forward,

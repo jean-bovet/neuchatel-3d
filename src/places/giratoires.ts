@@ -1,9 +1,9 @@
-import {roadCanvas} from '../phone';
+import {roadCanvas} from '../app/phone';
 import * as T from 'three';
-import {roadSheet} from './ground';
-import {Kit} from './kit';
-import {mazelCrossings} from './eastRoads';
-import {releaseImageAfterUpload} from '../releaseCopies';
+import {roadSheet} from './shared/ground';
+import {Kit} from './shared/kit';
+import {mazelCrossings} from '../roads/eastRoads';
+import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 
 // Keep green (a brightness reference) and coverage at marking resolution.
 // The colour differences vary less quickly. Average them over 2×2 pixels

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,iron,cream,stone,oak,glass} from './kit';
-import {front,sash,cafe} from './craft';
-import {walk} from './ground';
+import {type Kit,iron,cream,stone,oak,glass} from './shared/kit';
+import {front,sash,cafe} from './shared/craft';
+import {walk} from './shared/ground';
 
 // Survey 0D193F, western theatre wall. The two street segments meet at the
 // opening onto Rue Saint-Maurice. Leave the cross street and doorways clear.

@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {Kit,cream,iron,oak,stone} from './kit';
-import {front,terraceFront,sash} from './craft';
-import {strip} from './ground';
-import type {Geography} from '../geography';
+import {Kit,cream,iron,oak,stone} from './shared/kit';
+import {front,terraceFront,sash} from './shared/craft';
+import {strip} from './shared/ground';
+import type {Geography} from '../data/geography';
 
 export function marche(k:Kit){
  const sage=0x47645a,claret=0x843b36;

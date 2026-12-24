@@ -1,6 +1,6 @@
 import {PlaneGeometry,Shape,ShapeGeometry,SphereGeometry} from 'three';
-import {type Kit,type Maker,cream,stone,iron} from './kit';
-import {front} from './craft';
+import {type Kit,type Maker,cream,stone,iron} from './shared/kit';
+import {front} from './shared/craft';
 import {latin} from './latin';
 import {parcs,valangines} from './parcs';
 import {lemail} from './lemail';

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,stone,iron,oak,glass} from './kit';
-import {front,sash} from './craft';
-import {sidewalk,walk} from './ground';
+import {type Kit,cream,stone,iron,oak,glass} from './shared/kit';
+import {front,sash} from './shared/craft';
+import {sidewalk,walk} from './shared/ground';
 
 // Survey wall ends in local metres. Bay spacing, masonry and entry details
 // are interpretations. School references: cantonal reports 19.019 and 101.124.

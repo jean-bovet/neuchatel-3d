@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {Kit,cream,stone,iron,glass} from './kit';
-import type {Geography} from '../geography';
-import {front} from './craft';
-import {strip,walk} from './ground';
+import {Kit,cream,stone,iron,glass} from './shared/kit';
+import type {Geography} from '../data/geography';
+import {front} from './shared/craft';
+import {strip,walk} from './shared/ground';
 import {clockHands} from './poste';
 import {eastReturn,hall,shop,westClock,westHands} from './gareHall';
 import {cab,halfGauge,platforms,railTop} from './garePlatforms';
-import {platformAxes,stationAngle as angle} from '../rail';
-import type {XY} from './kit';
+import {platformAxes,stationAngle as angle} from '../roads/rail';
+import type {XY} from './shared/kit';
 
 const slate=0x495157,metal=0x817e74,white=0xeee9db;
 const stationYaw=Math.atan2(22.5,44.9);

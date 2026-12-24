@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,type XY,iron,cream,glass} from './kit';
-import {front} from './craft';
+import {type Kit,type XY,iron,cream,glass} from './shared/kit';
+import {front} from './shared/craft';
 import {landing} from './landing';
 import {portStage,quayOffsets} from './portStages';
 import {portQuay} from './portQuay';

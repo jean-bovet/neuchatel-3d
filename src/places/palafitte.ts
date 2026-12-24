@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,type XY,iron,glass} from './kit';
-import {front} from './craft';
+import {type Kit,type XY,iron,glass} from './shared/kit';
+import {front} from './shared/craft';
 
 // Hôtel Palafitte. Sources, measurements and guesses are listed in
 // docs/palafitte.md. Rear thresholds and orientations were traced on

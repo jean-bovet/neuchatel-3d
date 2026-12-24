@@ -1,0 +1,217 @@
+import {cityData,cityJson} from '../data/cityData';
+import * as THREE from 'three';
+import {createCityMaterial} from './buildingMaterials';
+import {facadeLayout,central} from './facadeLayout';
+import {chimneyStacks} from './chimneys';
+import type {CameraGround} from '../ground/cameraGround';
+import type {Geography} from '../data/geography';
+import {createLandmarks} from './landmarks';
+import {dressHouses,type District} from '../ground/district';
+import type {BuildingManifest,LandmarkRecord,MeshRange} from './buildingTypes';
+
+export const buildingNight={value:0};
+// The long narrow survey shells at the parvis, western rampart and Château
+// stair are masonry structures. Keep the survey triangles in the city batch.
+const ramparts=new Set([
+ 'ID_477FA45B-523D-4649-A58A-E745318B7620',
+ 'ID_FE97E6CD-2672-4A45-832E-CC998172FD1A',
+ 'ID_92D1257E-3EE9-4239-ADA8-111DAD784CF9'
+]);
+
+function seedFor(id:string){
+ let seed=2166136261;
+ for(const char of id)seed=Math.imul(seed^char.charCodeAt(0),16777619);
+ return (seed>>>0)/4294967295;
+}
+
+/** Shared measured buffers, with index ranges giving every landmark one owner. */
+function cityIndices(p:THREE.BufferAttribute,excluded:MeshRange[],ground:CameraGround,upright:boolean){
+ const index:number[]=[];let cursor=0;
+ for(const range of excluded.sort((a,b)=>a.firstVertex-b.firstVertex)){
+  while(cursor<range.firstVertex)index.push(cursor++);
+  cursor=range.firstVertex+range.vertexCount;
+ }
+ while(cursor<p.count)index.push(cursor++);
+ // Outside the centre, leave out triangles buried a metre or more. Look at
+ // the corners first, then every two metres: a street cut can bare the middle
+ // of a long wall. An upright triangle is highest along its sides, so skip
+ // its inside. The survey runs foundations 3 m down.
+ const v=p.array;
+ const visible=(i:number,steps:number)=>{
+  for(let a=0;a<=steps;a++)for(let b=0;b<=steps-a;b+=upright&&a&&steps-a||1){
+   const s=a/steps,t=b/steps,r=1-s-t;
+   const x=v[i]*r+v[i+3]*s+v[i+6]*t,z=v[i+2]*r+v[i+5]*s+v[i+8]*t;
+   if(central(x,z)||v[i+1]*r+v[i+4]*s+v[i+7]*t>ground.height(x,z)-1)return true;
+  }
+  return false;
+ };
+ const side=(a:number,b:number)=>Math.hypot(v[a]-v[b],v[a+2]-v[b+2]);
+ let keep=true;
+ return index.filter((i,n)=>{
+  if(n%3)return keep;
+  i*=3;
+  return keep=visible(i,1)||visible(i,Math.max(2,Math.ceil(Math.max(side(i,i+3),side(i+3,i+6),side(i,i+6))/2)));
+ });
+}
+
+export async function buildingData(){
+ const [data,buffer,landmarkData]:[BuildingManifest,ArrayBuffer,{landmarks:LandmarkRecord[]}]=await Promise.all([
+  cityJson<BuildingManifest>('/data/buildings-manifest.json'),
+  cityData('/data/buildings.bin').then(r=>{if(!r.ok)throw Error('Measured building geometry missing');return r.arrayBuffer();}),
+  cityJson<{landmarks:LandmarkRecord[]}>('/data/landmarks.json'),
+ ]);
+ return {data,buffer,landmarkData};
+}
+
+export function loadBuildings(district:District,geography:Geography,{data,buffer,landmarkData}:Awaited<ReturnType<typeof buildingData>>,ground:CameraGround){
+ const start=performance.now();
+ const group=new THREE.Group();
+ const geometry={} as Record<'walls'|'roofs',THREE.BufferGeometry>;
+ for(const [key,roof] of [['walls',false],['roofs',true]] as const){
+  const {positions,colors}=data.meshes[key],g=new THREE.BufferGeometry();
+  const position=new THREE.BufferAttribute(new Float32Array(buffer,positions.offset,positions.count),3);
+  g.setAttribute('position',position);
+  g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(buffer,colors.offset,colors.count),3,true));
+  // Only the wall material computes local elevation from the building base.
+  const base=roof?null:new Float32Array(position.count),seed=new Float32Array(position.count);
+  for(const building of data.buildings){
+   const range=building.meshes[key],end=range.firstVertex+range.vertexCount;
+   base?.fill(building.bounds[1],range.firstVertex,end);
+   seed.fill(ramparts.has(building.id)?-1:seedFor(building.id),range.firstVertex,end);
+   // Évole workshops and tram hall share one surveyed envelope.
+   if(building.id.startsWith('ID_9519AC9B'))seed.fill(roof?-7:-3,range.firstVertex,end);
+   if(/^ID_(C7349254|16E933C6|F44E2F2E)/.test(building.id))seed.fill(roof?-6:-3,range.firstVertex,end);
+   // Place Pury 4 has its own dressed elevations and a slate mansard.
+   if(building.id==='ID_111CACD1-FA5F-4C21-B6D0-63BE1BE5E9FC')
+    seed.fill(roof?-7:-3,range.firstVertex,end);
+   if(building.id.startsWith('ID_174B61'))seed.fill(-4,range.firstVertex,end);
+   // Glasshouses, campus and ice halls have no clay roof tiles.
+   if(roof&&/^ID_(A737FE|9AA414|BE4451|6EA468)/.test(building.id)){
+    seed.fill(-2,range.firstVertex,end);
+    const color=new THREE.Color(building.id.startsWith('ID_A737FE')?0x68928e:0x758288);
+    for(let i=range.firstVertex;i<end;i++)g.getAttribute('color').setXYZ(i,color.r,color.g,color.b);
+   }
+   if(roof&&building.id.startsWith('ID_BF5F17'))seed.fill(-4,range.firstVertex,end);
+   if(building.id.startsWith('ID_0932BD'))seed.fill(roof?-7:-9,range.firstVertex,end);
+   if(roof&&/^ID_(A7E2E4|C609B7|1AD7C9|2DCE24|DD62AC|DFB3DB|11A6F6|D1D33A)/.test(building.id))seed.fill(-6,range.firstVertex,end);
+   // The Beaux-Arts garden row has pale standing-seam and weathered metal roofs.
+   if(roof&&/^ID_(B93245|FF08AF|A62CF0|705325|251992|CF7F93|AC0EC8)/.test(building.id)){
+    const color=new THREE.Color(/^ID_(B93245|251992|CF7F93|AC0EC8)/.test(building.id)?0x78827b:0xb3ada4);
+    for(let i=range.firstVertex;i<end;i++)g.getAttribute('color').setXYZ(i,color.r,color.g,color.b);
+   }
+   if(building.id.startsWith('ID_A6268B')){
+    seed.fill(-3.25,range.firstVertex,end);
+    // The survey extrudes the roof opening right down to ground level.
+    // Recess only the inside wall faces to clear the covered grandstands.
+    if(!roof)for(let i=range.firstVertex;i<end;i+=3){
+     let inside=true;
+     for(let j=i;j<i+3;j++){
+      const x=position.getX(j)-1188.1,z=position.getZ(j)+520.4;
+      if(Math.abs(.9165*x-.4*z)>61||Math.abs(.4*x+.9165*z)>42)inside=false;
+     }
+     if(!inside)continue;
+     for(let j=i;j<i+3;j++){
+      const x=position.getX(j)-1188.1,z=position.getZ(j)+520.4;
+      const u=(.9165*x-.4*z)*1.2,v=(.4*x+.9165*z)*1.31;
+      position.setXYZ(j,1188.1+.9165*u+.4*v,position.getY(j),-520.4-.4*u+.9165*v);
+     }
+    }
+   }
+   // Freestanding stadium pylon, without residential windows.
+   if(building.id.startsWith('ID_8ADE60'))seed.fill(-8,range.firstVertex,end);
+   if(building.id.startsWith('ID_A0920B'))seed.fill(-7,range.firstVertex,end);
+   if(building.id.startsWith('ID_A1974A')){
+    if(roof)seed.fill(-7,range.firstVertex,end);
+    else for(let i=range.firstVertex;i<end;i+=3)
+     if(Math.min(position.getY(i),position.getY(i+1),position.getY(i+2))>24)seed.fill(-8,i,i+3);
+   }
+   if(roof&&/^(ID_454341|ID_2DC1AA|ID_D11301|ID_CC85CE)/.test(building.id))
+    seed.fill(-6,range.firstVertex,end);
+   if(building.id.startsWith('ID_A66844'))seed.fill(-5,range.firstVertex,end);
+   if(roof&&building.id.startsWith('ID_C05A1D')){
+    for(let i=range.firstVertex;i<end;i+=3)
+     if(Math.max(position.getY(i),position.getY(i+1),position.getY(i+2))<9)seed.fill(-5,i,i+3);
+   }
+   if(!roof&&building.id.startsWith('ID_6AF6CE')){
+    for(let i=range.firstVertex;i<end;i+=3){
+     if(Math.max(position.getY(i),position.getY(i+1),position.getY(i+2))>22.9)
+      seed.fill(-2.25,i,i+3);
+    }
+   }
+   // The survey joins the mast tip to the tower corners. The separate
+   // octagonal lantern and mast in poste.ts retain its measured summit.
+   if(roof&&building.id.startsWith('ID_6AF6CE')){
+    for(let i=range.firstVertex;i<end;i++)if(position.getY(i)>40)position.setY(i,35.75);
+   }
+   if(!roof&&building.id.startsWith('ID_1FE475'))seed.fill(-3,range.firstVertex,end);
+   if(/^ID_(A091AA|A27E0C)/.test(building.id))seed.fill(roof?-6:-3,range.firstVertex,end);
+   if(roof&&/^ID_(C05A1D|2990DE)/.test(building.id))seed.fill(-7,range.firstVertex,end);
+   if(building.id.startsWith('ID_204BD7')){
+    // Preserve the windows on the adjoining house in the same survey mesh.
+    for(let i=range.firstVertex;i<end;i+=3){
+     let x=0,z=0;
+     for(let j=i;j<i+3;j++){
+      x+=(position.getX(j)+33.027)/3;
+      z+=(position.getZ(j)+140.651)/3;
+     }
+     if(Math.max(Math.abs(.7325*x-.6809*z),Math.abs(.6809*x+.7325*z))<3.41)
+      seed.fill(roof?-7:-3,i,i+3);
+    }
+   }
+   if(roof&&building.id.startsWith('ID_2C5CB9')){
+    for(let i=range.firstVertex;i<end;i++)g.getAttribute('color').setXYZ(i,.155,.066,.044);
+   }
+   if(!roof&&building.id.startsWith('ID_2C5CB9')){
+    for(let i=range.firstVertex;i<end;i+=3)
+     if(position.getZ(i)>-69.5&&position.getX(i)>-10.5)seed.fill(-3,i,i+3);
+   }
+  }
+  // Only suppress the painted windows on triangles with matching 3D details.
+  if(!roof)for(const house of district.houses)for(const chart of house.charts){
+   for(const first of chart.triangles)seed.fill(-2,first,first+3);
+  }
+  if(base)g.setAttribute('aBuildingBase',new THREE.BufferAttribute(base,1));
+  g.setAttribute('aBuildingSeed',new THREE.BufferAttribute(seed,1));
+  if(!roof){
+   const layoutStart=performance.now();
+   const layout=facadeLayout(geography,ground,data.buildings,position,seed);
+   performance.measure('city-facades',{start:layoutStart});
+   g.setAttribute('uv',new THREE.BufferAttribute(layout.uv,2));
+   g.setAttribute('facadeExtent',new THREE.BufferAttribute(layout.bounds,2));
+  }
+  g.computeVertexNormals();geometry[key]=g;
+  const city=new THREE.BufferGeometry();
+  for(const [name,attribute] of Object.entries(g.attributes))city.setAttribute(name,attribute);
+  city.setIndex(cityIndices(position,landmarkData.landmarks.map(l=>l.meshes[key]),ground,!roof));
+  const mesh=new THREE.Mesh(city,createCityMaterial(roof,buildingNight));
+  mesh.name=`city-${key}`;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+ }
+ const landmarks=performance.now();
+ performance.measure('city-shells',{start,end:landmarks});
+ const monuments=createLandmarks(landmarkData.landmarks,geometry,buildingNight);
+ group.add(monuments.group);
+ const houses=performance.now();
+ performance.measure('city-landmarks',{start:landmarks,end:houses});
+ const joinery=dressHouses(district,buildingNight);
+ group.add(joinery.group);
+ const chimneys=performance.now();
+ performance.measure('city-joinery',{start:houses,end:chimneys});
+ const stacks=chimneyStacks(data.buildings,geometry.roofs,new Set([...district.houses,...landmarkData.landmarks].map(item=>item.id)));
+ stacks.computeBoundingBox();
+ group.add(stacks);
+ performance.measure('city-chimneys',{start:chimneys});
+ group.userData.landmarks=landmarkData.landmarks;
+ group.userData.count=data.buildings.length;
+ function updateTrim(camera:THREE.PerspectiveCamera,maximum:boolean){
+  // Half the view height in metres at each batch. Use the main camera
+  // throughout reflection and shadow passes, with a 10% return band.
+  const scale=1/camera.projectionMatrix.elements[5];
+  joinery.updateTrim(camera,maximum,scale);
+  stacks.visible=maximum||stacks.boundingBox!.distanceToPoint(camera.position)*scale<(stacks.visible?390:351);
+  for(const {detail,center} of monuments.fittings){
+   const distance=center.distanceTo(camera.position);
+   detail.visible=distance<850&&(maximum||distance*scale<(detail.visible?300:270));
+  }
+ }
+ return {group,updateTrim};
+}

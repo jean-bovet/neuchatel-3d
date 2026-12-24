@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {Kit,cream,stone,iron,glass,type XY} from './kit';
-import {cafe,front,sash} from './craft';
+import {Kit,cream,stone,iron,glass,type XY} from './shared/kit';
+import {cafe,front,sash} from './shared/craft';
 
 const ochre=0xdab474, slate=0x50545b;
 

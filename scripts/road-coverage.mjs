@@ -80,13 +80,13 @@ const server=await createServer({configFile:false,appType:'custom',
  server:{middlewareMode:true,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
 try{
  const load=name=>server.ssrLoadModule('/src/'+name+'.ts');
- const {loadDistricts,sampleHeight}=await load('geography');
+ const {loadDistricts,sampleHeight}=await load('data/geography');
  const {gradePlaces}=await load('places/index');
  const {westStreets}=await load('places/west');
  const {vineyardPaths}=await load('places/vines');
- const {centralStreets,terreaux,ecluse}=await load('places/streets');
+ const {centralStreets,terreaux,ecluse}=await load('roads/streets');
  const {godetSurface}=await load('places/godet');
- const {createRoads}=await load('terrain');
+ const {createRoads}=await load('ground/terrain');
  // Follow main.ts up to createRoads. Only custom surface registrations
  // matter here. No GPU, decoded images or actual canvas pixels are needed.
  await loadDistricts(g,json);
@@ -110,9 +110,9 @@ try{
  terreaux(g);
  ecluse(g);
  godetSurface(g);
- const {CameraGround}=await load('cameraGround');
- const {groundCuts,gradedGround}=await load('groundCuts');
- const {roadCuts,cutPositions,railCut,cutting,eastCut}=await load('rail');
+ const {CameraGround}=await load('ground/cameraGround');
+ const {groundCuts,gradedGround}=await load('ground/groundCuts');
+ const {roadCuts,cutPositions,railCut,cutting,eastCut}=await load('roads/rail');
  const refined=new CameraGround();
  // Register the same surfaces, in the same order, as the viewer.
  function register(t,core){
@@ -140,7 +140,7 @@ try{
  // A tunnel tag alone used to pass the audit even when no road was drawn.
  // Check the emitted surface, clear opening and supporting slab separately.
  const bridges=roads.getObjectByName('Railway bridges and portals');
- const {westBridges}=await load('places/westBridges');
+ const {westBridges}=await load('roads/westBridges');
  const decks=westBridges(g,ground);
  // Both branches must reach the top of the Tivoli abutment. The
  // district floor at Battieux is about six metres below the deck.

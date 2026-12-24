@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {champ,port} from '../littorailRoute';
-import {iron,type Kit,type P} from './kit';
+import {champ,port} from '../moving/littorailRoute';
+import {iron,type Kit,type P} from './shared/kit';
 
 type Section=(offset:number,rise:number)=>P;
 const concrete=0xaca99f,cap=0xd1ccba,paving=0x817e76,rail=0x4a5856;

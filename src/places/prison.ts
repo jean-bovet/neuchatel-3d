@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {type Kit,cream,iron,stone,glass,oak} from './kit';
-import {front,basin,terraceFront,sash} from './craft';
-import {fountainWater} from './fountain';
-import {banner} from './flags';
-import {strip} from './ground';
+import {type Kit,cream,iron,stone,glass,oak} from './shared/kit';
+import {front,basin,terraceFront,sash} from './shared/craft';
+import {fountainWater} from './shared/fountain';
+import {banner} from './shared/flags';
+import {strip} from './shared/ground';
 
 export function prison(k:Kit){
  k.post([-209.1,62.31,-82.31],.079,.043,8.56,iron,8);

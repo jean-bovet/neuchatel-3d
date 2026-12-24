@@ -79,7 +79,7 @@ export const fail=message=>failures.push(message);
 export function report(name){
  if(update&&!failures.length){save();console.log(name,'budgets recorded in',path);return;}
  for(const line of loose)console.log('Can tighten ·',line);
- if(loose.length)console.log('Tighten with: node scripts/'+name+'.mjs --update');
+ if(loose.length)console.log('Tighten with: node '+(name==='check-budgets'?'scripts/':'tests/browser/')+name+'.mjs --update');
  if(failures.length){
   console.error(failures.join('\n'));
   console.error(`${failures.length} budget failure(s). Fix the regression, or record a justified new limit with --update.`);

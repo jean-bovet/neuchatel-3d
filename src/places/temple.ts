@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,stone,glass,oak,iron} from './kit';
-import {front} from './craft';
-import {strip} from './ground';
+import {type Kit,cream,stone,glass,oak,iron} from './shared/kit';
+import {front} from './shared/craft';
+import {strip} from './shared/ground';
 
 export function temple(k:Kit){
  const limestone=0xd3aa69,copper=0x589189;

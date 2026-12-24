@@ -8,12 +8,12 @@ import assert from 'node:assert/strict';
 const read=name=>JSON.parse(readFileSync('public/data/'+name+'.json','utf8'));
 const server=await createServer({configFile:false,appType:'custom',server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
 try{
- const {loadDistricts}=await server.ssrLoadModule('/src/geography.ts');
+ const {loadDistricts}=await server.ssrLoadModule('/src/data/geography.ts');
  const {gradePlaces,makePlace,own,places:views,preparedPlaces}=await server.ssrLoadModule('/src/places/index.ts');
- const {unpackArchitecture}=await server.ssrLoadModule('/src/places/architecture.ts');
+ const {unpackArchitecture}=await server.ssrLoadModule('/src/places/shared/architecture.ts');
  for(const id in own)assert.notEqual(views.some(view=>view.id===id),!!own[id].target,
   id+'-place.ts needs either a view in stages.json with the same id or its own target, not both');
- const {packColors,packNormals}=await server.ssrLoadModule('/src/vertexStorage.ts');
+ const {packColors,packNormals}=await server.ssrLoadModule('/src/rendering/vertexStorage.ts');
  assert.deepEqual(packNormals(Float32Array.of(-1,-.25,0,.25,1)),Int16Array.of(-32767,-8192,0,8192,32767));
  assert.deepEqual(packColors(Float32Array.of(0,.5,1)),Uint16Array.of(0,32768,65535));
  for(const value of [-.1,1.32]){
@@ -164,7 +164,7 @@ try{
  }
 
  if(process.env.VITE_PHONE_DETAIL==='1'){
-  const {generateDetail}=await server.ssrLoadModule('/src/places/generateDetail.ts');
+  const {generateDetail}=await server.ssrLoadModule('/src/places/shared/generateDetail.ts');
   for(const id of ['osterwald','esplanade']){
    const {place,transfer}=generateDetail(id);
    const transferred=structuredClone(place,{transfer});

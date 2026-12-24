@@ -8,8 +8,8 @@ subshell with the harbour pilot and landmark shaders disabled.
 (
   export VITE_PHONE_DETAIL=1 VITE_PHONE_SKIES=1
   npm run build && npm test &&
-    node scripts/check-phone-skies.mjs &&
-    node scripts/check-phone-detail-recovery.mjs
+    node tests/browser/check-phone-skies.mjs &&
+    node tests/browser/check-phone-detail-recovery.mjs
 )
 ```
 

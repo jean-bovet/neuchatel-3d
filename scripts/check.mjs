@@ -3,7 +3,7 @@
 import {spawnSync} from 'node:child_process';
 import {existsSync,readdirSync} from 'node:fs';
 
-const tests=readdirSync('scripts').filter(name=>name.endsWith('.test.mjs')).map(name=>'scripts/'+name);
+const tests=readdirSync('tests/unit').map(name=>'tests/unit/'+name);
 const node=process.execPath;
 const python=['.venv/bin/python','.venv/Scripts/python.exe'].find(existsSync);
 // The other validate-*.py scripts compare with raw survey files that are not in the repository.

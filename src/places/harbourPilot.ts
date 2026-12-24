@@ -1,7 +1,7 @@
 import {Box3,BufferAttribute,Frustum,Group,InstancedMesh,Matrix4,Mesh,Quaternion,Vector3,type Object3D,type PerspectiveCamera} from 'three';
-import type {Geography} from '../geography';
-import type {PreparedPlace} from './architecture';
-import {Kit,type PlaceFinishes} from './kit';
+import type {Geography} from '../data/geography';
+import type {PreparedPlace} from './shared/architecture';
+import {Kit,type PlaceFinishes} from './shared/kit';
 import {harbourOverview} from './harbourOverview';
 
 // Attribute and index storage, including the capacity of the instanced rocks.
@@ -86,7 +86,7 @@ export function harbourPilot(g:Geography,parent:Object3D,night:{value:number},po
    performance.measure('harbour-failed',{start});
   }
   try{
-   const task=worker=new Worker(new URL('./architectureWorker.ts',import.meta.url),{type:'module',name:'harbour'});
+   const task=worker=new Worker(new URL('./shared/architectureWorker.ts',import.meta.url),{type:'module',name:'harbour'});
    timer=window.setTimeout(fail,8000);
    task.onerror=e=>{e.preventDefault();if(worker===task)fail();};
    task.onmessageerror=()=>{if(worker===task)fail();};

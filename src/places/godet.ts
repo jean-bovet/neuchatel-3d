@@ -1,10 +1,10 @@
-import {roadCanvas} from '../phone';
-import {floatNormals} from '../vertexStorage';
+import {roadCanvas} from '../app/phone';
+import {floatNormals} from '../rendering/vertexStorage';
 import * as T from 'three';
-import {type Geography} from '../geography';
-import {mappedSheet} from './streets';
+import {type Geography} from '../data/geography';
+import {mappedSheet} from '../roads/streets';
 import {along} from './borel';
-import {type XY,Kit,iron} from './kit';
+import {type XY,Kit,iron} from './shared/kit';
 
 const quay:XY[]=[[-353,54.1],[-338.8,48.7],[-329.4,45.6],[-313.2,41.3],[-299.4,38.3],[-286.5,35.4],[-268.6,32.4],[-247.9,30],[-227.9,29.1],[-216,29.1],[-205.8,30.1],[-182.6,34.6],[-162.4,39.9],[-140.2,48.9],[-62.1,83.2],[-60.2,84]];
 const service:XY[]=[[-311.3,16.2],[-303.1,21.6],[-299.6,22.2],[-295.2,23],[-275.3,20.4],[-236,15.2],[-203.9,16.4],[-186.7,18.1],[-166.1,23.3],[-139.4,33.9],[-134.3,35.9],[-60.2,69.7],[-53.1,70]];

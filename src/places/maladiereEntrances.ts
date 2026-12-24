@@ -1,5 +1,5 @@
 import * as T from 'three';
-import type {Kit} from './kit';
+import type {Kit} from './shared/kit';
 
 const graphite = 0x283039;
 const aluminium = 0xabb3b8;

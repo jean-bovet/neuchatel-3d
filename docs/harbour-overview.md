@@ -32,7 +32,7 @@ surfaces. Fine features can still change at the switch.
 
 ## Check
 
-Run `node scripts/check-harbour-overview.mjs` after the default production
+Run `node tests/browser/check-harbour-overview.mjs` after the default production
 build. It forces uncompressed ground recovery and checks the phone approach,
 departure, reversal and idle expiry. The independent pack pilot stays optional.
 

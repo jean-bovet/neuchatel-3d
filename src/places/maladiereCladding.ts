@@ -1,4 +1,4 @@
-import type {Kit} from './kit';
+import type {Kit} from './shared/kit';
 import {roof} from './maladiereRoof';
 
 const aluminium = 0xabb3b8;

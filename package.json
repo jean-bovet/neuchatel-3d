@@ -5,17 +5,20 @@
   "type": "module",
   "scripts": {
     "benchmark:loading": "node scripts/benchmark-loading.mjs",
-    "test:find": "node scripts/check-find.mjs",
-    "test:location": "node --experimental-strip-types --test scripts/location.test.mjs && node scripts/check-location.mjs",
+    "test:find": "node tests/browser/check-find.mjs",
+    "test:location": "node --experimental-strip-types --test tests/unit/location.test.mjs && node tests/browser/check-location.mjs",
     "benchmark:navigation": "node scripts/benchmark-navigation.mjs",
     "predev": "node scripts/attribution.mjs && node scripts/prepare-details.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc && vite build",
     "postbuild": "node scripts/pack-data.mjs",
     "prebuild": "node scripts/attribution.mjs && node scripts/prepare-details.mjs && node scripts/pack-data.mjs --prepare",
-    "test": "node --experimental-strip-types --test scripts/phone-*.test.mjs scripts/rail.test.mjs scripts/littorail.test.mjs scripts/steamer.test.mjs scripts/whats-new.test.mjs && node scripts/check-budgets.mjs && node scripts/check-packed.mjs && node scripts/check-performance.mjs && node scripts/check-map.mjs && node scripts/check-languages.mjs && npm run test:location && npm run test:find && node scripts/check-parcs.mjs && node scripts/check-walks.mjs",
+    "test": "node tests/run.mjs",
+    "test:unit": "node --experimental-strip-types --test \"tests/unit/*.test.mjs\"",
+    "test:options": "node tests/run-options.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "lint": "biome lint",
+    "format": "biome format --write",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {

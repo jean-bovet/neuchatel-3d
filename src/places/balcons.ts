@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {Kit,cream,iron,stone,type XY} from './kit';
-import {front,sash} from './craft';
-import {strip,walk} from './ground';
+import {Kit,cream,iron,stone,type XY} from './shared/kit';
+import {front,sash} from './shared/craft';
+import {strip,walk} from './shared/ground';
 
 // Endpoints of the lake-facing survey planes, their eaves and projecting bays.
 const row=[

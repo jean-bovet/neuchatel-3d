@@ -1,5 +1,5 @@
 import {BufferGeometry,Float32BufferAttribute} from 'three';
-import {type Kit,type XY,type P,iron,stone} from './kit';
+import {type Kit,type XY,type P,iron,stone} from './shared/kit';
 
 // Interpolate both edges independently across the hillside.
 function path(k:Kit,points:XY[],width:number){

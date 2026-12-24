@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,stone,cream,oak,glass,iron} from './kit';
-import {front,sash} from './craft';
+import {type Kit,stone,cream,oak,glass,iron} from './shared/kit';
+import {front,sash} from './shared/craft';
 
 // Endpoints follow the surveyed elevations. The frames and reliefs are
 // visual estimates from the references listed in the project guide.

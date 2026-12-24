@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,cream,iron,stone,oak,glass,type XY} from './kit';
-import {front,sash} from './craft';
-import {walk,sidewalk} from './ground';
+import {type Kit,cream,iron,stone,oak,glass,type XY} from './shared/kit';
+import {front,sash} from './shared/craft';
+import {walk,sidewalk} from './shared/ground';
 import {seyonWalls} from './seyon';
 import {balconies,shopBay} from './puryShops';
 

@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {Kit,iron,type XY} from './kit';
-import type {Geography} from '../geography';
+import {Kit,iron,type XY} from './shared/kit';
+import type {Geography} from '../data/geography';
 
 // West to east along the shared path, then along the water line.
 const path:XY[]=[[-326.3,61.9],[-315.9,58.9],[-306.7,56.5],[-295.6,54.4],[-286.4,53],[-277.2,51.8],[-256.4,49.4],[-243.6,47.8],[-233.6,47],[-222.6,46.9],[-210.7,47.5],[-198.3,49.1],[-185.1,51.6],[-170.6,55.7],[-156.3,61],[-142.8,66.9],[-131.4,72.8],[-117.4,80.7]];

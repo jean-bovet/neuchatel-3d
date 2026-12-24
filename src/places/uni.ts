@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {Kit,stone,cream,iron,oak,glass} from './kit';
-import {sash} from './craft';
+import {Kit,stone,cream,iron,oak,glass} from './shared/kit';
+import {sash} from './shared/craft';
 
 const yellow=0xe4bd80,light=0xefd6a6,slate=0x45464a;
 

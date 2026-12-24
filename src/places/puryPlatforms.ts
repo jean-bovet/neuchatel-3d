@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {type Kit,type XY,cream,iron,glass} from './kit';
-import {strip} from './ground';
+import {type Kit,type XY,cream,iron,glass} from './shared/kit';
+import {strip} from './shared/ground';
 
 function bus(k:Kit,x:number,z:number,yaw:number){
  const white=0xeeeeda,lime=0x9fba40;

@@ -1,4 +1,4 @@
-import {Kit,iron,cream} from './kit';
+import {Kit,iron,cream} from './shared/kit';
 
 // Use the same projected street texture as the adjoining roads. The centre
 // line follows OSM ways 24515447, 44032712 and 44032714.

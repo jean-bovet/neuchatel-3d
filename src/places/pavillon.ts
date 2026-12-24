@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {type Kit,type XY,iron,glass,stone,cream} from './kit';
-import {front,sash,terraceFront,cafe} from './craft';
-import {strip} from './ground';
+import {type Kit,type XY,iron,glass,stone,cream} from './shared/kit';
+import {front,sash,terraceFront,cafe} from './shared/craft';
+import {strip} from './shared/ground';
 
 const metal=0x405954,trim=0x9ba88a;
 function glazing(k:Kit,points:XY[],top:number,colour:number){

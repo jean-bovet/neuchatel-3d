@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {Kit,cream,iron,type XY} from './kit';
-import type {Geography} from '../geography';
-import {front} from './craft';
-import {walk} from './ground';
+import {Kit,cream,iron,type XY} from './shared/kit';
+import type {Geography} from '../data/geography';
+import {front} from './shared/craft';
+import {walk} from './shared/ground';
 
 // Simplified upper roof contours from the local swissBUILDINGS3D triangles.
 const roofs:[string,number,XY[]][]=[

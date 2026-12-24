@@ -1,7 +1,7 @@
-import {Kit,type XY,iron,stone,oak,cream,glass} from './kit';
-import {cafe} from './craft';
+import {Kit,type XY,iron,stone,oak,cream,glass} from './shared/kit';
+import {cafe} from './shared/craft';
 import {shoppingStreet} from './seyon';
-import {walk} from './ground';
+import {walk} from './shared/ground';
 
 // Both sides use the eaves and wall endpoints in the survey. The optional
 // last value selects shop details, keeping the terrace clear of awnings.

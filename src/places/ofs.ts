@@ -1,6 +1,6 @@
-import {Kit,type XY} from './kit';
-import {front} from './craft';
-import {strip,walk} from './ground';
+import {Kit,type XY} from './shared/kit';
+import {front} from './shared/craft';
+import {strip,walk} from './shared/ground';
 
 const frame=0x233944,metal=0x5d787f;
 const corners:XY[]=[[675.8,-721.2],[702.5,-734.7],[706.5,-728.9],[710,-722],[693.3,-713.5],[677.6,-710.8]];

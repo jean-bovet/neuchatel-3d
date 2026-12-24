@@ -1,4 +1,4 @@
-import type {Kit} from './kit';
+import type {Kit} from './shared/kit';
 import {maladiereCladding} from './maladiereCladding';
 import {maladiereEntrance} from './maladiereEntrances';
 import {maladiereRoof} from './maladiereRoof';

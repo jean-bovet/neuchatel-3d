@@ -1,6 +1,6 @@
 import * as T from 'three';
-import type {Kit} from './kit';
-import {unitBox} from './batch';
+import type {Kit} from './shared/kit';
+import {unitBox} from './shared/batch';
 
 const graphite = 0x283039;
 const aluminium = 0xabb3b8;

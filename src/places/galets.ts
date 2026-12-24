@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {type Kit} from './kit';
-import {front} from './craft';
-import {walk} from './ground';
+import {type Kit} from './shared/kit';
+import {front} from './shared/craft';
+import {walk} from './shared/ground';
 import {beachPark} from './jeunesRives';
-import type {XY} from './kit';
+import type {XY} from './shared/kit';
 
 // Lake edge and the corresponding top of the graded beach.
 const strips=[

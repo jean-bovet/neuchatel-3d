@@ -8,7 +8,7 @@ The follow-up below schedules shader requests earlier.
 ## Reproduce
 
 Run `npm ci`, then `VITE_PHONE_SKIES=1 npm run build`,
-`VITE_PHONE_SKIES=1 npm test` and `node scripts/check-phone-skies.mjs`.
+`VITE_PHONE_SKIES=1 npm test` and `node tests/browser/check-phone-skies.mjs`.
 Restore the default with `npm run build` and verify with `npm test`.
 Only production phones use the compact panoramas. Keep the port pilot and
 landmark shader experiment off. The build converts the three CC0 Poly Haven
@@ -169,8 +169,8 @@ programs against a limit of 52, up from 49. The enabled script at 4228e8f was
 ## Combined build with context recovery
 
 The local merge of 627890a and 3b53e45 keeps compact skies off by default.
-Run the commands above for each build, plus `node scripts/check-restoration.mjs`
-for both and `node --test scripts/*.test.mjs` for deterministic checks.
+Run the commands above for each build, plus `node tests/browser/check-restoration.mjs`
+for both and `npm run test:unit` for deterministic checks.
 The compact sky check also holds a panorama request across WebGL loss.
 It finishes the request during loss and after restoration in separate visits.
 Both must recover lighting and redraw without refetching either panorama.
