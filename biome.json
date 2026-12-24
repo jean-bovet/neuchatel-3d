@@ -1,6 +1,6 @@
 {
  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
- "files": { "includes": ["src/**/*.ts", "scripts/**/*.mjs", "tests/**/*.mjs", "*.mjs"] },
+ "files": { "includes": ["src/**/*.ts", "scripts/**/*.mjs", "tests/**/*.mjs", "*.mjs", "!!.claude"] },
  "linter": {
   "rules": {
    "preset": "none",
