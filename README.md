@@ -33,6 +33,8 @@ It runs in English, French, German and Italian, following the browser language.
 
 [Jean Bovet](https://jean-bovet.ch/) created it with the help of two AI coding models, GPT Astra 6.3 from OpenAI and Claude from Anthropic. Jean chose the places and compared each view with the real city. The code was written with the models.
 
+[Progress](docs/progress.md) shows where the project stands: open work, streets checked and what shipped lately.
+
 ## Run locally
 
 Use Node.js 22.12+ and a browser with WebGL 2. The city data is included.
