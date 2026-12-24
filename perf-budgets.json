@@ -1,4 +1,19 @@
 {
+ "caps": {
+  "Built file bytes": {
+   "data/geography.json": 3368097
+  },
+  "Render · desktop · lake": {
+   "triangles": 12368364
+  },
+  "Render · phone · lake": {
+   "triangles": 4743923,
+   "geometryBytes": 220749594
+  },
+  "Render · phone · panorama": {
+   "geometryBytes": 220749594
+  }
+ },
  "build": {
   "bytes": {
    "NOTICES.txt": 9529,
@@ -8,12 +23,12 @@
    "assets/belfast_sunset_puresky_2k.hdr": 4654469,
    "assets/bellevaux.json.pack": 25458,
    "assets/benchmark.js": 3166,
-   "assets/buildings-manifest.json.pack": 255287,
+   "assets/buildings-manifest.json.pack": 242000,
    "assets/buildings.bin.pack": 2107462,
    "assets/distant-heights.bin.pack": 1717329,
    "assets/distant-water-mask.bin.pack": 728,
    "assets/district.json.pack": 8852,
-   "assets/geography.json.pack": 502003,
+   "assets/geography.json.pack": 335000,
    "assets/ground.bin": 4308138,
    "assets/ground.pack": 2403387,
    "assets/hill-heights.bin.pack": 181520,
@@ -21,15 +36,15 @@
    "assets/historic-surfaces.json.pack": 2559,
    "assets/hochberg-gabd.jpg": 1262489,
    "assets/index.css": 17447,
-   "assets/index.js": 1475946,
+   "assets/index.js": 1479000,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
-   "assets/landmarks.json.pack": 93232,
+   "assets/landmarks.json.pack": 89000,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
    "assets/roulant.json.pack": 26178,
    "assets/serrieres.json.pack": 24356,
    "assets/shore-distance.bin.pack": 42528,
    "assets/terrain-core.json.pack": 157615,
-   "assets/terrainWorker.js": 95713,
+   "assets/terrainWorker.js": 85515,
    "assets/trains.js": 5000,
    "assets/vauseyon.json.pack": 26449,
    "assets/vegetation.json.pack": 310207,
@@ -48,7 +63,7 @@
    "data/district.json": 29951,
    "data/evole.webp": 287736,
    "data/gare.jpg": 333778,
-   "data/geography.json": 3302056,
+   "data/geography.json": 3342000,
    "data/hill-heights.bin": 218870,
    "data/hill-paving.png": 59023,
    "data/hill.json": 17591,
@@ -69,7 +84,7 @@
    "data/vauseyon.webp": 920489,
    "data/vegetation.json": 1761835,
    "index.html": 7606,
-   "map-source.json": 13387720,
+   "map-source.json": 13600000,
    "phone/assets/hochberg-gabd.webp": 167444,
    "phone/data/bellevaux.webp": 316819,
    "phone/data/centre.webp": 179372,
@@ -95,7 +110,7 @@
    "places/portal.webp": 2699,
    "places/roofs.webp": 15635,
    "share.jpg": 199077,
-   "whats-new.html": 4350,
+   "whats-new.html": 4140,
    "whats-new.json": 5300,
    "(total)": 101927214
   },
@@ -104,8 +119,8 @@
    "assets/benchmark.js": 1685,
    "assets/index.css": 4752,
    "assets/index.js": 513700,
-   "assets/terrainWorker.js": 29074,
-   "assets/trains.js": 2700,
+   "assets/terrainWorker.js": 24822,
+   "assets/trains.js": 2580,
    "credits.html": 5832,
    "index.html": 3300,
    "whats-new.html": 2120
@@ -269,7 +284,7 @@
   "desktop": {
    "lake": {
     "drawCalls": 947,
-    "triangles": 12125848,
+    "triangles": 12345000,
     "geometries": 363,
     "textures": 76,
     "programs": 78,
@@ -289,7 +304,7 @@
   "phone": {
    "lake": {
     "drawCalls": 221,
-    "triangles": 4650905,
+    "triangles": 4675000,
     "geometries": 132,
     "textures": 33,
     "programs": 49,

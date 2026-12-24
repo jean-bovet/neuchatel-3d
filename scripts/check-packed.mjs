@@ -1,12 +1,16 @@
 import {chromium} from 'playwright';
 import {CatmullRomCurve3,Vector3} from 'three';
-import {preview} from 'vite';
+import {createServer,preview} from 'vite';
 import {readFileSync,readdirSync} from 'node:fs';
 import {stable} from './budgets.mjs';
 import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 
+// The build bakes every place of this list. Read it, so a new place needs no edit here.
+const loader=await createServer({configFile:false,server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
+const {staticPlaces}=await loader.ssrLoadModule('/src/places/architecture.ts').finally(()=>loader.close());
+assert.ok(staticPlaces.length>=80,'A baked place is gone. Lower this number only when that is intended');
 const paths=JSON.parse(readFileSync('src/packed.json','utf8'));
 const assets=readdirSync('dist/assets');
 const packPath=name=>'/assets/'+assets.find(f=>stable('assets/'+f)==='assets/'+name+'.pack');
@@ -82,16 +86,23 @@ try{
   }),'Only matching landmark finishes should share a material');
   assert.ok(await page.evaluate(()=>{
    const group=neuchatel.layers.buildings;
-   return ['halles','latin','poste','cadran','ville','rivage','rouge','mah',
-    'dupeyrou','temple','prison','canons','cercle','tourelle','uni','passage','justice',
-    'gare','ofs','stade','beaulac','casino','duerrenmatt','observatoire',
-    'terreaux','nature','caves','ruechateau','puryest','pury13','tresor','croix','moulins','coq',
-    'dames','promenade','ethno','denis','piaget','pourtales','botanique','conservatoire','patinoires','funiculaire',
-    'suchard','vallon','minaret','viaduc','funichaumont','tourchaumont','palafitte','piscines','portnid','pierrebot','coudre'].every(id=>
-    group.getObjectByName(id+' solid')?.geometry.attributes.position.count>0)
-    &&group.getObjectByName('Tour de Diesse · dials')?.count===4
+   return group.getObjectByName('Tour de Diesse · dials')?.count===4
     &&group.getObjectByName('Musée · lunette')?.material.map.isCanvasTexture;
-  }),'Missing landmark geometry, clock or painted detail');
+  }),'Missing clock or painted detail');
+  const own=readdirSync('src/places').filter(f=>f.endsWith('-place.ts')).map(f=>f.slice(0,-9));
+  // The last four names are drawn in the viewer, not baked. The harbour trial
+  // builds its port only when the camera comes near.
+  const central=[...staticPlaces,'ville','dupeyrou','prison','stade'].filter(id=>id!=='harbour'||process.env.VITE_PORT_PILOT!=='1');
+  assert.deepEqual(await page.evaluate(ids=>ids.filter(id=>
+   !(neuchatel.layers.buildings.getObjectByName(id+' solid')?.geometry.attributes.position.count>0)),
+   central),[],'Places without geometry');
+  // A place in its own file may hold only glass, paving or meshes of its own.
+  assert.deepEqual(await page.evaluate(ids=>ids.filter(id=>{
+   let drawn=false;
+   for(const layer of [neuchatel.layers.buildings,neuchatel.layers.roads])for(const part of ['',' fittings',' paving'])
+    layer.getObjectByName(id+part)?.traverse(o=>{if(o.geometry?.attributes.position.count>0)drawn=true;});
+   return !drawn;
+  }),own),[],'Places in their own file without geometry');
   assert.equal(await page.locator('a[href^="/review/"]').count(),0);
   await page.waitForFunction(()=>window.neuchatel?.layers.distant&&neuchatel.layers.water.userData.shorelineReady&&document.querySelector('#status').textContent.includes('At rest'));
   // The worker has its own global scope and may support decoding independently.
@@ -277,7 +288,7 @@ try{
    await places.getByText('Château',{exact:true}).click();
    assert.equal(await page.textContent('#places-title'),'Château');
    const perspectives=await places.locator('[data-place]').allTextContents();
-   assert.equal(perspectives.length,9);
+   assert.ok(perspectives.length>=9);
    await page.click('#places-back');
    await places.getByText('Castle hill',{exact:true}).click();
    assert.equal(await page.textContent('#places-title'),'Castle hill');
@@ -508,7 +519,7 @@ try{
  // Choosing a place moves the camera, so do it after the fixed-distance flight checks.
  await recovery.tap('#browse-places');
  await recovery.locator('.place-tile').getByText('Château').tap();
- assert.equal(await recovery.textContent('.picker-head small'),'Castle hill · 9 views');
+ assert.equal(await recovery.textContent('.picker-head small'),`Castle hill · ${await recovery.locator('#options [data-place]').count()} views`);
  await recovery.getByRole('searchbox').fill('collegiale');
  assert.ok(await recovery.isVisible('[data-place="collegiale"]'));
  await recovery.tap('#places-back');

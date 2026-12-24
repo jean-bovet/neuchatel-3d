@@ -8,11 +8,11 @@ export function trimTerrain(mesh:Mesh){
  const geometry=mesh.geometry,index=geometry.index;
  const stride=3*2048;
  if(!index||index.count<=stride)return;
- const positions=geometry.getAttribute('position'),vertex=new Vector3();
+ const xyz=geometry.attributes.position.array,vertex=new Vector3();
  const boxes:Box3[]=[];
  for(let i=0;i<index.count;i+=stride){
   const box=new Box3(),end=Math.min(index.count,i+stride);
-  for(let j=i;j<end;j++)box.expandByPoint(vertex.fromBufferAttribute(positions,index.getX(j)));
+  for(let j=i;j<end;j++)box.expandByPoint(vertex.fromArray(xyz,3*index.array[j]));
   boxes.push(box.expandByScalar(.01));
  }
  const projection=new Matrix4(),frustum=new Frustum();

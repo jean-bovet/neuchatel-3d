@@ -20,7 +20,7 @@ import {releaseArraysAfterUpload} from './releaseCopies';
 import {graphicsLost} from './switches';
 import {loadDistricts} from './geography';
 import {loadHill,prepareHill} from './hill';
-import {createPlaces,places,gradePlaces} from './places';
+import {createPlaces,places,sites,gradePlaces} from './places';
 import {phone} from './phone';
 import {prepareArchitecture} from './places/prepare';
 import {godetSurface} from './places/godet';
@@ -288,14 +288,17 @@ async function init(){try{
  squares.children.forEach(o=>mirrorPaving.push((o as THREE.Mesh<THREE.BufferGeometry,THREE.Material>).material));
  // Link water, terrain and street programs while the CPU builds the city.
  // If the sky is still loading, avoid preparing a second lighting variant.
+ // Phones hide most street detail in the first view: prepare the ground only.
  if(scene.environment&&!renderer.getContext().isContextLost())
-  pipeline.prewarm(Object.values(layers));
+  pipeline.prewarm(phone?[landscape]:Object.values(layers));
  await stage('Preparing buildings and landmarks','buildings');
- const buildings=loadBuildings(district,geography,measured);
+ const buildings=loadBuildings(district,geography,measured,ground);
  layers.buildings=buildings.group;
- // Link the measured city's programs while the CPU assembles the places.
+ // Link the measured city's programs while the CPU assembles the places. The
+ // sky often arrives too late for the ground's to be queued above.
+ camera.lookAt(controls.target);
  if(scene.environment&&!renderer.getContext().isContextLost())
-  pipeline.prewarm([buildings.group]);
+  pipeline.prewarm([buildings.group,inView([landscape])]);
  const prepared=await architecture();
  const placesStart=performance.now();
  const fittings=createPlaces(geography,layers.buildings,layers.roads,district.trees,buildingNight,prepared,()=>{
@@ -317,7 +320,7 @@ async function init(){try{
  // measured city, trees and boats stay. Phone groups are already nearby.
  if(!phone){
   const groups=new Map(layers.buildings.children.map(group=>[group.name,group]));
-  for(const {id,target} of places){
+  for(const {id,target} of sites){
    const group=groups.get(id);
    if(group&&!reflectionExtras.includes(group))reflectionPlaces.push({group,target:new THREE.Vector3().fromArray(target)});
   }
@@ -341,7 +344,7 @@ async function init(){try{
  clearFunicular(plants.survey);
  const vegetation=createVegetation(geography,plants,measured.data,ground);
  layers.vegetation=vegetation;
- layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight));
+ layers.vegetation.add(vineyards(geography,plants.vineyards,buildingNight,ground));
  const crops=fieldRows(geography,plants,measured.data.buildings,ground);
  layers.vegetation.add(...crops);
  const trees=plantDistrict(district,geography,layers.vegetation);
@@ -370,6 +373,9 @@ async function init(){try{
   scene.add(object);
  }
  pipeline.sceneChanged();
+ // Queue the rest of the first view too: a draw waits for each missing program.
+ if(scene.environment&&!renderer.getContext().isContextLost())
+  pipeline.prewarm([inView([water,layers.roads,layers.vegetation])]);
  watchFirstDraw(renderer.getContext());
  await stage('Compiling shaders and drawing the city','draw');
  renderer.shadowMap.needsUpdate=true;ready=true;
@@ -908,6 +914,18 @@ let hillLayers:((land:boolean,streets:boolean)=>void)|undefined;
 // on every such frame resized the scene buffers twice per pointer event.
 const settleDelay=200;
 let lastManual=-Infinity;
+// The meshes in view, listed alone: a hidden child needs no program yet.
+function inView(roots:THREE.Object3D[]){
+ const group=new THREE.Group(),meshes:THREE.Object3D[]=[];
+ camera.updateMatrixWorld();
+ const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ for(const root of roots){
+  root.updateMatrixWorld();
+  root.traverseVisible(o=>{if(o instanceof THREE.Mesh&&frustum.intersectsObject(o))meshes.push(o);});
+ }
+ group.traverse=visit=>meshes.forEach(visit);
+ return group;
+}
 function renderCity(now:number,scripted=false,requested=true){
  hillLayers?.(layers.terrain.visible,layers.roads.visible);
  camera.updateMatrixWorld();
@@ -941,13 +959,7 @@ function renderCity(now:number,scripted=false,requested=true){
  sceneDetail?.(camera,moving&&!renderer.shadowMap.needsUpdate,quality.value==='high',moving);
  if(firstFrame){
   // Queue the first view's shaders together before any draw waits for linking.
-  const visible=new THREE.Group();
-  const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-  layers.buildings.updateMatrixWorld();
-  layers.buildings.traverseVisible(o=>{
-   if(o instanceof THREE.Mesh&&frustum.intersectsObject(o))visible.children.push(o);
-  });
-  pipeline.prewarm([visible]);
+  pipeline.prewarm([inView([layers.buildings])]);
  }
  movingMirror=navigating;
  try{pipeline.render(moving,now);}finally{movingMirror=false;}

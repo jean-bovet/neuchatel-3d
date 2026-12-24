@@ -1,6 +1,7 @@
 """Download/cache bounded OSM vegetation, projected identically to geography.py."""
 import json
 from geography import session,RAW,OUT,ORIGIN
+from map_json import dumps
 from pyproj import Transformer
 from shapely.geometry import Polygon
 project=Transformer.from_crs(4326,2056,always_xy=True)
@@ -25,5 +26,5 @@ for el in data['elements']:
         out['vineyards' if kind=='vineyard' else 'forests'].append(polygon)
     else:continue
     out['features'].append({'type':el['type'],'id':el['id'],'kind':kind,'tags':tags})
-(OUT/'vegetation.json').write_text(json.dumps(out,separators=(',',':')))
+(OUT/'vegetation.json').write_text(dumps(out))
 print({k:len(out[k]) for k in ['forests','trees','vineyards']},flush=True)

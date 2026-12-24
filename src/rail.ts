@@ -51,7 +51,7 @@ const gibraltar=[[1127,-886,27.7],[1115,-913,30.2],[1108,-940,32.9],
  [1112,-957,34.5],[1135,-979,37.4],[1154,-996,39.6],[1176,-1012,42.4],
  [1182,-1021,43.2],[1156,-1072,45.9]];
 // Distance from a graded line and its height there, no farther than reach.
-export function gradeLine(line:number[][],x:number,z:number,reach:number){
+function gradeLine(line:number[][],x:number,z:number,reach:number){
  let distance=reach,height=0;
  for(let i=1;i<line.length;i++){
   const [u,v,a]=line[i-1],[r,s,b]=line[i],dx=r-u,dz=s-v;
@@ -61,27 +61,11 @@ export function gradeLine(line:number[][],x:number,z:number,reach:number){
  }
  return [distance,height];
 }
-// Surveyed centre heights of Rue des Battieux, Chemin de la Papeterie and
-// Rue des Troncs, which meet at the north edge of the Serrières inset.
-const papeterie=[[[-2081.75,715.16,52.33],[-2062.13,734.53,48.77],[-2054.38,743.91,47.21],[-2033.43,769.92,42.48],[-2012,790.54,39.36]],
- [[-2033.43,769.92,42.48],[-2026.31,762.12,42.08],[-2030.32,750.87,41.39],[-2033.56,727.63,39.82]],
- [[-2033.43,769.92,42.48],[-2049.8,780.3,43.4]]];
 const yardCut=(x:number,z:number)=>z< -1015&&z> -1077&&Math.abs(x-1169-.507*(z+1046))<15;
 
 // Small inserts in the outer 20 m grid. Retain each perimeter at the
 // original height. Both roads and the camera sample the refined triangles.
 export const roadCuts=[
- {minX:-2070,minZ:730,width:60,depth:40,columns:31,rows:21,
-  // The 20 m grid tilts these streets by up to 30%. Its two-metre step
-  // matches the inset, whose edge follows the survey (geography.ts).
-  grade(x:number,z:number,h:number){
-   let sum=0,most=0,level=0;
-   for(const line of papeterie){
-    const [d,y]=gradeLine(line,x,z,9),w=Math.min(1,(9-d)/4),near=w/(d*d+.5);
-    sum+=near;level+=near*y;most=Math.max(most,w);
-   }
-   return sum?h+Math.min(most,(z-730)/8)*(level/sum-h):h;
-  }},
  {minX:-1430,minZ:410,width:40,depth:60,columns:9,rows:13,
   grade(x:number,z:number,h:number){
    // Grise-Pierre. Approximate the buried floor between surveyed portals.
@@ -115,13 +99,15 @@ export const roadCuts=[
   }}
 ];
 
-export function cutPositions(cut:typeof roadCuts[number],ground:Pick<CameraGround,'height'>){
+export type RoadCut=typeof roadCuts[number]&{open?:boolean};
+export function cutPositions(cut:RoadCut,ground:Pick<CameraGround,'height'>){
  const {columns,rows,minX,minZ,width,depth}=cut;
  const xyz=new Float32Array(columns*rows*3);
  for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
-  const x=minX+width*i/(columns-1),z=minZ+depth*j/(rows-1),h=ground.height(x,z);
-  const edge=!i||!j||i===columns-1||j===rows-1;
-  xyz.set([x,edge?h:cut.grade(x,z,h),z],3*(i+j*columns));
+  const x=minX+width*i/(columns-1),z=minZ+depth*j/(rows-1),h=cut.open?0:ground.height(x,z);
+  const inner=cut.open||i&&j&&i<columns-1&&j<rows-1;
+  const at=3*(i+j*columns);
+  xyz[at]=x;xyz[at+1]=inner?cut.grade(x,z,h):h;xyz[at+2]=z;
  }
  return xyz;
 }
@@ -171,17 +157,20 @@ function muletsLane(x:number,z:number,ground:number){
 export function railCut(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGround,'height'>,area=cutting):TerrainGrid{
  const west=area===cutting,step=west?2:2.5;
  const {minX,minZ,width,depth}=area,columns=width/step+1,rows=depth/step+1;
- const heights:number[]=[];
- const lines=g.railFeatures?.filter(t=>west?t.id===32115122||t.id===37214846:
-  t.id===1222936422||t.points.some(([x,z])=>x>minX&&x<1750&&z>minZ&&z<minZ+depth))??[];
- for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
-  const x=minX+step*i,z=minZ+step*j,h=ground.height(x,z);
+ const heights:number[]=[],caille=g.roads.find(r=>r.id===36136125)!.points;
+ const pieces=g.railFeatures?.filter(t=>west?t.id===32115122||t.id===37214846:
+  t.id===1222936422||t.points.some(([x,z])=>x>minX&&x<1750&&z>minZ&&z<minZ+depth))
+  .flatMap(({points,id})=>points.slice(1).map(([a,b],k)=>[...points[k],a,b,id]))??[];
+ for(let i=0,near=pieces;i<rows*columns;i++){
+  const x=minX+step*(i%columns),z=minZ+step*(i/columns|0),h=ground.height(x,z);
+  // Once per row, keep the track pieces beside it.
+  if(x===minX)near=pieces.filter(([,v,,b])=>z>=Math.min(v,b)-10&&z<=Math.max(v,b)+10);
   let distance=10,branch=false;
-  for(const {points,id} of lines)for(let k=1;k<points.length;k++){
-   const [u,v]=points[k-1],dx=points[k][0]-u,dz=points[k][1]-v;
-   if(x<Math.min(u,u+dx)-10||x>Math.max(u,u+dx)+10||z<Math.min(v,v+dz)-10||z>Math.max(v,v+dz)+10)continue;
+  for(const [u,v,p,q,id] of near){
+   const dx=p-u,dz=q-v;
+   if(x<Math.min(u,p)-10||x>Math.max(u,p)+10)continue;
    const a=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
-   const lower=id===1222936422||id===32479117||id===35567625;
+   const lower=[1222936422,32479117,35567625].includes(id);
    const d=Math.hypot(x-u-a*dx,z-v-a*dz)-(lower&&x<1700?1.5:0);
    if(d<distance){distance=d;branch=lower}
   }
@@ -191,10 +180,10 @@ export function railCut(g:Geography&{railFeatures?:Track[]},ground:Pick<CameraGr
   // Leave a bench behind the retaining faces so triangles between
   // samples cannot break through the masonry at the toe of the wall.
   const widening=Math.min(1,Math.max(0,(75-Math.abs(x-1895))/24));
-  // Preserve the uphill kerb of Chemin de la Caille. Signed distance
-  // from the two straight reaches of way 36136125 at their bend.
-  const road=west?(z<149?.904*(x+1024.31)+.427*(z-148.87):.869*(x+1024.31)+.496*(z-148.87)):0;
-  const weight=west?Math.min((7.5-distance)/2.5,(z-116)/4,edge/3,Math.max((road-5.8)/1.4,(z-185)/8)):
+  // Chemin de la Caille runs five to twelve metres from the tracks, on the
+  // wall above them. Keep its ground, and more of it at the upper bend.
+  const street=west?gradeLine(caille,x,z,9)[0]:9;
+  const weight=west?Math.min((7.5-distance)/2.5,(z-116)/4,edge/3,Math.max((street-Math.max(4,5.6-(z-150)/30))/1.4,(2.8-distance)*2)):
    Math.min(branch&&x>1700?(4.8+widening*1.65-distance)/1.5:(6-distance)/2.5,edge/20,branch?1:(1750-x)/50);
   // The Bern line descends separately under the two road decks.
   const profile=west?46.1+.002*(z-120):branch?35.5+Math.max(.034*(1895-x),.016*(x-1895)):48.5;

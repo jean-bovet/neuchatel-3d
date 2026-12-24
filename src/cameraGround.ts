@@ -1,4 +1,4 @@
-import {inside,type TerrainGrid} from './geography';
+import type {TerrainGrid} from './geography';
 import {keepArray} from './releaseCopies';
 
 type Grid=Pick<TerrainGrid,'minX'|'minZ'|'width'|'depth'|'columns'|'rows'>;
@@ -6,8 +6,11 @@ type Point={x:number;y:number;z:number};
 type Surface=Grid&{xyz:ArrayLike<number>;shiftedRows:boolean};
 
 // Side of the squares that remember their grids, and how many fit on each
-// side of the city centre. Together they span the city and its near shore.
+// side of the city centre. Together they span the city and its near shore;
+// the outermost ones also stand for everything beyond.
 const square=64,reach=64,span=2*reach+1;
+const place=(v:number)=>Math.max(0,Math.min(span-1,Math.floor(v/square)+reach));
+const cellSize=(g:Grid)=>g.width/(g.columns-1);
 
 // Castle Hill pulls rows sideways by less than one cell along the retaining
 // wall. Intersect the column at fraction a with the actual triangle edges.
@@ -32,10 +35,9 @@ function hillHeight(xyz:ArrayLike<number>,g:Grid,col:number,row:number,a:number,
 // Reuse the rendered XYZ buffers. The regional mesh also starts with a
 // regular grid, followed by extra vertices for the seam around the city.
 export class CameraGround {
- private grids:Surface[]=[];
  // Building the city asks for hundreds of thousands of heights. Look only at
  // the grids near each one, so a small local cut costs nothing elsewhere.
- private squares:(Surface[]|undefined)[]=[];
+ private squares:Surface[][]=[];
  private x=NaN;
  private z=NaN;
  private floor=0;
@@ -44,23 +46,18 @@ export class CameraGround {
  add(grid:Grid,xyz:ArrayLike<number>,shiftedRows=false){
   keepArray(xyz);
   const {minX,minZ,width,depth,columns,rows}=grid;
-  this.grids.push({minX,minZ,width,depth,columns,rows,xyz,shiftedRows});
-  this.grids.sort((a,b)=>a.width/(a.columns-1)-b.width/(b.columns-1));
-  this.squares=Array(span*span).fill(undefined);
+  // The metre of margin keeps rounding at a shared edge from hiding a grid.
+  for(let i=place(minX-1);i<=place(minX+width+1);i++)for(let j=place(minZ-1);j<=place(minZ+depth+1);j++){
+   const near=this.squares[i+j*span]??=[];
+   near.push({minX,minZ,width,depth,columns,rows,xyz,shiftedRows});
+   near.sort((a,b)=>cellSize(a)-cellSize(b));
+  }
   this.x=NaN;
  }
 
- // Grids that can cover a point, finest first. The metre of margin keeps
- // rounding at a shared edge from hiding a grid.
- private near(x:number,z:number){
-  const i=Math.floor(x/square),j=Math.floor(z/square);
-  if(!(Math.abs(i)<=reach&&Math.abs(j)<=reach))return this.grids;
-  return this.squares[i+reach+(j+reach)*span]??=this.grids.filter(g=>
-   inside(g,(i+.5)*square,(j+.5)*square,-square/2-1));
- }
-
  height(x:number,z:number){
-  const grids=this.near(x,z);
+  // Grids that can cover the point, finest first.
+  const grids=this.squares[place(x)+place(z)*span]??[];
   for(let i=0;i<grids.length;i++){
    const g=grids[i],xyz=g.xyz;
    const dx=x-g.minX,dz=z-g.minZ;

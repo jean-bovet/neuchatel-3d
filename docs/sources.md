@@ -126,6 +126,23 @@ The walls follow the survey. Roof ornaments, window spacing, planting and signag
 - `#passage` [Théâtre du Passage](https://www.local.ch/fr/d/neuchatel/2000/theatre/theatre-du-passage-Z7-NJsn9QrcgrCPsPfbnjQ) · Benoît Frachebourg
 - `#justice` [Hôtel judiciaire](https://www.photos-neuch.net/Neuch/vb_judiciaire.html) · Photos Neuchâtel
 
+## Walls down to the ground
+
+swissBUILDINGS3D normally carries outer walls about three metres below the
+terrain. On 48 buildings outside the centre some walls end up to 4.5 m above
+the ground drawn here. `scripts/ground-walls.mjs` extends those walls to one
+metre below that ground, after the terrain or the building data change. The
+added wall, with its windows, is inferred. Plan positions, roofs and every
+other wall stay as surveyed. Four covered links and canopies that really are
+raised are left alone.
+
+The survey also has open roofs without any wall. The same script gives 20 of
+them outside the centre plain posts, 144 in all. The posts are interpreted:
+one per corner and one about every 7 m, never on a road, each just touching
+the roof above it.
+SWISSIMAGE shows the L-shaped roof at Nid-du-Crô over the water beside the
+moored boats, so its posts stand in the lake.
+
 ## Modern landmarks
 
 The survey sets the main volumes. Glazing, the station canopy, stadium panels and scoreboard, terraces, stone cladding and dome details are interpretations. The observatory view focuses on Pavillon Hirsch.
@@ -139,6 +156,13 @@ The survey sets the main volumes. Glazing, the station canopy, stadium panels an
 - `#observatoire` [Observatoire cantonal](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_L%27Observatoire,_Le_Pavillon_Hirsch.JPG) · Sinenomine2 · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
 Garden flowers, the shapes of individual crowns and groups of low shrubs around hillside trees are procedural approximations.
+
+swissSURFACE3D gives the centre of each crown, not its trunk. Outside the
+central terrain, `scripts/clear-trunks.py` moves 1,434 trees whose trunk would
+stand on a drawn road, track or path to the nearest clear half-metre cell beside it
+(4.3 m at most, never beyond the crown radius). Heights and radii stay as
+measured. The survey also covers the lawns there, so estimated trees fill
+gaps in the mapped woods only.
 
 ## Hillside streets
 
@@ -202,12 +226,31 @@ survey, to meet the edge of the inset without a step.
 
 Rue des Battieux, Chemin de la Papeterie (158080365) and Rue des Troncs
 (157637743) meet at local (−2033, 770), on the north edge of the Serrières
-inset. The 20 m grid tilted them there by up to 30%, and the inset eased
-onto that grid. A 2 m insert (local x −2070 to −2010, z 730 to 770) now
-follows the surveyed centre heights stored with the roads, within 0.5 m
-of the survey, and returns to the grid 9 m from each centreline. The end
-of Troncs uses two swissALTI3D heights. The inset keeps its own survey
-within 6 m of Troncs and Battieux and eases back over the next 6 m.
+inset, where the 20 m grid tilted them by up to 30%. They now use the
+street grades described next.
+
+A road in `geography.json` can carry a `grade` with one or more runs. Each
+holds the distance along the way where it starts, then heights above the
+origin every 10 m (the last one at the end of the run). They are stored in decimetres, the first in full and the
+others as steps from the one before, which compresses better. Each height is the median of the 2 m swissALTI3D
+surface within 2 m of the centreline, rounded to 10 cm. The 20 m squares
+in reach of such a run are refined to a 2.9 m grid (`streetGrades.ts`,
+`groundCuts.ts`). The ground is level across for 5.6 m on either side, or
+3.4 m along paths and steps, and returns to the coarse grid over 3.4 m, so banks and walls beyond the kerb are
+approximations. A road can set a narrower level strip in metres (`shelf`)
+where a roof stands right below it. Under 3 m the drop is also shorter, 2 m.
+Where part of that grid is flat to within 8 cm
+inside a 20 m square, one pair of triangles covers it. Points along its sides
+move onto the straight line, which closes the cracks. Around the railway inserts, whose points lie at other
+spacings, upright pieces fill the slits (`rimGaps`). Beside a street more than 2 m lower, the drop moves towards
+the retaining face of the upper one. District insets apply the
+same grades over their own survey. Joining streets are graded until they meet
+the old ground within about 35 cm.
+
+West of the centre Chemin de la Caille runs 5 to 12 m from the tracks. The
+2 m cutting grid keeps its level for 4 m on either side, then drops to the
+railway. Within 2.8 m of a track the railway level wins, so where the two are
+5 m apart the lower edge of the lane is still cut over about 30 m.
 
 Between local x = 2003 and 2088 Chemin des Mulets runs below garden walls
 that the 20 m grid blended into the lane, up to 2.7 m too high. The 2.5 m

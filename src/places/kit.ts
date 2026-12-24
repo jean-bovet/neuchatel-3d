@@ -14,7 +14,24 @@ export type XY=[number,number];
 export const stone=0xc9ab79, cream=0xeadbc0,iron=0x37413d,oak=0x79472c,glass=0x253a40;
 export type Finish='solid'|'pane'|'glass'|'lamp'|'leaves'|'asphalt';
 export type Maker=(kit:Kit)=>void;
+/** What a <id>-place.ts file exports as `place`. See docs/contributing.md. */
+export interface Place {
+ draw:Maker;
+ /** Where phones measure the distance from, for a place without a view. */
+ target?:P;
+ /** Clocks, flags and lettering: anything the build cannot prepare. */
+ signs?:(kit:Kit)=>T.Object3D;
+ /** The simple version phones show from afar. Not for a live place. */
+ far?:Maker;
+ /** Level the ground before anything is placed on it. */
+ grade?:(g:Geography)=>void;
+ /** Give the solid parts the limestone finish. */
+ limestone?:boolean;
+ /** Build on the device, because draw() attaches its own objects. */
+ live?:boolean;
+}
 const V=T.Vector3;
+export const limestonePlaces=['bcn','halles','latin','poste','cadran','ville','mah','dupeyrou','temple','uni','cercle','tourelle','justice','terreaux','nature','caves'];
 
 // Only static places opt in. Vehicles customize their own shader uniforms.
 export type PlaceFinishes=Map<string,T.MeshStandardMaterial>;
@@ -138,7 +155,7 @@ export class Kit {
 
 function finish(name:string,kind:Finish,night:{value:number},pool?:PlaceFinishes){
    const paving=name.endsWith(' paving');
-   const limestone=['bcn','halles','latin','poste','cadran','ville','mah','dupeyrou','temple','uni','cercle','tourelle','justice','terreaux','nature','caves'].includes(name)&&kind==='solid';
+   const limestone=limestonePlaces.includes(name)&&kind==='solid';
    // The Vauseyon motorway spans several crossings on the streets below.
    const deck=name==='vauseyon paving'&&kind==='asphalt';
    const key=kind+(deck?'-deck':paving?'-paving':limestone?name==='bcn'?'-bank':'-stone':'');

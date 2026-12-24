@@ -1,11 +1,13 @@
 import {cityData} from './cityData';
-import {packColors,packNormals} from './vertexStorage';
+import {packNormals} from './vertexStorage';
 import * as THREE from 'three';
 import {sampleHeight,type Geography} from './geography';
 
 interface DistantGrid {minX:number;minZ:number;width:number;depth:number;columns:number;rows:number;heightsUrl:string;waterMaskUrl:string}
 type Point=[number,number,number];
 
+// The colour and the altitude of a vertex follow from its position, so the
+// shader in distantTerrain.ts works them out.
 // A flat local frame covers the lake; the distant mountain horizon transitions
 // to Earth curvature. This deliberately leaves planar lake reflections local.
 function curvature(x:number,z:number){const r=Math.hypot(x,z);return r*r/(2*6371000)*THREE.MathUtils.smoothstep(r,45000,75000);}
@@ -29,7 +31,7 @@ export async function buildRegionalMesh(near:Geography){
  if(waterMask.length!==heights.length)throw Error('Distant lake mask sample count mismatch');
  // Reserve the regular grid once. Only the narrow seam adds vertices.
  let capacity=heights.length+4096,vertices=0,indexCount=0;
- let positions=new Float64Array(capacity*3),colors=new Float32Array(capacity*3),altitudes=new Float32Array(capacity);
+ let positions=new Float64Array(capacity*3);
  let indices=new Uint32Array(capacity*6);
  const n=near.terrain,x0=n.minX,x1=x0+n.width,z0=n.minZ,z1=z0+n.depth;
  const lake=near.water.reduce((a,b)=>a.length>b.length?a:b,[] as number[][]);
@@ -47,14 +49,6 @@ export async function buildRegionalMesh(near:Geography){
   }
   return inside;
  };
- const snowColor=new THREE.Color(0xd0d4ce),rockColor=new THREE.Color(0x85867d),forestColor=new THREE.Color(0x58694e),fieldColor=new THREE.Color(0x8a916d);
- const c=new THREE.Color();
- function color(height:number,x:number,z:number){
-  if(height<900)c.copy(fieldColor).lerp(forestColor,.35+.2*Math.sin(x*.0003)*Math.cos(z*.0004));
-  else c.copy(forestColor);
-  c.lerp(rockColor,THREE.MathUtils.smoothstep(height,1650,2550));
-  c.lerp(snowColor,THREE.MathUtils.smoothstep(height,2550,3400));return c;
- }
  function vertex(p:Point,water?:boolean){
   const edgeDistance=Math.max(x0-p[0],p[0]-x1,z0-p[2],p[2]-z1,0);
   const blend=THREE.MathUtils.smoothstep(edgeDistance,0,400);
@@ -64,13 +58,11 @@ export async function buildRegionalMesh(near:Geography){
   const h=(blend===1?height:THREE.MathUtils.lerp(sampleHeight(near,p[0],p[2],true),height,blend))-curvature(p[0],p[2]);
   if(vertices===capacity){
    capacity+=4096;
-   const p2=new Float64Array(capacity*3),c2=new Float32Array(capacity*3),a2=new Float32Array(capacity);
-   p2.set(positions);c2.set(colors);a2.set(altitudes);
-   positions=p2;colors=c2;altitudes=a2;
+   const larger=new Float64Array(capacity*3);
+   larger.set(positions);positions=larger;
   }
   const index=vertices++,at=index*3;
-  positions[at]=p[0];positions[at+1]=h;positions[at+2]=p[2];altitudes[index]=p[1]+429;
-  color(p[1]+429,p[0],p[2]).toArray(colors,at);
+  positions[at]=p[0];positions[at+1]=h;positions[at+2]=p[2];
   return index;
  }
  for(let row=0;row<t.rows;row++)for(let col=0;col<t.columns;col++){
@@ -124,24 +116,31 @@ export async function buildRegionalMesh(near:Geography){
  geometry.computeVertexNormals();
  const normal=geometry.getAttribute('normal').array as Float32Array;
 
- // Count triangles first, then scatter directly into transferable index buffers.
- const owners=new Uint8Array(indexCount/3),counts=new Uint32Array(64);
+ // Give each block its own vertices, so that 16-bit indices are enough. The
+ // normals already match where blocks meet.
+ const blocks=Array.from({length:64},()=>[] as number[]);
  for(let i=0;i<indexCount;i+=3){
   const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3;
   const x=(positions[a]+positions[b]+positions[c])/3;
   const z=(positions[a+2]+positions[b+2]+positions[c+2])/3;
   const col=Math.min(7,Math.max(0,Math.floor((x-t.minX)/t.width*8)));
   const row=Math.min(7,Math.max(0,Math.floor((z-t.minZ)/t.depth*8)));
-  owners[i/3]=row*8+col;counts[row*8+col]+=3;
+  blocks[row*8+col].push(indices[i],indices[i+1],indices[i+2]);
  }
- const chunks=Array.from(counts,n=>new Uint32Array(n));
- counts.fill(0);
- for(let i=0;i<indexCount;i+=3){
-  const key=owners[i/3],chunk=chunks[key],offset=counts[key];
-  chunk[offset]=indices[i];chunk[offset+1]=indices[i+1];chunk[offset+2]=indices[i+2];
-  counts[key]+=3;
- }
- return {grid:t,position,normal:packNormals(normal),color:packColors(colors.subarray(0,vertices*3)),altitude:altitudes.subarray(0,vertices),chunks};
+ const whole={position,normal:packNormals(normal)};
+ const at=new Uint32Array(vertices);
+ const chunks=blocks.map(corners=>{
+  const own:number[]=[],index=new Uint16Array(corners.length);
+  corners.forEach((v,i)=>{index[i]=(at[v]||=own.push(v))-1;});
+  for(const v of own)at[v]=0;
+  if(own.length>65535)throw new Error('Too many points for 16-bit indices');
+  return {index,attributes:Object.entries(whole).map(([name,array])=>{
+   const part=new (array.constructor as Float32ArrayConstructor)(own.length*3);
+   own.forEach((v,i)=>{for(let k=0;k<3;k++)part[i*3+k]=array[v*3+k];});
+   return [name,part] as const;
+  })};
+ });
+ return {grid:t,position,chunks};
 }
 
 export type RegionalMesh=Awaited<ReturnType<typeof buildRegionalMesh>>;

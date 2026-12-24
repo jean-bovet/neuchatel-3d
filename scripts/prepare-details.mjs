@@ -9,8 +9,10 @@ const read=name=>JSON.parse(readFileSync('public/data/'+name+'.json','utf8'));
 const server=await createServer({configFile:false,appType:'custom',server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true}});
 try{
  const {loadDistricts}=await server.ssrLoadModule('/src/geography.ts');
- const {gradePlaces,makePlace}=await server.ssrLoadModule('/src/places/index.ts');
- const {staticPlaces,unpackArchitecture}=await server.ssrLoadModule('/src/places/architecture.ts');
+ const {gradePlaces,makePlace,own,places:views,preparedPlaces}=await server.ssrLoadModule('/src/places/index.ts');
+ const {unpackArchitecture}=await server.ssrLoadModule('/src/places/architecture.ts');
+ for(const id in own)assert.notEqual(views.some(view=>view.id===id),!!own[id].target,
+  id+'-place.ts needs either a view in stages.json with the same id or its own target, not both');
  const {packColors,packNormals}=await server.ssrLoadModule('/src/vertexStorage.ts');
  assert.deepEqual(packNormals(Float32Array.of(-1,-.25,0,.25,1)),Int16Array.of(-32767,-8192,0,8192,32767));
  assert.deepEqual(packColors(Float32Array.of(0,.5,1)),Uint16Array.of(0,32768,65535));
@@ -98,7 +100,7 @@ try{
  }
  const pilot=process.env.VITE_PORT_PILOT==='1';
  const places={};
- for(const id of staticPlaces){
+ for(const id of preparedPlaces){
   const kit=makePlace(id,g);
   const {trees,lamps,ground}=kit;
   places[id]=pilot&&id==='harbour'?{trees,lamps,batches:{},ground:encode(ground)}:encode(kit);
@@ -135,7 +137,7 @@ try{
   if(pilot&&id==='harbour')verify(id,kit.ground,decoded[id].ground);
   else verify(id,kit,decoded[id]);
  }
- console.log(staticPlaces.length,'places',shapes.length,'templates',archive.length,'→',packed.length,'bytes');
+ console.log(preparedPlaces.length,'places',shapes.length,'templates',archive.length,'→',packed.length,'bytes');
  mkdirSync('.generated',{recursive:true});
  writeFileSync('.generated/architecture.pack',packed);
  if(pilot){

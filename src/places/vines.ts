@@ -1,17 +1,9 @@
 import * as T from 'three';
-import {type Geography} from '../geography';
+import {sampleHeight,type Geography} from '../geography';
+import type {CameraGround} from '../cameraGround';
 import {Kit,type XY,stone,cream,iron,oak,glass} from './kit';
 import {front,sash} from './craft';
 import {mappedSheet} from './streets';
-
-// Match the 20 m grid triangles outside the insets.
-function ground(g:Geography,x:number,z:number){
- const t=g.terrain;
- const u=(x-t.minX)/20,v=(z-t.minZ)/20,i=Math.floor(u),j=Math.floor(v);
- const a=u-i,b=v-j,k=i+t.columns*j,h=t.heights;
- const shared=h[k+1]*a+h[k+t.columns]*b;
- return (a+b<=1?shared+(1-a-b)*h[k]:h[k+1]*(1-b)+h[k+t.columns]*(1-a)+(a+b-1)*h[k+t.columns+1])-429;
-}
 
 // First mapped corner of each verified quadrilateral.
 function parcel([[x,z]]:number[][]){
@@ -28,7 +20,7 @@ function trellis([a,b,c,d]:number[][]){
  });
 }
 
-export function vineyards(g:Geography,parcels:number[][][],night:{value:number}){
+export function vineyards(g:Geography,parcels:number[][][],night:{value:number},ground:CameraGround){
  const result=new T.Group();
  const foliage=new T.IcosahedronGeometry(1,1),material=new T.MeshStandardMaterial({roughness:.91});
  for(const polygon of parcels){
@@ -43,7 +35,7 @@ export function vineyards(g:Geography,parcels:number[][][],night:{value:number})
   for(const [r,[p,q]] of rows.entries()){
    const point=(s:number)=>{
     const t=(1+s*(length-2))/length,x=p[0]+(q[0]-p[0])*t,z=p[1]+(q[1]-p[1])*t;
-    return [x,z,ground(g,x,z)];
+    return [x,z,ground.height(x,z)];
    };
    const yaw=Math.atan2(p[1]-q[1],q[0]-p[0]);
    for(let i=0;i<count;i++){
@@ -148,5 +140,5 @@ export function coteau(k:Kit){
   });
  }
  for(const [x,z,r] of [[-1101,409,2.38],[-1089,400,2.19],[-1086,396,1.88],[-1124,381,3.29],[-1136,390,2.6],[-1115,389,2.49]])k.trees.push([x,z,r]);
- for(const [x,z] of [[-1104,412],[-1114,396],[-1122,381]])k.lamp(x,ground(k.g,x,z),z,3.5);
+ for(const [x,z] of [[-1104,412],[-1114,396],[-1122,381]])k.lamp(x,sampleHeight(k.g,x,z,true),z,3.5);
 }

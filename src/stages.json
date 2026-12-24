@@ -13,7 +13,7 @@
  {"id":"palafitte","name":"Hôtel Palafitte","eye":[2852,49,-1403],"target":[2798,4,-1511],"fov":47,"hour":12,"stage":233},
  {"id":"piscines","name":"Piscines du Nid-du-Crô","eye":[2300,64,-834],"target":[2213,5,-894],"fov":51,"hour":11,"stage":234},
  {"id":"portnid","name":"Port du Nid-du-Crô","eye":[1712,48,-432],"target":[1660,2,-520],"fov":50,"hour":15,"stage":295},
- {"id":"pierrebot","name":"Ferme de Pierre-à-Bot","eye":[-1230,264,-1341],"target":[-1265,258,-1360],"fov":49,"hour":13,"stage":235},
+ {"id":"pierrebot","name":"Ferme de Pierre-à-Bot","eye":[-1252,263,-1332],"target":[-1265,258,-1360],"fov":49,"hour":13,"stage":235},
  {"id":"coudre","name":"La Coudre · Gare inférieure","eye":[2507,102,-1980],"target":[2474,91,-2020],"fov":49,"hour":13,"stage":236},
  {"id":"dames","name":"Bains des Dames","eye":[-590,10,266],"target":[-608,5,228],"fov":51,"hour":13,"stage":217},
  {"id":"promenade","name":"Collège de la Promenade","eye":[439,12,-235],"target":[464,13,-205],"fov":45,"hour":17,"stage":218},

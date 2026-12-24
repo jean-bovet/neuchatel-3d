@@ -4,16 +4,16 @@ Use this playbook when the owner has approved parallel sessions. One coordinator
 
 ## Before launch
 
-1. Read AGENTS.md, README.md, LICENSES.md and [development notes](development.md). Check the issue, the clean development commit and the approved scope. Record unfinished work in the issue. Keep private notes and captures outside the repository.
+1. Read AGENTS.md, README.md, LICENSES.md and [development notes](development.md). Check the issue, the clean `main` commit and the approved scope. Record unfinished work in the issue. Keep private notes and captures outside the repository.
 2. Check the coordinator's weekly usage and the user's stop threshold. Reserve capacity for integration. Check each worker provider's sign-in, included allowance and billing controls separately. A login alone proves no spending limit. Use only approved included usage. Never enable paid overages or switch accounts to bypass a limit. If a meter is unavailable, seek confirmation or hold that provider's work.
-3. Split work by file or named function. Give shared imports, interfaces, budgets, issue edits and final tests one owner each. Use an isolated local integration worktree from development. Give each worker a fresh child worktree from the same commit.
+3. Split work by file or named function. Give shared imports, interfaces, budgets, issue edits and final tests one owner each. Use an isolated local integration worktree from `main`. Give each worker a fresh child worktree from the same commit.
 4. Choose comparable tasks when evaluating providers. Record the provider, model when known, baseline, start time, scope, dispatch and expected checks privately. Avoid sending chat history or unrelated files.
 
 ## Worker brief
 
 Copy this into a separate temporary Markdown file for each worker.
 
-> Work locally on issue #N from development at SHA. Read the project instructions. Own FILES and FUNCTIONS only. Deliver OUTCOME and preserve INTERFACES. Stop and report if usage limits, conflicting edits or permissions prevent safe work. No additional agents, paid usage, remote writes, budget changes or publication. Make local milestone commits with Refs #N after the required identity and diff checks.
+> Work locally on issue #N from main at SHA. Read the project instructions. Own FILES and FUNCTIONS only. Deliver OUTCOME and preserve INTERFACES. Stop and report if usage limits, conflicting edits or permissions prevent safe work. No additional agents, paid usage, remote writes, budget changes or publication. Make local milestone commits with Refs #N after the required identity and diff checks.
 >
 > Compare the same cameras on the baseline and your build. Use actual photographs for visual work and measured geometry where available. Document source links, dates, image rights and estimates. Keep reference files outside the repository. Preserve Live activity off by default and idle rendering. Run the build, focused tests and size checks. Report failed checks even when they fail on the baseline.
 >
@@ -25,15 +25,15 @@ Use the installed Orca orchestration guide and check the current CLI help. From 
 
 ```sh
 run_dir=$(mktemp -d)
-base=$(git rev-parse development)
+base=$(git rev-parse main)
 orca orchestration worker-start --help
 # Set name, provider (claude or cursor) and spec to the prepared brief path.
 orca orchestration worker-start --environment local --worktree new-child \
-  --base-branch development --name "$name" --agent "$provider" \
+  --base-branch main --name "$name" --agent "$provider" \
   --spec-file "$spec" --json >"$run_dir/$name.json" 2>"$run_dir/$name.err"
 ```
 
-For parallel starts, use the installed parallel-start example with separate receipts and exit statuses. Confirm development still points at the recorded base. Read every receipt and follow any recovery instructions. For an ambiguous launch, check `orca orchestration worker-list --environment local` before retrying so the job runs only once.
+For parallel starts, use the installed parallel-start example with separate receipts and exit statuses. Confirm `main` still points at the recorded base. Read every receipt and follow any recovery instructions. For an ambiguous launch, check `orca orchestration worker-list --environment local` before retrying so the job runs only once.
 
 Let Orca deliver questions and completion events. End the turn when waiting for workers. Avoid polling or copying entire transcripts. Reply to questions by message ID. Send corrections to the original dispatch with a specific failing view or test and an acceptance criterion. Record rework separately from setup, provider outages and quota interruptions. Recheck usage at milestones and before long steps. Stop new work early enough to honor the cap.
 

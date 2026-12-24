@@ -94,6 +94,7 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   (x>-69&&x<99&&z>(x<1?130:175-x*.055)&&z<193)||
   (x>385&&x<690&&z<-182&&z>-440&&inside(x,z,jardin));
  const onStreet=streetClearance(g),t=g.terrain;
+ const centre=(x:number,z:number)=>g.coreTerrain&&onGrid(g.coreTerrain,x,z);
  // Leave a tree spacing around measured crowns, including between peaks
  // in woods. Only fill gaps large enough for an estimated adult tree.
  const measured=spatialIndex();
@@ -112,7 +113,8 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   if(!mapped&&(onStreet(x,z)||covered(x,z)))return;
   const key=`${Math.round(x/5)},${Math.round(z/5)}`;
   if(!height&&used.has(key))return;
-  const y=roadCuts.some(c=>onGrid(c,x,z))?ground.height(x,z):sampleHeight(g,x,z,true);
+  // Stand on the drawn triangles, including the ground levelled along streets.
+  const y=centre(x,z)&&!roadCuts.some(c=>onGrid(c,x,z))?sampleHeight(g,x,z,true):ground.height(x,z);
   if(y<.6)return;
   used.add(key);locations.push([x,y,z,forest?1:0,height,radius]);
  }
@@ -127,8 +129,10 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   if(height)add(x,z,false,true,height,radius);
  }
  mapped.forEach(([x,z])=>add(x,z,false,true));
+ // The laser survey covers the lawns outside the centre: a gap there is open
+ // grass. Keep estimated trees for the woods.
  const limit=locations.length+26000;
- for(const poly of [...g.parks||[],...data.forests]){const forest=data.forests.includes(poly);const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const minX=Math.max(t.minX,Math.min(...xs)),maxX=Math.min(t.minX+t.width,Math.max(...xs));const minZ=Math.max(t.minZ,Math.min(...zs)),maxZ=Math.min(t.minZ+t.depth,Math.max(...zs));const step=forest?19:14;for(let x=minX;x<maxX;x+=step)for(let z=minZ;z<maxZ;z+=step){const px=x+random()*step,pz=z+random()*step;if(locations.length<limit&&inside(px,pz,poly))add(px,pz,forest);}}
+ for(const poly of [...g.parks||[],...data.forests]){const forest=data.forests.includes(poly);const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const minX=Math.max(t.minX,Math.min(...xs)),maxX=Math.min(t.minX+t.width,Math.max(...xs));const minZ=Math.max(t.minZ,Math.min(...zs)),maxZ=Math.min(t.minZ+t.depth,Math.max(...zs));const step=forest?19:14;for(let x=minX;x<maxX;x+=step)for(let z=minZ;z<maxZ;z+=step){const px=x+random()*step,pz=z+random()*step;if(locations.length<limit&&(forest||centre(px,pz))&&inside(px,pz,poly))add(px,pz,forest);}}
  const group=new THREE.Group(),dummy=new THREE.Object3D();
  const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,map:createLeafTexture(),alphaTest:.4,side:THREE.DoubleSide,vertexColors:true});
  material.onBeforeCompile=s=>{s.uniforms.uFoliageTime=foliageTime;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uFoliageTime;').replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -199,7 +203,10 @@ export function createVegetation(g:Geography,data:Vegetation,buildings:{building
   const hue=(kind?.339:plane?.219:.175)+random()*.054+narrow*.061;
   crown.setColorAt(index,new THREE.Color().setHSL(hue,kind?.31:.32+random()*.23,
    (kind?.135:plane?.201:.224)+random()*.079-narrow*.028));
-  dummy.position.y=y;dummy.scale.setScalar(h);
+  // Approximate: outside the centre no trunk is wider than 70 cm at its
+  // foot. The shared shape alone gives a 40 m tree one of 2 m.
+  const girth=centre(x,z)?h:Math.min(h,14);
+  dummy.position.y=y;dummy.scale.set(girth,h,girth);
   dummy.updateMatrix();trunks.setMatrixAt(index,dummy.matrix);
  });
  // Keep the forest edges irregular without moving any surveyed trees.

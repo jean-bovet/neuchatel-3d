@@ -1,8 +1,9 @@
 import {cityData,cityJson} from './cityData';
 import * as THREE from 'three';
 import {createCityMaterial} from './buildingMaterials';
-import {facadeLayout} from './facadeLayout';
+import {facadeLayout,central} from './facadeLayout';
 import {chimneyStacks} from './chimneys';
+import type {CameraGround} from './cameraGround';
 import type {Geography} from './geography';
 import {createLandmarks} from './landmarks';
 import {dressHouses,type District} from './district';
@@ -24,14 +25,33 @@ function seedFor(id:string){
 }
 
 /** Shared measured buffers, with index ranges giving every landmark one owner. */
-function cityIndices(count:number,excluded:MeshRange[]){
+function cityIndices(p:THREE.BufferAttribute,excluded:MeshRange[],ground:CameraGround,upright:boolean){
  const index:number[]=[];let cursor=0;
  for(const range of excluded.sort((a,b)=>a.firstVertex-b.firstVertex)){
   while(cursor<range.firstVertex)index.push(cursor++);
   cursor=range.firstVertex+range.vertexCount;
  }
- while(cursor<count)index.push(cursor++);
- return index;
+ while(cursor<p.count)index.push(cursor++);
+ // Outside the centre, leave out triangles buried a metre or more. Look at
+ // the corners first, then every two metres: a street cut can bare the middle
+ // of a long wall. An upright triangle is highest along its sides, so skip
+ // its inside. The survey runs foundations 3 m down.
+ const v=p.array;
+ const visible=(i:number,steps:number)=>{
+  for(let a=0;a<=steps;a++)for(let b=0;b<=steps-a;b+=upright&&a&&steps-a||1){
+   const s=a/steps,t=b/steps,r=1-s-t;
+   const x=v[i]*r+v[i+3]*s+v[i+6]*t,z=v[i+2]*r+v[i+5]*s+v[i+8]*t;
+   if(central(x,z)||v[i+1]*r+v[i+4]*s+v[i+7]*t>ground.height(x,z)-1)return true;
+  }
+  return false;
+ };
+ const side=(a:number,b:number)=>Math.hypot(v[a]-v[b],v[a+2]-v[b+2]);
+ let keep=true;
+ return index.filter((i,n)=>{
+  if(n%3)return keep;
+  i*=3;
+  return keep=visible(i,1)||visible(i,Math.max(2,Math.ceil(Math.max(side(i,i+3),side(i+3,i+6),side(i,i+6))/2)));
+ });
 }
 
 export async function buildingData(){
@@ -43,7 +63,7 @@ export async function buildingData(){
  return {data,buffer,landmarkData};
 }
 
-export function loadBuildings(district:District,geography:Geography,{data,buffer,landmarkData}:Awaited<ReturnType<typeof buildingData>>){
+export function loadBuildings(district:District,geography:Geography,{data,buffer,landmarkData}:Awaited<ReturnType<typeof buildingData>>,ground:CameraGround){
  const start=performance.now();
  const group=new THREE.Group();
  const geometry={} as Record<'walls'|'roofs',THREE.BufferGeometry>;
@@ -154,7 +174,7 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
   g.setAttribute('aBuildingSeed',new THREE.BufferAttribute(seed,1));
   if(!roof){
    const layoutStart=performance.now();
-   const layout=facadeLayout(geography,data.buildings,position,seed);
+   const layout=facadeLayout(geography,ground,data.buildings,position,seed);
    performance.measure('city-facades',{start:layoutStart});
    g.setAttribute('uv',new THREE.BufferAttribute(layout.uv,2));
    g.setAttribute('facadeExtent',new THREE.BufferAttribute(layout.bounds,2));
@@ -162,7 +182,7 @@ export function loadBuildings(district:District,geography:Geography,{data,buffer
   g.computeVertexNormals();geometry[key]=g;
   const city=new THREE.BufferGeometry();
   for(const [name,attribute] of Object.entries(g.attributes))city.setAttribute(name,attribute);
-  city.setIndex(cityIndices(position.count,landmarkData.landmarks.map(l=>l.meshes[key])));
+  city.setIndex(cityIndices(position,landmarkData.landmarks.map(l=>l.meshes[key]),ground,!roof));
   const mesh=new THREE.Mesh(city,createCityMaterial(roof,buildingNight));
   mesh.name=`city-${key}`;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
  }

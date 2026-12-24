@@ -403,14 +403,16 @@ function sidewalks({tile,streets,openings,name,bounds}:Plan,ctx:CanvasRenderingC
  for(const {points,width,walk} of streets){
   for(let i=1;i<points.length;i++){
    const [a,b]=points[i-1],[c,d]=points[i],dx=c-a,dz=d-b;
-   const length2=dx*dx+dz*dz||1;
+   const length2=dx*dx+dz*dz||1,far=(width/2+1.01)**2;
    const x0=Math.max(1,Math.floor((Math.min(a,c)-4-left)*scale));
    const z0=Math.max(1,Math.floor((Math.min(b,d)-4-north)*scale));
    for(let j=z0;j<h-1&&north+j/scale<Math.max(b,d)+4;j++){
     for(let k=x0;k<w-1&&left+k/scale<Math.max(a,c)+4;k++){
      const u=left+(k+.5)/scale-a,v=north+(j+.5)/scale-b;
      const t=Math.max(0,Math.min(1,(u*dx+v*dz)/length2));
-     const gap=Math.hypot(u-t*dx,v-t*dz)-width/2,index=j*w+k;
+     const p=u-t*dx,q=v-t*dz;
+     if(p*p+q*q>far)continue;
+     const gap=Math.hypot(p,q)-width/2,index=j*w+k;
      if(walk&&gap<=0)road[index]=Math.round(walk*100);
      if(!walk&&gap<1)drive[index]=Math.max(drive[index],Math.min(1,1-gap)*255);
     }

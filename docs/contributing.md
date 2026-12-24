@@ -25,7 +25,7 @@ Three things stay as they are.
 ## The path of a change
 
 1. Find or open a GitHub issue. Say what you will add and which views show it.
-2. Branch from `development`. Run `npm ci`, `npx playwright install chromium`, `npm run build` and `npm test` once before changing anything, on a computer with a graphics chip. Keep the printed numbers and capture the views you will change. They are your "before".
+2. Branch from `main`. Run `npm ci`, `npx playwright install chromium`, `npm run build` and `npm test` once before changing anything, on a computer with a graphics chip. Keep the printed numbers and capture the views you will change. They are your "before".
 3. Make the change. The sections below list the files for each kind.
 4. Record where it comes from. Put the measurements, the interpretations and the reference links in [sources.md](sources.md) or in the note of that place. Mark an approximation in the code with a one-line comment that uses a word such as "interpreted", "approximate" or "inferred".
 5. Build and test again. Look at the result on desktop and as a phone, in light and dark.
@@ -35,6 +35,17 @@ Three things stay as they are.
 New source files in `src/`, `src/places/` and `scripts/*.py` are bundled into the downloadable map source automatically. So are the JSON files in `public/data/`. Keep private or temporary files out of those folders.
 
 **Seeing the phone version.** Narrowing a desktop window does not switch to the phone renderer. The viewer decides at load, from a touch pointer and a screen whose short side is at most 600 px. Use the browser's device emulation with touch, then reload, or use a real phone.
+
+## How contributions are checked
+
+Every pull request runs `npm run check` on GitHub. Run the same command first on your computer. It needs neither a browser nor a graphics chip and takes under a minute.
+
+- It runs the linter, the type check and build, the unit tests, the size budgets, the licence check, the road coverage report, the Serrières valley check and three data checks.
+- The data checks need Python 3.12 or newer. Without it they are listed as NOT RUN, and GitHub runs them for you. To install it: `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r scripts/requirements.txt`.
+- It builds the site, so it replaces your `dist/` folder.
+- It does not open the city. A green check does not replace `npm test` and a look at the result. Say in the pull request what you ran.
+
+The linter only reports likely mistakes, not style. Warnings do not fail the check, but do not add new ones. Nothing formats the code yet, so keep the style of the file you edit and leave the lines you did not change alone. [Development notes](development.md#format-the-whole-code-once) hold the plan for formatting everything.
 
 ## Rules that keep it fast
 
@@ -80,30 +91,51 @@ Know these gaps. Passing `npm test` does not prove a change is cheap.
 - **No limit on always-drawn landmark detail.** Nothing fails when detail that should be near-only is drawn at every distance.
 - **A missing translation usually fails nothing.** The viewer shows the English text. The tests check only a handful of fixed strings.
 - **A new view name is not checked for length**, unless a test opens it.
-- **Several checks are not part of `npm test`**: `road-coverage`, `check-crossings`, `check-serrieres`, `check-lemail`, `check-harbour`, `check-restoration`, `journey-metrics.test` and the Python `validate-*` scripts. Run the ones your section names.
+- **Several checks are not part of `npm test`**: `check-crossings`, `check-lemail`, `check-harbour`, `check-restoration` and most Python `validate-*` scripts. `npm run check` runs `road-coverage`, `check-serrieres`, `journey-metrics.test` and three of the `validate-*` scripts. Run the others when your section names them.
 
 ## When a limit must move
 
 A check fails above its limit, or when a built file has no limit yet. First try to make the change smaller. If the growth is justified, record new limits as [Development notes](development.md) describe: `node scripts/check-budgets.mjs --update` or `node scripts/check-performance.mjs --update`. Never edit a number by hand.
 
-`--update` rewrites every limit that script owns, not only yours, from the current build plus a small margin. So run it on a normal build of your branch, without experiment switches, and read the whole diff of `perf-budgets.json` before committing. A limit that moved for a reason you cannot explain is a finding, not noise.
+`--update` rewrites only the limits that fail or have become loose, and writes round numbers, so two branches that grow the same file usually record the same line. If they still conflict, take either side, build the merged branch and run `--update` again. Run it on a normal build of your branch, without experiment switches, and read the whole diff of `perf-budgets.json` before committing. A limit that moved for a reason you cannot explain is a finding, not noise.
 
 Say why in the commit, in one line that names what grew and what stayed the same, for example "Allow measured paving and bridge download sizes within unchanged frame limits". When your change makes something smaller, tighten the limit the same way in the same commit.
 
 ## Landmarks
 
-A landmark is one function that draws detail on top of a surveyed building. `src/places/ofs.ts` is a short, complete example.
+A landmark is one file that draws detail on top of a surveyed building. The viewer and the build find it by its name, so no list needs a new line.
 
-**Files to touch**
+**Add a landmark**
 
-- `src/places/<id>.ts`: the function. It receives a kit and calls `k.box`, `k.post`, `k.bar` and the helpers below.
-- `src/places/index.ts`: import it and add it to `makers`. The key must equal the view id, or the function never runs.
-- `src/stages.json`: one row per view, with `id`, `name`, `eye`, `target`, `fov` and `hour`. The row creates the `#id` link and the menu entry.
-- `src/destinations.ts`: add the id to one area, so it appears on that area's page.
-- `src/places/architecture.ts`: add the id to `staticPlaces`. The build then prepares its shapes in advance. Without this the landmark is built at startup on every device.
-- `scripts/check-packed.mjs`: add the id to the list of landmarks that must be present.
-- `docs/sources.md`: the reference link and what is interpreted.
-- As needed: `src/locale.ts` for a new translated word, `src/buildings.ts` to recolour or simplify the surveyed shell under your detail, the limestone list in `kit.ts`, `src/places/distantFacades.ts` for a far version on phones, and `signs()` in `index.ts` for clocks, flags and signs.
+1. Create `src/places/<id>-place.ts`. The file name gives the id.
+
+   ```ts
+   import type {Place} from './kit';
+
+   export const place:Place={
+    draw(k){
+     k.box([0,60,0],[4,3,4],0xc9ab79);
+    }
+   };
+   ```
+
+2. Give it a view: one row in `src/stages.json` with the same `id`, and `name`, `eye`, `target`, `fov` and `hour`. The row creates the `#id` link and the menu entry. Add the id to one area of `src/destinations.ts` so it appears on that area's page. A landmark without a view of its own needs neither. Give it a `target:[x,y,z]` in its file instead, which tells phones where it stands.
+3. Build. The build stops with a message when the id is taken, when `place` is missing, or when there is neither a view nor a `target`.
+4. Record the reference link and what is interpreted in `docs/sources.md`.
+
+`place` takes these options. Leave out what you do not need.
+
+| Option | Use it for |
+| --- | --- |
+| `signs: k => …` | Clocks, flags and lettering. Returns one three.js object, or a group. |
+| `far(k) {…}` | A simple version that phones show from afar. |
+| `grade(g) {…}` | Levelling the ground before anything stands on it. |
+| `limestone: true` | The limestone finish on the solid parts. |
+| `live: true` | A landmark whose `draw` attaches its own objects. It is built at startup on every device, so avoid it. It cannot have a `far` version. |
+
+Two things still live in shared files: a new translated word in `src/locale.ts`, and recolouring or simplifying the surveyed shell under your detail in `src/buildings.ts`.
+
+**The older landmarks** are functions in files without `-place`, such as `src/places/ofs.ts`, a short and complete example of drawing. They stay registered by hand in `src/places/index.ts` (`makers`, `signs`, `gradePlaces`), `architecture.ts` (`staticPlaces`), `distantFacades.ts` and `kit.ts` (`limestonePlaces`). Their order there decides the bytes of the prepared shapes, so do not sort these lists. New landmarks come after them, sorted by file name.
 
 **Helpers to reuse**
 
@@ -115,10 +147,10 @@ A landmark is one function that draws detail on top of a surveyed building. `src
 
 **Traps**
 
-- A prepared landmark may only contain kit geometry. A custom object fails the build. Attach clocks, flags, signs and textures in `signs()`.
+- A prepared landmark may only contain kit geometry. A custom object fails the build. Attach clocks, flags, signs and textures with the `signs` option.
 - Use `k.random()`, never `Math.random`. The prepared shapes must equal what a device builds live when the download is late, and the build cannot detect a difference between two runs.
 - Do not create a canvas or touch the page at the top of a file. Do it inside a function.
-- If the landmark regrades the ground, call its grading from `gradePlaces`, which the build and the viewer share.
+- If the landmark regrades the ground, use the `grade` option. The build and the viewer both call it.
 - On a phone, detail is built for at most six places within about 185 m of the camera, nearest first, one place per frame. A heavy landmark makes the arrival stall.
 - On a phone, near-only parts are built together with the rest. `k.fine` saves nothing there, so keep the total small.
 - Ordinary development views build landmarks live. With `?performance=1` they use the prepared shapes, which are refreshed only when the development server restarts.
@@ -144,6 +176,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - A street in a graded sheet: one `district(...)` line in `bellevaux.ts`, with the name, the OpenStreetMap way ids and the bounds.
 - A street in a western inset: nothing, `westRoads.ts` picks its ways. Exceptions go in `customWest` and `protectedWest`.
 - A street elsewhere: nothing, the network derives its width and footway from the mapped kind. Corrections go in the per-way lists of `centralRoads.ts` and `eastRoads.ts`.
+- A street that tilts or misses its surveyed level on the 20 m grid: add a `grade` to its ways in `geography.json` ([source notes](sources.md)), and to joining streets until they meet the old ground. No code is needed. Keep grades at least 10 m away from the centre grid, decks and railway cuttings.
 - A new graded sheet: also add its name and mask size to `sizes` in `scripts/check-performance.mjs`.
 - A new inset tile: `python scripts/district.py NAME x z w h` (x and z must be 10 more than a multiple of 20, w and h multiples of 20; the western road selection expects 380 × 280 m), the name in `districtNames` in `src/geography.ts`, an aerial image `public/data/NAME.webp`, and an entry in `origins` in `westRoads.ts`.
 - Crossings: `scripts/crossings.py` prints `src/places/crossingData.ts` from a map extract kept outside the project.
@@ -249,6 +282,8 @@ Gardens are ordinary places. `jardin.ts` reads the mapped lawn, rows, beds and p
 
 - `city-trees.py` needs `laspy[lazrs]`, `scipy` and `Pillow`, which `scripts/requirements.txt` does not list. It also needs `node scripts/prepare-details.mjs` to have run first.
 - `city-trees.py` reads the existing `vegetation.json` and prints the new one. Write the output to a file outside the project, check it, then replace the original. Redirecting straight onto `vegetation.json` empties the file it is reading.
+- After `city-trees.py`, or a change to `roads`, run `python3 scripts/clear-trunks.py`. It moves trunks off the drawn roads, tracks and paths outside the centre.
+- Outside the centre, trees stand on `ground.height`, the drawn triangles. `sampleHeight` can differ by metres on steep slopes and beside levelled streets.
 - The LiDAR tiles are pinned by checksum. Another vintage needs the list updated and the result reviewed.
 - Each measured city tree is shaped from its position, so neighbours stay the same when one tree changes. District and place trees share one sequence instead, so adding one changes the trees after it.
 - `check-packed` requires more than 57,000 trees in the vegetation layer, counting measured, mapped and filler trees together, and checks that crown detail returns at rest.
@@ -354,7 +389,8 @@ Build releases from a clean checkout, and inspect `dist/` and its downloads.
 **Traps**
 
 - The build checks that every packed file unpacks to exactly the original. An unexpected file in the generated folder stops it.
-- `geography.json` and `terrain-core.json` keep one road and one terrain row per line, so edits to different streets merge in Git. After changing either file with another tool, run `python3 scripts/map_json.py`. Heights in `geography.json` must be single precision (`Math.fround`), or the build stops when it checks the packed copy.
+- After a change to the buildings or to the ground outside the centre, run `node scripts/ground-walls.mjs` until it reports 0 buildings. It brings hanging walls down to the ground and sets the posts of open roofs.
+- `geography.json`, `terrain-core.json` and `vegetation.json` keep one road, one terrain row or a few trees per line, so edits to different places merge in Git. Two edits to neighbouring lines still conflict: keep both, in the order of their ids. After changing one of these files with another tool, or resolving a conflict in it, run `python3 scripts/map_json.py`. Heights in `geography.json` must be single precision (`Math.fround`), or the build stops when it checks the packed copy.
 - Code elsewhere recognises some features by way id or exact coordinates. After refreshing `geography.json` or `vegetation.json`, compare road seams, vineyards and fields.
 - A data file with no limit fails `check-budgets`. A new startup download fails `check-performance`.
 - Respect the separate terms of each source. Keep the required credit visible in the viewer and on exported images.

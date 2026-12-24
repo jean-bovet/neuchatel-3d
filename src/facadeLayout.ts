@@ -1,5 +1,6 @@
 import type {BufferAttribute} from 'three';
 import type {BuildingRecord} from './buildingTypes';
+import type {CameraGround} from './cameraGround';
 import {sampleHeight,type Geography} from './geography';
 
 interface Plane {
@@ -8,7 +9,8 @@ interface Plane {
 
 // Each wall is a triangle soup. Group touching, coplanar spans before fitting
 // whole window bays, otherwise the phase restarts on every roof triangle.
-export function facadeLayout(g:Geography,buildings:BuildingRecord[],p:BufferAttribute,seed:Float32Array){
+export const central=(x:number,z:number)=>Math.abs(x-10)<1000&&Math.abs(z+190)<800;
+export function facadeLayout(g:Geography,drawn:CameraGround,buildings:BuildingRecord[],p:BufferAttribute,seed:Float32Array){
  const uv=new Float32Array(p.count*2);
  const bounds=new Float32Array(p.count*2);
  for(const building of buildings){
@@ -41,7 +43,9 @@ export function facadeLayout(g:Geography,buildings:BuildingRecord[],p:BufferAttr
    const width=f.hi-f.lo;
    if(width<2.25)continue;
    const mid=(f.hi+f.lo)/2;
-   const ground=Math.max(building.bounds[1],sampleHeight(g,f.x+mid*f.dx,f.z+mid*f.dz,true));
+   const x=f.x+mid*f.dx,z=f.z+mid*f.dz;
+   // Levelled streets outside the centre have their own finer ground.
+   const ground=Math.max(building.bounds[1],central(x,z)?sampleHeight(g,x,z,true):drawn.height(x,z));
    // Reserve a narrow strip below the measured eave for the cornice.
    const span=f.top-ground-.44;
    if(span<2.8)continue;

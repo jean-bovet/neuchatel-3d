@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
+import {SkyLoader} from './skyPixels';
 import {phone} from './phone';
 import {releaseImageAfterUpload} from './releaseCopies';
 
 const compactSkies=import.meta.env.PROD&&import.meta.env.VITE_PHONE_SKIES==='1'&&phone;
 
 // Undo pack-data's logarithmic encoding before filtering or blending.
-// Match HDRLoader's linear half-float texture, including its orientation.
+// Match SkyLoader's linear half-float texture, including its orientation.
 async function phoneSky(name:string){
  const image=await new THREE.ImageLoader().loadAsync('/phone/assets/'+name+'.webp');
  const {naturalWidth:width,naturalHeight:height}=image;
@@ -83,7 +83,7 @@ export function photographicSky(scene:THREE.Scene,fallback:THREE.Object3D,render
  function load(index:number){
   const pending=loading.get(index);
   if(pending)return pending;
-  const original=()=>new HDRLoader().loadAsync(`/assets/${names[index]}.hdr`);
+  const original=()=>new SkyLoader().loadAsync(`/assets/${names[index]}.hdr`);
   const source=compactSkies?phoneSky(names[index]).catch(original):original();
   const request=source.then(texture=>{
    texture.mapping=THREE.EquirectangularReflectionMapping;

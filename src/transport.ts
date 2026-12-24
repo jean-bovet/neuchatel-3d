@@ -45,7 +45,23 @@ export function unpackGrid(name:string,bytes:Uint8Array){
   cm+=r.delta();
   heights[i]=outer?Math.fround(cm/100):cm/100;
  }
+ const lines:number[][][]=[];
+ if(outer){
+  let x=0,z=0;
+  for(let n=r.read();n--;){
+   const line:number[][]=[];
+   for(let k=r.read();k--;)line.push([(x+=r.delta())/100,(z+=r.delta())/100]);
+   lines.push(line);
+  }
+ }
  const data=JSON.parse(new TextDecoder().decode(r.rest()));
+ if(outer){
+  let i=0;
+  for(const way of [...data.roads,...data.railFeatures])way.points=lines[i++];
+  data.rails=lines.slice(data.roads.length,i);
+  data.water=lines.slice(i,i+=data.water);
+  data.parks=lines.slice(i);
+ }
  const grid=data.terrain??data;
  if(grid.columns*grid.rows!==count)throw Error('Incomplete elevation grid');
  grid.heights=heights;

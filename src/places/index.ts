@@ -1,7 +1,7 @@
 import type {Geography} from '../geography';
 import {gradeUnderpasses} from '../rail';
 import {Box3,Group,InstancedMesh,Mesh,type Object3D,type PerspectiveCamera} from 'three';
-import {Kit,type PlaceFinishes,type Maker} from './kit';
+import {Kit,limestonePlaces,type Place,type PlaceFinishes,type Maker} from './kit';
 import {gradeStreets} from './bellevaux';
 import {staticPlaces,type PreparedPlace} from './architecture';
 import {cloister} from './cloister';
@@ -88,6 +88,7 @@ export function gradePlaces(g:Geography){
  gradeTerreaux(g);
  evoleGrade(g);
  gradeLittorail(g.terrain);
+ for(const id in own)own[id].grade?.(g);
  return gradeStreets(g);
 }
 const makers:Record<string,Maker>={cloister,halles,pury,harbour,dupeyrou,prison,banneret,osterwald,mah,numa,ville,temple,poste,portplace,seyon,marche,pavillon,gare,quais,rouge,utopie,esplanade,rivage,uni,ofs,stade,jardin,treille,giratoires,hotelrue,avenue,balcons,rochette,evole,vauseyon,chavannes};
@@ -107,6 +108,26 @@ Object.assign(makers,{beaulac,casino,duerrenmatt,observatoire});
 Object.assign(makers,{canons,cercle,tourelle:union,passage,justice});
 makers.cadran=diesseTower;
 export const places=views;
+
+// A new place is one file, <id>-place.ts, and needs no line here. The places
+// above keep their order, which the prepared shapes depend on. The files
+// follow, sorted by name.
+export const own:Record<string,Place>={};
+export const preparedPlaces=[...staticPlaces];
+// Every place to build: those with a view, then those without.
+export const sites:{id:string;target:number[]}[]=[...places];
+const files=import.meta.glob<Place>('./*-place.ts',{eager:true,import:'place'});
+for(const file in files){
+ const id=file.slice(2,-9),place=own[id]=files[file];
+ // Only the build runs this check.
+ if(import.meta.env.SSR&&(!place?.draw||makers[id]))
+  throw Error(file+(makers[id]?': this id is taken':': export a place with draw()'));
+ makers[id]=place.draw;
+ if(!place.live)preparedPlaces.push(id);
+ if(place.target)sites.push({id,target:place.target});
+ if(place.far)distantFacades[id]=place.far;
+ if(place.limestone)limestonePlaces.push(id);
+}
 export function makePlace(id:string,g:Geography){
  const kit=new Kit(g);
  makers[id](kit);
@@ -120,13 +141,15 @@ function signs(parent:Object3D,id:string,kit:Kit){
     id==='denis'||id==='funiculaire'||id==='patinoires'||
     id==='suchard'||id==='funichaumont'||id==='coudre')
   parent.add(paintedDetails(id));
+ const custom=own[id]?.signs;
+ if(custom)parent.add(custom(kit));
 }
 
 // Each generated place owns its merged meshes and sign textures. Keep the
 // measured city in the scene and retire only the decorative overlays.
 type Flight=()=>PerspectiveCamera['position']|undefined;
 function nearbyPlaces(g:Geography,buildings:Object3D,night:{value:number},refresh:()=>void,pool:PlaceFinishes,destination:Flight,overview?:Group){
- const candidates=places.filter(view=>staticPlaces.includes(view.id));
+ const candidates=sites.filter(site=>preparedPlaces.includes(site.id));
  // An overview can sit outside the normal radius, and dense streets can
  // lose their shops to groups retained from the previous camera position.
  const anchors=places.filter(p=>p.id==='harbour'||p.id==='puryseyon').map(p=>({
@@ -276,7 +299,7 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
  const yard=shed.build('Évole depot',night,pool);
  buildings.add(yard);
  fine.push({group:yard,box:new Box3().setFromObject(yard),near:true});
- for(const view of places){
+ for(const view of sites){
   if(!makers[view.id])continue;
   const start=performance.now();
   const baked=prepared?.[view.id];
@@ -293,7 +316,7 @@ export function createPlaces(g:Geography,buildings:Object3D,roads:Object3D,trees
    continue;
   }
   const kit=baked?new Kit(g,baked):makePlace(view.id,g);
-  const deferred=update&&staticPlaces.includes(view.id);
+  const deferred=update&&preparedPlaces.includes(view.id);
   if(!deferred)signs(buildings,view.id,kit);
   trees.push(...kit.trees);
   if(kit.ground)roads.add(kit.ground.build(view.id+' paving',night,pool));

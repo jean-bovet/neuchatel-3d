@@ -34,6 +34,8 @@ export function maladiereEntrance(k: Kit, x: number, z: number, yaw: number, tit
   function grade(u: number, v: number) {
     const a = x + u * Math.cos(yaw) + v * Math.sin(yaw);
     const b = z - u * Math.sin(yaw) + v * Math.cos(yaw);
+    // The street south of the stadium has its own levelled ground.
+    if (z > 0) return k.height(1188.1 + c * a + s * b, -520.4 - s * a + c * b);
     const east = ((1188.1 + c * a + s * b - t.minX) * (t.columns - 1)) / t.width;
     const south = ((-520.4 - s * a + c * b - t.minZ) * (t.rows - 1)) / t.depth;
     const i = Math.floor(east);

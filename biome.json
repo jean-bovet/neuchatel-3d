@@ -1,0 +1,39 @@
+{
+ "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+ "files": {"includes": ["src/**/*.ts", "scripts/**/*.mjs", "*.mjs"]},
+ "linter": {
+  "rules": {
+   "preset": "none",
+   "correctness": {
+    "preset": "recommended",
+    "noEmptyCharacterClassInRegex": "off",
+    "noUnusedFunctionParameters": "off",
+    "noUnusedImports": "warn",
+    "noUnusedVariables": "warn"
+   },
+   "suspicious": {
+    "preset": "recommended",
+    "noApproximativeNumericConstant": "off",
+    "noAssignInExpressions": "off",
+    "noGlobalIsFinite": "off",
+    "noSparseArray": "off",
+    "useIterableCallbackReturn": "off"
+   }
+  }
+ },
+ "assist": {"enabled": false},
+ "formatter": {
+  "enabled": false,
+  "indentStyle": "space",
+  "indentWidth": 1,
+  "lineWidth": 120
+ },
+ "javascript": {
+  "formatter": {
+   "quoteStyle": "single",
+   "arrowParentheses": "asNeeded",
+   "bracketSpacing": false,
+   "trailingCommas": "none"
+  }
+ }
+}

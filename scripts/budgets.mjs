@@ -11,7 +11,22 @@ export const detailScript='assets/phoneWorker.js';
 if(update&&(phoneSkies||Object.keys(budgets.phoneSkies.bytes).some(path=>existsSync('dist/'+path))))
  throw Error('Rebuild without VITE_PHONE_SKIES before updating default budgets');
 export const save=()=>writeFileSync(path,JSON.stringify(budgets,null,1)+'\n');
-export const withHeadroom=(value,share)=>Math.ceil(value*(1+share));
+// A round number, rounded down but never below half the headroom.
+export function withHeadroom(value,share){
+ const top=Math.ceil(value*(1+share)),room=(top-value)/2;
+ if(room<1)return top;
+ const power=10**Math.floor(Math.log10(room)),step=[5,2,1].find(n=>n*power<=room)*power;
+ return Math.floor(top/step)*step;
+}
+/** The limit an update records. One that still holds stays, so only failing lines change.
+ * One that fails grows from the old limit, not from the measurement: two branches that
+ * grow the same file a little then record the same line, and Git merges them.
+ * One that became 6 % too high for a size, or 10 % for a frame count, is tightened. */
+export function nextLimit(value,share,limit,cap=Infinity){
+ if(value<=limit&&limit<=value*(1+Math.min(3*share,.1)))return Math.min(limit,cap);
+ const next=withHeadroom(limit,share);
+ return Math.min(value>limit&&value<=next?next:withHeadroom(value,share),cap);
+}
 // Pages builds with the Node.js from nodejs.org, which carries its own zlib. A Node.js that uses
 // the system zlib, such as Homebrew's, packs the same data up to 1.7 % smaller, and the whole
 // site 0.06 % smaller. Such a Node.js keeps a reserve, so a check that passes here passes on Pages.
@@ -39,15 +54,21 @@ export function unexpectedDownloads(names,expected,strict){
  return problems;
 }
 /** Compare measured values with their limits, or record new limits. */
-export function gate(section,measured,headroom,limits={},reserve=()=>0){
+export function gate(section,measured,headroom,limits={},reserve=()=>0,recording=update,problems=failures){
+ // `--update` never raises a limit above an approved cap.
+ const caps=budgets.caps?.[section]??{};
  const onPages=([key,value])=>[key,Math.ceil(value*(1+reserve(key)))];
- if(update)return Object.fromEntries(Object.entries(measured).map(onPages).map(([key,value])=>[key,withHeadroom(value,headroom)]));
+ // Count the reserve too, or the limit it saves would fail the next check.
+ if(recording)for(const [key,value] of Object.entries(measured))
+  if(onPages([key,value])[1]>caps[key])problems.push(`${section} · ${key}: ${value}${value>caps[key]?'':` with the ${100*reserve(key)} % kept for the Pages build`} exceeds the approved cap ${caps[key]}`);
+ if(recording)return Object.fromEntries(Object.entries(measured).map(onPages).map(([key,value])=>
+  [key,nextLimit(value,headroom,limits[key],caps[key])]));
  for(const [key,value] of Object.entries(measured)){
-  const limit=limits[key];
-  if(limit===undefined)failures.push(`${section} · ${key}: ${value} has no budget`);
+  const limit=key in caps&&key in limits?Math.min(limits[key],caps[key]):limits[key];
+  if(limit===undefined)problems.push(`${section} · ${key}: ${value} has no budget`);
   else if(value<=limit&&onPages([key,value])[1]>limit)
-   failures.push(`${section} · ${key}: ${value} is within the ${100*reserve(key)} % kept for the Pages build of ${limit}`);
-  else if(value>limit)failures.push(`${section} · ${key}: ${value} exceeds ${limit} (+${(100*(value/limit-1)).toFixed(1)} %)`);
+   problems.push(`${section} · ${key}: ${value} is within the ${100*reserve(key)} % kept for the Pages build of ${limit}`);
+  else if(value>limit)problems.push(`${section} · ${key}: ${value} exceeds ${limit} (+${(100*(value/limit-1)).toFixed(1)} %)`);
   else if(value<limit*.9)loose.push(`${section} · ${key}: ${value} is well under ${limit}`);
  }
  for(const key of Object.keys(limits))
@@ -56,7 +77,7 @@ export function gate(section,measured,headroom,limits={},reserve=()=>0){
 }
 export const fail=message=>failures.push(message);
 export function report(name){
- if(update){save();console.log(name,'budgets recorded in',path);return;}
+ if(update&&!failures.length){save();console.log(name,'budgets recorded in',path);return;}
  for(const line of loose)console.log('Can tighten ·',line);
  if(loose.length)console.log('Tighten with: node scripts/'+name+'.mjs --update');
  if(failures.length){

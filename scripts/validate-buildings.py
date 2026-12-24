@@ -13,7 +13,9 @@ assert manifest['origin'] == [2561200, 1204500, 429]
 assert manifest['count'] == 3864
 assert manifest['colorSpace'] == 'linear-srgb'
 # One source object contains no retained roof/wall geometry, so has no bounds.
-assert len(manifest['buildings']) == 3863
+# ground-walls.mjs adds one record of posts per open roof.
+posts = [b for b in manifest['buildings'] if b['id'].endswith('-posts')]
+assert len(manifest['buildings']) - len(posts) == 3863
 ids = [b['id'] for b in manifest['buildings']]
 assert len(ids) == len(set(ids))
 for building in manifest['buildings']:
@@ -47,7 +49,7 @@ for name, mesh in manifest['meshes'].items():
     assert all(-1510 < v < 1290 for v in values[2::3])
     decoded[name] = values
     triangles += position['count'] // 9
-assert triangles == 287034
+assert triangles - sum(b['meshes']['walls']['vertexCount']//3 for b in posts) == 287034
 sections.sort()
 assert all(a[1] <= b[0] for a, b in zip(sections, sections[1:]))
 assert sections[-1][1] == len(binary)

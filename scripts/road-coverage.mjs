@@ -111,6 +111,7 @@ try{
  ecluse(g);
  godetSurface(g);
  const {CameraGround}=await load('cameraGround');
+ const {groundCuts,gradedGround}=await load('groundCuts');
  const {roadCuts,cutPositions,railCut,cutting,eastCut}=await load('rail');
  const refined=new CameraGround();
  // Register the same surfaces, in the same order, as the viewer.
@@ -125,8 +126,8 @@ try{
  }
  for(const t of g.districts)register(t,true);
  register(g.terrain,false);
- for(const cut of roadCuts)refined.add(cut,cutPositions(cut,refined));
- for(const area of [cutting,eastCut])register(railCut(g,refined,area),false);
+ for(const cut of groundCuts(g))refined.add(cut,cutPositions(cut,refined));
+ for(const area of [cutting,eastCut])register(railCut(g,gradedGround(g,refined),area),false);
  register(g.coreTerrain,true);
  const ground={height:(x,z)=>g.hill&&x>=g.hill.minX&&x<=g.hill.minX+g.hill.width&&
   z>=g.hill.minZ&&z<=g.hill.minZ+g.hill.depth?sampleHeight(g,x,z,true):refined.height(x,z)};

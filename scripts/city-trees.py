@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from map_json import dumps
 from tree_tiles import origin, raster, window
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -223,4 +224,4 @@ for name in tiles:
     print(name, len(survey)-start, file=sys.stderr, flush=True)
 
 vegetation['survey'] = survey
-print(json.dumps(vegetation, ensure_ascii=False, separators=(',', ':')))
+print(dumps(vegetation), end='')

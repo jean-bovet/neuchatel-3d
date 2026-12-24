@@ -1,12 +1,12 @@
-"""Write the map data one road and one terrain row per line.
+"""Write the map data one road, one terrain row or a few trees per line.
 
 Two people can then change different streets and let Git merge the files.
-Run python3 scripts/map_json.py after editing either file by other means.
+Run python3 scripts/map_json.py after editing one by other means.
 """
 import json
 from pathlib import Path
 
-FILES = ('geography.json', 'terrain-core.json')
+FILES = ('geography.json', 'terrain-core.json', 'vegetation.json')
 
 
 def compact(value):
@@ -18,8 +18,17 @@ def dumps(data):
         if key == 'terrain':
             body = ',\n'.join(member(k, v, value['columns']) for k, v in value.items())
             return f'{compact(key)}:{{\n{body}}}'
-        if key == 'heights':
+        if key in ('heights', 'waterMask'):
             rows = [compact(value[i:i + columns])[1:-1] for i in range(0, len(value), columns)]
+        elif key == 'survey':
+            # A line ends after a radius that divides by 0.4 m. With a fixed
+            # count, one added tree would shift every line below it.
+            rows = ['']
+            for tree in value:
+                rows[-1] += compact(tree)+','
+                if round(tree[-1]*10) % 4 == 0:
+                    rows.append('')
+            rows = [row[:-1] for row in rows if row]
         elif isinstance(value, list) and value and isinstance(value[0], (dict, list)):
             rows = [compact(v) for v in value]
         else:

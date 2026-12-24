@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import {packColors,smoothNormals} from './vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutPositions,cutting,eastCut,hiddenTunnel,railBeds,railCut,roadCuts,roadOffsets} from './rail';
+import {cutPositions,cutting,eastCut,hiddenTunnel,railBeds,railCut,roadOffsets} from './rail';
+import {hasGrade} from './streetGrades';
+import {fineAreas,gradedGround,groundCuts,rimGaps} from './groundCuts';
 import {railDetails} from './railDetails';
 import {network,type Audit} from './places/network';
 import {pathStyle} from './places/paths';
@@ -37,7 +39,7 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
    // District UVs are cropped. Use survey positions and normals for
    // continuous world-scale detail across all terrain tile boundaries.
    const varyings='varying float bank; varying vec2 metres;\n';
-   s.vertexShader=varyings+s.vertexShader.replace('#include <begin_vertex>',
+   s.vertexShader=varyings+s.vertexShader.replace('#include <uv_vertex>','vMapUv=(mapTransform*vec3(position.x/6000.+.5,.5-position.z/5000.,1)).xy;').replace('#include <begin_vertex>',
     '#include <begin_vertex>\nmetres=position.xz;bank=1.-smoothstep(.72,.98,normal.y);');
    s.fragmentShader=groundCover+rives+varyings+'uniform sampler2D cover,centre,gare,evole,rochette;\n'+s.fragmentShader.replace('#include <map_fragment>',
     '#include <map_fragment>\n'+photos+vegetatedGround);
@@ -61,32 +63,29 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
  function grid(t:TerrainGrid,core:boolean,surface=material){
   // Fill the final horizontal grid directly. Preserve the centred plane's
   // Float32 rounding before translation, including at shared district edges.
-  const cuts=t===g.terrain?roadCuts:[];
+  const cuts=t===g.terrain?groundCuts(g):[];
   const geo=new THREE.BufferGeometry(),size=t.columns*t.rows;
-  const count=cuts.reduce((n,c)=>n+c.columns*c.rows,size);
+  // The railway cuttings are separate grids, the other inserts part of this one.
+  const gaps=core||cuts.length?[]:rimGaps(t,ground);
+  const start=cuts.reduce((n,c)=>n+c.columns*c.rows,size);
+  const count=start+gaps.length/3+(cuts.length&&3000);
   const dx=t.width/(t.columns-1),dz=t.depth/(t.rows-1);
-  const p=new THREE.BufferAttribute(new Float32Array(count*3),3);
-  const uv=new THREE.BufferAttribute(new Float32Array(count*2),2);
-  geo.setAttribute('position',p);
-  geo.setAttribute('uv',uv);
+  const xyz=new Float32Array(count*3);
+  geo.setAttribute('position',new THREE.BufferAttribute(xyz,3));
   for(let i=0;i<size;i++){
    const x=Math.fround(i%t.columns*dx-t.width/2)+t.minX+t.width/2;
    const z=Math.fround(Math.floor(i/t.columns)*dz-t.depth/2)+t.minZ+t.depth/2;
    const height=core?sampleHeight(g,x,z,true):t.waterMask?.[i]?Math.min(t.heights[i]-429,-.7):t.heights[i]-429;
-   p.setXYZ(i,x,height,z);uv.setXY(i,(x+3000)/6000,1-(z+2500)/5000);
+   xyz[3*i]=x;xyz[3*i+1]=height;xyz[3*i+2]=z;
   }
-  ground.add(t,p.array);
-  const inset=core?g.hill:t===g.terrain?g.coreTerrain:undefined;
+  ground.add(t,xyz);
+  const insets=core?[g.hill]:cuts.length?fineAreas(g):[];
   const Index=count>65535?Uint32Array:Uint16Array;
   const faces=new Index(6*((t.columns-1)*(t.rows-1)+count-size));
   let used=0;
   function triangle(a:number,b:number,d:number){
-   if(inset){
-    const x=(p.getX(a)+p.getX(b)+p.getX(d))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(d))/3;
-    if(x>inset.minX&&x<inset.minX+inset.width&&z>inset.minZ&&z<inset.minZ+inset.depth)return;
-    if(!core&&g.districts?.some(tile=>inside(tile,x,z)))return;
-    if(!core&&(inside(cutting,x,z)||inside(eastCut,x,z)||cuts.some(c=>inside(c,x,z))))return;
-   }
+   const x=(xyz[3*a]+xyz[3*b]+xyz[3*d])/3,z=(xyz[3*a+2]+xyz[3*b+2]+xyz[3*d+2])/3;
+   if(cuts.length&&hasGrade(x,z)||insets.some(c=>c&&inside(c,x,z)))return;
    faces[used++]=a;faces[used++]=b;faces[used++]=d;
   }
   for(let row=0;row<t.rows-1;row++)for(let col=0;col<t.columns-1;col++){
@@ -98,46 +97,108 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
   let first=size;
   for(const cut of cuts){
    const {columns,rows}=cut;
-   p.array.set(cutPositions(cut,ground),first*3);
-   for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
-    const a=first+j*columns+i,b=a+columns;
-    uv.setXY(a,(p.getX(a)+3000)/6000,1-(p.getZ(a)+2500)/5000);
-    if(i+1<columns&&j+1<rows){
-     faces.set([a,b,a+1,b,b+1,a+1],used);
-     used+=6;
+   const points=cutPositions(cut,ground);
+   xyz.set(points,first*3);
+   if(!cut.open)gaps.push(...rimGaps({...cut,heights:Array.from({length:columns*rows},(_,i)=>429+points[3*i+1])},ground));
+   // Along graded streets, one pair of triangles covers each rectangle that
+   // is flat to within 8 cm, inside a 20 m square.
+   const flat=(a:number,w:number,h:number)=>{
+    const o=3*a+1,down=3*columns,p=xyz[o],q=xyz[o+3*w],r=xyz[o+h*down],s=xyz[o+3*w+h*down];
+    // Start with the far side, where a rectangle that grew stops being flat.
+    for(let j=h;j>=0;j--){
+     // The next run merges its side of a shared edge on its own.
+     const v=j/h,k=a-first+j*columns,border=!((k/columns|0)%(rows-1));
+     for(let i=0;i<=w;i++){
+      const u=i/w,limit=border||!((k+i)%columns%(columns-1))?.003:.08,y=u+v<1?p+u*(q-p)+v*(r-p):s+(1-u)*(r-s)+(1-v)*(q-s);
+      if(Math.abs(y-xyz[o+3*i+j*down])>limit)return;
+     }
     }
+    // Between its points, the ground differs most where the new diagonal
+    // crosses the lines of the old squares. Paths lie 10 cm above it.
+    const near=(t:number,x:number,z:number,x2:number,z2:number,m:number)=>
+     Math.abs(r+t*(q-r)-xyz[o+3*x+z*down]*(1-m)-xyz[o+3*x2+z2*down]*m)<=.08;
+    for(let i=1;i<w;i++){
+     const z=h-i*h/w,n=Math.min(h-1,z|0);
+     if(!near(i/w,i,n,i,n+1,z-n))return;
+    }
+    for(let j=1;j<h;j++){
+     const x=w-j*w/h,n=Math.min(w-1,x|0);
+     if(!near(1-j/h,n,j,n+1,j,x-n))return;
+    }
+    for(let c=Math.min(w,h)+1;c<Math.max(w,h);c++){
+     const t=(c-h)/(w-h),n=Math.min(w-1,t*w|0);
+     if(!near(t,n,c-n,n+1,c-n-1,t*w-n))return;
+    }
+    return true;
+   };
+   const done=new Uint8Array(rows*columns),merged:number[][]=[];
+   for(let j=0;j<rows-1;j++)for(let i=0;i<columns-1;i++){
+    const k=i+j*columns,a=first+k;
+    if(done[k])continue;
+    let w=1,h=1;
+    if(cut.open){
+     while((i+w)%7&&!done[k+w]&&flat(a,w+1,1))w++;
+     while(j+h<rows-1&&flat(a,w,h+1))h++;
+     for(let n=0;n<h;n++)done.fill(1,k+n*columns,k+n*columns+w);
+    }
+    const b=a+h*columns;
+    faces[used++]=a;faces[used++]=b;faces[used++]=a+w;faces[used++]=b;faces[used++]=b+w;faces[used++]=a+w;
+    if(w>1)merged.push([a,1,w],[b,1,w]);
+    if(h>1)merged.push([a,columns,h],[a+w,columns,h]);
    }
-   const end=first+rows*columns;
-   ground.add(cut,p.array.subarray(first*3,end*3));
-   first=end;
+   // Bring the points along each merged side onto its line, so that smaller
+   // neighbours meet it without a crack. A line can end on another one.
+   for(let n=0;n<12;n++)for(const [a,step,count] of merged){
+    const y=xyz[3*a+1],rise=(xyz[3*(a+step*count)+1]-y)/count;
+    for(let i=1;i<count;i++)xyz[3*(a+step*i)+1]=y+i*rise;
+   }
+   ground.add(cut,xyz.subarray(first*3,(first+=rows*columns)*3));
   }
-  geo.setIndex(new THREE.BufferAttribute(used===faces.length?faces:faces.slice(0,used),1));
+  xyz.set(gaps,start*3);
+  for(let a=start,end=a+gaps.length/3;a<end;a+=4)for(const i of [0,2,3,0,3,1])faces[used++]=a+i;
+  // Only the insets need these, for their street masks. The shader works the
+  // same values out for the photographs.
+  if(core){
+   const uv=new THREE.Float32BufferAttribute(count*2,2);geo.setAttribute('uv',uv);
+   for(let i=0;i<count;i++)uv.setXY(i,(xyz[3*i]+3000)/6000,1-(xyz[3*i+2]+2500)/5000);
+  }
+  geo.setIndex(new THREE.BufferAttribute(faces.slice(0,used),1));
   smoothNormals(geo);
+  // Lit like the ground above and below them.
+  for(let i=start;i<count;i++)geo.attributes.normal.setXYZ(i,0,1,0);
   if(t!==g.terrain)districts.set(t,geo);
-  if(t!==g.terrain&&t!==g.coreTerrain){
+  if(districts.has(t)&&t!==g.coreTerrain){
    const mesh=new THREE.Mesh(geo,surface);mesh.receiveShadow=true;trimTerrain(mesh);group.add(mesh);
    return;
   }
-  // Preserve shared normals at every edge. Only index buffers and culling
-  // bounds differ between tiles, including in reflection and contact passes.
-  const index=geo.index!.array,columns=core?5:4,rows=4;
-  const tiles=Array.from({length:columns*rows},()=>({indices:[] as number[],bounds:new THREE.Box3()}));
-  const vertex=new THREE.Vector3();
-  for(let i=0;i<index.length;i+=3){
-   const a=index[i];
-   const x=Math.max(0,Math.min(columns-1,Math.floor((p.getX(a)-t.minX)*columns/t.width)));
-   const z=Math.max(0,Math.min(rows-1,Math.floor((p.getZ(a)-t.minZ)*rows/t.depth)));
-   const tile=tiles[x+z*columns];
-   tile.indices.push(a,index[i+1],index[i+2]);
-   for(let j=i;j<i+3;j++)tile.bounds.expandByPoint(vertex.fromBufferAttribute(p,index[j]));
+  // Give each outer tile its own vertices, so that 16-bit indices are
+  // enough. The normals already match at every edge. In the centre the
+  // street sheets share the vertices, so only the bounds differ there.
+  // Outer tiles fill from west to east in narrow strips: most views look up
+  // the slope, and trimTerrain then leaves out the strips on either side.
+  const strips=core?1:25,columns=core?5:100;
+  const slices=Array.from({length:columns*4},()=>[] as number[]);
+  for(let i=0;i<used;i+=3){
+   const a=faces[i];
+   // The first corner is always on the west side, so x stays in range.
+   const x=(xyz[3*a]-t.minX)*columns/t.width|0;
+   const z=Math.min(3,(xyz[3*a+2]-t.minZ)*4/t.depth|0);
+   slices[x+z*columns].push(a,faces[i+1],faces[i+2]);
   }
-  for(const {indices,bounds} of tiles){
+  const at=new Uint32Array(count);
+  while(slices.length){
+   const indices=slices.splice(0,strips).flat();
    if(!indices.length)continue;
-   const tile=new THREE.BufferGeometry();
-   for(const [key,value] of Object.entries(geo.attributes))tile.setAttribute(key,value);
-   tile.setIndex(indices);
-   tile.boundingBox=bounds;
-   tile.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
+   const tile=new THREE.BufferGeometry(),own:number[]=[];
+   tile.setIndex(indices.map(i=>(at[i]||=own.push(i))-1));
+   for(const i of own)at[i]=0;
+   for(const [key,{array,itemSize:n,normalized}] of Object.entries(geo.attributes)){
+    const copy=array.slice(0,own.length*n);
+    for(let i=0,j=0;i<own.length;i++)for(let k=own[i]*n,end=k+n;k<end;)copy[j++]=array[k++];
+    tile.setAttribute(key,new THREE.BufferAttribute(copy,n,normalized));
+   }
+   tile.computeBoundingSphere();
+   if(core)tile.setIndex(indices).attributes=geo.attributes;
    const mesh=new THREE.Mesh(tile,surface);
    trimTerrain(mesh);
    mesh.name=core?'Central terrain':'Outer terrain';
@@ -155,7 +216,7 @@ export function createTerrain(g:Geography,ground:CameraGround,plants:Planting){
   grid(tile,true,local);
  }
  grid(g.terrain,false);
- for(const area of [cutting,eastCut])grid(railCut(g,ground,area),false);
+ for(const area of [cutting,eastCut])grid(railCut(g,gradedGround(g,ground),area),false);
  if(g.coreTerrain)grid(g.coreTerrain,true);
  return {group,districts};
 }
@@ -196,44 +257,63 @@ export function createRoads(g:Geography,ground:CameraGround,audit?:Audit){
    const head=walking?radii.get(String(from))??(i===1?path?.setback??0:0):0;
    const tail=walking?radii.get(String(to))??0:0;
    if(length<=head+tail)continue;
+   const levelled=hasGrade(from[0],from[1])||hasGrade(to[0],to[1]);
    // The switchbacks and the approach to the footbridge cross sharp
    // changes in grade along AND across the path. Sample the actual ground
    // triangles every 35 cm along and ~40 cm across, sharing adjacent edges.
    const across=path?.fine?4:1;
-   const steps=Math.ceil(length/(path?.fine ? .35 : path?.inset?1:approach?2:local||path?.cycle?3.1:10));
+   const steps=Math.ceil(length/(path?.fine ? .35 : path?.inset?1:approach?2:local||path?.cycle?3.1:levelled?2:10));
    let previous=-1;
-   for(let step=0;step<steps;step++){
-    const point=(s:number)=>{
-     const t=(head+(length-head-tail)*s/steps)/length;
-     return [THREE.MathUtils.lerp(from[0],to[0],t),THREE.MathUtils.lerp(from[1],to[1],t)];
-    };
-    const a=point(step),b=point(step+1),l=(length-head-tail)/steps;if(l<.01)continue;
+   const l=(length-head-tail)/steps;
+   if(l<.01)continue;
+   const point=(s:number)=>{
+    const t=(head+(length-head-tail)*s/steps)/length;
+    return [THREE.MathUtils.lerp(from[0],to[0],t),THREE.MathUtils.lerp(from[1],to[1],t)];
+   };
+   const edge=(s:number,axis:number)=>THREE.MathUtils.lerp(offsets[i-1][axis],offsets[i][axis],s/steps);
+   const finer=(x:number,z:number)=>!path?.inset&&g.districts?.some(tile=>inside(tile,x,z,3));
+   // On levelled ground, one span covers up to 10 m that are straight to
+   // within 3 cm at both edges, and stops where another ground takes over.
+   const sides:number[][]=[];
+   const straight=(step:number,next:number)=>{
+    for(let s=step;s<=next;s++)if(!sides[s]){
+     const [x,z]=point(s),u=edge(s,0),v=edge(s,1);
+     sides[s]=finer(x,z)?[]:[ground.height(x+u,z+v),ground.height(x-u,z-v)];
+    }
+    const a=sides[step],b=sides[next];
+    if(!a.length||!b.length)return;
+    for(let s=step;++s<next;)for(let k=0;k<2;k++)
+     if(!(Math.abs(a[k]+(b[k]-a[k])*(s-step)/(next-step)-sides[s][k])<=.03))return;
+    return true;
+   };
+   for(let step=0,next=1;step<steps;step=next++){
+    if(levelled&&!path?.fine&&road.id!==1396034731)while(next<steps&&(next+1-step)*l<=10&&straight(step,next+1))next++;
+    const a=point(step),b=point(next);
     // This footway runs along Chemin de la Caille inside its existing
     // road footprint. A second strip would cut across the lower passage.
     if(road.id===1541238790&&Math.abs(a[0]+1407)<31)continue;
-    if(!path?.inset&&g.districts?.some(tile=>inside(tile,a[0],a[1],3)))continue;
+    if(finer(a[0],a[1]))continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.
     if(road.id===1396034731&&Math.hypot((a[0]+b[0])/2+104.08,(a[1]+b[1])/2+747)<3)continue;
-    const edge=(s:number,axis:number)=>THREE.MathUtils.lerp(offsets[i-1][axis],offsets[i][axis],s/steps);
-    const nx=edge(step,0),nz=edge(step,1),mx=edge(step+1,0),mz=edge(step+1,1);
-    audit?.(road.id!,'legacy',l,start+head+step*l);
+    const nx=edge(step,0),nz=edge(step,1),mx=edge(next,0),mz=edge(next,1);
+    audit?.(road.id!,'legacy',l*(next-step),start+head+step*l);
     // Share rows only within an uninterrupted span. Keep ordinary walks
     // below asphalt (+.115 m). Lift the separate inset trails and cycle
     // tracks a little higher over creases in the terrain.
-    const reuse=path&&previous===step-1&&step>0;
+    const reuse=path&&previous===step&&step>0;
     const stride=across+1,first=positions.length/3-(reuse?stride:0);
     for(let n=first;n<first+across;n++)indices.push(n,n+1,n+stride,n+stride,n+1,n+stride+1);
-    previous=step;
+    previous=next;
     for(let row=reuse?1:0;row<2;row++)for(let k=0;k<=across;k++){
      const j=row*2+k/across,side=1-2*k/across;
      const x=row?b[0]+side*mx:a[0]+side*nx,z=row?b[1]+side*mz:a[1]+side*nz;
      const h=road.id===386334775?45.72:path?ground.height(x,z):sampleHeight(g,x,z);
-     const lift=path?((path.cycle||path.inset) ? .16 : .08):.18;
+     const lift=path?(path.cycle||path.inset ? .16 : hasGrade(x,z) ? .1 : approach ? .04 : .08):.18;
      positions.push(x,h+lift,z);
      if(road.id===43141407&&i>=7&&i<=14)colors.push(.22,.095,.065);
      else colors.push(color.r,color.g,color.b);
-     const s=step+(j>>1);
+     const s=row?next:step;
      edges.push(path?.paved ? .245+j%2*2*width : 0, start+(path?head:0)+l*s);
     }
    }

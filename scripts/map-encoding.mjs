@@ -43,6 +43,24 @@ export function encodeGrid(source){
   w.delta(cm-previous);previous=cm;
  }
  delete grid.heights;
+ if(data.railFeatures){
+  // Every line of the map in turn: its length, then centimetre steps.
+  const ways=[...data.roads,...data.railFeatures];
+  assert.deepEqual(data.rails,data.railFeatures.map(r=>r.points));
+  const lines=[...ways.map(r=>r.points),...data.water,...data.parks];
+  let x=0,z=0;
+  w.write(lines.length);
+  for(const line of lines){
+   w.write(line.length);
+   for(const [a,b] of line){
+    const east=Math.round(a*100),south=Math.round(b*100);
+    w.delta(east-x);w.delta(south-z);x=east;z=south;
+   }
+  }
+  for(const way of ways)delete way.points;
+  delete data.rails;delete data.parks;
+  data.water=data.water.length;
+ }
  return Buffer.concat([w.finish(),Buffer.from(JSON.stringify(data))]);
 }
 
