@@ -3,25 +3,20 @@ import './destinations.css';
 
 import {addresses, indexStreets, neighbourhoods, normalize, type Streets} from './addressSearch';
 import {findText} from './findLocale';
+import stages from '../stages.json';
 const favourites = ['collegiale', 'chateau', 'halles', 'pury'];
+// An area: its name, its `area` key in src/stages.json, and its views that are not rows there.
+// tests/unit/areas.test.mjs reads this list.
 const groups = [
  [
   'Castle hill',
-  'collegiale chateau portal courtyard farel hochberg parviseglise ascent escalier cour landing bend terrace garden houses dusk night cloister prison transept rosace ouest galerie repere porche courroyale oculi jardinsud vitrail rempart canons'
+  'castle',
+  'collegiale chateau portal courtyard farel hochberg parviseglise ascent escalier cour landing bend terrace garden houses dusk night'
  ],
- [
-  'Old town',
-  'roofs halles pury bcn banneret ville temple seyon marche treille hotelrue facades chavannes diesse cadran maison oriel transports vitrages bordures marches arcades fronton enseignes concert hopital faubourglac ombres courses jets drapeaux tuiles culte cercle tourelle passage justice puryest puryseyon seyonbas hallesouest ruechateau pury13 mole concert2 tresor croix balance griffon moulins coq fresque'
- ],
- [
-  'Waterfront',
-  'lake port harbour osterwald mah museeface numa latin bibliotheque poste posteface hotel portplace pavillon utopie esplanade rivage uni reflets rive pontons nuit horizon pietons velos voiliers canopee debarcadere portquay portwater portterrace musee flaneurs pedalier regate borel littorail godet rame digue musoir passerelles restaurant perre galets baignade marthe cafebain feuillage vaguelettes universite beaulac'
- ],
- [
-  'Across town',
-  'station prisons dupeyrou gare gareouest quais garevoie rouge eglise ofs stade maladierecentre maladieresport jardin giratoires avenue balcons rochette evole parvis trafic roulant serrieres vauseyon bellevaux coteaux parterre demeure jardinevole evolejardin lucarnes perron bassin horloge montee ferronnerie regional virages clos vignes coteau treilles autobus arret baigneuse gerbe degre sphinx orangerie voitures virageauto tribunes filets coude jonction ecluse chaussee embrasures soubassements tabatieres salon stationfront vitrage xamax casino duerrenmatt observatoire lesparcs parcs valangines terreaux passerelle nature caves dames promenade ethno denis piaget pourtales botanique conservatoire patinoires funiculaire suchard vallon minaret viaduc funichaumont tourchaumont palafitte piscines portnid pierrebot coudre lemail lemailentree boine'
- ],
- ['Panoramas & seasons', 'panorama alps chaumont twilight toits arbres automne ensemble couchant soir']
+ ['Old town', 'old', 'roofs'],
+ ['Waterfront', 'water', 'lake port'],
+ ['Across town', 'town', 'station prisons'],
+ ['Panoramas & seasons', 'wide', 'panorama alps chaumont']
 ] as const;
 
 export function destinations(
@@ -77,7 +72,11 @@ export function destinations(
  const covers = ['chateau', 'roofs', 'port', 'gare', 'panorama'];
  const highlights = ['chateau', 'collegiale', 'roofs', 'port', 'lake', 'panorama'];
  const pictures = new Set([...covers, ...highlights, 'courtyard', 'garden', 'portal', 'halles', 'chaumont']);
- const areas = groups.map(([name, ids], i) => ({name: t(name), ids: ids.split(' '), cover: covers[i]}));
+ const areas = groups.map(([name, key, ids], i) => ({
+  name: t(name),
+  ids: [...ids.split(' '), ...stages.filter(row => row.area === key).map(row => row.id)],
+  cover: covers[i]
+ }));
  const places = Array.from(names, ([id, name]) => {
   const area = areas.find(a => a.ids.includes(id));
   // The gardens are labeled without the separator used by the other Château views.

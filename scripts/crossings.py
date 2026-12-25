@@ -37,7 +37,7 @@ existing = {
 # Bars measured on the swisstopo SWISSIMAGE orthophoto, where the row derived
 # from the centreline was turned more than 12 degrees or more than 1.2 m along
 # the road from the painted bars. Place Pury and Place des Halles also take the
-# measured length: pury.ts lays asphalt under the part beyond the modelled kerb.
+# measured length: pury-place.ts lays asphalt under the part beyond the modelled kerb.
 surveyed = {
     339400297: [[2438.31,-1955.57,-1.92,-1.56]],
     3515693119: [[2412.36,-1398.37,3.24,-0.81]],

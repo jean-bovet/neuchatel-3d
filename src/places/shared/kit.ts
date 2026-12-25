@@ -24,7 +24,9 @@ export interface Place {
  /** Where phones measure the distance from, for a place without a view. */
  target?: P;
  /** Clocks, flags and lettering: anything the build cannot prepare. */
- signs?: (kit: Kit) => T.Object3D;
+ signs?: (kit: Kit, night: {value: number}) => T.Object3D;
+ /** A painted ground sheet of its own. Every device draws it at startup. */
+ sheet?: (kit: Kit) => T.Object3D;
  /** The simple version phones show from afar. Not for a live place. */
  far?: Maker;
  /** Level the ground before anything is placed on it. */
@@ -35,24 +37,7 @@ export interface Place {
  live?: boolean;
 }
 const V = T.Vector3;
-export const limestonePlaces = [
- 'bcn',
- 'halles',
- 'latin',
- 'poste',
- 'cadran',
- 'ville',
- 'mah',
- 'dupeyrou',
- 'temple',
- 'uni',
- 'cercle',
- 'tourelle',
- 'justice',
- 'terreaux',
- 'nature',
- 'caves'
-];
+export const limestonePlaces: string[] = [];
 
 // Only static places opt in. Vehicles customize their own shader uniforms.
 export type PlaceFinishes = Map<string, T.MeshStandardMaterial>;

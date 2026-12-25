@@ -5,7 +5,7 @@ import {sampleHeight, type Geography} from '../data/geography';
 import {finishSheet} from '../places/shared/ground';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 import lanes from './lanes.json';
-import {hotelJunction} from '../places/hotelrue';
+import {hotelJunction} from '../places/hotelrue-place';
 import {centreSurfaces} from './centralRoads';
 import {type Kit, iron, cream} from '../places/shared/kit';
 

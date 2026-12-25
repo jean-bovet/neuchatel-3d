@@ -4,7 +4,7 @@ import {walkers, cyclists, marketWalk} from './promenade';
 import {traffic} from './traffic';
 import {sailing} from './sailing';
 import {tram} from './tram';
-import {godetWays} from '../places/godet';
+import {godetWays} from '../places/godet-place';
 import {sampleHeight, type Geography} from '../data/geography';
 
 /** Subtle synthetic activity, constrained to measured lake and road geometry. */

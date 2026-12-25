@@ -1,6 +1,6 @@
 import {Kit, type XY, stone, cream, iron, oak, glass} from './shared/kit';
 import {front, sash} from './shared/craft';
-import {surface} from './jardin';
+import {surface} from './jardin-place';
 import {walk} from './shared/ground';
 import {hopitalAxis as axis} from '../roads/centralRoads';
 

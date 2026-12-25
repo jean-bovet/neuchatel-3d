@@ -245,7 +245,7 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
   const middle = (face.minU + face.maxU) / 2;
   if (index === 2) {
    // Offsets from the west end of the courtyard elevation. The porch and
-   // flower boxes use the same basis in places/cloister.ts.
+   // flower boxes use the same basis in places/cloister-place.ts.
    const at = (x: number) => face.maxU - x;
    details.courtyardGate(face, at(18.89), 42.91);
    for (const x of [1.68, 4.55, 7.42, 10.29, 14.61, 18.21]) {

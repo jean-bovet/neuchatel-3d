@@ -1,6 +1,8 @@
 import {readFileSync, readdirSync, lstatSync} from 'node:fs';
 import {gzip as compress} from './gzip.mjs';
-import {budgets, gate, fail, report, stable, update, phoneSkies, phoneDetail, detailScript} from './budgets.mjs';
+import {gunzipSync} from 'node:zlib';
+import {budgets, gate, gateLandmarks, landmarkTriangles, fail, report, stable, update} from './budgets.mjs';
+import {phoneSkies, phoneDetail, detailScript} from './budgets.mjs';
 
 // Sizes of the built site. No browser: this also runs in the Pages workflow.
 function dimensions(name, data) {
@@ -63,6 +65,25 @@ if (phoneSkies) {
 build.bytes = gate('Built file bytes', bytes, 0.02, build.bytes);
 build.gzip = gate('Compressed script bytes', gzip, 0.02, build.gzip);
 build.pixels = gate('Image pixels', pixels, 0, build.pixels);
+// The prepared shapes know what each landmark draws at every distance. The
+// miniature sites of the budget tests have no pack.
+const pack = readdirSync('dist/assets').find(name => stable('assets/' + name) === 'assets/architecture.pack');
+if (pack) {
+ const triangles = landmarkTriangles(gunzipSync(readFileSync('dist/assets/' + pack)));
+ const heaviest = Object.entries(triangles).sort((a, b) => b[1][0] - a[1][0]);
+ build.landmarks = gateLandmarks(triangles, build.landmarks);
+ if (process.argv.includes('--landmarks')) {
+  console.log('Landmark triangles · always drawn · near-only');
+  for (const [id, counts] of heaviest) console.log(id, '·', counts.join(' · '));
+ } else if (!update)
+  console.log(
+   'Landmarks always drawn',
+   heaviest.reduce((sum, [, [always]]) => sum + always, 0),
+   'triangles · heaviest',
+   heaviest[0][0],
+   heaviest[0][1][0]
+  );
+}
 if (!update)
  console.log(
   'Site',

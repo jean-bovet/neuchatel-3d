@@ -14,7 +14,6 @@ export const arc: XY[] = [
  [14.08, 15.58],
  [16.02, 13.97]
 ];
-export {duerrenmatt} from './cdn';
 export function observatoire(k: Kit) {
  // The Hirsch pavilion's metal dome sits on a round stone drum.
  const metal = 0xbfc3c3,

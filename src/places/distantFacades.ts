@@ -1,11 +1,7 @@
 import {PlaneGeometry, Shape, ShapeGeometry, SphereGeometry} from 'three';
-import {type Kit, type Maker, cream, stone, iron} from './shared/kit';
+import {type Kit, cream, stone, iron} from './shared/kit';
 import {front} from './shared/craft';
-import {latin} from './latin';
-import {parcs, valangines} from './parcs';
-import {lemail} from './lemail';
 import {arc} from './science';
-import {breakwater} from './breakwater';
 
 // Simplified elevations from the same surveyed walls as the close models.
 // Single-colour panes and trim share one solid batch per landmark. No textures.
@@ -20,7 +16,7 @@ function latinWall(k: Kit, w: number, top: number) {
  face(k, 0, 5.45, 0.28, w, 2.6, 0xbfb29d);
  for (const y of [6.79, 14.45, top - 0.52]) face(k, 0, y, 0.34, w, 0.32, cream);
 }
-function wing(k: Kit, w: number, n: number) {
+export function farWing(k: Kit, w: number, n: number) {
  latinWall(k, w, 22.32);
  for (let i = 0; i < n; i++) {
   const x = w * ((i + 0.5) / n - 0.5);
@@ -35,7 +31,7 @@ function wing(k: Kit, w: number, n: number) {
   }
  }
 }
-function arcade(k: Kit, street: boolean) {
+export function farArcade(k: Kit, street: boolean) {
  latinWall(k, street ? 17.48 : 16.62, street ? 23 : 22.48);
  for (const y of [7, 15.18]) {
   const door = street && y === 7;
@@ -64,15 +60,9 @@ function arcade(k: Kit, street: boolean) {
  }
 }
 
-export const distantFacades: Record<string, Maker> = {
- harbour(k) {
-  if (import.meta.env.VITE_PORT_PILOT !== '1') breakwater(k, true);
- },
- parcs: k => parcs(k, true),
- lemail: k => lemail(k, true),
- valangines: k => valangines(k, true),
- latin: k => latin(k, wing, arcade),
- halles(k) {
+// Each is the `far` option of its landmark's place file.
+export const farFacades = {
+ halles(k: Kit) {
   front(k, [-1.58, -66.61], [-5.7, -67.37], w => {
    face(k, w / 2, 10.31, 0.23, w, 0.75, 0xb98f5e);
    for (const x of [w / 2 - 1.13, w / 2, w / 2 + 1.13]) face(k, x, 12.06, 0.26, 0.855, 2.16, pane);
@@ -91,7 +81,7 @@ export const distantFacades: Record<string, Maker> = {
     face(k, w / 2, 12.16, 0.25, w * 0.65, 2.25, pane);
    });
  },
- cadran(k) {
+ cadran(k: Kit) {
   // Clock hands and dials already live in the permanent scene.
   for (let i = 0; i < 4; i++)
    k.at([-33.027, 0, -140.651], Math.atan2(0.6809, 0.7325) + (i * Math.PI) / 2, () => {
@@ -101,7 +91,7 @@ export const distantFacades: Record<string, Maker> = {
     for (const s of [-1, 1]) face(k, s * 1.37, 30.91, 3.53, 1.15, 3.2, 0x997749);
    });
  },
- duerrenmatt(k) {
+ duerrenmatt(k: Kit) {
   k.at([600, 0, -1200], Math.atan2(0.422, 0.907), () => {
    for (let j = 1; j < arc.length; j++)
     front(k, arc[j], arc[j - 1], w => {
@@ -114,7 +104,7 @@ export const distantFacades: Record<string, Maker> = {
    for (const y of [143.49, 147.85]) for (const x of [6.08, 12.18]) face(k, x, y, 10, 2.41, 1.96, pane);
   });
  },
- observatoire(k) {
+ observatoire(k: Kit) {
   k.at([1856.18, 0, -1062.53], 0.694, () => {
    k.post([0, 57.89, 0], 4.95, 4.95, 8.06, stone, 16);
    k.add(new SphereGeometry(5.03, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), [0, 62, 0], 0xbfc3c3, 'solid', [1, 0.924, 1]);

@@ -1,6 +1,6 @@
 # Hôtel Palafitte
 
-The hotel stands on the east shore at Monruz. Its pavilions fan out along three timber walks over the lake and three terraces on the bank. The model lives in `src/places/palafitte.ts` and is drawn with the shared place batches. It adds no texture and no animation.
+The hotel stands on the east shore at Monruz. Its pavilions fan out along three timber walks over the lake and three terraces on the bank. The model lives in `src/places/palafitte-place.ts` and is drawn with the shared place batches. It adds no texture and no animation.
 
 ## Sources
 

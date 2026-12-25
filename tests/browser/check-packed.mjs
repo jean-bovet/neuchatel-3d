@@ -13,8 +13,8 @@ const loader = await createServer({
  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
  optimizeDeps: {noDiscovery: true}
 });
-const {staticPlaces} = await loader.ssrLoadModule('/src/places/shared/architecture.ts').finally(() => loader.close());
-assert.ok(staticPlaces.length >= 80, 'A baked place is gone. Lower this number only when that is intended');
+const {preparedPlaces} = await loader.ssrLoadModule('/src/places/index.ts').finally(() => loader.close());
+assert.ok(preparedPlaces.length >= 80, 'A baked place is gone. Lower this number only when that is intended');
 const paths = JSON.parse(readFileSync('src/data/packed.json', 'utf8'));
 const assets = readdirSync('dist/assets');
 const packPath = name => '/assets/' + assets.find(f => stable('assets/' + f) === 'assets/' + name + '.pack');
@@ -137,21 +137,23 @@ try {
   const own = readdirSync('src/places')
    .filter(f => f.endsWith('-place.ts'))
    .map(f => f.slice(0, -9));
-  // The last four names are drawn in the viewer, not baked. The harbour trial
-  // builds its port only when the camera comes near.
-  const central = [...staticPlaces, 'ville', 'dupeyrou', 'prison', 'stade'].filter(
+  // Four more are drawn in the viewer, not baked: the town hall, the Hôtel
+  // DuPeyrou, the prison tower and the stadium. The harbour trial builds its
+  // port only when the camera comes near.
+  const central = [...preparedPlaces, 'ville', 'dupeyrou', 'prison', 'stade'].filter(
    id => id !== 'harbour' || process.env.VITE_PORT_PILOT !== '1'
   );
-  assert.deepEqual(
-   await page.evaluate(
-    ids =>
-     ids.filter(
-      id => !(neuchatel.layers.buildings.getObjectByName(id + ' solid')?.geometry.attributes.position.count > 0)
-     ),
-    central
-   ),
-   [],
-   'Places without geometry'
+  const bare = await page.evaluate(
+   ids =>
+    ids.filter(
+     id => !(neuchatel.layers.buildings.getObjectByName(id + ' solid')?.geometry.attributes.position.count > 0)
+    ),
+   central
+  );
+  // A new place may hold only glass or paving, so count rather than name them.
+  assert.ok(
+   central.length - bare.length >= (process.env.VITE_PORT_PILOT === '1' ? 83 : 84),
+   'A place lost its walls. Lower this number only when that is intended. Without walls: ' + bare.join(' ')
   );
   // A place in its own file may hold only glass, paving or meshes of its own.
   assert.deepEqual(

@@ -108,7 +108,7 @@ Know these gaps. Passing `npm test` does not prove a change is cheap.
 
 - **A buried or missing surface fails nothing.** Ground that moves can cover paving, steps or plants nearby. `npm run compare` shows it in the named views, with `--phone` as a phone. It never fails by itself, and it sees only those views.
 - **No close-up is measured.** The frame limits cover two wide views, lake and panorama. A heavy landmark can pass them. Report the numbers of its own view yourself.
-- **No limit on always-drawn landmark detail.** Nothing fails when detail that should be near-only is drawn at every distance.
+- **Always-drawn landmark detail is limited only in total.** `npm run check` fails when the landmarks together, or the heaviest one, draw more triangles at every distance than the recorded limit, and names the landmarks that grew the most. A small landmark can still grow unnoticed inside that room, and paving and landmarks marked `live` are not counted.
 - **A missing translation usually fails nothing.** The viewer shows the English text. The tests check only a handful of fixed strings.
 - **A new view name is not checked for length**, unless a test opens it.
 - **Some checks are not part of `npm test`**: `npm run test:options` builds each optional version (harbour pack, phone skies, phone detail) and runs its tests, in about four minutes. Run it when you touch those parts. `npm run check` runs `road-coverage`, `check-serrieres` and three of the `validate-*` scripts. The other Python `validate-*` scripts need raw survey files.
@@ -123,31 +123,32 @@ Say why in the commit, in one line that names what grew and what stayed the same
 
 ## Landmarks
 
-A landmark is one file that draws detail on top of a surveyed building. The viewer and the build find it by its name, so no list needs a new line.
+A landmark is one file that draws detail on top of a surveyed building. The viewer and the build find it by its name, so no list needs a new line. Every landmark is registered this way: `src/places/index.ts` names none of them.
 
 **Add a landmark**
 
-1. Create `src/places/<id>-place.ts`. The file name gives the id.
+1. Create `src/places/<id>-place.ts`. The file name gives the id. [`ofs-place.ts`](../src/places/ofs-place.ts) is a short and complete example.
 
    ```ts
-   import type {Place} from './kit';
+   import type {Place} from './shared/kit';
 
-   export const place:Place={
-    draw(k){
-     k.box([0,60,0],[4,3,4],0xc9ab79);
+   export const place: Place = {
+    draw(k) {
+     k.box([0, 60, 0], [4, 3, 4], 0xc9ab79);
     }
    };
    ```
 
-2. Give it a view: one row in `src/stages.json` with the same `id`, and `name`, `eye`, `target`, `fov` and `hour`. The row creates the `#id` link and the menu entry. Add the id to one area of `src/app/destinations.ts` so it appears on that area's page. A landmark without a view of its own needs neither. Give it a `target:[x,y,z]` in its file instead, which tells phones where it stands.
-3. Build. The build stops with a message when the id is taken, when `place` is missing, or when there is neither a view nor a `target`.
+2. Give it a view: one row in `src/stages.json` with the same `id`, and `name`, `eye`, `target`, `fov` and `hour`. The row creates the `#id` link and the menu entry. Add `"area"` to the row so it appears on that area's page: `castle`, `old`, `water`, `town` or `wide`, as listed in `src/app/destinations.ts`. A landmark without a view of its own needs no row. Give it a `target:[x,y,z]` in its file instead, which tells phones where it stands.
+3. Build. The build stops with a message when `place` is missing, when there is neither a view nor a `target`, or when there are both.
 4. Record the reference link and what is interpreted in `docs/sources.md`.
 
 `place` takes these options. Leave out what you do not need.
 
 | Option | Use it for |
 | --- | --- |
-| `signs: k => …` | Clocks, flags and lettering. Returns one three.js object, or a group. |
+| `signs: (k, night) => …` | Clocks, flags and lettering. Returns one three.js object, or a group. `night` is the dusk value for a material of your own. |
+| `sheet: k => …` | A painted ground sheet of your own, such as the markings of a roundabout. Returns one three.js object. Every device draws it at startup. |
 | `far(k) {…}` | A simple version that phones show from afar. |
 | `grade(g) {…}` | Levelling the ground before anything stands on it. |
 | `limestone: true` | The limestone finish on the solid parts. |
@@ -155,9 +156,16 @@ A landmark is one file that draws detail on top of a surveyed building. The view
 
 Two things still live in shared files: a new translated word in `src/app/locale.ts`, and recolouring or simplifying the surveyed shell under your detail in `src/buildings/buildings.ts`.
 
-**The older landmarks** are functions in files without `-place`, such as `src/places/ofs.ts`, a short and complete example of drawing. They stay registered by hand in `src/places/index.ts` (`makers`, `signs`, `gradePlaces`), `architecture.ts` (`staticPlaces`), `distantFacades.ts` and `kit.ts` (`limestonePlaces`). Their order there decides the bytes of the prepared shapes, so do not sort these lists. New landmarks come after them, sorted by file name.
+**The older landmarks** were moved to this form without redrawing them, which left two shapes of file:
 
-**Helpers to reuse**
+- A file that draws one landmark was renamed after its id and exports `place` beside its function: [`numa-place.ts`](../src/places/numa-place.ts), or [`halles-place.ts`](../src/places/halles-place.ts) with signs, a far version and limestone.
+- A file that draws several landmarks kept its name (`schools.ts`, `historic.ts`, `gare.ts`, `terreaux.ts` and others). Each of its landmarks has a short `<id>-place.ts` that imports its function and sets its options: [`denis-place.ts`](../src/places/denis-place.ts). Draw a new landmark in its own file instead.
+
+`distantFacades.ts` holds four hand-drawn far versions, each named as the `far` option of its landmark.
+
+The files are read sorted by name. That order decides the position of each landmark in `architecture.pack`, so adding or renaming a file changes the bytes of the pack but not the shapes of the other landmarks. It is also the order in which the `grade` options run.
+
+**Helpers to reuse**, in `src/places/shared/`
 
 - `front(k, a, b, L => …)` in `craft.ts` sets a frame along one wall. Local x runs along the wall, +z faces the viewer, units are metres. The order of the two corners sets which side is outside.
 - `sash` and the other window helpers in `craft.ts`.
@@ -171,6 +179,7 @@ Two things still live in shared files: a new translated word in `src/app/locale.
 - Use `k.random()`, never `Math.random`. The prepared shapes must equal what a device builds live when the download is late, and the build cannot detect a difference between two runs.
 - Do not create a canvas or touch the page at the top of a file. Do it inside a function.
 - If the landmark regrades the ground, use the `grade` option. The build and the viewer both call it.
+- Two landmarks that level the same ground cells give a result that depends on the order. Let one of them level both, as `esplanade-place.ts` does for Quai Osterwald.
 - On a phone, detail is built for at most six places within about 185 m of the camera, nearest first, one place per frame. A heavy landmark makes the arrival stall.
 - On a phone, near-only parts are built together with the rest. `k.fine` saves nothing there, so keep the total small.
 - Ordinary development views build landmarks live. With `?performance=1` they use the prepared shapes, which are refreshed only when the development server restarts.
@@ -179,7 +188,7 @@ Two things still live in shared files: a new translated word in `src/app/locale.
 
 - Main script and `architecture.pack` sizes.
 - Draw calls and triangles of the landmark's own view, on desktop and as a phone. Open the view with `?performance=1` and copy the report.
-- How many triangles are near-only and how many are always drawn. Always-drawn detail is the part that costs at every distance.
+- How many triangles are near-only and how many are always drawn: after a build, `node scripts/check-budgets.mjs --landmarks` lists both for every landmark, heaviest first. Always-drawn detail is the part that costs at every distance, and `npm run check` limits its city-wide total and the heaviest landmark.
 - As a phone, the arrival: fly to the view from elsewhere and check that the detail appears without a visible stall.
 - For a large landmark, the movement test before and after on a light laptop or a real phone.
 
@@ -189,7 +198,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 
 1. **Graded sheets with a mask.** A neighbourhood's ground is graded from the centreline heights, and one mask stores asphalt, gutter and paint. This is the most detailed way. The code is `src/places/bellevaux.ts`, and [Bellevaux roads](places/bellevaux.md) records the first one.
 2. **The city-wide network.** Every other mapped street is a ribbon with kerbs, drawn by `src/roads/network.ts` with no mask.
-3. **Older painted sheets** in the centre: `streets.ts` with `lanes.json`, and `giratoires.ts` for roundabouts.
+3. **Older painted sheets** in the centre: `streets.ts` with `lanes.json`, and `giratoires-place.ts` for roundabouts.
 
 **Files to touch**
 
@@ -200,7 +209,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - A new graded sheet: also add its name and mask size to `sizes` in `tests/browser/check-performance.mjs`.
 - A new inset tile: `python scripts/district.py NAME x z w h` (x and z must be 10 more than a multiple of 20, w and h multiples of 20; the western road selection expects 380 × 280 m), the name in `districtNames` in `src/data/geography.ts`, an aerial image `public/data/NAME.webp`, and an entry in `origins` in `westRoads.ts`.
 - Crossings: `scripts/crossings.py` prints `src/roads/crossingData.ts` from a map extract kept outside the project. Its `surveyed` table holds the rows measured on the orthophoto, where the centreline gave the wrong angle or place. A footway mapped as a crossing is not proof of paint: check the bars on the orthophoto before drawing any.
-- Bridges: the network and the automatic western selection skip bridge and tunnel ways, but a `district(...)` line draws every id you list, so leave them out. Decks are in `westBridges.ts`, `vauseyon.ts` and `serrieresWater.ts`. Add a new deck to `decks` in `scripts/road-coverage.mjs`.
+- Bridges: the network and the automatic western selection skip bridge and tunnel ways, but a `district(...)` line draws every id you list, so leave them out. Decks are in `westBridges.ts`, `vauseyon-place.ts` and `serrieresWater.ts`. Add a new deck to `decks` in `scripts/road-coverage.mjs`.
 
 **Helpers to reuse**
 
@@ -285,7 +294,7 @@ Trees come from three places.
 2. **Trees of one place.** A landmark adds `k.trees.push([x, z, radius])`. They are drawn with the district's trees.
 3. **Hill and district trees** in `public/data/district.json`, from the hand-traced list in `scripts/prepare-district.py`.
 
-Gardens are ordinary places. `jardin.ts` reads the mapped lawn, rows, beds and paths in `jardinData.ts`. `southGarden.ts` is drawn by hand.
+Gardens are ordinary places. `jardin-place.ts` reads the mapped lawn, rows, beds and paths in `jardinData.ts`. `southGarden.ts` is drawn by hand.
 
 **Files to touch**
 
@@ -322,8 +331,8 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 **Files to touch**
 
 - The surface and its shader: `src/rendering/water.ts`.
-- Shore places are ordinary landmarks: `eastShore.ts`, `lakeside.ts`, `littoral.ts`, `galets.ts`, `portQuay.ts`, `breakwater.ts`, `landing.ts`, `serrieresWater.ts`. Follow the [Landmarks](#landmarks) list for them.
-- The harbour: `harbour.ts`. Rocks: `portRocks.ts`, one instanced rock. The moored steamer: `portSteamer.ts`. The sailing steamer: `src/moving/steamer.ts`, shown only with Live activity on. Sailing boats: `src/moving/sailing.ts`.
+- Shore places are ordinary landmarks: `palafitte-place.ts`, `nidDuCro.ts`, `lakeside.ts`, `littoral.ts`, `galets-place.ts`, `portQuay.ts`, `breakwater.ts`, `landing.ts`, `serrieresWater.ts`. Follow the [Landmarks](#landmarks) list for them.
+- The harbour: `harbour-place.ts`. Rocks: `portRocks.ts`, one instanced rock. The moored steamer: `portSteamer.ts`. The sailing steamer: `src/moving/steamer.ts`, shown only with Live activity on. Sailing boats: `src/moving/sailing.ts`.
 - Shallows and foam: `public/data/shore-distance.json` and `.bin`, written by `scripts/build-shore-distance.py` and checked by `scripts/validate-shore-distance.py`. Rebuild both when the shoreline changes.
 - What the moving reflection leaves out: the list of names in `src/main.ts` near `reflectionExtras`.
 
@@ -352,7 +361,7 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 **Files to touch**
 
 - A view: one row in `src/stages.json`. Choose `eye`, `target` and `fov` by hand: frame the view in the viewer, use the share link to read the numbers, then round them. `hour` sets the light. Nothing checks a row, so open `#id` and look. A view may sit under a roof or inside a building: views, walks and the tour go where they are told. Only moves made by hand stop at walls and rest on roofs, from the roof map in `src/ground/roofMap.ts`. That map holds the surveyed buildings that have walls, not the places built by hand, and `check-buildings` tests it.
-- The Places page: the id in one area of `src/app/destinations.ts`. An id in no area still appears in "All views" and in search, but on no area page. Views whose names share the text before ` · ` are grouped as one landmark. A thumbnail needs `public/places/<id>.webp` and the id in `pictures`.
+- The Places page: `"area"` in the view's row of `src/stages.json`, with one of the keys listed in `src/app/destinations.ts` (`castle`, `old`, `water`, `town`, `wide`). A wrong key fails `npm run check`. A view with no area still appears in "All views" and in search, but on no area page. Views whose names share the text before ` · ` are grouped as one landmark. A thumbnail needs `public/places/<id>.webp` and the id in `pictures`.
 - A walk stop: an entry in `src/app/stories.ts` whose key equals a view id, with a name, a source link and text in English, French, German and Italian. The title shown is the part of the view name before ` · `, and the source link must use https. Add the stop to the route there and to the same list in `tests/browser/check-walks.mjs`.
 - A word: `src/app/locale.ts` maps an English key to French, German and Italian. View names are split on ` · ` and each part is translated if it has a key. Official place names stay as they are, on purpose.
 - Other text: `src/app/findLocale.ts` for search, `index.html` for startup, `public/credits.html` for credits.

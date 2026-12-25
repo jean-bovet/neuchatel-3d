@@ -130,7 +130,7 @@ try {
  const {westStreets} = await load('places/west');
  const {vineyardPaths} = await load('places/vines');
  const {centralStreets, terreaux, ecluse} = await load('roads/streets');
- const {godetSurface} = await load('places/godet');
+ const {godetSurface} = await load('places/godet-place');
  const {createRoads} = await load('ground/terrain');
  // Follow main.ts up to createRoads. Only custom surface registrations
  // matter here. No GPU, decoded images or actual canvas pixels are needed.

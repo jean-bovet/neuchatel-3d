@@ -1,0 +1,2 @@
+# Two branches that add notes at the same spot both keep their lines.
+docs/sources.md merge=union
