@@ -15,10 +15,16 @@ import {dirname, resolve} from 'node:path';
 //   node scripts/record-flight.mjs --still docs/chateau.jpg --size 960x600 --place chateau
 //   node scripts/record-flight.mjs --still view.jpg --eye 437,50,-313 --target 402,8,-358 --fov 56
 //   node scripts/record-flight.mjs --sheet /tmp/flight --size 640x360
+//   node scripts/record-flight.mjs --reel --out ~/Movies/neuchatel-reel.mp4
 //   node scripts/record-flight.mjs --watch
 //
 // --watch opens a browser window and plays the flight over and over at its
 // real speed, to judge the route before recording. Close the window to stop.
+//
+// --reel is the cut for phone feeds that lay their own buttons and caption over
+// a tall video: 1080x1920, a shorter flight that opens closer to the quays, a
+// title over the first seconds (--title) and the credits above the covered
+// bottom of the picture.
 //
 // Video needs ffmpeg on the PATH (or its path in FFMPEG). Write videos outside
 // the project: they are large and do not belong in the repository.
@@ -31,16 +37,17 @@ const home = path => path?.replace(/^~(?=\/)/, process.env.HOME);
 const out = home(option('out')),
  still = home(option('still')),
  sheet = home(option('sheet')),
- watch = args.includes('--watch');
+ watch = args.includes('--watch'),
+ reel = args.includes('--reel');
 if (!out && !still && !sheet && !watch) {
  console.error('Give --out video.mp4, --still image.jpg, --sheet folder or --watch');
  process.exit(1);
 }
-const [width, height] = option('size', watch ? '1280x720' : '1920x1080')
+const [width, height] = option('size', reel ? '1080x1920' : watch ? '1280x720' : '1920x1080')
  .split('x')
  .map(Number);
 const fps = +option('fps', 30),
- seconds = +option('seconds', 40),
+ seconds = +option('seconds', reel ? 27 : 40),
  at = +option('at', 0.3);
 const date = option('date', '2026-09-24'),
  port = +option('port', 4187);
@@ -71,10 +78,26 @@ const flight = [
  {eye: [-70, 112, -330], target: [-128, 50, -196]},
  {eye: [-250, 104, -330], target: [-110, 44, -150]}
 ];
+// A tall picture shows little of a low shoreline seen from the water, so the
+// reel opens higher and closer, over the Esplanade gardens, looking down on it.
+if (reel)
+ flight.splice(
+  0,
+  5,
+  {eye: [-30, 40, 250], target: [-27, 22, 60]},
+  {eye: [70, 38, 262], target: [95, 16, 70]},
+  {eye: [200, 34, 258], target: [250, 10, 80]},
+  {eye: [340, 32, 232], target: [390, 8, 40]},
+  {eye: [485, 44, 165], target: [410, 10, -20]}
+ );
 // Swiss local time at the start and the end: late afternoon into dusk.
 const hours = [+option('from', 17.4), +option('to', 19.55)];
 // A still may pick its own hour instead of the one the flight has reached.
 const stillHour = option('hour');
+// Shown over the opening seconds of a video.
+const title = option('title', reel ? 'Neuchâtel en 3D' : '');
+// The share of the picture a feed covers at the bottom and on the right.
+const covered = reel ? {bottom: 0.22, right: 0.14} : {bottom: 0, right: 0};
 const credit = '© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven';
 
 const server = await preview({preview: {host: '127.0.0.1', port, strictPort: true}});
@@ -96,7 +119,7 @@ try {
  await page.waitForLoadState('networkidle');
 
  await page.evaluate(
-  ({flight, hours, date, credit, width, height, watch, seconds}) => {
+  ({flight, hours, date, credit, width, height, watch, seconds, title, covered}) => {
    const {camera, controls} = neuchatel;
    const set = (selector, change) => {
     const e = document.querySelector(selector);
@@ -173,7 +196,7 @@ try {
    const ctx = frame.getContext('2d');
    ctx.imageSmoothingQuality = 'high';
    const source = document.querySelector('canvas');
-   const paint = (card, regional) => {
+   const paint = (card, regional, intro = 0) => {
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
     ctx.drawImage(source, 0, 0, width, height);
@@ -195,7 +218,9 @@ try {
      lines.push(line);
      return lines;
     };
-    const margin = Math.round(28 * unit);
+    const margin = Math.round(28 * unit),
+     floor = height * (1 - covered.bottom),
+     limit = width * (1 - covered.right) - 2 * margin;
     if (card > 0) {
      // Closing card: name, address and the full source statement.
      ctx.globalAlpha = card * 0.5;
@@ -219,11 +244,11 @@ try {
        ...wrap(
         credit + ' (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0',
         size,
-        width - 2 * margin
+        limit
        ),
-       ...wrap(regional, size, width - 2 * margin)
+       ...wrap(regional, size, limit)
       ];
-     let y = height - margin;
+     let y = floor - margin;
      for (const row of lines.reverse()) {
       ctx.fillText(row, margin, y);
       y -= size * 1.35;
@@ -235,11 +260,19 @@ try {
      ctx.shadowBlur = 5 * unit;
      ctx.fillStyle = '#ffffff';
      const size = Math.max(11, Math.round(17 * unit));
-     let y = height - margin * 0.8;
-     for (const row of wrap(credit, size, width - 2 * margin).reverse()) {
+     let y = floor - margin * 0.8;
+     for (const row of wrap(credit, size, limit).reverse()) {
       ctx.fillText(row, margin, y);
       y -= size * 1.3;
      }
+    }
+    if (intro > 0 && title) {
+     ctx.globalAlpha = intro;
+     ctx.textAlign = 'center';
+     ctx.fillStyle = '#ffffff';
+     ctx.shadowBlur = 14 * unit;
+     ctx.font = `${Math.round(92 * unit)}px Georgia,serif`;
+     ctx.fillText(title, width / 2, height * 0.2);
     }
     ctx.globalAlpha = 1;
    };
@@ -254,7 +287,7 @@ try {
     requestAnimationFrame(play);
    }
   },
-  {flight, hours, date, credit, width, height, watch, seconds}
+  {flight, hours, date, credit, width, height, watch, seconds, title, covered}
  );
  if (watch) {
   console.log('Playing the flight. Close the browser window to stop.');
@@ -265,9 +298,12 @@ try {
    return text.match(/Bundesamt[\s\S]*?(?=\n\nVertical|$)/)?.[0] || text;
   });
   // Draw a frame, give streamed detail a moment of real time, and read it.
-  const capture = (progress, {card = 0, type = 'image/jpeg', settle = 0, hour, quality = 0.96, place, view} = {}) =>
+  const capture = (
+   progress,
+   {card = 0, intro = 0, type = 'image/jpeg', settle = 0, hour, quality = 0.96, place, view} = {}
+  ) =>
    page.evaluate(
-    async ({progress, card, type, settle, regional, step, hour, quality, place, view}) => {
+    async ({progress, card, intro, type, settle, regional, step, hour, quality, place, view}) => {
      const pause = ms => new Promise(done => setTimeout(done, ms));
      if (place) {
       // Let the viewer fly to its own view of the place and come to rest.
@@ -285,10 +321,10 @@ try {
       }
      }
      flight.draw(step);
-     flight.paint(card, regional);
+     flight.paint(card, regional, intro);
      return flight.frame.toDataURL(type, quality).split(',')[1];
     },
-    {progress, card, type, settle, regional, step: 1000 / fps, hour, quality, place, view}
+    {progress, card, intro, type, settle, regional, step: 1000 / fps, hour, quality, place, view}
    );
 
   // Visit the route once so every place on it has its detail in memory.
@@ -299,6 +335,7 @@ try {
    const data = Buffer.from(
     await capture(at, {
      settle: view ? 14 : 8,
+     intro: reel ? 1 : 0,
      quality: 0.86,
      place,
      view,
@@ -356,13 +393,15 @@ try {
    });
    // Hold the last view under the closing card.
    const total = Math.round(seconds * fps),
-    hold = Math.round(3.5 * fps),
+    hold = Math.round((reel ? 3 : 3.5) * fps),
     fade = Math.round(0.9 * fps);
    await capture(0, {settle: 6});
    for (let i = 0; i < total + hold; i++) {
     const progress = Math.min(1, i / (total - 1));
     const card = Math.min(1, Math.max(0, (i - (total - fade * 0.4)) / fade));
-    const data = Buffer.from(await capture(progress, {card}), 'base64');
+    // The title stays for two seconds, then fades.
+    const intro = Math.min(1, Math.max(0, (2.7 * fps - i) / (0.7 * fps)));
+    const data = Buffer.from(await capture(progress, {card, intro}), 'base64');
     if (!encoder.stdin.write(data)) await new Promise(done => encoder.stdin.once('drain', done));
     if (i % fps === 0) process.stdout.write(`\r${Math.round((i / (total + hold)) * 100)}%`);
    }
