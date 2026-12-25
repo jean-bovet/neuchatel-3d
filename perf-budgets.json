@@ -29,8 +29,8 @@
    "assets/distant-water-mask.bin.pack": 728,
    "assets/district.json.pack": 8852,
    "assets/geography.json.pack": 335000,
-   "assets/ground.bin": 4308138,
    "assets/ground.pack": 2403387,
+   "assets/ground.bin": 4308138,
    "assets/hill-heights.bin.pack": 181520,
    "assets/hill.json.pack": 6721,
    "assets/historic-surfaces.json.pack": 2559,
@@ -111,7 +111,7 @@
    "places/roofs.webp": 15635,
    "share.jpg": 199077,
    "whats-new.html": 4140,
-   "whats-new.json": 6500,
+   "whats-new.json": 6600,
    "(total)": 101927214
   },
   "gzip": {

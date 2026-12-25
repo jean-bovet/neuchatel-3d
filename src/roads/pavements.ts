@@ -49,11 +49,15 @@ function deform(source: string) {
    float dist=position.x==1.?length(shape.xy):position.x;
    float height=position.y>0.?shape.z:(position.x==0.?-.05:shape.w);
    if(position.x==1.&&shape.w>0.)height=shape.w+(position.y>0.?shape.z:-.16);
+   #ifdef USE_COLOR
+   if(position.x==1.&&shape.w<-.6)vColor.rgb*=mix(position.y<0.?4.3:1.36,1.,-.6/shape.w);
+   #endif
    vec2 edgeMetres=vec2(normal.y*(dist+.001),point.w);
    vec3 across=vec3(outward.x,0.,outward.y);
    vec3 tangent=endPoint.xyz-startPoint.xyz;
    tangent.y+=(endShape.z-startShape.z)*.001;
-   vec3 objectNormal=normal.y>0.?normalize(cross(tangent,across)):normal.x*across;
+   vec3 up=cross(tangent,across);
+   vec3 objectNormal=normal.y>0.?normalize(up):normal.x*sign(up.y)*across;
   `
    )
    .replace('#include <begin_vertex>', 'vec3 transformed=point.xyz+across*dist+vec3(0.,height,0.);')

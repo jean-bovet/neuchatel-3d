@@ -247,16 +247,54 @@ the retaining face of the upper one. District insets apply the
 same grades over their own survey. Joining streets are graded until they meet
 the old ground within about 35 cm.
 
+A run stops at least 9 m from the edge of the model, the reach of its
+level strip and bank, so the edge keeps the heights that the regional
+ground meets. The last metres of a track that leaves the model keep the
+tilt of the 20 m grid: Chemin des Perrolets-Saint-Jean (47816680) and
+Chemin du Coq (121946658) are graded to 11 m from the edge. On way 51898912
+the grade now covers the whole length, and its older raised profile, which
+held the road up to 0.6 m above that ground between distant vertices, is
+removed. East of the Cadolles junction the mapped line of that way runs up
+to 4 m into the uphill bank for about 15 m, so the survey under it is not
+the road and the grade is an approximation there. The path that leaves it
+at local (247, −1323) starts its grade 10 m on, clear of the bend.
+
 West of the centre Chemin de la Caille runs 5 to 12 m from the tracks. The
 2 m cutting grid keeps its level for 4 m on either side, then drops to the
 railway. Within 2.8 m of a track the railway level wins, so where the two are
-5 m apart the lower edge of the lane is still cut over about 30 m.
+5 m apart the ground under the lower edge of the lane is cut over about 30 m.
+The road (36136125) therefore carries a `rim` on its first 14 vertices, taken
+from the graded ground on its centreline and lowered where a straight line
+between two vertices would rise above it. At local (−1122, 282) and
+(−1139, 297) it is 7 and 10 cm higher instead, so the lane clears the ground
+between them. It holds the lane and footway level over the cut, on a
+retaining face that is an approximation of the wall. The grade now starts
+15 m from the junction with Rue des Poudrières, where the 20 m grid dipped the
+road 4 m beside the tunnel portal. West of local x = −1200 the tracks are 5 to
+7 m away and 1 to 2 m lower, with no cutting grid. A grade there raised the
+ground under the nearest track by up to 1.1 m, so that stretch keeps the 20 m
+grid, up to 1.2 m above the survey.
+
+Chemin des Grands Ras (61294455) is graded from where it enters the model
+to 26 m before its north-west junction. West of local x = −2200 the heights
+come from the 2021 swissALTI3D 2 m tile 2558-1206 (© swisstopo), sampled like
+the others. The last 26 m keep the 20 m grid, up to 1.0 m above the survey:
+three tracks fan out from that junction at different levels, and grading the
+approach tilted the nearest one. The first 20 m inside the southern edge of
+the model also keep the grid.
 
 Between local x = 2003 and 2088 Chemin des Mulets runs below garden walls
 that the 20 m grid blended into the lane, up to 2.7 m too high. The 2.5 m
 cutting grid follows a straight 8.2% grade there, within 10 cm of the
 surveyed centre, level for 5.5 m on either side. It returns to the
 existing bank over 1.5 m. The bank is an approximation of the walls.
+
+At the eastern roundabout of Route des Gouttes d’Or, near local (2715, −1722),
+the 20 m grid stood up to 2.5 m above the survey. The ring, its four arms and
+both carriageways west of it carry street grades, as does 40 m of the cycle
+path beside them (39360744), which lies inside the same refined squares. The
+ring keeps its surveyed rim. The western arm (866753924) no longer needs one.
+The banks beside the lanes are approximations.
 
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
@@ -368,6 +406,27 @@ bank at Amandiers, Maillefer and Tivoli. The Tivoli approach follows the
 2 m swissALTI3D elevation near local (−1862, 819.8), about 455.31 m LN02,
 and joins the east lip at 455.73 m. Both include 180 mm of additional
 rendering clearance when drawn. The channel and service bridge stay fixed.
+
+Ruelle Bonhomme (75239985) runs at the foot of the wall of Rue de
+Maillefer, 4.5 m from its centreline and 5 m lower. The path, the lower
+25 m of the steps above it (75239983) and the end of the service lane
+(42043526) carry grades. The path and the steps meet 29.7 m above the
+origin, because the survey cell there lies on a wall. Rue de Maillefer
+(30571428) holds its edge with a `rim` over its first nine vertices. The
+wall face under its pavement is schematic and stands about 1.5 m nearer
+the path than the surveyed wall. Its height is the survey difference
+between the road edge and the ground below. Faces deeper than 0.6 m
+under any pavement are drawn in one even grey, a schematic tone.
+
+The western 45 m of Quai Philippe-Suchard (40703678) carry a grade. So
+does the main road beside it (37323411) from 92 to 212 m, where the
+20 m grid carried a hump of up to 0.9 m. Its last 35 m keep the old
+ground towards the next junction.
+
+Passage du Temple (40703680) carries a grade whose second height, 9.3 m
+above the origin, is 0.4 m under the survey. Two gentler changes of slope
+keep the 2.9 m grid under the paving, where one sharper change showed
+through it.
 
 ## Old town streets
 

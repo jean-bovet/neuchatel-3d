@@ -216,5 +216,8 @@
  {"id":"feuillage","area":"water","name":"Jeunes-Rives · Feuillage","eye":[835,8,-123],"target":[818,7,-145],"fov":57,"hour":15,"stage":136},
  {"id":"vaguelettes","area":"water","name":"Jeunes-Rives · Vaguelettes","eye":[871,3.8,-105],"target":[856,0.6,-116],"fov":58,"hour":15,"stage":137},
  {"id":"soir","area":"wide","name":"Port · Heure dorée","eye":[496,30,142],"target":[291,23,-88],"fov":50,"hour":20,"stage":138},
- {"id":"boine","area":"town","name":"Chaussée de la Boine","eye":[97,47,-452],"target":[72,43.5,-473],"fov":55,"hour":11}
+ {"id":"boine","area":"town","name":"Chaussée de la Boine","eye":[97,47,-452],"target":[72,43.5,-473],"fov":55,"hour":11},
+ {"id":"gouttes","area":"town","name":"Route des Gouttes-d’Or","eye":[2766,28,-1761],"target":[2729,8,-1737],"fov":55,"hour":11},
+ {"id":"bonhomme","area":"town","name":"Ruelle Bonhomme","eye":[-1708,37,708],"target":[-1699,31,684],"fov":55,"hour":14},
+ {"id":"caille","area":"town","name":"Chemin de la Caille","eye":[-1120,61,281],"target":[-1144,50,300],"fov":55,"hour":11}
 ]
