@@ -23,8 +23,9 @@ import {dirname, resolve} from 'node:path';
 //
 // --reel is the cut for phone feeds that lay their own buttons and caption over
 // a tall video: 1080x1920, a shorter flight that opens closer to the quays, a
-// title over the first seconds (--title) and the credits above the covered
-// bottom of the picture.
+// title over the first seconds (--title) and no running credit line: the
+// closing card carries the credits, larger and above the covered bottom of the
+// picture. Name the sources in the caption as well, and beside a reel still.
 //
 // Video needs ffmpeg on the PATH (or its path in FFMPEG). Write videos outside
 // the project: they are large and do not belong in the repository.
@@ -119,7 +120,7 @@ try {
  await page.waitForLoadState('networkidle');
 
  await page.evaluate(
-  ({flight, hours, date, credit, width, height, watch, seconds, title, covered}) => {
+  ({flight, hours, date, credit, width, height, watch, seconds, title, covered, reel}) => {
    const {camera, controls} = neuchatel;
    const set = (selector, change) => {
     const e = document.querySelector(selector);
@@ -239,7 +240,7 @@ try {
      ctx.fillStyle = '#ffffff';
      ctx.textAlign = 'left';
      ctx.shadowBlur = 5 * unit;
-     const size = Math.round(15 * unit),
+     const size = Math.round((reel ? 21 : 15) * unit),
       lines = [
        ...wrap(credit + ' (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0', size, limit),
        ...wrap(regional, size, limit)
@@ -250,7 +251,7 @@ try {
       y -= size * 1.35;
      }
     }
-    if (card < 1) {
+    if (card < 1 && !reel) {
      ctx.globalAlpha = 1 - card;
      ctx.textAlign = 'left';
      ctx.shadowBlur = 5 * unit;
@@ -283,7 +284,7 @@ try {
     requestAnimationFrame(play);
    }
   },
-  {flight, hours, date, credit, width, height, watch, seconds, title, covered}
+  {flight, hours, date, credit, width, height, watch, seconds, title, covered, reel}
  );
  if (watch) {
   console.log('Playing the flight. Close the browser window to stop.');
