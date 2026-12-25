@@ -241,11 +241,7 @@ try {
      ctx.shadowBlur = 5 * unit;
      const size = Math.round(15 * unit),
       lines = [
-       ...wrap(
-        credit + ' (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0',
-        size,
-        limit
-       ),
+       ...wrap(credit + ' (CC0) · Château frieze adapted from Gabd, Wikimedia Commons, CC BY-SA 3.0', size, limit),
        ...wrap(regional, size, limit)
       ];
      let y = floor - margin;
