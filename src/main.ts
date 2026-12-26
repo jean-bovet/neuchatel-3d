@@ -341,7 +341,7 @@ async function init() {
   await stage('Adding lights and street details', 'lights');
   // Retain only the paving needed by walkers after the first GPU upload.
   layers.roads.traverse(o => {
-   if (o instanceof THREE.Mesh && /^(seyon|moulins|tresor|croix|puryest) paving solid$/.test(o.name)) {
+   if (o instanceof THREE.Mesh && / paving (solid|asphalt)$/.test(o.name)) {
     keepArray(o.geometry.attributes.position.array);
     if (o.geometry.index) keepArray(o.geometry.index.array);
    }
@@ -352,7 +352,8 @@ async function init() {
    layers.roads,
    wake,
    new Float32Array(measured.buffer, walls.offset, walls.count),
-   camera
+   camera,
+   detail.support
   );
   layers.activity = activity.group;
   cableCar = funicular(geography, layers.roads, layers.activity);

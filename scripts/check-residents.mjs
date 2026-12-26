@@ -12,13 +12,13 @@ const server = await createServer({
  optimizeDeps: {noDiscovery: true}
 });
 try {
- const {casting, models, person, plant, stride, itinerary, pavingHeight, route, crowd, encounter, stumble} =
+ const {casting, models, person, plant, sit, stride, itinerary, pavingHeight, route, crowd, encounter, stumble} =
   await server.ssrLoadModule('/src/moving/residents.ts');
- const {makePlace} = await server.ssrLoadModule('/src/places/index.ts');
+ const {makePlace, own} = await server.ssrLoadModule('/src/places/index.ts');
  const roads = new T.Group(),
   g = json('geography');
  g.coreTerrain = json('terrain-core').terrain;
- for (const id of ['seyon', 'moulins', 'tresor', 'croix', 'puryest']) {
+ for (const id of ['seyon', 'moulins', 'tresor', 'croix', 'puryest', 'esplanade']) {
   const geo = makePlace(id, g).ground.batches.solid.build();
   const mesh = new T.Mesh(geo);
   mesh.name = id + ' paving solid';
@@ -28,6 +28,8 @@ try {
   data = gunzipSync(read('assets/residents.bin'));
  const library = models(data.buffer.slice(data.byteOffset, data.byteOffset + data.length));
 
+ // The first row of waterfront benches stands above the elevation grid.
+ assert(floor(25.81, 180.23) >= 5.179);
  // Simulate an occupied slot, eviction and return in a different slot.
  const castGroup = new T.Group(),
   cast = casting(library, castGroup);
@@ -84,7 +86,7 @@ try {
  console.log({outfits: seen.size, models: cuts.size});
  const {swimPath} = await server.ssrLoadModule('/src/moving/lakeSwimmers.ts');
  const {actions, perform} = await server.ssrLoadModule('/src/moving/residentPoses.ts');
- assert.equal(new Set(actions.map(([name]) => name)).size, 50);
+ assert.equal(new Set(actions.map(a => JSON.stringify(a))).size, 50);
  const bodies = new Set();
  const sample = person(library[0], 0);
  const foot = new T.Vector3(),
@@ -135,7 +137,40 @@ try {
  const {seyonPots} = await server.ssrLoadModule('/src/places/seyon-place.ts');
  const walls = json('buildings-manifest').meshes.walls.positions,
   bin = read('data/buildings.bin');
+ globalThis.document = {createElement: () => ({getContext: () => new Proxy({}, {get: () => () => {}})})};
+ g.furniture = [];
+ for (const id of Object.keys(own)) {
+  const k = makePlace(id, g);
+  g.furniture.push(...k.seats, ...k.lamps, ...(k.close?.seats ?? []));
+ }
+ delete globalThis.document;
  const city = crowd(g, new Float32Array(bin.buffer, bin.byteOffset + walls.offset, walls.count));
+ const benches = g.furniture.filter(a => a.length === 5);
+ for (const [x, z, u, v] of benches) assert(city.blocked((x + u) / 2, (z + v) / 2));
+ const seated = city.people.filter(p => p.seat);
+ console.log({benches: benches.length, seated: seated.length});
+ assert(seated.length > 0);
+ for (const model of library.slice(0, 12)) {
+  const actor = person(model, 1);
+  for (const geometry of actor.variants) {
+   actor.mesh.geometry = geometry;
+   let last = 0;
+   for (let frame = 0; frame <= 80; frame++) {
+    const w = T.MathUtils.smoothstep(Math.min(frame, 80 - frame), 0, 40);
+    actor.mesh.position.set(0, 0, 0);
+    stride(actor, 0, 1, 1, 1, -1);
+    sit(actor, w);
+    actor.updatePose();
+    const y = plant(actor, () => 0);
+    actor.mesh.position.y = y;
+    assert(Math.abs(plant(actor, () => 0) - y) < 1e-6);
+    assert(Math.abs(y - last) < 0.05);
+    last = y;
+    if (frame === 40) assert(y < -0.18);
+   }
+  }
+ }
+
  console.log('people', city.people.length, 'groups', city.circles);
  assert.equal(city.circles.length, 16);
  assert(city.people.every(p => p.group >= 0 || p.length >= 95));
@@ -186,7 +221,7 @@ try {
     assert(seen.includes(other) && other.target === p.id);
     waves++;
    }
-   if (city.blocked(p.point.x, p.point.z) && p.id !== 0) blocked++;
+   if (city.blocked(p.point.x, p.point.z) && p.id !== 0 && !p.seat) blocked++;
    for (let j = 0; j < k; j++)
     if ((p.point.x - seen[j].point.x) ** 2 + (p.point.z - seen[j].point.z) ** 2 < 0.939 ** 2) clashes++;
    if (p.id === 0) for (const [x, z] of seyonPots) minPot = Math.min(minPot, Math.hypot(x - p.point.x, z - p.point.z));
@@ -202,10 +237,20 @@ try {
   [740, -470],
   [1330, -450],
   [-540, -260],
-  [310, 130]
+  [310, 130],
+  [26, 180],
+  [116, 184],
+  [740, -76]
  ]) {
-  const count = city.update(99, eye.set(x, 0, z)).length;
-  assert(count > 0 && count <= 128);
+  for (let frame = 0; frame < 60; frame++) {
+   const local = city.update(99 + frame * 0.2, eye.set(x, 0, z));
+   assert(local.length > 0 && local.length <= 128);
+   for (const p of local) {
+    if (p.id && !p.seat) assert(!city.blocked(p.point.x, p.point.z));
+    for (const q of local)
+     if (q.seat && p !== q) assert(Math.hypot(p.point.x - q.point.x, p.point.z - q.point.z) >= 0.939);
+   }
+  }
  }
  assert(!encounter(99));
  assert.equal(encounter(120).t, 0);

@@ -7,6 +7,7 @@ interface Plan {
  batches: Record<string, {vertices: number; indices: number; commands: Span}>;
  trees: number[][];
  lamps: [number, number][];
+ seats?: number[][];
  ground?: Plan;
  close?: Plan;
  rocks?: {matrices: Span; colors: Span};
@@ -18,6 +19,7 @@ export interface PreparedPlace {
  >;
  trees: number[][];
  lamps: [number, number][];
+ seats?: number[][];
  ground?: PreparedPlace;
  close?: PreparedPlace;
  rocks?: {matrices: Float32Array; colors: Float32Array};
@@ -36,7 +38,7 @@ export function unpackArchitecture(buffer: ArrayBuffer, transfer: ArrayBuffer[])
   indices: i && new Uint32Array(buffer, offset + i[0], i[1])
  }));
  function expand(plan: Plan): PreparedPlace {
-  const place: PreparedPlace = {batches: {}, trees: plan.trees, lamps: plan.lamps};
+  const place: PreparedPlace = {batches: {}, trees: plan.trees, lamps: plan.lamps, seats: plan.seats};
   for (const [kind, {vertices, indices, commands}] of Object.entries(plan.batches)) {
    const a = new Float64Array(buffer, offset + commands[0], commands[1]);
    const position = new Float32Array(vertices * 3),

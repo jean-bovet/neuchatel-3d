@@ -240,16 +240,14 @@ export function stride(
 
 // Keep only triangle offsets for the wider network. Query the containing
 // eight-metre tile when a walker first enters a new metre of pavement.
-function roadTiles(roads: T.Object3D) {
+function roadTiles(geo: T.BufferGeometry) {
  const tiles = new Map<number, number[]>();
- const geo = (roads as T.Mesh).geometry;
- if (!geo?.attributes.edgeMetres || !geo.index) return;
  const p = geo.attributes.position,
   index = geo.index;
- for (let i = 0; i < index.count; i += 3) {
-  const a = index.getX(i),
-   b = index.getX(i + 1),
-   c = index.getX(i + 2);
+ for (let i = 0; i < (index?.count ?? p.count); i += 3) {
+  const a = index?.getX(i) ?? i,
+   b = index?.getX(i + 1) ?? i + 1,
+   c = index?.getX(i + 2) ?? i + 2;
   const x = p.getX(a),
    u = p.getX(b),
    v = p.getX(c),
@@ -265,98 +263,68 @@ function roadTiles(roads: T.Object3D) {
  }
  return (x: number, z: number) => {
   const list = tiles.get(Math.floor(x / 8) + 4096 * Math.floor(z / 8));
+  if (!list) return;
   const faces = [];
-  if (list)
-   for (const j of list) {
-    const a = index.getX(j),
-     b = index.getX(j + 1),
-     c = index.getX(j + 2);
-    const X = p.getX(a),
-     Z = p.getZ(a),
-     y = p.getY(a);
-    const dx = p.getX(b) - X,
-     dz = p.getZ(b) - Z,
-     ex = p.getX(c) - X,
-     ez = p.getZ(c) - Z;
-    if (
-     X + Math.max(0, dx, ex) < x ||
-     X + Math.min(0, dx, ex) > x + 1 ||
-     Z + Math.max(0, dz, ez) < z ||
-     Z + Math.min(0, dz, ez) > z + 1
-    )
-     continue;
-    const det = dx * ez - ex * dz;
-    if (Math.abs(det) > 1e-8)
-     faces.push({
-      x: X,
-      z: Z,
-      y,
-      ux: ez / det,
-      uz: -ex / det,
-      vx: -dz / det,
-      vz: dx / det,
-      dy: p.getY(b) - y,
-      ey: p.getY(c) - y
-     });
-   }
+  for (const j of list) {
+   const a = index?.getX(j) ?? j,
+    b = index?.getX(j + 1) ?? j + 1,
+    c = index?.getX(j + 2) ?? j + 2;
+   const X = p.getX(a),
+    Z = p.getZ(a),
+    y = p.getY(a);
+   const dx = p.getX(b) - X,
+    dz = p.getZ(b) - Z,
+    ex = p.getX(c) - X,
+    ez = p.getZ(c) - Z;
+   if (
+    X + Math.max(0, dx, ex) < x ||
+    X + Math.min(0, dx, ex) > x + 1 ||
+    Z + Math.max(0, dz, ez) < z ||
+    Z + Math.min(0, dz, ez) > z + 1
+   )
+    continue;
+   const det = dx * ez - ex * dz;
+   if (Math.abs(det) > 1e-8)
+    faces.push({
+     x: X,
+     z: Z,
+     y,
+     ux: ez / det,
+     uz: -ex / det,
+     vx: -dz / det,
+     vz: dx / det,
+     dy: p.getY(b) - y,
+     ey: p.getY(c) - y
+    });
+  }
   return faces;
  };
 }
 
 // Index actual paving triangles once, including raised drains and doorsteps.
 // Heights are evaluated on their planes rather than interpolated across steps.
-export function pavingHeight(g: Geography, roads: T.Object3D) {
+export function pavingHeight(g: Geography, roads: T.Object3D, support?: (x: number, z: number) => number) {
  type Plane = {x: number; z: number; y: number; ux: number; uz: number; vx: number; vz: number; dy: number; ey: number};
- const cells = new Map<number, Plane[]>(),
-  cell = (x: number, z: number) => Math.floor(x) + 16384 * Math.floor(z);
- const tiles = roadTiles(roads),
+ const cell = (x: number, z: number) => Math.floor(x) + 16384 * Math.floor(z);
+ const tiles: ReturnType<typeof roadTiles>[] = [],
   recent = new Map<number, Plane[]>();
  roads.traverse(o => {
-  if (!(o instanceof T.Mesh) || !/^(seyon|moulins|tresor|croix|puryest) paving solid$/.test(o.name)) return;
-  const p = o.geometry.attributes.position,
-   index = o.geometry.index;
-  for (let j = 0; j < (index?.count ?? p.count); j += 3) {
-   const a = index ? index.getX(j) : j,
-    b = index ? index.getX(j + 1) : j + 1,
-    c = index ? index.getX(j + 2) : j + 2;
-   const x = p.getX(a),
-    z = p.getZ(a),
-    y = p.getY(a);
-   const dx = p.getX(b) - x,
-    dz = p.getZ(b) - z,
-    ex = p.getX(c) - x,
-    ez = p.getZ(c) - z;
-   const det = dx * ez - ex * dz;
-   if (Math.abs(det) < 1e-8) continue;
-   const plane = {
-    x,
-    z,
-    y,
-    ux: ez / det,
-    uz: -ex / det,
-    vx: -dz / det,
-    vz: dx / det,
-    dy: p.getY(b) - y,
-    ey: p.getY(c) - y
-   };
-   for (let u = Math.floor(x + Math.min(0, dx, ex)); u <= x + Math.max(0, dx, ex); u++)
-    for (let v = Math.floor(z + Math.min(0, dz, ez)); v <= z + Math.max(0, dz, ez); v++) {
-     const key = cell(u, v);
-     if (!cells.has(key)) cells.set(key, []);
-     cells.get(key)!.push(plane);
-    }
-  }
+  if (o instanceof T.Mesh && (o.geometry.attributes.edgeMetres || / paving (solid|asphalt)$/.test(o.name)))
+   tiles.push(roadTiles(o.geometry));
  });
  return (x: number, z: number) => {
-  const base =
-   croixStreet(x, z) ?? martenetOpen(x, z) ?? jeanrenaudCover(x, z, walkFloor(x, z, sampleHeight(g, x, z, true)));
-  let top = base + 0.081;
+  const street = croixStreet(x, z) ?? martenetOpen(x, z);
+  const base = street ?? jeanrenaudCover(x, z, walkFloor(x, z, sampleHeight(g, x, z, true)));
+  let top = support ? (street ?? jeanrenaudCover(x, z, walkFloor(x, z, support(x, z)))) : base + 0.081;
   const key = cell(x, z);
   let list = recent.get(key);
   if (!list) {
    if (recent.size > 4096) recent.clear();
-   list = cells.get(key) ?? [];
-   if (tiles) list = list.concat(tiles(Math.floor(x), Math.floor(z)));
+   list = [];
+   for (const tile of tiles) {
+    const f = tile(Math.floor(x), Math.floor(z));
+    if (f) list.push(...f);
+   }
    recent.set(key, list);
   }
   if (list)
@@ -377,7 +345,9 @@ const foot = new T.Vector3(),
 export function plant(actor: ReturnType<typeof person>, floor: (x: number, z: number) => number, falling = false) {
  const {mesh, pose, model} = actor;
  const {position, skinWeight, skinIndex} = model.geometry.attributes;
+ // Solve absolute height, even when replanting an already positioned mesh.
  mesh.updateMatrix();
+ const origin = mesh.matrix.elements[13];
  let y = -Infinity;
  const limit = falling ? floor(mesh.position.x, mesh.position.z) + 0.4 : Infinity;
  const samples = falling ? model.levels[0].ids : model.soles[actor.variants.indexOf(mesh.geometry)];
@@ -388,6 +358,7 @@ export function plant(actor: ReturnType<typeof person>, floor: (x: number, z: nu
    .applyMatrix4(pose[skinIndex.getX(i)])
    .lerp(other, 1 - skinWeight.getX(i))
    .applyMatrix4(mesh.matrix);
+  foot.y -= origin;
   if (y + foot.y < limit) y = Math.max(y, floor(foot.x, foot.z) - foot.y);
  }
  return y + 0.009;
@@ -441,6 +412,22 @@ export function stumble(actor: ReturnType<typeof person>, t: number) {
  }
 }
 
+// Pitch forward during weight transfer. Counter-rotate the hips so
+// the shins stay upright and the feet remain planted in front of the seat.
+export function sit(actor: ReturnType<typeof person>, w: number) {
+ const b = actor.joints,
+  lean = 0.12 * w + 0.54 * Math.sin(Math.PI * w),
+  bend = 1.37 * w;
+ b[0].rotation.x = lean;
+ for (const j of [2, 7]) {
+  b[j].rotation.x = -lean - bend;
+  b[j + 1].rotation.x = bend;
+  b[j + 3].rotation.x = -lean - 0.25 * w;
+  b[j + 4].rotation.x = -0.97 * w;
+ }
+ actor.mesh.translateZ(-0.4 * Math.sin(bend));
+}
+
 type Track = ReturnType<typeof seyonPath>;
 type Walker = ReturnType<typeof walker>;
 function walker(id: number, length: number, track?: Track, curve?: ReturnType<typeof route>) {
@@ -471,6 +458,7 @@ function walker(id: number, length: number, track?: Track, curve?: ReturnType<ty
   gait: 0,
   distance: 0,
   slot: -1,
+  seat: 0,
   group: -1,
   member: 0,
   wave: -10,
@@ -518,6 +506,25 @@ export function crowd(g: Geography, walls: Float32Array) {
  for (const t of network(g)) {
   const centre = t.minX < 550 && t.maxX > -550 && t.minZ < 250 && t.maxZ > -550;
   add(t, Math.ceil(t.length / (centre ? 28 : 68)));
+ }
+ // Reserve the standing footprint in front of a bench throughout the sit.
+ let index = 0;
+ for (const [x, z, u, v, seat] of g.furniture ?? []) {
+  if (!seat || index++ % 3) continue;
+  const p = walker(people.length, 1);
+  p.heading.set(z - v, 0, u - x).normalize();
+  p.point.set((x + u) / 2, 0, (z + v) / 2).addScaledVector(p.heading, 0.54);
+  if (
+   blocked(p.point.x + p.heading.x * 0.58, p.point.z + p.heading.z * 0.58) ||
+   people.some(q => q.group >= 0 && q.point.distanceToSquared(p.point) < 4)
+  )
+   continue;
+  p.seat = seat;
+  p.group = conversations.length;
+  p.member = 1;
+  p.blend = 1;
+  p.gesture = -1;
+  people.push(p);
  }
  const up = new T.Vector3(0, 1, 0);
  const ahead = new T.Vector3(),
@@ -595,6 +602,10 @@ export function crowd(g: Geography, walls: Float32Array) {
   const wanted = continuous ? Math.sign(p.side) * Math.max(0, Math.abs(p.side) - dt * 0.43) : 0;
   const sign = wanted < 0 ? -1 : 1;
   const yaw = Math.atan2(heading.x, heading.z);
+  // Test the lane ahead in half-stride increments. Keep the chosen side
+  // until the entire approach clears, then ease back towards the route.
+  const anticipate = continuous && !p.pivot && p.blend < 0.2 && p.pace > 0;
+  const reach = 1.25 + p.speed * 0.62;
   // First seek a gap ahead. Then turn into it, moving along the new
   // bearing. Brake rather than sliding sideways through a tight turn.
   for (let j = 0; j <= Math.ceil(max / 0.22) * 2; j++) {
@@ -602,6 +613,14 @@ export function crowd(g: Geography, walls: Float32Array) {
    if (Math.abs(d) > max) continue;
    let a = x + heading.z * d,
     b = z - heading.x * d;
+   if (
+    anticipate &&
+    (blocked(a, b) ||
+     blocked(a + heading.x * reach * 0.33, b + heading.z * reach * 0.33) ||
+     blocked(a + heading.x * reach * 0.66, b + heading.z * reach * 0.66) ||
+     blocked(a + heading.x * reach, b + heading.z * reach))
+   )
+    continue;
    if (!continuous) {
     if (!clear(a, b) || (Math.abs(d) > 1.35 && blocked(x, z))) continue;
     p.facing = yaw;
@@ -611,7 +630,9 @@ export function crowd(g: Geography, walls: Float32Array) {
     const dx = a - p.previous.x,
      dz = b - p.previous.z;
     const gap = Math.hypot(dx, dz);
-    const aiming = p.blend > 0.85 || p.pivot > 0 || gap < 0.002 ? yaw : Math.atan2(dx, dz);
+    const lead = anticipate ? Math.max(0, 1.18 - (dx * heading.x + dz * heading.z)) : 0;
+    const aiming =
+     p.blend > 0.85 || p.pivot > 0 || gap < 0.002 ? yaw : Math.atan2(dx + heading.x * lead, dz + heading.z * lead);
     const delta = aiming - p.facing;
     const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
     const bearing = p.facing + T.MathUtils.clamp(turn, -dt * 3.65, dt * 3.65);
@@ -718,7 +739,8 @@ export async function residents(
  contacts: T.InstancedMesh[],
  walls: Float32Array,
  camera: T.PerspectiveCamera,
- makeBatch: typeof crowdBatch
+ makeBatch: typeof crowdBatch,
+ support: (x: number, z: number) => number
 ) {
  const [raw, atlas] = await Promise.all([
   new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
@@ -727,7 +749,7 @@ export async function residents(
  atlas.colorSpace = T.SRGBColorSpace;
  const crowdDraws = makeBatch(group, atlas);
  const library = models(raw, atlas),
-  floor = pavingHeight(g, roads),
+  floor = pavingHeight(g, roads, support),
   city = crowd(g, walls);
  const {slots, assign} = casting(library, group);
  let bathers: ReturnType<typeof bathing> | undefined;
@@ -738,7 +760,7 @@ export async function residents(
   [new T.BoxGeometry(0.33, 0.212, 0.014), new T.MeshStandardMaterial({color: 0xe4d4a8})],
   [new T.BoxGeometry(0.31, 0.196, 0.218), new T.MeshStandardMaterial({color: 0xaf825d})]
  ] as const;
- const quay = () => 5.015;
+ const quay = (x: number, z: number) => Math.max(5.015, floor(x, z));
  const cardShape = new T.BoxGeometry(0.155, 0.109, 0.009);
  const cardStock = new T.MeshStandardMaterial({color: 0xffe4aa});
  const hand = new T.Vector3(),
@@ -799,7 +821,7 @@ export async function residents(
    const returning = !mesh.visible;
    const prior = fresh ? -1 : actor.variants.indexOf(mesh.geometry);
    const level = p.distance < (prior === 0 ? 26 : 23) ** 2 ? 0 : p.distance < (prior === 1 ? 52 : 47) ** 2 ? 1 : 2;
-   if (actor.bag) actor.bag.visible = p.distance < 38 ** 2 && p.id !== 0;
+   if (actor.bag) actor.bag.visible = p.distance < 38 ** 2 && !p.seat && p.id !== 0;
    const changed = mesh.geometry !== actor.variants[level];
    mesh.geometry = actor.variants[level];
    mesh.visible = true;
@@ -818,7 +840,11 @@ export async function residents(
     if (gesture === 0 && !['Satchel', 'Messenger'].includes(actor.bag?.name ?? '')) gesture = 4;
     let action = -1,
      amount = 0;
-    if (p.group >= 0) {
+    if (p.seat) {
+     const cycle = (time + p.id * 7.13) % 26;
+     amount = T.MathUtils.smoothstep(Math.min(cycle, 21 - cycle), 0, 1.95);
+     look = 0.24 * Math.sin(time * 0.69 + p.id);
+    } else if (p.group >= 0) {
      const phase = time * 1.8 + p.group;
      talk = Math.max(0, Math.sin(phase * 0.61 + p.member * 2.1)) * (0.57 + 0.4 * Math.sin(phase * 2.2));
      look = 0.26 * Math.sin(phase * 0.52 + p.member);
@@ -869,7 +895,8 @@ export async function residents(
      talk,
      walking ? Math.min(1, p.pace / p.speed) : 1
     );
-    if (amount > 0) perform(actor.joints, action, amount, rest);
+    if (p.seat) sit(actor, amount);
+    else if (amount > 0) perform(actor.joints, action, amount, rest);
     if (level === 0) {
      actor.joints[0].rotation.x += 0.007 * Math.sin(time * 1.65 + p.id);
      actor.joints[1].rotation.z += 0.018 * Math.sin(time * 0.93 + p.id);
@@ -887,9 +914,10 @@ export async function residents(
     actor.updatePose();
     mesh.position.y = plant(
      actor,
-     p.group >= 10 ? quay : floor,
+     p.seat ? (x, z) => Math.max(p.seat - 0.522, floor(x, z)) : p.group >= 10 ? quay : floor,
      (!!fall && fall.t > 0 && fall.t < 4) || (action >= 0 && action < 6 && amount > 0.42)
     );
+    if (p.seat) mesh.position.y = Math.max(mesh.position.y, p.seat + 0.105 - actor.height * actor.model.pivots[2].y);
     const item = action === 29 ? 1 : action === 42 ? 2 : action >= 30 && action <= 32 ? 0 : -1;
     const old = props.get(p.slot);
     if (item >= 0 && amount > 0.08 && level < 2) {
@@ -915,6 +943,7 @@ export async function residents(
    crowdDraws.add(actor, level);
    const batch = contacts[p.slot >> 6];
    shadow.position.copy(mesh.position);
+   if (p.seat) shadow.position.copy(p.point).setY(p.seat - 0.522);
    shadow.position.y += 0.004;
    shadow.updateMatrix();
    batch.setMatrixAt(batch.count++, shadow.matrix);

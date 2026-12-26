@@ -16,6 +16,9 @@ export const courtFinish = `
   vec2 surfaces=texture2D(courts,uvCourt).rg;
   // Roof overhangs hide strips of land from a vertical survey.
   float paved=smoothstep(.15,1.,courtHeight)*(1.-smoothstep(105.,165.,rangeCourt));
+  // A bounded aerial tone preserves local variation without baking in shadows.
+  vec3 photo=texture2D(centre,(floor(metres)+vec2(300.5,-399.5))*vec2(1.,-1.)/vec2(1400.,800.)).rgb;
+  float tone=clamp(dot(photo,vec3(.25,.6,.15))-.18,-.11,.14);
   vec2 slab=metres*2.;
   vec2 gap=min(fract(slab),1.-fract(slab));
   float joint=1.-smoothstep(.008,.025+pixel,min(gap.x,gap.y));
@@ -23,7 +26,7 @@ export const courtFinish = `
   surfaces.g=smoothstep(.55,.95,surfaces.g);
   vec3 mineral=looseGround(mix(flags,vec3(.395,.343,.262),surfaces.g),metres,pixel,surfaces.g);
   vec3 lawn=turf(vec3(.119,.193,.052),metres,pixel,1.);
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,smoothstep(.42,.58,surfaces.r)),paved);
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,smoothstep(.42,.58,surfaces.r))*(1.+tone),paved);
  }`;
 
 export function courtyardDetail(ground: CameraGround, wake: () => void, fallback: T.Texture) {
@@ -98,13 +101,21 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
  // A flight between two views can cross the centre: wait for the arrival,
  // like the pedestrians, so that a view elsewhere never holds the mask.
  function update(eye: T.Vector3, travelling: boolean) {
-  if (
-   !loading &&
-   !travelling &&
-   Math.hypot(Math.max(-300 - eye.x, eye.x - 900, 0), Math.max(-400 - eye.z, eye.z - 200, 0), Math.max(0, eye.y - 95)) <
-    190
-  )
-   load();
+  const range = Math.hypot(
+   Math.max(-300 - eye.x, eye.x - 900, 0),
+   Math.max(-400 - eye.z, eye.z - 200, 0),
+   Math.max(0, eye.y - 95)
+  );
+  if (!loading && !travelling && range < 190) load();
+  if (ready.value && range > 260) {
+   sampler.value.dispose();
+   sampler.value = fallback;
+   ready.value = false;
+   loading = false;
+   cells = undefined;
+   lastX = NaN;
+   mesh.visible = false;
+  }
   if (!cells) return;
   const cx = Math.round(eye.x / 4) * 4,
    cz = Math.round(eye.z / 4) * 4,
@@ -138,7 +149,8 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
      evoleBank(x + 0.5, z + 0.5)
     )
      continue;
-    let seed = id + 1;
+    const edge = cells[id - 1] !== c || cells[id + 1] !== c || cells[id - width] !== c || cells[id + width] !== c;
+    let seed = Math.imul(id + 1, 2654435761);
     const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
     if (c === 1) {
      // Skip edge slabs where the interpolated lawn reaches the stone.
@@ -147,15 +159,16 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
       const u = x + 0.25 + (j % 2) * 0.5,
        v = z + 0.25 + Math.floor(j / 2) * 0.5,
        n = positions.length / 3;
-      const tint = 0.9 + 0.2 * rand(),
+      const tint = (edge ? 0.82 : 0.92) + 0.18 * rand(),
        h = 0.019 + 0.008 * rand();
-      for (const d of [0.249, 0.237])
+      const bevel = 0.234 + 0.009 * rand();
+      for (const d of [0.249, bevel])
        for (const k of [0, 1, 2, 3]) {
-        const t = tint * (d > 0.24 ? 0.68 : 1);
+        const t = tint * (d === 0.249 ? 0.68 : 1);
         point(
          u + (k < 2 ? -d : d),
          v + (k === 0 || k === 3 ? -d : d),
-         d > 0.24 ? -0.004 : h,
+         d === 0.249 ? -0.004 : h,
          0.325 * t,
          0.294 * t,
          0.242 * t
@@ -179,11 +192,22 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
        g = (grass ? 0.245 : 0.33) * t,
        b = (grass ? 0.042 : 0.24) * t;
       const n = positions.length / 3;
-      point(u + 0.045 * rand(), v + 0.03 * rand(), h, r, g, b);
+      // Pale seed heads along uncut margins and low, uneven gravel crowns.
+      const seedHead = grass && edge && j % 4 === 0;
+      const sx = grass ? 0.013 : 0.025 + 0.047 * rand(),
+       sz = grass ? 0.012 : 0.022 + 0.029 * rand();
+      const angle = rand() * Math.PI;
+      point(
+       u + sx * (rand() - 0.5),
+       v + sz * (rand() - 0.5),
+       seedHead ? h * 1.33 : h,
+       seedHead ? 0.53 : r,
+       seedHead ? 0.44 : g,
+       seedHead ? 0.16 : b
+      );
       for (let k = 0; k < 4; k++) {
-       const a = (k * Math.PI) / 2 + j,
-        d = grass ? 0.016 : 0.048;
-       point(u + d * Math.cos(a), v + d * Math.sin(a), -0.008, r * 0.52, g * 0.52, b * 0.52);
+       const a = (k * Math.PI) / 2 + angle;
+       point(u + sx * Math.cos(a), v + sz * Math.sin(a), -0.008, r * 0.52, g * 0.52, b * 0.52);
        indices.push(n, n + 1 + ((k + 1) % 4), n + k + 1);
       }
      }
@@ -196,5 +220,13 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
   mesh.geometry.dispose();
   mesh.geometry = geometry;
  }
- return {sampler, ready, mesh, update};
+ // Ground contact follows the terrain triangles and the top of hard relief.
+ function support(x: number, z: number) {
+  const c =
+   cells && x >= -300 && x < 900 && z >= -400 && z < 200
+    ? cells[(Math.floor(z) + 400) * width + Math.floor(x) + 300]
+    : 0;
+  return ground.height(x, z) + (c === 1 ? 0.027 : c === 3 ? 0.032 : 0);
+ }
+ return {sampler, ready, mesh, update, support};
 }

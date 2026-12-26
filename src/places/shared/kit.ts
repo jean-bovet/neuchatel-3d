@@ -48,6 +48,7 @@ export class Kit {
  details: T.Object3D[] = [];
  trees: number[][] = [];
  lamps: XY[] = [];
+ seats: number[][] = [];
  ground?: Kit;
  close?: Kit;
  fine(draw: (local: Kit) => void) {
@@ -77,6 +78,8 @@ export class Kit {
  ) {
   if (!prepared) return;
   this.trees = prepared.trees;
+  this.seats = prepared.seats ?? [];
+  this.lamps = prepared.lamps;
   for (const [x, z] of prepared.lamps) registerLamp(x, z);
   if (prepared.close) this.close = new Kit(g, prepared.close);
   if (prepared.ground) this.ground = new Kit(g, prepared.ground);
@@ -162,7 +165,7 @@ export class Kit {
  lamp(x: number, y: number, z: number, h = 3.5) {
   const point = new V(x, y, z).applyMatrix4(this.basis);
   registerLamp(point.x, point.z);
-  if (import.meta.env.SSR) this.lamps.push([point.x, point.z]);
+  this.lamps.push([point.x, point.z]);
   this.post([x, y + h / 2, z], 0.074, 0.044, h, iron, 7);
   this.post([x, y + 0.26, z], 0.16, 0.105, 0.53, iron, 8);
   this.post([x, y + h + 0.21, z], 0.136, 0.23, 0.48, 0xffe7bb, 6, 'lamp');
@@ -171,6 +174,9 @@ export class Kit {
  }
  bench(x: number, y: number, z: number, yaw: number) {
   this.at([x, y, z], yaw, () => {
+   const a = new V(-0.96, 0, 0).applyMatrix4(this.basis),
+    b = new V(0.96, 0, 0).applyMatrix4(this.basis);
+   this.seats.push([a.x, a.z, b.x, b.z, a.y + 0.522]);
    for (const s of [-0.7, 0.7]) {
     for (const t of [-0.2, 0.2]) this.box([s, 0.21, t], [0.075, 0.55, 0.07], iron);
     this.bar([s, 0.4, -0.21], [s, 0.98, -0.32], 0.034, iron);

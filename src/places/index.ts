@@ -259,6 +259,7 @@ export function createPlaces(
   const deferred = update && preparedPlaces.includes(view.id);
   if (!deferred) signs(buildings, view.id, kit, night);
   trees.push(...kit.trees);
+  (g.furniture ??= []).push(...kit.seats, ...kit.lamps, ...(kit.close?.seats ?? []));
   if (kit.ground) roads.add(kit.ground.build(view.id + ' paving', night, pool));
   if (!deferred) {
    const body = kit.build(view.id, night, pool);

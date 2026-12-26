@@ -31,6 +31,8 @@ export function obstacles(g: Geography, walls: Float32Array) {
     cells.get(k)!.push(x, z, u - x, v - z, r * r);
    }
  }
+ // Seat half-depth plus a shoulder, bag and stride margin.
+ for (const [x, z, u, v] of g.furniture ?? []) edge(x, z, u ?? x, v ?? z, u === undefined ? 0.68 : 0.98);
  // The awning legs and counters occupy the same rotated footprints as marche.ts.
  for (const [x, z, yaw] of [
   [-21.1, -6, 1.15],

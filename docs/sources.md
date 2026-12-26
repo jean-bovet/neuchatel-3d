@@ -2098,3 +2098,11 @@ Window sizes, ornaments, tables, lantern positions and colours are
 interpreted. The author's own photographs were also checked for the shutters,
 fountain and street approaches. The restaurant and hotel lettering is drawn
 in the viewer. No reference photographs are included.
+Bench positions and orientations come from the same local transforms as
+the rendered seats. The seat surface is 0.522 m above the model origin.
+Occupancy, clearance distances and animation timing are illustrative.
+For local finishes, the existing SWISSIMAGE centre crop supplies colour
+variation across the full mask. The [city’s guide to permeable surfaces](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/Sortir_et_decouvrir/040500_Neuchatel_Guide_RevetementsPermeab-150704.pdf)
+and [Jeunes-Rives nature description](https://www.neuchatelville.ch/sortir-et-decouvrir/nature/parc-des-jeunes-rives/cote-nature)
+provide regional references. Slab bevels, seed heads and individual stones
+are procedural approximations. No parcel-by-parcel survey was made.
