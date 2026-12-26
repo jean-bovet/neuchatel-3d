@@ -27,6 +27,12 @@ import {dirname, resolve} from 'node:path';
 // closing card carries the credits, larger and above the covered bottom of the
 // picture. Name the sources in the caption as well, and beside a reel still.
 //
+// --steamer 120 lets the viewer's own activity run that many seconds before
+// the first frame, so the paddle steamer, which casts off after 18 seconds,
+// is under way when the flight reaches the harbour. With --sheet, --moments
+// 7,10,14 draws the frames of those seconds of the video instead of sixteen
+// spread over the route, to choose the head start before recording.
+//
 // Video needs ffmpeg on the PATH (or its path in FFMPEG). Write videos outside
 // the project: they are large and do not belong in the repository.
 const args = process.argv.slice(2);
@@ -91,6 +97,8 @@ if (reel)
   {eye: [340, 32, 232], target: [390, 8, 40]},
   {eye: [485, 44, 165], target: [410, 10, -20]}
  );
+const headStart = +option('steamer', 0),
+ moments = option('moments')?.split(',').map(Number);
 // Swiss local time at the start and the end: late afternoon into dusk.
 const hours = [+option('from', 17.4), +option('to', 19.55)];
 // A still may pick its own hour instead of the one the flight has reached.
@@ -324,6 +332,14 @@ try {
     {progress, card, intro, type, settle, regional, step: 1000 / fps, hour, quality, place, view}
    );
 
+  // Let the viewer's activity run on, in steps short enough for it to count.
+  const advance = time =>
+   page.evaluate(async time => {
+    for (let i = 0; i < Math.round(time * 20); i++) {
+     flight.draw(50);
+     if (i % 20 === 19) await new Promise(done => setTimeout(done, 0));
+    }
+   }, time);
   // Visit the route once so every place on it has its detail in memory.
   if (!place && !view) for (let i = 0; i <= 24; i++) await capture(i / 24, {settle: 3});
 
@@ -346,11 +362,23 @@ try {
   }
   if (sheet) {
    mkdirSync(sheet, {recursive: true});
-   for (let i = 0; i <= 15; i++)
-    writeFileSync(
-     `${sheet}/flight-${String(i).padStart(2, '0')}.jpg`,
-     Buffer.from(await capture(i / 15, {settle: 3, card: i === 15 ? 1 : 0}), 'base64')
-    );
+   if (moments) {
+    await advance(headStart);
+    let last = 0;
+    for (const moment of moments) {
+     await advance(moment - last);
+     last = moment;
+     writeFileSync(
+      `${sheet}/second-${String(moment).padStart(2, '0')}.jpg`,
+      Buffer.from(await capture(Math.min(1, (moment * fps) / (seconds * fps - 1)), {settle: 3}), 'base64')
+     );
+    }
+   } else
+    for (let i = 0; i <= 15; i++)
+     writeFileSync(
+      `${sheet}/flight-${String(i).padStart(2, '0')}.jpg`,
+      Buffer.from(await capture(i / 15, {settle: 3, card: i === 15 ? 1 : 0}), 'base64')
+     );
    console.log('Sheet', sheet);
   }
   if (out) {
@@ -393,6 +421,7 @@ try {
     hold = Math.round((reel ? 3 : 3.5) * fps),
     fade = Math.round(0.9 * fps);
    await capture(0, {settle: 6});
+   await advance(headStart);
    for (let i = 0; i < total + hold; i++) {
     const progress = Math.min(1, i / (total - 1));
     const card = Math.min(1, Math.max(0, (i - (total - fade * 0.4)) / fade));
