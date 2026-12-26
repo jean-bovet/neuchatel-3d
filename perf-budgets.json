@@ -114,8 +114,8 @@
    "whats-new.html": 4140,
    "whats-new.json": 7860,
    "(total)": 101927214,
-   "assets/residents.bin": 1343646,
-   "assets/residents.webp": 273538,
+   "assets/residents.bin": 950000,
+   "assets/residents.webp": 150000,
    "assets/residents.js": 35000,
    "data/courtyards.png": 34824
   },
@@ -174,7 +174,7 @@
    "places/portal.webp": 12160,
    "places/roofs.webp": 76160,
    "share.jpg": 756000,
-   "assets/residents.webp": 4718592,
+   "assets/residents.webp": 2654208,
    "data/courtyards.png": 720000
   },
   "landmarks": {

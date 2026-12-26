@@ -605,7 +605,12 @@ information about lake depth or suitable diving locations.
 The packed models are normalised to 1.72 m before individual scaling.
 They retain twelve game rig joints and two influences per vertex.
 Meshoptimizer 0.22 generated reduced triangle sets offline. The three
-levels share vertex attributes. Run `node scripts/check-residents.mjs`
+levels share vertex attributes. The twelve walking models target 8,050,
+1,950 and 490 triangles respectively. The nearest meshes preserve the
+front of the face and the soles during simplification. The shared colour
+atlas is 1,536 × 1,728 pixels. Midrange and distant walkers are grouped
+by model and detail level in draws of up to four separate poses.
+Run `node scripts/check-residents.mjs`
 to check the pedestrian clearances and behaviour.
 
 Walking routes use the local OpenStreetMap pedestrian, footway and path

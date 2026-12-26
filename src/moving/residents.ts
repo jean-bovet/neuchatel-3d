@@ -1,3 +1,5 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import type {crowdBatch} from './crowdBatch';
 import {perform} from './residentPoses';
 import {bathing} from './lakeSwimmers';
 import {network, obstacles, conversations, seyonPath} from './pedestrianNetwork';
@@ -90,6 +92,7 @@ export function models(data: ArrayBuffer, atlas: T.Texture | null = null) {
    face[4 * i + 2] = Math.round(127 * falloff(0.012, -0.073, 0.027, 0.017));
    face[4 * i + 3] = Math.round(127 * falloff(0.033, 0.022, 0.028, 0.011));
   }
+  geometry.setAttribute('part', new T.BufferAttribute(parts, 1));
   geometry.setAttribute('expression', new T.BufferAttribute(face, 4, true));
   geometry.setAttribute('skinWeight', new T.BufferAttribute(weight, 4));
   // Meshoptimizer reductions keep the original garment seams, UVs and
@@ -232,6 +235,17 @@ function luggage(i: number, model: ReturnType<typeof models>[number]) {
   pouch(0.16, 0.878, 0.231, style === 4 ? 0.17 : 0.135, 0.062, 0.023);
   for (const x of [0.092, 0.228]) pouch(x, 0.811, 0.25, 0.011, 0.039, 0.004, trim);
  }
+ // Pouches, trim and straps move together. Bake the two tints once.
+ const pieces = bag.children.map(child => {
+  const {geometry, material} = child as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
+  const color = new T.Uint8BufferAttribute(new Uint8Array(3 * geometry.attributes.position.count), 3, true);
+  const {r, g, b} = material.color;
+  for (let j = 0; j < color.count; j++) color.setXYZ(j, r, g, b);
+  return geometry.setAttribute('color', color);
+ });
+ bag
+  .clear()
+  .add(new T.Mesh(mergeGeometries(pieces), new T.MeshStandardMaterial({vertexColors: true, roughness: 0.84})));
  bag.matrixAutoUpdate = false;
  return bag;
 }
@@ -261,6 +275,11 @@ function wardrobe(model: ReturnType<typeof models>[number], i: number, wet: bool
   colors[3 * k + 1] = Math.min(255, c.g * 255);
   colors[3 * k + 2] = Math.min(255, c.b * 255);
  });
+ const swatch = new Float32Array(21);
+ for (let j = 0; j < 7; j++) {
+  const offset = parts.indexOf(j) * 3;
+  if (offset >= 0) for (let k = 0; k < 3; k++) swatch[3 * j + k] = colors[offset + k] / 255;
+ }
  const tint = new T.BufferAttribute(colors, 3, true);
  const variants = levels.map(({geometry}) => {
   const geo = new T.BufferGeometry();
@@ -278,7 +297,7 @@ function wardrobe(model: ReturnType<typeof models>[number], i: number, wet: bool
   geo.boundingSphere = new T.Sphere(new T.Vector3(0, 0.86, 0), 1.15);
   return geo;
  });
- return {variants, bag: wet ? null : luggage(i, model)};
+ return {variants, palette: swatch, bag: wet ? null : luggage(i, model)};
 }
 
 export function person(
@@ -314,7 +333,7 @@ export function person(
   for (let j = 0; j < pose.length; j++) pose[j].multiplyMatrices(joints[j].matrixWorld, inverse[j]);
   if (bag) bag.matrix.copy(pose[0]);
  }
- return {bag, mesh, joints, height, variants, pose, updatePose, model, mood, style: i};
+ return {bag, palette: outfit.palette, mesh, joints, height, variants, pose, updatePose, model, mood, style: i};
 }
 
 // Door centres follow the same shop subdivisions as the modelled façades.
@@ -1019,13 +1038,15 @@ export async function residents(
  group: T.Group,
  contacts: T.InstancedMesh[],
  walls: Float32Array,
- camera: T.PerspectiveCamera
+ camera: T.PerspectiveCamera,
+ makeBatch: typeof crowdBatch
 ) {
  const [raw, atlas] = await Promise.all([
   new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
   new T.TextureLoader().loadAsync('/assets/residents.webp')
  ]);
  atlas.colorSpace = T.SRGBColorSpace;
+ const crowdDraws = makeBatch(group, atlas);
  const library = models(raw, atlas),
   floor = pavingHeight(g, roads),
   city = crowd(g, walls);
@@ -1074,6 +1095,7 @@ export async function residents(
    }
   active = visible.slice();
   const used = new Set(visible.map(p => p.slot));
+  crowdDraws.begin();
   for (const batch of contacts) batch.count = 0;
   for (const p of visible) {
    const fresh = p.slot < 0;
@@ -1097,14 +1119,14 @@ export async function residents(
    }
    const returning = !mesh.visible;
    const prior = fresh ? -1 : actor.variants.indexOf(mesh.geometry);
-   const level = p.distance < (prior === 0 ? 26 : 23) ** 2 ? 0 : p.distance < (prior === 1 ? 70 : 65) ** 2 ? 1 : 2;
+   const level = p.distance < (prior === 0 ? 26 : 23) ** 2 ? 0 : p.distance < (prior === 1 ? 52 : 47) ** 2 ? 1 : 2;
    if (actor.bag) actor.bag.visible = p.distance < 38 ** 2 && p.id !== 0;
    const changed = mesh.geometry !== actor.variants[level];
    mesh.geometry = actor.variants[level];
    mesh.visible = true;
    const elapsed = time - (mesh.userData.last ?? time);
    mesh.name = 'Resident ' + (p.id + 1);
-   if (fresh || returning || reset || changed || elapsed >= [0, 0.041, 0.095][level]) {
+   if (fresh || returning || reset || changed || elapsed >= [0, 0.064, 0.155][level]) {
     const {x, z} = p.point;
     mesh.userData.last = time;
     mesh.position.set(x, 0, z);
@@ -1211,6 +1233,7 @@ export async function residents(
      prop.scale.setScalar(T.MathUtils.smoothstep(amount, 0.08, 0.65));
     } else old?.removeFromParent();
    }
+   crowdDraws.add(actor, level);
    const batch = contacts[p.slot >> 6];
    shadow.position.copy(mesh.position);
    shadow.position.y += 0.004;

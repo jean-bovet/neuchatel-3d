@@ -1,3 +1,4 @@
+import {crowdBatch} from './crowdBatch';
 import * as THREE from 'three';
 import {registerLamp} from '../rendering/cityLight';
 import {cyclists} from './promenade';
@@ -179,7 +180,7 @@ export function createActivity(
      })
     ])
      .then(async ([module, data]) => {
-      walk = await module.residents(data, g, roads, group, contacts, walls, camera);
+      walk = await module.residents(data, g, roads, group, contacts, walls, camera, crowdBatch);
       wake();
      })
      .catch(error => console.warn('Pedestrians unavailable', error));

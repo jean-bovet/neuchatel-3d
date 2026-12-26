@@ -47,6 +47,38 @@ try {
   assert.notEqual(a.pose, b.pose);
   assert.equal(castGroup.children.length, 2);
  }
+ // Five residents on one rig must split into two draws without sharing
+ // transformations, clothing or pose values. Reuse the pool on zoom.
+ const {crowdBatch} = await server.ssrLoadModule('/src/moving/crowdBatch.ts');
+ const root = new T.Group(),
+  batch = crowdBatch(root, new T.Texture());
+ const people = Array.from({length: 5}, (_, i) => person(library[0], i));
+ batch.begin();
+ for (const [i, a] of people.entries()) {
+  if (a.bag) assert.equal(a.bag.children.length, 1);
+  a.mesh.position.x = i;
+  a.pose[0].makeTranslation(0, i, 0);
+  batch.add(a, 1);
+  assert.equal(a.mesh.layers.mask, 0);
+ }
+ assert.deepEqual(
+  root.children.map(m => m.count),
+  [4, 1]
+ );
+ const shader = {uniforms: {}, vertexShader: ''};
+ root.children[0].material.onBeforeCompile(shader);
+ for (let i = 0; i < 4; i++) {
+  assert.equal(root.children[0].instanceMatrix.array[16 * i + 12], i);
+  assert.equal(shader.uniforms.rigs.value[192 * i + 13], i);
+  assert.deepEqual(shader.uniforms.outfits.value.slice(21 * i, 21 * i + 21), people[i].palette);
+ }
+ batch.begin();
+ assert(root.children.every(m => !m.visible && !m.count));
+ batch.add(people[0], 0);
+ assert.equal(people[0].mesh.layers.mask, 1);
+ batch.add(people[4], 1);
+ assert.equal(root.children.length, 2);
+ assert.equal(shader.uniforms.rigs.value[13], 4);
  assert.equal(seen.size, 96);
  assert.equal(cuts.size, 12);
  console.log({outfits: seen.size, models: cuts.size});
