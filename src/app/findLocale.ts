@@ -1,6 +1,6 @@
 import {language} from './locale';
 
-const labels = {
+export const labels = {
  search: ['Place, street or number', 'Lieu, rue ou numéro', 'Ort, Strasse oder Nummer', 'Luogo, via o numero'],
  districts: ['Neighbourhoods', 'Quartiers', 'Quartiere', 'Quartieri'],
  addresses: ['Streets and addresses', 'Rues et adresses', 'Strassen und Adressen', 'Vie e indirizzi'],
