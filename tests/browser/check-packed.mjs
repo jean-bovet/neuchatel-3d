@@ -370,7 +370,7 @@ try {
     assert.ok(requested.has(nightSky));
     assert.equal(await lakeTime(), stopped, 'sky change restarted ambient motion');
    }
-   assert.equal(await page.locator('.top-actions button').count(), 2);
+   assert.equal(await page.locator('.top-actions button').count(), 3);
    await page.keyboard.press('h');
    assert.ok(await page.isVisible('#restore-hint'));
    await page.mouse.move(400, 300);

@@ -55,6 +55,7 @@ import {settingsTabs} from './app/settingsTabs';
 import {hideControls} from './app/hideControls';
 import {sunToggle} from './app/sunToggle';
 import {savePhoto} from './app/savePhoto';
+import {welcome} from './app/welcome';
 import {cityTour} from './app/cityTour';
 import {createDaylight} from './rendering/daylight';
 import {lakeReflection} from './rendering/lakeReflection';
@@ -556,6 +557,19 @@ savePhoto(
   reflection.fov = 0;
  }
 );
+// The form loads on first use. Its picture is the view as it is drawn now.
+document.querySelector<HTMLButtonElement>('#feedback')!.onclick = async () => {
+ const {openFeedback} = await import('./app/feedback');
+ const link = viewLink(currentView());
+ openFeedback(
+  () => {
+   pipeline.render();
+   return canvas;
+  },
+  // Like the address bar, no link while the view follows the visitor's own position.
+  located ? '' : link.slice(link.indexOf('#'))
+ );
+};
 document.querySelector<HTMLSelectElement>('#quality')!.onchange = e => {
  const q = (e.target as HTMLSelectElement).value as 'low' | 'balanced' | 'high';
  renderer.setPixelRatio(
@@ -1050,6 +1064,7 @@ function animate(now: number) {
   firstDrawDone();
   checkpoint('first-frame');
   startup.finish();
+  welcome();
   requestAnimationFrame(() => diagnostics.complete());
  }
  request = 0;
