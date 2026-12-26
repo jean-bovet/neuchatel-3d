@@ -469,6 +469,8 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
    'Il messaggio, questa immagine e il link a questa vista vanno all’autore del progetto. Sono conservati su Google Cloud a Zurigo ed eliminati dopo sei mesi. Il tuo indirizzo di rete non viene salvato con essi.'
   ],
  Send: ['Envoyer', 'Senden', 'Invia'],
+ 'New version': ['Nouvelle version', 'Neue Version', 'Nuova versione'],
+ Reload: ['Recharger', 'Neu laden', 'Ricarica'],
  Sending: ['Envoi en cours', 'Wird gesendet', 'Invio in corso'],
  'Sending failed. Check your connection and try again.': [
   'L’envoi a échoué. Vérifiez votre connexion et réessayez.',

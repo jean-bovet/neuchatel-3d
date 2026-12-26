@@ -55,6 +55,8 @@ import {settingsTabs} from './app/settingsTabs';
 import {hideControls} from './app/hideControls';
 import {sunToggle} from './app/sunToggle';
 import {savePhoto} from './app/savePhoto';
+import {openFeedback} from './app/feedback';
+import {newVersion} from './app/newVersion';
 import {welcome} from './app/welcome';
 import {cityTour} from './app/cityTour';
 import {createDaylight} from './rendering/daylight';
@@ -575,9 +577,8 @@ savePhoto(
   reflection.fov = 0;
  }
 );
-// The form loads on first use. Its picture is the view as it is drawn now.
-document.querySelector<HTMLButtonElement>('#feedback')!.onclick = async () => {
- const {openFeedback} = await import('./app/feedback');
+// The form's picture is the view as it is drawn now.
+document.querySelector<HTMLButtonElement>('#feedback')!.onclick = () => {
  const link = viewLink(currentView());
  openFeedback(
   () => {
@@ -798,6 +799,7 @@ async function toggleLive() {
    pipeline.sceneChanged();
   } catch (error) {
    console.error('Passenger trains unavailable', error);
+   newVersion();
   } finally {
    loadingTrains = false;
   }
