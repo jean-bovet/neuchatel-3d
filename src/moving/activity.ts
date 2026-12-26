@@ -185,7 +185,9 @@ export function createActivity(
      })
      .catch(error => console.warn('Pedestrians unavailable', error));
    }
-   streetTime += liveDt;
+   // Walkers, cyclists and cars share one clock, back at zero when Live
+   // activity is off: everyone returns to the landmark pose together.
+   streetTime = liveDt > 0 ? streetTime + liveDt : 0;
    walk?.(streetTime, eye);
    for (const pose of routes) pose(streetTime);
   }

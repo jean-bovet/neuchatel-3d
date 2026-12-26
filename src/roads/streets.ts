@@ -5,6 +5,7 @@ import {sampleHeight, type Geography} from '../data/geography';
 import {finishSheet} from '../places/shared/ground';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 import lanes from './lanes.json';
+import {walkWidth} from './paths';
 import {hotelJunction} from '../places/hotelrue-place';
 import {centreSurfaces} from './centralRoads';
 import {type Kit, iron, cream} from '../places/shared/kit';
@@ -150,8 +151,9 @@ export function centralStreets(g: Geography) {
   g.surfaceAreaIds?.add(r.id!);
   const count = (lanes as Record<number, number>)[r.id!] ?? 0;
   const walk = /footway|cycleway|pedestrian/.test(r.kind);
-  const width = r.halfWidth
-   ? 2 * r.halfWidth
+  const stone = walkWidth(r);
+  const width = stone
+   ? 2 * stone
    : walk
      ? r.kind === 'pedestrian'
       ? 5.6
@@ -163,7 +165,7 @@ export function centralStreets(g: Geography) {
          : r.kind === 'residential'
            ? 5.9
            : 7.5;
-  return {points: r.points, width, count, walk, stone: r.halfWidth};
+  return {points: r.points, width, count, walk, stone};
  });
  function line(points: number[][], w: number, c: string, offset = 0) {
   ctx.lineWidth = w;

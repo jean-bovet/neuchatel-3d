@@ -5,7 +5,15 @@ import {crossingRamp} from './crossings';
 // tags. Infer a narrow earth trail on the wooded slopes, compacted paths
 // lower down and regular paving on urban walks. Use measured corridor estimates where
 // available, retaining the narrow defaults on trails and quays.
-export function pathStyle({id, kind, points, halfWidth}: Geography['roads'][number]) {
+// A walking way that carries a `width` in geography.json is paved that wide:
+// metres from one side to the other, the same key and unit as the lanes the
+// network draws (lane-widths.py). Returns half of it, the offset to each side.
+export function walkWidth({kind, width}: Geography['roads'][number]) {
+ return typeof width === 'number' && /^(pedestrian|footway|path|cycleway)$/.test(kind) ? width / 2 : undefined;
+}
+export function pathStyle(road: Geography['roads'][number]) {
+ const {id, kind, points} = road,
+  halfWidth = walkWidth(road);
  const cycle = kind === 'cycleway',
   trail = kind === 'path',
   foot = kind === 'footway';
@@ -51,5 +59,5 @@ export function pathStyle({id, kind, points, halfWidth}: Geography['roads'][numb
            ? 0xa39886
            : 0xaaa59c
           : 0xb9ae9e;
- return {width, color, paved, inset, cycle, setback, fine: fine || !!halfWidth};
+ return {width, color, paved, inset, cycle, setback, fine: fine || !!halfWidth, wide: !!halfWidth};
 }

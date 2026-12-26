@@ -91,9 +91,12 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
   lastZ = NaN;
  // Only rebuild when crossing a four-metre tile. The apron keeps the
  // moving edge of the detail outside the immediate walking view.
- function update(eye: T.Vector3) {
+ // A flight between two views can cross the centre: wait for the arrival,
+ // like the pedestrians, so that a view elsewhere never holds the mask.
+ function update(eye: T.Vector3, travelling: boolean) {
   if (
    !loading &&
+   !travelling &&
    Math.hypot(Math.max(-300 - eye.x, eye.x - 900, 0), Math.max(-400 - eye.z, eye.z - 200, 0), Math.max(0, eye.y - 95)) <
     190
   )

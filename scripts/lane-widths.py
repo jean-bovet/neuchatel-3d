@@ -96,8 +96,11 @@ def main():
     text = path.read_text()
     data = json.loads(text)
     for road in data['roads']:
+        # Walking streets keep the width estimated by hand (docs/sources.md).
+        if road['kind'] not in STANDARD:
+            continue
         road.pop('width', None)
-        if road['kind'] not in STANDARD or road['bridge'] not in ('', 'no') or road['tunnel'] not in ('', 'no'):
+        if road['bridge'] not in ('', 'no') or road['tunnel'] not in ('', 'no'):
             continue
         points = np.array(road['points'], float)
         spots = None if len(points) < 2 else stations(points)

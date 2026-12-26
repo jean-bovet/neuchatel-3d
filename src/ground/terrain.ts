@@ -345,7 +345,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    const across = path?.fine ? 4 : 1;
    const steps = Math.ceil(
     length /
-     (road.halfWidth
+     (path?.wide
       ? 1.2
       : path?.fine
         ? 0.35

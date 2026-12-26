@@ -554,8 +554,9 @@ on its first 20 m.
 
 ## Old town streets
 
-The `halfWidth` values on pedestrian ways in geography.json are modelled
-distances in metres from the OpenStreetMap centreline to each side. For the
+The `width` values on pedestrian ways in geography.json are modelled
+distances in metres from one side to the other, centred on the OpenStreetMap
+centreline. `scripts/lane-widths.py` leaves them alone. For the
 old town, perpendicular sections at approximately 1.5 m intervals through
 swissBUILDINGS3D walls informed the widths. A single rounded value per way
 allows some overlap under façades. Short links and open junctions use

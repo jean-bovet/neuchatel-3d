@@ -165,7 +165,7 @@ dateInput.onchange = updateSun;
 weather.onchange = updateSun;
 updateSun();
 const ground = new CameraGround();
-let updateCourts: ((eye: THREE.Vector3) => void) | undefined;
+let updateCourts: ((eye: THREE.Vector3, travelling: boolean) => void) | undefined;
 async function init() {
  try {
   checkpoint('data');
@@ -1063,7 +1063,7 @@ function animate(now: number) {
  if (tourInput.checked) tour.pose(now);
  // The map's own moves are constrained as they happen. Flight moves here.
  const lift = ground.constrain(camera.position, scripted, !fly);
- updateCourts?.(camera.position);
+ updateCourts?.(camera.position, !!transition);
  if (lift > 0 || ground.blocked) {
   if (fly && !scripted) {
    controls.target.y += lift;
