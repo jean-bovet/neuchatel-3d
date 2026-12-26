@@ -2106,3 +2106,20 @@ variation across the full mask. The [city’s guide to permeable surfaces](https
 and [Jeunes-Rives nature description](https://www.neuchatelville.ch/sortir-et-decouvrir/nature/parc-des-jeunes-rives/cote-nature)
 provide regional references. Slab bevels, seed heads and individual stones
 are procedural approximations. No parcel-by-parcel survey was made.
+
+### Furniture in uncovered centre patches
+
+© OpenStreetMap contributors, ODbL. The 26 December 2026 [map extract](https://api.openstreetmap.org/api/0.6/map?bbox=6.926,46.989,6.944,46.997)
+covers the old town and waterfront. Project node centres with the LV95
+conversion in `src/app/location.ts` and select occupied one-metre cells
+in the courtyard mask before rounding to decimetres. The derived coordinates
+are in `src/ground/courtObjects.ts`. Avoid duplicating existing seats,
+including the custom quay rows. The lookup includes benches, bollards,
+bins, lamps, fountains, drinking water and bicycle parking. Tree nodes
+were omitted because the viewer already has survey vegetation.
+
+Rack angles follow nearby pavement. The rack near Collège Latin is shifted
+0.5 m toward the façade to clear the modelled road. The hoop count uses two bicycle
+spaces per stand, rounded up. Individual bicycles, fountain profiles,
+finishes, seat headings without a recorded direction, drainage slots and
+flowers are illustrative. No site-by-site photographic survey is implied.

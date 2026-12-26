@@ -395,7 +395,7 @@ also extend beyond the extract.
 - [ ] Rue du Râteau · 2000 Neuchâtel · 4 mapped
 - [x] Rue du Régional · 2000 Neuchâtel · 1 mapped · Checked the approach beside the railing.
 - [ ] Rue du Réservoir · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
-- [ ] Rue du Seyon · 2000 Neuchâtel · 1 mapped · Extended paving and both drains uphill. Crossbands continue through Croix-du-Marché. Check the Écluse end, junction and grades on site.
+- [ ] Rue du Seyon · 2000 Neuchâtel · 1 mapped · Extended paving and both drains uphill. Crossbands continue through Croix-du-Marché. Checked walking clearances near the pots and the group at (39, −65). Check the Écluse end, junction and grades on site.
 - [x] Rue du Stade · 2000 Neuchâtel · 3 mapped · Cleared the approach along the stadium.
 - [x] Rue du Stand · 2034 Peseux · 3 mapped · Rechecked the fork with the lower track through to Chemin de Trembley. Matched the asphalt edges, kept the bank off the service lane and pavement, and closed the 1.7 m footpath gap. Placed the overhanging tree at the fork on the bank at an estimated position. Drew two drives to the north (36288470 and 1589182574) and the garden stair above the second (43727509) on their surveyed level.
 - [x] Rue du Suchiez · 2000 Neuchâtel · 4 mapped · Followed the survey over the whole street.

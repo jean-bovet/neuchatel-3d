@@ -75,7 +75,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  const rochette = cityPhoto('/data/rochette.webp');
  const gare = cityPhoto('/data/gare.jpg');
  const cover = greenMask(g, plants);
- const detail = courtyardDetail(ground, wake, cover);
+ const detail = courtyardDetail(ground, wake, cover, g, group);
  // onBeforeCompile uniforms aren't enumerable on MeshStandardMaterial.
  group.userData.groundCover = cover;
  group.userData.courtyards = detail.sampler;

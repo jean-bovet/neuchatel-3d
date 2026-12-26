@@ -1,3 +1,4 @@
+import type {person} from './residentRig';
 import * as T from 'three';
 
 // Degrees from the neutral rig. Arms are shoulder flexion, outward lift,
@@ -143,5 +144,99 @@ export function perform(b: T.Object3D[], id: number, w: number, t: number) {
   arm.z = T.MathUtils.lerp(arm.z, s * lift * rad, w);
   forearm.x = T.MathUtils.lerp(forearm.x, -(elbow + beat * flutter) * rad, w);
   forearm.z = T.MathUtils.lerp(forearm.z, -s * cross * rad, w);
+ }
+}
+
+export function stride(
+ actor: ReturnType<typeof person>,
+ distance: number,
+ speed: number,
+ i: number,
+ blend = 0,
+ gesture = 1,
+ rest = 0,
+ look = 0,
+ talk = 0,
+ pace = 1,
+ clock = rest
+) {
+ const {joints: b, height} = actor;
+ const phase = (distance / ((1.24 + (0.1 * (i % 7)) / 6) * height)) * Math.PI * 2,
+  walk = pace * (gesture === 3 ? 1 : 1 - blend),
+  step = Math.sin(phase) * walk;
+ const sway = Math.cos(phase) * walk,
+  idle = 1 - walk,
+  breath = Math.sin(clock * 1.47 + i * 2.1),
+  weightShift = Math.sin(clock * (0.63 + 0.03 * (i % 5)) + i * 17) * idle;
+ const search = gesture === 0 ? blend : 0,
+  wave = gesture === 3 ? blend : 0;
+ const wrist = gesture === 4 ? blend : 0,
+  stretch = gesture === 5 ? blend : 0;
+ const glance = gesture === 2 ? blend : 0,
+  sky = gesture === 1 ? blend : 0;
+ b[0].rotation.set(
+  0.042 + idle * 0.014 * breath + 0.13 * search + 0.009 * Math.sin(phase * 2) * walk,
+  0.085 * step + 0.23 * glance + 0.043 * weightShift,
+  0.031 * sway + 0.041 * weightShift + 0.018 * talk
+ );
+ b[1].rotation.set(
+  -0.025 + 0.54 * search - 0.49 * sky + 0.4 * wrist + 0.065 * talk,
+  0.17 * Math.sin(distance * 0.49 + i) * walk -
+   0.06 * step +
+   look +
+   0.64 * glance +
+   0.23 * search +
+   0.17 * wave +
+   0.18 * sky * Math.sin(rest),
+  -0.08 * sky - 0.016 * sway - 0.03 * weightShift
+ );
+ for (const side of [0, 1]) {
+  const hip = 2 + side * 5,
+   sign = side ? -1 : 1;
+  const swing = sign * (step + 0.055 * Math.sin(phase * 2) * walk),
+   knee = (0.085 + 0.74 * Math.max(0, sign * Math.cos(phase)) ** 2) * walk;
+  const angle = 0.305 * speed * swing;
+  b[hip].rotation.set(-angle - knee * 0.52 - 0.13 * search - 0.017, 0, -0.022 * sway - 0.032 * weightShift);
+  b[hip + 1].rotation.x = knee;
+  b[hip + 2].rotation.x = angle - knee * 0.3 + 0.12 * Math.min(0, swing) * walk;
+  // Keep the weight-bearing leg long. Let the other knee yield and
+  // roll its heel up while the toe stays near the ground.
+  const soft = idle * (0.078 + 0.22 * Math.max(0, sign * weightShift));
+  b[hip].rotation.x -= soft * 0.5;
+  b[hip + 1].rotation.x += soft;
+  b[hip + 2].rotation.x -= soft * 0.27;
+  const accent = side ? talk : 0;
+  const reach = side ? 0 : search,
+   raise = side ? wave : 0;
+  b[hip + 3].rotation.set(
+   0.08 +
+    0.035 * breath * idle +
+    0.21 * speed * sign * Math.sin(phase - 0.29) * walk +
+    0.04 * sign * sway -
+    0.23 * reach -
+    0.68 * raise -
+    0.46 * wrist -
+    0.21 * accent -
+    0.32 * stretch,
+   0,
+   -sign * (0.068 + 0.025 * breath * idle) +
+    0.24 * reach -
+    0.94 * raise +
+    sign * (0.74 * stretch + 0.23 * accent + 0.025 * Math.abs(swing)) +
+    (actor.bag?.name === 'Tote' && !side ? 0.22 : 0)
+  );
+  b[hip + 4].rotation.set(
+   -0.095 -
+    0.04 * breath * idle -
+    0.13 * Math.max(0, -swing) -
+    0.027 * (i % 4) -
+    (0.46 + 0.14 * Math.sin(rest * 5)) * reach -
+    1.73 * raise -
+    1.02 * wrist -
+    0.72 * accent -
+    0.45 * stretch,
+   0,
+   -0.62 * reach - 0.67 * sign * wrist + 0.32 * raise * Math.sin(rest * 5)
+  );
  }
 }

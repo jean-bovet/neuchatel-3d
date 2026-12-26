@@ -1,7 +1,8 @@
 import {models, person, wardrobe} from './residentRig';
 export {models, person};
 import type {crowdBatch} from './crowdBatch';
-import {perform} from './residentPoses';
+export {stride};
+import {perform, stride} from './residentPoses';
 import {bathing} from './lakeSwimmers';
 import {network, obstacles, conversations, seyonPath} from './pedestrianNetwork';
 import * as T from 'three';
@@ -161,81 +162,6 @@ export function itinerary(duration: number, i: number, returnTrip = false) {
    (i + n + cycle) % 5 === 0 ? -1 : (n + cycle) % 3 === 1 ? habits[i % 12] : (i * 13 + n * 7 + cycle * 11) % 48;
   return {u: d / duration, blend, gesture, rest, cycle, pivot: 0, action};
  };
-}
-
-export function stride(
- actor: ReturnType<typeof person>,
- distance: number,
- speed: number,
- i: number,
- blend = 0,
- gesture = 1,
- rest = 0,
- look = 0,
- talk = 0,
- pace = 1
-) {
- const {joints: b, height} = actor;
- const phase = (distance / ((1.24 + (0.1 * (i % 7)) / 6) * height)) * Math.PI * 2,
-  walk = pace * (gesture === 3 ? 1 : 1 - blend),
-  step = Math.sin(phase) * walk;
- const sway = Math.cos(phase) * walk,
-  weightShift = Math.sin(i * 17) * blend;
- const search = gesture === 0 ? blend : 0,
-  wave = gesture === 3 ? blend : 0;
- const wrist = gesture === 4 ? blend : 0,
-  stretch = gesture === 5 ? blend : 0;
- const glance = gesture === 2 ? blend : 0,
-  sky = gesture === 1 ? blend : 0;
- b[0].rotation.set(
-  0.042 + 0.13 * search + 0.009 * Math.sin(phase * 2) * walk,
-  0.085 * step + 0.23 * glance,
-  0.031 * sway + 0.041 * weightShift + 0.018 * talk
- );
- b[1].rotation.set(
-  -0.025 + 0.54 * search - 0.49 * sky + 0.4 * wrist + 0.065 * talk,
-  0.17 * Math.sin(distance * 0.49 + i) * walk -
-   0.06 * step +
-   look +
-   0.64 * glance +
-   0.23 * search +
-   0.17 * wave +
-   0.18 * sky * Math.sin(rest),
-  -0.08 * sky - 0.016 * sway - 0.03 * weightShift
- );
- for (const side of [0, 1]) {
-  const hip = 2 + side * 5,
-   sign = side ? -1 : 1;
-  const swing = sign * (step + 0.055 * Math.sin(phase * 2) * walk),
-   knee = (0.085 + 0.74 * Math.max(0, sign * Math.cos(phase)) ** 2) * walk;
-  const angle = 0.305 * speed * swing;
-  b[hip].rotation.set(-angle - knee * 0.52 - 0.13 * search - 0.017, 0, -0.022 * sway - 0.032 * weightShift);
-  b[hip + 1].rotation.x = knee;
-  b[hip + 2].rotation.x = angle - knee * 0.3 + 0.12 * Math.min(0, swing) * walk;
-  const accent = side ? talk : 0;
-  const reach = side ? 0 : search,
-   raise = side ? wave : 0;
-  b[hip + 3].rotation.set(
-   angle * 0.74 + 0.06 * sign * sway - 0.23 * reach - 0.68 * raise - 0.46 * wrist - 0.21 * accent - 0.32 * stretch,
-   0,
-   0.24 * reach -
-    0.94 * raise +
-    sign * (0.74 * stretch + 0.23 * accent + 0.025 * Math.abs(swing)) +
-    (actor.bag?.name === 'Tote' && !side ? 0.22 : 0)
-  );
-  b[hip + 4].rotation.set(
-   -0.14 -
-    0.13 * Math.max(0, -swing) -
-    0.055 * (i % 4) -
-    (0.46 + 0.14 * Math.sin(rest * 5)) * reach -
-    1.73 * raise -
-    1.02 * wrist -
-    0.72 * accent -
-    0.45 * stretch,
-   0,
-   -0.62 * reach - 0.67 * sign * wrist + 0.32 * raise * Math.sin(rest * 5)
-  );
- }
 }
 
 // Keep only triangle offsets for the wider network. Query the containing
@@ -744,7 +670,8 @@ export async function residents(
 ) {
  const [raw, atlas] = await Promise.all([
   new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
-  new T.TextureLoader().loadAsync('/assets/residents.webp')
+  new T.TextureLoader().loadAsync('/assets/residents.webp'),
+  g.prepareFurniture?.()
  ]);
  atlas.colorSpace = T.SRGBColorSpace;
  const crowdDraws = makeBatch(group, atlas);
@@ -893,7 +820,8 @@ export async function residents(
      rest,
      look,
      talk,
-     walking ? Math.min(1, p.pace / p.speed) : 1
+     walking ? Math.min(1, p.pace / p.speed) : 1,
+     time
     );
     if (p.seat) sit(actor, amount);
     else if (amount > 0) perform(actor.joints, action, amount, rest);

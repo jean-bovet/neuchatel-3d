@@ -224,6 +224,7 @@ async function init() {
   const stationRoad = terreaux(geography);
   const ecluseRoad = ecluse(geography);
   const bayRoad = godetSurface(geography);
+  geography.furniture = [];
   const roadNetwork = createRoads(pavingPlan(geography), ground);
   keepArray(roadNetwork.geometry.attributes.position.array);
   keepArray(roadNetwork.geometry.index!.array);

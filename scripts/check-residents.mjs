@@ -144,7 +144,31 @@ try {
   g.furniture.push(...k.seats, ...k.lamps, ...(k.close?.seats ?? []));
  }
  delete globalThis.document;
+ const {fittings} = await server.ssrLoadModule('/src/ground/courtObjects.ts');
+ const {sampleHeight} = await server.ssrLoadModule('/src/data/geography.ts');
+ const props = new T.Group(),
+  start = g.furniture.length;
+ const show = fittings(g, {height: (x, z) => sampleHeight(g, x, z, true)}, props);
+ show(new T.Vector3(163, 7, 18));
+ assert(props.children.some(o => o.visible));
+ show(new T.Vector3(-800, 1150, -1700));
+ assert(props.children.every(o => !o.visible));
+ const additions = g.furniture.slice(start);
+ console.log({mappedFittings: additions.length});
  const city = crowd(g, new Float32Array(bin.buffer, bin.byteOffset + walls.offset, walls.count));
+ for (const [x, z, u = x, v = z] of additions) assert(city.blocked((x + u) / 2, (z + v) / 2));
+ const idle = person(library[0], 0);
+ const bends = [],
+  hang = [];
+ for (let n = 0; n < 100; n++) {
+  stride(idle, 0, 1.2, 1, 1, -1, 0, 0, 0, 0, n * 0.1);
+  const b = idle.joints;
+  bends.push(b[3].rotation.x - b[8].rotation.x);
+  hang.push(b[5].rotation.x);
+  assert(b[4].rotation.x < 0 && b[9].rotation.x < 0);
+ }
+ assert(Math.max(...bends) > 0.18 && Math.min(...bends) < -0.18);
+ assert(Math.max(...hang) - Math.min(...hang) > 0.05);
  const benches = g.furniture.filter(a => a.length === 5);
  for (const [x, z, u, v] of benches) assert(city.blocked((x + u) / 2, (z + v) / 2));
  const seated = city.people.filter(p => p.seat);
