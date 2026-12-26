@@ -554,7 +554,65 @@ on its first 20 m.
 
 ## Old town streets
 
+The `halfWidth` values on pedestrian ways in geography.json are modelled
+distances in metres from the OpenStreetMap centreline to each side. For the
+old town, perpendicular sections at approximately 1.5 m intervals through
+swissBUILDINGS3D walls informed the widths. A single rounded value per way
+allows some overlap under façades. Short links and open junctions use
+estimates from adjoining streets. These are visual approximations, not
+surveyed public boundaries. The light stone finish follows Rue du Seyon.
+The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
+for terrain insets, steep approaches and clearance from the road sheets.
+On Chaudronniers, Neubourg, Fleury and Rocher the raised inset surface
+keeps the paving above creases in the terrain.
+
+At Rue de l’Écluse the inferred stone aprons extend under the painted kerb.
+The `pavingEnd` coordinates on Seyon and Moulins trim only the rendered
+approaches. They leave the mapped endpoints in place for routing. The central
+street sheet paints vehicle lanes and crossings over pedestrian surfaces.
+The staggered 42 × 26 cm blocks and variations in colour and joint width
+are an interpretation of the existing Seyon design.
+
+Rue du Seyon follows OpenStreetMap way 758400646. Above the bend, the paving
+spans approximately 12–14 m, based on cross sections between swissBUILDINGS3D
+walls and interpolated across junctions. Local knowledge confirms the paving
+continues uphill. The paired drains extend the lower street design with
+estimated offsets. The [street photograph in Tribune de Genève](https://www.tdg.ch/plus-de-trolleybus-dans-la-rue-du-seyon-les-samedis-832477130954)
+provides visual context only.
+
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
+
+## Pedestrians
+
+Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB
+2.0.18 and the [CC0 system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html).
+The fitted outfits use the casual, sports and formal system collections
+and shoes01 through shoes05. The hair includes bob01, bob02, braid01,
+long01, short01 through short04, ponytail01 and afro01. The models have
+individual face adjustments and a shared colour atlas. The viewer assigns
+one of 96 combinations of model, wardrobe, proportions and accessories
+by route ID and reuses that look across detail levels and camera changes.
+The design of recurring habits draws on Fawzi Itani’s
+[NPC Character Design in the AI Era](https://naavik.co/digest/npc-character-design-in-the-ai-era/).
+All gestures are authored locally and driven by simulation time.
+
+The swimmers wear full neoprene suits with contrasting panels and caps.
+Their movements use the timber deck axes and ladder positions from
+`src/places/galets-place.ts`. Swim lanes, dive timing, the water entry and
+return to the ladder are animated approximations. They convey no
+information about lake depth or suitable diving locations.
+
+The packed models are normalised to 1.72 m before individual scaling.
+They retain twelve game rig joints and two influences per vertex.
+Meshoptimizer 0.22 generated reduced triangle sets offline. The three
+levels share vertex attributes. Run `node scripts/check-residents.mjs`
+to check the pedestrian clearances and behaviour.
+
+Walking routes use the local OpenStreetMap pedestrian, footway and path
+centrelines. Approximate shop entrances, greetings, gathering places,
+daily activity and population counts are fictional. The collision checks
+use the projected swissBUILDINGS3D walls and selected Seyon fittings.
+They cannot account for every temporary object, stair or terrain edge.
 
 ## Rue des Terreaux
 
@@ -563,3 +621,24 @@ The lower lane and upper terrace interpolate the local survey heights separately
 The [Collège des Terreaux](https://eoren.ch/centre-scolaire/centre-des-terreaux/), [Muséum d’histoire naturelle](https://commons.wikimedia.org/wiki/File:MNHN_Neuchatel_001.jpg) and [Caves du Palais](https://grard.ch/projet/reconversion-caves-du-palais/) use the surveyed building volumes. The school footbridge, window layouts, museum banners and cellar façade are visual approximations. Reference photography by Éorén, Chandres ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) and Serge Grard is excluded from the build.
 
 The façade study uses stepped window surrounds, shutter slats and carved stone profiles to suggest depth over intact surveyed walls. The profiles, colours and surface weathering are visual approximations.
+
+### Centre-ville courtyard relief
+
+The 1,200 × 600 m window spans LV95 east 2560900–2562100, north
+1204300–1204900. The 1 m index is an estimate from the rendered city
+(including OpenStreetMap roads and swissBUILDINGS3D roofs) and the bundled
+swisstopo SWISSIMAGE centre crop. To regenerate, render a north-up orthographic
+view at 3600 × 1800 with vegetation and activity hidden. Replace only Central
+terrain and Outer terrain materials with opaque unlit magenta, retaining
+depth tests, road transparency and buildings. Run
+`python3 scripts/courtyards.py path-to-render.png` (Pillow, NumPy, SciPy).
+Do not publish the intermediate render. Four-neighbour connectivity yields
+212 patches of at least 25 m² and 1,057 smaller ones on the December 2026
+branch. These are visible surfaces, not cadastral parcels. Overhangs obscure
+some ground and canopy colour can suggest lawns on hard surfaces.
+Planting edges, flagstones and east-shore gravel are inferred finishes.
+References for the character of local spaces include the
+[city plan](https://static.mycity.travel/manage/uploads/8/58/641898/1/plan-de-ville.pdf),
+[Place Agota Kristof](https://www.neuchatelville.ch/medias/actualites/detail/une-place-centrale-de-la-ville-nommee-en-lhonneur-dagota-kristof)
+and [Jardin anglais](https://www.neuchatelville.ch/parcs-et-promenades/jardin-anglais).
+No reference photographs are included.

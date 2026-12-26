@@ -3,9 +3,9 @@ import {crossingRamp} from './crossings';
 
 // OSM centrelines in geography.json. The extract has no width or finish
 // tags. Infer a narrow earth trail on the wooded slopes, compacted paths
-// lower down and regular paving on urban walks. Never widen a walking strip
-// past its former envelope, especially at building corners and quays.
-export function pathStyle({id, kind, points}: Geography['roads'][number]) {
+// lower down and regular paving on urban walks. Use measured corridor estimates where
+// available, retaining the narrow defaults on trails and quays.
+export function pathStyle({id, kind, points, halfWidth}: Geography['roads'][number]) {
  const cycle = kind === 'cycleway',
   trail = kind === 'path',
   foot = kind === 'footway';
@@ -19,9 +19,12 @@ export function pathStyle({id, kind, points}: Geography['roads'][number]) {
  // drive along their northern edge. Leave its 3.4 m sheet unobstructed.
  const setback = id === 1150184044 || id === 1150184045 ? 2 : id === 33900011 || id === 171768905 ? 5 : 0;
  const fine = id === 86922702 || id === 389767768 || id === 1218245301;
- const inset = fine || setback > 0 || [171768907, 32148542, 389767767, 1150184046, 32890566].includes(id!);
+ const inset =
+  fine ||
+  setback > 0 ||
+  [171768907, 32148542, 389767767, 1150184046, 32890566, 30692325, 31132515, 31133083, 201186838].includes(id!);
  // Crossing links share the asphalt shader so the yellow bars stay visible.
- const paved = loop || (!cycle && !trail && !wooded && !points.some(([x, z]) => !crossingRamp(x, z)));
+ const paved = !halfWidth && (loop || (!cycle && !trail && !wooded && !points.some(([x, z]) => !crossingRamp(x, z))));
  const width = cycle
   ? id === 43141407
    ? 2.1
@@ -32,9 +35,7 @@ export function pathStyle({id, kind, points}: Geography['roads'][number]) {
       ? wooded
        ? 0.68
        : 0.83
-      : inset || wooded
-        ? 0.8
-        : 1;
+      : (halfWidth ?? (inset || wooded ? 0.8 : 1));
  const color = cycle
   ? 0x727474
   : loop
@@ -43,10 +44,12 @@ export function pathStyle({id, kind, points}: Geography['roads'][number]) {
       ? wooded
        ? 0x988369
        : 0xb39f82
-      : foot
-        ? wooded
-         ? 0xa39886
-         : 0xaaa59c
-        : 0xb9ae9e;
- return {width, color, paved, inset, cycle, setback, fine};
+      : halfWidth
+        ? 0xb6ab99
+        : foot
+          ? wooded
+           ? 0xa39886
+           : 0xaaa59c
+          : 0xb9ae9e;
+ return {width, color, paved, inset, cycle, setback, fine: fine || !!halfWidth};
 }

@@ -38,6 +38,8 @@ Gabd, Château de Neuchâtel blasons, 1 May 2008. The photograph (public/assets/
 https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Neuch%C3%A2tel_blasons.JPG
 https://creativecommons.org/licenses/by-sa/3.0/
 
+Pedestrians use CC0 MakeHuman system assets fitted with MPFB 2.0.18. See https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html.
+
 Poly Haven distributes the three sky panoramas under CC0 1.0. See public/assets/README.md for authors, original files and hashes.
 https://polyhaven.com/license
 

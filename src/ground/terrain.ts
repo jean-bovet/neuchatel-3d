@@ -1,3 +1,4 @@
+import {courtFinish, courtyardDetail} from './courtyards';
 import * as THREE from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {trimTerrain} from './terrainRange';
@@ -18,7 +19,8 @@ import {crossingUniform, crossingPaint} from '../roads/crossings';
 import {inside} from '../data/geography';
 import {centreImagery, cityImagery, cityPhoto} from './centreImagery';
 import {sampleHeight, type Geography, type TerrainGrid} from '../data/geography';
-export function createTerrain(g: Geography, ground: CameraGround, plants: Planting) {
+export function createTerrain(g: Geography, ground: CameraGround, plants: Planting, wake: () => void) {
+ const detail = courtyardDetail(ground, wake);
  const group = new THREE.Group();
  const districts = new Map<TerrainGrid, THREE.BufferGeometry>();
  const texture = cityImagery();
@@ -30,8 +32,10 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  const cover = greenMask(g, plants);
  // onBeforeCompile uniforms aren't enumerable on MeshStandardMaterial.
  group.userData.groundCover = cover;
+ group.userData.courtyards = detail.texture;
  function finish(surface: THREE.MeshStandardMaterial, photos: string) {
   surface.onBeforeCompile = s => {
+   s.uniforms.courts = {value: detail.texture};
    s.uniforms.cover = {value: cover};
    s.uniforms.gare = {value: gare};
    s.uniforms.evole = {value: evole};
@@ -39,21 +43,24 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    s.uniforms.centre = {value: centre};
    // District UVs are cropped. Use survey positions and normals for
    // continuous world-scale detail across all terrain tile boundaries.
-   const varyings = 'varying float bank; varying vec2 metres;\n';
+   const varyings = 'varying float bank,courtHeight; varying vec2 metres;\n';
    s.vertexShader =
     varyings +
     s.vertexShader
      .replace('#include <uv_vertex>', 'vMapUv=(mapTransform*vec3(position.x/6000.+.5,.5-position.z/5000.,1)).xy;')
      .replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\nmetres=position.xz;bank=1.-smoothstep(.72,.98,normal.y);'
+      '#include <begin_vertex>\nmetres=position.xz;courtHeight=position.y;bank=1.-smoothstep(.72,.98,normal.y);'
      );
    s.fragmentShader =
     groundCover +
     rives +
     varyings +
-    'uniform sampler2D cover,centre,gare,evole,rochette;\n' +
-    s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + photos + vegetatedGround);
+    'uniform sampler2D courts,cover,centre,gare,evole,rochette;\n' +
+    s.fragmentShader.replace(
+     '#include <map_fragment>',
+     '#include <map_fragment>\n' + photos + vegetatedGround + courtFinish
+    );
   };
   litGround(surface);
  }
@@ -280,7 +287,8 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  grid(g.terrain, false);
  for (const area of [cutting, eastCut]) grid(railCut(g, gradedGround(g, ground), area), false);
  if (g.coreTerrain) grid(g.coreTerrain, true);
- return {group, districts};
+ group.add(detail.mesh);
+ return {group, districts, detail};
 }
 export {roadOffsets};
 export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {

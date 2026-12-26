@@ -4,8 +4,25 @@ import {litGround} from '../../rendering/cityLight';
 import {releaseImageAfterUpload} from '../../rendering/releaseCopies';
 import {crossingUniform, crossingPaint} from '../../roads/crossings';
 
+// World coordinates keep the joints aligned across separately drawn ways.
+// Slightly irregular rows, warm and cool blocks and fine grain fade at distance.
+export const seyonGrid = 'mat2(.94,.342,-.342,.94)*roadXZ/vec2(.42,.26)';
+export const stoneFinish = `
+ vec2 stoneAA=max(fwidth(paver),vec2(.001));
+ float row=floor(paver.y);
+ paver.x=paver.x*(1.+.045*sin(row*8.))+.5*mod(row,2.);
+ vec3 hash=fract(floor(paver).xyx*vec3(.1031,.103,.0973));
+ hash+=dot(hash,hash.yzx+33.33);
+ float noise=fract((hash.x+hash.y)*hash.z);
+ vec2 f=fract(paver);
+ vec2 inset=smoothstep(vec2(.008),vec2(.033+.019*noise)+stoneAA*.53,min(f,1.-f));
+ float seam=1.-inset.x*inset.y;
+ float bevel=(1.-inset.y)*sign(.5-f.y);
+ vec3 stoneTone=1.+(1.-smoothstep(.28,1.,length(stoneAA)))*((noise-.5)*vec3(.18,.21,.26)-.36*seam+.105*bevel);`;
+
 // One world-scale finish for painted junctions and terrain-following strips.
 // Preserve the light stone, grass and crossing paint in mixed road sheets.
+// The same light stone appears on street canvases and 3D strips.
 export const asphaltFinish = `
  vec2 aggregate=floor(roadXZ*32.);
  vec3 chips=fract(aggregate.xyx*vec3(.1031,.1030,.0973));
@@ -15,8 +32,13 @@ export const asphaltFinish = `
  float tarmac=(1.-smoothstep(.18,.30,diffuseColor.g))*
   (1.-smoothstep(.023,.065,abs(diffuseColor.r-diffuseColor.g)));
  float wear=sin(dot(roadXZ,vec2(.41,.79))+1.8*sin(roadXZ.y*1.3))*sin(roadXZ.x*.76);
+ { vec2 paver=${seyonGrid};
+ ${stoneFinish}
+ if(distance(diffuseColor.rgb,vec3(.468,.407,.319))<.003)diffuseColor.rgb*=stoneTone; }
  diffuseColor.rgb*=1.+grit*.27*(1.-smoothstep(.025,.11,footprint))
-  +tarmac*(-.14+.038*wear*(1.-smoothstep(.18,.86,footprint)));`;
+  +tarmac*(-.14+.038*wear*(1.-smoothstep(.18,.86,footprint)));
+
+`;
 
 export function finishSheet(mat: T.MeshStandardMaterial, paint = '') {
  mat.onBeforeCompile = s => {

@@ -129,7 +129,7 @@ try {
  const {gradePlaces} = await load('places/index');
  const {westStreets} = await load('places/west');
  const {vineyardPaths} = await load('places/vines');
- const {centralStreets, terreaux, ecluse} = await load('roads/streets');
+ const {centralStreets, terreaux, ecluse, pavingPlan} = await load('roads/streets');
  const {godetSurface} = await load('places/godet-place');
  const {createRoads} = await load('ground/terrain');
  // Follow main.ts up to createRoads. Only custom surface registrations
@@ -185,7 +185,7 @@ try {
     : refined.height(x, z)
  };
  if (process.argv[2]) for (const {id, points} of g.roads) profiles.set(id, profile(points, ground));
- const roads = createRoads(g, ground, (id, kind, d, start) => {
+ const roads = createRoads(pavingPlan(g), ground, (id, kind, d, start) => {
   interval(id, start, start + d);
   if (!lengths.has(id)) lengths.set(id, {network: 0, legacy: 0});
   lengths.get(id)[kind] += d;

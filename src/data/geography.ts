@@ -59,6 +59,8 @@ export interface Geography {
  roads: {
   id?: number;
   points: number[][];
+  halfWidth?: number;
+  pavingEnd?: number[];
   rim?: number[];
   grade?: number[][];
   shelf?: number | (number | null)[];

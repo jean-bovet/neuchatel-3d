@@ -16,7 +16,7 @@ import {photographicSky} from './rendering/atmosphere';
 import {createWater} from './rendering/water';
 import {lakeShape} from './places/breakwater';
 import {createTerrain, createRoads} from './ground/terrain';
-import {releaseArraysAfterUpload} from './rendering/releaseCopies';
+import {keepArray, releaseArraysAfterUpload} from './rendering/releaseCopies';
 import {graphicsLost} from './app/switches';
 import {loadDistricts} from './data/geography';
 import {loadHill, prepareHill} from './ground/hill';
@@ -30,7 +30,7 @@ import {cellarClock} from './places/terreaux';
 import {basilicaClocks} from './places/rouge-place';
 import {diesseClock} from './places/cadran-place';
 import {createMarket} from './places/marche-place';
-import {centralStreets, terreaux, ecluse} from './roads/streets';
+import {centralStreets, terreaux, ecluse, pavingPlan} from './roads/streets';
 import {westStreets} from './places/west';
 import {streetSheet} from './places/bellevaux';
 import {westBridges} from './roads/westBridges';
@@ -165,6 +165,7 @@ dateInput.onchange = updateSun;
 weather.onchange = updateSun;
 updateSun();
 const ground = new CameraGround();
+let updateCourts: ((eye: THREE.Vector3) => void) | undefined;
 async function init() {
  try {
   checkpoint('data');
@@ -204,7 +205,8 @@ async function init() {
   // The worker can assemble the surrounding mountains while we build the city.
   const regionalTerrain = createDistantTerrain(geography, ground);
   ground.add(geography.hill!, hill.terrain.geometry.attributes.position.array, true);
-  const {group: landscape, districts} = createTerrain(geography, ground, plants);
+  const {group: landscape, districts, detail} = createTerrain(geography, ground, plants, wake);
+  updateCourts = detail.update;
   layers.terrain = landscape;
   landscape.add(hill.terrain);
   const vinePaths = vineyardPaths(geography, plants.vineyards, ground);
@@ -217,7 +219,9 @@ async function init() {
   const stationRoad = terreaux(geography);
   const ecluseRoad = ecluse(geography);
   const bayRoad = godetSurface(geography);
-  const roadNetwork = createRoads(geography, ground);
+  const roadNetwork = createRoads(pavingPlan(geography), ground);
+  keepArray(roadNetwork.geometry.attributes.position.array);
+  keepArray(roadNetwork.geometry.index!.array);
   layers.roads = roadNetwork;
   layers.roads.add(westBridges(geography, ground));
   layers.roads.add(...west, ...vinePaths, ...sheets);
@@ -330,7 +334,21 @@ async function init() {
   };
   setSeason(layers.vegetation, dateInput.value);
   await stage('Adding lights and street details', 'lights');
-  activity = createActivity(geography);
+  // Retain only the paving needed by walkers after the first GPU upload.
+  layers.roads.traverse(o => {
+   if (o instanceof THREE.Mesh && /^(seyon|moulins|tresor|croix|puryest) paving solid$/.test(o.name)) {
+    keepArray(o.geometry.attributes.position.array);
+    if (o.geometry.index) keepArray(o.geometry.index.array);
+   }
+  });
+  const walls = measured.data.meshes.walls.positions;
+  activity = createActivity(
+   geography,
+   layers.roads,
+   wake,
+   new Float32Array(measured.buffer, walls.offset, walls.count),
+   camera
+  );
   layers.activity = activity.group;
   cableCar = funicular(geography, layers.roads, layers.activity);
   cruise = steamer(geography, layers.buildings, buildingNight);
@@ -1045,6 +1063,7 @@ function animate(now: number) {
  if (tourInput.checked) tour.pose(now);
  // The map's own moves are constrained as they happen. Flight moves here.
  const lift = ground.constrain(camera.position, scripted, !fly);
+ updateCourts?.(camera.position);
  if (lift > 0 || ground.blocked) {
   if (fly && !scripted) {
    controls.target.y += lift;
@@ -1053,7 +1072,13 @@ function animate(now: number) {
  }
  map.sync();
  if (arriving) until = now;
- activity?.update(waterMaterial.uniforms.time.value, buildingNight.value, camera.position, running ? dt : 0);
+ activity?.update(
+  waterMaterial.uniforms.time.value,
+  buildingNight.value,
+  camera.position,
+  running ? dt : 0,
+  !!transition
+ );
  lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
  treesOn.value = layers.vegetation?.visible ? 1 : 0;
  if (firstFrame) firstDrawFrame();

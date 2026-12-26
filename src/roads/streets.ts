@@ -40,7 +40,8 @@ function streetDistrict(
  h: number,
  lanes: number[],
  paths: number[],
- crossings: number[]
+ crossings: number[],
+ aprons = false
 ) {
  const {canvas, ctx: c} = roadCanvas(w * 5, h * 5, 5, -left * 5, -north * 5);
  const selected = g.roads.filter(
@@ -62,6 +63,12 @@ function streetDistrict(
  }
  stroke(lanes, 11.36, '#afa89b');
  stroke(paths, 2.31, '#bcb5a6');
+ // Fill the two angled joins behind the Écluse kerb before painting asphalt.
+ if (aprons) {
+  c.fillStyle = '#b6ab99';
+  c.fillRect(-104, -326, 13, 10);
+  c.fillRect(-63, -332, 18, 12);
+ }
  stroke(lanes, 7.84, '#e0d6c3');
  stroke(lanes, 7.23, '#494e50');
  stroke(lanes, 6.63, '#666968');
@@ -101,7 +108,7 @@ export function terreaux(g: Geography) {
   388,
   380,
   [26202777, 26202778, 31130852, 35681660, 46734952, 46734953, 839313330],
-  [1149092672, 1149092673, 1149101058, 1149417968, 1314736917, 1539025063],
+  [129994885, 1149092672, 1149092673, 1149101058, 1149417968, 1314736917, 1539025063],
   [1314736919, 1314736920, 1314736921, 1314736922, 1314736923]
  );
 }
@@ -119,7 +126,8 @@ export function ecluse(g: Geography) {
    865754589, 865754590, 43985774
   ],
   [],
-  [865754567, 1489776457]
+  [865754567, 1489776457],
+  true
  );
 }
 
@@ -142,18 +150,20 @@ export function centralStreets(g: Geography) {
   g.surfaceAreaIds?.add(r.id!);
   const count = (lanes as Record<number, number>)[r.id!] ?? 0;
   const walk = /footway|cycleway|pedestrian/.test(r.kind);
-  const width = walk
-   ? r.kind === 'pedestrian'
-    ? 5.6
-    : 2.3
-   : count > 0
-     ? count * 3.22 + 0.45
-     : r.kind === 'service'
-       ? 4.1
-       : r.kind === 'residential'
-         ? 5.9
-         : 7.5;
-  return {points: r.points, width, count, walk};
+  const width = r.halfWidth
+   ? 2 * r.halfWidth
+   : walk
+     ? r.kind === 'pedestrian'
+      ? 5.6
+      : 2.3
+     : count > 0
+       ? count * 3.22 + 0.45
+       : r.kind === 'service'
+         ? 4.1
+         : r.kind === 'residential'
+           ? 5.9
+           : 7.5;
+  return {points: r.points, width, count, walk, stone: r.halfWidth};
  });
  function line(points: number[][], w: number, c: string, offset = 0) {
   ctx.lineWidth = w;
@@ -169,7 +179,8 @@ export function centralStreets(g: Geography) {
  }
  ctx.lineJoin = 'round';
  ctx.lineCap = 'round';
- for (const {points, width, walk} of paths) line(points, width + (walk ? 0.18 : 4.6), '#999389');
+ for (const {points, width, walk, stone} of paths)
+  line(points, width + (walk ? 0.18 : 4.6), stone ? '#b6ab99' : '#999389');
  // Contiguous forecourt and traffic apron visible on SWISSIMAGE.
  function fill(points: number[][], c: string) {
   ctx.beginPath();
@@ -294,4 +305,10 @@ export function mappedSheet(
  mesh.name = name;
  mesh.receiveShadow = true;
  return mesh;
+}
+
+// Keep the original survey and routing nodes. Only shorten the rendered
+// pavement on approaches where the asphalt belongs to another sheet.
+export function pavingPlan(g: Geography) {
+ return {...g, roads: g.roads.map(r => (r.pavingEnd ? {...r, points: [...r.points.slice(0, -1), r.pavingEnd]} : r))};
 }
