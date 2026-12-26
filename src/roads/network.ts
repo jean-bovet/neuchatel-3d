@@ -448,6 +448,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   if (!w.walk && !road.rim) continue;
   for (const s of [-1, 1]) {
    const cuts = w.cuts[s > 0 ? 1 : 0];
+   // The last bend joins the Prébarreau bridge, painted on the Écluse sheet.
+   if (road.id === 65537902) cuts.push([dist.at(-1)! - (s < 0 ? 13 : 6), dist.at(-1)!]);
    // Bel-Air and Bellevaux merge almost parallel across the inset edge.
    // Leave the shared throat free of facing kerbs on both approaches.
    if (road.id === 33487161 && s < 0) cuts.push([dist.at(-1)! - 14, dist.at(-1)!]);

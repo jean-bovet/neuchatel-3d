@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
  railBeds,
+ gradeUnderpasses,
+ prebarreau,
  platformAxes,
  stationAngle,
  railCut,
@@ -14,6 +16,30 @@ import {
  openPassage
 } from '../../src/roads/rail.ts';
 import {itinerary, service} from '../../src/moving/trainRoute.ts';
+
+test('Prébarreau has level approaches at both mapped mouths and intact ground above the bore', () => {
+ const {roads} = JSON.parse(readFileSync('public/data/geography.json'));
+ const road = roads.find(r => r.id === 25648491);
+ assert.ok(hiddenTunnel(road));
+ assert.deepEqual(
+  prebarreau.map(p => p.slice(0, 2)),
+  [road.points[0], road.points.at(-1)]
+ );
+ const {terrain: t} = JSON.parse(readFileSync('public/data/terrain-core.json'));
+ const original = t.heights.slice();
+ gradeUnderpasses(t);
+ for (const [x, z, floor, direction] of prebarreau) {
+  for (const offset of [-4, 0, 4]) {
+   const col = Math.round((x + offset - t.minX) / 4);
+   const row = Math.round((z - t.minZ) / 4);
+   const i = row * t.columns + col;
+   assert.equal(t.heights[i], 429 + floor);
+   const hill = i - direction * 3 * t.columns;
+   assert.equal(t.heights[hill], original[hill]);
+   assert.ok(t.heights[hill] > 429 + floor + 7);
+  }
+ }
+});
 
 test('east yard sidings join their through ways at interior nodes', () => {
  const g = JSON.parse(readFileSync(new URL('../../public/data/geography.json', import.meta.url)));

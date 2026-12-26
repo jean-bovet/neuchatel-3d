@@ -34,12 +34,31 @@ export function hiddenTunnel(r: Geography['roads'][number]) {
 export const openPassage = (g: Pick<Geography, 'roads'>, id: number) =>
  g.roads.some(r => r.id === id && !hiddenTunnel(r));
 
+// Prébarreau, OSM 25648491. The last clear approach samples give
+// approximate floor heights on either side of the wooded ridge.
+export const prebarreau = [
+ [-320.71, -27.59, 8.1, 1],
+ [-342.87, -144.1, 17.4, -1]
+];
+
 // The 4 m DTM mixes the railway crest into the roads below.
 // Approximate floors from the flanking LN02 samples. Include one
 // interpolation cell beyond the walks, then blend back into the banks.
 export function gradeUnderpasses(t: TerrainGrid) {
  const dx = t.width / (t.columns - 1),
   dz = t.depth / (t.rows - 1);
+ // Leave a cell behind each recessed face for the bank to rise again.
+ for (const [x, z, floor] of prebarreau) {
+  const col = Math.round((x - t.minX) / dx),
+   row = Math.round((z - t.minZ) / dz);
+  for (let j = Math.max(0, row - 2); j <= row + 2 && j < t.rows; j++)
+   for (let i = Math.max(0, col - 3); i <= col + 3 && i < t.columns; i++) {
+    const u = t.minX + i * dx - x,
+     v = t.minZ + j * dz - z,
+     depth = Math.abs(0.187 * u + 0.982 * v);
+    if (depth < 4 && Math.abs(0.982 * u - 0.187 * v) < 7.6) t.heights[j * t.columns + i] = 429 + floor;
+   }
+ }
  for (let j = Math.max(0, Math.ceil((-537 - t.minZ) / dz)); j < t.rows; j++) {
   const z = t.minZ + j * dz;
   if (z > -415) break;

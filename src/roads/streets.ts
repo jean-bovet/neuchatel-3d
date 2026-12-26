@@ -98,6 +98,8 @@ function streetDistrict(
    }
    c.stroke();
   }
+ // Stop the round cap of the Prébarreau bridge inside the tunnel.
+ if (aprons) c.clearRect(-350, -144, 14, 7);
  return mappedSheet(g, canvas, name, left, north, w, h, 4);
 }
 export function terreaux(g: Geography) {

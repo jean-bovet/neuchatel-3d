@@ -102,9 +102,11 @@ export function westApproach(r: Geography['roads'][number]) {
 export function sampleBridgeBank(id: number, length: number, breaks: Set<number>) {
  // At the south-east exit of the Falaises roundabout, the same diagonal
  // bank crosses the ring and the outbound lane. Distances follow each way.
- if (id === 147519419 || id === 866753919) {
-  const centre = id === 147519419 ? 46 : 6;
-  for (let d = centre - 4; d <= centre + 4 && d < length; d += 0.5) breaks.add(d);
+ // The side approach to Prébarreau crosses a similar crest before the bridge.
+ if (id === 147519419 || id === 866753919 || id === 65537902) {
+  const centre = id === 147519419 ? 46 : id === 65537902 ? 19 : 6;
+  const reach = id === 65537902 ? 6 : 4;
+  for (let d = centre - reach; d <= centre + reach && d < length; d += 0.5) breaks.add(d);
   return centre;
  }
  // The road above the Vauseyon cutting also follows a steep bank.

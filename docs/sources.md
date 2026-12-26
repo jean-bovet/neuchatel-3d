@@ -568,6 +568,12 @@ On Chaudronniers, Neubourg, Fleury and Rocher the raised inset surface
 keeps the paving above creases in the terrain.
 
 At Rue de l’Écluse the inferred stone aprons extend under the painted kerb.
+The two Prébarreau entrances follow OpenStreetMap tunnel way 25648491.
+The last clear swissALTI3D samples on the approaches suggest floors at
+437.1 and 446.4 m LN02. The stonework, 9 m opening and 2.5 m recess
+are estimates. Only the mouths are modelled. The road remains hidden
+under the ridge between them.
+
 The `pavingEnd` coordinates on Seyon and Moulins trim only the rendered
 approaches. They leave the mapped endpoints in place for routing. The central
 street sheet paints vehicle lanes and crossings over pedestrian surfaces.
