@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {phone} from '../app/phone';
 import {inside as onGrid, sampleHeight, type Geography} from '../data/geography';
-import {roadCuts} from '../roads/rail';
+import {boreLength, borePoint, roadCuts} from '../roads/rail';
 import type {CameraGround} from './cameraGround';
 import {createCanopyGeometry, createLeafTexture, leafLight} from './foliageGeometry';
 import {lawn as jardin} from '../places/jardinData';
@@ -139,6 +139,10 @@ export function createVegetation(
  }
  const covered = (x: number, z: number) => measured.at(x, z)?.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r);
  function add(x: number, z: number, forest = false, mapped = false, height = 0, radius = 0) {
+  // Two crown centres overhang the south hood of Prébarreau. Stand
+  // their trunks on the terrace behind it, clear of both footways.
+  if (x === -316.75 && z === -29.75) z = -34;
+  if (x === -327.25 && z === -26.25) x = -330;
   // A surveyed crown centroid falls inside the Vauseyon retaining wall.
   if (Math.hypot(x + 1019.25, z - 147.75) < 0.1) return;
   if (x < t.minX || z < t.minZ || x > t.minX + t.width || z > t.minZ + t.depth || managedPlanting(x, z)) return;
@@ -296,7 +300,7 @@ export function createVegetation(
  });
  // Keep the forest edges irregular without moving any surveyed trees.
  // Small groups reuse the moving-view crown geometry and light model.
- const undergrowth = new THREE.InstancedMesh(templates[0].far, material, 1800);
+ const undergrowth = new THREE.InstancedMesh(templates[0].far, material, 1832);
  undergrowth.count = 0;
  undergrowth.name = 'Forest undergrowth';
  undergrowth.userData.excludeFromAO = true;
@@ -316,6 +320,19 @@ export function createVegetation(
    undergrowth.setColorAt(undergrowth.count++, new THREE.Color().setHSL(0.18 + 0.03 * i, 0.41, 0.151 + 0.047 * i));
   }
  }
+ // Approximate the overhanging greenery on the two Prébarreau terraces
+ // without changing the positions or the budget of the forest groups.
+ for (const north of [false, true])
+  for (let i = 0; i < 16; i++) {
+   const u = 1.25 * i - 9.4,
+    r = 1.3 + 0.47 * Math.cos(i * 4);
+   dummy.position.set(...borePoint(u, north ? 14 : 8.6, north ? boreLength - 1.2 : 1.8));
+   dummy.rotation.y = i;
+   dummy.scale.set(2 * r, north ? 3 * r : r, 1.35 * r);
+   dummy.updateMatrix();
+   undergrowth.setMatrixAt(undergrowth.count, dummy.matrix);
+   undergrowth.setColorAt(undergrowth.count++, new THREE.Color().setHSL(0.23, 0.43, 0.18 + 0.035 * (i % 3)));
+  }
  if (undergrowth.count) group.add(undergrowth);
  for (const {crown, trunks} of patches.values()) {
   // Spheres overlap the next block on rectangular patches. Use the

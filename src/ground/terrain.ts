@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutPositions, cutting, eastCut, hiddenTunnel, railBeds, railCut, roadOffsets} from '../roads/rail';
+import {cutPositions, cutting, eastCut, hiddenTunnel, prebarreau, railBeds, railCut, roadOffsets} from '../roads/rail';
 import {hasGrade} from './streetGrades';
 import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
@@ -121,13 +121,19 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    faces[used++] = b;
    faces[used++] = d;
   }
-  for (let row = 0; row < t.rows - 1; row++)
+  // Replace five 4 m cells at each mouth with the arch and its spandrels.
+  const mouths = t === g.coreTerrain ? prebarreau : [];
+  for (let row = 0; row < t.rows - 1; row++) {
+   const opening = mouths.find(([, , , sign, , front]) => t.minZ + row * dz === Math.min(front, front - sign * dz));
+   const skip = opening ? (opening[4] - t.minX) / dx : -1;
    for (let col = 0; col < t.columns - 1; col++) {
+    if (col === skip) col += 5;
     const a = row * t.columns + col,
      b = a + t.columns;
     triangle(a, b, a + 1);
     triangle(b, b + 1, a + 1);
    }
+  }
   // Append to the same buffers and draw tiles as the surrounding terrain.
   let first = size;
   for (const cut of cuts) {

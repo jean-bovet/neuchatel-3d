@@ -1,6 +1,7 @@
 import type {TerrainGrid} from '../data/geography';
 import {keepArray} from '../rendering/releaseCopies';
 import type {RoofMap} from './roofMap';
+import {tunnelFloor} from '../roads/rail';
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};
@@ -118,8 +119,11 @@ export class CameraGround {
   let lift = 0;
   for (let i = 1; i < 32; i++) {
    const t = i / 32;
-   const floor = this.minimum(from.x + t * dx, from.z + t * dz);
-   const rise = floor - (from.y + t * (to.y - from.y));
+   const x = from.x + t * dx,
+    z = from.z + t * dz,
+    y = from.y + t * (to.y - from.y);
+   const deck = tunnelFloor(x, y, z);
+   const rise = (deck === undefined ? this.minimum(x, z) : deck + 1.8) - y;
    lift = Math.max(lift, rise / (4 * t * (1 - t)));
   }
   return Math.min(lift, distance * 0.2);
@@ -130,6 +134,14 @@ export class CameraGround {
  // more than 5 m is then a camera set down from outside, not a move to follow.
  constrain(p: Point, scripted: boolean, placed = false) {
   this.blocked = false;
+  const deck = tunnelFloor(p.x, p.y, p.z);
+  if (deck !== undefined) {
+   this.x = this.z = NaN;
+   this.floor = deck + 1.8;
+   const lift = Math.max(0, this.floor - p.y);
+   this.lastY = p.y += lift;
+   return lift;
+  }
   if (this.x !== p.x || this.z !== p.z || this.free !== scripted) {
    // A hand-made move stops at walls and rests on roofs. The first one after
    // a scripted pose starts from wherever that pose left the camera.

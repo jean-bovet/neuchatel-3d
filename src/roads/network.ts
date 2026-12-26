@@ -122,21 +122,23 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // A way that is a lane for part of its length carries runs (laneRuns).
   const lane = typeof road.width === 'number' ? road.width : undefined;
   const width =
-   id === 386334774 || lane
-    ? (lane ?? 3.1) / 2
-    : avenue
-      ? 3.1
-      : major
-        ? kind === 'tertiary'
-         ? 3
-         : 3.5
-        : kind === 'residential'
-          ? 2.63
-          : kind === 'service'
-            ? 1.7
-            : kind === 'motorway'
-              ? 3.5
-              : 2.1;
+   id === 865754595
+    ? 5.25
+    : id === 386334774 || lane
+      ? (lane ?? 3.1) / 2
+      : avenue
+        ? 3.1
+        : major
+          ? kind === 'tertiary'
+           ? 3
+           : 3.5
+          : kind === 'residential'
+            ? 2.63
+            : kind === 'service'
+              ? 1.7
+              : kind === 'motorway'
+                ? 3.5
+                : 2.1;
   const dist = [0];
   for (let i = 1; i < points.length; i++)
    dist.push(dist[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
@@ -154,7 +156,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
       : major
         ? 1.42
         : 1.12;
-  const paint = major && !closed && !centreGaps.has(id) && !undividedEast.has(id) && !protectedWest.has(id);
+  const paint =
+   major && id !== 865754595 && !closed && !centreGaps.has(id) && !undividedEast.has(id) && !protectedWest.has(id);
   const way: Way = {
    road,
    width,

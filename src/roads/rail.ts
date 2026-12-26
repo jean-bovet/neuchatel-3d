@@ -37,9 +37,30 @@ export const openPassage = (g: Pick<Geography, 'roads'>, id: number) =>
 // Prébarreau, OSM 25648491. The last clear approach samples give
 // approximate floor heights on either side of the wooded ridge.
 export const prebarreau = [
- [-320.71, -27.59, 8.1, 1],
- [-342.87, -144.1, 17.4, -1]
+ // x, z, level, inward direction, west and near edges of the terrain opening
+ [-320.71, -27.59, 8.1, 1, -330, -30],
+ [-342.87, -144.1, 17.4, -1, -354, -142]
 ];
+const [[sx, sz, low], [nx, nz, high]] = prebarreau;
+export const boreLength = Math.hypot(nx - sx, nz - sz),
+ east = (nx - sx) / boreLength,
+ south = (nz - sz) / boreLength;
+export const boreLevel = (d: number) => low + 0.14 + ((high - low) * Math.max(0, Math.min(d, boreLength))) / boreLength;
+export const borePoint = (u: number, h: number, d: number): [number, number, number] => [
+ sx + east * d - south * u,
+ boreLevel(d) + h,
+ sz + south * d + east * u
+];
+
+// Select the deck only inside the vault. Ground, trees and cameras on
+// the hill keep using the full survey height above the tunnel.
+export function tunnelFloor(x: number, y: number, z: number) {
+ if (x < -352 || x > -312 || z < -147 || z > -25) return;
+ const d = east * (x - sx) + south * (z - sz),
+  u = east * (z - sz) - south * (x - sx),
+  h = boreLevel(d);
+ if (d >= -1 && d <= boreLength + 1 && y >= h - 1 && u * u + Math.max(1.8, y - h) ** 2 < 6.95 ** 2) return h;
+}
 
 // The 4 m DTM mixes the railway crest into the roads below.
 // Approximate floors from the flanking LN02 samples. Include one
@@ -47,16 +68,14 @@ export const prebarreau = [
 export function gradeUnderpasses(t: TerrainGrid) {
  const dx = t.width / (t.columns - 1),
   dz = t.depth / (t.rows - 1);
- // Leave a cell behind each recessed face for the bank to rise again.
- for (const [x, z, floor] of prebarreau) {
-  const col = Math.round((x - t.minX) / dx),
-   row = Math.round((z - t.minZ) / dz);
-  for (let j = Math.max(0, row - 2); j <= row + 2 && j < t.rows; j++)
-   for (let i = Math.max(0, col - 3); i <= col + 3 && i < t.columns; i++) {
-    const u = t.minX + i * dx - x,
-     v = t.minZ + j * dz - z,
-     depth = Math.abs(0.187 * u + 0.982 * v);
-    if (depth < 4 && Math.abs(0.982 * u - 0.187 * v) < 7.6) t.heights[j * t.columns + i] = 429 + floor;
+ // Keep the lower edge below the sloping roadway at both openings.
+ for (const [, , floor, sign, west, front] of prebarreau) {
+  for (let x = west; x <= west + 20; x += dx)
+   for (let k = 0; k <= 1; k++) {
+    const i = (x - t.minX) / dx,
+     j = (front + k * sign * dz - t.minZ) / dz;
+    if (i >= 0 && j >= 0 && i < t.columns && j < t.rows)
+     t.heights[j * t.columns + i] = 429 + floor - (sign < 0 && !k ? 0.32 : 0);
    }
  }
  for (let j = Math.max(0, Math.ceil((-537 - t.minZ) / dz)); j < t.rows; j++) {

@@ -2,7 +2,8 @@ import * as T from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
-import {clearance, hiddenTunnel, openPassage, prebarreau, stationAngle, type Section} from './rail';
+import {clearance, hiddenTunnel, openPassage, stationAngle, type Section} from './rail';
+import {prebarreauTunnel} from './prebarreau';
 
 type Point = [number, number, number];
 type Way = {id: number; points: number[][]};
@@ -23,10 +24,10 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   dark = new T.Color(0x292826),
   iron = new T.Color(0x454946);
  const steel = new T.Color(0xc8c7c0);
- function face(a: Point, b: Point, c: Point, d: Point, tint = stone, end = tint) {
+ function face(a: Point, b: Point, c: Point, d: Point, tint = stone) {
   const i = vertices.length / 3;
   vertices.push(...a, ...b, ...c, ...d);
-  colors.push(tint.r, tint.g, tint.b, tint.r, tint.g, tint.b, end.r, end.g, end.b, end.r, end.g, end.b);
+  for (let j = 0; j < 4; j++) colors.push(tint.r, tint.g, tint.b);
   index.push(i, i + 1, i + 2, i, i + 2, i + 3);
  }
  function line(a: Point, b: Point) {
@@ -213,62 +214,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   }
  }
  function finish() {
-  // Prébarreau shares the masonry batch. Model just the two visible
-  // recesses, leaving the buried road out of the surface network.
-  for (const [x, z, floor, direction] of prebarreau) {
-   const at = (u: number, h: number, d: number): Point => [
-    x + direction * (0.982 * u - 0.187 * (d - 1.4)),
-    floor + h,
-    z - direction * (0.187 * u + 0.982 * (d - 1.4))
-   ];
-   const recess = 2.5,
-    trim = new T.Color(0xd4c8ae),
-    shadow = new T.Color(0x090a0b);
-   const slab = (l: number, r: number, h: number, d: number, end: number, tint: T.Color) =>
-    face(at(l, h, d), at(r, h, d), at(r, h, end), at(l, h, end), tint, end === recess ? shadow : tint);
-   const panel = (l: number, r: number, bottom: number, top: number, d: number, tint: T.Color) =>
-    face(at(l, bottom, d), at(r, bottom, d), at(r, top, d), at(l, top, d), tint);
-   panel(-5, 5, 0, 6.4, recess, shadow);
-   slab(-4.6, 4.6, 0.14, -0.12, recess, iron);
-   slab(-0.07, 0.07, 0.15, 0, recess, stone);
-   slab(-7, 7, 7, 0, 12, stone);
-   panel(-7, 7, 6.7, 7, -0.16, trim);
-   slab(-7, 7, 6.7, -0.16, 0, stone);
-   slab(-7, 7, 7, -0.16, 0, trim);
-   for (const s of [-1, 1]) {
-    const wall = (u: number, height: number, start: number, end: number, tint: T.Color) =>
-     face(
-      at(s * u, 0, start),
-      at(s * u, height, start),
-      at(s * u, height, end),
-      at(s * u, 0, end),
-      tint,
-      end === recess ? shadow : tint
-     );
-    wall(7, 7, 0, 12, stone);
-    face(at(s * 7, 6.7, -0.16), at(s * 7, 7, -0.16), at(s * 7, 7, 0), at(s * 7, 6.7, 0), trim);
-    panel(s * 4.5, s * 7, 0, 6.7, 0, stone);
-    panel(s * 4.5, s * 5, 0, 3.6, -0.18, trim);
-    wall(5, 3.6, -0.18, 0, stone);
-    wall(4.5, 3.6, -0.18, recess, iron);
-    slab(s * 3.5, s * 4.5, 0.26, -0.1, recess, stone);
-    panel(s * 3.5, s * 4.5, 0, 0.26, -0.1, stone);
-    wall(3.5, 0.26, -0.1, recess, stone);
-   }
-   // Shallow segmental vault with a projecting stone surround.
-   const arch = (i: number, extra: number, d: number) => {
-    const a = (i * Math.PI) / 16;
-    return at((4.5 + extra) * Math.cos(a), 3.6 + (2.45 + extra) * Math.sin(a), d);
-   };
-   for (let i = 0; i < 16; i++) {
-    const j = i + 1;
-    const top = (n: number) => at(5 * Math.cos((n * Math.PI) / 16), 6.7, 0);
-    face(arch(i, 0, -0.18), arch(j, 0, -0.18), arch(j, 0, recess), arch(i, 0, recess), iron, shadow);
-    face(arch(i, 0, -0.18), arch(j, 0, -0.18), arch(j, 0.5, -0.18), arch(i, 0.5, -0.18), trim);
-    face(arch(i, 0.5, -0.18), arch(j, 0.5, -0.18), arch(j, 0.5, 0), arch(i, 0.5, 0), stone);
-    face(arch(i, 0.5, 0), arch(j, 0.5, 0), top(j), top(i), stone);
-   }
-  }
+  group.add(prebarreauTunnel(ground, face));
   // Approximate skew decks and returns over the passages.
   // Corners follow the outer track axes, with clearance for both kerbs.
   function underpass(corners: number[][], top: number, base: number, dx: number, dz: number) {

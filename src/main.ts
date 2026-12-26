@@ -1,4 +1,5 @@
 import {t} from './app/locale';
+import {tunnelFloor} from './roads/rail';
 import {cityJson} from './data/cityData';
 import {checkpoint, performancePanel} from './app/performance';
 import {watchFirstDraw, firstDrawFrame, firstDrawDone, freshShaders, prepareShadersFromScratch} from './app/firstDraw';
@@ -704,7 +705,10 @@ function groundDistance(origin: THREE.Vector3, direction: THREE.Vector3, buildin
  const clearance = (t: number) => {
   marchPoint.copy(origin).addScaledVector(direction, t);
   const {x, z} = marchPoint;
-  return marchPoint.y - Math.max(0.05, buildings ? ground.surface(x, z) : ground.height(x, z));
+  return (
+   marchPoint.y -
+   Math.max(0.05, tunnelFloor(x, marchPoint.y, z) ?? (buildings ? ground.surface(x, z) : ground.height(x, z)))
+  );
  };
  if (clearance(0) <= 0) return;
  for (let near = 0, far = 1; near < controls.maxDistance; near = far, far += Math.max(1, far * 0.02)) {

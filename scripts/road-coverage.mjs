@@ -193,6 +193,25 @@ try {
  // A tunnel tag alone used to pass the audit even when no road was drawn.
  // Check the emitted surface, clear opening and supporting slab separately.
  const bridges = roads.getObjectByName('Railway bridges and portals');
+ // Keep a clear sightline from both directions, including the outer lanes.
+ const tunnel = roads.getObjectByName('Tunnel de Prébarreau');
+ const {boreLength, boreLevel, east, south, prebarreau} = await load('roads/rail');
+ for (const [x, z, , sign] of prebarreau) {
+  const slope = (boreLevel(boreLength) - boreLevel(0)) / boreLength;
+  const direction = new Vector3(east, slope, south).normalize().multiplyScalar(sign);
+  for (const u of [-3.5, 0, 3.5]) {
+   const start = new Vector3(x - south * u, boreLevel(sign > 0 ? 0 : boreLength) + 2, z + east * u);
+   const ray = new Raycaster(start, direction, 0, boreLength + 1);
+   assert.equal(ray.intersectObjects([tunnel, bridges], false).length, 0, 'Prébarreau sightline');
+   assert.equal(refined.arc(start, start.clone().addScaledVector(direction, boreLength)), 0, 'Fly through Prébarreau');
+   for (let d = 1; d < boreLength; d += 4) {
+    const eye = start.clone().addScaledVector(direction, d);
+    assert.equal(refined.constrain(eye, false), 0, 'Camera stays in Prébarreau');
+    const floor = new Raycaster(eye, new Vector3(0, -1, 0)).intersectObject(tunnel, false)[0];
+    assert.ok(Math.abs(floor?.distance - 2) < 0.01, 'Continuous Prébarreau roadway');
+   }
+  }
+ }
  const {westBridges} = await load('roads/westBridges');
  const decks = westBridges(g, ground);
  // Both branches must reach the top of the Tivoli abutment. The

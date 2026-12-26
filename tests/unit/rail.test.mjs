@@ -6,6 +6,9 @@ import {
  railBeds,
  gradeUnderpasses,
  prebarreau,
+ boreLength,
+ borePoint,
+ tunnelFloor,
  platformAxes,
  stationAngle,
  railCut,
@@ -17,9 +20,10 @@ import {
 } from '../../src/roads/rail.ts';
 import {itinerary, service} from '../../src/moving/trainRoute.ts';
 
-test('Prébarreau has level approaches at both mapped mouths and intact ground above the bore', () => {
+test('Prébarreau follows both mapped mouths and keeps intact ground above the bore', () => {
  const {roads} = JSON.parse(readFileSync('public/data/geography.json'));
  const road = roads.find(r => r.id === 25648491);
+ // The generic road renderer must not draw a duplicate over the hill.
  assert.ok(hiddenTunnel(road));
  assert.deepEqual(
   prebarreau.map(p => p.slice(0, 2)),
@@ -38,6 +42,18 @@ test('Prébarreau has level approaches at both mapped mouths and intact ground a
    assert.equal(t.heights[hill], original[hill]);
    assert.ok(t.heights[hill] > 429 + floor + 7);
   }
+ }
+});
+
+test('Prébarreau separates the uphill road, arch and hillside for the camera', () => {
+ for (let d = 0; d <= boreLength; d++) {
+  const [x, h, z] = borePoint(0, 0, d);
+  for (const u of [-5.25, 0, 5.25]) {
+   const y = tunnelFloor(...borePoint(u, 4.5, d));
+   assert.ok(Math.abs(y - h) < 1e-6);
+  }
+  assert.equal(tunnelFloor(x, h + 7, z), undefined);
+  assert.equal(tunnelFloor(...borePoint(7, 2, d)), undefined);
  }
 });
 

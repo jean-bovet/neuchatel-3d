@@ -568,11 +568,23 @@ On Chaudronniers, Neubourg, Fleury and Rocher the raised inset surface
 keeps the paving above creases in the terrain.
 
 At Rue de l’Écluse the inferred stone aprons extend under the painted kerb.
-The two Prébarreau entrances follow OpenStreetMap tunnel way 25648491.
-The last clear swissALTI3D samples on the approaches suggest floors at
-437.1 and 446.4 m LN02. The stonework, 9 m opening and 2.5 m recess
-are estimates. Only the mouths are modelled. The road remains hidden
-under the ridge between them.
+
+The Prébarreau tunnel follows the endpoints of OpenStreetMap way 25648491.
+The model joins the adjoining swissALTI3D levels (437.1 and 446.4 m LN02
+before the road lift) over 118.6 m. This gives a 7.84% grade. The
+[engineering report, section 2 and figures 2–5](https://geotechnikschweiz.ch/wp-content/uploads/2017/04/Heft110.pdf#page=12)
+describes about 120 m at 7.5%. Its 13.9 m span, 6.95 m crown, three
+3.5 m lanes and two 1.7 m footways define the modelled cross-section.
+
+August 2023 Google Street View photographs of the
+[south entrance](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=46.99039386,6.92443218&heading=349),
+[north entrance](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=46.99193903,6.92398351&heading=169)
+and [interior](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=46.990535,6.924389&heading=349)
+served as visual references. The projecting hood, concrete supports,
+terrace planting, lighting and paint are approximations. Two crown
+centres overhang the south opening, so the model places the trunks
+beside or behind the hood. No photographic pixels are included.
+
 
 The `pavingEnd` coordinates on Seyon and Moulins trim only the rendered
 approaches. They leave the mapped endpoints in place for routing. The central

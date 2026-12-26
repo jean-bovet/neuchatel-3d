@@ -124,6 +124,7 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
  ],
  'Map navigation': ['Navigation sur la carte', 'Kartennavigation', 'Navigazione sulla mappa'],
  'Face north': ['Orienter au nord', 'Nach Norden ausrichten', 'Orienta a nord'],
+ 'North entrance': ['Entrée nord', 'Nordportal', 'Ingresso nord'],
  'View from above': ['Vue de dessus', 'Von oben ansehen', 'Vista dall’alto'],
  'Tilt the map': ['Incliner la carte', 'Karte neigen', 'Inclina la mappa'],
  'Castle hill': ['Colline du Château', 'Schlosshügel', 'Collina del castello'],

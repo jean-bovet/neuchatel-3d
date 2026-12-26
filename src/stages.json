@@ -209,6 +209,8 @@
  {"id":"jonction","area":"town","name":"Gare · Jonction","eye":[134,68,-255],"target":[115,18,-276],"fov":51,"hour":15,"stage":129},
  {"id":"ecluse","area":"town","name":"Rue de l’Écluse","eye":[-186,55,-229],"target":[-213,17,-244],"fov":54,"hour":15,"stage":130},
  {"id":"prebarreau","area":"town","name":"Tunnel de Prébarreau","eye":[-315,11,1],"target":[-321,10.4,-28],"fov":54,"hour":13},
+ {"id":"prebarreaunord","area":"town","name":"Tunnel de Prébarreau · North entrance","eye":[-348,21,-171],"target":[-343,20,-144],"fov":54,"hour":13},
+ {"id":"prebarreausud","area":"town","name":"Tunnel de Prébarreau · Évole","eye":[-331.79,15.4,-85.845],"target":[-321,10.5,-28],"fov":64,"hour":13},
  {"id":"chaussee","area":"town","name":"Avenue DuPeyrou · Chaussée","eye":[433,14,-368],"target":[430,10,-355],"fov":61,"hour":15,"stage":131},
  {"id":"embrasures","area":"town","name":"Terreaux · Embrasures","eye":[156,20,-224],"target":[144,19,-213],"fov":62,"hour":15,"stage":132},
  {"id":"soubassements","area":"town","name":"Gare · Soubassements","eye":[194,24,-319],"target":[183,24,-333],"fov":57,"hour":15,"stage":133},
