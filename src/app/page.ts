@@ -1,11 +1,14 @@
 import {t} from './locale';
 
 export const touch = matchMedia('(pointer: coarse)').matches;
+export const feedbackIcon =
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H12l-5 4v-4H4.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M7.5 9.5h9m-9 3.5h5.5"/></svg>';
 // The controls around the city. Everything else finds them by id.
 export function buildPage() {
  document.querySelector('#app')!.innerHTML =
   `<header class="panel"><p>${t('Switzerland · 46.99° N / 6.93° E')}</p><h1>Neuchâtel</h1></header>
 <div class="top-actions">
+ <button id="feedback" aria-label="${t('Send feedback')}" title="${t('Send feedback')}" aria-haspopup="dialog">${feedbackIcon}</button>
  <button id="capture" aria-label="${t('Save a screenshot')}" title="${t('Save a screenshot')}">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.75H7l1.7-3h6.6l1.7 3h2.5a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9.5a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.15"/></svg>
  </button>

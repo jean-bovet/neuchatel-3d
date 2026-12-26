@@ -1,6 +1,6 @@
 import {Box3, Vector3, type PerspectiveCamera} from 'three';
 import {front} from './shared/craft';
-import {harbourDecks} from './harbour';
+import {harbourDecks} from './harbour-place';
 import type {Kit} from './shared/kit';
 import {quayOffsets} from './portStages';
 

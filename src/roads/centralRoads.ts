@@ -30,11 +30,11 @@ export const puryLane: XY[] = [
 // These ways already have full-width, terrain-following asphalt. Register
 // them with the other custom streets so neither strip pass draws them again.
 export const centreSurfaces = [
- // Premier-Mars roundabout and split approaches (avenue.ts).
+ // Premier-Mars roundabout and split approaches (avenue-place.ts).
  1315025728, 625279388, 625279389, 625279391, 1315025726, 1315025725,
- // Église Rouge (rouge.ts).
+ // Église Rouge (rouge-place.ts).
  32538643, 132076362,
- // Place Pury bus platforms, forecourt and access lanes (pury.ts).
+ // Place Pury bus platforms, forecourt and access lanes (pury-place.ts).
  266377644, 1314965775, 886346845, 57691602, 741258292, 1469217997, 1126010588
 ];
 
@@ -59,7 +59,7 @@ export function centreApproach(road: Geography['roads'][number]) {
 }
 
 // Retain the north arm at Beaux-Arts for the rounded corners. Its actual
-// asphalt and kerbs are already drawn up to the junction by avenue.ts.
+// asphalt and kerbs are already drawn up to the junction by avenue-place.ts.
 export function onPourtalesSheet(id: number, z: number) {
  return id === 37299398 && z < -238.39;
 }

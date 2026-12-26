@@ -41,7 +41,7 @@ test('swept hull and paddle boxes clear the mapped banks, docks and moored boats
  });
  try {
   const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
-  const {harbour, harbourDecks} = await server.ssrLoadModule('/src/places/harbour.ts');
+  const {harbour, harbourDecks} = await server.ssrLoadModule('/src/places/harbour-place.ts');
   const g = JSON.parse(readFileSync('public/data/geography.json'));
   const lake = g.water.reduce((a, b) => (a.length > b.length ? a : b));
   const obstacles = [];

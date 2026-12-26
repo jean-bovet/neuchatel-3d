@@ -22,11 +22,17 @@ const tagged = (s?: string) => s && s !== 'no' && s !== '0';
 // Only expose mapped tunnels with a graded floor and an authored roof.
 const openPassages = new Set([
  684786144, 1149092677, 1149633901, 40033754, 1149633896, 32275865, 1169604174, 1169604176, 36136022, 29247445,
- 1150961601, 60690652
+ 1150961601, 60690652, 58442143
 ]);
+// A copy of the map saved by an earlier version holds Passage des Deurres
+// without its floor grade. It stays closed there, with its cover, the
+// ballast over it and its finer ground.
+const floored = (r: Geography['roads'][number]) => r.id !== 58442143 || !!r.grade;
 export function hiddenTunnel(r: Geography['roads'][number]) {
- return tagged(r.tunnel) && !openPassages.has(r.id!);
+ return tagged(r.tunnel) && !(openPassages.has(r.id!) && floored(r));
 }
+export const openPassage = (g: Pick<Geography, 'roads'>, id: number) =>
+ g.roads.some(r => r.id === id && !hiddenTunnel(r));
 
 // The 4 m DTM mixes the railway crest into the roads below.
 // Approximate floors from the flanking LN02 samples. Include one
@@ -408,7 +414,8 @@ export function railBeds(
  span?: Span
 ) {
  const {add, blocked} = clearance(),
-  tile = g.terrain;
+  tile = g.terrain,
+  deurres = openPassage(g, 58442143);
  for (const {kind, points, tunnel, bridge, id} of g.roads) {
   if (tagged(tunnel) || tagged(bridge)) continue;
   // Pedestrian crossing at Les Deurres. The street stops before the
@@ -650,7 +657,8 @@ export function railBeds(
     (x > 325 && x < 373 && z < -605 && z > -650) ||
     (x > 99 && x < 123 && z < -494 && z > -524) ||
     (x > 29 && x < 91 && z < -458 && z > -493) ||
-    (x > -14 && x < 5 && z > -445 && z < -430);
+    (x > -14 && x < 5 && z > -445 && z < -430) ||
+    (deurres && Math.abs(x + 2243.4) < 2 && Math.abs(z - 537) < 2);
    vertex(1, supported ? y - 0.05 : left + 0.065);
    if (!compact) {
     vertex(0.76, y);

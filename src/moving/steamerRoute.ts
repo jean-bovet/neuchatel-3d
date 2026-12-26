@@ -1,4 +1,4 @@
-// Local LV95 metres, heading clockwise from east. Pier 3 in harbour.ts,
+// Local LV95 metres, heading clockwise from east. Pier 3 in harbour-place.ts,
 // with the original 10.57 m quay inset and paddle-box offset.
 const {sin, cos, PI} = Math;
 const a = Math.atan2(41.6, 27.5),

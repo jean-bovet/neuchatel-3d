@@ -2,7 +2,7 @@ import * as T from 'three';
 import {type Kit, cream, iron, stone, oak, glass, type XY} from './shared/kit';
 import {front, sash} from './shared/craft';
 import {walk, sidewalk} from './shared/ground';
-import {seyonWalls} from './seyon';
+import {seyonWalls} from './seyon-place';
 import {balconies, shopBay} from './puryShops';
 
 // Survey wall ends, eave, paint and shutter colour. The shop trades are

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {type Kit, type P, iron, cream, stone} from './shared/kit';
 import {river} from './serrieresGrade';
+import {strip} from './shared/ground';
 import {usinesJoint} from '../roads/westRoads';
 
 // Chainage increases downstream. Positive offsets point toward the lane.
@@ -170,22 +171,33 @@ function bridges(k: Kit) {
   road.slab(0, 10.9, -1.53, 16, 0xa99579, t - 0.023, t + 0.023);
   road.slab(0, 11, -1.45, 1.22, stone, t - 0.034, t + 0.034);
  }
- for (const [start, end] of [
-  [
+ const [p, q] = alignment([
    [-1862, 819.8, 26.49],
    [-1876.32, 826.25, east]
-  ],
-  [
+  ]),
+  approach = span(k, p, q);
+ approach.slab(0, 11.4, -0.18, 16, 0xa99579);
+ approach.slab(0, 7.5, -0.01, 0.2, 0x55585a, 0, 1, k.pavement);
+ for (const s of [-1, 1]) approach.slab(s * 4.75, 2.05, 0.14, 0.42, 0xb9b09e);
+ // West of the bridge the network draws the road, its pavements and both
+ // street mouths (tivoliApproach in westRoads.ts). Only the abutment is
+ // built here: a block that stays inside the rounded corners, 5.8 m along
+ // on the Battieux side and 13.6 m on the Farel side, and the parapet as
+ // far as the first corner.
+ const [c, d] = alignment([
    [-1941.3, 854.79, 27.4],
    [-1958.09, 863.52, 27.46]
-  ]
- ]) {
-  const [p, q] = alignment([start, end]),
-   approach = span(k, p, q);
-  approach.slab(0, 11.4, -0.18, 16, 0xa99579);
-  approach.slab(0, 7.5, -0.01, 0.2, 0x55585a, 0, 1, k.pavement);
-  for (const s of [-1, 1]) approach.slab(s * 4.75, 2.05, 0.14, 0.42, 0xb9b09e);
- }
+  ]),
+  abutment = span(k, c, d);
+ abutment.slab(0, 11.4, -0.18, 16, 0xa99579, 0, 0.3);
+ abutment.slab(-0.975, 9.45, -0.18, 16, 0xa99579, 0.3, 0.71);
+ abutment.slab(0, 7.5, -0.18, 16, 0xa99579, 0.71, 1);
+ abutment.slab(5.66, 0.29, 0.26, 1.1, stone, 0, 0.29);
+ abutment.fence(5.66, 0.26, 0, 0.29);
+ // Paved forecourt between Rue des Battieux and the annex of the tower,
+ // on the ground that annexBed holds at street level. The aerial image
+ // there shows the street itself, a few metres off the mapped one.
+ strip(k, [-1968.4, 841.3], [-1959.9, 858.9], 6.4, 0x9e998f, 0.06);
 }
 
 // North side of the rail viaduct, OSM 169825402 and stair 1104427597.

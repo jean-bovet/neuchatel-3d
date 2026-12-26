@@ -1,5 +1,5 @@
 import {Kit} from './kit';
-import {osterwald} from '../osterwald';
+import {place as osterwald} from '../osterwald-place';
 import {esplanade} from '../utopie';
 import type {Geography} from '../../data/geography';
 import type {PreparedPlace} from './architecture';
@@ -14,7 +14,7 @@ export function generateDetail(id: string) {
    }
   })
  );
- if (id === 'osterwald') osterwald(kit);
+ if (id === 'osterwald') osterwald.draw(kit);
  else if (id === 'esplanade') esplanade(kit);
  else throw Error('Unknown phone detail');
  if (kit.close || kit.details.length) throw Error('Unsupported phone detail');

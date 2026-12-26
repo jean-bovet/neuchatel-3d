@@ -3,7 +3,7 @@ import {roadOffsets} from '../ground/terrain';
 import type {Pavements} from './pavements';
 import {mazelCrossings} from './eastRoads';
 
-// Outer asphalt contours of the merged routes and discs in giratoires.ts,
+// Outer asphalt contours of the merged routes and discs in giratoires-place.ts,
 // traced clockwise in its four-units-per-metre frame. Leave the sheet
 // boundaries, parking entrances and narrow painted splitter open.
 const outlines = [
@@ -126,7 +126,7 @@ export function eastKerbs(g: Geography, paving: Pavements, ways: ReadonlyMap<num
   // Both sides of the two-metre pedestrian refuge turn around its nose.
   edge(local(refuge), -0.8, 0.32);
  }
- // Match the 7.29 m custom carriageway in rouge.ts. Leave gaps at the
+ // Match the 7.29 m custom carriageway in rouge-place.ts. Leave gaps at the
  // mapped intersections, the east-side access and the footway at the top.
  if (ways.has(32538647)) {
   const length = Math.hypot(51, 120);

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {Kit, glass, iron} from '../places/shared/kit';
-import {extensions} from '../places/littorail';
+import {extensions} from '../places/littorail-place';
 import {railLine, bayStart, port, champ, evole, pury, routePoint} from './littorailRoute';
 import {service} from './littorailMotion';
 import type {Geography} from '../data/geography';

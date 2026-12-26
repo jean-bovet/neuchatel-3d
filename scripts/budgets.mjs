@@ -76,6 +76,43 @@ export function gate(section, measured, headroom, limits = {}, recording = updat
  return limits;
 }
 export const fail = message => failures.push(message);
+const triangles = plan => Object.values(plan?.batches ?? {}).reduce((sum, batch) => sum + batch.indices / 3, 0);
+/** Per landmark of the unpacked architecture.pack: the triangles drawn at every distance
+ * (its main parts, without paving) and the near-only ones (`k.fine`). */
+export function landmarkTriangles(pack) {
+ const {places} = JSON.parse(pack.subarray(4, 4 + pack.readUInt32LE(0)));
+ return Object.fromEntries(
+  Object.entries(places).map(([id, place]) => [id, [triangles(place), triangles(place.close)]])
+ );
+}
+/** The landmarks whose always-drawn triangles grew the most since the limits were recorded. */
+export const grownLandmarks = (counts, recorded = {}, most = 5) =>
+ Object.entries(counts)
+  .map(([id, count]) => [id, count, recorded[id]])
+  .filter(([, count, old = 0]) => count > old)
+  .sort((a, b) => b[1] - (b[2] ?? 0) - (a[1] - (a[2] ?? 0)))
+  .slice(0, most)
+  .map(([id, count, old]) =>
+   old === undefined ? `${id} +${count} (new)` : `${id} +${count - old} (${old} → ${count})`
+  )
+  .join(', ');
+/** Limit the always-drawn landmark triangles, city-wide and for the heaviest landmark.
+ * The counts stored beside the limits date from when the limits were recorded. */
+export function gateLandmarks(triangles, old = {}, recording = update, problems = failures) {
+ const counts = Object.fromEntries(Object.entries(triangles).map(([id, [always]]) => [id, always])),
+  values = Object.values(counts),
+  measured = {'(all)': values.reduce((a, b) => a + b, 0), '(heaviest)': Math.max(0, ...values)},
+  found = [];
+ const limits = gate('Always-drawn landmark triangles', measured, 0.02, old.limits, recording, found);
+ if (found.length)
+  problems.push(
+   found.join('\n') +
+    '\n Grew the most since the limit was recorded: ' +
+    (grownLandmarks(counts, old.counts) || 'no landmark') +
+    '.\n Put small parts inside k.fine(...), see docs/contributing.md. Every landmark: node scripts/check-budgets.mjs --landmarks'
+  );
+ return JSON.stringify(limits) === JSON.stringify(old.limits) ? old : {limits, counts};
+}
 export function report(name) {
  if (update && !failures.length) {
   save();

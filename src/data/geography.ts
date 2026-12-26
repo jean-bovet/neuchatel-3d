@@ -1,6 +1,6 @@
 import {cityJson} from './cityData';
-import {graded, indexGrades} from '../ground/streetGrades';
-import {channelBed, channelInset} from '../places/serrieresGrade';
+import {graded, hasWall, indexGrades} from '../ground/streetGrades';
+import {annexBed, channelBed, channelInset} from '../places/serrieresGrade';
 export const ORIGIN = [2561200, 1204500, 429] as const;
 export interface Geography {
  hill?: TerrainGrid;
@@ -35,6 +35,8 @@ export async function loadDistricts(
     if (weight < 1) h = h * weight + (429 + sampleGrid(g.terrain, x, z, true)) * (1 - weight);
     tile.heights[i] = 429 + (weight ? graded(x, z, h - 429) : outerHeight(g, x, z, true));
    });
+   // After the blend into the outer grid, which is what dug the forecourt.
+   if (name === 'serrieres') annexBed(tile);
    return {...tile, name};
   })
  );
@@ -57,9 +59,13 @@ export interface Geography {
  roads: {
   id?: number;
   points: number[][];
+  pavingEnd?: number[];
   rim?: number[];
   grade?: number[][];
-  shelf?: number;
+  shelf?: number | (number | null)[];
+  // One width for the whole way, or runs: start, end and width in metres.
+  // Measured on lanes between houses, estimated on old town walking streets.
+  width?: number | number[][];
   kind: string;
   bridge?: string;
   tunnel?: string;
@@ -82,7 +88,8 @@ export function sampleGrid(t: TerrainGrid, x: number, z: number, rendered = fals
 }
 // Graded ground outside the detailed areas. Along the lines of the 20 m grid
 // it is straight between the points of the refined squares (seven steps), so
-// that a finer neighbour meets them without a crack.
+// that a finer neighbour meets them without a crack. Between two squares
+// with a wall there are 56 steps.
 export function outerHeight(g: Geography, x: number, z: number, rendered: boolean): number {
  const across = (x - 10) % 20;
  const at = (d: number) => {
@@ -90,8 +97,11 @@ export function outerHeight(g: Geography, x: number, z: number, rendered: boolea
    v = across ? z : z + d;
   return graded(u, v, sampleGrid(g.terrain, u, v, rendered));
  };
- const f = ((x + z) * 0.35 + 1e4) % 1;
- return across && (z - 10) % 20 ? at(0) : at(-f / 0.35) * (1 - f) + at((1 - f) / 0.35) * f;
+ if (across && (z - 10) % 20) return at(0);
+ const u = across ? 0 : 1,
+  step = hasWall(x - u, z + u - 1) && hasWall(x + u, z + 1 - u) ? 2.8 : 0.35,
+  f = ((x + z) * step + 1e4) % 1;
+ return at(-f / step) * (1 - f) + at((1 - f) / step) * f;
 }
 export function sampleHeight(g: Geography, x: number, z: number, rendered = false): number {
  const local = g.hill;

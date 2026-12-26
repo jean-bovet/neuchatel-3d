@@ -427,7 +427,67 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
   'Frise du Château adaptée d’après Gabd',
   'Schlossfries nach einer Vorlage von Gabd',
   'Fregio del castello adattato da Gabd'
- ]
+ ],
+ 'Work in progress': ['En construction', 'Im Aufbau', 'In costruzione'],
+ 'Welcome to Neuchâtel 3D': ['Bienvenue sur Neuchâtel 3D', 'Willkommen bei Neuchâtel 3D', 'Benvenuti su Neuchâtel 3D'],
+ 'This city is being rebuilt street by street from Swiss survey data. Some places are detailed, others are still rough.':
+  [
+   'Cette ville est reconstruite rue après rue à partir des données de la mensuration suisse. Certains lieux sont détaillés, d’autres encore sommaires.',
+   'Diese Stadt wird Strasse um Strasse aus Schweizer Vermessungsdaten nachgebaut. Manche Orte sind detailliert, andere noch grob.',
+   'Questa città viene ricostruita strada dopo strada a partire dai dati della misurazione svizzera. Alcuni luoghi sono dettagliati, altri ancora approssimativi.'
+  ],
+ 'Have you spotted a mistake, or do you have an idea? Press # at the top, draw on the picture and send it. No account needed.':
+  [
+   'Vous avez repéré une erreur ou vous avez une idée ? Appuyez sur # en haut, dessinez sur l’image et envoyez. Sans compte.',
+   'Haben Sie einen Fehler entdeckt oder eine Idee? Drücken Sie oben auf #, zeichnen Sie auf das Bild und senden Sie es. Ohne Konto.',
+   'Hai notato un errore o hai un’idea? Premi # in alto, disegna sull’immagine e invia. Senza account.'
+  ],
+ 'Explore the city': ['Explorer la ville', 'Stadt erkunden', 'Esplora la città'],
+ 'Send feedback': ['Donner votre avis', 'Feedback senden', 'Invia un commento'],
+ 'Draw on the picture to show the place, then describe what should be better.': [
+  'Dessinez sur l’image pour montrer l’endroit, puis décrivez ce qui pourrait être mieux.',
+  'Zeichnen Sie auf das Bild, um die Stelle zu zeigen, und beschreiben Sie, was besser sein sollte.',
+  'Disegna sull’immagine per indicare il punto, poi descrivi cosa si può migliorare.'
+ ],
+ Undo: ['Annuler le trait', 'Rückgängig', 'Annulla'],
+ 'Your message': ['Votre message', 'Ihre Nachricht', 'Il tuo messaggio'],
+ 'For example: the steps are missing here': [
+  'Par exemple : il manque l’escalier ici',
+  'Zum Beispiel: Hier fehlt die Treppe',
+  'Per esempio: qui manca la scalinata'
+ ],
+ 'Sent to the author · No account': [
+  'Envoyé à l’auteur · Sans compte',
+  'Geht an den Autor · Ohne Konto',
+  'Inviato all’autore · Senza account'
+ ],
+ Details: ['Détails', 'Details', 'Dettagli'],
+ 'Your message, this picture and the link to this view go to the project’s author. They are stored on Google Cloud in Zurich and deleted after six months. Your network address is not saved with them.':
+  [
+   'Votre message, cette image et le lien vers cette vue sont envoyés à l’auteur du projet. Ils sont conservés sur Google Cloud à Zurich et supprimés après six mois. Votre adresse réseau n’est pas enregistrée avec eux.',
+   'Ihre Nachricht, dieses Bild und der Link zu dieser Ansicht gehen an den Autor des Projekts. Sie werden bei Google Cloud in Zürich gespeichert und nach sechs Monaten gelöscht. Ihre Netzwerkadresse wird nicht mitgespeichert.',
+   'Il messaggio, questa immagine e il link a questa vista vanno all’autore del progetto. Sono conservati su Google Cloud a Zurigo ed eliminati dopo sei mesi. Il tuo indirizzo di rete non viene salvato con essi.'
+  ],
+ Send: ['Envoyer', 'Senden', 'Invia'],
+ Sending: ['Envoi en cours', 'Wird gesendet', 'Invio in corso'],
+ 'Sending failed. Check your connection and try again.': [
+  'L’envoi a échoué. Vérifiez votre connexion et réessayez.',
+  'Senden fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+  'Invio non riuscito. Controlla la connessione e riprova.'
+ ],
+ 'Too many messages for now. Try again in a few minutes.': [
+  'Trop de messages pour l’instant. Réessayez dans quelques minutes.',
+  'Im Moment zu viele Nachrichten. Versuchen Sie es in einigen Minuten erneut.',
+  'Troppi messaggi per ora. Riprova tra qualche minuto.'
+ ],
+ 'Thank you': ['Merci', 'Danke', 'Grazie'],
+ 'Your feedback was sent. It helps to improve the city.': [
+  'Votre avis est envoyé. Il aide à améliorer la ville.',
+  'Ihr Feedback wurde gesendet. Es hilft, die Stadt zu verbessern.',
+  'Il tuo commento è stato inviato. Aiuta a migliorare la città.'
+ ],
+ Next: ['Suivant', 'Weiter', 'Avanti'],
+ 'Back to the city': ['Retour à la ville', 'Zurück zur Stadt', 'Torna alla città']
 };
 export const language = document.documentElement.lang;
 const column = ['fr', 'de', 'it'].indexOf(language);

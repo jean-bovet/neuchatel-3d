@@ -176,6 +176,7 @@ try {
     keep(scene.environment);
     keep(scene.background);
     keep(neuchatel.layers.terrain.userData.groundCover);
+    keep(neuchatel.layers.terrain.userData.courtyards.value);
     let geometryBytes = 0,
      texturePixels = 0;
     for (const buffer of buffers)

@@ -15,6 +15,8 @@ const file = name => ['tests/browser/' + name + '.mjs'];
 const all = [
  ['unit', ['--experimental-strip-types', '--test', ...readdirSync('tests/unit').map(name => 'tests/unit/' + name)]],
  ['check-budgets', ['scripts/check-budgets.mjs']],
+ // Pedestrians and swimmers, without a browser: clearances, outfits, feet.
+ ['check-residents', ['scripts/check-residents.mjs']],
  // The longest first, so that it does not finish alone.
  ...browser
   .filter(name => !alone.includes(name))

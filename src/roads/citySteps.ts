@@ -31,10 +31,14 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
   // The last two have path triangles cutting through the fitted treads.
   if ([215311995, 333462936, 1018237715, 1103895337].includes(road.id!)) continue;
   const pts = road.points.slice();
+  // An inset shows its stairs in the aerial image only, except those with
+  // a grade: the tile is level under them, so the flights fit there too.
   if (
    pts.some(
     ([x, z]) =>
-     !inside(g.terrain, x, z, 3) || (g.hill && inside(g.hill, x, z, -3)) || g.districts?.some(t => inside(t, x, z, -3))
+     !inside(g.terrain, x, z, 3) ||
+     (g.hill && inside(g.hill, x, z, -3)) ||
+     (!road.grade && g.districts?.some(t => inside(t, x, z, -3)))
    )
   )
    continue;

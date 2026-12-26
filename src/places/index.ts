@@ -3,189 +3,33 @@ import {gradeUnderpasses} from '../roads/rail';
 import {Box3, Group, InstancedMesh, Mesh, type Object3D, type PerspectiveCamera} from 'three';
 import {Kit, limestonePlaces, type Place, type PlaceFinishes, type Maker} from './shared/kit';
 import {gradeStreets} from './bellevaux';
-import {staticPlaces, type PreparedPlace} from './shared/architecture';
-import {cloister} from './cloister';
+import type {PreparedPlace} from './shared/architecture';
 import views from '../stages.json';
 
-import {halles} from './halles';
-import {pury} from './pury';
-import {pury13} from './purySouth';
-import {dames, ethno, funiculaire} from './pavilions';
-import {promenade, denis, piaget, conservatoire} from './schools';
-import {pourtales, patinoires, botanique} from './littoral';
-import {suchard, vallon, minaret, viaduc} from './serrieres';
-import {funichaumont, tourchaumont, coudre, pierrebot} from './chaumont';
-import {palafitte, piscines} from './eastShore';
-import {nidDuCroPort} from './nidDuCro';
-import {tresor, croix, moulins, coq} from './marketLanes';
-import {bank} from './bank';
-import {latin} from './latin';
-import {parcs, paintedClock, valangines} from './parcs';
-import {lemail} from './lemail';
-import {distantFacades} from './distantFacades';
-import {terreaux, nature, caves, gradeTerreaux} from './terreaux';
-import {ruechateau, marketDetails, shopLettering} from './oldTown';
-import {beaulac, casino} from './lakeside';
-import {duerrenmatt, observatoire} from './science';
-import {canons, cercle, union, passage, justice} from './historic';
-import {diesseTower} from './diesseTower';
-import {harbour, harbourTrees} from './harbour';
+import {harbourTrees} from './harbour-place';
 import {harbourPilot} from './harbourPilot';
 import {harbourOverview, harbourRange} from './harbourOverview';
 import {phoneDetail} from './shared/phoneDetail';
 import {breakwater, breakwaterGround} from './breakwater';
-import {restaurant, cafebain, restaurantGrade} from './restaurant';
-import {galets} from './galets';
-import {stopSigns} from '../roads/streets';
-import {dupeyrou, levelDuPeyrou} from './dupeyrou';
-import {prison, banneret} from './prison';
-import {osterwald, levelQuay} from './osterwald';
-import {mah} from './mah';
-import {paintedDetails} from './paintedDetails';
-import {numa} from './numa';
-import {ville} from './ville';
-import {temple} from './temple';
-import {poste, portplace} from './poste';
-import {seyon} from './seyon';
-import {marche} from './marche';
-import {pavillon} from './pavillon';
-import {gare, quais, montee, stationGrade} from './gare';
-import {rouge} from './rouge';
-import {utopie, esplanade, gradeEsplanade} from './utopie';
-import {rivage} from './rivage';
-import {uni} from './uni';
-import {ofs} from './ofs';
-import {stade, playingSurface} from './stade';
-import {jardin} from './jardin';
-import {treille} from './treille';
-import {giratoires, junction} from './giratoires';
-import {hotelrue} from './hotelrue';
-import {avenue, premierMars} from './avenue';
-import {balcons} from './balcons';
-import {rochette} from './rochette';
-import {evole, evoleGrade} from './evole';
-import {vauseyon} from './vauseyon';
-import {chavannes, shopSigns} from './chavannes';
-import {hopital, faubourglac} from './faubourgs';
-import {regional, clos} from './west';
-import {coteau} from './vines';
-import {borel, levelBorel} from './borel';
-import {littorail} from './littorail';
-import {gradeLittorail} from '../moving/littorailRoute';
 import {depot} from './depot';
-import {godet} from './godet';
 
 // Build-time placement and live construction must use the same ground levels.
+// The places level their ground in the order of their file names.
 export function gradePlaces(g: Geography) {
- levelQuay(g);
- levelBorel(g);
- levelDuPeyrou(g);
- restaurantGrade(g);
  g.surfaceAreaIds!.add(50675603);
- gradeEsplanade(g);
- stationGrade(g);
- gradeUnderpasses(g.coreTerrain!);
- gradeTerreaux(g);
- evoleGrade(g);
- gradeLittorail(g.terrain);
  for (const id in own) own[id].grade?.(g);
+ gradeUnderpasses(g.coreTerrain!);
  return gradeStreets(g);
 }
-const makers: Record<string, Maker> = {
- cloister,
- halles,
- pury,
- harbour,
- dupeyrou,
- prison,
- banneret,
- osterwald,
- mah,
- numa,
- ville,
- temple,
- poste,
- portplace,
- seyon,
- marche,
- pavillon,
- gare,
- quais,
- rouge,
- utopie,
- esplanade,
- rivage,
- uni,
- ofs,
- stade,
- jardin,
- treille,
- giratoires,
- hotelrue,
- avenue,
- balcons,
- rochette,
- evole,
- vauseyon,
- chavannes
-};
-Object.assign(makers, {
- montee,
- hopital,
- faubourglac,
- regional,
- clos,
- coteau,
- borel,
- littorail,
- godet,
- restaurant,
- galets,
- cafebain
-});
-makers.ecluse = stopSigns;
-makers.bcn = bank;
-makers.latin = latin;
-makers.lemail = lemail;
-Object.assign(makers, {parcs, valangines});
-Object.assign(makers, {terreaux, nature, caves});
-Object.assign(makers, {ruechateau, puryest: marketDetails});
-Object.assign(makers, {pury13, tresor, croix, moulins, coq});
-Object.assign(makers, {
- dames,
- promenade,
- ethno,
- denis,
- piaget,
- pourtales,
- botanique,
- conservatoire,
- patinoires,
- funiculaire
-});
-Object.assign(makers, {
- suchard,
- vallon,
- minaret,
- viaduc,
- funichaumont,
- tourchaumont,
- palafitte,
- piscines,
- pierrebot,
- coudre
-});
-makers.portnid = nidDuCroPort;
-Object.assign(makers, {beaulac, casino, duerrenmatt, observatoire});
-Object.assign(makers, {canons, cercle, tourelle: union, passage, justice});
-makers.cadran = diesseTower;
 export const places = views;
 
-// A new place is one file, <id>-place.ts, and needs no line here. The places
-// above keep their order, which the prepared shapes depend on. The files
-// follow, sorted by name.
+// A place is one file, <id>-place.ts, and needs no line here. Its options
+// say the rest: see Place in shared/kit.ts. The files are read sorted by name.
 export const own: Record<string, Place> = {};
-export const preparedPlaces = [...staticPlaces];
+// The places whose shapes the build prepares. The others are built on the device.
+export const preparedPlaces: string[] = [];
+// The simple versions phones show from afar.
+const distantFacades: Record<string, Maker> = {};
 // Every place to build: those with a view, then those without.
 export const sites: {id: string; target: number[]}[] = [...places];
 const files = import.meta.glob<Place>('./*-place.ts', {eager: true, import: 'place'});
@@ -193,9 +37,7 @@ for (const file in files) {
  const id = file.slice(2, -9),
   place = (own[id] = files[file]);
  // Only the build runs this check.
- if (import.meta.env.SSR && (!place?.draw || makers[id]))
-  throw Error(file + (makers[id] ? ': this id is taken' : ': export a place with draw()'));
- makers[id] = place.draw;
+ if (import.meta.env.SSR && !place?.draw) throw Error(file + ': export a place with draw()');
  if (!place.live) preparedPlaces.push(id);
  if (place.target) sites.push({id, target: place.target});
  if (place.far) distantFacades[id] = place.far;
@@ -203,29 +45,12 @@ for (const file in files) {
 }
 export function makePlace(id: string, g: Geography) {
  const kit = new Kit(g);
- makers[id](kit);
+ own[id].draw(kit);
  return kit;
 }
-function signs(parent: Object3D, id: string, kit: Kit) {
- if (id === 'parcs') parent.add(paintedClock());
- if (id === 'chavannes') parent.add(shopSigns(kit));
- if (id === 'puryest' || id === 'halles') parent.add(shopLettering(kit, id));
- if (
-  id === 'mah' ||
-  id === 'rivage' ||
-  id === 'passage' ||
-  id === 'justice' ||
-  id === 'caves' ||
-  id === 'denis' ||
-  id === 'funiculaire' ||
-  id === 'patinoires' ||
-  id === 'suchard' ||
-  id === 'funichaumont' ||
-  id === 'coudre'
- )
-  parent.add(paintedDetails(id));
- const custom = own[id]?.signs;
- if (custom) parent.add(custom(kit));
+function signs(parent: Object3D, id: string, kit: Kit, night: {value: number}) {
+ const custom = own[id].signs;
+ if (custom) parent.add(custom(kit, night));
 }
 
 // Each generated place owns its merged meshes and sign textures. Keep the
@@ -366,7 +191,7 @@ function nearbyPlaces(
    }
    const kit = prepared ? new Kit(g, prepared) : makePlace(next.id, g),
     group = new Group();
-   signs(group, next.id, kit);
+   signs(group, next.id, kit, night);
    group.add(kit.build(next.id, night, pool));
    if (kit.close) {
     const fine = kit.close.build(next.id + ' fittings', night, pool);
@@ -415,7 +240,7 @@ export function createPlaces(
  buildings.add(yard);
  fine.push({group: yard, box: new Box3().setFromObject(yard), near: true});
  for (const view of sites) {
-  if (!makers[view.id]) continue;
+  if (!own[view.id]) continue;
   const start = performance.now();
   const baked = prepared?.[view.id];
   if (import.meta.env.VITE_PORT_PILOT === '1' && view.id === 'harbour') {
@@ -432,7 +257,7 @@ export function createPlaces(
   }
   const kit = baked ? new Kit(g, baked) : makePlace(view.id, g);
   const deferred = update && preparedPlaces.includes(view.id);
-  if (!deferred) signs(buildings, view.id, kit);
+  if (!deferred) signs(buildings, view.id, kit, night);
   trees.push(...kit.trees);
   if (kit.ground) roads.add(kit.ground.build(view.id + ' paving', night, pool));
   if (!deferred) {
@@ -446,9 +271,8 @@ export function createPlaces(
    fine.push({group, box: new Box3().setFromObject(group), near: true});
    buildings.add(group);
   }
-  if (view.id === 'stade') buildings.add(playingSurface(night));
-  if (view.id === 'giratoires') roads.add(junction(kit));
-  if (view.id === 'avenue') roads.add(premierMars(kit));
+  const sheet = own[view.id].sheet;
+  if (sheet) roads.add(sheet(kit));
   performance.measure('city-place-' + view.id, {start});
  }
  return (camera: PerspectiveCamera, maximum: boolean, moving: boolean, destination?: string, inMotion = false) => {

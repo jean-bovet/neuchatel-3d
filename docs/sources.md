@@ -208,6 +208,27 @@ Battieux heights, the upper Farel endpoint and the short Tivoli
 link (40704990) to meet the 456.40–456.46 m LN02 approach including
 the asphalt offset. The low Farel endpoint uses the district surface
 at 440.98 m LN02. The fitting script includes these adjustments.
+West of the bridge the network draws the junction: the Tivoli link is
+extended along the first 19.6 m of Rue du Clos-de-Serrières (157638320),
+past both street mouths, in the 7.5 m section of the bridge with 2.05 m
+pavements (`westApproach` in `westRoads.ts`). Its three added levels,
+456.34 to 456.60 m LN02, continue the approach and are approximations.
+Clos carries a grade over its first 30 m, 456.3 to 456.7 m LN02, read from
+the ground on either side: it fills a 1.2 m dip that the blend into the
+20 m grid left at the edge of the valley inset. The inset sheet leaves the
+link to the network.
+
+The low annex of the tower at the corner of Battieux and Clos
+(swissBUILDINGS3D 296F5884) is built into the slope, its flat roof level
+with the ground behind. The surveyed ground climbed to that roof across
+the annex, and the same blend left a pit up to 6 m deep between the annex
+and Battieux, so ground showed through both street walls. `annexBed` in
+`serrieresGrade.ts` holds the ground at street level under the annex and
+on its forecourt: the surveyed outline of the annex, the surveyed street
+levels of Battieux (459.86 to 456.33 m LN02 over its last 30 m) and
+456.6 m along Clos. The paved forecourt drawn there is an approximation;
+the aerial image shows the street itself on that ground, a few metres
+from the mapped centreline.
 
 Above that approach fit Rue des Battieux with Rue des Noyers (680511791),
 Chemin de la Justice (680511801 680511796) and the top of Rue de la
@@ -243,20 +264,96 @@ Where part of that grid is flat to within 8 cm
 inside a 20 m square, one pair of triangles covers it. Points along its sides
 move onto the straight line, which closes the cracks. Around the railway inserts, whose points lie at other
 spacings, upright pieces fill the slits (`rimGaps`). Beside a street more than 2 m lower, the drop moves towards
-the retaining face of the upper one. District insets apply the
+the retaining face of the upper one. On paths and steps the lower stretch of the same run, straight ahead (no
+more than 5% farther along the run than in a straight line), is not such a street: a steep stair or path keeps
+its own level across its strip, while the lower arm of a hairpin or the leg past a sharp corner still counts.
+Roads and tracks keep the plain rule. District insets apply the
+the retaining face of the upper one. A `shelf` under 1 m marks the top of a wall
+that this grid cannot hold: the ground nearer to that strip than to the lower
+street keeps the strip's level, the drop between them takes 0.35 m, and the
+20 m squares in reach of the strip are refined to 0.36 m. A way with several
+runs can list one shelf for each (`null` keeps the usual width). District insets apply the
 same grades over their own survey. Joining streets are graded until they meet
 the old ground within about 35 cm.
+
+A run stops at least 9 m from the edge of the model, the reach of its
+level strip and bank, so the edge keeps the heights that the regional
+ground meets. The last metres of a track that leaves the model keep the
+tilt of the 20 m grid: Chemin des Perrolets-Saint-Jean (47816680) and
+Chemin du Coq (121946658) are graded to 11 m from the edge. On way 51898912
+the grade now covers the whole length, and its older raised profile, which
+held the road up to 0.6 m above that ground between distant vertices, is
+removed. East of the Cadolles junction the mapped line of that way runs up
+to 4 m into the uphill bank for about 15 m, so the survey under it is not
+the road and the grade is an approximation there. The path that leaves it
+at local (247, −1323) starts its grade 10 m on, clear of the bend.
+
+The network draws a residential street 5.26 m wide with two 1.12 m
+pavements, whatever its real width. A lane between houses is narrower.
+`scripts/lane-widths.py` measures, every metre along a mapped residential
+way or living street, the distance from the centreline to the nearest wall
+of the building survey. Where walls stand inside the standard street for
+half the length or more, the way gets a `width` in `geography.json`: twice
+the distance that 95% of its length keeps clear, at least 2.5 m and at most
+the standard carriageway. Such a way is drawn that wide, with no pavements.
+The width is an approximation: it depends on how well the mapped line
+follows the middle of the lane, and one value serves the whole way. Chemin
+des Jardinets (43860208) and Chemin des Petits-Chênes (65401719) are 2.5 m
+wide, and the lower Rue Guillaume-Farel (374489773) also, although most of
+it is a little wider. Ways in the centre or within 20 m of it, bridges
+and tunnels keep the standard width, as do ways entering Bellevaux.
+In the western insets, the sheet and the network both read the same
+`width`, so they agree at the tile edge. The ground keeps its level
+shoulders to support adjoining paths. Cité-Suchard (374018698) measures
+4.3 m by this rule. Rue de la Coquemène (1192754907) keeps the full
+carriageway rounded to 5.3 m, without pavements. The upper Rue
+Guillaume-Farel (32795606) is a lane for part of its length only: the
+network carries its top on a raised approach to the Tivoli abutment,
+where its pavements are the retaining edge. Its `width` is therefore a
+run, `[[26, 105, 4.2]]`: start and end in metres along the way, from the
+first to the last metre with a wall inside the standard street, and the
+width measured over that run. Outside the run it keeps the standard
+street. The pavements stop where the run starts and the carriageway
+narrows over the next 3 m (`laneRuns.ts`), an approximation of where the
+kerbs end. A copy of the map with no `width`, or with a single number,
+is drawn as before.
 
 West of the centre Chemin de la Caille runs 5 to 12 m from the tracks. The
 2 m cutting grid keeps its level for 4 m on either side, then drops to the
 railway. Within 2.8 m of a track the railway level wins, so where the two are
-5 m apart the lower edge of the lane is still cut over about 30 m.
+5 m apart the ground under the lower edge of the lane is cut over about 30 m.
+The road (36136125) therefore carries a `rim` on its first 14 vertices, taken
+from the graded ground on its centreline and lowered where a straight line
+between two vertices would rise above it. At local (−1122, 282) and
+(−1139, 297) it is 7 and 10 cm higher instead, so the lane clears the ground
+between them. It holds the lane and footway level over the cut, on a
+retaining face that is an approximation of the wall. The grade now starts
+15 m from the junction with Rue des Poudrières, where the 20 m grid dipped the
+road 4 m beside the tunnel portal. West of local x = −1200 the tracks are 5 to
+7 m away and 1 to 2 m lower, with no cutting grid. A grade there raised the
+ground under the nearest track by up to 1.1 m, so that stretch keeps the 20 m
+grid, up to 1.2 m above the survey.
+
+Chemin des Grands Ras (61294455) is graded from where it enters the model
+to 26 m before its north-west junction. West of local x = −2200 the heights
+come from the 2021 swissALTI3D 2 m tile 2558-1206 (© swisstopo), sampled like
+the others. The last 26 m keep the 20 m grid, up to 1.0 m above the survey:
+three tracks fan out from that junction at different levels, and grading the
+approach tilted the nearest one. The first 20 m inside the southern edge of
+the model also keep the grid.
 
 Between local x = 2003 and 2088 Chemin des Mulets runs below garden walls
 that the 20 m grid blended into the lane, up to 2.7 m too high. The 2.5 m
 cutting grid follows a straight 8.2% grade there, within 10 cm of the
 surveyed centre, level for 5.5 m on either side. It returns to the
 existing bank over 1.5 m. The bank is an approximation of the walls.
+
+At the eastern roundabout of Route des Gouttes d’Or, near local (2715, −1722),
+the 20 m grid stood up to 2.5 m above the survey. The ring, its four arms and
+both carriageways west of it carry street grades, as does 40 m of the cycle
+path beside them (39360744), which lies inside the same refined squares. The
+ring keeps its surveyed rim. The western arm (866753924) no longer needs one.
+The banks beside the lanes are approximations.
 
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
@@ -369,9 +466,159 @@ bank at Amandiers, Maillefer and Tivoli. The Tivoli approach follows the
 and joins the east lip at 455.73 m. Both include 180 mm of additional
 rendering clearance when drawn. The channel and service bridge stay fixed.
 
+Ruelle Bonhomme (75239985) runs at the foot of the wall of Rue de
+Maillefer, 4.5 m from its centreline and 5 m lower. The path, the lower
+25 m of the steps above it (75239983) and the end of the service lane
+(42043526) carry grades. The path and the steps meet 29.7 m above the
+origin, because the survey cell there lies on a wall. Rue de Maillefer
+(30571428) holds its edge with a `rim` over its first nine vertices. The
+wall face under its pavement is schematic and stands about 1.5 m nearer
+the path than the surveyed wall. Its height is the survey difference
+between the road edge and the ground below. Faces deeper than 0.6 m
+under any pavement are drawn in one even grey, a schematic tone.
+
+Below Rue Caselle a footpath (1593960813) runs at the foot of a wall up to
+3.7 m high, 3 to 3.8 m from the mapped pavement above it (1543996331). The
+path carries a grade from its start. The first 50 m of the pavement and the
+link north of it (1593960797) carry a grade with a 0.6 m `shelf`, the top
+of the wall. Their heights are the survey 2 m towards the street, because
+the cells on their lines lie on the wall. The wall face is the ground
+itself, midway between path and pavement: about 1 m nearer the path than
+the surveyed wall, an approximation. The grade of Rue Caselle (1593960798)
+starts 10 m from the junction, and the service lane east of it (36288473)
+is graded over its first 30 m.
+Passage des Deurres (58442143) runs under the railway and the level
+ground beside it, near local (−2244, 537). The 2 m swissALTI3D surface
+shows the floor on either side: 77.3 m above the origin at the north
+portal, 77.1 to 77.2 in the pit south of it, then 79.8 after 10 m of the
+ramp (1218245307). The tunnel way, the first 10 m of the ramp and the
+path north of it (58442146) carry those grades with a `shelf` of 1.5 to
+2 m. The floor under the cover is interpolated between the portals, since
+the survey there shows the top. The four 20 m squares around the passage
+are refined to 0.95 m, a third of the grid around them (`narrow` in
+`groundCuts.ts`), because the 2.9 m grid cannot hold a floor 3 m wide, and
+so that the two meet point for point at their shared edge. The cover is drawn over 11.5 m, where the
+survey is level at the top, with its upper face 80.25 m above the origin,
+5 cm under the ballast. Its width of 3.2 m, its thickness, its walls and
+its railings are approximations, and so are the earth banks of the cut
+and the pit, which stand for walls. The clearance is about 2.2 m. The
+rail keeps the level it had within 1 cm, except over 8 m west of the
+passage where a dip of up to 18 cm, left by the wider grade of the north
+path, is gone. The short path from the pit to Rue des Deurres
+(1218245301) follows the bank where the steps are.
+
+The western 45 m of Quai Philippe-Suchard (40703678) carry a grade. So
+does the main road beside it (37323411) from 92 to 212 m, where the
+20 m grid carried a hump of up to 0.9 m. Its last 35 m keep the old
+ground towards the next junction.
+
+Passage du Temple (40703680) carries a grade whose second height, 9.3 m
+above the origin, is 0.4 m under the survey. Two gentler changes of slope
+keep the 2.9 m grid under the paving, where one sharper change showed
+through it.
+
+Escalier du Suchiez (36289633 36769819) carries grades, and its lower way
+lies in the Vauseyon inset. An inset shows its stairs in the aerial image
+only, except a stairway with a grade: the 2 m tile is then level for 3.4 m
+on either side of it, and the flights and their bedding are fitted there as
+elsewhere (`citySteps.ts`). The garden terraces and walls within about 7 m
+of the stairs are therefore approximations. The runs stop at the kerbs of
+Rue du Suchiez, which the stairs cross: the upper one 3 m before the
+shared node and the lower one 5 m after it, so the street keeps its own
+level. A second short run covers the top 10 m of the upper way. For the
+last 19 m the stairs run along the top of a wall above the car park, and
+the survey cells there mix the wall top and the yard 3.5 m below.
+East of the station yard (local x ≥ 1185), the Rue de Gibraltar ground
+insert takes the street grades first and shapes its own road over the
+result (`groundCuts.ts`). A grade carries on there wherever the insert
+keeps the ground it is given, and the insert's own road and planes still
+decide near them. The rest of that insert and the Grise-Pierre and
+Favarge inserts ignore street grades, as they were fitted without them.
+
+The footpath of Chemin de Bel-Air (32890566) is mapped along the foot of a
+retaining wall, above the railway bank, so the survey under the line is
+partly the wall: up to 5 m above the path. Its grade takes each height
+2 m to the right of the line in way order (north, on the path), with the
+same median as the others, and stops 5 m before the Gibraltar passage,
+where the insert's road sets the level. The level strip is 2.7 m on
+either side (`shelf`), so the wall face stands 1 to 3 m further south
+than the surveyed one and the bank below starts up to 2 m further north:
+both are approximations.
+The path is drawn inside the Bellevaux sheet as an `inset` path. The
+steps that leave it at local (1257, −1058) run obliquely through that
+strip for their first 8 m, where the lower street decides: they lie up
+to 3.4 m under the survey of the wall there, then rise in one face.
+Their upper leg (37808191, from 10.5 m) carries a grade with a 1.5 m
+strip. The lane that continues the side lane (386334771) carries a grade
+on its first 20 m.
+
 ## Old town streets
 
+The `width` values on pedestrian ways in geography.json are modelled
+distances in metres from one side to the other, centred on the OpenStreetMap
+centreline. `scripts/lane-widths.py` leaves them alone. For the
+old town, perpendicular sections at approximately 1.5 m intervals through
+swissBUILDINGS3D walls informed the widths. A single rounded value per way
+allows some overlap under façades. Short links and open junctions use
+estimates from adjoining streets. These are visual approximations, not
+surveyed public boundaries. The light stone finish follows Rue du Seyon.
+The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
+for terrain insets, steep approaches and clearance from the road sheets.
+On Chaudronniers, Neubourg, Fleury and Rocher the raised inset surface
+keeps the paving above creases in the terrain.
+
+At Rue de l’Écluse the inferred stone aprons extend under the painted kerb.
+The `pavingEnd` coordinates on Seyon and Moulins trim only the rendered
+approaches. They leave the mapped endpoints in place for routing. The central
+street sheet paints vehicle lanes and crossings over pedestrian surfaces.
+The staggered 42 × 26 cm blocks and variations in colour and joint width
+are an interpretation of the existing Seyon design.
+
+Rue du Seyon follows OpenStreetMap way 758400646. Above the bend, the paving
+spans approximately 12–14 m, based on cross sections between swissBUILDINGS3D
+walls and interpolated across junctions. Local knowledge confirms the paving
+continues uphill. The paired drains extend the lower street design with
+estimated offsets. The [street photograph in Tribune de Genève](https://www.tdg.ch/plus-de-trolleybus-dans-la-rue-du-seyon-les-samedis-832477130954)
+provides visual context only.
+
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
+
+## Pedestrians
+
+Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB
+2.0.18 and the [CC0 system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html).
+The fitted outfits use the casual, sports and formal system collections
+and shoes01 through shoes05. The hair includes bob01, bob02, braid01,
+long01, short01 through short04, ponytail01 and afro01. The models have
+individual face adjustments and a shared colour atlas. The viewer assigns
+one of 96 combinations of model, wardrobe, proportions and accessories
+by route ID and reuses that look across detail levels and camera changes.
+The design of recurring habits draws on Fawzi Itani’s
+[NPC Character Design in the AI Era](https://naavik.co/digest/npc-character-design-in-the-ai-era/).
+All gestures are authored locally and driven by simulation time.
+
+The swimmers wear full neoprene suits with contrasting panels and caps.
+Their movements use the timber deck axes and ladder positions from
+`src/places/galets-place.ts`. Swim lanes, dive timing, the water entry and
+return to the ladder are animated approximations. They convey no
+information about lake depth or suitable diving locations.
+
+The packed models are normalised to 1.72 m before individual scaling.
+They retain twelve game rig joints and two influences per vertex.
+Meshoptimizer 0.22 generated reduced triangle sets offline. The three
+levels share vertex attributes. The twelve walking models target 8,050,
+1,950 and 490 triangles respectively. The nearest meshes preserve the
+front of the face and the soles during simplification. The shared colour
+atlas is 1,536 × 1,728 pixels. Midrange and distant walkers are grouped
+by model and detail level in draws of up to four separate poses.
+Run `node scripts/check-residents.mjs`
+to check the pedestrian clearances and behaviour.
+
+Walking routes use the local OpenStreetMap pedestrian, footway and path
+centrelines. Approximate shop entrances, greetings, gathering places,
+daily activity and population counts are fictional. The collision checks
+use the projected swissBUILDINGS3D walls and selected Seyon fittings.
+They cannot account for every temporary object, stair or terrain edge.
 
 ## Rue des Terreaux
 
@@ -380,3 +627,24 @@ The lower lane and upper terrace interpolate the local survey heights separately
 The [Collège des Terreaux](https://eoren.ch/centre-scolaire/centre-des-terreaux/), [Muséum d’histoire naturelle](https://commons.wikimedia.org/wiki/File:MNHN_Neuchatel_001.jpg) and [Caves du Palais](https://grard.ch/projet/reconversion-caves-du-palais/) use the surveyed building volumes. The school footbridge, window layouts, museum banners and cellar façade are visual approximations. Reference photography by Éorén, Chandres ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) and Serge Grard is excluded from the build.
 
 The façade study uses stepped window surrounds, shutter slats and carved stone profiles to suggest depth over intact surveyed walls. The profiles, colours and surface weathering are visual approximations.
+
+### Centre-ville courtyard relief
+
+The 1,200 × 600 m window spans LV95 east 2560900–2562100, north
+1204300–1204900. The 1 m index is an estimate from the rendered city
+(including OpenStreetMap roads and swissBUILDINGS3D roofs) and the bundled
+swisstopo SWISSIMAGE centre crop. To regenerate, render a north-up orthographic
+view at 3600 × 1800 with vegetation and activity hidden. Replace only Central
+terrain and Outer terrain materials with opaque unlit magenta, retaining
+depth tests, road transparency and buildings. Run
+`python3 scripts/courtyards.py path-to-render.png` (Pillow, NumPy, SciPy).
+Do not publish the intermediate render. Four-neighbour connectivity yields
+212 patches of at least 25 m² and 1,057 smaller ones on the December 2026
+branch. These are visible surfaces, not cadastral parcels. Overhangs obscure
+some ground and canopy colour can suggest lawns on hard surfaces.
+Planting edges, flagstones and east-shore gravel are inferred finishes.
+References for the character of local spaces include the
+[city plan](https://static.mycity.travel/manage/uploads/8/58/641898/1/plan-de-ville.pdf),
+[Place Agota Kristof](https://www.neuchatelville.ch/medias/actualites/detail/une-place-centrale-de-la-ville-nommee-en-lhonneur-dagota-kristof)
+and [Jardin anglais](https://www.neuchatelville.ch/parcs-et-promenades/jardin-anglais).
+No reference photographs are included.

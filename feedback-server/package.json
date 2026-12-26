@@ -1,0 +1,11 @@
+{
+ "name": "neuchatel-3d-feedback",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "start": "node server.mjs"
+ },
+ "engines": {
+  "node": "22"
+ }
+}

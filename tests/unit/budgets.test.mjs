@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {budgets, withHeadroom, nextLimit, gate} from '../../scripts/budgets.mjs';
+import {budgets, withHeadroom, nextLimit, gate, gateLandmarks, landmarkTriangles} from '../../scripts/budgets.mjs';
 
 test('a new limit leaves at least half the headroom and never more', () => {
  for (const share of [0.02, 0.05])
@@ -55,4 +55,38 @@ test('an update never records a limit that the next check refuses', () => {
   if (value > cap) assert.match(problems.join(), /exceeds the approved cap/);
   else assert.deepEqual([problems, run(value, false, next).problems], [[], []], String(value));
  }
+});
+
+test('always-drawn landmark triangles are limited, and a failure names the landmarks that grew', () => {
+ const batch = triangles => ({batches: {solid: {indices: triangles * 3}}});
+ const header = Buffer.from(
+  JSON.stringify({
+   places: {tower: {...batch(900), close: batch(400), ground: batch(50)}, quay: batch(100), shed: batch(10)}
+  })
+ );
+ const pack = Buffer.concat([Buffer.alloc(4), header]);
+ pack.writeUInt32LE(header.length);
+ const triangles = landmarkTriangles(pack);
+ assert.deepEqual(triangles, {tower: [900, 400], quay: [100, 0], shed: [10, 0]});
+
+ let problems = [];
+ const recorded = gateLandmarks(triangles, undefined, true, problems);
+ assert.deepEqual(recorded, {limits: {'(all)': 1030, '(heaviest)': 915}, counts: {tower: 900, quay: 100, shed: 10}});
+ assert.equal(gateLandmarks(triangles, recorded, false, problems), recorded);
+ // Growth inside the limits rewrites nothing, so the recorded counts stay the reference.
+ assert.equal(gateLandmarks({...triangles, quay: [110, 0]}, recorded, true, problems), recorded);
+ assert.deepEqual(problems, []);
+
+ gateLandmarks({tower: [880, 420], quay: [300, 0], shed: [12, 0], mill: [40, 0]}, recorded, false, problems);
+ assert.equal(problems.length, 1);
+ assert.match(problems[0], /\(all\): 1232 exceeds 1030/);
+ assert.match(problems[0], /Grew the most[^\n]*: quay \+200 \(100 → 300\), mill \+40 \(new\), shed \+2 \(10 → 12\)\./);
+ assert.doesNotMatch(problems[0], /heaviest|tower/);
+
+ problems = [];
+ gateLandmarks({...triangles, tower: [950, 0]}, recorded, false, problems);
+ assert.match(
+  problems[0],
+  /\(all\): 1060 exceeds[^\n]*\n[^\n]*\(heaviest\): 950 exceeds 915[^\n]*\n[^\n]*: tower \+50 \(900 → 950\)\./
+ );
 });

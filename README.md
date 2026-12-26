@@ -57,7 +57,7 @@ npm run preview
 
 The tests run the built site in a browser and need a GPU. They also hold every file and a settled frame to the size and speed limits in `perf-budgets.json`. Serve `dist/` at the root of a domain.
 
-[Development notes](docs/development.md) cover all controls, the benchmarks, the limits and how to record the fly-through video. [Adding to the city](docs/contributing.md) says what you can add, which files to touch and what to measure.
+[Development notes](docs/development.md) cover all controls, the benchmarks, the limits and how to record the fly-through video. [Adding to the city](docs/contributing.md) says what you can add, which files to touch and what to measure. [Contributing](CONTRIBUTING.md) says how to report something or send a change.
 
 ## Inspiration
 

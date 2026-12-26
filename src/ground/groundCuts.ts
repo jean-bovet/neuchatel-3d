@@ -1,10 +1,25 @@
 import type {CameraGround} from './cameraGround';
 import {inside, outerHeight, sampleGrid, sampleHeight, type Geography, type TerrainGrid} from '../data/geography';
-import {cutting, eastCut, roadCuts, type RoadCut} from '../roads/rail';
-import {gradeCuts, hasGrade} from './streetGrades';
+import {cutting, eastCut, openPassage, roadCuts, type RoadCut} from '../roads/rail';
+import {gradeCuts, graded, hasGrade} from './streetGrades';
+
+// Squares where a graded cut is narrower than the 2.9 m grid can show, at
+// a third of it instead: the underpass of Passage des Deurres. Every point of
+// the squares around them is then one of theirs, so the shared edge is closed.
+// Each belongs to a passage, and is left out with it where the map holds no
+// floor for it.
+const narrow = [{way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43}];
+const passages = (g: Geography) => narrow.filter(t => openPassage(g, t.way));
 
 // Areas with a finer ground of their own.
-export const fineAreas = (g: Geography) => [g.coreTerrain, ...(g.districts ?? []), cutting, eastCut, ...roadCuts];
+export const fineAreas = (g: Geography) => [
+ g.coreTerrain,
+ ...(g.districts ?? []),
+ cutting,
+ eastCut,
+ ...roadCuts,
+ ...passages(g)
+];
 
 // Refined ground outside the detailed areas: along graded streets, then
 // the inserts in rail.ts.
@@ -16,7 +31,21 @@ export function groundCuts(g: Geography): RoadCut[] {
    (x, z) => (inside(g.coreTerrain!, x, z, -1) ? sampleHeight : outerHeight)(g, x, z, true),
    (x, z) => fine.some(t => t && inside(t, x, z))
   ),
-  ...roadCuts
+  // Their edge follows the squares around them, as outerHeight does.
+  ...passages(g).map(t => ({
+   ...t,
+   open: true,
+   grade: (x: number, z: number) =>
+    inside(t, x, z) ? graded(x, z, sampleGrid(g.terrain, x, z, true)) : outerHeight(g, x, z, true)
+  })),
+  // East of the station yard, the Rue de Gibraltar insert shapes its road
+  // over the street grades that enter it. The other inserts were fitted
+  // without them.
+  ...roadCuts.map(c =>
+   c.minX === 1070
+    ? {...c, grade: (x: number, z: number, h: number) => c.grade(x, z, x < 1185 ? h : graded(x, z, h))}
+    : c
+  )
  ];
 }
 

@@ -1,0 +1,11 @@
+{
+ "name": "neuchatel-3d-feedback-brake",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "start": "node brake.mjs"
+ },
+ "engines": {
+  "node": "22"
+ }
+}
