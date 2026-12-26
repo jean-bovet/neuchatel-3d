@@ -208,6 +208,27 @@ Battieux heights, the upper Farel endpoint and the short Tivoli
 link (40704990) to meet the 456.40–456.46 m LN02 approach including
 the asphalt offset. The low Farel endpoint uses the district surface
 at 440.98 m LN02. The fitting script includes these adjustments.
+West of the bridge the network draws the junction: the Tivoli link is
+extended along the first 19.6 m of Rue du Clos-de-Serrières (157638320),
+past both street mouths, in the 7.5 m section of the bridge with 2.05 m
+pavements (`westApproach` in `westRoads.ts`). Its three added levels,
+456.34 to 456.60 m LN02, continue the approach and are approximations.
+Clos carries a grade over its first 30 m, 456.3 to 456.7 m LN02, read from
+the ground on either side: it fills a 1.2 m dip that the blend into the
+20 m grid left at the edge of the valley inset. The inset sheet leaves the
+link to the network.
+
+The low annex of the tower at the corner of Battieux and Clos
+(swissBUILDINGS3D 296F5884) is built into the slope, its flat roof level
+with the ground behind. The surveyed ground climbed to that roof across
+the annex, and the same blend left a pit up to 6 m deep between the annex
+and Battieux, so ground showed through both street walls. `annexBed` in
+`serrieresGrade.ts` holds the ground at street level under the annex and
+on its forecourt: the surveyed outline of the annex, the surveyed street
+levels of Battieux (459.86 to 456.33 m LN02 over its last 30 m) and
+456.6 m along Clos. The paved forecourt drawn there is an approximation;
+the aerial image shows the street itself on that ground, a few metres
+from the mapped centreline.
 
 Above that approach fit Rue des Battieux with Rue des Noyers (680511791),
 Chemin de la Justice (680511801 680511796) and the top of Rue de la
@@ -280,10 +301,22 @@ follows the middle of the lane, and one value serves the whole way. Chemin
 des Jardinets (43860208) and Chemin des Petits-Chênes (65401719) are 2.5 m
 wide, and the lower Rue Guillaume-Farel (374489773) also, although most of
 it is a little wider. Ways in the centre or within 20 m of it, bridges
-and tunnels keep the standard width. So does a way that enters an inset
-tile, which draws it at the standard width: the upper Rue Guillaume-Farel
-(32795606) and Cité-Suchard (374018698) would otherwise qualify, and the
-first no longer met the Tivoli abutment when it was narrowed.
+and tunnels keep the standard width, as do ways entering Bellevaux.
+In the western insets, the sheet and the network both read the same
+`width`, so they agree at the tile edge. The ground keeps its level
+shoulders to support adjoining paths. Cité-Suchard (374018698) measures
+4.3 m by this rule. Rue de la Coquemène (1192754907) keeps the full
+carriageway rounded to 5.3 m, without pavements. The upper Rue
+Guillaume-Farel (32795606) is a lane for part of its length only: the
+network carries its top on a raised approach to the Tivoli abutment,
+where its pavements are the retaining edge. Its `width` is therefore a
+run, `[[26, 105, 4.2]]`: start and end in metres along the way, from the
+first to the last metre with a wall inside the standard street, and the
+width measured over that run. Outside the run it keeps the standard
+street. The pavements stop where the run starts and the carriageway
+narrows over the next 3 m (`laneRuns.ts`), an approximation of where the
+kerbs end. A copy of the map with no `width`, or with a single number,
+is drawn as before.
 
 West of the centre Chemin de la Caille runs 5 to 12 m from the tracks. The
 2 m cutting grid keeps its level for 4 m on either side, then drops to the

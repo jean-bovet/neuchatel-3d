@@ -225,5 +225,6 @@
  {"id":"soleil","area":"town","name":"Escalier du Soleil","eye":[-1833,121,6],"target":[-1842,118.5,-16],"fov":55,"hour":11},
  {"id":"suchiez","area":"town","name":"Escalier du Suchiez","eye":[-1702,128,12],"target":[-1727,100,-26],"fov":55,"hour":11},
  {"id":"jardinets","area":"town","name":"Chemin des Jardinets","eye":[-2385,128,222],"target":[-2397,105,250],"fov":55,"hour":11},
- {"id":"deurres","area":"town","name":"Passage des Deurres","eye":[-2226,87,563],"target":[-2243,78.5,538],"fov":55,"hour":14}
+ {"id":"deurres","area":"town","name":"Passage des Deurres","eye":[-2226,87,563],"target":[-2243,78.5,538],"fov":55,"hour":14},
+ {"id":"tivoli","area":"town","name":"Serrières · Tivoli","eye":[-1925,50,886],"target":[-1957,28,860],"fov":50,"hour":14}
 ]

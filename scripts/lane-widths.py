@@ -11,10 +11,16 @@ at least 2.5 m and at most the standard carriageway. The network draws such
 a way that wide and without pavements. The samples are counted along the whole
 way, so the result does not depend on how the way is cut into segments.
 
-Ways in or within 20 m of the centre, ways that enter an inset tile or cross
-one between two of their points (the tile draws them at the standard width,
-and both must agree at its edge),
+Ways in or within 20 m of the centre, ways entering the Bellevaux sheet,
 bridges, tunnels and ways without any length are left alone.
+
+The upper Rue Guillaume-Farel is a lane for part of its length only: at the
+top the network carries it on a raised approach to the Tivoli abutment, where
+its pavements are the retaining edge. Such a way gets a run instead of one
+number: `width` is then [[start, end, width]], in metres along the way, from
+its first to its last station with a wall inside the standard street, and
+the width is measured over that run alone. Outside the run it keeps the
+standard street.
 Run it after a change to the buildings or to the mapped roads; a second run
 changes nothing.
 """
@@ -31,7 +37,10 @@ from map_json import dumps
 STANDARD = dict(residential=(2.63, 1.12), living_street=(2.1, 1.12))
 NARROWEST = 1.25
 # districtNames in src/data/geography.ts.
-TILES = ('roulant', 'serrieres', 'vauseyon', 'bellevaux')
+TILES = ('bellevaux',)
+# Ways that are a lane for part of their length: the raised approach to the
+# Tivoli abutment in src/roads/network.ts keeps its standard street.
+RAISED = {32795606}
 folder = Path(__file__).resolve().parents[1] / 'public/data'
 manifest = json.loads((folder / 'buildings-manifest.json').read_text())
 # The posts that ground-walls.mjs adds under open roofs are not surveyed.
@@ -98,7 +107,14 @@ def main():
             continue
         half, walk = STANDARD[road['kind']]
         free = clearance(spots)
-        if (free < half + walk).mean() >= 0.5:
+        if road['id'] in RAISED:
+            tight = np.flatnonzero(free < half + walk)
+            if len(tight):
+                first, last = int(tight[0]), int(tight[-1])
+                width = round(2 * float(np.clip(np.quantile(free[first:last + 1], 0.05), NARROWEST, half)), 1)
+                road['width'] = [[first, last, width]]
+                print(road['id'], road['name'], road['width'])
+        elif (free < half + walk).mean() >= 0.5:
             road['width'] = round(2 * float(np.clip(np.quantile(free, 0.05), NARROWEST, half)), 1)
             print(road['id'], road['name'], road['width'])
     result = dumps(data)

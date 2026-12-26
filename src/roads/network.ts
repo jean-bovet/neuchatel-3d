@@ -10,7 +10,8 @@ import {centreKerbs} from './centreKerbs';
 import {centreGaps, centreApproach, onPourtalesSheet, centreSetbacks} from './centralRoads';
 import {undividedEast, noWalkEast, onMazelSheet, littoral} from './eastRoads';
 import {eastKerbs} from './eastKerbs';
-import {protectedWest, customWest, usinesApproach, sampleBridgeBank} from './westRoads';
+import {laneRuns} from './laneRuns';
+import {protectedWest, customWest, westApproach, sampleBridgeBank, tivoliLink, tivoliSection} from './westRoads';
 
 type Road = Geography['roads'][number];
 type Arm = {angle: number; way: Way; at: number; dir: number};
@@ -24,6 +25,7 @@ type Way = {
  cuts: number[][][];
  gaps: number[];
  breaks: Set<number>;
+ lanes?: number[][];
 };
 type Point = {
  x: number;
@@ -96,7 +98,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  const paving = new Pavements();
  // Carry both approaches to the Tivoli abutment above the valley floor.
  const excluded = (r: Road, x: number, z: number) =>
-  (r.id === 157637741 && z > 825) || (r.id === 32795606 && z < 875)
+  (r.id === 157637741 && z > 825) || (r.id === 32795606 && z < 875) || r.id === tivoliLink
    ? false
    : onPourtalesSheet(r.id!, z) || (!protectedWest.has(r.id!) && g.districts?.some(t => inside(t, x, z, 3)));
  for (const source of g.roads) {
@@ -105,8 +107,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const road =
    source.id === 865754561
     ? {...source, points: source.points.slice(0, -1)}
-    : source.id === 158080366
-      ? usinesApproach(source)
+    : source.id === 158080366 || source.id === tivoliLink
+      ? westApproach(source)
       : centreApproach(source);
   const {points, kind, id} = road;
   if (!id || points.length < 2 || (road.bridge && road.bridge !== 'no') || hiddenTunnel(road)) continue;
@@ -117,9 +119,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const avenue = id === 39727171 || id === 974776889;
   // Belleroche is a single lane on a ledge only 4.76 m from Gibraltar.
   // A lane between houses carries its measured width (lane-widths.py).
+  // A way that is a lane for part of its length carries runs (laneRuns).
+  const lane = typeof road.width === 'number' ? road.width : undefined;
   const width =
-   id === 386334774 || road.width
-    ? (road.width ?? 3.1) / 2
+   id === 386334774 || lane
+    ? (lane ?? 3.1) / 2
     : avenue
       ? 3.1
       : major
@@ -140,7 +144,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const walk =
    closed ||
    id === 386334774 ||
-   road.width ||
+   lane ||
    noWalkEast.has(id) ||
    protectedWest.has(id) ||
    (!major && !/^(residential|living_street)$/.test(kind))
@@ -164,6 +168,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   };
   // Taper from the 13.6 m painted avenue to the narrower Faubourg du Lac junction.
   if (id === 321474664) way.offset[0] = way.offset[0].map(v => (v * 6.8) / width);
+  // The Tivoli link keeps the section of its bridge past both street mouths.
+  if (id === tivoliLink) Object.assign(way, tivoliSection, {offset: roadOffsets(points, tivoliSection.width)});
   ways.set(id, way);
   points.forEach(([x, z], i) => {
    const key = String(points[i]),
@@ -175,6 +181,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    }
    nodes.set(key, arms);
   });
+  laneRuns(way, nodes, roadOffsets);
  }
  // The road approaches meet the short overpass at the original rim,
  // not the newly resolved railway floor beneath the deck.
@@ -304,6 +311,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  }
  for (const w of ways.values()) {
   const {road, dist, breaks, gaps} = w;
+  const inLane = (d: number) => !!w.lanes?.some(([a, b]) => d > a && d < b);
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
   const crease = road.id === 40189254 || road.id === 706206931 || littoral.has(road.id!);
@@ -350,8 +358,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    for (const p of samples) {
     if (p.rim === undefined || p.taper !== undefined || joins.has(p.d)) continue;
     const edge = Math.max(level(flank(p, 1)), level(flank(p, -1))) - 0.115;
-    if (edge <= p.rim + 0.2) continue;
-    p.rim = Math.min(edge - 0.2, surface(p) - 0.115 + 0.8, p.rim + 1.5);
+    // A lane has no kerb to take that rise.
+    const rise = inLane(p.d) ? 0 : 0.2;
+    if (edge <= p.rim + rise) continue;
+    p.rim = Math.min(edge - rise, surface(p) - 0.115 + 0.8, p.rim + 1.5);
    }
    // Limit the added height from both approaches. Preserve survey
    // grades where the road itself is steeper than this transition.
@@ -456,7 +466,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      connected = false;
      continue;
     }
-    if (!w.walk || (road.id === 86127843 && d > dist.at(-2)!)) {
+    if (!w.walk || (road.id === 86127843 && d > dist.at(-2)!) || inLane(d)) {
      const edge = (p: Point) => {
       const a = flank(p, s),
        h = surface(a),
@@ -466,6 +476,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      const a = edge(p),
       b = edge(q);
      if (Math.max(a[6], b[6]) > 0.3) banks.push(a, b);
+     if (connected) paving.breakPath();
+     connected = false;
      continue;
     }
     if (!connected) curb(flank(p, s), w.walk, false);

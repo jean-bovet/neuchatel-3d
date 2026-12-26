@@ -1,6 +1,6 @@
 import {cityJson} from './cityData';
 import {graded, hasWall, indexGrades} from '../ground/streetGrades';
-import {channelBed, channelInset} from '../places/serrieresGrade';
+import {annexBed, channelBed, channelInset} from '../places/serrieresGrade';
 export const ORIGIN = [2561200, 1204500, 429] as const;
 export interface Geography {
  hill?: TerrainGrid;
@@ -35,6 +35,8 @@ export async function loadDistricts(
     if (weight < 1) h = h * weight + (429 + sampleGrid(g.terrain, x, z, true)) * (1 - weight);
     tile.heights[i] = 429 + (weight ? graded(x, z, h - 429) : outerHeight(g, x, z, true));
    });
+   // After the blend into the outer grid, which is what dug the forecourt.
+   if (name === 'serrieres') annexBed(tile);
    return {...tile, name};
   })
  );
@@ -60,7 +62,8 @@ export interface Geography {
   rim?: number[];
   grade?: number[][];
   shelf?: number | (number | null)[];
-  width?: number;
+  // One width for the whole way, or runs: start, end and width in metres.
+  width?: number | number[][];
   kind: string;
   bridge?: string;
   tunnel?: string;

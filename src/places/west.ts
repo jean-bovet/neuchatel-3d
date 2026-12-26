@@ -2,6 +2,7 @@ import {roadCanvas} from '../app/phone';
 import {type Geography} from '../data/geography';
 import {type Kit, type XY, iron, cream} from './shared/kit';
 import {mappedSheet} from '../roads/streets';
+import {tivoliJoint, tivoliSection} from '../roads/westRoads';
 import {front, sash} from './shared/craft';
 
 type Path = number[][];
@@ -89,14 +90,14 @@ const closAxis: XY[] = [
  [-2029.1, 890.77],
  [-2006.05, 882.42],
  [-1977.98, 871.41],
- [-1963.41, 865.84],
- [-1958.09, 863.52],
- [-1951.18, 859.93]
+ // The network draws the junction east of tivoliJoint. Over the last 6 m
+ // the sheet widens to the section of the bridge.
+ [-1974.62, 870.12]
 ];
 export function westStreets(g: Geography) {
  grade(g, upper.slice(1, 10), [11.95, 11.67, 11.03, 10.56, 10.23, 9.59, 9.14, 8.8, 8.48], 5.1);
  grade(g, lower, [10.56, 10.49, 4.86, 4.29], 4.8);
- // The last 7.8 m of Clos are already on the raised Tivoli abutment.
+ // The network draws the first 19 m of Clos, with the Tivoli junction.
  for (const id of [43141412, 27654156, 962056970, 1541266537, 157638320]) g.surfaceAreaIds?.add(id);
  const {canvas, line, ctx} = drawing(-570, -42, 268, 172, 6);
  // Workshop courtyard below the Régional apartments.
@@ -185,6 +186,26 @@ export function westStreets(g: Geography) {
  s.line(closAxis.slice(1), 13.8, '#9e998f');
  s.line(closAxis.slice(1), 7.26, '#d4cbb9');
  s.line(closAxis.slice(1), 6.82, '#67696c');
+ const [x, z] = closAxis.at(-1)!,
+  dx = (tivoliJoint[0] - x) / 6,
+  dz = (tivoliJoint[1] - z) / 6;
+ for (const [from, to, color] of [
+  [6.9, tivoliSection.width + tivoliSection.walk, '#9e998f'],
+  [3.63, tivoliSection.width + 0.22, '#d4cbb9'],
+  [3.41, tivoliSection.width, '#67696c']
+ ] as const) {
+  s.ctx.fillStyle = color;
+  s.ctx.beginPath();
+  // Start just inside the stroke so no seam shows at its butt end.
+  for (const [t, w] of [
+   [-0.3, from],
+   [6, to],
+   [6, -to],
+   [-0.3, -from]
+  ])
+   s.ctx.lineTo(x + t * dx - w * dz, z + t * dz + w * dx);
+  s.ctx.fill();
+ }
  s.line(
   [
    [-2117.1, 977.2],

@@ -6,7 +6,7 @@ import {Pavements} from '../roads/pavements';
 import {westRoads} from '../roads/westRoads';
 import {crossingRamp} from '../roads/crossings';
 
-type Street = {points: number[][]; width: number; walk: number};
+type Street = {points: number[][]; width: number; walk: number; lane?: number};
 type Bounds = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth'>;
 // OSM crossing nodes on Maillefer, Port-Roulant, Martenet and Tivoli.
 // Approximate outward bearings in the east/south plane from SWISSIMAGE.
@@ -125,6 +125,7 @@ export function gradeStreets(g: Geography) {
     const service = r.kind === 'service';
     streets.push({
      points: r.points,
+     lane: typeof r.width === 'number' ? r.width : undefined,
      width: service ? 3.4 : r.id === 866038021 ? 7.4 : avenue ? 6 : 5.26,
      walk: service ? 0 : avenue ? 1.35 : 1.12
     });
@@ -144,6 +145,12 @@ export function gradeStreets(g: Geography) {
      }
    }
   grade(tile, streets);
+  // Keep the existing level shoulders under adjoining paths and bridge approaches.
+  for (const street of streets)
+   if (street.lane) {
+    street.width = street.lane;
+    street.walk = 0;
+   }
   plans.push({name, tile, streets, bounds, openings});
  }
  for (const t of g.districts!) {

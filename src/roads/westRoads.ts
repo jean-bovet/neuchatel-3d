@@ -82,6 +82,21 @@ export function usinesApproach(r: Geography['roads'][number]) {
  return end < 1 ? r : {...r, points: [...r.points.slice(0, end + 1), usinesJoint]};
 }
 
+// West of the Tivoli bridge the short link (40704990) carries on along the
+// first metres of Rue du Clos-de-Serrières (157638320), past the mouths of
+// Rue des Battieux and Rue Guillaume-Farel, in the section of the bridge.
+// The network then rounds all four corners. The Clos sheet starts at the joint.
+export const tivoliLink = 40704990;
+export const tivoliSection = {width: 3.75, walk: 2.05};
+export const tivoliJoint = [-1969.01, 867.98];
+export function westApproach(r: Geography['roads'][number]) {
+ if (r.id !== tivoliLink) return usinesApproach(r);
+ if (r.points.length !== 2) return r;
+ const points = [...r.points, [-1958.09, 863.52], [-1963.41, 865.84], tivoliJoint];
+ // Without surveyed levels, as in an older copy of the map, it follows the ground.
+ return r.rim?.length === 2 ? {...r, points, rim: [...r.rim, 27.34, 27.45, 27.6]} : {...r, points};
+}
+
 // The last metres beside the Pont Noir and Louis-Perrier decks cross
 // steep triangles in the river banks. Follow them up to the deck edge.
 export function sampleBridgeBank(id: number, length: number, breaks: Set<number>) {
@@ -98,7 +113,9 @@ export function sampleBridgeBank(id: number, length: number, breaks: Set<number>
 
 export function westRoads(name: string, r: Geography['roads'][number]): boolean {
  const origin = origins[name];
- if (!origin || r.id === undefined || r.id === 158080366 || protectedWest.has(r.id)) return false;
+ // The network alone draws the Tivoli link, on its abutment.
+ if (!origin || r.id === undefined || r.id === 158080366 || r.id === tivoliLink || protectedWest.has(r.id))
+  return false;
  if ((r.bridge && r.bridge !== 'no') || (r.tunnel && r.tunnel !== 'no')) return false;
  if (!/^(primary|secondary|tertiary|residential|living_street|unclassified|service)$/.test(r.kind)) return false;
  // A way can pass through both Roulant and Vauseyon. Test each segment,
