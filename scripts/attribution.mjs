@@ -28,6 +28,8 @@ for (const [root, pattern] of [
   // The diagnostics panel, its timing controls, the welcome note and the
   // feedback form contain no map inputs.
   if (root === 'src' && /^app\/(performance|firstDraw|switches|welcome|feedback)\.ts$/.test(name)) continue;
+  // Rig angles and GPU instancing contain no mapped coordinates.
+  if (root === 'src' && /^moving\/(residentPoses|residentRig|crowdBatch)\.ts$/.test(name)) continue;
   if (/\.(png|bin)$/.test(name)) {
    if (/^(courtyards|shore-distance|hill-heights|distant-water-mask|hill-paving)\./.test(name))
     inputs[path] = {base64: readFileSync(path, 'base64')};

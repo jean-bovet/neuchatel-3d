@@ -20,7 +20,6 @@ import {inside} from '../data/geography';
 import {centreImagery, cityImagery, cityPhoto} from './centreImagery';
 import {sampleHeight, type Geography, type TerrainGrid} from '../data/geography';
 export function createTerrain(g: Geography, ground: CameraGround, plants: Planting, wake: () => void) {
- const detail = courtyardDetail(ground, wake);
  const group = new THREE.Group();
  const districts = new Map<TerrainGrid, THREE.BufferGeometry>();
  const texture = cityImagery();
@@ -30,12 +29,14 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  const rochette = cityPhoto('/data/rochette.webp');
  const gare = cityPhoto('/data/gare.jpg');
  const cover = greenMask(g, plants);
+ const detail = courtyardDetail(ground, wake, cover);
  // onBeforeCompile uniforms aren't enumerable on MeshStandardMaterial.
  group.userData.groundCover = cover;
- group.userData.courtyards = detail.texture;
+ group.userData.courtyards = detail.sampler;
  function finish(surface: THREE.MeshStandardMaterial, photos: string) {
   surface.onBeforeCompile = s => {
-   s.uniforms.courts = {value: detail.texture};
+   s.uniforms.courts = detail.sampler;
+   s.uniforms.courtReady = detail.ready;
    s.uniforms.cover = {value: cover};
    s.uniforms.gare = {value: gare};
    s.uniforms.evole = {value: evole};
@@ -56,7 +57,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     groundCover +
     rives +
     varyings +
-    'uniform sampler2D courts,cover,centre,gare,evole,rochette;\n' +
+    'uniform bool courtReady;uniform sampler2D courts,cover,centre,gare,evole,rochette;\n' +
     s.fragmentShader.replace(
      '#include <map_fragment>',
      '#include <map_fragment>\n' + photos + vegetatedGround + courtFinish
@@ -339,9 +340,24 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    // The switchbacks and the approach to the footbridge cross sharp
    // changes in grade along AND across the path. Sample the actual ground
    // triangles every 35 cm along and ~40 cm across, sharing adjacent edges.
+   // Retain the four crossfall samples on widened streets. Their 4 m
+   // terrain grid needs fewer rows than a steep switchback.
    const across = path?.fine ? 4 : 1;
    const steps = Math.ceil(
-    length / (path?.fine ? 0.35 : path?.inset ? 1 : approach ? 2 : local || path?.cycle ? 3.1 : levelled ? 2 : 10)
+    length /
+     (road.halfWidth
+      ? 1.2
+      : path?.fine
+        ? 0.35
+        : path?.inset
+          ? 1
+          : approach
+            ? 2
+            : local || path?.cycle
+              ? 3.1
+              : levelled
+                ? 2
+                : 10)
    );
    let previous = -1;
    const l = (length - head - tail) / steps;

@@ -6,11 +6,12 @@ import {phone} from '../app/phone';
 // The terrain itself fills narrow seams and is the distant level of detail.
 // The mask stores surface type, never photographed shadows or parked cars.
 export const courtFinish = `
+ float rangeCourt=distance(cameraPosition,vec3(metres.x,courtHeight,metres.y));
  vec2 uvCourt=(metres+vec2(300.,400.))/vec2(1200.,600.);
- if(all(greaterThan(uvCourt,vec2(0.)))&&all(lessThan(uvCourt,vec2(1.)))){
+ if(courtReady&&rangeCourt<165.&&all(greaterThan(uvCourt,vec2(0.)))&&all(lessThan(uvCourt,vec2(1.)))){
   vec2 surfaces=texture2D(courts,uvCourt).rg;
   // Roof overhangs hide strips of land from a vertical survey.
-  float paved=smoothstep(.15,1.,courtHeight);
+  float paved=smoothstep(.15,1.,courtHeight)*(1.-smoothstep(105.,165.,rangeCourt));
   vec2 slab=metres*2.;
   vec2 gap=min(fract(slab),1.-fract(slab));
   float joint=1.-smoothstep(.008,.025+pixel,min(gap.x,gap.y));
@@ -21,22 +22,35 @@ export const courtFinish = `
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,smoothstep(.42,.58,surfaces.r)),paved);
  }`;
 
-export function courtyardDetail(ground: CameraGround, wake: () => void) {
+export function courtyardDetail(ground: CameraGround, wake: () => void, fallback: T.Texture) {
  const width = 1200,
-  height = 600,
-  field = new Uint8Array(width * height * 2);
- const texture = new T.DataTexture(field, width, height, T.RGFormat);
- texture.minFilter = texture.magFilter = T.LinearFilter;
- const material = new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide, roughness: 1});
- litGround(material);
- const mesh = new T.Mesh(new T.BufferGeometry(), material);
- mesh.name = 'Courtyard relief';
- mesh.receiveShadow = true;
- mesh.visible = false;
- let cells: Uint8Array | undefined,
-  lastX = NaN,
-  lastZ = NaN;
- new T.ImageLoader().load('/data/courtyards.png', image => {
+  height = 600;
+ // Share the ground sampler until the camera approaches the centre.
+ const sampler = {value: fallback},
+  ready = {value: false};
+ let loading = false,
+  field: Uint8Array;
+ function load() {
+  loading = true;
+  new T.ImageLoader().load(
+   '/data/courtyards.png',
+   image => {
+    field = new Uint8Array(width * height * 2);
+    const texture = new T.DataTexture(field, width, height, T.RGFormat);
+    texture.minFilter = texture.magFilter = T.LinearFilter;
+    decode(image, field);
+    texture.needsUpdate = true;
+    sampler.value = texture;
+    ready.value = true;
+    wake();
+   },
+   undefined,
+   () => {
+    console.warn('Courtyard details unavailable');
+   }
+  );
+ }
+ function decode(image: HTMLImageElement, field: Uint8Array) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -65,12 +79,25 @@ export function courtyardDetail(ground: CameraGround, wake: () => void) {
     field[j] = (tmp[j - stride] + 2 * tmp[j] + tmp[j + stride]) / 4;
    }
   }
-  texture.needsUpdate = true;
-  wake();
- });
+ }
+ const material = new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide, roughness: 1});
+ litGround(material);
+ const mesh = new T.Mesh(new T.BufferGeometry(), material);
+ mesh.name = 'Courtyard relief';
+ mesh.receiveShadow = true;
+ mesh.visible = false;
+ let cells: Uint8Array | undefined,
+  lastX = NaN,
+  lastZ = NaN;
  // Only rebuild when crossing a four-metre tile. The apron keeps the
  // moving edge of the detail outside the immediate walking view.
  function update(eye: T.Vector3) {
+  if (
+   !loading &&
+   Math.hypot(Math.max(-300 - eye.x, eye.x - 900, 0), Math.max(-400 - eye.z, eye.z - 200, 0), Math.max(0, eye.y - 95)) <
+    190
+  )
+   load();
   if (!cells) return;
   const cx = Math.round(eye.x / 4) * 4,
    cz = Math.round(eye.z / 4) * 4,
@@ -154,5 +181,5 @@ export function courtyardDetail(ground: CameraGround, wake: () => void) {
   mesh.geometry.dispose();
   mesh.geometry = geometry;
  }
- return {texture, mesh, update};
+ return {sampler, ready, mesh, update};
 }

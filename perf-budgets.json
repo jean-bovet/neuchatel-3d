@@ -112,7 +112,7 @@
    "places/roofs.webp": 15635,
    "share.jpg": 199077,
    "whats-new.html": 4140,
-   "whats-new.json": 7860,
+   "whats-new.json": 8490,
    "(total)": 101927214,
    "assets/residents.bin": 950000,
    "assets/residents.webp": 150000,
@@ -309,8 +309,7 @@
     "data/shore-distance.json",
     "data/toits.webp",
     "data/vauseyon.webp",
-    "index.html",
-    "data/courtyards.png"
+    "index.html"
    ],
    "limits": {
     "files": 42,
@@ -358,8 +357,7 @@
     "phone/data/roulant.webp",
     "phone/data/serrieres.webp",
     "phone/data/toits.webp",
-    "phone/data/vauseyon.webp",
-    "data/courtyards.png"
+    "phone/data/vauseyon.webp"
    ],
    "limits": {
     "files": 41,
