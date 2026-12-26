@@ -116,9 +116,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const major = /^(primary|secondary|tertiary)$/.test(kind);
   const avenue = id === 39727171 || id === 974776889;
   // Belleroche is a single lane on a ledge only 4.76 m from Gibraltar.
+  // A lane between houses carries its measured width (lane-widths.py).
   const width =
-   id === 386334774
-    ? 1.55
+   id === 386334774 || road.width
+    ? (road.width ?? 3.1) / 2
     : avenue
       ? 3.1
       : major
@@ -139,6 +140,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const walk =
    closed ||
    id === 386334774 ||
+   road.width ||
    noWalkEast.has(id) ||
    protectedWest.has(id) ||
    (!major && !/^(residential|living_street)$/.test(kind))

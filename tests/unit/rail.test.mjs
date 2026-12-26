@@ -2,7 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {railBeds, platformAxes, stationAngle, railCut, eastCut, rimHeight, roadOffsets} from '../../src/roads/rail.ts';
+import {
+ railBeds,
+ platformAxes,
+ stationAngle,
+ railCut,
+ eastCut,
+ rimHeight,
+ roadOffsets,
+ hiddenTunnel,
+ openPassage
+} from '../../src/roads/rail.ts';
 import {itinerary, service} from '../../src/moving/trainRoute.ts';
 
 test('east yard sidings join their through ways at interior nodes', () => {
@@ -342,4 +352,34 @@ test('both original eastern spans cross the surveyed bank without gaps', () => {
    assert.ok(j === 0 || j === 9 ? Math.abs(clearance - 0.065) < 0.001 : clearance > 0.06);
   }
  }
+});
+
+test('Passage des Deurres opens only where the map holds its floor grade', () => {
+ const g = JSON.parse(readFileSync(new URL('../../public/data/geography.json', import.meta.url)));
+ const id = 58442143,
+  way = g.roads.find(r => r.id === id);
+ // A copy of the map saved by an earlier version holds the way without its grade.
+ const earlier = {...g, roads: g.roads.map(r => (r === way ? {...r, grade: undefined, shelf: undefined} : r))};
+ // Ground cut 3 m deep at the passage. The bed's sides rest on the cover,
+ // 5 cm under the ballast, or hang down to the ground when there is none.
+ const sides = map => {
+  const positions = [],
+   found = [];
+  railBeds(
+   map,
+   {height: (x, z) => (Math.hypot(x + 2243.4, z - 537) < 3 ? 37 : 40)},
+   {positions, indices: [], edges: [], colors: []},
+   roadOffsets
+  );
+  for (let i = 0; i < positions.length; i += 3)
+   if (Math.abs(positions[i] + 2243.4) < 3 && Math.abs(positions[i + 2] - 537) < 3) found.push(positions[i + 1]);
+  return found;
+ };
+ assert.ok(way.grade && !hiddenTunnel(way) && openPassage(g, id));
+ assert.ok(sides(g).length >= 4 && sides(g).every(y => y > 41));
+ assert.ok(hiddenTunnel(earlier.roads.find(r => r.id === id)) && !openPassage(earlier, id));
+ assert.ok(sides(earlier).some(y => Math.abs(y - 37.065) < 1e-6));
+ // The other open passages never depended on a grade.
+ for (const r of g.roads)
+  if (r.tunnel === 'yes' && r.id !== id) assert.equal(hiddenTunnel(r), hiddenTunnel({...r, grade: undefined}));
 });

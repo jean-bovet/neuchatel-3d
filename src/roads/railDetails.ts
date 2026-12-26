@@ -2,7 +2,7 @@ import * as T from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
-import {clearance, hiddenTunnel, stationAngle, type Section} from './rail';
+import {clearance, hiddenTunnel, openPassage, stationAngle, type Section} from './rail';
 
 type Point = [number, number, number];
 type Way = {id: number; points: number[][]};
@@ -338,6 +338,21 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    10,
    -6.5
   );
+  // Passage des Deurres, under the track and the ground beside it, where
+  // the map holds its floor.
+  if (openPassage(g, 58442143))
+   underpass(
+    [
+     [-2241.5, 543.3],
+     [-2238.8, 541.6],
+     [-2244.8, 531.8],
+     [-2247.5, 533.5]
+    ],
+    80.25,
+    76.5,
+    2.5,
+    -1.5
+   );
   // Passerelle du Millénaire. The mapped link includes the landings.
   // Approximate the glass parapet by its metal rails and fine uprights.
   const walk: Frame = (u, h, d) => [

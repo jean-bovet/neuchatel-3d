@@ -205,7 +205,9 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - A street in a graded sheet: one `district(...)` line in `bellevaux.ts`, with the name, the OpenStreetMap way ids and the bounds.
 - A street in a western inset: nothing, `westRoads.ts` picks its ways. Exceptions go in `customWest` and `protectedWest`.
 - A street elsewhere: nothing, the network derives its width and footway from the mapped kind. Corrections go in the per-way lists of `centralRoads.ts` and `eastRoads.ts`.
+- A lane between houses: nothing. After a change to the buildings or to the mapped roads, run `python scripts/lane-widths.py`, which gives each such way its `width` in `geography.json` ([source notes](sources.md)). The network then draws it that wide, with no pavements.
 - A street that tilts or misses its surveyed level on the 20 m grid: add a `grade` to its ways in `geography.json` ([source notes](sources.md)), and to joining streets until they meet the old ground. No code is needed. Keep grades at least 10 m away from the centre grid, decks and railway cuttings.
+- A path at the foot of a wall, under 4 m from the pavement above: grade both, and give the upper one a `shelf` under 1 m ([source notes](sources.md)). Each 20 m square in its reach then holds 3,249 ground points instead of 64, so use it only along the wall.
 - A new graded sheet: also add its name and mask size to `sizes` in `tests/browser/check-performance.mjs`.
 - A new inset tile: `python scripts/district.py NAME x z w h` (x and z must be 10 more than a multiple of 20, w and h multiples of 20; the western road selection expects 380 × 280 m), the name in `districtNames` in `src/data/geography.ts`, an aerial image `public/data/NAME.webp`, and an entry in `origins` in `westRoads.ts`.
 - Crossings: `scripts/crossings.py` prints `src/roads/crossingData.ts` from a map extract kept outside the project. Its `surveyed` table holds the rows measured on the orthophoto, where the centreline gave the wrong angle or place. A footway mapped as a crossing is not proof of paint: check the bars on the orthophoto before drawing any.
@@ -275,6 +277,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 
 - Some parcels are recognised by the exact coordinates of their first corner. A data refresh that moves that corner silently loses the detail.
 - Paths inside an inset tile are skipped unless marked `inset`.
+- Stairs inside an inset tile are skipped unless they carry a `grade`, which levels the tile under them.
 - Stairs keep a plain landing where there is not enough clear ground.
 - The green mask must not clear land above tunnels.
 - Rail beds treat a few ways as covered and keep the station bed clear. `tests/unit/rail.test.mjs` guards the joins, the street cuts and the gaps.

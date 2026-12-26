@@ -1,4 +1,10 @@
 [
+ {"date":"2026-12-26","view":"deurres","en":"Passage des Deurres underpass","fr":"Passage sous-voie des Deurres","de":"Unterführung Les Deurres","it":"Sottopasso delle Deurres"},
+ {"date":"2026-12-26","view":"suchiez","en":"Suchiez steps","fr":"Escalier du Suchiez","de":"Suchiez-Treppe","it":"Scalinata del Suchiez"},
+ {"date":"2026-12-26","view":"soleil","en":"Escalier du Soleil steps","fr":"Marches, escalier du Soleil","de":"Stufen am Escalier du Soleil","it":"Gradini, Escalier du Soleil"},
+ {"date":"2026-12-26","view":"belair","en":"Bel-Air footpath","fr":"Sentier de Bel-Air","de":"Fussweg Bel-Air","it":"Sentiero di Bel-Air"},
+ {"date":"2026-12-26","view":"caselle","en":"Path below Rue Caselle","fr":"Sentier sous la rue Caselle","de":"Weg unter der Rue Caselle","it":"Sentiero sotto Rue Caselle"},
+ {"date":"2026-12-26","view":"jardinets","en":"Narrow lanes between houses","fr":"Ruelles entre les maisons","de":"Schmale Gassen","it":"Vicoli tra le case"},
  {"date":"2026-12-25","view":"gouttes","en":"Gouttes-d’Or roundabout","fr":"Giratoire des Gouttes-d’Or","de":"Kreisel Gouttes-d’Or","it":"Rotatoria Gouttes-d’Or"},
  {"date":"2026-12-25","view":"bonhomme","en":"Ruelle Bonhomme","fr":"Ruelle Bonhomme","de":"Ruelle Bonhomme","it":"Ruelle Bonhomme"},
  {"date":"2026-12-25","view":"caille","en":"Chemin de la Caille","fr":"Chemin de la Caille","de":"Chemin de la Caille","it":"Chemin de la Caille"},

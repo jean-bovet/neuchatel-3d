@@ -49,7 +49,7 @@ also extend beyond the extract.
 - [ ] Chemin Maîtreta · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin Principal · 2000 Neuchâtel · 1 mapped · Followed the survey.
 - [ ] Chemin Vert · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
-- [ ] Chemin de Bel-Air · 2000 Neuchâtel · 4 mapped · Levelled the bend and the lower lane. The footpath is up to 3.5 m off. Levelling the path brought no visible gain. It follows the top of the railway bank below a retaining wall, where the survey changes by up to 8 m across 4 m. Its lowest 50 m and the end of the side lane lie in the Rue de Gibraltar ground insert, which street grades do not reach, and its upper 88 m are not drawn inside the Bellevaux sheet. Code task: #80.
+- [x] Chemin de Bel-Air · 2000 Neuchâtel · 4 mapped · Levelled the bend and the lower lane. The footpath is now drawn over its whole length, inside the Bellevaux sheet too, and descends evenly to the Gibraltar passage, within 0.7 m (0.14 m on average) of the survey taken 2 m north of the mapped line. The line itself runs along the foot of the retaining wall, so the survey under it still reads up to 4.9 m higher. Street grades now carry on inside the Rue de Gibraltar ground insert east of the station yard, which brings the end of the side lane within 0.2 m. The steps at (1257, −1058) follow the survey on their upper leg; their first 8 m cross the path's level strip, up to 3.4 m under the wall they climb. #80.
 - [x] Chemin de Belleroche · 2000 Neuchâtel · 2 mapped · Restored both terraces, narrowed the ledge and cleared the hairpin.
 - [ ] Chemin de Biolet · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de Bosseyer · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
@@ -95,7 +95,7 @@ also extend beyond the extract.
 - [x] Chemin des Grands Ras · 2042 Valangin · 1 mapped · Followed the survey to 26 m before the north-west junction, which uncovered the track in two places. The junction itself stays up to 1.0 m high, and the first 20 m at the edge of the model keep the coarse ground.
 - [ ] Chemin des Grands-Pins · 2000 Neuchâtel · 6 mapped · Supported the two carriageways. Check the four pedestrian and step links.
 - [x] Chemin des Grillons · 2000 Neuchâtel · 1 mapped · Removed the bank intrusions.
-- [ ] Chemin des Jardinets · 2034 Peseux · 1 mapped · The lane is within 0.5 m of the survey. Houses still stand on its pavements: it is drawn 7.5 m wide, and a narrower lane needs a change in the code. Code task: #84.
+- [x] Chemin des Jardinets · 2034 Peseux · 1 mapped · The lane is within 0.5 m of the survey. It is now drawn 2.5 m wide with no pavements, the room the surveyed walls leave, so no house stands on it (#84).
 - [x] Chemin des Liserons · 2000 Neuchâtel · 4 mapped · Supported the slope and matched the junction with Rue des Fahys.
 - [ ] Chemin des Malévaux · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin des Meuniers · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
@@ -161,8 +161,8 @@ also extend beyond the extract.
 - [ ] Escalier de l'Immobilière · 2000 Neuchâtel · 5 mapped
 - [ ] Escalier des Bercles · 2000 Neuchâtel · 1 mapped
 - [ ] Escalier du Château · 2000 Neuchâtel · 4 mapped
-- [ ] Escalier du Soleil · 2000 Neuchâtel · 1 mapped · Uncovered the steps. The landing between the flights is still ragged after two more attempts. A narrower level strip (`shelf` 2.3) added one short flight but left the gap: for 1 m before the bend the grade treats the stair's own lower legs as a lower street, so the path dips up to 0.5 m under the drawn ground. Code task: #82.
-- [ ] Escalier du Suchiez · 2000 Neuchâtel · 2 mapped · Measured, not changed: up to 1.7 m off. Levelling the steps brought no visible gain. The lower way (36769819) lies in the Vauseyon inset, which draws no steps: only the aerial image shows it. A plain strip drawn there at 1 m spacing was cut by the garden walls in two places. Code task: #83.
+- [x] Escalier du Soleil · 2000 Neuchâtel · 1 mapped · Uncovered the steps and closed the ragged landing at the bend: the grade no longer treats a stair's own lower stretch as a lower street (#82). Two short plain landings remain beside the bend.
+- [x] Escalier du Suchiez · 2000 Neuchâtel · 2 mapped · Drew the steps over both ways, 164 m, on the surveyed level: a stairway with a grade is now fitted inside an inset too. At most 1.0 m off, at one point on the wall above the car park; 12 m are more than 0.5 m off. The uphill edge of Rue du Suchiez rises 0.16 m where the upper flight lands. #83.
 - [x] Faubourg de l'Hôpital · 2000 Neuchâtel · 2 mapped · Confirmed the separately drawn section joins the uphill road.
 - [x] Faubourg de la Gare · 2000 Neuchâtel · 10 mapped · Restored underpass and both footways at station ramp.
 - [ ] Faubourg du Lac · 2000 Neuchâtel · 6 mapped
@@ -182,7 +182,7 @@ also extend beyond the extract.
 - [ ] Passage des Arbalétriers · 2000 Neuchâtel · 0 mapped · Mapped in the centre as Passages des Arbalétriers.
 - [ ] Passage des Boucheries · 2000 Neuchâtel · 1 mapped
 - [ ] Passage des Corbets · 2000 Neuchâtel · 1 mapped
-- [ ] Passage des Deurres · 2034 Peseux · 3 mapped · Followed the survey on most of it. The underpass below the railway is not modelled, so both paths stop at the embankment, up to 2.5 m above its floor. Code task: #85.
+- [x] Passage des Deurres · 2034 Peseux · 3 mapped · The underpass below the railway is open: both paths go down to its floor, within 0.2 m of the survey, and the passage is covered for 11.5 m. Its walls, cover and the banks of the cut are approximations (#85).
 - [x] Passage des Gerles · 2000 Neuchâtel · 8 mapped · Followed the survey on most of it. Looked along all eight ways: paths and steps sit on the ground, at most 0.7 m off for 14 m beside the Serrières inset.
 - [ ] Passage des Greniers · 2000 Neuchâtel · 4 mapped
 - [ ] Passage des Moulins · 2000 Neuchâtel · 1 mapped
@@ -228,7 +228,7 @@ also extend beyond the extract.
 - [ ] Rue Alphonse Bourquin · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue Arnold-Guyot · 2000 Neuchâtel · 1 mapped · Improved the slope below the houses. Check the bend.
 - [x] Rue Auguste-Bachelin · 2000 Neuchâtel · 1 mapped · Cleared the bank alongside the crossing.
-- [ ] Rue Caselle · 2000 Neuchâtel · 3 mapped · Followed the survey. The footpath below runs at the foot of a wall, 0.6 m from the pavement above, too close for the 2.9 m grid: its first 57 m still climb the bank, up to 2.8 m off, with broken paving. Code task: #81.
+- [x] Rue Caselle · 2000 Neuchâtel · 3 mapped · Followed the survey. The footpath below now runs level at the foot of the wall, within 0.4 m of the survey (#81).
 - [x] Rue Charles-Edouard-Guillaume · 2000 Neuchâtel · 1 mapped · Checked the narrow block between buildings.
 - [ ] Rue Charles-Knapp · 2000 Neuchâtel · 3 mapped · Connected the lane to Pertuis-du-Sault. Check the upper bank.
 - [ ] Rue Coulon · 2000 Neuchâtel · 2 mapped
@@ -432,43 +432,43 @@ also extend beyond the extract.
 
 ## Places
 
-- [ ] Espace Tilo-Frey · 2000 Neuchâtel · 3 mapped · Followed the survey on most of it. 32 m are still more than 0.5 m off, up to 0.9 m.
+- [ ] Espace Tilo-Frey · 2000 Neuchâtel · 3 mapped · 40 m differ from the survey by more than 0.5 m, up to 0.94 m below at (1011.5, -359.1). No burial, tilt or gaps detected.
 - [x] Espace de l'Europe · 2000 Neuchâtel · 5 mapped · Cleared the station-side lane.
 - [x] Esplanade Léopold-Robert · 2000 Neuchâtel · 1 mapped · Checked the harbour crossing from above.
-- [ ] Esplanade du Mont-Blanc · 2000 Neuchâtel · 6 mapped
-- [ ] Place Alexis-Marie-Piaget · 2000 Neuchâtel · 1 mapped
-- [ ] Place Blaise-Cendrars · 2000 Neuchâtel · 2 mapped
-- [ ] Place Coquillon · 2000 Neuchâtel · 0 mapped
-- [ ] Place Gérard-Bauer · 2000 Neuchâtel · 0 mapped
+- [ ] Esplanade du Mont-Blanc · 2000 Neuchâtel · 6 mapped · In the centre.
+- [ ] Place Alexis-Marie-Piaget · 2000 Neuchâtel · 1 mapped · In the centre.
+- [ ] Place Blaise-Cendrars · 2000 Neuchâtel · 2 mapped · In the centre.
+- [ ] Place Coquillon · 2000 Neuchâtel · 0 mapped · In the centre.
+- [ ] Place Gérard-Bauer · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place Numa-Droz · 2000 Neuchâtel · 8 mapped · Checked the main junction from above. Verify the turning lanes.
-- [ ] Place Pury · 2000 Neuchâtel · 12 mapped
-- [ ] Place de la Collégiale · 2042 Valangin · 1 mapped
-- [ ] Place de la Fontaine · 2034 Peseux · 0 mapped
-- [ ] Place de la Gare · 2035 Corcelles NE · 4 mapped
-- [ ] Place de la Gare · 2000 Neuchâtel · 4 mapped
-- [ ] Place des Halles · 2000 Neuchâtel · 8 mapped
-- [ ] Place du Douze-Septembre · 2000 Neuchâtel · 0 mapped
-- [ ] Place du Grand-Mazel · 2000 Neuchâtel · 0 mapped
-- [ ] Place du Port · 2000 Neuchâtel · 1 mapped
+- [ ] Place Pury · 2000 Neuchâtel · 12 mapped · In the centre.
+- [ ] Place de la Collégiale · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
+- [ ] Place de la Fontaine · 2034 Peseux · 0 mapped · No road of its own. Near Rue de la Chapelle and Rue du Lac at (-2975, 350).
+- [ ] Place de la Gare · 2035 Corcelles NE · 4 mapped · Outside the model. Nothing to check.
+- [ ] Place de la Gare · 2000 Neuchâtel · 4 mapped · In the centre.
+- [ ] Place des Halles · 2000 Neuchâtel · 8 mapped · In the centre.
+- [ ] Place du Douze-Septembre · 2000 Neuchâtel · 0 mapped · In the centre.
+- [ ] Place du Grand-Mazel · 2000 Neuchâtel · 0 mapped · In the centre.
+- [ ] Place du Port · 2000 Neuchâtel · 1 mapped · In the centre.
 - [ ] Place du Tertre · 2000 Neuchâtel · 1 mapped · Lane connects. A building above the bend lacks ground support.
 
 ## Areas
 
-- [ ] Bussy · 2042 Valangin · 0 mapped
-- [ ] Cudret · 2035 Corcelles NE · 0 mapped
-- [ ] Domaine de Champréveyres · 2068 Hauterive NE · 0 mapped
-- [ ] En Rueta · 2036 Cormondrèche · 0 mapped
-- [ ] La Borcarderie · 2042 Valangin · 0 mapped
-- [ ] La Cernia · 2000 Neuchâtel · 0 mapped
-- [ ] Le Bois-Rond · 2035 Corcelles NE · 0 mapped
-- [ ] Le Petit Villaret · 2035 Corcelles NE · 0 mapped
-- [ ] Le Sorgereux · 2042 Valangin · 0 mapped
-- [ ] Les Châtelards · 2035 Corcelles NE · 0 mapped
-- [ ] Les Trois-Chênes · 2035 Corcelles NE · 0 mapped
-- [ ] Pierre Gelée · 2035 Corcelles NE · 0 mapped
-- [ ] Place Agota-Kristof · 2000 Neuchâtel · 0 mapped
-- [ ] Place de l'Escargot · 2000 Neuchâtel · 0 mapped
-- [ ] Port de Serrières · 2000 Neuchâtel · 0 mapped
-- [ ] Serroue · 2037 Montmollin · 0 mapped
-- [ ] Sombacour · 2036 Cormondrèche · 0 mapped
-- [ ] Station de Vauseyon · 2000 Neuchâtel · 0 mapped
+- [ ] Bussy · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
+- [ ] Cudret · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
+- [ ] Domaine de Champréveyres · 2068 Hauterive NE · 0 mapped · No road of its own. Near Rue de Champréveyres and Route de Champréveyres at (2971, -2004).
+- [ ] En Rueta · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
+- [ ] La Borcarderie · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
+- [ ] La Cernia · 2000 Neuchâtel · 0 mapped · No road of its own. Near Route de Fenin and Route des Plaines-Roches at (-1746, -1778).
+- [ ] Le Bois-Rond · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
+- [ ] Le Petit Villaret · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
+- [ ] Le Sorgereux · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
+- [ ] Les Châtelards · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
+- [ ] Les Trois-Chênes · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
+- [ ] Pierre Gelée · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
+- [ ] Place Agota-Kristof · 2000 Neuchâtel · 0 mapped · In the centre.
+- [ ] Place de l'Escargot · 2000 Neuchâtel · 0 mapped · No road of its own. On Rue de Bourgogne near Rue des Draizes at (-2115, 122).
+- [ ] Port de Serrières · 2000 Neuchâtel · 0 mapped · No road of its own. Near Quai Jeanrenaud and Chaussée Isabelle-de-Charrière at (-1962, 1056).
+- [ ] Serroue · 2037 Montmollin · 0 mapped · Outside the model. Nothing to check.
+- [ ] Sombacour · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
+- [ ] Station de Vauseyon · 2000 Neuchâtel · 0 mapped · In the centre.

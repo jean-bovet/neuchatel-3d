@@ -219,5 +219,11 @@
  {"id":"boine","area":"town","name":"Chaussée de la Boine","eye":[97,47,-452],"target":[72,43.5,-473],"fov":55,"hour":11},
  {"id":"gouttes","area":"town","name":"Route des Gouttes-d’Or","eye":[2766,28,-1761],"target":[2729,8,-1737],"fov":55,"hour":11},
  {"id":"bonhomme","area":"town","name":"Ruelle Bonhomme","eye":[-1708,37,708],"target":[-1699,31,684],"fov":55,"hour":14},
- {"id":"caille","area":"town","name":"Chemin de la Caille","eye":[-1120,61,281],"target":[-1144,50,300],"fov":55,"hour":11}
+ {"id":"caille","area":"town","name":"Chemin de la Caille","eye":[-1120,61,281],"target":[-1144,50,300],"fov":55,"hour":11},
+ {"id":"belair","area":"town","name":"Chemin de Bel-Air","eye":[1272,80,-1112],"target":[1275,53,-1067],"fov":55,"hour":14},
+ {"id":"caselle","area":"town","name":"Rue Caselle","eye":[-2143.5,92,409],"target":[-2154,89.6,386],"fov":55,"hour":11},
+ {"id":"soleil","area":"town","name":"Escalier du Soleil","eye":[-1833,121,6],"target":[-1842,118.5,-16],"fov":55,"hour":11},
+ {"id":"suchiez","area":"town","name":"Escalier du Suchiez","eye":[-1702,128,12],"target":[-1727,100,-26],"fov":55,"hour":11},
+ {"id":"jardinets","area":"town","name":"Chemin des Jardinets","eye":[-2385,128,222],"target":[-2397,105,250],"fov":55,"hour":11},
+ {"id":"deurres","area":"town","name":"Passage des Deurres","eye":[-2226,87,563],"target":[-2243,78.5,538],"fov":55,"hour":14}
 ]

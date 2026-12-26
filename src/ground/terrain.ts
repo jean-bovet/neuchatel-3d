@@ -343,7 +343,9 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     return [THREE.MathUtils.lerp(from[0], to[0], t), THREE.MathUtils.lerp(from[1], to[1], t)];
    };
    const edge = (s: number, axis: number) => THREE.MathUtils.lerp(offsets[i - 1][axis], offsets[i][axis], s / steps);
-   const finer = (x: number, z: number) => !path?.inset && g.districts?.some(tile => inside(tile, x, z, 3));
+   // Graded stairs keep their bedding in an inset, under the flights of citySteps.
+   const bedded = path?.inset || (road.kind === 'steps' && road.grade);
+   const finer = (x: number, z: number) => !bedded && g.districts?.some(tile => inside(tile, x, z, 3));
    // On levelled ground, one span covers up to 10 m that are straight to
    // within 3 cm at both edges, and stops where another ground takes over.
    const sides: number[][] = [];

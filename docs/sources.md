@@ -243,7 +243,15 @@ Where part of that grid is flat to within 8 cm
 inside a 20 m square, one pair of triangles covers it. Points along its sides
 move onto the straight line, which closes the cracks. Around the railway inserts, whose points lie at other
 spacings, upright pieces fill the slits (`rimGaps`). Beside a street more than 2 m lower, the drop moves towards
-the retaining face of the upper one. District insets apply the
+the retaining face of the upper one. On paths and steps the lower stretch of the same run, straight ahead (no
+more than 5% farther along the run than in a straight line), is not such a street: a steep stair or path keeps
+its own level across its strip, while the lower arm of a hairpin or the leg past a sharp corner still counts.
+Roads and tracks keep the plain rule. District insets apply the
+the retaining face of the upper one. A `shelf` under 1 m marks the top of a wall
+that this grid cannot hold: the ground nearer to that strip than to the lower
+street keeps the strip's level, the drop between them takes 0.35 m, and the
+20 m squares in reach of the strip are refined to 0.36 m. A way with several
+runs can list one shelf for each (`null` keeps the usual width). District insets apply the
 same grades over their own survey. Joining streets are graded until they meet
 the old ground within about 35 cm.
 
@@ -258,6 +266,24 @@ removed. East of the Cadolles junction the mapped line of that way runs up
 to 4 m into the uphill bank for about 15 m, so the survey under it is not
 the road and the grade is an approximation there. The path that leaves it
 at local (247, −1323) starts its grade 10 m on, clear of the bend.
+
+The network draws a residential street 5.26 m wide with two 1.12 m
+pavements, whatever its real width. A lane between houses is narrower.
+`scripts/lane-widths.py` measures, every metre along a mapped residential
+way or living street, the distance from the centreline to the nearest wall
+of the building survey. Where walls stand inside the standard street for
+half the length or more, the way gets a `width` in `geography.json`: twice
+the distance that 95% of its length keeps clear, at least 2.5 m and at most
+the standard carriageway. Such a way is drawn that wide, with no pavements.
+The width is an approximation: it depends on how well the mapped line
+follows the middle of the lane, and one value serves the whole way. Chemin
+des Jardinets (43860208) and Chemin des Petits-Chênes (65401719) are 2.5 m
+wide, and the lower Rue Guillaume-Farel (374489773) also, although most of
+it is a little wider. Ways in the centre or within 20 m of it, bridges
+and tunnels keep the standard width. So does a way that enters an inset
+tile, which draws it at the standard width: the upper Rue Guillaume-Farel
+(32795606) and Cité-Suchard (374018698) would otherwise qualify, and the
+first no longer met the Tivoli abutment when it was narrowed.
 
 West of the centre Chemin de la Caille runs 5 to 12 m from the tracks. The
 2 m cutting grid keeps its level for 4 m on either side, then drops to the
@@ -418,6 +444,36 @@ the path than the surveyed wall. Its height is the survey difference
 between the road edge and the ground below. Faces deeper than 0.6 m
 under any pavement are drawn in one even grey, a schematic tone.
 
+Below Rue Caselle a footpath (1593960813) runs at the foot of a wall up to
+3.7 m high, 3 to 3.8 m from the mapped pavement above it (1543996331). The
+path carries a grade from its start. The first 50 m of the pavement and the
+link north of it (1593960797) carry a grade with a 0.6 m `shelf`, the top
+of the wall. Their heights are the survey 2 m towards the street, because
+the cells on their lines lie on the wall. The wall face is the ground
+itself, midway between path and pavement: about 1 m nearer the path than
+the surveyed wall, an approximation. The grade of Rue Caselle (1593960798)
+starts 10 m from the junction, and the service lane east of it (36288473)
+is graded over its first 30 m.
+Passage des Deurres (58442143) runs under the railway and the level
+ground beside it, near local (−2244, 537). The 2 m swissALTI3D surface
+shows the floor on either side: 77.3 m above the origin at the north
+portal, 77.1 to 77.2 in the pit south of it, then 79.8 after 10 m of the
+ramp (1218245307). The tunnel way, the first 10 m of the ramp and the
+path north of it (58442146) carry those grades with a `shelf` of 1.5 to
+2 m. The floor under the cover is interpolated between the portals, since
+the survey there shows the top. The four 20 m squares around the passage
+are refined to 0.95 m, a third of the grid around them (`narrow` in
+`groundCuts.ts`), because the 2.9 m grid cannot hold a floor 3 m wide, and
+so that the two meet point for point at their shared edge. The cover is drawn over 11.5 m, where the
+survey is level at the top, with its upper face 80.25 m above the origin,
+5 cm under the ballast. Its width of 3.2 m, its thickness, its walls and
+its railings are approximations, and so are the earth banks of the cut
+and the pit, which stand for walls. The clearance is about 2.2 m. The
+rail keeps the level it had within 1 cm, except over 8 m west of the
+passage where a dip of up to 18 cm, left by the wider grade of the north
+path, is gone. The short path from the pit to Rue des Deurres
+(1218245301) follows the bank where the steps are.
+
 The western 45 m of Quai Philippe-Suchard (40703678) carry a grade. So
 does the main road beside it (37323411) from 92 to 212 m, where the
 20 m grid carried a hump of up to 0.9 m. Its last 35 m keep the old
@@ -427,6 +483,41 @@ Passage du Temple (40703680) carries a grade whose second height, 9.3 m
 above the origin, is 0.4 m under the survey. Two gentler changes of slope
 keep the 2.9 m grid under the paving, where one sharper change showed
 through it.
+
+Escalier du Suchiez (36289633 36769819) carries grades, and its lower way
+lies in the Vauseyon inset. An inset shows its stairs in the aerial image
+only, except a stairway with a grade: the 2 m tile is then level for 3.4 m
+on either side of it, and the flights and their bedding are fitted there as
+elsewhere (`citySteps.ts`). The garden terraces and walls within about 7 m
+of the stairs are therefore approximations. The runs stop at the kerbs of
+Rue du Suchiez, which the stairs cross: the upper one 3 m before the
+shared node and the lower one 5 m after it, so the street keeps its own
+level. A second short run covers the top 10 m of the upper way. For the
+last 19 m the stairs run along the top of a wall above the car park, and
+the survey cells there mix the wall top and the yard 3.5 m below.
+East of the station yard (local x ≥ 1185), the Rue de Gibraltar ground
+insert takes the street grades first and shapes its own road over the
+result (`groundCuts.ts`). A grade carries on there wherever the insert
+keeps the ground it is given, and the insert's own road and planes still
+decide near them. The rest of that insert and the Grise-Pierre and
+Favarge inserts ignore street grades, as they were fitted without them.
+
+The footpath of Chemin de Bel-Air (32890566) is mapped along the foot of a
+retaining wall, above the railway bank, so the survey under the line is
+partly the wall: up to 5 m above the path. Its grade takes each height
+2 m to the right of the line in way order (north, on the path), with the
+same median as the others, and stops 5 m before the Gibraltar passage,
+where the insert's road sets the level. The level strip is 2.7 m on
+either side (`shelf`), so the wall face stands 1 to 3 m further south
+than the surveyed one and the bank below starts up to 2 m further north:
+both are approximations.
+The path is drawn inside the Bellevaux sheet as an `inset` path. The
+steps that leave it at local (1257, −1058) run obliquely through that
+strip for their first 8 m, where the lower street decides: they lie up
+to 3.4 m under the survey of the wall there, then rise in one face.
+Their upper leg (37808191, from 10.5 m) carries a grade with a 1.5 m
+strip. The lane that continues the side lane (386334771) carries a grade
+on its first 20 m.
 
 ## Old town streets
 
