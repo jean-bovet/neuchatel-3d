@@ -100,6 +100,13 @@ export function westApproach(r: Geography['roads'][number]) {
 // The last metres beside the Pont Noir and Louis-Perrier decks cross
 // steep triangles in the river banks. Follow them up to the deck edge.
 export function sampleBridgeBank(id: number, length: number, breaks: Set<number>) {
+ // At the south-east exit of the Falaises roundabout, the same diagonal
+ // bank crosses the ring and the outbound lane. Distances follow each way.
+ if (id === 147519419 || id === 866753919) {
+  const centre = id === 147519419 ? 46 : 6;
+  for (let d = centre - 4; d <= centre + 4 && d < length; d += 0.5) breaks.add(d);
+  return centre;
+ }
  // The road above the Vauseyon cutting also follows a steep bank.
  if (id === 36136125) {
   for (let d = 0.5; d < Math.min(60, length); d += 0.5) breaks.add(d);
