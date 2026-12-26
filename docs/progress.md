@@ -5,15 +5,16 @@ Written by a script on 26 December 2026 from the street checklist, the GitHub is
 | | |
 | --- | --- |
 | Streets, places and areas checked | **234 of 334** in the model · ███████░░░ 70% |
-| Issues | **10 open**, 77 closed |
+| Issues | **13 open**, 77 closed |
 | Improvements shipped | **57** on the What's new page |
 
 ## Open work
 
-### Every box ticked, waiting for review or landing (1)
+### Every box ticked, waiting for review or landing (2)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
+| [#90](https://github.com/jean-bovet/neuchatel-3d/issues/90) A page left open across a publish: the feedback form does not open, trains and pedestrians go missing | 3 of 3 | open to anyone | 26 December 2026 |
 | [#86](https://github.com/jean-bovet/neuchatel-3d/issues/86) Welcome message on first visit, and a feedback button with an annotated picture | 7 of 7 | open to anyone | 26 December 2026 |
 
 ### Under way (2)
@@ -23,10 +24,12 @@ Written by a script on 26 December 2026 from the street checklist, the GitHub is
 | [#70](https://github.com/jean-bovet/neuchatel-3d/issues/70) Audit Neuchâtel streets and fix the La Boine railway underpass | 5 of 7 | open to anyone | 26 December 2026 |
 | [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 2 of 5 | open to anyone | 25 December 2026 |
 
-### Not started (7)
+### Not started (9)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
+| [#91](https://github.com/jean-bovet/neuchatel-3d/issues/91) A road ends at a wooded slope where a tunnel should open | 0 of 2 | open to anyone | 26 December 2026 |
+| [#89](https://github.com/jean-bovet/neuchatel-3d/issues/89) Location button: stand in the street and look around with the phone | 0 of 9 | open to anyone | 26 December 2026 |
 | [#76](https://github.com/jean-bovet/neuchatel-3d/issues/76) Memory experiments needing a visual comparison | 0 of 3 | open to anyone | 24 December 2026 |
 | [#71](https://github.com/jean-bovet/neuchatel-3d/issues/71) Review the streets in the centre of Neuchâtel | 0 of 5 | @noambovet | 26 December 2026 |
 | [#34](https://github.com/jean-bovet/neuchatel-3d/issues/34) Landmark scalability P5 · Track performance and optimise measured bottlenecks | 0 of 5 | open to anyone | 17 December 2026 |
