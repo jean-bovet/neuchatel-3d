@@ -1,3 +1,4 @@
+import {courtFinish, courtyardDetail} from './courtyards';
 import * as THREE from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {trimTerrain} from './terrainRange';
@@ -18,7 +19,7 @@ import {crossingUniform, crossingPaint} from '../roads/crossings';
 import {inside} from '../data/geography';
 import {centreImagery, cityImagery, cityPhoto} from './centreImagery';
 import {sampleHeight, type Geography, type TerrainGrid} from '../data/geography';
-export function createTerrain(g: Geography, ground: CameraGround, plants: Planting) {
+export function createTerrain(g: Geography, ground: CameraGround, plants: Planting, wake: () => void) {
  const group = new THREE.Group();
  const districts = new Map<TerrainGrid, THREE.BufferGeometry>();
  const texture = cityImagery();
@@ -28,10 +29,14 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  const rochette = cityPhoto('/data/rochette.webp');
  const gare = cityPhoto('/data/gare.jpg');
  const cover = greenMask(g, plants);
+ const detail = courtyardDetail(ground, wake, cover);
  // onBeforeCompile uniforms aren't enumerable on MeshStandardMaterial.
  group.userData.groundCover = cover;
+ group.userData.courtyards = detail.sampler;
  function finish(surface: THREE.MeshStandardMaterial, photos: string) {
   surface.onBeforeCompile = s => {
+   s.uniforms.courts = detail.sampler;
+   s.uniforms.courtReady = detail.ready;
    s.uniforms.cover = {value: cover};
    s.uniforms.gare = {value: gare};
    s.uniforms.evole = {value: evole};
@@ -39,21 +44,24 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    s.uniforms.centre = {value: centre};
    // District UVs are cropped. Use survey positions and normals for
    // continuous world-scale detail across all terrain tile boundaries.
-   const varyings = 'varying float bank; varying vec2 metres;\n';
+   const varyings = 'varying float bank,courtHeight; varying vec2 metres;\n';
    s.vertexShader =
     varyings +
     s.vertexShader
      .replace('#include <uv_vertex>', 'vMapUv=(mapTransform*vec3(position.x/6000.+.5,.5-position.z/5000.,1)).xy;')
      .replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\nmetres=position.xz;bank=1.-smoothstep(.72,.98,normal.y);'
+      '#include <begin_vertex>\nmetres=position.xz;courtHeight=position.y;bank=1.-smoothstep(.72,.98,normal.y);'
      );
    s.fragmentShader =
     groundCover +
     rives +
     varyings +
-    'uniform sampler2D cover,centre,gare,evole,rochette;\n' +
-    s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + photos + vegetatedGround);
+    'uniform bool courtReady;uniform sampler2D courts,cover,centre,gare,evole,rochette;\n' +
+    s.fragmentShader.replace(
+     '#include <map_fragment>',
+     '#include <map_fragment>\n' + photos + vegetatedGround + courtFinish
+    );
   };
   litGround(surface);
  }
@@ -280,7 +288,8 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  grid(g.terrain, false);
  for (const area of [cutting, eastCut]) grid(railCut(g, gradedGround(g, ground), area), false);
  if (g.coreTerrain) grid(g.coreTerrain, true);
- return {group, districts};
+ group.add(detail.mesh);
+ return {group, districts, detail};
 }
 export {roadOffsets};
 export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
@@ -331,9 +340,24 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    // The switchbacks and the approach to the footbridge cross sharp
    // changes in grade along AND across the path. Sample the actual ground
    // triangles every 35 cm along and ~40 cm across, sharing adjacent edges.
+   // Retain the four crossfall samples on widened streets. Their 4 m
+   // terrain grid needs fewer rows than a steep switchback.
    const across = path?.fine ? 4 : 1;
    const steps = Math.ceil(
-    length / (path?.fine ? 0.35 : path?.inset ? 1 : approach ? 2 : local || path?.cycle ? 3.1 : levelled ? 2 : 10)
+    length /
+     (path?.wide
+      ? 1.2
+      : path?.fine
+        ? 0.35
+        : path?.inset
+          ? 1
+          : approach
+            ? 2
+            : local || path?.cycle
+              ? 3.1
+              : levelled
+                ? 2
+                : 10)
    );
    let previous = -1;
    const l = (length - head - tail) / steps;

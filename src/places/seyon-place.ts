@@ -87,6 +87,16 @@ function display(k: Kit, x: number, w: number, paint: number, shop: number) {
  }
 }
 export {walls as seyonWalls};
+export const seyonPots = [
+ [37, -70],
+ [43.3, -60],
+ [37.8, -54],
+ [46.1, -42],
+ [40, -33],
+ [49, -21],
+ [31, -112],
+ [26, -125]
+];
 function shopfront(k: Kit, L: number, id: number) {
  const paint = fabric[id % fabric.length],
   door = 1.39,
@@ -280,7 +290,12 @@ function seyon(k: Kit) {
   k.post([x, h - 0.526, z], 0.211, 0.278, 0.125, cream, 12, 'lamp');
  }
  // Taper the paving and both drainage channels through the same stations.
+ // Upper centre and widths follow cross sections of the swissBUILDINGS3D
+ // walls, interpolated across side streets. Channel offsets are estimates.
  const line = [
+  [-53, -323, 3.5],
+  [-30, -280, 3.5],
+  [0, -205, 3],
   [22, -149, 3.31],
   [36, -88, 3.44],
   [41, -51, 4.14],
@@ -289,30 +304,19 @@ function seyon(k: Kit) {
  walk(
   k,
   line.map(([x, z]) => [x, z]),
-  [11.92, 12.9, 15.3, 16.91],
+  [14, 14, 12, 11.92, 12.9, 15.3, 16.91],
   0xb6ab99,
-  0.223
+  0.223,
+  'solid',
+  2
  );
  for (const side of [-1, 1]) {
-  for (const s of [-0.22, 0, 0.22])
-   walk(
-    k,
-    line.map(([x, z, u]) => [x + side * u + s, z]),
-    s === 0 ? 0.32 : 0.064,
-    s === 0 ? 0x807a71 : cream,
-    s === 0 ? 0.251 : 0.262
-   );
+  // One backing strip leaves a 9 cm stone border on each side.
+  const channel: [number, number][] = line.map(([x, z, u]) => [x + side * u, z]);
+  walk(k, channel, 0.5, cream, 0.251, 'solid', 2);
+  walk(k, channel, 0.32, 0x807a71, 0.262, 'solid', 2);
  }
- for (const [x, z] of [
-  [37, -70],
-  [43.3, -60],
-  [37.8, -54],
-  [46.1, -42],
-  [40, -33],
-  [49, -21],
-  [31, -112],
-  [26, -125]
- ]) {
+ for (const [x, z] of seyonPots) {
   const y = k.height(x, z) + 0.25;
   k.post([x, y + 0.35, z], 0.31, 0.42, 0.71, 0x906249, 10);
   k.post([x, y + 0.93, z], 0.057, 0.039, 0.64, oak, 7);

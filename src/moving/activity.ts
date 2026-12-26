@@ -1,6 +1,7 @@
+import {crowdBatch} from './crowdBatch';
 import * as THREE from 'three';
 import {registerLamp} from '../rendering/cityLight';
-import {walkers, cyclists, marketWalk} from './promenade';
+import {cyclists} from './promenade';
 import {traffic} from './traffic';
 import {sailing} from './sailing';
 import {tram} from './tram';
@@ -8,7 +9,13 @@ import {godetWays} from '../places/godet-place';
 import {sampleHeight, type Geography} from '../data/geography';
 
 /** Subtle synthetic activity, constrained to measured lake and road geometry. */
-export function createActivity(g: Geography) {
+export function createActivity(
+ g: Geography,
+ roads: THREE.Object3D,
+ wake: () => void,
+ walls: Float32Array,
+ camera: THREE.PerspectiveCamera
+) {
  const group = new THREE.Group();
  const lake = g.water.reduce((a, b) => (a.length > b.length ? a : b), [] as number[][]);
  function waterAt(x: number, z: number) {
@@ -106,13 +113,26 @@ export function createActivity(g: Geography) {
  // Keep the landmark poses when live activity is off. Hidden routes catch
  // up on re-entry without rebuilding their instance matrices every frame.
  const streetNight = {value: 0};
- const walk = walkers(quay),
-  cycle = cyclists(quay, g, streetNight);
+ const cycle = cyclists(quay, g, streetNight);
  const drive = traffic(avenue, g, streetNight);
  const rail = tram(group, g);
- const market = new THREE.Group();
- group.add(market);
- const shop = marketWalk(market, g);
+ // Keep the character pack off the initial overview. Both batches use
+ // the same contact footprint and move only when Live activity advances.
+ const contacts = ['Promenade walkers', 'Market walkers'].map(name => {
+  const mesh = new THREE.InstancedMesh(
+   new THREE.CircleGeometry(1, 12).rotateX(-Math.PI / 2),
+   new THREE.MeshBasicMaterial({color: 0x342a22, transparent: true, opacity: 0.28, depthWrite: false}),
+   64
+  );
+  mesh.name = name;
+  mesh.count = 0;
+  mesh.visible = false;
+  mesh.frustumCulled = false;
+  group.add(mesh);
+  return mesh;
+ });
+ let loading = false,
+  walk: Awaited<ReturnType<typeof import('./residents').residents>> | undefined;
  function route(container: THREE.Group, pose: (elapsed: number) => void) {
   let last = 0;
   pose(0);
@@ -123,16 +143,9 @@ export function createActivity(g: Geography) {
    }
   };
  }
- const routes = [
-  route(quay, t => {
-   walk(4.5 + t);
-   cycle(4 + t);
-  }),
-  route(avenue, t => drive(4 + t)),
-  route(market, t => shop(4 + t))
- ];
+ const routes = [route(quay, t => cycle(4 + t)), route(avenue, t => drive(4 + t))];
  let streetTime = 0;
- const square = new THREE.Vector3(-8, 7, -29);
+
  const waterfront = new THREE.Vector3(202, 5, 129),
   crossing = new THREE.Vector3(608, 6, -310);
  // Frame the featured actors on arrival without resetting lake or foliage animation.
@@ -144,7 +157,7 @@ export function createActivity(g: Geography) {
    if (name === 'regate') sailOffset = 4 - remaining - time;
    if (name === 'rame') railOffset = 4 - remaining - time;
   },
-  update(time: number, night: number, eye: THREE.Vector3, liveDt = 0) {
+  update(time: number, night: number, eye: THREE.Vector3, liveDt = 0, travelling = false) {
    if (!group.visible) return;
    nightLights.visible = night > 0.2;
    sail(time + sailOffset, night, eye);
@@ -152,8 +165,30 @@ export function createActivity(g: Geography) {
    quay.visible = eye.distanceToSquared(waterfront) < 850 ** 2;
    avenue.visible = eye.distanceToSquared(crossing) < 1350 ** 2;
    streetNight.value = night;
-   market.visible = eye.distanceToSquared(square) < 380 ** 2;
+   if (
+    !travelling &&
+    !loading &&
+    eye.y < sampleHeight(g, eye.x, eye.z, true) + 120 &&
+    (!waterAt(eye.x, eye.z) || !waterAt(eye.x, eye.z - 125))
+   ) {
+    loading = true;
+    Promise.all([
+     import('./residents'),
+     fetch('/assets/residents.bin').then(r => {
+      if (!r.ok) throw Error('Missing pedestrian models');
+      return r.arrayBuffer();
+     })
+    ])
+     .then(async ([module, data]) => {
+      walk = await module.residents(data, g, roads, group, contacts, walls, camera, crowdBatch);
+      wake();
+     })
+     .catch(error => console.warn('Pedestrians unavailable', error));
+   }
+   // Walkers, cyclists and cars share one clock, back at zero when Live
+   // activity is off: everyone returns to the landmark pose together.
    streetTime = liveDt > 0 ? streetTime + liveDt : 0;
+   walk?.(streetTime, eye);
    for (const pose of routes) pose(streetTime);
   }
  };

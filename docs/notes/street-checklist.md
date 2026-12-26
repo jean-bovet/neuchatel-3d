@@ -240,7 +240,7 @@ also extend beyond the extract.
 - [x] Rue Emile-Argand · 2000 Neuchâtel · 2 mapped · Checked the transition at the Bellevaux junction.
 - [x] Rue Erhard-Borel · 2000 Neuchâtel · 1 mapped · Blended the lane into Rue des Usines.
 - [ ] Rue Ernest-Roulet · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
-- [ ] Rue Fleury · 2000 Neuchâtel · 1 mapped
+- [ ] Rue Fleury · 2000 Neuchâtel · 1 mapped · Widened the paved surface. Check the grade along both edges.
 - [x] Rue Frédéric-Carl-de-Marval · 2000 Neuchâtel · 2 mapped · Reduced the tilt on both sections.
 - [x] Rue Gabriel-Lory · 2000 Neuchâtel · 1 mapped · Smoothed the grade at the bend.
 - [x] Rue Georges-Auguste-Matile · 2000 Neuchâtel · 6 mapped · Aligned the deck with both approaches and restored the downhill lane.
@@ -349,7 +349,7 @@ also extend beyond the extract.
 - [ ] Rue des Guches · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue des Messeillers · 2000 Neuchâtel · 3 mapped · Followed the survey on most of it. 16 m of the service road are still more than 0.5 m off, up to 0.7 m, near local (−986, −996). They lie within 10 m of the centre grid, where no street grade may go, and nothing shows in the picture: for the centre review (#71) or to accept. The 4 m with no surface is where the footway stops at that road.
 - [x] Rue des Mille-Boilles · 2000 Neuchâtel · 2 mapped · Checked the bend beside the elevated road.
-- [ ] Rue des Moulins · 2000 Neuchâtel · 1 mapped
+- [ ] Rue des Moulins · 2000 Neuchâtel · 1 mapped · Trimmed paving at the asphalt approach. Check the passage separately.
 - [x] Rue des Noyers · 2000 Neuchâtel · 3 mapped · Checked the sloping branch of the junction.
 - [x] Rue des Parcs · 2000 Neuchâtel · 18 mapped · Joined both arms to the shared deck at Vauseyon. Four eastern stretches improved.
 - [ ] Rue des Placeules · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
@@ -384,7 +384,7 @@ also extend beyond the extract.
 - [x] Rue du Littoral · 2000 Neuchâtel · 3 mapped · Levelled all three sections.
 - [ ] Rue du Musée · 2000 Neuchâtel · 3 mapped
 - [x] Rue du Môle · 2000 Neuchâtel · 1 mapped · Checked both kerbs through the narrow block.
-- [ ] Rue du Neubourg · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Neubourg · 2000 Neuchâtel · 1 mapped · Widened the paved surface. Check the uphill connection.
 - [ ] Rue du Petit-Berne · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Rue du Plan · 2000 Neuchâtel · 3 mapped · Carried the grade around the bend.
 - [ ] Rue du Pommier · 2000 Neuchâtel · 2 mapped · Improved both stretches. Check the narrow lane near the church.
@@ -395,7 +395,7 @@ also extend beyond the extract.
 - [ ] Rue du Râteau · 2000 Neuchâtel · 4 mapped
 - [x] Rue du Régional · 2000 Neuchâtel · 1 mapped · Checked the approach beside the railing.
 - [ ] Rue du Réservoir · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
-- [ ] Rue du Seyon · 2000 Neuchâtel · 1 mapped
+- [ ] Rue du Seyon · 2000 Neuchâtel · 1 mapped · Extended paving and both drains uphill. Check the upper junction and grades on site.
 - [x] Rue du Stade · 2000 Neuchâtel · 3 mapped · Cleared the approach along the stadium.
 - [x] Rue du Stand · 2034 Peseux · 3 mapped · Followed the survey and cleared the strip of ground.
 - [x] Rue du Suchiez · 2000 Neuchâtel · 4 mapped · Followed the survey over the whole street.
@@ -418,7 +418,7 @@ also extend beyond the extract.
 - [x] Ruelle Vaucher · 2000 Neuchâtel · 5 mapped · Improved all five sections and the bends between them.
 - [ ] Ruelle William-Mayor · 2000 Neuchâtel · 4 mapped
 - [ ] Ruelle de l'Immobilière · 2000 Neuchâtel · 1 mapped
-- [ ] Ruelle des Chaudronniers · 2000 Neuchâtel · 2 mapped
+- [ ] Ruelle des Chaudronniers · 2000 Neuchâtel · 2 mapped · Adjusted paving on way 31133083. The second way still needs review.
 - [ ] Ruelle du Fornel · 2000 Neuchâtel · 1 mapped · Four edge samples barely intersect the ground by the junction.
 - [x] Ruelle du Port · 2000 Neuchâtel · 1 mapped · Checked the narrow gap between buildings.
 - [x] Sentier de Boubin · 2034 Peseux · 1 mapped · Uncovered the path and followed the survey.

@@ -2,7 +2,7 @@ import * as T from 'three';
 import {glazing} from '../../buildings/glazing';
 import {registerLamp, litGround} from '../../rendering/cityLight';
 import {Batch, cylinder, unitBox} from './batch';
-import {asphaltFinish} from './ground';
+import {asphaltFinish, seyonGrid, stoneFinish} from './ground';
 import {groundCover, tint} from '../../ground/green';
 import {crossingUniform, crossingPaint} from '../../roads/crossings';
 import {sampleHeight, type Geography} from '../../data/geography';
@@ -276,33 +276,24 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
      }
     `
    );
+  // Project staggered courses along vertical quay walls. Skip the joints
+  // on Esplanade beds and Jardin walks in the same geometry batch.
   else if (paving)
    s.fragmentShader = s.fragmentShader.replace(
     '#include <color_fragment>',
     `
      #include <color_fragment>
-     vec2 paver=mat2(.94,.342,-.342,.94)*vPlace.xz/vec2(.42,.26);
-     // Use the same batched paving finish on vertical quay faces.
-     // Project staggered courses along the wall instead of down its top.
+     vec2 roadXZ=vPlace.xz,paver=${seyonGrid};
      vec3 face=abs(cross(dFdx(vPlace),dFdy(vPlace)));
      bool upright=face.y<.05*max(face.x,face.z);
      if(upright)paver=vec2(face.x>face.z?vPlace.z:vPlace.x,vPlace.y)/vec2(1.12,.43);
-     vec2 pixel=max(fwidth(paver),vec2(.001));
-     paver.x+=.5*mod(floor(paver.y),2.);
-     float noise=fract(sin(dot(floor(paver),vec2(12.9898,78.233)))*43758.5453);
-     vec2 edge=min(fract(paver),1.-fract(paver));
-     float visible=1.-smoothstep(.28,1.,length(pixel));
-     vec2 inset=smoothstep(vec2(.008),vec2(.043)+pixel*.53,edge);
-     float seam=1.-inset.x*inset.y;
-     float bevel=(1.-inset.y)*sign(.5-fract(paver.y));
-     // Esplanade beds (#6b894a) and Jardin walks (#c7bda8) use the same
-     // geometry batch as paving. Skip the joints on these two finishes.
+     ${stoneFinish}
      float span=length(fwidth(vPlace.xz));
      if(${tint(0x6b894a)})
       diffuseColor.rgb=turf(diffuseColor.rgb,vPlace.xz,span,1.);
      else if(${tint(0xc7bda8)})
       diffuseColor.rgb=looseGround(diffuseColor.rgb,vPlace.xz,span,1.);
-     else diffuseColor.rgb*=1.+visible*((noise-.5)*.19-.36*seam+.105*bevel);
+     else diffuseColor.rgb*=stoneTone*(1.+grain(floor(roadXZ*32.))*.27*(1.-smoothstep(.025,.11,span)));
      if(upright)diffuseColor.rgb*=mix(vec3(.36,.4,.32),vec3(1.),smoothstep(.23,.89,vPlace.y+.12*noise));
     `
    );

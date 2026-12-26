@@ -1,3 +1,4 @@
+import {stoneFinish} from '../places/shared/ground';
 import * as THREE from 'three';
 import {litGround} from '../rendering/cityLight';
 import {sampleHeight, type Geography} from '../data/geography';
@@ -63,19 +64,14 @@ export function createHistoricSurfaces(g: Geography, surfaces: Pick<HistoricSurf
    s.vertexShader = s.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vPavingPosition;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPavingPosition=position;');
-   s.fragmentShader = s.fragmentShader
-    .replace(
-     '#include <common>',
-     `#include <common>
-varying vec3 vPavingPosition;float pavingHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`
-    )
-    .replace(
+   s.fragmentShader =
+    'varying vec3 vPavingPosition;\n' +
+    s.fragmentShader.replace(
      '#include <color_fragment>',
      `#include <color_fragment>
-vec2 tile=vPavingPosition.xz/vec2(${kind === 'cobble' ? '.22,.15' : '.7,.5'});tile.x+=mod(floor(tile.y),2.)*.5;
-vec2 f=fract(tile),aa=max(fwidth(tile),vec2(.001));float detail=1.-smoothstep(.3,1.5,max(aa.x,aa.y));
-float joint=max(1.-smoothstep(.035,.035+aa.x,min(f.x,1.-f.x)),1.-smoothstep(.04,.04+aa.y,min(f.y,1.-f.y)));
-diffuseColor.rgb*=1.+((pavingHash(floor(tile))-.5)*.14-joint*.12)*detail;`
+vec2 paver=vPavingPosition.xz/vec2(${kind === 'cobble' ? '.22,.15' : '.7,.5'});
+${stoneFinish}
+diffuseColor.rgb*=stoneTone;`
     );
   };
   litGround(material);

@@ -59,10 +59,12 @@ export interface Geography {
  roads: {
   id?: number;
   points: number[][];
+  pavingEnd?: number[];
   rim?: number[];
   grade?: number[][];
   shelf?: number | (number | null)[];
   // One width for the whole way, or runs: start, end and width in metres.
+  // Measured on lanes between houses, estimated on old town walking streets.
   width?: number | number[][];
   kind: string;
   bridge?: string;
