@@ -2,13 +2,19 @@ import type {CameraGround} from './cameraGround';
 import {inside, outerHeight, sampleGrid, sampleHeight, type Geography, type TerrainGrid} from '../data/geography';
 import {cutting, eastCut, openPassage, roadCuts, type RoadCut} from '../roads/rail';
 import {gradeCuts, graded, hasGrade} from './streetGrades';
+import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
 
 // Squares where a graded cut is narrower than the 2.9 m grid can show, at
 // a third of it instead: the underpass of Passage des Deurres. Every point of
 // the squares around them is then one of theirs, so the shared edge is closed.
 // Each belongs to a passage, and is left out with it where the map holds no
 // floor for it.
-const narrow = [{way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43}];
+// The trench under the Nid-du-Crô roundabout also shapes its two ends.
+type Shape = (x: number, z: number, h: number, level: (x: number, z: number) => number) => number;
+const narrow: (typeof falaisesPatch & {way: number; shape?: Shape})[] = [
+ {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
+ {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
+];
 const passages = (g: Geography) => narrow.filter(t => openPassage(g, t.way));
 
 // Areas with a finer ground of their own.
@@ -35,8 +41,11 @@ export function groundCuts(g: Geography): RoadCut[] {
   ...passages(g).map(t => ({
    ...t,
    open: true,
-   grade: (x: number, z: number) =>
-    inside(t, x, z) ? graded(x, z, sampleGrid(g.terrain, x, z, true)) : outerHeight(g, x, z, true)
+   grade: (x: number, z: number) => {
+    if (!inside(t, x, z)) return outerHeight(g, x, z, true);
+    const level = (x: number, z: number) => graded(x, z, sampleGrid(g.terrain, x, z, true));
+    return t.shape ? t.shape(x, z, level(x, z), level) : level(x, z);
+   }
   })),
   // East of the station yard, the Rue de Gibraltar insert shapes its road
   // over the street grades that enter it. The other inserts were fitted

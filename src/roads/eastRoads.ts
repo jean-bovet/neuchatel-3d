@@ -23,6 +23,8 @@ export const littoral = new Set([
  37299711,
  147519419,
  866753919,
+ // The motorway link that joins the lanes before the Nid-du-Crô underpass
+ 32520979,
  // Pierre-à-Bot and Puits-Godet
  37300808,
  694340507,

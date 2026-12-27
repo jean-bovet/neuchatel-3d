@@ -4,6 +4,7 @@ import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
 import {clearance, hiddenTunnel, openPassage, stationAngle, type Section} from './rail';
 import {prebarreauTunnel} from './prebarreau';
+import {falaisesPortals} from './falaisesPassage';
 
 type Point = [number, number, number];
 type Way = {id: number; points: number[][]};
@@ -215,6 +216,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
  }
  function finish() {
   group.add(prebarreauTunnel(ground, face));
+  falaisesPortals((x, z) => ground.height(x, z), face);
   // Approximate skew decks and returns over the passages.
   // Corners follow the outer track axes, with clearance for both kerbs.
   function underpass(corners: number[][], top: number, base: number, dx: number, dz: number) {
