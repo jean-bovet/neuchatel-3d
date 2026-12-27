@@ -163,7 +163,7 @@ also extend beyond the extract.
 - [ ] Escalier du Château · 2000 Neuchâtel · 4 mapped
 - [x] Escalier du Soleil · 2000 Neuchâtel · 1 mapped · Uncovered the steps and closed the ragged landing at the bend: the grade no longer treats a stair's own lower stretch as a lower street (#82). Two short plain landings remain beside the bend.
 - [x] Escalier du Suchiez · 2000 Neuchâtel · 2 mapped · Drew the steps over both ways, 164 m, on the surveyed level: a stairway with a grade is now fitted inside an inset too. At most 1.0 m off, at one point on the wall above the car park; 12 m are more than 0.5 m off. The uphill edge of Rue du Suchiez rises 0.16 m where the upper flight lands. #83.
-- [x] Faubourg de l'Hôpital · 2000 Neuchâtel · 2 mapped · Confirmed the separately drawn section joins the uphill road. Lowered driveway edges near Ruelle du Port. Check both returns.
+- [x] Faubourg de l'Hôpital · 2000 Neuchâtel · 2 mapped · Confirmed the separately drawn section joins the uphill road. Lowered driveway edges near Ruelle du Port and added an estimated repair and gutters to the west. Check both returns.
 - [x] Faubourg de la Gare · 2000 Neuchâtel · 10 mapped · Restored underpass and both footways at station ramp.
 - [ ] Faubourg du Lac · 2000 Neuchâtel · 6 mapped · Adjusted the Orangerie crossing. Check Vaucher.
 - [x] Grand'Rue · 2034 Peseux · 1 mapped · Checked the curve and centre markings.
@@ -200,7 +200,7 @@ also extend beyond the extract.
 - [ ] Quai Philippe-Godet · 2000 Neuchâtel · 12 mapped · Checked the lane by the tracks. Follow the waterfront to the far junction.
 - [x] Quai Philippe-Suchard · 2000 Neuchâtel · 2 mapped · Followed the survey on the western end as well, and levelled the hump on the main road beside it. 4 m are still just over 0.5 m off.
 - [x] Quai Robert-Comtesse · 2000 Neuchâtel · 3 mapped · Followed the survey on the eastern street. Looked at the whole quay, within 0.4 m of the survey. The first 40 m lie in the centre and join it without a step.
-- [ ] Quai du Port · 2000 Neuchâtel · 3 mapped
+- [ ] Quai du Port · 2000 Neuchâtel · 3 mapped · Check the raised bank near (312, −44) and identify the surfaces of the three service ways.
 - [ ] Rosemont · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route Louis-Perrenoud · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route de Boudevilliers · 2042 Valangin · 5 mapped · Outside the model. Nothing to check.
@@ -441,7 +441,7 @@ also extend beyond the extract.
 - [ ] Place Coquillon · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place Gérard-Bauer · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place Numa-Droz · 2000 Neuchâtel · 8 mapped · Checked the main junction from above. Verify the turning lanes.
-- [ ] Place Pury · 2000 Neuchâtel · 12 mapped · In the centre. Reviewed asphalt edges and bus exit markings. Check platform joins and the refuge.
+- [ ] Place Pury · 2000 Neuchâtel · 12 mapped · Reviewed asphalt edges, the bus standing area, gutters and exit markings. Check platform joins, the refuge and the tree near the southern access.
 - [ ] Place de la Collégiale · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [ ] Place de la Fontaine · 2034 Peseux · 0 mapped · No road of its own. Near Rue de la Chapelle and Rue du Lac at (-2975, 350).
 - [ ] Place de la Gare · 2035 Corcelles NE · 4 mapped · Outside the model. Nothing to check.
