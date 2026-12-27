@@ -686,6 +686,25 @@ apart in height. They carry the survey at their vertices as a `rim`
 level of the lane there; 39752835 over its first two), which holds each
 lane level across the same 1 m offset of the wall between them.
 
+Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
+the carriageway 31741500 between local (263, −633) and (235, −667), over the
+steps 993401086 and 31741503 and the footways 993401085 and 31741504 (©
+OpenStreetMap contributors, ODbL). The 2021 swissALTI3D 2 m tile 2561-1205
+(© swisstopo) gives 51.7 m above the origin at the foot, 53.2 and 54.1 m at
+the ends of the short flight, 56.9 m at (253, −653), a level stretch at 58.0 m
+near (249, −657), 60.2 m at the bend and 61.8 m at the road. It does not show
+the steps. The number of steps, their depth and the cheek walls are
+approximations. The steps ways carry `flights` in `geography.json`: the
+segment, the distance of the first riser from its lower end, the tread
+depth, the number of treads, the foot and the riser height, in metres. A
+single flat tread is a landing. The flights stand on the drawn 4 m ground, so
+they are up to 0.7 m below the survey at the upper end of the footway and
+0.3 m above it at the bend. The network holds the road 1.0 m above its surveyed
+61.76 m here, to clear the uphill bank, so the last flight climbs 1.1 m
+higher than the survey to reach the drawn pavement. The footways carry an
+estimated `width` of 1.6 m, that of the treads, clear of the tree at
+(263.75, −635.25).
+
 The service road off Rue des Vignolants at local (2668, −1840) (51572452)
 was mapped from the 2006 orthophoto. The newer building's terrace now
 stands on its line, behind a wall 7 m from the junction where the survey

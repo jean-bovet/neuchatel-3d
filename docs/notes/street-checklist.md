@@ -93,7 +93,7 @@ also extend beyond the extract.
 - [x] Chemin des Ecoliers · 2000 Neuchâtel · 2 mapped · Followed the survey to the bend and levelled the steep stretch.
 - [ ] Chemin des Ecureuils · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin des Grands Ras · 2042 Valangin · 1 mapped · Followed the survey to 26 m before the north-west junction, which uncovered the track in two places. The junction itself stays up to 1.0 m high, and the first 20 m at the edge of the model keep the coarse ground.
-- [ ] Chemin des Grands-Pins · 2000 Neuchâtel · 6 mapped · Supported the two carriageways. Check the four pedestrian and step links.
+- [x] Chemin des Grands-Pins · 2000 Neuchâtel · 6 mapped · Supported the two carriageways. Built the steps from the upper pavement to Rue des Sablons with landings at (249, −657) and the bend, and cleared the footways between them. The number of steps and the walls are approximate, and the last flight climbs 1.1 m above the survey to the raised road.
 - [x] Chemin des Grillons · 2000 Neuchâtel · 1 mapped · Removed the bank intrusions.
 - [x] Chemin des Jardinets · 2034 Peseux · 1 mapped · The lane is within 0.5 m of the survey. It is now drawn 2.5 m wide with no pavements, the room the surveyed walls leave, so no house stands on it (#84).
 - [x] Chemin des Liserons · 2000 Neuchâtel · 4 mapped · Supported the slope and matched the junction with Rue des Fahys.

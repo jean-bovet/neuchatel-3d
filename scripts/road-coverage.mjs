@@ -264,6 +264,20 @@ try {
   const clearance = y - ground.height(x, z);
   assert.ok(Math.abs(y - expected) < 0.2 && clearance > 0 && clearance < 0.3, `Gabriel bank at ${x}, ${z}`);
  }
+ // Chemin des Grands-Pins: the bank used to cover the footways between the
+ // two flights. Check the middle and both sides of the 1.6 m paving.
+ for (const id of [31741504, 993401085]) {
+  const [[a, b], [c, d]] = g.roads.find(r => r.id === id).points;
+  const length = Math.hypot(c - a, d - b);
+  for (let t = 0.03; t < 1; t += 0.03)
+   for (const s of [-0.7, 0, 0.7]) {
+    const x = a + t * (c - a) - (s * (d - b)) / length,
+     z = b + t * (d - b) + (s * (c - a)) / length;
+    const ray = new Raycaster(new Vector3(x, 80, z), new Vector3(0, -1, 0));
+    const clearance = ray.intersectObject(roads, false)[0]?.point.y - ground.height(x, z);
+    assert.ok(clearance > 0 && clearance < 0.35, `Grands-Pins footway at ${x}, ${z}: ${clearance}`);
+   }
+ }
  // Chemin des Mulets crosses the railway and then passes under a road.
  // A top-only ray would mistake the second deck for a jump in the lane.
  for (const [x, z, y] of [

@@ -64,6 +64,7 @@ export interface Geography {
   rim?: number[];
   grade?: number[][];
   shelf?: number | (number | null)[];
+  flights?: number[][]; // Stairs with their own levels (citySteps.ts).
   // One width for the whole way, or runs: start, end and width in metres.
   // Measured on lanes between houses, estimated on old town walking streets.
   width?: number | number[][];

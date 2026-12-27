@@ -275,6 +275,8 @@
  {"id":"ouestcity","area":"town","name":"A5 · Neuchâtel","eye":[-1345.68,7,659.95],"target":[-1332.62,7,638.63],"fov":60,"hour":13},
  {"id":"ouestfork","area":"town","name":"A5 · Port-Roulant","eye":[-1486.03,5.2,777.91],"target":[-1465.73,3.55,763.32],"fov":60,"hour":13},
  {"id":"gorgesseyon","area":"town","name":"Gorges du Seyon","eye":[-2041,193.7,-2000],"target":[-2052,192.9,-1978],"fov":55,"hour":13},
+ {"id":"grandspins","area":"town","name":"Chemin des Grands-Pins","eye":[268,60,-622],"target":[253,55.5,-650],"fov":40,"hour":14},
+ {"id":"maujobia","area":"town","name":"Chemin de Maujobia","eye":[-1390,137,-256],"target":[-1401,129,-261.5],"fov":60,"hour":13},
  {"id":"standfork","area":"town","name":"Rue du Stand","eye":[-2718,190,-123],"target":[-2693,186,-127],"fov":52,"hour":14},
  {"id":"gabriel","area":"town","name":"Chemin Gabriel","eye":[-2730,160,1],"target":[-2749,158,-0.5],"fov":52,"hour":14},
  {"id":"cadolles","area":"town","name":"Avenue des Cadolles","eye":[-298,175,-1116],"target":[-299,169,-1141],"fov":60,"hour":13},
