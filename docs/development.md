@@ -90,3 +90,11 @@ node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --eye 26
 ```
 
 `--watch` plays the flight in a browser window at its real speed, to judge the route before recording. The last command renders the link preview image, and `--place chateau` renders one of the viewer's own places instead. Each frame carries the data credits, and the video ends on a card with the full source statement.
+
+A longer landscape film is made of several shots, from the lake to street level to the Château. `scripts/film-shots.mjs` describes them. Record each shot as its own clip, then dissolve them into one video. Two shots can be recorded at once with different `--port` numbers.
+
+```sh
+node scripts/record-flight.mjs --film lake --sheet /tmp/lake --size 640x360
+node scripts/record-flight.mjs --film lake --size 3840x2160 --crf 14 --out ~/Movies/clips/lake.mp4
+node scripts/join-film.mjs ~/Movies/clips ~/Movies/neuchatel-film.mp4
+```
