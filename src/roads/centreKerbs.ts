@@ -36,8 +36,15 @@ export function centreKerbs(paving: Pavements, ground: CameraGround) {
       dx = scale * nx,
       dz = scale * nz;
      const y = ground.height(x, z);
-     const rise = 0.018 + 0.102 * crossingRamp(x, z);
-     paving.add(x, y + lift, z, d, dx, dz, rise, ground.height(x + dx, z + dz) - y - 0.18);
+     // The Hôpital access lanes meet the road 1 cm below its edge.
+     // Infer a short dropped kerb on either side of each existing opening.
+     const remaining = distances.at(-1)! - d;
+     const clearance = side > 0 ? Math.min(d - 3, Math.abs(remaining - 23) - 3.5) : Math.abs(remaining - 11.5) - 3;
+     const ramp = axis === hopitalAxis ? Math.max(0, (clearance - 0.85) / 1.4) : 1;
+     const rise = 0.018 + 0.102 * Math.min(ramp, crossingRamp(x, z));
+     // Breguet continues into the eastern district. Keep its existing finish.
+     const along = axis === breguet ? d : -1024 - d;
+     paving.add(x, y + lift, z, along, dx, dz, rise, ground.height(x + dx, z + dz) - y - 0.18);
     }
    }
   }

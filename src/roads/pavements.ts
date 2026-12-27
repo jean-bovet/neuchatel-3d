@@ -50,6 +50,7 @@ function deform(source: string) {
    float height=position.y>0.?shape.z:(position.x==0.?-.05:shape.w);
    if(position.x==1.&&shape.w>0.)height=shape.w+(position.y>0.?shape.z:-.16);
    #ifdef USE_COLOR
+   if(point.w<=-1024. && normal.y>0.)vColor.rgb*=.82+.18*smoothstep(.025,.09,shape.z);
    if(position.x==1.&&shape.w<-.6)vColor.rgb*=mix(position.y<0.?4.3:1.36,1.,-.6/shape.w);
    #endif
    vec2 edgeMetres=vec2(normal.y*(dist+.001),point.w);
@@ -69,9 +70,36 @@ export class Pavements {
  private shapes: number[][] = [[], []];
  private bounds = new T.Box3();
  private last?: {point: number[]; shape: number[]};
+ private first = 0;
 
  breakPath() {
+  const [starts, ends] = this.points;
+  const end = ends.length;
+  // Infer asphalt on uninterrupted runs in the lower faubourgs, the
+  // Beaux-Arts grid down to Quai Léopold-Robert and the Rue Pury spur.
+  // Keep short junction returns, steps, walls and custom aprons unchanged.
+  if (end > this.first && ends[end - 1] - starts[this.first + 3] > 15 && this.asphaltRun()) {
+   for (let i = this.first + 3; i < end; i += 4) {
+    starts[i] = -1024 - starts[i];
+    ends[i] = -1024 - ends[i];
+   }
+  }
+  this.first = end;
   this.last = undefined;
+ }
+
+ private asphaltRun() {
+  const inside = (x: number, z: number) =>
+   (x > 245 && x < 850 && z > -500 && z < -365) ||
+   (x > 345 && x < 850 && z > -500 && z < -100) ||
+   (x > 75 && x < 130 && z > 95 && z < 200);
+  const p = this.points[0],
+   shape = this.shapes[0];
+  for (let i = this.first; i < p.length; i += 4) {
+   if (!inside(p[i], p[i + 2]) || shape[i + 2] > 120 || shape[i] ** 2 + shape[i + 1] ** 2 < 1e6) return false;
+  }
+  const q = this.points[1];
+  return inside(q[q.length - 4], q[q.length - 2]);
  }
 
  add(x: number, y: number, z: number, along: number, dx: number, dz: number, rise: number, back: number) {
@@ -112,6 +140,22 @@ export class Pavements {
   mesh.material.onBeforeCompile = (shader, renderer) => {
    compile(shader, renderer);
    shader.vertexShader = deform(shader.vertexShader);
+   // Reserve distances below -1023 for asphalt (steps also cross zero).
+   // Keep the stone nose and its joints, with a dark seal against asphalt.
+   shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <alphamap_fragment>',
+    `
+    if(w < -1023. && z>0.){
+     float aa=clamp(pixel*.4,.004,.12);
+     float edge=smoothstep(.24-aa,.24+aa,z);
+     float seal=1.-smoothstep(.008,.018+aa,abs(z-.257));
+     // Inferred resurfacing at dropped entrances, fading with distance.
+     vec3 path=vColor.rgb*vec3(.49,.55,.65)*(1.+.21*grit*(1.-smoothstep(.025,.11,pixel))+.045*wear*detail);
+     diffuseColor.rgb=mix(diffuseColor.rgb,path,edge)*(1.-.42*seal*detail);
+    }
+    #include <alphamap_fragment>
+    `
+   );
   };
   const normals = new T.MeshNormalMaterial({blending: T.NoBlending});
   normals.allowOverride = false;
