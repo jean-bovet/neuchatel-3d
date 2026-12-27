@@ -145,6 +145,8 @@ export function createVegetation(
   if (x === -327.25 && z === -26.25) x = -330;
   // A surveyed crown centroid falls inside the Vauseyon retaining wall.
   if (Math.hypot(x + 1019.25, z - 147.75) < 0.1) return;
+  // A crown overhangs the southern arch. Plant on the bank behind it.
+  if (x === -1000.75 && z === 118.75) z = 112.75;
   if (x < t.minX || z < t.minZ || x > t.minX + t.width || z > t.minZ + t.depth || managedPlanting(x, z)) return;
   // Reviewed peaks already passed the roof and road masks. Rectangular
   // bounds would remove real courtyard trees inside the surrounding blocks.

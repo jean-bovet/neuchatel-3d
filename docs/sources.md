@@ -1,5 +1,108 @@
 # What is measured
 
+### Vauseyon road tunnels
+
+The [SWISSIMAGE aerial photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559690,1204240,2560250,1204520&WIDTH=2240&HEIGHT=1120&FORMAT=image/jpeg)
+shows the paired viaduct mouths, the two staggered ramps at Rue des
+Poudrières and, towards Champ-Coco, a long open carriageway beside a
+covered one. The axes follow OpenStreetMap ways
+[82550039](https://www.openstreetmap.org/way/82550039),
+[147233734](https://www.openstreetmap.org/way/147233734),
+[24453539](https://www.openstreetmap.org/way/24453539) and
+[264162243](https://www.openstreetmap.org/way/264162243). The ramps
+[39751619](https://www.openstreetmap.org/way/39751619) and
+[43094163](https://www.openstreetmap.org/way/43094163) share the
+widened chambers before the mapped centre lines meet. No independent
+portal was verified for service way 865754552.
+
+The swisstopo height service gives
+[498.8](https://api3.geo.admin.ch/rest/services/height?easting=2559754&northing=1204300&sr=2056)
+and [499.1 m LN02](https://api3.geo.admin.ch/rest/services/height?easting=2559754&northing=1204292&sr=2056)
+at the viaduct. On the open descent it gives
+[481.7](https://api3.geo.admin.ch/rest/services/height?easting=2559998&northing=1204360&sr=2056)
+and [474.8 m](https://api3.geo.admin.ch/rest/services/height?easting=2560090&northing=1204412&sr=2056),
+then [468.1 m](https://api3.geo.admin.ch/rest/services/height?easting=2560198&northing=1204446&sr=2056)
+outside the longer bore. The inferred road drops 7.1 cm per metre
+eastward, with local transitions at the ramps and eastern joins. The
+concrete boxes, 4.8 m clearance, lighting and divider tips are
+interpretations. The aerial photograph does not show the portal profiles
+and no ground-level photograph of the faces could be verified.
+### Port-Roulant motorway cover
+
+[OSM way 37323360](https://www.openstreetmap.org/way/37323360) runs
+58.51 m from LV95 2559678.38, 1203616.04 to 2559714.71, 1203661.91.
+[swissALTI3D 2019, 2 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2019_2559-1203/swissalti3d_2019_2559-1203_2_2056_5728.tif)
+puts the road about 426.8 m LN02 just southwest and 426.9 m just
+northeast. The surface above reaches about 433.5 m.
+[SWISSIMAGE](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage-product&STYLES=&CRS=EPSG:2056&BBOX=2559610,1203550,2559790,1203730&WIDTH=1000&HEIGHT=1000&FORMAT=image/jpeg) shows the shared southwest approach
+and the rounded, separate northeast cut (both datasets © swisstopo).
+[The southwest approach in 2008](https://www.autobahnen.ch/images/600x450/pic01619.jpg)
+shows a flat concrete deck, a low median and daylight through the passage.
+The bore grade interpolates the approaches. The 10 m width, 4.85 m clearance,
+lighting, wall finishes and northeast elevation are approximations.
+The open road continues towards the separate city tunnel.
+
+### Chemin des Mulets railway box
+
+The lower Bern line follows [OpenStreetMap way 1150958137](https://www.openstreetmap.org/way/1150958137)
+between ways 35567625 and 32479117. Its endpoints are 5.31 m apart in
+plan. [SWISSIMAGE © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2562765,1205690,2562865,1205760&WIDTH=1000&HEIGHT=700&FORMAT=image/jpeg)
+shows a single track on both approaches beside the yard. The
+[2017 imagery](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage-product&TIME=2017&STYLES=&CRS=EPSG:2056&BBOX=2562765,1205690,2562865,1205760&WIDTH=600&HEIGHT=420&FORMAT=image/jpeg)
+also shows the short cover beside the higher road bridge. The bridge
+and shadows obscure the opening. No face-on photographs were
+verified, so the concrete finish, wings, 5 m clear width and 5.5 m height
+remain visual estimates.
+
+The swisstopo height service gives
+[474.5 m west](https://api3.geo.admin.ch/rest/services/height?easting=2562805&northing=1205724.81)
+and [473.9 m east](https://api3.geo.admin.ch/rest/services/height?easting=2562833.44&northing=1205732.10)
+in LN02. At the mapped mouths the surface rises to 479.0 and 480.7 m.
+Those are surface samples, not rail levels. The model continues the
+existing lower cutting beneath the box, with an inferred track grade
+from about 474.24 to 474.06 m LN02.
+### Tunnel du Gibet
+
+The three vertices of [OpenStreetMap way 24515110](https://www.openstreetmap.org/way/24515110)
+give 679.25 m in LV95, with a very slight change of direction 15.57 m
+from the east end. Daylight is visible along the line in the
+[Les Deurres photograph](https://histoireferroviaire.wordpress.com/2010/10/04/).
+It shows a narrow stone arch and grassy banks. The
+[Vauseyon approach photograph](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/presse/Vivre_la_ville/imported/2012/VLV_20No_2025.pdf#page=3)
+shows the overhead line and trackside brushes in 2012. The train hides
+the east portal, so its masonry and wing walls are inferred.
+
+The swisstopo height service gives
+[507.4 m](https://api3.geo.admin.ch/rest/services/height?easting=2559065&northing=1204029&sr=2056)
+west of the entrance and
+[490.4 m](https://api3.geo.admin.ch/rest/services/height?easting=2559655&northing=1204386&sr=2056)
+at the east end (LN02). The interpreted ballast grade runs from 508.4
+to 490.65 m, allowing for the coarse western approach grid. The 5.3 m
+opening, vault profile, cover, cutting and interior finishes are approximate.
+The regular passenger animation runs on a separate line.
+### Champréveyres railway tunnel
+
+The western cutting follows OpenStreetMap [33900010](https://www.openstreetmap.org/way/33900010)
+and the first 29.6 m of [33900009](https://www.openstreetmap.org/way/33900009)
+from LV95 2564165.55, 1206528.13 to the city edge at easting 2564190.
+The [cantonal inventory, table 13](https://www.ne.ch/autorites/DDTE/SPCH/Documents/231116_Rapport_PotentielThermique.pdf#page=34)
+lists a 160 m BLS tunnel. Its east portal is outside the model.
+
+The swisstopo [height service](https://api3.geo.admin.ch/rest/services/height?easting=2564154.25&northing=1206519.57)
+on 27 December 2026 gave 447.7, 446.9 and 446.8 m LN02 on the approach
+at eastings 2564127.58, 2564154.25 and 2564160. The ground rises to 456.5 m
+at 2564170, 1206531 and 456.7 m at 2564190, 1206545. Near the far end the
+[open track](https://api3.geo.admin.ch/rest/services/height?easting=2564315.14&northing=1206603.11)
+reads 444.1 m. These are surface samples. The ballast profile is inferred,
+from 447.05 m at the western arch to 446.54 m at the cut. A steeper
+transition joins the existing 20 m grid west of the cutting.
+
+The [7 August 2013 L’Express photographs](https://www.c-vanoli.ch/wp-content/uploads/2022/11/13-07_tunnel-Gleisbau_franz_lexpres.pdf)
+show a rock cutting, stone arch and track works. The excavator picture
+does not identify the end. Separate verified views of both portals were
+unavailable. The rock faces, coping, 5.3 m clear width and 7.25 m crown
+are approximations. The dark section at the map edge masks distant scenery.
+
 ### La Boine railway crossings
 
 In the bundled OpenStreetMap extract, Chaussée de la Boine (684786144)
@@ -591,6 +694,79 @@ On Chaudronniers, Neubourg, Fleury and Rocher the raised inset surface
 keeps the paving above creases in the terrain.
 
 At Rue de l’Écluse the inferred stone aprons extend under the painted kerb.
+
+The downhill road through the Gorges du Seyon follows OpenStreetMap ways
+[147233731](https://www.openstreetmap.org/way/147233731),
+[1343526344](https://www.openstreetmap.org/way/1343526344),
+[1343526343](https://www.openstreetmap.org/way/1343526343) and
+[865754600](https://www.openstreetmap.org/way/865754600).
+The [north entrance photograph](https://www.blick.ch/fr/suisse/romande/gorges-du-seyon-un-radar-sera-bientot-installe-au-tunnel-id21205090.html)
+shows a concrete lintel against rock. The [gallery photograph](https://www.rtn.ch/rtn/Actualite/Region/20260327-Circulation-perturbee-a-la-montee-des-gorges-du-Seyon.html)
+and [cantonal report, structure 575](https://www.ne.ch/sites/default/files/migration/autorites/GC/objets/Documents/Rapports/2015/15036_CE.pdf#page=9)
+show how the slab projects from the cliff over the carriageway, open to the east.
+The [SWISSIMAGE view of the exit](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559540,1204560,2559660,1204680&WIDTH=900&HEIGHT=900&FORMAT=image/jpeg)
+shows the flared cover. Its vertical profile could not be verified.
+
+The 2021 swissALTI3D 2 m samples at LV95 2 559 150 / 1 206 482 and
+2 559 604 / 1 204 619 give 619.1 and 520.8 m LN02. The model interpolates
+along each bore to the inferred gallery levels of 573.0 and 569.6 m
+from the uncovered road beside it. The lips snap to the refined terrain
+rows within 1.2 m of the mapped ends. The 10.6 m width, 6.15 m crown,
+concrete returns, lining, ribs, lights and paint are approximations.
+
+At Champ-Coco the covered slip road follows the 79.88 m bend of
+[OpenStreetMap way 35431617](https://www.openstreetmap.org/way/35431617).
+The [SWISSIMAGE aerial photograph of both approaches](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2560470,1204550,2560650,1204670&WIDTH=1800&HEIGHT=1200&FORMAT=image/jpeg)
+shows a single lane with edge lines entering under the loop and emerging
+obliquely below Rue de l’Écluse. The footbridge crosses the ground above.
+The photograph does not show the faces or interior. No street-level
+photograph of either entrance could be verified. The concrete lintels,
+7 m wide box, 4.75 m clearance, raised margins and lamp strip are inferred.
+
+On the local 4 m swissALTI3D grid the west approach at LV95
+2 560 522 / 1 204 590 is 459.96 m LN02. East samples at 2 560 602 /
+1 204 618 and 2 560 606 / 1 204 622 are 461.26 and 461.43 m.
+The model uses 460.00 and 461.32 m before the 11.5 cm roadway lift.
+The cuts follow grid edges 0.49 m and 2.84 m eastward along the road
+from the mapped ends, giving a 1.61% rise over 82.24 m. At the rims,
+the upper carriageways continue the adjacent crossfall where the survey
+grid blends the two levels. No other motorway tunnel is opened here.
+
+At Serrières the A5 follows OpenStreetMap ways
+[139016170](https://www.openstreetmap.org/way/139016170) and
+[139016176](https://www.openstreetmap.org/way/139016176).
+The SWISSIMAGE photographs at
+[Auvernier](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2558260,1203180,2558380,1203300&WIDTH=1000&HEIGHT=1000&FORMAT=image/jpeg)
+and [Serrières](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559280,1203420,2559400,1203540&WIDTH=1000&HEIGHT=1000&FORMAT=image/jpeg)
+show curved roof edges in plan, a longer northern return at the west
+end and the landscaped path crossing both eastern lanes.
+[Infra Tunnel's plans](https://www.infratunnel.ch/wp-content/uploads/2024/11/FR-Fiche_de_ref.Portails-tunnel-de-Serrieres.pdf)
+show the covered cuts. The
+[cantonal booklet](https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf)
+describes a high point between two low approaches. The model estimates
+430.15 m LN02 at the west lip from the 430.1 m south approach samples
+and 430.65 m at the east lip below the descending approach (431.9 m
+on the 20 m grid at LV95 2 559 350 / 1 203 470). The road dips to
+429.05 m under the low eastern cover and rises to about 435.3 m
+near mid-bore. The profile, rectangular brows, 9.1 m transverse
+openings and 5.05 m clearance are approximations. No face photograph
+of either finished entrance was verified. The pale lower walls, darker
+vault and lights interpret the inauguration photographs
+[inside](https://cdn.unitycms.io/images/0FMRxCIXqvO8200e1nXU3W.jpg)
+and [towards daylight](https://cdn.unitycms.io/images/9BZ35x9EqL69-L0X-RCsOi.jpg).
+
+The [Quai Jeanrenaud](https://www.openstreetmap.org/way/317253539)
+is the separate 102 m RC5 covered cut in the
+[canton's account, p. 18](https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf#page=20).
+[SWISSIMAGE © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559200,1203460,2559400,1203540&WIDTH=1400&HEIGHT=560&FORMAT=image/jpeg)
+shows both skew ends in plan. Exposed approach heights are
+[436.5 m west](https://api3.geo.admin.ch/rest/services/height?easting=2559245&northing=1203497)
+and [433.4 m east](https://api3.geo.admin.ch/rest/services/height?easting=2559355&northing=1203496)
+LN02. The next samples towards the middle are on the cover.
+The model follows the mapped bends on an inferred straight grade above
+the north A5 bore. It restores the landscaped shoulders where the 20 m
+grid mixes levels. The rectangular portals, projecting returns, 4.65 m
+clearance, paint and lights are estimates. No frontal photograph was verified.
 
 The Prébarreau tunnel follows the endpoints of OpenStreetMap way 25648491.
 The model joins the adjoining swissALTI3D levels (437.1 and 446.4 m LN02

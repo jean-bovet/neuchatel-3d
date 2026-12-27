@@ -1,5 +1,4 @@
 import {t} from './app/locale';
-import {tunnelFloor} from './roads/rail';
 import {cityJson} from './data/cityData';
 import {checkpoint, performancePanel} from './app/performance';
 import {watchFirstDraw, firstDrawFrame, firstDrawDone, freshShaders, prepareShadersFromScratch} from './app/firstDraw';
@@ -8,6 +7,7 @@ import {destinations} from './app/destinations';
 import {frameLocation, neighbourhoods} from './app/addressSearch';
 import {readView, shareView, viewLink} from './app/shareView';
 import {locationControl} from './app/locationControl';
+import {aligned, follow, streetPoint, readSpot, spotHash, pury, type Aim, type Spot} from './app/streetView';
 import {guidedWalks} from './app/walks';
 import {onStoryTap, storyPicker} from './app/storyPicking';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -41,7 +41,7 @@ import {plantDistrict, streetLanterns, type District} from './ground/district';
 import {lampsOn, treesOn} from './rendering/hillLight';
 import {buildingData, loadBuildings, buildingNight} from './buildings/buildings';
 import type {Geography} from './data/geography';
-import {CameraGround} from './ground/cameraGround';
+import {CameraGround, tunnelFloor} from './ground/cameraGround';
 import {createFarel} from './places/farel';
 import {createVegetation, foliageTime} from './ground/vegetation';
 import {fountainTime} from './places/shared/fountain';
@@ -385,7 +385,11 @@ async function init() {
   cancelPick = onStoryTap(
    canvas,
    () =>
-    !map.quickZoom && layers.buildings.visible && !tourInput.checked && !document.body.classList.contains('ui-hidden'),
+    !street &&
+    !map.quickZoom &&
+    layers.buildings.visible &&
+    !tourInput.checked &&
+    !document.body.classList.contains('ui-hidden'),
    (x, y) => {
     const id = picker.pick(camera, x, y);
     if (id) walks.show(id);
@@ -426,6 +430,15 @@ function setDistrictHour(key: string) {
 function previewMonument() {
  if (!ready) return;
  const key = location.hash.slice(1);
+ const spot = readSpot(location.hash);
+ if (spot) {
+  if (spot === pury) {
+   setDistrictHour('pury');
+   goTo('pury');
+  } else locate(spot.x, spot.z, false);
+  forgetLocation?.offer(spot);
+  return;
+ }
  const shared = readView(location.hash);
  if (shared) {
   previousDate = undefined;
@@ -460,6 +473,7 @@ function previewMonument() {
   updateSun();
  }
  goTo(key);
+ if (key === 'pury') forgetLocation?.offer(pury);
 }
 window.addEventListener('hashchange', previewMonument);
 monumentMenu.onchange = () => {
@@ -479,25 +493,36 @@ let transition:
     targetTo: THREE.Vector3;
     fovFrom: number;
     fovTo: number;
+    returnAngles?: {from: THREE.Spherical; to: THREE.Spherical};
    }
  | undefined;
 let walks: ReturnType<typeof guidedWalks>,
  cancelPick: () => void,
- forgetLocation: (() => void) | undefined,
+ forgetLocation: ReturnType<typeof locationControl> | undefined,
  located = false;
 let surface: ReturnType<typeof storyPicker>['surface'] | undefined;
-function goTo(name: string, v = views[name]) {
- forgetLocation?.();
- located = false;
+function goTo(name: string, v = views[name], fromLocation = false) {
+ if (!fromLocation) forgetLocation?.();
+ located = fromLocation;
  cancelPick?.();
  const story = walks?.view(name);
  map.reset();
  wake();
- const from = camera.position.clone(),
-  to = new THREE.Vector3(...(v.position as [number, number, number]));
  tourInput.checked = false;
  controls.enabled = !fly;
- const instant = story && matchMedia('(prefers-reduced-motion: reduce)').matches;
+ startFlight(name, v, !!story);
+ document
+  .querySelectorAll('[data-view]')
+  .forEach(b => b.classList.toggle('active', (b as HTMLElement).dataset.view === name));
+}
+function startFlight(
+ name: string,
+ v: (typeof views)[string],
+ respectReducedMotion: boolean
+): NonNullable<typeof transition> {
+ const from = camera.position.clone(),
+  to = new THREE.Vector3().fromArray(v.position);
+ const instant = respectReducedMotion && matchMedia('(prefers-reduced-motion: reduce)').matches;
  transition = {
   name,
   start: performance.now() - (instant ? 2200 : 0),
@@ -509,9 +534,7 @@ function goTo(name: string, v = views[name]) {
   fovFrom: camera.fov,
   fovTo: v.fov || 48
  };
- document
-  .querySelectorAll('[data-view]')
-  .forEach(b => b.classList.toggle('active', (b as HTMLElement).dataset.view === name));
+ return transition;
 }
 document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(
  b =>
@@ -535,14 +558,95 @@ destinations(monumentMenu, (x, z, wide, id) => {
 // The position stays in memory just long enough to frame it: nothing in the
 // address bar, nothing kept. A later choice or gesture drops a pending
 // request. Until the next named view, a graphics restart must not write this
-// view into the link either; only Share, Copy link and Feedback do, when asked.
-forgetLocation = locationControl((x, z) => {
- history.replaceState(null, '', location.pathname + location.search);
- locate(x, z, true);
- located = true;
+// view into the link either. Only Share, Copy link and Feedback include it on request.
+let street:
+ | {current: Aim; wanted: Aim; raised: ReturnType<typeof frameLocation>; point: Spot; manual: boolean}
+ | undefined;
+function sight({heading, pitch}: Aim) {
+ return viewAxis.set(Math.sin(heading) * Math.cos(pitch), Math.sin(pitch), -Math.cos(heading) * Math.cos(pitch));
+}
+forgetLocation = locationControl(
+ (x, z, accuracy, aim) => {
+  const gps = accuracy !== undefined;
+  const manual = !aim;
+  if (!gps && !aim) {
+   camera.getWorldDirection(viewAxis);
+   aim = {heading: Math.atan2(viewAxis.x, -viewAxis.z), pitch: 0};
+  }
+  const raised = frameLocation(x, z, true, (e, s) => ground.height(e, s));
+  const point = aim && streetPoint(x, z, accuracy, geography.roads, ground);
+  if (!gps && !point) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  monumentMenu.value = '';
+  if (!point || !aim) {
+   goTo('', raised, true);
+   return false;
+  }
+  const eye = new THREE.Vector3(point.x, point.y, point.z);
+  const privateView = located || gps;
+  goTo('', {position: eye.toArray(), target: eye.addScaledVector(sight(aim), 10).toArray(), fov: 65}, true);
+  located = privateView;
+  street = {current: {...aim}, wanted: aim, raised, point, manual};
+  controls.enabled = false;
+  camera.near = 0.1;
+  camera.updateProjectionMatrix();
+  return true;
+ },
+ aim => {
+  if (!street) return;
+  street.wanted = aim;
+  if (!aligned(street.current, aim)) wake();
+ },
+ () => {
+  if (!street) return;
+  const {raised} = street;
+  street = undefined;
+  camera.near = 1;
+  camera.updateProjectionMatrix();
+  if (tourInput.checked) return;
+  // Blend the viewing angles, so looking away from the map's north-facing
+  // view cannot send the target through the camera as it pulls back.
+  const flight = startFlight('', raised, true);
+  const from = new THREE.Spherical().setFromVector3(flight.targetFrom.clone().sub(flight.from));
+  const to = new THREE.Spherical().setFromVector3(flight.targetTo.clone().sub(flight.to));
+  const turn = to.theta - from.theta;
+  to.theta = from.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
+  flight.returnAngles = {from, to};
+  controls.enabled = !fly && !tourInput.checked;
+  wake();
+ },
+ () => ({x: controls.target.x, z: controls.target.z})
+);
+let drag: {id: number; x: number; y: number} | undefined;
+renderer.domElement.addEventListener('pointerdown', e => {
+ if (!street?.manual || drag) {
+  if (street) e.stopImmediatePropagation();
+  drag = undefined;
+  forgetLocation!();
+  return;
+ }
+ renderer.domElement.setPointerCapture(e.pointerId);
+ drag = {id: e.pointerId, x: e.clientX, y: e.clientY};
 });
-for (const type of ['pointerdown', 'wheel'] as const)
- renderer.domElement.addEventListener(type, forgetLocation, {passive: true});
+renderer.domElement.addEventListener('pointermove', e => {
+ if (!street?.manual || drag?.id !== e.pointerId) return;
+ street.wanted.heading -= (e.clientX - drag.x) * 0.006;
+ street.wanted.pitch = THREE.MathUtils.clamp(street.wanted.pitch + (e.clientY - drag.y) * 0.006, -1.3, 1.48);
+ drag.x = e.clientX;
+ drag.y = e.clientY;
+ wake();
+});
+renderer.domElement.addEventListener('lostpointercapture', () => {
+ drag = undefined;
+});
+renderer.domElement.addEventListener(
+ 'wheel',
+ e => {
+  if (street) e.stopImmediatePropagation();
+  forgetLocation!();
+ },
+ {passive: true}
+);
 window.addEventListener('keydown', e => {
  if (
   !['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) &&
@@ -559,7 +663,10 @@ const currentView = () => ({
  hour: +timeInput.value,
  weather: weather.value
 });
-shareView(currentView);
+shareView(currentView, () => {
+ const spot = street?.point ?? forgetLocation?.offered();
+ return spot && spotHash(spot);
+});
 const {settingsPanel, settingsButton} = settingsTabs();
 const canvas = renderer.domElement;
 const setHidden = hideControls(canvas, settingsPanel, settingsButton, sunButton);
@@ -637,7 +744,7 @@ document.querySelector<HTMLSelectElement>('#navigation')!.onchange = e => {
 canvas.tabIndex = 0;
 canvas.addEventListener('pointerdown', e => {
  canvas.focus();
- if (!fly || tourInput.checked || e.button !== 0 || pointers.size >= 2) return;
+ if (street || !fly || tourInput.checked || e.button !== 0 || pointers.size >= 2) return;
  canvas.setPointerCapture(e.pointerId);
  pointers.set(e.pointerId, new THREE.Vector2(e.clientX, e.clientY));
 });
@@ -1020,7 +1127,16 @@ function animate(now: number) {
    s = f * f * (3 - 2 * f);
   camera.position.lerpVectors(transition.from, transition.to, s);
   camera.position.y += 4 * s * (1 - s) * transition.arc;
-  controls.target.lerpVectors(transition.targetFrom, transition.targetTo, s);
+  if (transition.returnAngles && f < 1) {
+   const {from, to} = transition.returnAngles;
+   controls.target
+    .setFromSphericalCoords(
+     THREE.MathUtils.lerp(from.radius, to.radius, s),
+     THREE.MathUtils.lerp(from.phi, to.phi, s),
+     THREE.MathUtils.lerp(from.theta, to.theta, s)
+    )
+    .add(camera.position);
+  } else controls.target.lerpVectors(transition.targetFrom, transition.targetTo, s);
   camera.fov = THREE.MathUtils.lerp(transition.fovFrom, transition.fovTo, s);
   camera.updateProjectionMatrix();
   camera.lookAt(controls.target);
@@ -1030,7 +1146,13 @@ function animate(now: number) {
    settledPivot.copy(controls.target);
   }
  }
- if (fly && !transition && !tourInput.checked) {
+ if (street) {
+  if (!transition) {
+   if (follow(street.current, street.wanted, dt)) wake();
+   controls.target.copy(camera.position).addScaledVector(sight(street.current), 10);
+   camera.lookAt(controls.target);
+  }
+ } else if (fly && !transition && !tourInput.checked) {
   const direction = camera.getWorldDirection(flyDirection);
   const right = flyRight.crossVectors(direction, camera.up).normalize(),
    desired = flyDesired.set(0, 0, 0);
@@ -1070,9 +1192,13 @@ function animate(now: number) {
  }
  if (tourInput.checked) tour.pose(now);
  // The map's own moves are constrained as they happen. Flight moves here.
- const lift = ground.constrain(camera.position, scripted, !fly);
+ // Ease down to eye height without the orbit camera's extra ground clearance.
+ const lift = street
+  ? Math.max(0, ground.height(camera.position.x, camera.position.z) + 1.6 - camera.position.y)
+  : ground.constrain(camera.position, scripted, !fly);
+ if (street) camera.position.y += lift;
  updateCourts?.(camera.position, !!transition);
- if (lift > 0 || ground.blocked) {
+ if (lift > 0 || (!street && ground.blocked)) {
   if (fly && !scripted) {
    controls.target.y += lift;
    if (lift > 0 && velocity.y < 0) velocity.y = 0;
@@ -1097,7 +1223,7 @@ function animate(now: number) {
   firstDrawDone();
   checkpoint('first-frame');
   startup.finish();
-  welcome();
+  if (!forgetLocation?.offered()) welcome();
   requestAnimationFrame(() => diagnostics.complete());
  }
  request = 0;

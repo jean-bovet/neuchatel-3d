@@ -35,7 +35,11 @@ export function readView(hash: string): Snapshot | undefined {
  return {position: [x, y, z], target: [a, b, c], fov, date, hour, weather};
 }
 
-export function shareView(snapshot: () => Snapshot) {
+export function shareView(snapshot: () => Snapshot, street: () => string | undefined = () => undefined) {
+ function link() {
+  const hash = street();
+  return hash ? location.origin + location.pathname + hash : viewLink(snapshot());
+ }
  const dialog = document.querySelector<HTMLDialogElement>('#destinations')!;
  const row = document.createElement('div');
  row.className = 'share-view';
@@ -78,9 +82,9 @@ export function shareView(snapshot: () => Snapshot) {
    manual.select();
   }
  }
- copy.onclick = () => write(viewLink(snapshot()));
+ copy.onclick = () => write(link());
  share.onclick = async () => {
-  const url = viewLink(snapshot());
+  const url = link();
   reset();
   try {
    await navigator.share({url});

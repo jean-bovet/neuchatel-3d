@@ -8,12 +8,32 @@ import {retaining} from './retaining';
 import {crossingRamp} from './crossings';
 import {centreKerbs} from './centreKerbs';
 import {centreGaps, centreApproach, onPourtalesSheet, centreSetbacks} from './centralRoads';
+import {cocoApproach} from './champCoco';
+import {vauseyonApproach} from './vauseyon';
+import {roulantApproach} from './portRoulant';
+import {serrieresApproach} from './serrieresTunnel';
+import {seyonApproach} from './seyon';
+import {jeanrenaudApproach} from './jeanrenaud';
 import {undividedEast, noWalkEast, onMazelSheet, littoral} from './eastRoads';
 import {eastKerbs} from './eastKerbs';
 import {laneRuns} from './laneRuns';
 import {protectedWest, customWest, westApproach, sampleBridgeBank, tivoliLink, tivoliSection} from './westRoads';
 
 type Road = Geography['roads'][number];
+const approaches = [
+ jeanrenaudApproach,
+ seyonApproach,
+ serrieresApproach,
+ roulantApproach,
+ vauseyonApproach,
+ cocoApproach,
+ centreApproach
+];
+function tunnelApproach(road: Road) {
+ for (const trim of approaches) road = trim(road);
+ return road;
+}
+
 type Arm = {angle: number; way: Way; at: number; dir: number};
 type Way = {
  road: Road;
@@ -109,7 +129,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     ? {...source, points: source.points.slice(0, -1)}
     : source.id === 158080366 || source.id === tivoliLink
       ? westApproach(source)
-      : centreApproach(source);
+      : tunnelApproach(source);
   const {points, kind, id} = road;
   if (!id || points.length < 2 || (road.bridge && road.bridge !== 'no') || hiddenTunnel(road)) continue;
   if (!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))
