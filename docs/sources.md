@@ -1,5 +1,18 @@
 # What is measured
 
+### Monruz service road over the A5
+
+The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563470,1205760,2563770,1206060&WIDTH=1500&HEIGHT=1500&FORMAT=image/jpeg)
+shows the service road between the two open trenches. [OpenStreetMap way 1311531852](https://www.openstreetmap.org/way/1311531852)
+gives the 13.78 m axis under way 47279613. Swiss height samples put the
+[deck](https://api3.geo.admin.ch/rest/services/height?easting=2563596&northing=1205896)
+at 435.2 m LN02 and the A5 at [428.7 m west](https://api3.geo.admin.ch/rest/services/height?easting=2563577&northing=1205885)
+and [428.1 m east](https://api3.geo.admin.ch/rest/services/height?easting=2563608&northing=1205905).
+The inferred road profile returns to the rendered merge on the east.
+The [westbound photographs](https://autobahnen.ch/index.php?direction=2&id=5&lg=000&page=015)
+show concrete beams, pale barriers and two lanes. Both lintel profiles,
+beam spacing, 9 m width and 4.85 m clearance are approximations.
+
 ### Vauseyon road tunnels
 
 The [SWISSIMAGE aerial photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559690,1204240,2560250,1204520&WIDTH=2240&HEIGHT=1120&FORMAT=image/jpeg)
@@ -728,6 +741,18 @@ along each bore to the inferred gallery levels of 573.0 and 569.6 m
 from the uncovered road beside it. The lips snap to the refined terrain
 rows within 1.2 m of the mapped ends. The 10.6 m width, 6.15 m crown,
 concrete returns, lining, ribs, lights and paint are approximations.
+
+The short A5 underpass at Falaises follows the three points of
+[OpenStreetMap way 43145605](https://www.openstreetmap.org/way/43145605).
+The [SWISSIMAGE photograph](<https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563210,1205290,2563300,1205390&WIDTH=900&HEIGHT=1000&FORMAT=image/jpeg>)
+shows the southwest edge under the crossing ramp, a curved northeast
+rim in plan and two lanes. No ground-level photograph was verified.
+The headwalls, 10 m interior, 4.85 m clearance, paint and lights are
+approximate. The [2021 swissALTI3D tile](<https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2563-1205/swissalti3d_2021_2563-1205_0.5_2056_5728.tif>)
+gives 429.58 and 430.30 m LN02 at LV95 2 563 234.17 / 1 205 316.70 and
+2 563 279.97 / 1 205 371.62. The hidden grade interpolates between them.
+The overlying slip road uses its own 436.92–437.47 m samples across the
+cutting. Route des Falaises runs farther north.
 
 At Nid-du-Crô the 137.24 m hairpin follows
 [OpenStreetMap way 40189316](https://www.openstreetmap.org/way/40189316)

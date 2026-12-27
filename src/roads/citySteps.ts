@@ -29,7 +29,7 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
    continue;
   // Vieux-Châtel ends early at the kerb. A pole crosses the next site.
   // The last two have path triangles cutting through the fitted treads.
-  if ([215311995, 333462936, 1018237715, 1103895337].includes(road.id!)) continue;
+  if ([215311995, 333462936, 1018237715, 1103895337, 111648398].includes(road.id!)) continue;
   const pts = road.points.slice();
   // An inset shows its stairs in the aerial image only, except those with
   // a grade: the tile is level under them, so the flights fit there too.

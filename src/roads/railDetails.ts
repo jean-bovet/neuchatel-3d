@@ -8,11 +8,16 @@ import {lineRailBores} from './railBores';
 import {champCoco} from './champCoco';
 import {tunnelEst} from './tunnelEst';
 import {monruz} from './monruz';
+import {monruzPass} from './monruzPass';
+import {monruzSlip} from './monruzSlip';
 import {champCocoRamps} from './champCocoRamps';
+import {immobiliere} from './immobiliere';
 import {vauseyon} from './vauseyon';
 import {portRoulant} from './portRoulant';
 import {tunnelOuest} from './tunnelOuest';
 import {nidRamp} from './nidRamp';
+import {falaises} from './falaises';
+import {falaises as falaisesWest} from './falaisesWest';
 import {serrieresTunnel} from './serrieresTunnel';
 import {seyon} from './seyon';
 import {jeanrenaud} from './jeanrenaud';
@@ -225,8 +230,13 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [tunnelEst(g, ground, face), 420],
    [tunnelOuest(ground, face), 550],
    [monruz(g, ground, face), 650],
+   [monruzPass(g, ground, face), 350],
+   [monruzSlip(g, ground, face), 300],
    [champCocoRamps(ground, face), 400],
+   [immobiliere(ground, face), 200],
    [nidRamp(ground, face), 400],
+   [falaises(ground, face), 400],
+   [falaisesWest(ground, face), 400],
    [serrieresTunnel(g, ground, face), 600],
    [seyon(ground, face), 900],
    [jeanrenaud(ground, face), 300]

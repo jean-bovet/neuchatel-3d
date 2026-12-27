@@ -11,6 +11,7 @@ import {railOpenings, railCrown} from '../roads/railBores';
 import {cocoCut, gradeCoco} from '../roads/champCoco';
 import {estCells, estCut, gradeEst} from '../roads/tunnelEst';
 import {gradeRamps, rampCut} from '../roads/champCocoRamps';
+import {immobiliereCut, immobilierePath} from '../roads/immobiliere';
 import {gradeSerrieres, serrieresCut} from '../roads/serrieresTunnel';
 import {seyonBanks, seyonCut} from '../roads/seyon';
 import {gradeJeanrenaud, jeanrenaudCells, jeanrenaudCut, jeanrenaudPath} from '../roads/jeanrenaud';
@@ -20,7 +21,11 @@ import {vauseyonOpening, viaductBank} from '../roads/vauseyon';
 import {roulantOpening} from '../roads/portRoulant';
 import {ouestOpening} from '../roads/tunnelOuest';
 import {monruzBank, monruzOpening} from '../roads/monruz';
+import {passOpening, passRibbon} from '../roads/monruzPass';
+import {slipBank, slipOpening} from '../roads/monruzSlip';
 import {nidOpening} from '../roads/nidRamp';
+import {falaisesOpening, falaisesBank} from '../roads/falaises';
+import {falaisesOpening as westOpening} from '../roads/falaisesWest';
 import {network, type Audit} from '../roads/network';
 import {pathStyle} from '../roads/paths';
 import {nearbyPavements} from '../roads/pavements';
@@ -81,7 +86,11 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
       roulantOpening() +
       ouestOpening() +
       monruzOpening() +
+      passOpening() +
+      slipOpening() +
       nidOpening +
+      falaisesOpening +
+      westOpening +
       '\n#include <map_fragment>\n' +
       photos +
       vegetatedGround +
@@ -140,6 +149,8 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   }
   if (quay) gradeJeanrenaud(xyz);
   if (t === g.terrain) monruzBank(xyz);
+  if (t === g.terrain) falaisesBank(xyz);
+  if (t === g.terrain) slipBank(xyz);
   ground.add(t, xyz);
   const insets = core ? [g.hill] : cuts.length ? fineAreas(g) : [];
   const Index = count > 65535 ? Uint32Array : Uint16Array;
@@ -163,6 +174,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     if (quay && jeanrenaudCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     if (t === g.coreTerrain && cocoCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     if (t === g.coreTerrain && rampCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.coreTerrain && immobiliereCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     const a = row * t.columns + col,
      b = a + t.columns;
     triangle(a, b, a + 1);
@@ -175,6 +187,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    const {columns, rows} = cut;
    const points = cutPositions(cut, ground);
    if (cut.open && cut.minX > 1900) monruzBank(points);
+   if (cut.open && cut.minX <= 2140 && cut.minX + cut.width >= 2100) falaisesBank(points);
    const nearA5 = cut.open && cut.minZ >= 990 && cut.minZ <= 1290 && cut.minX < -1850;
    if (nearA5) gradeSerrieres(points);
    if (cut.open) seyonBanks(points);
@@ -362,7 +375,10 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
  railBeds(g, ground, {positions, colors, edges, indices}, roadOffsets, railway.span);
  const showWires = railway.finish();
  for (const road of g.roads || []) {
+  if (passRibbon(road)) continue;
   if (road.id === 31976953) continue; // Rue de la Treille has a full-width surface.
+  if (road.id === 1150911147) continue; // The Falaises exit owns the full open link.
+  if (immobilierePath(road.id)) continue;
   if (road.id !== undefined && (ways.has(road.id) || g.surfaceAreaIds?.has(road.id))) continue;
   if (hiddenTunnel(road) || (road.bridge && road.bridge !== 'no')) continue;
   if (road.points.length < 2) continue;

@@ -531,7 +531,7 @@ const pilot = new Set([
 const decks = new Set([
  233136626, 30571427, 462387173, 1291294360, 24515324, 35431629, 40704995, 1150178131, 43141410, 43141411, 32479118,
  32479120, 32904659, 561253701, 43806808, 389763314, 43967774, 43967776, 43805006, 1130942662, 1485128221, 1150178133,
- 235892147, 967635173
+ 235892147, 967635173, 1150911147
 ]);
 const {minX, minZ, width, depth} = g.terrain;
 function location(points) {
@@ -567,7 +567,7 @@ const rows = g.roads.map(({id, name, kind, bridge, tunnel, points}) => {
       ? 'New ribbon'
       : plans.length
         ? 'Pilot sheet'
-        : g.surfaceAreaIds.has(id) || id === 31976953
+        : g.surfaceAreaIds.has(id) || id === 31976953 || id === 1311531851 || id === 1343526357
           ? 'Custom'
           : tunnel && tunnel !== 'no'
             ? 'Tunnel'
