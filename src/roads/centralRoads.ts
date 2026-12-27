@@ -43,6 +43,10 @@ export const centreSurfaces = [
 export function centreApproach(road: Geography['roads'][number]) {
  const {id, points} = road;
  switch (id) {
+  case 31799297:
+   // Ease the Rocher fork into the westbound tangent. The straight
+   // chord creates a kerb across the merge before the refuge starts.
+   return {...road, points: [...points.slice(0, -1), [655, -886.3], [653, -882.55], points.at(-1)!]};
   case 35431604:
    return {...road, points: points.slice(0, 4)}; // Oriette to Godet
   case 32795527:
