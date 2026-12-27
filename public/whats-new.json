@@ -1,4 +1,7 @@
 [
+ {"date":"2026-12-27","view":"standfork","en":"Rue du Stand junction","fr":"Carrefour de la rue du Stand","de":"Abzweigung Rue du Stand","it":"Bivio di Rue du Stand"},
+ {"date":"2026-12-27","view":"gabriel","en":"Chemin Gabriel junction","fr":"Carrefour du chemin Gabriel","de":"Abzweigung am Chemin Gabriel","it":"Bivio di Chemin Gabriel"},
+ {"date":"2026-12-27","view":"cadolles","en":"Cadolles junction","fr":"Carrefour des Cadolles","de":"Kreuzung Cadolles","it":"Incrocio delle Cadolles"},
  {"date":"2026-12-27","view":"cafebain","en":"Tree shade","fr":"Ombrage","de":"Baumschatten","it":"Ombra"},
  {"date":"2026-12-27","view":"purypass","en":"Pury underpass","fr":"Passage souterrain Pury","de":"Unterführung Pury","it":"Sottopasso Pury"},
  {"date":"2026-12-27","view":"stationpass","en":"Station subway","fr":"Passage sous-voies de la gare","de":"Bahnhofunterführung","it":"Sottopasso della stazione"},
