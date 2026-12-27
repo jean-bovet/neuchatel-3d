@@ -3,6 +3,7 @@ import {Kit, type Place, iron, type P} from './shared/kit';
 
 import {west, east, railLine, champ, evole, gradeLittorail} from '../moving/littorailRoute';
 import {serrieresStops} from './serrieresStops';
+import {purySlab} from '../roads/puryPass';
 // Build outside the proximity-loaded landmark, which disappears on phones
 // when following the line west. Batch the long runs as indexed ribbons.
 export function extensions(k: Kit) {
@@ -70,7 +71,7 @@ export function extensions(k: Kit) {
    previous = p;
    if (line === west ? i === spans : i === 0) continue;
    const side = line === west && (d > evole - 85 || Math.abs(d - champ) < 26) ? -1 : 1;
-   k.bar(p(side * 1.86, -5), p(side * 1.86, 6.13), 0.095, iron, 6, 0.065);
+   k.bar(purySlab(p(side * 1.86, -5)), p(side * 1.86, 6.13), 0.095, iron, 6, 0.065);
    k.bar(p(side * 1.86, 5.9), p(-side * 0.42, 5.9), 0.046, iron, 5);
    k.bar(p(side * 1.86, 4.8), p(side * 0.5, 5.9), 0.035, iron, 4);
    k.bar(p(0, 5.9), p(0, 5.36), 0.025, iron, 4);

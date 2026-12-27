@@ -1,4 +1,8 @@
 [
+ {"date":"2026-12-27","view":"purypass","en":"Pury underpass","fr":"Passage souterrain Pury","de":"Unterführung Pury","it":"Sottopasso Pury"},
+ {"date":"2026-12-27","view":"stationpass","en":"Station subway","fr":"Passage sous-voies de la gare","de":"Bahnhofunterführung","it":"Sottopasso della stazione"},
+ {"date":"2026-12-27","view":"sablonspass","en":"Station west subway","fr":"Passage ouest de la gare","de":"Westunterführung am Bahnhof","it":"Sottopasso ovest stazione"},
+ {"date":"2026-12-27","view":"universitypass","en":"Université subway","fr":"Passage de l’Université","de":"Unterführung Université","it":"Sottopasso Université"},
  {"date":"2026-12-27","view":"rouge","en":"Trees at Desor and Pury","fr":"Arbres à Desor et Pury","de":"Bäume bei Desor und Pury","it":"Alberi a Desor e Pury"},
  {"date":"2026-12-27","view":"pury","en":"Place Pury bus lane","fr":"Voie de bus, place Pury","de":"Busspur an der Place Pury","it":"Corsia bus di Place Pury"},
  {"date":"2026-12-27","view":"marche","en":"Old town paving","fr":"Pavés de la vieille ville","de":"Altstadtpflaster","it":"Pavimentazione in centro"},
@@ -19,6 +23,7 @@
  {"date":"2026-12-27","view":"monruzpass","en":"Monruz A5 underpass","fr":"Passage A5 de Monruz","de":"A5-Unterführung Monruz","it":"Sottopasso A5 di Monruz"},
  {"date":"2026-12-27","view":"favargepath","en":"Favarge foot tunnel","fr":"Passage de la Favarge","de":"Favarge-Unterführung","it":"Sottopasso della Favarge"},
  {"date":"2026-12-27","view":"immobiliere","en":"Immobilière steps","fr":"Escalier de l’Immobilière","de":"Immobilière-Treppe","it":"Scala dell’Immobilière"},
+ {"date":"2026-12-27","view":"prebarreaupath","en":"Prébarreau underpass","fr":"Passage de Prébarreau","de":"Unterführung Prébarreau","it":"Sottopasso di Prébarreau"},
  {"date":"2026-12-27","view":"monruzslip","en":"Monruz slip road","fr":"Bretelle de Monruz","de":"Zufahrt Monruz","it":"Rampa di Monruz"},
  {"date":"2026-12-27","view":"tunnelest","en":"Tunnel Est at Nid-du-Crô","fr":"Tunnel Est au Nid-du-Crô","de":"Tunnel Est am Nid-du-Crô","it":"Tunnel Est al Nid-du-Crô"},
  {"date":"2026-12-27","view":"ouestcity","en":"A5 · Tunnel Ouest","fr":"A5 · Tunnel Ouest","de":"A5 · Tunnel Ouest","it":"A5 · Tunnel Ouest"},

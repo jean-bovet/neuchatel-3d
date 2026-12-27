@@ -3,6 +3,7 @@ import {Kit, type Place, type XY} from './shared/kit';
 import {roadSheet} from './shared/ground';
 import {front} from './shared/craft';
 import {motorcar} from '../moving/motorcar';
+import {universityHoles, universitySheet} from '../roads/universityPass';
 
 const centre: XY = [608.3, -310.1];
 const west: XY[] = [
@@ -209,7 +210,8 @@ function premierMars(k: Kit) {
   ]
  ] as [XY, XY][])
   line([a, b], 0.54, white, [0.46, 0.36]);
- return roadSheet(k, canvas, 615, -315, 270, 190);
+ universityHoles(c);
+ return universitySheet(roadSheet(k, canvas, 615, -315, 270, 190));
 }
 
 function avenue(k: Kit) {

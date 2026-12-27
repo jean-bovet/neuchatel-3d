@@ -23,6 +23,43 @@ The inferred floor drops from 472.36 to 471.58 m beneath the existing
 at 474.85 m, eight plus four risers and short landing are approximations.
 See `#chablenord` and `#chablepass`.
 
+## Passage sous-voies
+
+The subway follows [OpenStreetMap way 1505092668](https://www.openstreetmap.org/way/1505092668)
+under the seven tracks. Each island has mapped steps on the west
+(ways 579951163, 579951167 and 579951165, 26 or 27 steps) and a covered
+ramp on the east (ways 579951161, 579951159 and 579951157). On the north
+side [way 1222102214](https://www.openstreetmap.org/way/1222102214) is
+the ramp along the last track and [way 32078637](https://www.openstreetmap.org/way/32078637)
+the 42 steps to Faubourg de la Gare. The [SWISSIMAGE photograph](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561660,1205120,2561780,1205270&WIDTH=1200&HEIGHT=1500&FORMAT=image/jpeg)
+shows that ramp and the steps in the open. The platform roofs hide
+every island access, and no ground-level photograph of the bore, the
+portal or the wells was verified.
+
+Swiss height samples give [475.6 m LN02](https://api3.geo.admin.ch/rest/services/height?easting=2561722.04&northing=1205246.86)
+on the north landing, [479.1 m](https://api3.geo.admin.ch/rest/services/height?easting=2561669.8&northing=1205220.3)
+at the top of the ramp, [482.3 m](https://api3.geo.admin.ch/rest/services/height?easting=2561740.9&northing=1205256.2)
+above the steps and [479.5 m](https://api3.geo.admin.ch/rest/services/height?easting=2561732.32&northing=1205225.37)
+on the platforms. The floor is level at 475.6 m, 4.3 m below the
+modelled platform top, which fits 26 risers of 0.166 m. The street
+steps end at 481.7 m, where the modelled verge meets them, with 42
+risers of 0.145 m. The ramp ends at 479.3 m on the modelled verge, 0.2 m
+above the sample.
+
+The mapped stair feet and ramp feet put the bore walls about 6 m apart.
+That width, the 2.6 m headroom, the 2.6 m wells, the two flights with
+a landing, the parapets, the lining colours and the lamp strip are
+approximations. No photograph shows how the roofs are carried over the
+wells. A roof post that would stand in a well, or within 3 m of its
+head, is drawn as a pair of posts beside the parapets under a cross
+beam, and a shelter that would overlap a well moves along the platform
+to the nearest clear bay. Both are approximations.
+The hall stairs and escalators, the west leg to the car park
+(way 28157543) and the Fun'ambule link (ways 155193668, 823217733 and
+823217735) are indoors and are not drawn: the bore ends at a wall
+under the first platform. See `#stationpass`, `#stationpassquai` and
+`#stationpassvoies`.
+
 ## Measurements
 
 The existing swissBUILDINGS3D shell sets the wall and roof lines. The south

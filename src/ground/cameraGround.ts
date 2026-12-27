@@ -9,6 +9,11 @@ import {passDeck, passFloor} from '../roads/monruzPass';
 import {slipFloor} from '../roads/monruzSlip';
 import {rampFloor} from '../roads/champCocoRamps';
 import {immobiliereFloor} from '../roads/immobiliere';
+import {puryFloor} from '../roads/puryPass';
+import {stationFloor} from '../roads/stationPass';
+import {sablonsDeck, sablonsFloor} from '../roads/sablonsPass';
+import {prebarreauPathFloor} from '../roads/prebarreauPath';
+import {universityFloor} from '../roads/universityPass';
 import {favargeDeck, favargeFloor} from '../roads/favargePath';
 import {casseBrasFloor} from '../roads/casseBrasPass';
 import {poudrieresFloor} from '../roads/poudrieresPass';
@@ -38,6 +43,11 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  slipFloor(x, y, z) ??
  rampFloor(x, y, z) ??
  immobiliereFloor(x, y, z) ??
+ puryFloor(x, y, z) ??
+ stationFloor(x, y, z) ??
+ sablonsFloor(x, y, z) ??
+ prebarreauPathFloor(x, y, z) ??
+ universityFloor(x, y, z) ??
  favargeFloor(x, y, z) ??
  casseBrasFloor(x, y, z) ??
  poudrieresFloor(x, y, z) ??
@@ -164,7 +174,8 @@ export class CameraGround {
     nidDeck(x, z) ?? h,
     passDeck(x, z) ?? h,
     favargeDeck(x, z) ?? h,
-    saarsDeck(x, z) ?? h
+    saarsDeck(x, z) ?? h,
+    sablonsDeck(x, z) ?? h
    );
   }
   return 0;

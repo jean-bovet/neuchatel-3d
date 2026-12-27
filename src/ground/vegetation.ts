@@ -143,6 +143,8 @@ export function createVegetation(
   // their trunks on the terrace behind it, clear of both footways.
   if (x === -316.75 && z === -29.75) z = -34;
   if (x === -327.25 && z === -26.25) x = -330;
+  // Another overhangs the ramps of the footway. Stand it on the pavement.
+  if (x === -308.75 && z === -219.25) z = -218.2;
   // A surveyed crown centroid falls inside the Vauseyon retaining wall.
   if (Math.hypot(x + 1019.25, z - 147.75) < 0.1) return;
   // A crown overhangs the southern arch. Plant on the bank behind it.

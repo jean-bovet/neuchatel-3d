@@ -126,7 +126,7 @@ function pavillon(k: Kit) {
   cafe(k, x, z, 1.91, cream);
  // Raised planting strips flank the memorial.
  for (const [a, b, c, d] of [
-  [35, 81, 40, 63],
+  [39, 81, 44, 63],
   [68, 82, 65, 62]
  ]) {
   const L = Math.hypot(c - a, d - b);

@@ -14,6 +14,36 @@ No ground-level photograph confirmed either end. The 1.66 m wide rectangular ope
 2.6 m headroom, walls, slight adjustment to the western bend and continuous slopes
 on the two mapped paths are estimates. The eastern descent rejoins the coarser wooded terrain.
 
+### Passage de Prébarreau
+
+The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2560850,1204670,2560910,1204735&WIDTH=1200&HEIGHT=1300&FORMAT=image/jpeg)
+shows the pit north of Rue de l’Écluse: two parallel ramps, the landing where they turn,
+the steps at its east end and the rail around its south-west corner. It also shows two
+short flights beside Rue de Prébarreau. A large crown hides the street in between, and
+the court inside the curve lies in shadow.
+The crossing is mapped as [276776245](https://www.openstreetmap.org/way/276776245), a straight 25 m line,
+with the ramps [276776250](https://www.openstreetmap.org/way/276776250), the steps
+[1489776458](https://www.openstreetmap.org/way/1489776458) and the southern path
+[276776248](https://www.openstreetmap.org/way/276776248) © OpenStreetMap contributors.
+The swisstopo height service (LN02) reads
+[443.9 m](https://api3.geo.admin.ch/rest/services/height?easting=2560885.5&northing=1204720.5) at the foot of the lower ramp,
+[445.1 m](https://api3.geo.admin.ch/rest/services/height?easting=2560898.5&northing=1204721.5) on the landing,
+[447.3 m](https://api3.geo.admin.ch/rest/services/height?easting=2560881&northing=1204722.5) at the head of the upper ramp,
+[447.5 m](https://api3.geo.admin.ch/rest/services/height?easting=2560883.24&northing=1204707.59) on the street,
+[443.8 m](https://api3.geo.admin.ch/rest/services/height?easting=2560872&northing=1204703) in the court and
+[446.2 m](https://api3.geo.admin.ch/rest/services/height?easting=2560880.6&northing=1204690.1) on the pavement of Rue de Prébarreau.
+The pit and the court share one level, 3.6 m below the street, so the floor is drawn level at 443.8 m.
+No ground-level photograph of either mouth was found. The straight 17 m bore from the
+rounded corner of the pit to the north-east corner of the court, its 2.4 m square section,
+both portal faces, the fifteen risers in the south and twelve in the north, the walls,
+rails, planted bank and finishes are estimates. The second short flight, which climbs
+east under the crown, is not drawn. The 4 m terrain smeared both openings across the
+carriageway, so its nodes above the passage are levelled onto two planes fitted to the
+street readings; the kerb painted across both openings is cleared. South of the court the
+planted bank climbs to the pavement through the readings
+([444.9 m](https://api3.geo.admin.ch/rest/services/height?easting=2560868.5&northing=1204698.5) half-way up),
+and the camera stands on the drawn ground rather than on the 4 m nodes.
+
 ### Passage Matthias-Hipp
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563445,1205980,2563490,1206025&WIDTH=450&HEIGHT=450&FORMAT=image/jpeg)

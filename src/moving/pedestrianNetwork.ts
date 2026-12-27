@@ -1,6 +1,7 @@
 import {Vector3, MathUtils} from 'three';
 import {sampleHeight, type Geography} from '../data/geography';
 import {seyonPots} from '../places/seyon-place';
+import {prebarreauPathSkip} from '../roads/prebarreauPath';
 
 // Local street fittings and the measured façade edges share a horizontal
 // clearance test. The radius includes room for a swinging arm or a bag.
@@ -138,7 +139,7 @@ export function network(g: Geography) {
  for (const r of g.roads) {
   if (!['pedestrian', 'footway', 'path'].includes(r.kind) || r.tunnel || r.bridge || r.points.length < 2) continue;
   const line = r.points.map(node);
-  if ((r as {name?: string}).name === 'Rue du Seyon') continue;
+  if ((r as {name?: string}).name === 'Rue du Seyon' || prebarreauPathSkip(r.id)) continue;
   for (let j = 1; j < line.length; j++) {
    const a = line[j - 1],
     b = line[j];

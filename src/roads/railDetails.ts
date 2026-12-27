@@ -13,6 +13,11 @@ import {monruzPass} from './monruzPass';
 import {monruzSlip} from './monruzSlip';
 import {champCocoRamps} from './champCocoRamps';
 import {immobiliere} from './immobiliere';
+import {puryPass} from './puryPass';
+import {stationPass} from './stationPass';
+import {sablonsPass} from './sablonsPass';
+import {prebarreauPath} from './prebarreauPath';
+import {universityPass} from './universityPass';
 import {favargePath} from './favargePath';
 import {casseBrasPass} from './casseBrasPass';
 import {poudrieresPass} from './poudrieresPass';
@@ -245,6 +250,11 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [monruzSlip(g, ground, face), 300],
    [champCocoRamps(ground, face), 400],
    [immobiliere(ground, face), 200],
+   [puryPass(ground, face), 240],
+   [stationPass(ground, face), 200],
+   [sablonsPass(ground, face), 200],
+   [prebarreauPath(ground, face), 200],
+   [universityPass(ground, face), 200],
    [favargePath(ground, face), 200],
    [casseBrasPass(ground, face), 200],
    [poudrieresPass(ground, face), 200],
