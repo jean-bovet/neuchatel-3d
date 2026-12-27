@@ -355,6 +355,13 @@ The wooded path (1174254693) from Route de Neuchâtel follows a surveyed bench.
 The 20 m grid held it up to 2.8 m higher at its upper bend. It now carries a
 grade over its whole length. From 130 m its level strip is 1.5 m (`shelf`), an
 approximation that keeps the bank clear of Route de Fenin beside it.
+Four heights, at 20, 30, 40 and 150 m, are set within about 30 cm of the survey
+so that creases in the ground stay below the paving.
+
+The first 50 m of the track above Route des Plaines-Roches (913275254) climb
+at up to 30%. With the usual width the track counted its own lower stretch as
+a lower street and sank by up to 40 cm around 32 m. A 3.1 m level strip
+(`shelf`) keeps that stretch out of reach. Its surveyed heights are unchanged.
 
 At the bend where path 56213200 meets Route des Plaines-Roches, the ground
 crested through the asphalt. The first seven points carry surveyed road

@@ -29,6 +29,24 @@ test('The path below La Cernia keeps to its bench without moving Route de Fenin'
   assert.ok(graded(x, z, 305) > 307.4, `West lane at ${z}: ${graded(x, z, 305)}`);
 });
 
+test('The steep track above Plaines-Roches does not sink towards its own lower stretch', () => {
+ const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+ indexGrades(roads);
+ // Centre, then 2 m to each side, over the 30% climb. The survey is
+ // swissALTI3D (2021, 0.5 m grid) on the centre line.
+ for (const [x, z, height] of [
+  [-1648.4, -1712, 322.56],
+  [-1648.5, -1716, 323.86],
+  [-1648.6, -1718, 324.45],
+  [-1648.7, -1722, 325.85]
+ ]) {
+  const centre = graded(x, z, height + 0.7);
+  assert.ok(Math.abs(centre - height) < 0.3, `${z}: ${centre}`);
+  for (const side of [-2, 2])
+   assert.ok(Math.abs(graded(x + side, z, height + 0.7) - centre) < 0.2, `Edge at ${z}: ${side}`);
+ }
+});
+
 test('Route des Plaines-Roches keeps its surveyed level through the bend at the path', () => {
  const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
  const road = roads.find(r => r.id === 34234795);

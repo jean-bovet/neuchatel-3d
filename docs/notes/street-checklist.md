@@ -223,7 +223,7 @@ also extend beyond the extract.
 - [ ] Route des Niclaudes · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route des Nods · 2035 Corcelles NE, 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route des Pins · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [x] Route des Plaines-Roches · 2000 Neuchâtel · 1 mapped · Levelled the forest road and removed the grass from it. Closed a hole in the asphalt at the bend at (−1708, −1675) and levelled yard road 1149182257 and its branch. Left for later: track 913275254, buried by up to 26 cm about 32 m above its mouth at (−1665, −1692).
+- [x] Route des Plaines-Roches · 2000 Neuchâtel · 1 mapped · Levelled the forest road and removed the grass from it. Closed a hole in the asphalt at the bend at (−1708, −1675) and levelled yard road 1149182257 and its branch. Cleared the first 50 m of track 913275254 from its mouth at (−1665, −1692). Left for later: the same track at 68–73 m, buried by up to 11 cm.
 - [x] Rue Abram-Louis-Breguet · 2000 Neuchâtel · 3 mapped · Checked the approach beside the church.
 - [ ] Rue Alphonse Bourquin · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue Arnold-Guyot · 2000 Neuchâtel · 1 mapped · Improved the slope below the houses. Check the bend.
