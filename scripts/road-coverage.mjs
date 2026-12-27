@@ -249,6 +249,21 @@ try {
   const ray = new Raycaster(new Vector3(x, 100, z), new Vector3(0, -1, 0));
   assert.ok(Math.abs(ray.intersectObject(roads, false)[0]?.point.y - h) < 0.15, `Tivoli approach at ${x}`);
  }
+ // Chemin Gabriel: the service bend and the forest track used to
+ // disappear into the bank. Check the drop and both shoulders as well.
+ for (const [x, z, expected] of [
+  [-2748.36, 1.5, 158.47],
+  [-2724.84, 0.15, 155.5],
+  [-2725.04, -1.34, 155.5],
+  [-2724.64, 1.64, 155.5],
+  [-2614.78, -38.67, 163.03],
+  [-2615.46, -36.54, 162.95]
+ ]) {
+  const ray = new Raycaster(new Vector3(x, 170, z), new Vector3(0, -1, 0));
+  const y = ray.intersectObject(roads, false)[0]?.point.y;
+  const clearance = y - ground.height(x, z);
+  assert.ok(Math.abs(y - expected) < 0.2 && clearance > 0 && clearance < 0.3, `Gabriel bank at ${x}, ${z}`);
+ }
  // Chemin des Mulets crosses the railway and then passes under a road.
  // A top-only ray would mistake the second deck for a jump in the lane.
  for (const [x, z, y] of [

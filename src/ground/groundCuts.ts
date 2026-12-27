@@ -18,6 +18,10 @@ type Shape = (x: number, z: number, h: number, level: (x: number, z: number) => 
 const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolean})[] = [
  saarsBank,
  favargeWall,
+ // Narrow banks separate Chemin Gabriel from its service lane and
+ // the uphill loop from the forest track. Keep both edges supported.
+ {way: 1587665878, minX: -2770, minZ: -10, width: 60, depth: 20, columns: 64, rows: 22, open: false},
+ {way: 334752473, minX: -2630, minZ: -50, width: 40, depth: 20, columns: 43, rows: 22, open: false},
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
  {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
 ];

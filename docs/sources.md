@@ -427,8 +427,16 @@ contribute to triangles that straddle the boundary.
 
 Continue with Rue Emer-de-Vattel (43923812), Chemin du Chanet (35474184
 886354097), Chemin du Soleil (35473580), Chemin Gabriel (334752466) and
-Rue du Clos (35473639). Chemin Gabriel’s western way extends beyond the
-terrain and stays unchanged.
+Rue du Clos (35473639). Chemin Gabriel’s western way (51870993) extends
+beyond the terrain. Its later grade starts 45.5 m along the way.
+
+The service lane (1587665878) descends from Chemin Gabriel to the east.
+The 2021 swissALTI3D 2 m grid (2558-1204, LN02) gives 587.69 m at the
+junction and 584.33 m at the end. The grade approximates the intervening
+descent at 10 m intervals. A 2.4 m half-width keeps the cut south of
+the upper road. At the next loop the 3.2 m half-width on 967355127 leaves
+the forest track (334752473) on its own grade. These are inferred grading
+widths. Both banks use a 20/21 m grid to resolve the drop between roads.
 
 Next are Rue des Berthoudes (37139675), Rue Matthias-Hipp (47279782,
 `--smooth`), Chemin des Mulets (32479115 32479119, `--smooth`) and the
