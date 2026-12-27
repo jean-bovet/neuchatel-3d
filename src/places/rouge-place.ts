@@ -220,7 +220,7 @@ function rouge(k: Kit) {
   });
  }
  for (const [x, z, r] of [
-  [946, -437, 3.9],
+  [929, -444, 3.9], // Approximate planting west of Desor between two surveyed crowns.
   [952, -434, 4.17],
   [963, -439, 3.3],
   [991, -451, 3.32],
