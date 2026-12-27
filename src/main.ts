@@ -493,6 +493,7 @@ let transition:
     targetTo: THREE.Vector3;
     fovFrom: number;
     fovTo: number;
+    returnAngles?: {from: THREE.Spherical; to: THREE.Spherical};
    }
  | undefined;
 let walks: ReturnType<typeof guidedWalks>,
@@ -507,11 +508,21 @@ function goTo(name: string, v = views[name], fromLocation = false) {
  const story = walks?.view(name);
  map.reset();
  wake();
- const from = camera.position.clone(),
-  to = new THREE.Vector3(...(v.position as [number, number, number]));
  tourInput.checked = false;
  controls.enabled = !fly;
- const instant = story && matchMedia('(prefers-reduced-motion: reduce)').matches;
+ startFlight(name, v, !!story);
+ document
+  .querySelectorAll('[data-view]')
+  .forEach(b => b.classList.toggle('active', (b as HTMLElement).dataset.view === name));
+}
+function startFlight(
+ name: string,
+ v: (typeof views)[string],
+ respectReducedMotion: boolean
+): NonNullable<typeof transition> {
+ const from = camera.position.clone(),
+  to = new THREE.Vector3().fromArray(v.position);
+ const instant = respectReducedMotion && matchMedia('(prefers-reduced-motion: reduce)').matches;
  transition = {
   name,
   start: performance.now() - (instant ? 2200 : 0),
@@ -523,9 +534,7 @@ function goTo(name: string, v = views[name], fromLocation = false) {
   fovFrom: camera.fov,
   fovTo: v.fov || 48
  };
- document
-  .querySelectorAll('[data-view]')
-  .forEach(b => b.classList.toggle('active', (b as HTMLElement).dataset.view === name));
+ return transition;
 }
 document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(
  b =>
@@ -592,14 +601,17 @@ forgetLocation = locationControl(
   if (!street) return;
   const {raised} = street;
   street = undefined;
-  transition = undefined;
   camera.near = 1;
-  camera.fov = raised.fov;
   camera.updateProjectionMatrix();
-  camera.position.fromArray(raised.position);
-  controls.target.fromArray(raised.target);
-  camera.lookAt(controls.target);
-  settledPivot.copy(controls.target);
+  if (tourInput.checked) return;
+  // Blend the viewing angles, so looking away from the map's north-facing
+  // view cannot send the target through the camera as it pulls back.
+  const flight = startFlight('', raised, true);
+  const from = new THREE.Spherical().setFromVector3(flight.targetFrom.clone().sub(flight.from));
+  const to = new THREE.Spherical().setFromVector3(flight.targetTo.clone().sub(flight.to));
+  const turn = to.theta - from.theta;
+  to.theta = from.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
+  flight.returnAngles = {from, to};
   controls.enabled = !fly && !tourInput.checked;
   wake();
  },
@@ -608,6 +620,7 @@ forgetLocation = locationControl(
 let drag: {id: number; x: number; y: number} | undefined;
 renderer.domElement.addEventListener('pointerdown', e => {
  if (!street?.manual || drag) {
+  if (street) e.stopImmediatePropagation();
   drag = undefined;
   forgetLocation!();
   return;
@@ -626,7 +639,14 @@ renderer.domElement.addEventListener('pointermove', e => {
 renderer.domElement.addEventListener('lostpointercapture', () => {
  drag = undefined;
 });
-renderer.domElement.addEventListener('wheel', forgetLocation, {passive: true});
+renderer.domElement.addEventListener(
+ 'wheel',
+ e => {
+  if (street) e.stopImmediatePropagation();
+  forgetLocation!();
+ },
+ {passive: true}
+);
 window.addEventListener('keydown', e => {
  if (
   !['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) &&
@@ -1107,7 +1127,16 @@ function animate(now: number) {
    s = f * f * (3 - 2 * f);
   camera.position.lerpVectors(transition.from, transition.to, s);
   camera.position.y += 4 * s * (1 - s) * transition.arc;
-  controls.target.lerpVectors(transition.targetFrom, transition.targetTo, s);
+  if (transition.returnAngles && f < 1) {
+   const {from, to} = transition.returnAngles;
+   controls.target
+    .setFromSphericalCoords(
+     THREE.MathUtils.lerp(from.radius, to.radius, s),
+     THREE.MathUtils.lerp(from.phi, to.phi, s),
+     THREE.MathUtils.lerp(from.theta, to.theta, s)
+    )
+    .add(camera.position);
+  } else controls.target.lerpVectors(transition.targetFrom, transition.targetTo, s);
   camera.fov = THREE.MathUtils.lerp(transition.fovFrom, transition.fovTo, s);
   camera.updateProjectionMatrix();
   camera.lookAt(controls.target);

@@ -69,7 +69,27 @@ try {
    return page.evaluate(() => window.link);
   }
   assert.equal(await copy(), origin + '#pury360');
+  if (locale === 'it') await page.emulateMedia({reducedMotion: 'reduce'});
   await page.click('#look-around');
+  const height = () => page.evaluate(() => neuchatel.camera.position.y);
+  if (locale !== 'it') {
+   await page.waitForTimeout(850);
+   const mid = await height();
+   assert.ok(mid > 15 && mid < 330, 'expected an intermediate height during the return, got ' + mid);
+   await shot('return');
+  }
+  if (locale === 'de') {
+   await page.mouse.move(150, 320);
+   await page.mouse.down();
+   await page.mouse.move(175, 330, {steps: 4});
+   await page.mouse.up();
+   await page.waitForTimeout(1600);
+   assert.ok((await height()) < 340, 'map drag should interrupt the return');
+  } else if (locale !== 'en') {
+   await page.waitForFunction(() => neuchatel.camera.position.y > 360, null, {timeout: locale === 'it' ? 800 : 3500});
+   await page.waitForTimeout(350);
+   assert.equal(await page.evaluate(() => neuchatel.camera.fov), 45);
+  }
   if (locale === 'en') {
    await page.evaluate(() => neuchatel.goTo('marche'));
    await page.waitForTimeout(2500);
