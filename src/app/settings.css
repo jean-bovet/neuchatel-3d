@@ -103,8 +103,7 @@ body:not(.ui-hidden) #restore-hint{display:none}
 #feedback-dialog summary::-webkit-details-marker{display:none}
 #feedback-dialog summary u{color:#eed4a3}
 #feedback-dialog summary:focus-visible{outline:2px solid #e8cf9f;outline-offset:3px;border-radius:3px}
-#feedback-dialog details div{margin-top:6px}
-#feedback-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#feedback-dialog details div{margin-top:6px}#feedback-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #feedback-dialog :is(.send,.next){margin-left:auto;border:0;background:#eccd8c;color:#11282f;font-weight:600;padding:11px 22px}
 #feedback-dialog :is(.send,.next):hover{background:#f3dba6}
 #feedback-dialog .send:disabled{opacity:.45;cursor:default}

@@ -535,7 +535,7 @@ destinations(monumentMenu, (x, z, wide, id) => {
 // The position stays in memory just long enough to frame it: nothing in the
 // address bar, nothing kept. A later choice or gesture drops a pending
 // request. Until the next named view, a graphics restart must not write this
-// view into the link either; only Share and Copy link do, when asked.
+// view into the link either; only Share, Copy link and Feedback do, when asked.
 forgetLocation = locationControl((x, z) => {
  history.replaceState(null, '', location.pathname + location.search);
  locate(x, z, true);
@@ -586,8 +586,10 @@ document.querySelector<HTMLButtonElement>('#feedback')!.onclick = () => {
    pipeline.render();
    return canvas;
   },
-  // Like the address bar, no link while the view follows the visitor's own position.
-  located ? '' : link.slice(link.indexOf('#'))
+  // Always the link, also after "Go to my location": the visitor sends it
+  // knowingly, and the form says so.
+  link.slice(link.indexOf('#')),
+  located
  );
 };
 document.querySelector<HTMLSelectElement>('#quality')!.onchange = e => {

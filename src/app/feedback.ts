@@ -9,7 +9,9 @@ type Stroke = [x: number, y: number][];
 
 // Open the form over the city: a picture of the view to draw on, a message
 // and Send. picture() draws the view and returns its canvas, read at once.
-export function openFeedback(picture: () => HTMLCanvasElement, view: string) {
+// located: the view was reached with "Go to my location", and the form says
+// that its link may show where the visitor is.
+export function openFeedback(picture: () => HTMLCanvasElement, view: string, located = false) {
  const dialog = document.createElement('dialog');
  dialog.id = 'feedback-dialog';
  dialog.setAttribute('aria-labelledby', 'feedback-title');
@@ -20,7 +22,7 @@ export function openFeedback(picture: () => HTMLCanvasElement, view: string) {
 <textarea rows="3" maxlength="2000" aria-label="${t('Your message')}" placeholder="${t('For example: the steps are missing here')}"></textarea>
 <input class="extra" name="feedback-extra" tabindex="-1" autocomplete="off" aria-hidden="true">
 <details><summary><span>${t('Sent to the author · No account')}</span><u>${t('Details')}</u></summary>
-<div>${t('Your message, this picture and the link to this view go to the project’s author. They are stored on Google Cloud in Zurich and deleted after six months. Your network address is not saved with them.')}</div></details>
+<div>${t('Your message, this picture and the link to this view go to the project’s author. They are stored on Google Cloud in Zurich and deleted after six months. Your network address is not saved with them.')}${located ? ' ' + t('The link to this view may show your position.') : ''}</div></details>
 <span role="status"></span>
 <footer><button type="button" class="undo" disabled>${t('Undo')}</button><button type="button" class="next">${t('Next')}</button><button type="button" class="send" disabled>${t('Send')}</button></footer>`;
  document.body.append(dialog);

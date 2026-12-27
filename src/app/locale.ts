@@ -457,6 +457,11 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Zum Beispiel: Hier fehlt die Treppe',
   'Per esempio: qui manca la scalinata'
  ],
+ 'The link to this view may show your position.': [
+  'Le lien vers cette vue peut indiquer votre position.',
+  'Der Link zu dieser Ansicht kann Ihren Standort zeigen.',
+  'Il link a questa vista può indicare la tua posizione.'
+ ],
  'Sent to the author · No account': [
   'Envoyé à l’auteur · Sans compte',
   'Geht an den Autor · Ohne Konto',

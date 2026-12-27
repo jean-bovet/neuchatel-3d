@@ -11,18 +11,24 @@ const server = await preview({preview: {host: '127.0.0.1', port: 4188, strictPor
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 mkdirSync('test-results/feedback', {recursive: true});
 try {
- for (const [lang, title, thanks] of [
+ for (const [lang, title, thanks, located] of [
   ['en', 'Send feedback', 'Thank you'],
-  ['fr', 'Donner votre avis', 'Merci'],
-  ['de', 'Feedback senden', 'Danke'],
-  ['it', 'Invia un commento', 'Grazie']
+  ['fr', 'Donner votre avis', 'Merci', true],
+  ['de', 'Feedback senden', 'Danke', true],
+  ['it', 'Invia un commento', 'Grazie'],
+  // Once more on a desktop, after "Go to my location".
+  ['en', 'Send feedback', 'Thank you', true]
  ]) {
   const phone = lang !== 'en';
   const page = await browser.newPage({
    viewport: phone ? {width: 320, height: 568} : {width: 1280, height: 800},
    hasTouch: phone,
-   locale: lang + '-CH'
+   locale: lang + '-CH',
+   // A mocked position (the Collégiale), never the machine's own.
+   geolocation: {latitude: 46.9919855, longitude: 6.9262566},
+   permissions: ['geolocation']
   });
+  const shot = name => 'test-results/feedback/' + lang + (located && !phone ? '-located-' : '-') + name + '.png';
   const errors = [],
    sent = [];
   let status = 500;
@@ -43,6 +49,13 @@ try {
   const name = await page.locator('header.panel').boundingBox(),
    button = await page.locator('#feedback').boundingBox();
   assert.ok(name.x + name.width <= button.x, lang + ' name under the buttons');
+  // After "Go to my location" the address bar stays bare, and the feedback
+  // still carries the link to the view.
+  if (located) {
+   await page.click('#locate');
+   await page.waitForFunction(() => Math.abs(neuchatel.controls.target.x + 175.07) < 0.5, null, {timeout: 20000});
+   assert.equal(await page.evaluate(() => location.hash), '');
+  }
   await page.click('#feedback');
   const dialog = page.locator('#feedback-dialog');
   await dialog.waitFor();
@@ -100,7 +113,7 @@ try {
   if (phone) {
    assert.ok(box.width >= 170, lang + ' picture too small to draw on: ' + box.width);
    assert.ok(await dialog.locator('textarea').isHidden());
-   await page.screenshot({path: 'test-results/feedback/' + lang + '-draw.png'});
+   await page.screenshot({path: shot('draw')});
    await dialog.locator('.next').click();
    await whole(lang + ' message');
    await dialog.locator('canvas').click();
@@ -116,26 +129,30 @@ try {
   );
   assert.ok(await dialog.locator('details div').isHidden());
   await note.click();
-  assert.ok((await dialog.locator('details div').innerText()).includes('Google Cloud'));
-  await page.screenshot({path: 'test-results/feedback/' + lang + '-details.png'});
+  const details = await dialog.locator('details div').innerText();
+  assert.ok(details.includes('Google Cloud'));
+  // After "Go to my location", the details add what the link may show.
+  assert.equal(/ (position|Standort)\b/.test(details), !!located, lang + ' position note');
+  await whole(lang + ' details');
+  await page.screenshot({path: shot('details')});
   await note.click();
   assert.ok(await dialog.locator('details div').isHidden());
 
   assert.ok(await dialog.locator('.send').isDisabled());
   await dialog.locator('textarea').fill('The steps are missing here');
-  await page.screenshot({path: 'test-results/feedback/' + lang + '-form.png'});
+  await page.screenshot({path: shot('form')});
   // A failure keeps the message and says so.
   await dialog.locator('.send').click();
   await page.waitForFunction(() => !document.querySelector('#feedback-dialog .send').disabled);
   assert.ok((await dialog.locator('[role=status]').innerText()).length > 20);
   assert.equal(await dialog.locator('textarea').inputValue(), 'The steps are missing here');
   await whole(lang + ' failure');
-  await page.screenshot({path: 'test-results/feedback/' + lang + '-failed.png'});
+  await page.screenshot({path: shot('failed')});
   status = 200;
   await dialog.locator('.send').click();
   await dialog.locator('h2', {hasText: thanks}).waitFor();
   await whole(lang + ' thanks');
-  await page.screenshot({path: 'test-results/feedback/' + lang + '-sent.png'});
+  await page.screenshot({path: shot('sent')});
   await dialog.locator('button').click();
   await dialog.waitFor({state: 'detached'});
 
@@ -148,6 +165,10 @@ try {
   assert.equal(data.filled, false);
   // The shape the relay accepts (feedback-server/server.mjs).
   assert.match(data.view, /^#v1\/(-?\d{1,6}(\.\d{1,10})?,){8}\d{4}-\d\d-\d\d,(clear|haze|overcast)$/);
+  if (located) {
+   const target = data.view.slice(4).split(',').slice(3, 6).map(Number);
+   assert.ok(Math.abs(target[0] + 175.07) < 0.5 && Math.abs(target[2] + 175.02) < 0.5, 'not the located view');
+  }
   assert.equal(data.device, phone ? 'phone' : 'desktop');
   // The relay itself accepts what the form sends.
   const {createHandler} = await import('../../feedback-server/server.mjs');
