@@ -686,6 +686,22 @@ apart in height. They carry the survey at their vertices as a `rim`
 level of the lane there; 39752835 over its first two), which holds each
 lane level across the same 1 m offset of the wall between them.
 
+Rue de l'Evole (40705398) and its two pavements run level along the top of
+a wall, and the ground beside the lake drops up to 7 m within 2 m of the
+edge. The grade of the lake pavement (1541266534) had sampled that drop, so
+it sank up to 1.2 m below the street near the bus stop at local (−1055, 402).
+Ten of its heights, from 50 to 240 m along the run, now come from the 2021
+swissALTI3D 0.5 m tiles 2559-1204, 2560-1204 and 2559-1203 (© swisstopo),
+as the median within 0.7 m of the line, or the level of the street side
+where the line lies on the wall. The uphill pavement (1541266536) and the
+steps above the crossing (1125452024) take the same median. The heights in
+the last 20 m before the centre margin are unchanged.
+The steps down to the footbridge (740725168) follow the foot of that wall,
+16.8 to 23.9 m above the origin. They are still drawn level with the
+pavement, an approximation: with their own grade, the ground grid broke
+through the pavement 3 m away, also with a wall `shelf`. The footbridge
+(740725167) is not drawn.
+
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
 steps 993401086 and 31741503 and the footways 993401085 and 31741504 (©

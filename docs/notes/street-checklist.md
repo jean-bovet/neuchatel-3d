@@ -294,7 +294,7 @@ also extend beyond the extract.
 - [ ] Rue de l'Ancien-Hôtel-de-Ville · 2000 Neuchâtel · 1 mapped
 - [x] Rue de l'Ecluse · 2000 Neuchâtel · 13 mapped · Corrected the western carriageway and links. Left custom paving intact.
 - [x] Rue de l'Eglise · 2000 Neuchâtel · 0 mapped · Looked at the whole street towards the church: level, within 0.3 m of the survey. Mapped as Rue de l'Église, just east of the centre.
-- [ ] Rue de l'Evole · 2000 Neuchâtel · 5 mapped · Followed the survey on most of it. 18 m are still more than 0.5 m off, up to 0.9 m.
+- [ ] Rue de l'Evole · 2000 Neuchâtel · 5 mapped · Followed the survey on most of it. Levelled both pavements between the Port-Roulant junction and the centre, where the lake side sank by the bus stop. The road still rises up to 1 m above the survey from local (−1007, 378) into the centre grid: the bank there lies in the 10 m margin, and a longer grade outside it made the rise steeper. For the centre review (#71). Also open: a 17 cm step across the road at (−1213, 504), where the Port-Roulant sheet meets the street network, and the steps down to the footbridge near (−1049, 402), drawn level with the pavement.
 - [ ] Rue de l'Hôpital · 2000 Neuchâtel · 2 mapped · Matched bands and channels west to Croix-du-Marché. Check Grand-Rue, Trésor and the eastern asphalt transition.
 - [ ] Rue de l'Hôtel-de-Ville · 2000 Neuchâtel · 6 mapped
 - [x] Rue de l'Observatoire · 2000 Neuchâtel · 3 mapped · Matched the approach to Avenue du Mail.
