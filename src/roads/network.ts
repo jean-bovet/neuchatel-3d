@@ -75,6 +75,7 @@ type Point = {
  rim?: number;
  taper?: number;
  level?: number;
+ ease?: number;
  left?: Point;
  right?: Point;
 };
@@ -243,7 +244,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  };
  function vertex(p: Point, stripe = 0, lift = 0) {
   const i = positions.length / 3;
-  positions.push(p.x, surface(p) + lift, p.z);
+  positions.push(p.x, surface(p) + lift - 0.035 * (p.ease ?? 0), p.z);
   colors.push(0.122, 0.13, 0.125);
   edges.push(stripe, p.d);
   return i;
@@ -259,7 +260,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    dz = p.nz * scale,
    h = surface(p);
   // Positive back heights lift the outer edge on uphill banks.
-  const delta = y(p.x + dx, p.z + dz, p.deck) - h;
+  const delta = y(p.x + dx, p.z + dz, p.deck) - 0.115 * (p.ease ?? 0) - h;
   paving.add(p.x, h, p.z, p.d, dx, dz, rise, delta > 0.06 ? delta : Math.min(-0.16, delta - 0.16));
   if (join !== undefined) {
    const drop = rise > 0.11 ? -delta : 0;
@@ -399,6 +400,19 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   if (road.id === 51870994) for (let d = 1; d <= 15; d++) breaks.add(dist.at(-1)! - d);
   const bank = sampleBridgeBank(road.id!, dist.at(-1)!, breaks);
   const samples = [...breaks].sort((a, b) => a - b).map(d => sample(w, d));
+  // Rue de l'Evole leaves the Port-Roulant sheet, which lies 1.8 cm above the
+  // ground. Start the asphalt 3 cm above it and the kerbs level with those of
+  // the sheet, and climb to the height of the network over 8 m.
+  if (road.id === 40705398)
+   for (const p of samples) {
+    const ease = Math.min(1, (-1205 - p.x) / 8);
+    if (ease > 0)
+     for (const q of [p, flank(p, 1), flank(p, -1)]) {
+      q.level = level(q) - 0.115 * ease;
+      q.rim! -= 0.115 * ease;
+      q.ease = ease;
+     }
+   }
   // Across the fork the wider approach meets a straight, raised section
   // without a crown. Extend that same line to both edges of the approach.
   if (road.id === 51870994 && ways.has(36914255)) {
