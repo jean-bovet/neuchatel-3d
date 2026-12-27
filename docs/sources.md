@@ -320,6 +320,27 @@ of the pavement. The trunk position is unknown. The model places the
 11 m tree half a metre west and half a metre north on the bank, within
 its 3.2 m crown radius. This leaves the trunk clear of both paved edges.
 
+### Chemin de Maujobia and its service lane
+
+The street (44680663), the service lane (1159140596) and the woodland path
+(495547369) meet near local (−1405, −261). Heights come from the 2021
+swissALTI3D tile 2559-1204 (© swisstopo) along © OpenStreetMap contributors’
+lines, checked at 0.5 m across each one. The street grade continues from
+38 m to 198 m, just below the Spinner junction, where the ground keeps the
+20 m grid. From 128 m its level strip is 3.9 m (`shelf`), an approximation
+that leaves the drop to the lane at the pavement edge.
+
+The lane falls from 129.0 m above the origin at the street to 127.5 m
+after 20 m, then stays between 127.3 and 127.5 m at the foot of the bank.
+The 20 m grid held it up to 2.6 m higher, tilted by up to 57%. The bank and
+the retaining face between lane and street are approximations.
+
+At its last bend the mapped path runs up to 3 m into the bank. The survey
+shows a level bench beside it on the downhill side. Three path heights,
+126.0, 124.5 and 125.0 m at 699, 709 and 719 m along the way, follow that
+bench instead of the bank under the line, an approximation. The survey under
+the trees does not show which line people walk.
+
 ### Chemin de la Favarge
 
 The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02

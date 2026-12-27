@@ -58,7 +58,7 @@ also extend beyond the extract.
 - [x] Chemin de Chantemerle · 2000 Neuchâtel · 2 mapped · Aligned the approach to Bellevaux.
 - [ ] Chemin de Closel · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de Gratte-Semelle · 2000 Neuchâtel · 3 mapped
-- [x] Chemin de Maujobia · 2000 Neuchâtel · 1 mapped · Reduced the cross slope west of the fine grid.
+- [x] Chemin de Maujobia · 2000 Neuchâtel · 1 mapped · Reduced the cross slope west of the fine grid. Rechecked the fork at (−1405, −261) from the lower bend to the Spinner junction. Levelled the service lane 1159140596 at the foot of the bank, the street above it and the last bend of path 495547369. The bank and path bench are approximate. Left for later: the street above Spinner (220–240 m, up to 0.9 m high) and the first 25 m of Chemin Henri-Spinner (up to 1.2 m high, 20% tilt).
 - [x] Chemin de Mont-Riant · 2000 Neuchâtel · 1 mapped · Levelled the lane.
 - [x] Chemin de Pierre Gelée · 2034 Peseux · 2 mapped · Supported the lane through the woods.
 - [ ] Chemin de Roqueval · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
