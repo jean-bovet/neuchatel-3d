@@ -1,5 +1,10 @@
 [
  {"date":"2026-12-27","view":"niducro","en":"Nid-du-Crô underpass","fr":"Tranchée du Nid-du-Crô","de":"Unterführung Nid-du-Crô","it":"Sottopasso del Nid-du-Crô"},
+ {"date":"2026-12-27","view":"pabpath","en":"Pierre-à-Bot footpath","fr":"Chemin de Pierre-à-Bot","de":"Fussweg bei Pierre-à-Bot","it":"Sentiero di Pierre-à-Bot"},
+ {"date":"2026-12-27","view":"rougemont","en":"Denis-de-Rougemont car park","fr":"Parking Denis-de-Rougemont","de":"Parkplatz Denis-de-Rougemont","it":"Parcheggio Rougemont"},
+ {"date":"2026-12-27","view":"chenaie","en":"Chemin de la Chênaie","fr":"Chemin de la Chênaie","de":"Chemin de la Chênaie","it":"Chemin de la Chênaie"},
+ {"date":"2026-12-27","view":"peseuxlane","en":"Peseux side road","fr":"Rue latérale à Peseux","de":"Seitenstrasse in Peseux","it":"Strada laterale a Peseux"},
+ {"date":"2026-12-27","view":"avmail","en":"Avenue du Mail junction","fr":"Carrefour de l’avenue du Mail","de":"Kreuzung an der Avenue du Mail","it":"Incrocio di Avenue du Mail"},
  {"date":"2026-12-27","view":"poudrieres","en":"Vauseyon road tunnels","fr":"Tunnels routiers de Vauseyon","de":"Vauseyon-Strassentunnel","it":"Gallerie stradali di Vauseyon"},
  {"date":"2026-12-27","view":"pury","en":"Smooth return to the map","fr":"Retour en douceur à la carte","de":"Sanft zurück zur Karte","it":"Ritorno graduale alla mappa"},
  {"date":"2026-12-27","view":"portcover","en":"Port-Roulant underpass","fr":"Passage de Port-Roulant","de":"Unterführung Port-Roulant","it":"Sottopasso di Port-Roulant"},

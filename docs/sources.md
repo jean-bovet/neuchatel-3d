@@ -391,6 +391,27 @@ to 4 m into the uphill bank for about 15 m, so the survey under it is not
 the road and the grade is an approximation there. The path that leaves it
 at local (247, −1323) starts its grade 10 m on, clear of the bend.
 
+East of the Pierre-à-Bot roundabout, the footway from the crossing up to
+the service road (37300810) carries a grade over its 30 m: a steady 15%
+over 20 m, then 4% to the top, where the 20 m grid gave a flat start, a
+30% hump and a dip. Its level strip
+is 1.5 m (`shelf`), so the approach lane beside the crossing (1314965766)
+keeps its own grade to within 8 cm at the kerb. The first height is 10 cm
+under the survey and the last one 6 cm under it, approximations that meet
+the lane and the ungraded service road (39775948) without a step.
+A side road with no grade keeps the 20 m grid where it leaves a graded
+street, which buries or breaks its mouth. Three junctions outside the
+centre therefore carry grades on their side roads as well: the car park
+lanes of Rue Denis-de-Rougemont near local (−872, −1208) (374020234,
+374020235 and five short links, over their whole length), the service road
+off Chemin de la Chênaie (983018536), with the steps (983018535) and two
+footpaths (1588074143, 1588050104) that leave its end, where the 20 m grid
+stood about 4 m over the survey, and the lane west of local (−2701, 60)
+(41993827). At Avenue du Mail near local (2086, −1257) the
+side road (181659268) drops about 23% beside a level branch (109141568),
+3 to 6 m away. It is graded from the junction with a 2.8 m `shelf`, an
+approximation that keeps its level strip clear of the branch.
+
 The network draws a residential street 5.26 m wide with two 1.12 m
 pavements, whatever its real width. A lane between houses is narrower.
 `scripts/lane-widths.py` measures, every metre along a mapped residential
