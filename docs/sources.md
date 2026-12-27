@@ -341,7 +341,31 @@ shows a level bench beside it on the downhill side. Three path heights,
 bench instead of the bank under the line, an approximation. The survey under
 the trees does not show which line people walk.
 
-### Chemin de la Favarge
+### Place de la Fontaine and Rue du Lac in Peseux
+
+The map extract began at longitude 6.89° and left out ways lying wholly in
+the last 50 m or so before the western edge of the model. Place de la Fontaine
+(374364468, © OpenStreetMap contributors, ODbL, read 2026-12-27) joins Rue
+du Lac (39953420) to Rue de la Chapelle (39438444) there. Its coordinates are
+the mapped ones and SWISSIMAGE (© swisstopo) shows the same lane. It has the
+standard street width, 5.26 m, against 5 m on the map. The aerial also shows
+the two crossings at its traffic island. The island's kerb is drawn from the
+corner between both lanes, an approximation. The exit to Grand'Rue
+(39438443) and Grand'Rue itself (321473132) reach the edge of the model
+and are not drawn.
+
+Heights come from the 2021 swissALTI3D 2 m tile 2558-1204 (© swisstopo).
+The grades of Rue du Lac (35473273, 1485281222, 39953420) now run on from
+139 m through its junction with Rue Jämes-Paris to the square, and
+Rue Jämes-Paris (1485281220, 1485281221, 35473642) is graded from there to
+12 m from the edge of the model. They replace the surveyed rim that
+raised the upper part of Rue du Lac. The drive below (1485128306) is graded
+over its last 15 m. Its first height is an estimate, 0.1 m above the survey,
+that meets the 20 m ground of the yard. One point on the mapped line of Rue
+de la Chapelle, 6 m from the square, keeps the kerb of that corner round.
+The mapped footway beside both streets (1485281223) is drawn only around
+their corner, because its two ends overlap the asphalt and the kerbs.
+
 
 The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02
 at the west end of 60690652 and 474.6 m at the east. The intermediate

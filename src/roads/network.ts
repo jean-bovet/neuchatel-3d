@@ -290,8 +290,14 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // A portal split on a bend is still one street. Use the same mitre on
   // both ways to close the outside pavement as well as the inner kerb.
   const ledge = arms.length === 2 && arms.some(a => a.way.road.id === 386334774);
+  // Rue du Lac in Peseux is also split, at Rue Jämes-Paris, at a drive
+  // and where it becomes Place de la Fontaine. Join its two halves there.
+  const lac = arms.some(a => a.way.road.id === 1485281222 || a.way.road.id === 374364468),
+   pair = lac ? arms.filter(a => a.way.walk && a.way.road.id !== 1485281220) : arms,
+   through = lac && pair.length === 2;
   if (
    ledge ||
+   through ||
    (arms.length === 2 &&
     arms.some(a => a.way.road.tunnel === 'yes') &&
     first.way.width === arms[1].way.width &&
@@ -299,13 +305,13 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   ) {
    const neighbour = (a: Arm) => a.way.road.points.at(a.dir === 1 ? 1 : -2)!;
    const joint = roadOffsets(
-    [neighbour(first), [center.x, center.z], neighbour(arms[1])],
+    [neighbour(pair[0]), [center.x, center.z], neighbour(pair[1])],
     ledge ? 1.55 : first.way.width
    )[1];
-   arms.forEach(({way, dir}, i) => {
+   pair.forEach(({way, dir}, i) => {
     way.offset[dir === 1 ? 0 : way.offset.length - 1] = joint.map(v => v * dir * (i ? 1 : -1));
    });
-   continue;
+   if (arms.length === 2) continue;
   }
   arms.sort((a, b) => a.angle - b.angle);
   if (arms.filter(a => a.way.road.kind !== 'service').length > 2) for (const {way, at} of arms) way.gaps.push(at);
@@ -313,7 +319,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    const a = arms[i],
     b = arms[(i + 1) % arms.length];
    const angle = b.angle - a.angle + (i === arms.length - 1 ? Math.PI * 2 : 0);
-   if (angle > Math.PI + 0.15 || angle < 0.08) continue;
+   if (angle > (through ? 3.05 : Math.PI + 0.15) || angle < 0.08) continue;
    const sin = Math.max(0.15, Math.sin(angle)),
     cos = Math.cos(angle);
    const setback = (u: Arm, v: Arm) => Math.min(10, Math.max(0, (v.way.width + u.way.width * cos) / sin));

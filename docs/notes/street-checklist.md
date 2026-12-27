@@ -251,7 +251,7 @@ also extend beyond the extract.
 - [x] Rue Jean-Jacques-Lallemand · 2000 Neuchâtel · 2 mapped · Checked the kerbs at the junction.
 - [x] Rue Jean-de-la-Grange · 2000 Neuchâtel · 1 mapped · Checked the uphill bend between buildings.
 - [x] Rue Jehanne-de-Hochberg · 2000 Neuchâtel · 1 mapped · Restored continuous asphalt along the slope.
-- [x] Rue Jämes-Paris · 2034 Peseux · 3 mapped · Checked.
+- [x] Rue Jämes-Paris · 2034 Peseux · 3 mapped · Followed the survey from 12 m inside the edge of the model to Rue du Lac and removed a cross slope of up to 9%.
 - [x] Rue Louis-Bourguet · 2000 Neuchâtel · 1 mapped · Levelled the whole street.
 - [x] Rue Louis-Favre · 2000 Neuchâtel · 2 mapped · Checked the crossing and junction with Boine.
 - [x] Rue Louis-d'Orléans · 2000 Neuchâtel · 1 mapped · Cleared the approach between the houses.
@@ -380,7 +380,7 @@ also extend beyond the extract.
 - [ ] Rue du Concert · 2000 Neuchâtel · 2 mapped
 - [ ] Rue du Coq-d'Inde · 2000 Neuchâtel · 2 mapped · Smaller dark setts between existing drains. Check the square edges towards Pommier.
 - [x] Rue du Crêt-Taconnet · 2000 Neuchâtel · 0 mapped · Reviewed both ways named Rue du Crêt Taconnet and reduced the cross slope on the longer one.
-- [x] Rue du Lac · 2034 Peseux · 3 mapped · Raised the level of the mapped Peseux section.
+- [x] Rue du Lac · 2034 Peseux · 3 mapped · Followed the survey up to the square. Removed a 0.8 m dip below the junction with Rue Jämes-Paris, a 6.5 cm step in the asphalt and a gap in the pavement there.
 - [x] Rue du Littoral · 2000 Neuchâtel · 3 mapped · Levelled all three sections.
 - [ ] Rue du Musée · 2000 Neuchâtel · 3 mapped
 - [x] Rue du Môle · 2000 Neuchâtel · 1 mapped · Checked both kerbs through the narrow block.
@@ -443,7 +443,7 @@ also extend beyond the extract.
 - [ ] Place Numa-Droz · 2000 Neuchâtel · 8 mapped · Checked the main junction from above. Verify the turning lanes.
 - [ ] Place Pury · 2000 Neuchâtel · 12 mapped · Reviewed asphalt edges, the bus standing area and gutters. Fitted both crossings at the bus exit. Moved the misplaced tree into the nearby bed at an estimated position. Check platform joins and the refuge.
 - [ ] Place de la Collégiale · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
-- [ ] Place de la Fontaine · 2034 Peseux · 0 mapped · No road of its own. Near Rue de la Chapelle and Rue du Lac at (-2975, 350).
+- [ ] Place de la Fontaine · 2034 Peseux · 1 mapped · Drew the missing lane between Rue du Lac and Rue de la Chapelle, with both crossings at the traffic island. The map extract had left it out. The exit to Grand'Rue (39438443, 21 m) at the edge of the model remains.
 - [ ] Place de la Gare · 2035 Corcelles NE · 4 mapped · Outside the model. Nothing to check.
 - [ ] Place de la Gare · 2000 Neuchâtel · 4 mapped · In the centre.
 - [ ] Place des Halles · 2000 Neuchâtel · 8 mapped · In the centre. Curved grey setts and quay crossing pairs. Check the market threshold and refuge ends.
