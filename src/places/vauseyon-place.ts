@@ -11,7 +11,9 @@ function vauseyon(k: Kit) {
   const length = path.getLength();
   // Ease the fixed viaduct grade onto the two banks. Stop exactly at
   // the mapped portal, before the underground continuation.
-  const north = k.height(points[0][0], points[0][1]) + 0.115;
+  // The inset ground already falls away at the abutment. Start from the
+  // surveyed height there, as the approach does (docs/sources.md).
+  const north = Math.max(k.height(points[0][0], points[0][1]), road.id === 24515324 ? 87.23 : 86.95) + 0.115;
   const portal = points.at(-1)!;
   const south = deckLevel(portal[0]);
   const at = (s: number, lateral: number, lift: number): P => {

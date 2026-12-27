@@ -488,6 +488,41 @@ side road (181659268) drops about 23% beside a level branch (109141568),
 3 to 6 m away. It is graded from the junction with a 2.8 m `shelf`, an
 approximation that keeps its level strip clear of the branch.
 
+North of Vauseyon the A5 carriageway towards the Seyon gorge (35431630,
+24448226) stands on a wall above the slip road that climbs beside it
+(39752834), 7 m away centre to centre and 1 to 4.3 m lower, between local
+(−1565, −30) and (−1567, −150). The 2 m survey shows the wall within one
+cell, 3.5 to 4 m from the upper centreline. The level strip of the lower
+road reached under the upper lanes and tilted them by up to 62%. Both
+ways now carry a `rim` taken from their own grade: 5 cm under it along the
+wall, and 15 to 25 cm under it between the bridge and local z = −45, where
+the two carriageways touch and share one cross slope, so that neither
+steps above the other. The ground under the outer lane keeps its slope
+(up to 1.3 m under the centre). The retaining face at the lane edge
+stands for the wall, about 1 m nearer the slip road, an approximation.
+The other carriageway (388287735) carries a `rim` in the same way, 25 cm
+under its grade and then the survey at its last two vertices. At the two
+bridge ends the rims are the survey, 87.23 and 86.95 m above the origin,
+and the decks start from those heights (`vauseyon-place.ts`): the points
+of an inset take the survey cell on their south-east side
+(`scripts/district.py`), so its ground falls away about 1 m before the
+abutment and the lanes used to dip 1.4 m to meet the decks.
+West of the bridges the two slip roads run 7 m apart and up to 1.8 m
+apart in height. They carry the survey at their vertices as a `rim`
+(39752834 over its first six, with 82.1 m at the shared first one, the
+level of the lane there; 39752835 over its first two), which holds each
+lane level across the same 1 m offset of the wall between them.
+
+The service road off Rue des Vignolants at local (2668, −1840) (51572452)
+was mapped from the 2006 orthophoto. The newer building's terrace now
+stands on its line, behind a wall 7 m from the junction where the survey
+steps from 29.1 to 31.0 m above the origin within 2 m. Its grade starts
+5 m along, clear of the Vignolants carriageway, at the surveyed 28.6 m,
+reaches 30.4 m at 15 m and the surveyed 31.1 m at 25 m, then follows the
+survey. The ramp between 5 and 25 m is an approximation, up to 1.8 m below
+the terrace at the wall: the 2.9 m ground cannot hold the full rise
+within 10 m around the first bend without breaking the asphalt.
+
 The network draws a residential street 5.26 m wide with two 1.12 m
 pavements, whatever its real width. A lane between houses is narrower.
 `scripts/lane-widths.py` measures, every metre along a mapped residential

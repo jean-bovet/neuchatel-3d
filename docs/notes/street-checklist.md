@@ -216,7 +216,7 @@ also extend beyond the extract.
 - [ ] Route de la Sauge · 2042 Valangin · 4 mapped · Outside the model. Nothing to check.
 - [ ] Route des Corteneaux · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [x] Route des Falaises · 2000 Neuchâtel · 22 mapped · Corrected eleven affected sections and their junctions. Followed the survey on the upper lanes. Cleared terrain from the roundabouts at (1719, −719) and (2224, −1275) and the eastbound exit of the first. At Nid-du-Crô (2112, −985) levelled the roundabout, its arms and the motorway trench from the survey and added a headwall at each end of the covered section, then opened it (#111): lit lining, one floor for the motorway and the merging link, clear sight both ways. Remaining: the lining is interpreted, without a photograph of the inside, and the motorway and its link are still buried by up to 64 cm at the city tunnel mouth near (2080, −870).
-- [x] Route des Gorges-du-Seyon · 2000 Neuchâtel · 2 mapped · Levelled both sections. The unnamed main road further up the gorge still tilts.
+- [x] Route des Gorges-du-Seyon · 2000 Neuchâtel · 2 mapped · Levelled both sections. The unnamed main road further up the gorge still tilts. North of Vauseyon the A5 carriageways, both slip roads and the two bridge ends hold their surveyed level beside the walls. The Seyon tunnel portal lip (24453540) is unchanged.
 - [x] Route des Gouttes-d'Or · 2000 Neuchâtel · 0 mapped · Levelled the eastern roundabout and both carriageways west of it, which stood up to 2.5 m too high. The last 3 m at the model edge still tilt. Mapped as Route des Gouttes d'Or.
 - [ ] Route des Jopesses · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [x] Route des Longschamps · 2000 Neuchâtel, 2068 Hauterive NE · 2 mapped · Followed the survey at the west end. The last 12 m before the model edge are up to 1.4 m off. Carrying the grade to the edge fits the survey but opens a visible seam with the distant ground, which is straight between the points of the 20 m grid. Accepted as an approximation.
@@ -365,7 +365,7 @@ also extend beyond the extract.
 - [x] Rue des Tunnels · 2000 Neuchâtel · 8 mapped · Raised sunken edges and joined the side streets.
 - [x] Rue des Usines · 2000 Neuchâtel · 5 mapped · Followed the survey on the street and back lanes. The stretch over the channel and the covered passage have their own surfaces, which the scan does not measure, and look right. At the top, the bank below Chemin de la Papeterie shows saw teeth beside the pavement. Accepted as an approximation.
 - [x] Rue des Uttins · 2034 Peseux · 2 mapped · Checked the uphill lane and kerb openings.
-- [x] Rue des Vignolants · 2000 Neuchâtel · 1 mapped · Levelled the whole street.
+- [x] Rue des Vignolants · 2000 Neuchâtel · 1 mapped · Levelled the whole street. The service road at local (2668, −1840) now leaves it in one piece, on a ramp that starts past the kerb line. The ramp is an approximation: the mapped line crosses the terrace wall of a newer building.
 - [ ] Rue du Bas · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue du Bassin · 2000 Neuchâtel · 6 mapped · Added bands towards Saint-Honoré. Check southern continuation and the Treille lip.
 - [x] Rue du Chasselas · 2034 Peseux · 3 mapped · Connected the junction with Rue des Pralaz.
