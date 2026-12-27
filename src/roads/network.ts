@@ -282,6 +282,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const first = arms[0],
    center = sample(first.way, first.at);
   if (excluded(first.way.road, center.x, center.z)) continue;
+  // The Stand footpath continues straight from the end of the service
+  // lane. A junction setback here leaves 1.7 m of grass between them.
+  if (arms.length === 1 && first.way.road.id === 1589182577 && first.at === 0) continue;
   radii.set(key, Math.max(...arms.map(a => a.way.width)));
   if (arms.length < 2 || (arms.length === 2 && arms[0].way === arms[1].way)) continue;
   // A portal split on a bend is still one street. Use the same mitre on
@@ -366,6 +369,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const ridge = crease || road.id === 26211758 || road.id === 1589223028 || road.id === 36136021;
   const hillside =
    road.rim?.length === road.points.length ||
+   road.id === 736304491 || // Rue du Stand over the crest at Trembley.
    road.id === 1315428528 ||
    road.id === 35479273 ||
    road.id === 27157858 ||
@@ -391,8 +395,26 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    }
   }
   centreSetbacks(road.id!, dist.at(-1)!, w.cuts, breaks);
+  // Follow the toe of the Stand bank as it turns into the service lane.
+  if (road.id === 51870994) for (let d = 1; d <= 15; d++) breaks.add(dist.at(-1)! - d);
   const bank = sampleBridgeBank(road.id!, dist.at(-1)!, breaks);
   const samples = [...breaks].sort((a, b) => a - b).map(d => sample(w, d));
+  // Across the fork the wider approach meets a straight, raised section
+  // without a crown. Extend that same line to both edges of the approach.
+  if (road.id === 51870994 && ways.has(36914255)) {
+   const upper = ways.get(36914255)!;
+   const start = sample(upper, 0),
+    end = samples.at(-1)!,
+    left = surface(flank(start, 1)),
+    right = surface(flank(start, -1)),
+    ratio = w.width / upper.width;
+   const rise = (left + right) / 2 + 0.065 - level(end);
+   // Ease the extra clearance over the last three metres.
+   for (const p of samples) if (end.d - p.d < 3) p.level = level(p) + rise * (1 - (end.d - p.d) / 3);
+   end.nx = start.nx * ratio;
+   end.nz = start.nz * ratio;
+   for (const s of [-1, 1]) flank(end, s).level = level(end) + (s * ratio * (left - right)) / 2;
+  }
   // Support the downhill shoulder on steep banks. Keep the correction
   // away from junctions and the ends of surveyed sections.
   if (road.rim && w.walk) {
