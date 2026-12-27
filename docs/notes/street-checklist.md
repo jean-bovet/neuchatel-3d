@@ -206,7 +206,7 @@ also extend beyond the extract.
 - [ ] Route de Boudevilliers · 2042 Valangin · 5 mapped · Outside the model. Nothing to check.
 - [x] Route de Chaumont · 2067 Chaumont · 2 mapped · Followed the survey inside the model. The upper road is outside it.
 - [ ] Route de Dombresson · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
-- [x] Route de Fenin · 2000 Neuchâtel · 4 mapped · Levelled the forest road inside the model.
+- [x] Route de Fenin · 2000 Neuchâtel · 4 mapped · Levelled the forest road inside the model. Rechecked along La Cernia and through the Plaines-Roches junction: within 20 cm of the survey, asphalt clear of the ground. Levelled path 1174254693, which joins at (−1779, −1666).
 - [ ] Route de Landeyeux · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
 - [x] Route de Neuchâtel · 2042 Valangin · 4 mapped · Levelled the 907 m inside the model. Three ways lie beyond it.
 - [ ] Route de Peseux · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
@@ -223,7 +223,7 @@ also extend beyond the extract.
 - [ ] Route des Niclaudes · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route des Nods · 2035 Corcelles NE, 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route des Pins · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [x] Route des Plaines-Roches · 2000 Neuchâtel · 1 mapped · Levelled the forest road and removed the grass from it.
+- [x] Route des Plaines-Roches · 2000 Neuchâtel · 1 mapped · Levelled the forest road and removed the grass from it. Closed a hole in the asphalt at the bend at (−1708, −1675) and levelled yard road 1149182257 and its branch. Cleared the first 50 m of track 913275254 from its mouth at (−1665, −1692). Left for later: the same track at 68–73 m, buried by up to 11 cm.
 - [x] Rue Abram-Louis-Breguet · 2000 Neuchâtel · 3 mapped · Checked the approach beside the church.
 - [ ] Rue Alphonse Bourquin · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue Arnold-Guyot · 2000 Neuchâtel · 1 mapped · Improved the slope below the houses. Check the bend.
@@ -459,7 +459,7 @@ also extend beyond the extract.
 - [ ] Domaine de Champréveyres · 2068 Hauterive NE · 0 mapped · No road of its own. Near Rue de Champréveyres and Route de Champréveyres at (2971, -2004).
 - [ ] En Rueta · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] La Borcarderie · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
-- [ ] La Cernia · 2000 Neuchâtel · 0 mapped · No road of its own. Near Route de Fenin and Route des Plaines-Roches at (-1746, -1778).
+- [x] La Cernia · 2000 Neuchâtel · 0 mapped · No road of its own. Reached from Route de Fenin, which its two addressed buildings adjoin at (−1772, −1720) and (−1750, −1806). Checked that frontage, the Plaines-Roches junction and the adjoining path and yard road mouths. The buildings and forecourt were not reviewed.
 - [ ] Le Bois-Rond · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Le Petit Villaret · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Le Sorgereux · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
