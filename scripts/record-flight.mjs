@@ -3,6 +3,7 @@ import {preview} from 'vite';
 import {spawn} from 'node:child_process';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
+import {shots} from './film-shots.mjs';
 
 // Record a fixed flight from the lake to the Château as an MP4, or one frame
 // of it as a still. Run `npm run build` first. Frames are drawn one by one on
@@ -33,6 +34,10 @@ import {dirname, resolve} from 'node:path';
 // 7,10,14 draws the frames of those seconds of the video instead of sixteen
 // spread over the route, to choose the head start before recording.
 //
+// --film lake records one shot of the landscape film in film-shots.mjs as its
+// own clip, so several can be recorded at once, each with its own --port.
+// join-film.mjs then dissolves the clips into one video.
+//
 // Video needs ffmpeg on the PATH (or its path in FFMPEG). Write videos outside
 // the project: they are large and do not belong in the repository.
 const args = process.argv.slice(2);
@@ -53,8 +58,13 @@ if (!out && !still && !sheet && !watch) {
 const [width, height] = option('size', reel ? '1080x1920' : watch ? '1280x720' : '1920x1080')
  .split('x')
  .map(Number);
+const shot = option('film') && shots.find(s => s.id === option('film'));
+if (option('film') && !shot) {
+ console.error('Choose a shot: ' + shots.map(s => s.id).join(', '));
+ process.exit(1);
+}
 const fps = +option('fps', 30),
- seconds = +option('seconds', reel ? 27 : 40),
+ seconds = +option('seconds', shot?.seconds ?? (reel ? 27 : 40)),
  at = +option('at', 0.3);
 const date = option('date', '2026-09-24'),
  port = +option('port', 4187);
@@ -97,14 +107,18 @@ if (reel)
   {eye: [340, 32, 232], target: [390, 8, 40]},
   {eye: [485, 44, 165], target: [410, 10, -20]}
  );
-const headStart = +option('steamer', 0),
+if (shot) flight.splice(0, flight.length, ...shot.flight);
+const headStart = +option('steamer', shot?.steamer ?? 0),
  moments = option('moments')?.split(',').map(Number);
 // Swiss local time at the start and the end: late afternoon into dusk.
-const hours = [+option('from', 17.4), +option('to', 19.55)];
+const hours = [+option('from', shot?.hours[0] ?? 17.4), +option('to', shot?.hours[1] ?? 19.55)];
 // A still may pick its own hour instead of the one the flight has reached.
 const stillHour = option('hour');
 // Shown over the opening seconds of a video.
-const title = option('title', reel ? 'Neuchâtel en 3D' : '');
+const title = option('title', shot?.title ?? (reel ? 'Neuchâtel en 3D' : ''));
+// The place name in the lower corner, and the lens, of a shot of the film.
+const label = shot?.label ?? '',
+ lens = shot?.fov ?? 40;
 // The share of the picture a feed covers at the bottom and on the right.
 const covered = reel ? {bottom: 0.22, right: 0.14} : {bottom: 0, right: 0};
 const credit = '© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven';
@@ -125,10 +139,10 @@ try {
    {timeout: 180000}
   );
  await rest();
- await page.waitForLoadState('networkidle');
+ await page.waitForLoadState('networkidle', {timeout: 120000});
 
  await page.evaluate(
-  ({flight, hours, date, credit, width, height, watch, seconds, title, covered, reel}) => {
+  ({flight, hours, date, credit, width, height, watch, seconds, title, covered, reel, label, lens}) => {
    const {camera, controls} = neuchatel;
    const set = (selector, change) => {
     const e = document.querySelector(selector);
@@ -192,7 +206,7 @@ try {
     const u = ease(progress);
     camera.position.fromArray(view?.eye ?? point('eye', u));
     controls.target.fromArray(view?.target ?? point('target', u));
-    camera.fov = view?.fov ?? 40;
+    camera.fov = view?.fov ?? lens;
     camera.updateProjectionMatrix();
     camera.lookAt(controls.target);
     time.value = String(fixedHour ?? hours[0] + (hours[1] - hours[0]) * progress);
@@ -205,7 +219,7 @@ try {
    const ctx = frame.getContext('2d');
    ctx.imageSmoothingQuality = 'high';
    const source = document.querySelector('canvas');
-   const paint = (card, regional, intro = 0) => {
+   const paint = (card, regional, intro = 0, name = 0) => {
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
     ctx.drawImage(source, 0, 0, width, height);
@@ -271,6 +285,14 @@ try {
       y -= size * 1.3;
      }
     }
+    if (name > 0 && label) {
+     ctx.globalAlpha = name;
+     ctx.textAlign = 'left';
+     ctx.fillStyle = '#ffffff';
+     ctx.shadowBlur = 12 * unit;
+     ctx.font = `${Math.round(54 * unit)}px Georgia,serif`;
+     ctx.fillText(label, margin * 2, floor - 90 * unit);
+    }
     if (intro > 0 && title) {
      ctx.globalAlpha = intro;
      ctx.textAlign = 'center';
@@ -292,7 +314,7 @@ try {
     requestAnimationFrame(play);
    }
   },
-  {flight, hours, date, credit, width, height, watch, seconds, title, covered, reel}
+  {flight, hours, date, credit, width, height, watch, seconds, title, covered, reel, label, lens}
  );
  if (watch) {
   console.log('Playing the flight. Close the browser window to stop.');
@@ -305,10 +327,10 @@ try {
   // Draw a frame, give streamed detail a moment of real time, and read it.
   const capture = (
    progress,
-   {card = 0, intro = 0, type = 'image/jpeg', settle = 0, hour, quality = 0.96, place, view} = {}
+   {card = 0, intro = 0, name = 0, type = 'image/jpeg', settle = 0, hour, quality = 0.96, place, view} = {}
   ) =>
    page.evaluate(
-    async ({progress, card, intro, type, settle, regional, step, hour, quality, place, view}) => {
+    async ({progress, card, intro, name, type, settle, regional, step, hour, quality, place, view}) => {
      const pause = ms => new Promise(done => setTimeout(done, ms));
      if (place) {
       // Let the viewer fly to its own view of the place and come to rest.
@@ -326,10 +348,10 @@ try {
       }
      }
      flight.draw(step);
-     flight.paint(card, regional, intro);
+     flight.paint(card, regional, intro, name);
      return flight.frame.toDataURL(type, quality).split(',')[1];
     },
-    {progress, card, intro, type, settle, regional, step: 1000 / fps, hour, quality, place, view}
+    {progress, card, intro, name, type, settle, regional, step: 1000 / fps, hour, quality, place, view}
    );
 
   // Let the viewer's activity run on, in steps short enough for it to count.
@@ -373,12 +395,17 @@ try {
       Buffer.from(await capture(Math.min(1, (moment * fps) / (seconds * fps - 1)), {settle: 3}), 'base64')
      );
     }
-   } else
-    for (let i = 0; i <= 15; i++)
+   } else {
+    await capture(0, {settle: 3});
+    await advance(headStart);
+    for (let i = 0; i <= 15; i += shot ? 5 : 1) {
+     if (shot && i) await advance(seconds / 3);
      writeFileSync(
       `${sheet}/flight-${String(i).padStart(2, '0')}.jpg`,
-      Buffer.from(await capture(i / 15, {settle: 3, card: i === 15 ? 1 : 0}), 'base64')
+      Buffer.from(await capture(i / 15, {settle: 3, name: 1, card: i === 15 && (!shot || shot.card) ? 1 : 0}), 'base64')
      );
+    }
+   }
    console.log('Sheet', sheet);
   }
   if (out) {
@@ -402,7 +429,7 @@ try {
      '-preset',
      'slow',
      '-crf',
-     '21',
+     option('crf', '21'),
      '-pix_fmt',
      'yuv420p',
      '-movflags',
@@ -418,16 +445,18 @@ try {
    });
    // Hold the last view under the closing card.
    const total = Math.round(seconds * fps),
-    hold = Math.round((reel ? 3 : 3.5) * fps),
+    hold = shot && !shot.card ? 0 : Math.round((reel ? 3 : shot ? 6 : 3.5) * fps),
     fade = Math.round(0.9 * fps);
    await capture(0, {settle: 6});
    await advance(headStart);
    for (let i = 0; i < total + hold; i++) {
     const progress = Math.min(1, i / (total - 1));
-    const card = Math.min(1, Math.max(0, (i - (total - fade * 0.4)) / fade));
+    const card = hold ? Math.min(1, Math.max(0, (i - (total - fade * 0.4)) / fade)) : 0;
     // The title stays for two seconds, then fades.
     const intro = Math.min(1, Math.max(0, (2.7 * fps - i) / (0.7 * fps)));
-    const data = Buffer.from(await capture(progress, {card, intro}), 'base64');
+    // The place name comes in after the dissolve and leaves four seconds later.
+    const name = Math.min(1, Math.max(0, Math.min(i / fps - 1, 5.5 - i / fps) / 0.6));
+    const data = Buffer.from(await capture(progress, {card, intro, name}), 'base64');
     if (!encoder.stdin.write(data)) await new Promise(done => encoder.stdin.once('drain', done));
     if (i % fps === 0) process.stdout.write(`\r${Math.round((i / (total + hold)) * 100)}%`);
    }

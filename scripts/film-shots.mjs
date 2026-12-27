@@ -1,0 +1,98 @@
+// The shots of the landscape film, in order, for `record-flight.mjs --film`.
+// Poses are in the metres of the flight in that script. `hours` is the Swiss
+// local time at the start and the end of a shot, `steamer` the seconds of live
+// activity before its first frame, `label` the place name shown in its corner.
+export const shots = [
+ {
+  id: 'lake',
+  seconds: 11,
+  hours: [9.2, 9.8],
+  title: 'Neuchâtel en 3D',
+  flight: [
+   {eye: [-60, 16, 400], target: [-40, 14, 150]},
+   {eye: [0, 18, 320], target: [20, 12, 140]},
+   {eye: [90, 22, 262], target: [140, 10, 110]}
+  ]
+ },
+ {
+  id: 'quay',
+  seconds: 10,
+  hours: [11, 11.3],
+  steamer: 20,
+  label: 'Quai Ostervald',
+  fov: 48,
+  flight: [
+   {eye: [168, 7.6, 144.5], target: [208, 6.5, 122]},
+   {eye: [185, 7.6, 136], target: [225, 6.5, 111]},
+   {eye: [201, 7.6, 127], target: [241, 7, 100]}
+  ]
+ },
+ {
+  id: 'harbour',
+  seconds: 15,
+  hours: [15, 15.6],
+  steamer: 40,
+  label: 'Le port',
+  flight: [
+   {eye: [420, 24, 150], target: [400, 5, -20]},
+   {eye: [475, 17, 85], target: [408, 5, -25]},
+   {eye: [505, 15, 25], target: [415, 6, -30]}
+  ]
+ },
+ {
+  id: 'halles',
+  seconds: 10,
+  hours: [16, 16.2],
+  steamer: 20,
+  label: 'Place des Halles',
+  fov: 52,
+  flight: [
+   {eye: [-18, 10, 6], target: [-8, 9, -39]},
+   {eye: [-13, 8.6, -12], target: [-6, 10, -55]},
+   {eye: [-8, 8.6, -30], target: [-4, 12, -66]}
+  ]
+ },
+ {
+  id: 'seyon',
+  seconds: 9,
+  hours: [16.6, 16.8],
+  steamer: 20,
+  label: 'Rue du Seyon',
+  fov: 56,
+  flight: [
+   {eye: [43, 8.3, -36], target: [37, 9, -78]},
+   {eye: [41, 8.4, -47], target: [35.2, 9.5, -89]},
+   {eye: [39.2, 8.6, -58], target: [33, 10, -100]}
+  ]
+ },
+ {
+  id: 'croix',
+  seconds: 8,
+  hours: [17, 17.2],
+  steamer: 20,
+  label: 'Croix-du-Marché',
+  fov: 60,
+  flight: [
+   {eye: [7, 9.6, -128], target: [-15, 11, -136]},
+   {eye: [2, 10.4, -132], target: [-20, 13, -136]},
+   {eye: [-4, 11.4, -137], target: [-30, 17, -134]}
+  ]
+ },
+ {
+  id: 'chateau',
+  seconds: 24,
+  hours: [17.9, 19.6],
+  steamer: 20,
+  label: 'La Collégiale et le Château',
+  card: true,
+  flight: [
+   {eye: [330, 72, -60], target: [150, 20, -30]},
+   {eye: [150, 92, 10], target: [-40, 34, -110]},
+   {eye: [25, 104, -45], target: [-122, 48, -198]},
+   {eye: [-70, 112, -330], target: [-128, 50, -196]},
+   {eye: [-250, 104, -330], target: [-110, 44, -150]}
+  ]
+ }
+];
+// Seconds two neighbouring shots overlap while one dissolves into the next.
+export const dissolve = 0.7;
