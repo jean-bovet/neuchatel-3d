@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {tunnelMesh} from './tunnelMesh.ts';
 import type {Geography, TerrainGrid} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
 
@@ -162,12 +163,5 @@ export function champCoco(ground: CameraGround, face: Face) {
   }
   strip(-2.67, -2.8, height - 0.04, height - 0.04, 0xffedbf, true);
  }
- const geo = new T.BufferGeometry();
- geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
- geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
- geo.setIndex(indices);
- geo.computeVertexNormals();
- const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({vertexColors: true, side: T.DoubleSide}));
- mesh.name = 'Champ-Coco';
- return mesh;
+ return tunnelMesh('Champ-Coco', vertices, colors, indices);
 }

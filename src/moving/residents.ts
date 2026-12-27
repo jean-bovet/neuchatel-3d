@@ -6,6 +6,7 @@ import {bathing} from './lakeSwimmers';
 import {network, obstacles, conversations, seyonPath} from './pedestrianNetwork';
 import * as T from 'three';
 import {sampleHeight, type Geography} from '../data/geography';
+import {jeanrenaudCover} from '../roads/jeanrenaud';
 import {seyonPots, seyonWalls} from '../places/seyon-place';
 
 type Point = [number, number];
@@ -344,7 +345,7 @@ export function pavingHeight(g: Geography, roads: T.Object3D) {
   }
  });
  return (x: number, z: number) => {
-  const base = sampleHeight(g, x, z, true);
+  const base = jeanrenaudCover(x, z, sampleHeight(g, x, z, true));
   let top = base + 0.081;
   const key = cell(x, z);
   let list = recent.get(key);

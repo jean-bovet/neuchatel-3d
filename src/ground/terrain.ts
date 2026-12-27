@@ -4,13 +4,18 @@ import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
 import {cutPositions, cutting, eastCut, hiddenTunnel, prebarreau, railBeds, railCut, roadOffsets} from '../roads/rail';
-import {hasGrade} from './streetGrades';
+import {hasGrade, refineCell} from './streetGrades';
 import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
 import {railOpenings, railCrown} from '../roads/railBores';
 import {cocoCut, gradeCoco} from '../roads/champCoco';
+import {gradeSerrieres, serrieresCut} from '../roads/serrieresTunnel';
+import {seyonBanks, seyonCut} from '../roads/seyon';
+import {gradeJeanrenaud, jeanrenaudCells, jeanrenaudCut, jeanrenaudPath} from '../roads/jeanrenaud';
 import {gibetOpening} from '../roads/gibet';
 import {champOpening} from '../roads/champreveyres';
+import {vauseyonOpening, viaductBank} from '../roads/vauseyon';
+import {roulantOpening} from '../roads/portRoulant';
 import {network, type Audit} from '../roads/network';
 import {pathStyle} from '../roads/paths';
 import {nearbyPavements} from '../roads/pavements';
@@ -64,7 +69,15 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     'uniform bool courtReady;uniform sampler2D courts,cover,centre,gare,evole,rochette;\n' +
     s.fragmentShader.replace(
      '#include <map_fragment>',
-     railOpenings + gibetOpening + champOpening + '\n#include <map_fragment>\n' + photos + vegetatedGround + courtFinish
+     railOpenings +
+      gibetOpening +
+      champOpening +
+      vauseyonOpening +
+      roulantOpening() +
+      '\n#include <map_fragment>\n' +
+      photos +
+      vegetatedGround +
+      courtFinish
     );
   };
   litGround(surface);
@@ -89,7 +102,9 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  function grid(t: TerrainGrid, core: boolean, surface = material) {
   // Fill the final horizontal grid directly. Preserve the centred plane's
   // Float32 rounding before translation, including at shared district edges.
+  if (t === g.terrain) jeanrenaudCells(refineCell);
   const cuts = t === g.terrain ? groundCuts(g) : [];
+  const quay = 'name' in t && t.name === 'serrieres';
   if (t === g.coreTerrain) gradeCoco(t);
   const geo = new THREE.BufferGeometry(),
    size = t.columns * t.rows;
@@ -110,9 +125,10 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
       ? Math.min(t.heights[i] - 429, -0.7)
       : t.heights[i] - 429;
    xyz[3 * i] = x;
-   xyz[3 * i + 1] = core ? railCrown(x, z, height) : height;
+   xyz[3 * i + 1] = core ? viaductBank(x, z, railCrown(x, z, height)) : height;
    xyz[3 * i + 2] = z;
   }
+  if (quay) gradeJeanrenaud(xyz);
   ground.add(t, xyz);
   const insets = core ? [g.hill] : cuts.length ? fineAreas(g) : [];
   const Index = count > 65535 ? Uint32Array : Uint16Array;
@@ -133,6 +149,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    const skip = opening ? (opening[4] - t.minX) / dx : -1;
    for (let col = 0; col < t.columns - 1; col++) {
     if (col === skip) col += 5;
+    if (quay && jeanrenaudCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     if (t === g.coreTerrain && cocoCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     const a = row * t.columns + col,
      b = a + t.columns;
@@ -145,6 +162,14 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   for (const cut of cuts) {
    const {columns, rows} = cut;
    const points = cutPositions(cut, ground);
+   const nearA5 = cut.open && cut.minZ >= 990 && cut.minZ <= 1290 && cut.minX < -1850;
+   if (nearA5) gradeSerrieres(points);
+   if (cut.open) seyonBanks(points);
+   const quayEast = cut.open && cut.minZ === 990 && cut.minX <= -1850;
+   if (quayEast) gradeJeanrenaud(points);
+   const portal = (i: number, w = 1, h = 1) =>
+    (nearA5 && serrieresCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (quayEast && jeanrenaudCut(xyz[3 * i], xyz[3 * i + 2], w, h));
    xyz.set(points, first * 3);
    if (!cut.open)
     gaps.push(
@@ -153,6 +178,9 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    // Along graded streets, one pair of triangles covers each rectangle that
    // is flat to within 8 cm, inside a 20 m square.
    const flat = (a: number, w: number, h: number) => {
+    if (portal(a, w, h)) return;
+    if (seyonCut(xyz[3 * a], xyz[3 * a + 2], (w * cut.width) / (columns - 1), (h * cut.depth) / (rows - 1)))
+     return false;
     const o = 3 * a + 1,
      down = 3 * columns,
      p = xyz[o],
@@ -199,7 +227,8 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     for (let i = 0; i < columns - 1; i++) {
      const k = i + j * columns,
       a = first + k;
-     if (done[k]) continue;
+     if (done[k] || portal(a)) continue;
+     if (cut.open && seyonCut(xyz[3 * a], xyz[3 * a + 2])) continue;
      let w = 1,
       h = 1;
      if (cut.open) {
@@ -434,7 +463,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
        z = row ? b[1] + side * mz : a[1] + side * nz;
       const h = road.id === 386334775 ? 45.72 : path ? ground.height(x, z) : sampleHeight(g, x, z);
       const lift = path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18;
-      positions.push(x, h + lift, z);
+      positions.push(x, jeanrenaudPath(road.id, x, h) + lift, z);
       if (road.id === 43141407 && i >= 7 && i <= 14) colors.push(0.22, 0.095, 0.065);
       else colors.push(color.r, color.g, color.b);
       const s = row ? next : step;

@@ -6,6 +6,11 @@ import {clearance, hiddenTunnel, muletsBox, openPassage, stationAngle, type Sect
 import {prebarreauTunnel} from './prebarreau';
 import {lineRailBores} from './railBores';
 import {champCoco} from './champCoco';
+import {vauseyon} from './vauseyon';
+import {portRoulant} from './portRoulant';
+import {serrieresTunnel} from './serrieresTunnel';
+import {seyon} from './seyon';
+import {jeanrenaud} from './jeanrenaud';
 import {lineGibet} from './gibet';
 import {groundCover} from '../ground/green';
 import {champreveyres} from './champreveyres';
@@ -207,6 +212,17 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   champreveyres(ground, face, arch, iron, lining);
   lineGibet(face, arch, stone, lining, new T.Color(0x161619), new T.Color(0x7f905f), ground);
   group.add(champCoco(ground, face));
+  group.add(vauseyon(ground, face));
+  group.add(portRoulant(ground, face));
+  const interiors = [
+   [serrieresTunnel(g, ground, face), 600],
+   [seyon(ground, face), 900],
+   [jeanrenaud(ground, face), 300]
+  ] as const;
+  for (const [mesh] of interiors) {
+   mesh.geometry.computeBoundingBox();
+   group.add(mesh);
+  }
   // Approximate skew decks and returns over the passages.
   // Corners follow the outer track axes, with clearance for both kerbs.
   function underpass(corners: number[][], top: number, base: number, dx: number, dz: number) {
@@ -564,6 +580,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    return mesh;
   });
   return (eye: T.Vector3) => {
+   for (const [mesh, distance] of interiors) mesh.visible = mesh.geometry.boundingBox!.distanceToPoint(eye) < distance;
    for (const mesh of chunks) mesh.visible = mesh.geometry.boundingBox!.distanceToPoint(eye) < 420;
   };
  }

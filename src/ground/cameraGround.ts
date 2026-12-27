@@ -3,8 +3,20 @@ import {keepArray} from '../rendering/releaseCopies';
 import type {RoofMap} from './roofMap';
 import {tunnelFloor as prebarreauFloor} from '../roads/rail';
 import {cocoFloor} from '../roads/champCoco';
+import {seyonFloor} from '../roads/seyon';
+import {serrieresFloor} from '../roads/serrieresTunnel';
+import {jeanrenaudFloor} from '../roads/jeanrenaud';
+import {roulantFloor} from '../roads/portRoulant';
+import {vauseyonFloor} from '../roads/vauseyon';
 
-export const tunnelFloor = (x: number, y: number, z: number) => prebarreauFloor(x, y, z) ?? cocoFloor(x, y, z);
+export const tunnelFloor = (x: number, y: number, z: number) =>
+ prebarreauFloor(x, y, z) ??
+ cocoFloor(x, y, z) ??
+ vauseyonFloor(x, y, z) ??
+ roulantFloor(x, y, z) ??
+ serrieresFloor(x, y, z) ??
+ jeanrenaudFloor(x, y, z) ??
+ seyonFloor(x, y, z);
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};
@@ -101,9 +113,12 @@ export class CameraGround {
     if (y !== undefined) return y;
    }
    // Match PlaneGeometry's diagonal instead of averaging across a ridge.
-   return a + b <= 1
-    ? xyz[top] * (1 - a - b) + xyz[top + 3] * a + xyz[bottom] * b
-    : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a);
+   const h =
+    a + b <= 1
+     ? xyz[top] * (1 - a - b) + xyz[top + 3] * a + xyz[bottom] * b
+     : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a);
+   // Surface streets and footways follow the lid over the lower carriageway.
+   return Math.max(h, vauseyonFloor(x, undefined, z) ?? h);
   }
   return 0;
  }
