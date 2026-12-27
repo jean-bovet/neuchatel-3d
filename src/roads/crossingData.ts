@@ -4,6 +4,8 @@
 // between kerbs or refuges, SWISSIMAGE © swisstopo checked 2026-12-27.
 // Fit to the modelled asphalt. Pury skews and Rocher spans are estimates.
 export const zebras = [
+ [-2972.4, 356.09, -1.5, -1.96],
+ [-2964.24, 354.87, -0.23, -2.46],
  [-2934.79, 177.66, -2.17, 1.18],
  [-2922.15, 408.17, -1.85, -1.64],
  [-2916.36, 429.77, 1.34, -2.07],

@@ -376,6 +376,33 @@ The yard road falls from 316.0 to 312.0 m above the origin, and its short branch
 the yard road 2.2 m up the quarry face. That face remains an approximation.
 
 ### Chemin de la Favarge
+### Place de la Fontaine and Rue du Lac in Peseux
+
+The map extract began at longitude 6.89° and left out ways lying wholly in
+the last 50 m or so before the western edge of the model. Place de la Fontaine
+(374364468, © OpenStreetMap contributors, ODbL, read 2026-12-27) joins Rue
+du Lac (39953420) to Rue de la Chapelle (39438444) there. Its coordinates are
+the mapped ones and SWISSIMAGE (© swisstopo) shows the same lane. It has the
+standard street width, 5.26 m, against 5 m on the map. The aerial also shows
+the two crossings at its traffic island. The island's kerb is drawn from the
+corner between both lanes, 0.4 m wide, an approximation. The exit to Grand'Rue
+(39438443) and Grand'Rue itself (321473132) reach the edge of the model
+and are not drawn.
+
+Heights come from the 2021 swissALTI3D 2 m tile 2558-1204 (© swisstopo).
+The grades of Rue du Lac (35473273, 1485281222, 39953420) now run on from
+139 m through its junction with Rue Jämes-Paris to the square, and
+Rue Jämes-Paris (1485281220, 1485281221, 35473642) is graded from there to
+12 m from the edge of the model. They replace the surveyed rim that
+raised the upper part of Rue du Lac. The drive below (1485128306) and the
+lane of the yard (35536187) follow the same survey. The lane's grade stops
+12 m before Rue du Lac, where the street's own level strip begins. Extra
+points every 2 m on the mapped lines of both let the asphalt follow the
+ground, and one on Rue de la Chapelle, 6 m from the square, keeps the kerb of
+that corner round. They lie on the mapped lines to within 1 cm.
+The mapped footway beside both streets (1485281223) is drawn only around
+their corner, because its two ends overlap the asphalt and the kerbs.
+
 
 The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02
 at the west end of 60690652 and 474.6 m at the east. The intermediate

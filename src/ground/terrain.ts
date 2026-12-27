@@ -553,6 +553,8 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     // This footway runs along Chemin de la Caille inside its existing
     // road footprint. A second strip would cut across the lower passage.
     if (road.id === 1541238790 && Math.abs(a[0] + 1407) < 31) continue;
+    // The kerbs of Rue Jämes-Paris and Rue du Lac already pave both ends.
+    if (road.id === 1485281223 && (a[0] < -2925 || a[1] > 443)) continue;
     if (finer(a[0], a[1])) continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.

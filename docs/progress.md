@@ -4,9 +4,9 @@ Written by a script on 27 December 2026 from the street checklist, the GitHub is
 
 | | |
 | --- | --- |
-| Streets, places and areas checked | **235 of 334** in the model · ███████░░░ 70% |
+| Streets, places and areas checked | **236 of 336** in the model · ███████░░░ 70% |
 | Issues | **71 open**, 80 closed |
-| Improvements shipped | **114** on the What's new page |
+| Improvements shipped | **117** on the What's new page |
 
 ## Open work
 
@@ -104,20 +104,20 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 
 | Locality | Checked | Still to review | Not in the model | Progress |
 | --- | ---: | ---: | ---: | --- |
-| Neuchâtel | 201 | 77 | 12 | ███████░░░ 72% |
-| Peseux | 31 | 1 | 17 | ██████████ 97% |
+| Neuchâtel | 202 | 77 | 11 | ███████░░░ 72% |
+| Peseux | 31 | 2 | 16 | █████████░ 94% |
 | Corcelles NE | 0 | 4 | 44 | ░░░░░░░░░░ 0% |
 | Cormondrèche | 0 | 2 | 17 | ░░░░░░░░░░ 0% |
 | Chaumont | 1 | 4 | 12 | ██░░░░░░░░ 20% |
 | Valangin | 2 | 11 | 4 | ██░░░░░░░░ 15% |
 | Hauterive NE | 0 | 0 | 1 | ░░░░░░░░░░ 0% |
 | Montmollin | 0 | 0 | 1 | ░░░░░░░░░░ 0% |
-| **All** | 235 | 99 | 108 | ███████░░░ 70% |
+| **All** | 236 | 100 | 106 | ███████░░░ 70% |
 
 “Not in the model” means the viewer has no road of that name: the street lies outside the model or its name needs checking. The progress bar leaves those out.
 
 <details>
-<summary>Started, not finished (53)</summary>
+<summary>Started, not finished (52)</summary>
 
 - **Avenue de la Gare** (Neuchâtel): Checked the crossing and uphill bend. Review side streets at the station. Adjusted the Sablons markings.
 - **Avenue des Alpes** (Neuchâtel): Followed the survey west of the centre. The last 130 m towards it are up to 2.1 m off.
@@ -135,7 +135,7 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 - **Rue Arnold-Guyot** (Neuchâtel): Improved the slope below the houses. Check the bend.
 - **Rue Charles-Knapp** (Neuchâtel): Connected the lane to Pertuis-du-Sault. Check the upper bank.
 - **Rue Fleury** (Neuchâtel): Widened the paved surface. Check the grade along both edges.
-- **Rue de l'Evole** (Neuchâtel): Followed the survey on most of it. 18 m are still more than 0.5 m off, up to 0.9 m.
+- **Rue de l'Evole** (Neuchâtel): Followed the survey on most of it. Levelled both pavements between the Port-Roulant junction and the centre, where the lake side sank by the bus stop. The road still rises up to 1 m above the survey from local (−1007, 378) into the centre grid: the bank there lies in the 10 m margin, and a longer grade outside it made the rise steeper. For the centre review (#71). Removed the 17 cm step across the road at (−1213, 504), where the Port-Roulant sheet meets the street network. The steps down to the footbridge near (−1049, 402) now descend beside the wall, with three landings. The footbridge itself is not drawn.
 - **Rue de l'Hôpital** (Neuchâtel): Matched bands and channels west to Croix-du-Marché. Check Grand-Rue, Trésor and the eastern asphalt transition.
 - **Rue de la Main** (Neuchâtel): Supported the approach from Évole. Recheck the tree cover.
 - **Rue de la Treille** (Neuchâtel): Pale bands along the shopfronts. Check the raised edge at Bassin separately.
@@ -159,7 +159,7 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 - **Place Gérard-Bauer** (Neuchâtel): In the centre.
 - **Place Numa-Droz** (Neuchâtel): Checked the main junction from above. Verify the turning lanes.
 - **Place Pury** (Neuchâtel): Reviewed asphalt edges, the bus standing area and gutters. Fitted both crossings at the bus exit. Moved the misplaced tree into the nearby bed at an estimated position. Check platform joins and the refuge.
-- **Place de la Fontaine** (Peseux): No road of its own. Near Rue de la Chapelle and Rue du Lac at (-2975, 350).
+- **Place de la Fontaine** (Peseux): Drew the missing lane between Rue du Lac and Rue de la Chapelle, with both crossings at the traffic island. The map extract had left it out. The exit to Grand'Rue (39438443, 21 m) at the edge of the model remains.
 - **Place de la Gare** (Neuchâtel): In the centre.
 - **Place des Halles** (Neuchâtel): In the centre. Curved grey setts and quay crossing pairs. Check the market threshold and refuge ends.
 - **Place du Douze-Septembre** (Neuchâtel): In the centre.
@@ -167,7 +167,6 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 - **Place du Port** (Neuchâtel): In the centre.
 - **Place du Tertre** (Neuchâtel): Lane connects. A building above the bend lacks ground support.
 - **Domaine de Champréveyres** (Hauterive NE): No road of its own. Near Rue de Champréveyres and Route de Champréveyres at (2971, -2004).
-- **La Cernia** (Neuchâtel): No road of its own. Near Route de Fenin and Route des Plaines-Roches at (-1746, -1778).
 - **Place Agota-Kristof** (Neuchâtel): In the centre.
 - **Place de l'Escargot** (Neuchâtel): No road of its own. On Rue de Bourgogne near Rue des Draizes at (-2115, 122).
 - **Port de Serrières** (Neuchâtel): No road of its own. Near Quai Jeanrenaud and Chaussée Isabelle-de-Charrière at (-1962, 1056).
@@ -177,12 +176,12 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 
 ## Recently shipped
 
-- **27 December 2026**: Grands-Pins steps, Chemin de Maujobia junction, Rue du Stand junction, Chemin Gabriel junction, Cadolles junction, Tree shade, Pury underpass, Station subway, Station west subway, Université subway, Chemin de la Favarge slope, Trees at Desor and Pury, Place Pury bus lane, Old town paving, City centre crossings, Centre asphalt footways, Casse-Bras footbridge, Poudrières underpass, Saars underpass, Source underpass, Maillefer steps, Paul-Bouvier underpass, Matthias-Hipp underpass, Ravines-Dessus underpass, Châble steps, A5 carriageways at Vauseyon, Under Falaises roundabout, A5 · Falaises underpass, Monruz A5 underpass, Favarge foot tunnel, Immobilière steps, Prébarreau underpass, Monruz slip road, Tunnel Est at Nid-du-Crô, A5 · Tunnel Ouest, A5 tunnels at Monruz, Champ-Coco A5 ramps, Pierre-à-Bot footpath, Denis-de-Rougemont car park, Chemin de la Chênaie, Peseux side road, Avenue du Mail junction, Nid-du-Crô ramp tunnel, Vauseyon road tunnels, Smooth return to the map, Port-Roulant underpass, Quai Jeanrenaud underpass, Serrières twin tunnels, Shareable street views, Street view on phones, Gibet rail tunnel, Champréveyres tunnel, Vauseyon rail tunnel, Mulets railway tunnel, Seyon Gorge tunnel, Champ-Coco slip road.
+- **27 December 2026**: Rue de l’Evole pavement, La Cernia junction and path, Place de la Fontaine, Peseux, Grands-Pins steps, Chemin de Maujobia junction, Rue du Stand junction, Chemin Gabriel junction, Cadolles junction, Tree shade, Pury underpass, Station subway, Station west subway, Université subway, Chemin de la Favarge slope, Trees at Desor and Pury, Place Pury bus lane, Old town paving, City centre crossings, Centre asphalt footways, Casse-Bras footbridge, Poudrières underpass, Saars underpass, Source underpass, Maillefer steps, Paul-Bouvier underpass, Matthias-Hipp underpass, Ravines-Dessus underpass, Châble steps, A5 carriageways at Vauseyon, Under Falaises roundabout, A5 · Falaises underpass, Monruz A5 underpass, Favarge foot tunnel, Immobilière steps, Prébarreau underpass, Monruz slip road, Tunnel Est at Nid-du-Crô, A5 · Tunnel Ouest, A5 tunnels at Monruz, Champ-Coco A5 ramps, Pierre-à-Bot footpath, Denis-de-Rougemont car park, Chemin de la Chênaie, Peseux side road, Avenue du Mail junction, Nid-du-Crô ramp tunnel, Vauseyon road tunnels, Smooth return to the map, Port-Roulant underpass, Quai Jeanrenaud underpass, Serrières twin tunnels, Shareable street views, Street view on phones, Gibet rail tunnel, Champréveyres tunnel, Vauseyon rail tunnel, Mulets railway tunnel, Seyon Gorge tunnel, Champ-Coco slip road.
 - **26 December 2026**: Prébarreau tunnel, Falaises roundabouts, Pierre-à-Bot roundabouts, Rue du Seyon paving, Old town pedestrians, Courtyards and lawns, Jeunes-Rives swimmers, Tivoli junction, Passage des Deurres underpass, Suchiez steps, Escalier du Soleil steps, Bel-Air footpath, Path below Rue Caselle, Narrow lanes between houses, Feedback button.
 - **25 December 2026**: Gouttes-d’Or roundabout, Ruelle Bonhomme, Chemin de la Caille.
 - **24 December 2026**: Place Pury crossings, Walls stop the camera, Hillside streets, Houses on their slopes, Pierre-à-Bot farm and meadows, Maladière entrances.
 
-The full list is on the site's What's new page (114 improvements since 16 December 2026).
+The full list is on the site's What's new page (117 improvements since 16 December 2026).
 
 ### Issues closed lately
 
@@ -199,7 +198,7 @@ The full list is on the site's What's new page (114 improvements since 16 Decemb
 
 | Budget | Now | Limit | Used |
 | --- | ---: | ---: | --- |
-| Built file `data/geography.json` | 3.2 MB | 3.2 MB | ██████████ 99% |
+| Built file `data/geography.json` | 3.2 MB | 3.2 MB | ██████████ 100% |
 | Desktop, lake view: triangles | 12,345,000 | 12,368,364 | ██████████ 100% |
 | Phone, lake view: triangles | 4,743,923 | 4,743,923 | ██████████ 100% |
 | Phone, lake view: geometry memory | 210.5 MB | 210.5 MB | ██████████ 100% |
