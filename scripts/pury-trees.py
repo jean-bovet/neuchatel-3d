@@ -61,7 +61,7 @@ source = json.loads((data/'vegetation.json').read_text())['trees']
 mapped = np.array([p[:2] for p in source
                    if max(map(abs, p[:2])) < 165])
 # Existing place models (Pury, Temple, Godet, Borel) and district planting.
-custom = [[44,80],[61,81],[32,84],[71,84],[30,72],[66,68],
+custom = [[44,80],[61,81],[32,84],[71,84],[39,70],[66,68],
           [107,-84.5],[113,-87],[119,-89.6],[-153,33.34],[-122,47.04],
           [-94,59.58],[-68,71.22],[-141.9,63.7],[-141.67,-146.36]]
 # Ambiguous detections in the 2023 SWISSIMAGE overlay (roofs, deep

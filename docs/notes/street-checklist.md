@@ -234,7 +234,7 @@ also extend beyond the extract.
 - [ ] Rue Coulon · 2000 Neuchâtel · 2 mapped
 - [x] Rue Denis-de-Rougemont · 2000 Neuchâtel · 3 mapped · Followed the survey over the main street.
 - [x] Rue Edmond-de-Reynier · 2000 Neuchâtel · 1 mapped · Followed the upper lane beside the courtyard.
-- [x] Rue Edouard-Desor · 2000 Neuchâtel · 1 mapped · Checked the junction beside the trees from above. Reviewed the Breguet footway. Check tree placement.
+- [x] Rue Edouard-Desor · 2000 Neuchâtel · 1 mapped · Checked the junction beside the trees from above. Reviewed the Breguet footway. Moved the misplaced trunk west of the road between two surveyed crowns. Its position is approximate.
 - [x] Rue Emer-Beynon · 2000 Neuchâtel · 2 mapped · Followed the survey.
 - [x] Rue Emer-de-Vattel · 2000 Neuchâtel · 1 mapped · Improved the western approach.
 - [x] Rue Emile-Argand · 2000 Neuchâtel · 2 mapped · Checked the transition at the Bellevaux junction.
@@ -441,7 +441,7 @@ also extend beyond the extract.
 - [ ] Place Coquillon · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place Gérard-Bauer · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place Numa-Droz · 2000 Neuchâtel · 8 mapped · Checked the main junction from above. Verify the turning lanes.
-- [ ] Place Pury · 2000 Neuchâtel · 12 mapped · Reviewed asphalt edges, the bus standing area and gutters. Fitted both crossings at the bus exit. Check platform joins, the refuge and the tree near the southern access.
+- [ ] Place Pury · 2000 Neuchâtel · 12 mapped · Reviewed asphalt edges, the bus standing area and gutters. Fitted both crossings at the bus exit. Moved the misplaced tree into the nearby bed at an estimated position. Check platform joins and the refuge.
 - [ ] Place de la Collégiale · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [ ] Place de la Fontaine · 2034 Peseux · 0 mapped · No road of its own. Near Rue de la Chapelle and Rue du Lac at (-2975, 350).
 - [ ] Place de la Gare · 2035 Corcelles NE · 4 mapped · Outside the model. Nothing to check.

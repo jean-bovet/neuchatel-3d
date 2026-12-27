@@ -93,7 +93,7 @@ function pury(k: Kit) {
   [61, 81, 5.3],
   [32, 84, 3],
   [71, 84, 3],
-  [30, 72, 2.1],
+  [39, 70, 2.1], // Approximate bed east of the curved walk on SWISSIMAGE.
   [66, 68, 2.9]
  ])
   k.trees.push([x, z, r]);
