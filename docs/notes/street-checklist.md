@@ -37,7 +37,7 @@ also extend beyond the extract.
 - [x] Avenue de Clos-Brochet · 2000 Neuchâtel · 3 mapped · Connected the two hillside approaches.
 - [ ] Avenue de la Gare · 2000 Neuchâtel · 10 mapped · Checked the crossing and uphill bend. Review side streets at the station. Adjusted the Sablons markings.
 - [ ] Avenue des Alpes · 2000 Neuchâtel · 7 mapped · Followed the survey west of the centre. The last 130 m towards it are up to 2.1 m off.
-- [x] Avenue des Cadolles · 2000 Neuchâtel · 4 mapped · Carried the grade along the bend.
+- [x] Avenue des Cadolles · 2000 Neuchâtel · 4 mapped · Carried the grade along the bend. Rechecked from the service at (−314, −1106) through the crossing to the upper bend. Joined services 1239579704 and 1239579688 to both walks below the bank at (−308, −1147). The drive end and steep face below the upper path are approximate.
 - [x] Avenue des Portes-Rouges · 2000 Neuchâtel · 1 mapped · Cleared the raised bank along the carriageway.
 - [x] Avenue du Mail · 2000 Neuchâtel · 6 mapped · Supported the three affected sections. The side road at local (2086, −1257) is graded from the junction with a narrow level strip: its mouth is open and no asphalt is buried. It still descends at up to 25% (44% before), as the survey does.
 - [ ] Avenue du Premier-Mars · 2000 Neuchâtel · 19 mapped · Checked the central crossing and median. Split the western zebra at Pierre-à-Mazel and painted the splitter outline. Check the full-width refuge and outer junctions.
