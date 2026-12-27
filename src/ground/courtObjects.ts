@@ -471,7 +471,7 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
  // Paired parterres frame a clear central aisle.
  for (const side of [-1, 1])
   for (const [x, z, w, d] of [
-   [8.5, 9.5, 4.35, 1.32],
+   [6.4, 9.5, 2.85, 1.32],
    [24, -2, 2, 6]
   ]) {
    const dx = Math.max(0, w - d),
