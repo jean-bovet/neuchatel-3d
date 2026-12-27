@@ -212,6 +212,30 @@ try {
    }
   }
  }
+ // Nid-du-Crô: nothing drawn with the roads may stand in the bore, the
+ // retaining faces of the roundabout above it included. Lane edges and
+ // centre, from one trench to the other, at three heights above the floor.
+ const nid = roads.getObjectByName('Nid-du-Crô');
+ for (const [south, north] of [
+  [2111.6, 2122.2],
+  [2114.6, 2125.5],
+  [2117.6, 2128.6]
+ ])
+  for (const h of [0.6, 2.5, 4.2]) {
+   const ends = [new Vector3(south, 2.72 + h, -960), new Vector3(north, 2.96 + h, -1004)];
+   for (const [from, to] of [ends, [...ends].reverse()]) {
+    const ray = new Raycaster(from, to.clone().sub(from).normalize(), 0, from.distanceTo(to));
+    const blocked = ray.intersectObject(roads, true).map(hit => hit.object.name);
+    assert.deepEqual(blocked, [], 'Nid-du-Crô sightline');
+   }
+   if (h < 2.5) continue;
+   assert.equal(refined.arc(ends[0], ends[1]), 0, 'Fly through Nid-du-Crô');
+   for (let t = 0.3; t < 0.75; t += 0.05) {
+    const eye = ends[0].clone().lerp(ends[1], t);
+    assert.equal(refined.constrain(eye, false), 0, 'Camera stays in Nid-du-Crô');
+    assert.ok(new Raycaster(eye, new Vector3(0, -1, 0), 0, h + 0.5).intersectObject(nid, false)[0], 'Nid-du-Crô floor');
+   }
+  }
  const {westBridges} = await load('roads/westBridges');
  const decks = westBridges(g, ground);
  // Both branches must reach the top of the Tivoli abutment. The

@@ -12,6 +12,7 @@ import {cocoCut, gradeCoco} from '../roads/champCoco';
 import {gradeSerrieres, serrieresCut} from '../roads/serrieresTunnel';
 import {seyonBanks, seyonCut} from '../roads/seyon';
 import {gradeJeanrenaud, jeanrenaudCells, jeanrenaudCut, jeanrenaudPath} from '../roads/jeanrenaud';
+import {falaisesCut, falaisesPatch} from '../roads/falaisesPassage';
 import {gibetOpening} from '../roads/gibet';
 import {champOpening} from '../roads/champreveyres';
 import {vauseyonOpening, viaductBank} from '../roads/vauseyon';
@@ -169,7 +170,10 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    if (quayEast) gradeJeanrenaud(points);
    const portal = (i: number, w = 1, h = 1) =>
     (nearA5 && serrieresCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
-    (quayEast && jeanrenaudCut(xyz[3 * i], xyz[3 * i + 2], w, h));
+    (quayEast && jeanrenaudCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (cut.minX === falaisesPatch.minX &&
+     cut.minZ === falaisesPatch.minZ &&
+     falaisesCut(xyz[3 * i], xyz[3 * i + 2], w, h));
    xyz.set(points, first * 3);
    if (!cut.open)
     gaps.push(

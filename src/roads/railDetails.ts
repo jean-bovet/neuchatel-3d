@@ -4,7 +4,7 @@ import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
 import {clearance, hiddenTunnel, muletsBox, openPassage, stationAngle, type Section} from './rail';
 import {prebarreauTunnel} from './prebarreau';
-import {falaisesPortals} from './falaisesPassage';
+import {falaisesPassage} from './falaisesPassage';
 import {lineRailBores} from './railBores';
 import {champCoco} from './champCoco';
 import {vauseyon} from './vauseyon';
@@ -209,7 +209,6 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
  }
  function finish() {
   group.add(prebarreauTunnel(ground, face));
-  falaisesPortals((x, z) => ground.height(x, z), face);
   lineRailBores(face, arch, iron, lining);
   champreveyres(ground, face, arch, iron, lining);
   lineGibet(face, arch, stone, lining, new T.Color(0x161619), new T.Color(0x7f905f), ground);
@@ -219,7 +218,8 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   const interiors = [
    [serrieresTunnel(g, ground, face), 600],
    [seyon(ground, face), 900],
-   [jeanrenaud(ground, face), 300]
+   [jeanrenaud(ground, face), 300],
+   [falaisesPassage(ground, face), 300]
   ] as const;
   for (const [mesh] of interiors) {
    mesh.geometry.computeBoundingBox();

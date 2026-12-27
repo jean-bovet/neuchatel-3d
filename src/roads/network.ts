@@ -14,6 +14,7 @@ import {roulantApproach} from './portRoulant';
 import {serrieresApproach} from './serrieresTunnel';
 import {seyonApproach} from './seyon';
 import {jeanrenaudApproach} from './jeanrenaud';
+import {falaisesSlab} from './falaisesPassage';
 import {undividedEast, noWalkEast, onMazelSheet, littoral} from './eastRoads';
 import {eastKerbs} from './eastKerbs';
 import {laneRuns} from './laneRuns';
@@ -495,7 +496,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      const edge = (p: Point) => {
       const a = flank(p, s),
        h = surface(a),
-       drop = h - ground.height(a.x, a.z);
+       drop = falaisesSlab(a.x, a.z) ? 0 : h - ground.height(a.x, a.z);
       return [a.x, a.z, h, a.d, a.nx / w.width, a.nz / w.width, drop];
      };
      const a = edge(p),

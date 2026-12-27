@@ -8,6 +8,7 @@ import {serrieresFloor} from '../roads/serrieresTunnel';
 import {jeanrenaudFloor} from '../roads/jeanrenaud';
 import {roulantFloor} from '../roads/portRoulant';
 import {vauseyonFloor} from '../roads/vauseyon';
+import {falaisesFloor} from '../roads/falaisesPassage';
 
 export const tunnelFloor = (x: number, y: number, z: number) =>
  prebarreauFloor(x, y, z) ??
@@ -16,7 +17,8 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  roulantFloor(x, y, z) ??
  serrieresFloor(x, y, z) ??
  jeanrenaudFloor(x, y, z) ??
- seyonFloor(x, y, z);
+ seyonFloor(x, y, z) ??
+ falaisesFloor(x, y, z);
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};
