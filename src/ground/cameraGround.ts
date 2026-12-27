@@ -1,7 +1,10 @@
 import type {TerrainGrid} from '../data/geography';
 import {keepArray} from '../rendering/releaseCopies';
 import type {RoofMap} from './roofMap';
-import {tunnelFloor} from '../roads/rail';
+import {tunnelFloor as prebarreauFloor} from '../roads/rail';
+import {cocoFloor} from '../roads/champCoco';
+
+export const tunnelFloor = (x: number, y: number, z: number) => prebarreauFloor(x, y, z) ?? cocoFloor(x, y, z);
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};

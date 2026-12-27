@@ -75,8 +75,25 @@ its kerbs and approaches, blended into the survey over the next 17 m.
 The longer span has an inferred 1.25 m camber. The 17 additional
 railway decks use local minimum levels estimated from adjoining banks
 and roads, independent of the existing two-track Serrières viaduct.
-The five visible arched openings and the short eastern concrete cover
-are illustrations of mapped tunnel ends. There is no interior routing.
+At Vauseyon the two OSM ways 32115121 and 37214730 run through one
+vault. Their mean endpoints are 57.6 m apart, consistent with the
+[58 m listed length](https://www.travers-info.ch/fr/cartech.shtml).
+The [SWISSIMAGE aerial photograph of both ends](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2560150,1204330,2560280,1204480&WIDTH=1300&HEIGHT=1500&FORMAT=image/jpeg)
+shows the footway crossing the northern approach and the narrow southern
+cutting beside Chemin de la Caille. It does not show the portal faces
+straight on. The 9.6 m opening, 7.25 m crown, masonry and projecting
+returns are estimates, not measured profiles.
+
+The [swisstopo terrain profile](https://api3.geo.admin.ch/rest/services/profile.json?geom=%7B%22type%22%3A%22LineString%22%2C%22coordinates%22%3A%5B%5B2560231%2C1204449%5D%2C%5B2560194%2C1204359%5D%5D%7D&sr=2056&nb_points=20&distinct_points=true)
+samples the exposed bed at about 473.1–473.2 m LN02 to the north and
+473.6–473.7 m to the south. The model uses 474.65 m at the north end
+to join the existing elevated viaduct within its grade limit and 473.72 m
+at the south end, then blends into the previous cutting by local z = 212 m.
+The underground grade is interpolated. The passenger service now runs
+through the vault and ends around the bend southwest of the cutting.
+
+The remaining arched portals and the short eastern concrete cover
+are illustrations of mapped tunnel ends.
 Wing walls, ballast shoulders, parapets and masonry are illustrative.
 One canopy intersecting the Vauseyon retaining face is omitted.
 Shared track nodes split the eastern turnouts at the mapped switches.

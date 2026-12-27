@@ -7,6 +7,10 @@ import {cutPositions, cutting, eastCut, hiddenTunnel, prebarreau, railBeds, rail
 import {hasGrade} from './streetGrades';
 import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
+import {railOpenings, railCrown} from '../roads/railBores';
+import {cocoCut, gradeCoco} from '../roads/champCoco';
+import {gibetOpening} from '../roads/gibet';
+import {champOpening} from '../roads/champreveyres';
 import {network, type Audit} from '../roads/network';
 import {pathStyle} from '../roads/paths';
 import {nearbyPavements} from '../roads/pavements';
@@ -60,7 +64,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     'uniform bool courtReady;uniform sampler2D courts,cover,centre,gare,evole,rochette;\n' +
     s.fragmentShader.replace(
      '#include <map_fragment>',
-     '#include <map_fragment>\n' + photos + vegetatedGround + courtFinish
+     railOpenings + gibetOpening + champOpening + '\n#include <map_fragment>\n' + photos + vegetatedGround + courtFinish
     );
   };
   litGround(surface);
@@ -86,6 +90,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   // Fill the final horizontal grid directly. Preserve the centred plane's
   // Float32 rounding before translation, including at shared district edges.
   const cuts = t === g.terrain ? groundCuts(g) : [];
+  if (t === g.coreTerrain) gradeCoco(t);
   const geo = new THREE.BufferGeometry(),
    size = t.columns * t.rows;
   // The railway cuttings are separate grids, the other inserts part of this one.
@@ -105,7 +110,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
       ? Math.min(t.heights[i] - 429, -0.7)
       : t.heights[i] - 429;
    xyz[3 * i] = x;
-   xyz[3 * i + 1] = height;
+   xyz[3 * i + 1] = core ? railCrown(x, z, height) : height;
    xyz[3 * i + 2] = z;
   }
   ground.add(t, xyz);
@@ -128,6 +133,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    const skip = opening ? (opening[4] - t.minX) / dx : -1;
    for (let col = 0; col < t.columns - 1; col++) {
     if (col === skip) col += 5;
+    if (t === g.coreTerrain && cocoCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     const a = row * t.columns + col,
      b = a + t.columns;
     triangle(a, b, a + 1);
@@ -503,6 +509,8 @@ export function streetMesh(geo: THREE.BufferGeometry) {
     bed=mix(bed,vec3(.084,.066,.052),detail*(1.-smoothstep(-aa,aa,tie)));
     bed=mix(bed,vec3(.10,.056,.036),detail*(1.-smoothstep(.072-aa,.072+aa,rail)));
     diffuseColor.rgb=mix(bed,vec3(.61,.58,.52),detail*(1.-smoothstep(.037-aa,.037+aa,rail)));
+    diffuseColor.rgb*=1.-.73*vColor.b;
+    if(roadXZ.x < -1500.) diffuseColor.rgb*=1.-.94*vColor.b;
    }else if(z<=0.){
     ${crossingPaint}
    }else{

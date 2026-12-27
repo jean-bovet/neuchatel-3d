@@ -1,5 +1,66 @@
 # What is measured
 
+### Chemin des Mulets railway box
+
+The lower Bern line follows [OpenStreetMap way 1150958137](https://www.openstreetmap.org/way/1150958137)
+between ways 35567625 and 32479117. Its endpoints are 5.31 m apart in
+plan. [SWISSIMAGE © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2562765,1205690,2562865,1205760&WIDTH=1000&HEIGHT=700&FORMAT=image/jpeg)
+shows a single track on both approaches beside the yard. The
+[2017 imagery](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage-product&TIME=2017&STYLES=&CRS=EPSG:2056&BBOX=2562765,1205690,2562865,1205760&WIDTH=600&HEIGHT=420&FORMAT=image/jpeg)
+also shows the short cover beside the higher road bridge. The bridge
+and shadows obscure the opening. No face-on photographs were
+verified, so the concrete finish, wings, 5 m clear width and 5.5 m height
+remain visual estimates.
+
+The swisstopo height service gives
+[474.5 m west](https://api3.geo.admin.ch/rest/services/height?easting=2562805&northing=1205724.81)
+and [473.9 m east](https://api3.geo.admin.ch/rest/services/height?easting=2562833.44&northing=1205732.10)
+in LN02. At the mapped mouths the surface rises to 479.0 and 480.7 m.
+Those are surface samples, not rail levels. The model continues the
+existing lower cutting beneath the box, with an inferred track grade
+from about 474.24 to 474.06 m LN02.
+### Tunnel du Gibet
+
+The three vertices of [OpenStreetMap way 24515110](https://www.openstreetmap.org/way/24515110)
+give 679.25 m in LV95, with a very slight change of direction 15.57 m
+from the east end. Daylight is visible along the line in the
+[Les Deurres photograph](https://histoireferroviaire.wordpress.com/2010/10/04/).
+It shows a narrow stone arch and grassy banks. The
+[Vauseyon approach photograph](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/presse/Vivre_la_ville/imported/2012/VLV_20No_2025.pdf#page=3)
+shows the overhead line and trackside brushes in 2012. The train hides
+the east portal, so its masonry and wing walls are inferred.
+
+The swisstopo height service gives
+[507.4 m](https://api3.geo.admin.ch/rest/services/height?easting=2559065&northing=1204029&sr=2056)
+west of the entrance and
+[490.4 m](https://api3.geo.admin.ch/rest/services/height?easting=2559655&northing=1204386&sr=2056)
+at the east end (LN02). The interpreted ballast grade runs from 508.4
+to 490.65 m, allowing for the coarse western approach grid. The 5.3 m
+opening, vault profile, cover, cutting and interior finishes are approximate.
+The regular passenger animation runs on a separate line.
+### Champréveyres railway tunnel
+
+The western cutting follows OpenStreetMap [33900010](https://www.openstreetmap.org/way/33900010)
+and the first 29.6 m of [33900009](https://www.openstreetmap.org/way/33900009)
+from LV95 2564165.55, 1206528.13 to the city edge at easting 2564190.
+The [cantonal inventory, table 13](https://www.ne.ch/autorites/DDTE/SPCH/Documents/231116_Rapport_PotentielThermique.pdf#page=34)
+lists a 160 m BLS tunnel. Its east portal is outside the model.
+
+The swisstopo [height service](https://api3.geo.admin.ch/rest/services/height?easting=2564154.25&northing=1206519.57)
+on 27 December 2026 gave 447.7, 446.9 and 446.8 m LN02 on the approach
+at eastings 2564127.58, 2564154.25 and 2564160. The ground rises to 456.5 m
+at 2564170, 1206531 and 456.7 m at 2564190, 1206545. Near the far end the
+[open track](https://api3.geo.admin.ch/rest/services/height?easting=2564315.14&northing=1206603.11)
+reads 444.1 m. These are surface samples. The ballast profile is inferred,
+from 447.05 m at the western arch to 446.54 m at the cut. A steeper
+transition joins the existing 20 m grid west of the cutting.
+
+The [7 August 2013 L’Express photographs](https://www.c-vanoli.ch/wp-content/uploads/2022/11/13-07_tunnel-Gleisbau_franz_lexpres.pdf)
+show a rock cutting, stone arch and track works. The excavator picture
+does not identify the end. Separate verified views of both portals were
+unavailable. The rock faces, coping, 5.3 m clear width and 7.25 m crown
+are approximations. The dark section at the map edge masks distant scenery.
+
 ### La Boine railway crossings
 
 In the bundled OpenStreetMap extract, Chaussée de la Boine (684786144)
@@ -568,6 +629,24 @@ On Chaudronniers, Neubourg, Fleury and Rocher the raised inset surface
 keeps the paving above creases in the terrain.
 
 At Rue de l’Écluse the inferred stone aprons extend under the painted kerb.
+
+At Champ-Coco the covered slip road follows the 79.88 m bend of
+[OpenStreetMap way 35431617](https://www.openstreetmap.org/way/35431617).
+The [SWISSIMAGE aerial photograph of both approaches](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2560470,1204550,2560650,1204670&WIDTH=1800&HEIGHT=1200&FORMAT=image/jpeg)
+shows a single lane with edge lines entering under the loop and emerging
+obliquely below Rue de l’Écluse. The footbridge crosses the ground above.
+The photograph does not show the faces or interior. No street-level
+photograph of either entrance could be verified. The concrete lintels,
+7 m wide box, 4.75 m clearance, raised margins and lamp strip are inferred.
+
+On the local 4 m swissALTI3D grid the west approach at LV95
+2 560 522 / 1 204 590 is 459.96 m LN02. East samples at 2 560 602 /
+1 204 618 and 2 560 606 / 1 204 622 are 461.26 and 461.43 m.
+The model uses 460.00 and 461.32 m before the 11.5 cm roadway lift.
+The cuts follow grid edges 0.49 m and 2.84 m eastward along the road
+from the mapped ends, giving a 1.61% rise over 82.24 m. At the rims,
+the upper carriageways continue the adjacent crossfall where the survey
+grid blends the two levels. No other motorway tunnel is opened here.
 
 The Prébarreau tunnel follows the endpoints of OpenStreetMap way 25648491.
 The model joins the adjoining swissALTI3D levels (437.1 and 446.4 m LN02

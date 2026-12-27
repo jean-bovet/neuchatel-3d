@@ -8,6 +8,7 @@ import {retaining} from './retaining';
 import {crossingRamp} from './crossings';
 import {centreKerbs} from './centreKerbs';
 import {centreGaps, centreApproach, onPourtalesSheet, centreSetbacks} from './centralRoads';
+import {cocoApproach} from './champCoco';
 import {undividedEast, noWalkEast, onMazelSheet, littoral} from './eastRoads';
 import {eastKerbs} from './eastKerbs';
 import {laneRuns} from './laneRuns';
@@ -109,7 +110,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     ? {...source, points: source.points.slice(0, -1)}
     : source.id === 158080366 || source.id === tivoliLink
       ? westApproach(source)
-      : centreApproach(source);
+      : centreApproach(cocoApproach(source));
   const {points, kind, id} = road;
   if (!id || points.length < 2 || (road.bridge && road.bridge !== 'no') || hiddenTunnel(road)) continue;
   if (!/^(primary|secondary|tertiary|residential|living_street|unclassified|service|motorway|.*_link)$/.test(kind))

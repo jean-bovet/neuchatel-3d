@@ -1,6 +1,11 @@
 [
  {"date":"2026-12-27","view":"pury","en":"Shareable street views","fr":"Vues au sol à partager","de":"Strassenansichten teilen","it":"Viste stradali da condividere"},
  {"date":"2026-12-27","view":"marche","en":"Street view on phones","fr":"Vue au sol sur téléphone","de":"Strassenansicht am Handy","it":"Vista stradale su telefono"},
+ {"date":"2026-12-27","view":"gibet","en":"Gibet rail tunnel","fr":"Tunnel du Gibet","de":"Gibet-Bahntunnel","it":"Galleria del Gibet"},
+ {"date":"2026-12-27","view":"champreveyres","en":"Champréveyres tunnel","fr":"Tunnel de Champréveyres","de":"Champréveyres-Tunnel","it":"Galleria di Champréveyres"},
+ {"date":"2026-12-27","view":"vauseyontunnel","en":"Vauseyon rail tunnel","fr":"Tunnel de Vauseyon","de":"Vauseyon-Bahntunnel","it":"Galleria di Vauseyon"},
+ {"date":"2026-12-27","view":"mulets","en":"Mulets railway tunnel","fr":"Tunnel ferroviaire des Mulets","de":"Mulets-Eisenbahntunnel","it":"Galleria ferroviaria Mulets"},
+ {"date":"2026-12-27","view":"champcoco","en":"Champ-Coco slip road","fr":"Bretelle de Champ-Coco","de":"Auffahrt Champ-Coco","it":"Rampa di Champ-Coco"},
  {"date":"2026-12-26","view":"prebarreau","en":"Prébarreau tunnel","fr":"Tunnel de Prébarreau","de":"Prébarreau-Tunnel","it":"Galleria di Prébarreau"},
  {"date":"2026-12-26","view":"falaises","en":"Falaises roundabouts","fr":"Giratoires des Falaises","de":"Kreisel an den Falaises","it":"Rotatorie delle Falaises"},
  {"date":"2026-12-26","view":"puitsgodet","en":"Pierre-à-Bot roundabouts","fr":"Giratoires de Pierre-à-Bot","de":"Kreisel bei Pierre-à-Bot","it":"Rotatorie di Pierre-à-Bot"},

@@ -15,8 +15,77 @@ export type Section = {
  fan?: boolean;
  flat?: boolean;
  deck?: boolean;
+ shade?: number;
 };
 export type Span = (a: Section, b: Section) => void;
+// Centre of each pair of OSM endpoints, north to south. Heights are
+// ballast tops above 429 m LN02. DTM2 gives 473.1 and 473.6 m outside;
+// raise the north to meet the modelled viaduct within the 3.4% grade.
+export const railBores = [
+ {
+  ways: [32115121, 37214730],
+  start: [-976.395, 69.015, 45.65],
+  end: [-998.695, 122.1, 44.72],
+  width: 4.8,
+  lips: [4.5, 1],
+  exitGrade: 0.018
+ }
+].map(({ways, start: [x, z, y], end: [u, v, h], width, lips, exitGrade}) => {
+ const length = Math.hypot(u - x, v - z),
+  dx = (u - x) / length,
+  dz = (v - z) / length,
+  level = (d: number) => (d > length ? h + (d - length) * exitGrade : y + ((h - y) * d) / length);
+ return {ways, x, z, dx, dz, length, width, level, start: -lips[0], end: length + lips[1]};
+});
+
+// Champréveyres, OSM 33900010 and the first chord of 33900009.
+// Interpreted transition from the coarse hillside to the DTM2 cutting.
+export const champAxis = (x: number) =>
+ x < 2862.11 ? -1948.91 + (2862.11 - x) * 0.70874 : -2028.13 + (2965.55 - x) * (x < 2965.55 ? 0.76585 : 20.82 / 30.47);
+export const champLevel = (x: number) => 18.05 + (2965.55 - x) * (x < 2965.55 ? 0.0406 : 0.021);
+
+// OSM 24515110 has a small change of bearing 15.57 m before the east
+// portal. Keep both chords, including for the camera and the lining.
+export const gibet = (() => {
+ const nodes = [
+  [-2125.95, 465.8],
+  [-1558.02, 122.39],
+  [-1544.7, 114.33]
+ ];
+ let length = 0;
+ const legs = nodes.slice(1).map(([u, v], i) => {
+  const [x, z] = nodes[i],
+   size = Math.hypot(u - x, v - z),
+   start = length;
+  length += size;
+  return {x, z, dx: (u - x) / size, dz: (v - z) / size, start, end: length};
+ });
+ // Inferred ballast levels between the surveyed approach heights.
+ const level = (d: number) =>
+  79.4 - Math.min(d, 0) * 0.032 - (Math.max(0, Math.min(d, length)) * 17.75) / length - Math.max(0, d - length) * 0.028;
+ return {legs, length, level, width: 2.65};
+})();
+
+function railFloor(x: number, z: number) {
+ if (x > -2190 && x < -1520 && z > 95 && z < 510) {
+  const {legs, length, level, width} = gibet;
+  const b = legs[x < legs[1].x ? 0 : 1],
+   u = x - b.x,
+   v = z - b.z,
+   d = b.start + u * b.dx + v * b.dz;
+  if (d >= -64 && d <= length + 18 && Math.abs(v * b.dx - u * b.dz) < width)
+   return {y: level(d), shade: Math.max(0, Math.min(1, d / 7, (length - d) / 7))};
+ }
+ if (x >= 2749.6 && x <= 2990 && Math.abs(z - champAxis(x)) < (x < 2965.55 ? 4 : 3.2))
+  return {y: champLevel(x), shade: Math.max(0, Math.min(1, (x - 2965.55) / 6))};
+ for (const b of railBores) {
+  const u = x - b.x,
+   v = z - b.z,
+   d = u * b.dx + v * b.dz;
+  if (d >= -12 && d <= b.length + 12 && Math.abs(v * b.dx - u * b.dz) < b.width)
+   return {y: b.level(d), shade: Math.max(0, Math.min(1, (d - b.start) / 7, (b.end - d) / 7))};
+ }
+}
 const tagged = (s?: string) => s && s !== 'no' && s !== '0';
 
 // Only expose mapped tunnels with a graded floor and an authored roof.
@@ -55,6 +124,8 @@ export const borePoint = (u: number, h: number, d: number): [number, number, num
 // Select the deck only inside the vault. Ground, trees and cameras on
 // the hill keep using the full survey height above the tunnel.
 export function tunnelFloor(x: number, y: number, z: number) {
+ const rail = railFloor(x, z);
+ if (rail && y >= rail.y - 1 && y < rail.y + 7.25) return rail.y;
  if (x < -352 || x > -312 || z < -147 || z > -25) return;
  const d = east * (x - sx) + south * (z - sz),
   u = east * (z - sz) - south * (x - sx),
@@ -260,6 +331,9 @@ function muletsLane(x: number, z: number, ground: number) {
  const d = 0.94 * Math.abs(z - Math.max(-1408.8, -1383.42 - 0.3623 * (x - 2003.43)));
  return ground + (39.55 - 0.0816 * (x - 2003.43) - ground) * Math.max(0, Math.min(1, (7 - d) / 1.5, (x - 2003) / 10));
 }
+// The short Mulets box has a modelled roof and shares the Bern line's cutting.
+export const muletsBox = 1150958137;
+
 export function railCut(
  g: Geography & {railFeatures?: Track[]},
  ground: Pick<CameraGround, 'height'>,
@@ -293,7 +367,7 @@ export function railCut(
     dz = q - v;
    if (x < Math.min(u, p) - 10 || x > Math.max(u, p) + 10) continue;
    const a = Math.max(0, Math.min(1, ((x - u) * dx + (z - v) * dz) / (dx * dx + dz * dz)));
-   const lower = [1222936422, 32479117, 35567625].includes(id);
+   const lower = [1222936422, 32479117, muletsBox, 35567625].includes(id);
    const d = Math.hypot(x - u - a * dx, z - v - a * dz) - (lower && x < 1700 ? 1.5 : 0);
    if (d < distance) {
     distance = d;
@@ -309,12 +383,15 @@ export function railCut(
   // Chemin de la Caille runs five to twelve metres from the tracks, on the
   // wall above them. Keep its ground, and more of it at the upper bend.
   const street = west ? gradeLine(caille, x, z, 9)[0] : 9;
+  // Leave room for one sloping grid triangle behind the wing walls
+  // without lowering the terrace carrying Chemin de la Caille.
+  const toe = z >= 120 && z <= 144 && street > 5.5 ? 4.4 : 2.8;
   const weight = west
    ? Math.min(
       (7.5 - distance) / 2.5,
       (z - 116) / 4,
       edge / 3,
-      Math.max((street - Math.max(4, 5.6 - (z - 150) / 30)) / 1.4, (2.8 - distance) * 2)
+      Math.max((street - Math.max(4, 5.6 - (z - 150) / 30)) / 1.4, (toe - distance) * 2)
      )
    : Math.min(
       branch && x > 1700 ? (4.8 + widening * 1.65 - distance) / 1.5 : (6 - distance) / 2.5,
@@ -323,7 +400,7 @@ export function railCut(
      );
   // The Bern line descends separately under the two road decks.
   const profile = west
-   ? 46.1 + 0.002 * (z - 120)
+   ? 46.1 + 0.002 * (z - 120) - 1.5 * Math.max(0, Math.min(1, (212 - z) / 85))
    : branch
      ? 35.5 + Math.max(0.034 * (1895 - x), 0.016 * (x - 1895))
      : 48.5;
@@ -503,8 +580,14 @@ export function railBeds(
  ]);
  const bridges = new Map<string, number>(),
   abutments = new Set<string>();
- const tracks = (g.railFeatures ?? []).filter(t => {
-  if (t.points.length < 2 || tagged(t.tunnel) || tagged(t.covered)) return false;
+ const clipped = (g.railFeatures ?? []).map(t =>
+  t.id === 33900009 ? {...t, points: [[2990, champAxis(2990)], t.points.at(-1)!]} : t
+ );
+ const tracks = clipped.filter(t => {
+  if (t.points.length < 2) return false;
+  if (t.id === muletsBox || t.id === 33900009 || t.id === 24515110 || railBores.some(b => b.ways.includes(t.id)))
+   return true;
+  if (tagged(t.tunnel) || tagged(t.covered)) return false;
   if (tagged(t.bridge)) {
    if (t.id === 32030604 || t.id === 37214847) {
     // The authored three-arch viaduct already carries both tracks.
@@ -585,6 +668,11 @@ export function railBeds(
     const station = Math.abs(along(x, z)),
      vStation = across(x, z);
     const distance = d[i - 1] + length * t;
+    const bore = railFloor(x, z);
+    if (bore) {
+     run.push({x, z, d: distance, nx, nz, left: bore.y - 0.12, right: bore.y - 0.12, ...bore});
+     continue;
+    }
     if (station >= 105 - 1e-6 && station <= 248 && vStation < -3 && vStation > -44) {
      const left = ground.height(x + nx, z + nz),
       right = ground.height(x - nx, z - nz);
@@ -634,7 +722,7 @@ export function railBeds(
      );
     let level = Math.max(floor(x, z) + 0.12, deck?.h ?? 0, grise ? 47.27 : yard ? 50.36 : 0);
     if ((j === 0 && abutments.has(String(p[i - 1]))) || (j === steps && abutments.has(String(p[i])))) level = 46.995;
-    if (previous && run.length) {
+    if (previous && previous.shade === undefined && run.length) {
      const mid = floor((x + previous.x) / 2, (z + previous.z) / 2) + 0.095;
      const lift = Math.max(0, mid - (previous.y + level) / 2);
      if (!previous.fan) previous.y += lift;
@@ -672,17 +760,34 @@ export function railBeds(
   return;
  }
  const {positions, indices, colors, edges} = batch;
+ // Keep all samples for the wire and train path. On a straight, evenly
+ // graded bore the bed and its texture coordinates interpolate exactly.
+ function linear(a: Section, b: Section, c: Section) {
+  if (b.shade === undefined || a.shade !== b.shade || c.shade !== b.shade) return false;
+  if (a.x === 2990 || c.x === 2990 || c.d === a.d) return false; // skew boundary ring
+  const t = (b.d - a.d) / (c.d - a.d);
+  for (const k of ['x', 'z', 'y', 'nx', 'nz', 'left', 'right'] as const)
+   if (Math.abs(a[k] + t * (c[k] - a[k]) - b[k]) > 1e-7) return false;
+  return true;
+ }
  for (const run of runs) {
   const compact = run.every(s => s.flat && !s.deck && Math.abs(s.y - s.left - 0.12) < 0.01);
   let last = 0;
   for (let i = 0; i < run.length; i++) {
+   if (i) span?.(run[i - 1], run[i]);
+   if (i && i + 1 < run.length && linear(run[i - 1], run[i], run[i + 1])) continue;
    const row = run[i],
     {x, z, nx, nz, left, right, d, y} = row,
     k = positions.length / 3;
    const vertex = (s: number, h: number) => {
-    positions.push(x + nx * s, h, z + nz * s);
+    if (x === 2990 && z === champAxis(x)) positions.push(x, h, z + (s * 1.78 ** 2) / nz);
+    else positions.push(x + nx * s, h, z + nz * s);
     const retaining = row.deck || y - h > 0.55;
-    colors.push(compact ? Math.min(1, (d - run[0].d) / 6, (run.at(-1)!.d - d) / 6) : 1, retaining ? 1 : 0, 0);
+    colors.push(
+     compact ? Math.min(1, (d - run[0].d) / 6, (run.at(-1)!.d - d) / 6) : 1,
+     retaining ? 1 : 0,
+     row.shade ?? 0
+    );
     edges.push(31.78 - s * 1.78, d);
    };
    // The shoulders above the two Boine cuts rest on the common deck.
@@ -705,7 +810,6 @@ export function railBeds(
    vertex(-1, supported ? y - 0.05 : right + 0.065);
    if (i) {
     for (let a = last, b = k; a < k - 1; a++, b++) indices.push(a, a + 1, b, b, a + 1, b + 1);
-    span?.(run[i - 1], row);
    }
    last = k;
   }

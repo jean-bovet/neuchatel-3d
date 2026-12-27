@@ -1,5 +1,4 @@
 import {t} from './app/locale';
-import {tunnelFloor} from './roads/rail';
 import {cityJson} from './data/cityData';
 import {checkpoint, performancePanel} from './app/performance';
 import {watchFirstDraw, firstDrawFrame, firstDrawDone, freshShaders, prepareShadersFromScratch} from './app/firstDraw';
@@ -42,7 +41,7 @@ import {plantDistrict, streetLanterns, type District} from './ground/district';
 import {lampsOn, treesOn} from './rendering/hillLight';
 import {buildingData, loadBuildings, buildingNight} from './buildings/buildings';
 import type {Geography} from './data/geography';
-import {CameraGround} from './ground/cameraGround';
+import {CameraGround, tunnelFloor} from './ground/cameraGround';
 import {createFarel} from './places/farel';
 import {createVegetation, foliageTime} from './ground/vegetation';
 import {fountainTime} from './places/shared/fountain';

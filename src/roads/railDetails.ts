@@ -2,8 +2,13 @@ import * as T from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
-import {clearance, hiddenTunnel, openPassage, stationAngle, type Section} from './rail';
+import {clearance, hiddenTunnel, muletsBox, openPassage, stationAngle, type Section} from './rail';
 import {prebarreauTunnel} from './prebarreau';
+import {lineRailBores} from './railBores';
+import {champCoco} from './champCoco';
+import {lineGibet} from './gibet';
+import {groundCover} from '../ground/green';
+import {champreveyres} from './champreveyres';
 
 type Point = [number, number, number];
 type Way = {id: number; points: number[][]};
@@ -71,7 +76,14 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   blocks.add([a.x, a.z], [b.x, b.z], 2.05);
   ends.set(endKey(a.x, a.z), a);
   ends.set(endKey(b.x, b.z), b);
-  if (!a.deck && !a.fan && Math.floor(a.d / 42) !== Math.floor(b.d / 42) && nearDeck(a.x, a.z) > 12) supports.push(a);
+  if (
+   a.shade === undefined &&
+   !a.deck &&
+   !a.fan &&
+   Math.floor(a.d / 42) !== Math.floor(b.d / 42) &&
+   nearDeck(a.x, a.z) > 12
+  )
+   supports.push(a);
  }
  // A battered retaining face, coping and a return into the bank.
  const cap = new T.Color(0xbcb6a5),
@@ -119,7 +131,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
     // At the double portal both bores share a floor. A flat apron
     // at the higher track's rim can cover the other track's sleepers.
     const bed = at(0, 0, d),
-     level = bed[0] < 0 ? 46.15 + 0.002 * (bed[2] - 120) - base : -0.02;
+     level = bed[0] < 0 ? 44.5 + 0.018 * (bed[2] - 122) - base : -0.02;
     const toe = at(side * w, level, d),
      inner = at(0, level, d);
     if (prev.length) face(prev[9], prev[10], toe, inner, lining);
@@ -128,29 +140,13 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    prev = row;
   }
  }
- // Taper the masonry into the hill. The recessed dark end covers only
- // the portal opening. No inferred tracks are drawn through the bore.
- function portal(p: Section, q: number[], width: number) {
-  const length = Math.hypot(q[0] - p.x, q[1] - p.z);
-  const dx = (q[0] - p.x) / length,
-   dz = (q[1] - p.z) / length;
-  const gibet = Math.abs(p.x + 1545) < 3,
-   mouth = Math.abs(p.x + 999) < 3;
-  const lip = gibet ? 1.65 : mouth ? 0.95 : 0.45;
-  const at: Frame = (u, y, d) => [p.x + dx * (d - lip) - dz * u, p.y + y, p.z + dz * (d - lip) + dx * u];
+ // All rail mouths now meet a lined bore.
+ function arch(x: number, y: number, z: number, dx: number, dz: number, width: number) {
+  const single = width < 3,
+   mouth = Math.abs(x + 999) < 3;
+  const at: Frame = (u, h, d) => [x + dx * d - dz * u, y + h, z + dz * d + dx * u];
   const crown = mouth ? 9.8 : 8.46,
    outer = width + 1.86;
-  // Give each opening a recessed face in front of the hill triangle.
-  // The apron overlaps the existing approach, including the angled toe.
-  const recess = gibet ? 0.45 : 0.64;
-  const apron = mouth ? 1.12 : 0.48;
-  face(
-   at(-width, -0.09, -apron),
-   at(width, -0.09, -apron),
-   at(width, -0.09, recess),
-   at(-width, -0.09, recess),
-   lining
-  );
   for (const side of [-1, 1]) {
    const a = width * side,
     b = (width + 0.65) * side;
@@ -158,14 +154,19 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    face(at(a, -4, 0), at(b, -4, 0), at(b, 4, 0), at(a, 4, 0), cap);
    face(at(b, -4, 0.08), at(c, -4, 0.08), at(c, crown, 0.08), at(b, crown, 0.08));
    face(at(c, -4, 0.08), at(c, -4, 6), at(c, crown, 6), at(c, crown, 0.08));
-   face(at(a, -1, 0), at(a, 4, 0), at(a, 4, recess), at(a, -1, recess), iron);
+   if (!mouth && !single)
+    wall(at, side, [
+     [0.15, width, 8.4, 3],
+     [-5, width, side < 0 ? 6.8 : 4, 3],
+     [-12, 5.5, 0.3, 2]
+    ]);
    if (mouth)
     wall(
      at,
      side,
      [
-      [0.15, 5.12, 9.1, 3.6],
-      [-5, 4.8, 8.7, 4.6],
+      [0.15, 4.72, 9.1, 3.6],
+      [-5, 4.65, 8.7, 4.6],
       [-14, 4.61, 7, 4.9],
       [-24, 4.56, 5.7, 4.8],
       [-33, 4.66, 4.6, 4.5],
@@ -174,23 +175,13 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
      ],
      true
     );
-   if (gibet)
+   if (single && x > -2000 && x < 0)
     wall(at, side, [
-     [0.14, 3.42, 6.9, 1.15],
-     [-3, 3.55, 5.2, 2.5],
-     [-9, 3.8, 2.55, 3.6],
-     [-16, 4.2, 1.12, 3.4],
-     [-24, 4.65, 0.35, 2],
-     [-31, 5, -1, 1]
+     [0.1, 2.8, 7.2, 3],
+     [-4, 2.8, 4, 3],
+     [-10, 2.8, 1.7, 3],
+     [-18, 2.8, 0.35, 2]
     ]);
-   if (gibet) {
-    // The approach sits up to four metres above the original grid.
-    // Support the shoulders all the way to the wall with coarse ballast.
-    for (let i = 0; i < 30; i++) {
-     const bed = (d: number, u: number) => at(u * side, -0.1 - 0.034 * d - Math.max(0, d - 23) * 0.44, -d);
-     face(bed(i, 0.9), bed(i, 5.35), bed(i + 1, 5.35), bed(i + 1, 0.9), lining);
-    }
-   }
   }
   face(at(-outer, crown, 0.08), at(outer, crown, 0.08), at(outer, crown, 6), at(-outer, crown, 6), lining);
   face(
@@ -201,7 +192,6 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    cap
   );
   face(at(-outer, crown, -0.1), at(outer, crown, -0.1), at(outer, crown, 0.1), at(-outer, crown, 0.1), cap);
-  face(at(-width, -1, recess), at(width, -1, recess), at(width, 4, recess), at(-width, 4, recess), dark);
   for (let i = 0; i < 16; i++) {
    const arc = (j: number, r: number, d: number) =>
     at((width + r) * Math.cos((j * Math.PI) / 16), 4 + (3.25 + r) * Math.sin((j * Math.PI) / 16), d);
@@ -209,12 +199,14 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    face(arc(i, 0, 0), arc(i, 0.65, 0), arc(i + 1, 0.65, 0), arc(i + 1, 0, 0), i % 2 ? cap : stone);
    face(arc(i, 0.65, 0), arc(i, 0.65, 0.08), arc(i + 1, 0.65, 0.08), arc(i + 1, 0.65, 0), lining);
    face(arc(i, 0.65, 0.08), upper(i), upper(i + 1), arc(i + 1, 0.65, 0.08));
-   face(arc(i, 0, 0), arc(i + 1, 0, 0), arc(i + 1, 0, recess), arc(i, 0, recess), iron);
-   face(arc(i, 0, recess), arc(i + 1, 0, recess), at(0, 4, recess), at(0, 4, recess), dark);
   }
  }
  function finish() {
   group.add(prebarreauTunnel(ground, face));
+  lineRailBores(face, arch, iron, lining);
+  champreveyres(ground, face, arch, iron, lining);
+  lineGibet(face, arch, stone, lining, new T.Color(0x161619), new T.Color(0x7f905f), ground);
+  group.add(champCoco(ground, face));
   // Approximate skew decks and returns over the passages.
   // Corners follow the outer track axes, with clearance for both kerbs.
   function underpass(corners: number[][], top: number, base: number, dx: number, dz: number) {
@@ -416,9 +408,8 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
     [u, v] = points.at(-1)!;
    const a = ends.get(endKey(x, z)),
     b = ends.get(endKey(u, v));
-   if (id === 1150958137 && a && b) {
-    // Five-metre covered section of the lower line. Both approaches
-    // finish at the concrete box, with no exposed rail in the tunnel.
+   if (id === muletsBox && a && b) {
+    // Approximate clear opening. The continuous bed supplies the floor.
     const edge = (p: Section, s: number, h: number): Point => [p.x + s * 0.226, p.y + h, p.z + s * 0.974];
     for (const side of [-1, 1]) {
      const l = side * 2.5,
@@ -446,7 +437,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
     }
     for (const p of [a, b]) face(edge(p, -3, 5.5), edge(p, -3, 6), edge(p, 3, 6), edge(p, 3, 5.5));
     face(edge(a, -3, 6), edge(a, 3, 6), edge(b, 3, 6), edge(b, -3, 6));
-    face(edge(a, -3, 0), edge(a, 3, 0), edge(b, 3, 0), edge(b, -3, 0), dark);
+    face(edge(a, -2.5, 5.5), edge(a, 2.5, 5.5), edge(b, 2.5, 5.5), edge(b, -2.5, 5.5), dark);
     for (const p of [a, b]) {
      const lip = p === a ? -0.24 : 0.24;
      const point = (u: number, h: number): Point => [p.x + u * 0.226 + lip, p.y + h, p.z + u * 0.974];
@@ -465,20 +456,6 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
       mz = pz - ((u - x) * 2.26) / length;
      line([mx, 46.7, mz], [mx, 54.3, mz]);
      line([mx, 54.3, mz], [px, 53.399, pz]);
-    }
-   }
-   if (id === 24515110 || id === 33900009) {
-    if (a) portal(a, [u, v], 2.65);
-    if (b) portal(b, [x, z], 2.65);
-   }
-   if (id === 32115121) {
-    const other = g.railFeatures?.find(t => t.id === 37214730);
-    if (!other) continue;
-    for (const [p, q, target] of [
-     [a, other.points.at(-1)!, [u, v]],
-     [b, other.points[0], [x, z]]
-    ] as const) {
-     if (p) portal({...p, x: (p.x + q[0]) / 2, z: (p.z + q[1]) / 2}, [...target], 4.8);
     }
    }
   }
@@ -553,12 +530,15 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    shader.vertexShader =
     varying + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrailStone=position;');
    shader.fragmentShader =
+    groundCover +
     varying +
     shader.fragmentShader.replace(
      '#include <color_fragment>',
      `
     #include <color_fragment>
-    if(vColor.r>.23 && abs(normalize(cross(dFdx(railStone),dFdy(railStone))).y)<.6){
+    if(vColor.g>vColor.r*1.2 && railStone.x < -2000.){
+     diffuseColor.rgb=turf(diffuseColor.rgb,railStone.xz,length(fwidth(railStone.xz)),0.);
+    }else if(vColor.r>.23 && abs(normalize(cross(dFdx(railStone),dFdy(railStone))).y)<.6){
      float row=railStone.y/.37, col=dot(railStone.xz,vec2(.91,.47))+mod(floor(row),2.)*.5;
      vec2 cell=vec2(col,row),seam=abs(fract(cell+.5)-.5);
      float shade=fract(52.982*fract(dot(floor(cell),vec2(.06711,.00584))));
