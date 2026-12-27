@@ -5,8 +5,8 @@ Written by a script on 27 December 2026 from the street checklist, the GitHub is
 | | |
 | --- | --- |
 | Streets, places and areas checked | **234 of 334** in the model · ███████░░░ 70% |
-| Issues | **62 open**, 80 closed |
-| Improvements shipped | **71** on the What's new page |
+| Issues | **65 open**, 80 closed |
+| Improvements shipped | **76** on the What's new page |
 
 ## Open work
 
@@ -17,23 +17,31 @@ Written by a script on 27 December 2026 from the street checklist, the GitHub is
 | [#90](https://github.com/jean-bovet/neuchatel-3d/issues/90) A page left open across a publish: the feedback form does not open, trains and pedestrians go missing | 3 of 3 | open to anyone | 26 December 2026 |
 | [#86](https://github.com/jean-bovet/neuchatel-3d/issues/86) Welcome message on first visit, and a feedback button with an annotated picture | 7 of 7 | open to anyone | 26 December 2026 |
 
-### Under way (8)
+### Under way (13)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
 | [#89](https://github.com/jean-bovet/neuchatel-3d/issues/89) Location button: stand in the street and look around with the phone | 7 of 9 | open to anyone | 27 December 2026 |
 | [#70](https://github.com/jean-bovet/neuchatel-3d/issues/70) Audit Neuchâtel streets and fix the La Boine railway underpass | 5 of 7 | open to anyone | 27 December 2026 |
+| [#110](https://github.com/jean-bovet/neuchatel-3d/issues/110) Tunnel review · Port-Roulant short motorway cover | 2 of 3 | open to anyone | 27 December 2026 |
 | [#108](https://github.com/jean-bovet/neuchatel-3d/issues/108) Tunnel review · Champ-Coco short covered slip road | 2 of 3 | open to anyone | 27 December 2026 |
+| [#102](https://github.com/jean-bovet/neuchatel-3d/issues/102) Tunnel review · A5 Vauseyon crossing from Rue des Poudrières towards Champ-Coco | 2 of 3 | open to anyone | 27 December 2026 |
+| [#101](https://github.com/jean-bovet/neuchatel-3d/issues/101) Tunnel review · Quai Jeanrenaud covered road at Serrières | 2 of 3 | open to anyone | 27 December 2026 |
+| [#100](https://github.com/jean-bovet/neuchatel-3d/issues/100) Tunnel review · A5 Serrières twin bores | 2 of 3 | open to anyone | 27 December 2026 |
+| [#99](https://github.com/jean-bovet/neuchatel-3d/issues/99) Tunnel review · Tunnel des Gorges du Seyon | 2 of 3 | open to anyone | 27 December 2026 |
 | [#97](https://github.com/jean-bovet/neuchatel-3d/issues/97) Tunnel review · Chemin des Mulets lower railway crossing | 2 of 3 | open to anyone | 27 December 2026 |
 | [#96](https://github.com/jean-bovet/neuchatel-3d/issues/96) Tunnel review · Champréveyres railway tunnel near Rue de la Dîme | 2 of 3 | open to anyone | 27 December 2026 |
 | [#95](https://github.com/jean-bovet/neuchatel-3d/issues/95) Tunnel review · Gibet railway tunnel | 2 of 3 | open to anyone | 27 December 2026 |
 | [#94](https://github.com/jean-bovet/neuchatel-3d/issues/94) Tunnel review · Vauseyon railway twin tracks near Chemin de la Caille | 2 of 3 | open to anyone | 27 December 2026 |
 | [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 2 of 5 | open to anyone | 25 December 2026 |
 
-### Not started (52)
+### Not started (50)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
+| [#147](https://github.com/jean-bovet/neuchatel-3d/issues/147) Centre-ville · Match asphalt, footways and kerbs to street photographs | 0 of 4 | open to anyone | 27 December 2026 |
+| [#146](https://github.com/jean-bovet/neuchatel-3d/issues/146) Centre-ville · Rebuild the visible layout of crossroads and crossings from photographs | 0 of 4 | open to anyone | 27 December 2026 |
+| [#145](https://github.com/jean-bovet/neuchatel-3d/issues/145) Centre-ville · Match old-town paving and stone lanes to photographs | 0 of 4 | open to anyone | 27 December 2026 |
 | [#144](https://github.com/jean-bovet/neuchatel-3d/issues/144) Tunnel review · Mater-Haut path connection near Chemin de l’Abbaye | 0 of 3 | open to anyone | 27 December 2026 |
 | [#143](https://github.com/jean-bovet/neuchatel-3d/issues/143) Tunnel review · Short passage by Rue de la Collégiale and Escalier du Château | 0 of 3 | open to anyone | 27 December 2026 |
 | [#142](https://github.com/jean-bovet/neuchatel-3d/issues/142) Tunnel review · Rue de Maillefer service passage near Rue des Amandiers | 0 of 3 | open to anyone | 27 December 2026 |
@@ -67,17 +75,12 @@ Written by a script on 27 December 2026 from the street checklist, the GitHub is
 | [#113](https://github.com/jean-bovet/neuchatel-3d/issues/113) Tunnel review · Monruz short slip-road underpass | 0 of 3 | open to anyone | 27 December 2026 |
 | [#112](https://github.com/jean-bovet/neuchatel-3d/issues/112) Tunnel review · Monruz short A5 mainline underpass | 0 of 3 | open to anyone | 27 December 2026 |
 | [#111](https://github.com/jean-bovet/neuchatel-3d/issues/111) Tunnel review · Falaises roundabout short merging lanes | 0 of 3 | open to anyone | 27 December 2026 |
-| [#110](https://github.com/jean-bovet/neuchatel-3d/issues/110) Tunnel review · Port-Roulant short motorway cover | 0 of 3 | open to anyone | 27 December 2026 |
 | [#109](https://github.com/jean-bovet/neuchatel-3d/issues/109) Tunnel review · Falaises short A5 crossing near Nid-du-Crô | 0 of 3 | open to anyone | 27 December 2026 |
 | [#107](https://github.com/jean-bovet/neuchatel-3d/issues/107) Tunnel review · Nid-du-Crô curved slip road under Route des Falaises | 0 of 3 | open to anyone | 27 December 2026 |
 | [#106](https://github.com/jean-bovet/neuchatel-3d/issues/106) Tunnel review · Champ-Coco ramps into the A5 underground junction | 0 of 3 | open to anyone | 27 December 2026 |
 | [#105](https://github.com/jean-bovet/neuchatel-3d/issues/105) Tunnel review · A5 covered carriageways between Falaises and Monruz | 0 of 3 | open to anyone | 27 December 2026 |
 | [#104](https://github.com/jean-bovet/neuchatel-3d/issues/104) Tunnel review · A5 Tunnel Est towards Nid-du-Crô | 0 of 3 | open to anyone | 27 December 2026 |
 | [#103](https://github.com/jean-bovet/neuchatel-3d/issues/103) Tunnel review · A5 Tunnel Ouest from Port-Roulant to the underground junction | 0 of 3 | open to anyone | 27 December 2026 |
-| [#102](https://github.com/jean-bovet/neuchatel-3d/issues/102) Tunnel review · A5 Vauseyon crossing from Rue des Poudrières towards Champ-Coco | 0 of 3 | open to anyone | 27 December 2026 |
-| [#101](https://github.com/jean-bovet/neuchatel-3d/issues/101) Tunnel review · Quai Jeanrenaud covered road at Serrières | 0 of 3 | open to anyone | 27 December 2026 |
-| [#100](https://github.com/jean-bovet/neuchatel-3d/issues/100) Tunnel review · A5 Serrières twin bores | 0 of 3 | open to anyone | 27 December 2026 |
-| [#99](https://github.com/jean-bovet/neuchatel-3d/issues/99) Tunnel review · Tunnel des Gorges du Seyon | 0 of 3 | open to anyone | 27 December 2026 |
 | [#92](https://github.com/jean-bovet/neuchatel-3d/issues/92) Feedback sent after Go to my location has no link to the view 🐞 | 0 of 2 | open to anyone | 27 December 2026 |
 | [#76](https://github.com/jean-bovet/neuchatel-3d/issues/76) Memory experiments needing a visual comparison | 0 of 3 | open to anyone | 24 December 2026 |
 | [#71](https://github.com/jean-bovet/neuchatel-3d/issues/71) Review the streets in the centre of Neuchâtel | 0 of 5 | @noambovet | 27 December 2026 |
@@ -160,12 +163,12 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 
 ## Recently shipped
 
-- **27 December 2026**: Vauseyon road tunnels, Smooth return to the map, Port-Roulant underpass, Quai Jeanrenaud underpass, Serrières twin tunnels, Shareable street views, Street view on phones, Gibet rail tunnel, Champréveyres tunnel, Vauseyon rail tunnel, Mulets railway tunnel, Seyon Gorge tunnel, Champ-Coco slip road.
+- **27 December 2026**: Pierre-à-Bot footpath, Denis-de-Rougemont car park, Chemin de la Chênaie, Peseux side road, Avenue du Mail junction, Vauseyon road tunnels, Smooth return to the map, Port-Roulant underpass, Quai Jeanrenaud underpass, Serrières twin tunnels, Shareable street views, Street view on phones, Gibet rail tunnel, Champréveyres tunnel, Vauseyon rail tunnel, Mulets railway tunnel, Seyon Gorge tunnel, Champ-Coco slip road.
 - **26 December 2026**: Prébarreau tunnel, Falaises roundabouts, Pierre-à-Bot roundabouts, Rue du Seyon paving, Old town pedestrians, Courtyards and lawns, Jeunes-Rives swimmers, Tivoli junction, Passage des Deurres underpass, Suchiez steps, Escalier du Soleil steps, Bel-Air footpath, Path below Rue Caselle, Narrow lanes between houses, Feedback button.
 - **25 December 2026**: Gouttes-d’Or roundabout, Ruelle Bonhomme, Chemin de la Caille.
 - **24 December 2026**: Place Pury crossings, Walls stop the camera, Hillside streets, Houses on their slopes, Pierre-à-Bot farm and meadows, Maladière entrances.
 
-The full list is on the site's What's new page (71 improvements since 16 December 2026).
+The full list is on the site's What's new page (76 improvements since 16 December 2026).
 
 ### Issues closed lately
 
