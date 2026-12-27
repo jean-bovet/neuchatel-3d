@@ -314,6 +314,12 @@ at footway 1589182581, so the paving starts at their shared point.
 The short link to Trembley (736304491) uses the same 6.5 cm extra
 clearance as the uphill road to keep the crest clear of the asphalt.
 
+The swissSURFACE3D crown centre at local (−2705.75, −129.75) falls
+3.50 m from the street centre, inside the modelled 3.75 m outer edge
+of the pavement. The trunk position is unknown. The model places the
+11 m tree half a metre west and half a metre north on the bank, within
+its 3.2 m crown radius. This leaves the trunk clear of both paved edges.
+
 ### Chemin de la Favarge
 
 The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02
