@@ -2122,6 +2122,13 @@ have seasonal beds. The [Jeunes-Rives beach](https://www.neuchatelville.ch/sorti
 has open recreation areas. Photos and municipal descriptions inform the
 character of the planting only. No images were imported.
 
+The basin at Collège Latin follows [OpenStreetMap way 35434400](https://www.openstreetmap.org/way/35434400)
+from that extract (© OpenStreetMap contributors, ODbL). Its long axis is
+16.3 m and the width is 8.3 m. Rounded corners follow the illustration in
+the [municipal competition brief, figure 1](https://espazium.s3.eu-central-1.amazonaws.com/files/2025-09/Cahier_des_charges_College_latin_phase_1_DEF.pdf#page=1).
+The rim profile, static sprays and four symmetrical flowerbeds are design
+interpretations. No image data is included.
+
 ### Furniture in uncovered centre patches
 
 © OpenStreetMap contributors, ODbL. The 26 December 2026 [map extract](https://api.openstreetmap.org/api/0.6/map?bbox=6.926,46.989,6.944,46.997)

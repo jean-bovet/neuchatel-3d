@@ -355,10 +355,10 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
  }
  blossom.rotateX(-Math.PI / 2);
  blossom.computeVertexNormals();
- function border(x: number, z: number, u: number, v: number, petals: number) {
+ function border(x: number, z: number, u: number, v: number, petals: number, loop = false) {
   const n = Math.ceil(Math.hypot(u - x, v - z) / 0.56);
-  furniture.push([x, z, u, v, 0, 1]);
-  for (let i = 0; i <= n; i++) {
+  if (!loop) furniture.push([x, z, u, v, 0, 1]);
+  for (let i = 0; i < n + (loop ? 0 : 1); i++) {
    const a = x + ((u - x) * i) / n,
     b = z + ((v - z) * i) / n,
     y = ground.height(a, b),
@@ -398,15 +398,6 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
   [122, 160, 125, 158, violet],
   [137, 147, 141, 144, rose],
   [188, 117, 191, 115, gold],
-  [190, 76, 196, 72, rose],
-  [196, 72, 200, 78, violet],
-  [200, 78, 204, 81, violet],
-  [204, 81, 209, 82, rose],
-  [209, 82, 215, 81, rose],
-  [220, 73, 228, 78, gold],
-  [233, 76, 240, 69, violet],
-  [241, 52, 248, 47, rose],
-  [248, 47, 254, 55, gold],
   [281, 58, 285, 56, violet],
   [294, 50, 297, 48, rose],
   [596, -157, 607, -164, violet],
@@ -427,6 +418,75 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
   [860, -304, 864, -306, rose]
  ])
   border(x, z, u, v, c);
+ // Collège Latin. OSM basin corners define the axes and outer dimensions.
+ const basin = new Kit(g);
+ const point = (x: number, z: number) => [226 + 0.817 * x + 0.577 * z, 68.9 - 0.577 * x + 0.817 * z] as const;
+ for (const z of [-3, 0, 3]) furniture.push([...point(-7, z), ...point(7, z), 0, 2.05]);
+ basin.at([226, ground.height(226, 68.9), 68.9], 0.615, () => {
+  function tier(w: number, y: number, h: number, c: number) {
+   const s = new T.Shape(),
+    d = w - 4;
+   s.moveTo(-6, -d);
+   s.lineTo(6, -d);
+   s.quadraticCurveTo(w, -d, w, -2);
+   s.lineTo(w, 2);
+   s.quadraticCurveTo(w, d, 6, d);
+   s.lineTo(-6, d);
+   s.quadraticCurveTo(-w, d, -w, 2);
+   s.lineTo(-w, -2);
+   s.quadraticCurveTo(-w, -d, -6, -d);
+   basin.add(
+    new T.ExtrudeGeometry(s, {depth: h, bevelEnabled: false, curveSegments: 6}).rotateX(-Math.PI / 2),
+    [0, y, 0],
+    c
+   );
+  }
+  tier(8.32, -0.42, 0.59, 0xb8afa0);
+  tier(8.08, 0.16, 0.26, 0x938779);
+  tier(8.18, 0.41, 0.16, 0xe1d3b9);
+  tier(7.77, 0.57, 0.012, 0x527476);
+  tier(7.68, 0.582, 0.01, 0x469da5);
+  for (const x of [-4, 0, 4]) {
+   const h = x ? 1.45 : 2.45;
+   basin.post([x, 0.59 + h / 2, 0], 0.085, 0.035, h, 0xc1e6e9);
+   for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const path = Array.from({length: 9}, (_, j) => {
+     const t = j / 8;
+     return new T.Vector3(x + 1.24 * t * Math.cos(a), 0.6 + 3 * h * t * (1 - t), 1.24 * t * Math.sin(a));
+    });
+    basin.add(new T.TubeGeometry(new T.CatmullRomCurve3(path), 12, 0.024, 5), [0, 0, 0], 0xc5ecee);
+   }
+   for (let j = 0; j < 32; j++) {
+    const t = j * 2.4,
+     r = 1.24 + 0.12 * Math.sin(j);
+    basin.add(leaf, [x + r * Math.cos(t), 0.61, r * Math.sin(t)], 0xdaf2ef, 'solid', [0.098, 0.055, 0.098]);
+   }
+   for (const r of [0.45, 1.24, 1.53])
+    basin.add(new T.TorusGeometry(r, 0.021, 4, 36).rotateX(Math.PI / 2), [x, 0.605, 0], 0x99d9d9);
+  }
+ });
+ const fountain = basin.build('Collège Latin fountain', lampsOn, pool);
+ group.add(fountain);
+ // Paired parterres frame a clear central aisle.
+ for (const side of [-1, 1])
+  for (const [x, z, w, d] of [
+   [8.5, 9.5, 4.35, 1.32],
+   [24, -2, 2, 6]
+  ]) {
+   const dx = Math.max(0, w - d),
+    dz = Math.max(0, d - w);
+   furniture.push([...point(side * x - dx, z - dz), ...point(side * x + dx, z + dz), 0, Math.min(w, d) + 1.1]);
+   for (const [r, c] of [
+    [1, 0xb63959],
+    [0.67, 0xffe6ac],
+    [0.32, violet]
+   ]) {
+    const p = (i: number) =>
+     point(side * (x + w * r * Math.cos((i * Math.PI) / 8)), z + d * r * Math.sin((i * Math.PI) / 8));
+    for (let i = 0; i < 16; i++) border(...p(i), ...p(i + 1), c, true);
+   }
+  }
  // Round lawn on Quai Ostervald.
  for (let i = 0; i < 12; i++) {
   const a = (i * Math.PI) / 6,
@@ -461,6 +521,7 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
   return {body, box: new T.Box3().setFromObject(body)};
  });
  return (eye: T.Vector3) => {
+  fountain.visible = Math.hypot(eye.x - 226, eye.y - 5, eye.z - 68.9) < 500;
   for (const {body, box} of rows) body.visible = box.distanceToPoint(eye) < (phone ? 58 : 110);
  };
 }
