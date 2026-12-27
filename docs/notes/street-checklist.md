@@ -210,7 +210,7 @@ also extend beyond the extract.
 - [ ] Route de Landeyeux · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
 - [x] Route de Neuchâtel · 2042 Valangin · 4 mapped · Levelled the 907 m inside the model. Three ways lie beyond it.
 - [ ] Route de Peseux · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
-- [x] Route de Pierre-à-Bot · 2000 Neuchâtel · 17 mapped · Followed the survey and cleared terrain from all three roundabouts up from Puits-Godet. The path at the roundabout stays uneven.
+- [x] Route de Pierre-à-Bot · 2000 Neuchâtel · 17 mapped · Followed the survey and cleared terrain from all three roundabouts up from Puits-Godet. The footway east of the Pierre-à-Bot roundabout (37300810) now follows the survey up to the service road.
 - [x] Route de Valangin · 2000 Neuchâtel · 7 mapped · Levelled the road up to the edge of the model.
 - [ ] Route de la Pistoule · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route de la Sauge · 2042 Valangin · 4 mapped · Outside the model. Nothing to check.

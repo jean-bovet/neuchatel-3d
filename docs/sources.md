@@ -391,6 +391,15 @@ to 4 m into the uphill bank for about 15 m, so the survey under it is not
 the road and the grade is an approximation there. The path that leaves it
 at local (247, −1323) starts its grade 10 m on, clear of the bend.
 
+East of the Pierre-à-Bot roundabout, the footway from the crossing up to
+the service road (37300810) carries a grade over its 30 m: a steady 15%
+over 20 m, then 4% to the top, where the 20 m grid gave a flat start, a
+30% hump and a dip. Its level strip
+is 1.5 m (`shelf`), so the approach lane beside the crossing (1314965766)
+keeps its own grade to within 8 cm at the kerb. The first height is 10 cm
+under the survey and the last one 6 cm under it, approximations that meet
+the lane and the ungraded service road (39775948) without a step.
+
 The network draws a residential street 5.26 m wide with two 1.12 m
 pavements, whatever its real width. A lane between houses is narrower.
 `scripts/lane-widths.py` measures, every metre along a mapped residential
