@@ -5,13 +5,17 @@ import {tunnelFloor as prebarreauFloor} from '../roads/rail';
 import {cocoFloor} from '../roads/champCoco';
 import {estFloor} from '../roads/tunnelEst';
 import {monruzFloor} from '../roads/monruz';
+import {passDeck, passFloor} from '../roads/monruzPass';
+import {slipFloor} from '../roads/monruzSlip';
 import {rampFloor} from '../roads/champCocoRamps';
+import {immobiliereFloor} from '../roads/immobiliere';
 import {seyonFloor} from '../roads/seyon';
 import {serrieresFloor} from '../roads/serrieresTunnel';
 import {jeanrenaudFloor} from '../roads/jeanrenaud';
 import {roulantFloor} from '../roads/portRoulant';
 import {ouestFloor, ouestLid} from '../roads/tunnelOuest';
 import {nidFloor, nidDeck} from '../roads/nidRamp';
+import {falaisesDeck, falaisesFloor as westFloor} from '../roads/falaisesWest';
 import {vauseyonFloor} from '../roads/vauseyon';
 import {falaisesFloor} from '../roads/falaisesPassage';
 
@@ -20,11 +24,15 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  cocoFloor(x, y, z) ??
  estFloor(x, y, z) ??
  monruzFloor(x, y, z) ??
+ passFloor(x, y, z) ??
+ slipFloor(x, y, z) ??
  rampFloor(x, y, z) ??
+ immobiliereFloor(x, y, z) ??
  vauseyonFloor(x, y, z) ??
  roulantFloor(x, y, z) ??
  ouestFloor(x, y, z) ??
  nidFloor(x, y, z) ??
+ westFloor(x, y, z) ??
  serrieresFloor(x, y, z) ??
  jeanrenaudFloor(x, y, z) ??
  seyonFloor(x, y, z) ??
@@ -130,14 +138,14 @@ export class CameraGround {
      ? xyz[top] * (1 - a - b) + xyz[top + 3] * a + xyz[bottom] * b
      : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a);
    // Surface streets and footways follow the lid over the lower carriageway.
-   return Math.max(ouestLid(x, z, h), vauseyonFloor(x, undefined, z) ?? h, nidDeck(x, z) ?? h);
+   return Math.max(ouestLid(x, z, h), vauseyonFloor(x, undefined, z) ?? h, nidDeck(x, z) ?? h, passDeck(x, z) ?? h);
   }
   return 0;
  }
 
  // Lowest camera height allowed over this spot.
  minimum(x: number, z: number) {
-  return Math.max(2, this.height(x, z) + 1.8);
+  return Math.max(2, this.height(x, z) + 1.8, (falaisesDeck(x, z) ?? 0) + 1.8);
  }
 
  // Once per destination, bend an obstructed path over the ridge instead of

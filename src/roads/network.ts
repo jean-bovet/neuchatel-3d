@@ -11,11 +11,14 @@ import {centreGaps, centreApproach, onPourtalesSheet, centreSetbacks} from './ce
 import {cocoApproach} from './champCoco';
 import {estApproach} from './tunnelEst';
 import {monruzApproach} from './monruz';
+import {passRibbon} from './monruzPass';
+import {slipApproach} from './monruzSlip';
 import {rampApproach} from './champCocoRamps';
 import {vauseyonApproach} from './vauseyon';
 import {roulantApproach} from './portRoulant';
 import {ouestApproach} from './tunnelOuest';
 import {nidApproach} from './nidRamp';
+import {falaisesApproach as falaisesWestApproach} from './falaisesWest';
 import {serrieresApproach} from './serrieresTunnel';
 import {seyonApproach} from './seyon';
 import {jeanrenaudApproach} from './jeanrenaud';
@@ -29,12 +32,14 @@ type Road = Geography['roads'][number];
 const approaches = [
  estApproach,
  monruzApproach,
+ slipApproach,
  jeanrenaudApproach,
  seyonApproach,
  serrieresApproach,
  roulantApproach,
  ouestApproach,
  nidApproach,
+ falaisesWestApproach,
  vauseyonApproach,
  cocoApproach,
  rampApproach,
@@ -133,6 +138,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    ? false
    : onPourtalesSheet(r.id!, z) || (!protectedWest.has(r.id!) && g.districts?.some(t => inside(t, x, z, 3)));
  for (const source of g.roads) {
+  if (passRibbon(source)) continue;
   // The shared Parcs slab already covers the final segment. Avoid
   // drawing another lane down the side of the gorge underneath it.
   const road =

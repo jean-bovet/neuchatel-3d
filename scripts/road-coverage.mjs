@@ -592,7 +592,7 @@ const rows = g.roads.map(({id, name, kind, bridge, tunnel, points}) => {
       ? 'New ribbon'
       : plans.length
         ? 'Pilot sheet'
-        : g.surfaceAreaIds.has(id) || id === 31976953
+        : g.surfaceAreaIds.has(id) || id === 31976953 || id === 1311531851 || id === 1343526357
           ? 'Custom'
           : tunnel && tunnel !== 'no'
             ? 'Tunnel'
