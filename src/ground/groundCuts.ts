@@ -4,16 +4,20 @@ import {cutting, eastCut, openPassage, roadCuts, type RoadCut} from '../roads/ra
 import {gradeCuts, graded, hasGrade} from './streetGrades';
 import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
 import {saarsBank} from '../roads/saarsPass';
+import {favargeWall} from '../roads/favargeWall';
 
 // Squares where a graded cut is narrower than the 2.9 m grid can show, at
 // a third of it instead: the underpass of Passage des Deurres. Every point of
 // the squares around them is then one of theirs, so the shared edge is closed.
 // Each belongs to a passage, and is left out with it where the map holds no
 // floor for it.
-// The trench under the Nid-du-Crô roundabout also shapes its two ends.
+// The trench under the Nid-du-Crô roundabout also shapes its two ends, and
+// the squares at the top of Chemin de la Favarge the wall beside it and the
+// mouth of its service road. Those are drawn one by one, like an insert.
 type Shape = (x: number, z: number, h: number, level: (x: number, z: number) => number) => number;
-const narrow: (typeof falaisesPatch & {way: number; shape?: Shape})[] = [
+const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolean})[] = [
  saarsBank,
+ favargeWall,
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
  {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
 ];
@@ -42,7 +46,7 @@ export function groundCuts(g: Geography): RoadCut[] {
   // Their edge follows the squares around them, as outerHeight does.
   ...passages(g).map(t => ({
    ...t,
-   open: true,
+   open: t.open ?? true,
    grade: (x: number, z: number) => {
     if (!inside(t, x, z)) return outerHeight(g, x, z, true);
     const level = (x: number, z: number) => graded(x, z, sampleGrid(g.terrain, x, z, true));
@@ -50,12 +54,18 @@ export function groundCuts(g: Geography): RoadCut[] {
    }
   })),
   // East of the station yard, the Rue de Gibraltar insert shapes its road
-  // over the street grades that enter it. The other inserts were fitted
-  // without them.
+  // over the street grades that enter it. The Favarge insert takes the
+  // grade of the service road that loops through its south side, 15 m clear
+  // of the fitted approaches. The other inserts were fitted without them.
   ...roadCuts.map(c =>
    c.minX === 1070
     ? {...c, grade: (x: number, z: number, h: number) => c.grade(x, z, x < 1185 ? h : graded(x, z, h))}
-    : c
+    : c.minX === 2310
+      ? {
+         ...c,
+         grade: (x: number, z: number, h: number) => (z < -1728 ? graded(x, z, c.grade(x, z, h)) : c.grade(x, z, h))
+        }
+      : c
   )
  ];
 }

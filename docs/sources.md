@@ -310,6 +310,9 @@ under both tracks with separate slopes on the approaches. The deck and
 returns follow the viewer's existing approximate railway profile, higher
 than the surveyed ground at this location.
 
+The approach from Rue des Berthoudes and the service road beside it carry
+street grades, described under Hillside streets.
+
 Places searches locally. The first search loads a single address index (62 kB, about 23 kB gzipped). The index covers 3,435 existing official entrances on 231 streets in 2000 Neuchâtel. Coverage is approximate. We keep points within 3 m of a modelled building’s bounding box with walls, rounded to metres. Buildings and addresses can differ in date. Neighbourhoods use existing views or approximate centres along the corresponding street.
 
 To regenerate, pass the [swisstopo LV95 CSV archive](https://data.geo.admin.ch/ch.swisstopo.amtliches-gebaeudeadressverzeichnis/amtliches-gebaeudeadressverzeichnis_ch/amtliches-gebaeudeadressverzeichnis_ch_2056.csv.zip) stored outside the project to `python3 scripts/addresses.py` and save stdout as `public/data/addresses.json`. Check coverage and update the date in [LICENSES.md](../LICENSES.md).
@@ -547,6 +550,48 @@ side road (181659268) drops about 23% beside a level branch (109141568),
 3 to 6 m away. It is graded from the junction with a 2.8 m `shelf`, an
 approximation that keeps its level strip clear of the branch.
 
+Chemin de la Favarge (37300265) drops a steady 21% from Rue des Berthoudes
+to the railway, 72.9 to 48.0 m above the origin over 123 m, where the 20 m
+grid held it up to 2.1 m high over the first 35 m and up to 1.6 m low
+further down. It is graded over its whole length; the railway insert keeps
+its own fit from local x = 2310. Its level strip is 2.9 m (`shelf`) over
+the first 40 m and 4.4 m below, an approximation: the pavement of Avenue du
+Vignoble stands on a wall 6 to 10 m west of the mapped line and up to 5 m
+higher. That pavement (1482453365) carries a run of 80 m from the Berthoudes
+junction with a 3 m `shelf`, heights taken on the wall top. Between local
+z = −1805 and −1795 the two lines are about 6 m apart and 1 to 2 m apart
+in height: the two pavements the network draws leave 0.75 m between them,
+less than either ground grid can show. One square of the outer grid there
+(`favargeWall.ts`, 0.48 m grid) keeps each pavement at the level of its own
+line and puts the drop in a wall 0.3 m wide between them, an approximation
+of the retaining wall. Higher up, where the drawn pavements overlap, the
+avenue's keeps its width. The two squares below, where the service road and
+two footpaths meet the street, are as fine: they round the creases between
+the grades over 1.2 m, and an 8 cm bed keeps the short footway to the
+crossing (1361224771) under the asphalt it lies on. All three are drawn
+square by square (`open: false`): merging the nearly flat ones, as the
+terrain does elsewhere, moves the drawn ground up to 8 cm off the heights
+the asphalt takes, which lies 11.5 cm above them.
+
+The service road at local (2293, −1775) (1150954576) is graded over its
+whole length, 65.3 m above the origin at the street, 55.6 m at its lowest
+and 57.6 m at its end. Its first 10 m carry a 2 m `shelf`, so that the run
+leaves the bank of the avenue alone. Where it loops through the south side
+of the railway insert (local z < −1728, 15 m clear of the fitted
+approaches), the insert takes the street grades (`groundCuts.ts`). The steps
+down from its bend (1150954578) are graded between the surveyed 55.2 and
+53.3 m. The footpath beside the street (1150954580) is graded from the
+insert to 51.6 m and over its last 10 m, there with a 1.2 m `shelf` that
+keeps its lower level clear of the service road, 6.5 m away; the 10 m
+between keep the level of the street, as a run there tilts the service road.
+
+The foot tunnel under the avenue (37300264, `favargePath.ts`) drops from
+67.2 m at the Sordet end to 65.95 m at its east portal and meets the street
+at 65.4 m, close to the federal heights of its two approaches (496.4 and
+494.3 m LN02). Its roof and the slab above keep the level of the avenue, so
+the bore is 2.45 m high at the west portal and 3.1 m at the east, an
+approximation. South of the east portal the mesh rebuilds the bank of the
+street point for point from the ground grid.
 North of Vauseyon the A5 carriageway towards the Seyon gorge (35431630,
 24448226) stands on a wall above the slip road that climbs beside it
 (39752834), 7 m away centre to centre and 1 to 4.3 m lower, between local
@@ -857,8 +902,9 @@ East of the station yard (local x ≥ 1185), the Rue de Gibraltar ground
 insert takes the street grades first and shapes its own road over the
 result (`groundCuts.ts`). A grade carries on there wherever the insert
 keeps the ground it is given, and the insert's own road and planes still
-decide near them. The rest of that insert and the Grise-Pierre and
-Favarge inserts ignore street grades, as they were fitted without them.
+decide near them. The Favarge insert takes them only south of local
+z = −1728, for its service road. The rest of both inserts and the
+Grise-Pierre insert ignore street grades, as they were fitted without them.
 
 The footpath of Chemin de Bel-Air (32890566) is mapped along the foot of a
 retaining wall, above the railway bank, so the survey under the line is

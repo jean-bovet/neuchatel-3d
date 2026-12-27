@@ -29,7 +29,7 @@ test('Favarge hands off from the Sordet driveway to the crossing along the mappe
   assert.ok(Math.abs(h - last) < 0.05, `${x} ${z} ${last} → ${h}`);
   last = h;
  });
- assert.ok(Math.abs(last - 67.1) < 0.06);
+ assert.ok(Math.abs(last - 65.45) < 0.1, String(last));
  assert.ok(favargeCut(2270, -1790));
  assert.ok(favargeCut(2270, -1810, 1, 7));
  assert.ok(!favargeCut(2290, -1790));
@@ -47,7 +47,9 @@ test('Avenue and both flanking footways stay above the clear pedestrian bore', (
    assert.ok(deck > h + 2.7);
    assert.equal(favargeFloor(x, deck, z), undefined);
    const ray = new Raycaster(new Vector3(x, h + 1.8, z), new Vector3(0, 1, 0));
-   assert.ok(Math.abs(ray.intersectObject(mesh)[0].distance - 0.65) < 0.001);
+   // The floor drops 0.67 m further than the roof over the 13.6 m bore.
+   const s = (x - 2277.28 + z + 1790.91) * Math.SQRT1_2;
+   assert.ok(Math.abs(ray.intersectObject(mesh)[0].distance - 0.65 - (0.67 * s) / 13.6) < 0.001);
    hits++;
   });
   assert.ok(hits > 20, String(id));
