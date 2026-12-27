@@ -536,11 +536,19 @@ bank at 601.54 m. The drive continues at an estimated 597.5 m, from the
 last level cells just west of the bank. The return (1239579688) climbs
 to 597.95 m at the lower walk. Their level strips reach 2.3 and 3.2 m
 respectively. The avenue and adjoining walks use rounded, interpolated
-survey heights. A 0.8 m shelf on the upper bend of 1152408616 (40–60 m)
-and on 1239579691 approximates the steep face above the drive. The
-upper paths retain the climb towards the woods. The walk meeting the
-drive end-on has no setback, and the oblique approach on the avenue
-stops 1.4 m from the drive centre so its corner meets the asphalt.
+survey heights. The upper bend of 1152408616 (40–60 m) and 1239579691
+have a 0.8 m shelf and retain the climb towards the woods.
+
+At the fork a 40 × 60 m insert keeps the ground triangles at 20/21 m
+spacing. Merging them had raised the drawn ground through the paving.
+The lower bench is estimated at 597.38 m LN02 and climbs at 7% towards
+the return walk. The survey rises by about 6 m between adjacent cells
+east of the entrance. The battered retaining face, coping, joints and
+returns are an interpretation of that step. The survey does not resolve
+their shape or material. The walk meeting the drive end-on runs 0.5 m
+under the asphalt to close the gap at the outside of the bend.
+The two sides of the oblique walk stop 1.2 and 1.3 m short of the drive
+centre and the crossing spur stops 1.3 m short of the return centre.
 
 East of the Pierre-à-Bot roundabout, the footway from the crossing up to
 the service road (37300810) carries a grade over its 30 m: a steady 15%

@@ -5,6 +5,7 @@ import {gradeCuts, graded, hasGrade} from './streetGrades';
 import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
 import {saarsBank} from '../roads/saarsPass';
 import {favargeWall} from '../roads/favargeWall';
+import {cadolles} from '../roads/cadolles';
 
 // Squares where a graded cut is narrower than the 2.9 m grid can show, at
 // a third of it instead: the underpass of Passage des Deurres. Every point of
@@ -18,6 +19,7 @@ type Shape = (x: number, z: number, h: number, level: (x: number, z: number) => 
 const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolean})[] = [
  saarsBank,
  favargeWall,
+ cadolles,
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
  {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
 ];
