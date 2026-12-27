@@ -263,12 +263,15 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
  const blocks = new Map<number, Kit>(),
   pool: PlaceFinishes = new Map();
  const furniture = (g.furniture ??= []);
+ function block(x: number, z: number) {
+  const id = Math.floor(x / 64) + 128 * Math.floor(z / 64);
+  let kit = blocks.get(id);
+  if (!kit) blocks.set(id, (kit = new Kit(g)));
+  return kit;
+ }
  for (const [kind, points] of Object.entries(sites))
   for (const [x, z, d, yaw] of points) {
-   const id = Math.floor(x / 64) + 128 * Math.floor(z / 64);
-   let kit = blocks.get(id);
-   if (!kit) blocks.set(id, (kit = new Kit(g)));
-   const k = kit,
+   const k = block(x, z),
     y = ground.height(x, z) + 0.03;
    if (kind === 'bench') {
     if (furniture.some(([a, b, u, v, seat]) => seat && Math.hypot((a + u) / 2 - x, (b + v) / 2 - z) < 2.5)) continue;
@@ -341,6 +344,117 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
     }
    });
   }
+ // Approximate summer planting. Keep the middle of the lawns open.
+ const leaf = new T.IcosahedronGeometry(1),
+  mound = new T.IcosahedronGeometry(1, 1);
+ const blossom = new T.CircleGeometry(1, 12);
+ const tips = blossom.getAttribute('position');
+ for (let i = 1; i < tips.count; i++) {
+  const r = i % 2 ? 0.54 : 1;
+  tips.setXYZ(i, tips.getX(i) * r, tips.getY(i) * r, 0.52 - 0.83 * r);
+ }
+ blossom.rotateX(-Math.PI / 2);
+ blossom.computeVertexNormals();
+ function border(x: number, z: number, u: number, v: number, petals: number) {
+  const n = Math.ceil(Math.hypot(u - x, v - z) / 0.56);
+  furniture.push([x, z, u, v, 0, 1]);
+  for (let i = 0; i <= n; i++) {
+   const a = x + ((u - x) * i) / n,
+    b = z + ((v - z) * i) / n,
+    y = ground.height(a, b),
+    k = block(a, b);
+   const h = petals ? 0.24 + 0.065 * Math.sin(3 * a + b) : 0.78;
+   k.add(mound, [a, y + h * 0.39, b], i % 3 ? 0x476728 : 0x587937, 'solid', [0.52, h * 0.74, 0.51]);
+   if (!petals) continue;
+   for (let j = 0; j < 12; j++) {
+    const angle = j * 2.4 + i,
+     r = 0.122 * Math.sqrt(j),
+     px = a + r * Math.cos(angle),
+     pz = b + r * Math.sin(angle),
+     top = y + h * (1.1 - 2 * r * r);
+    k.add(leaf, [px, top - 0.055, pz], j % 2 ? 0x41692c : 0x608536, 'solid', [0.132, 0.094, 0.128]);
+    k.add(blossom, [px, top + 0.06, pz], (j + i) % 7 ? petals : 0xffefbd, 'solid', [0.085, 0.083, 0.085]);
+   }
+  }
+ }
+ const rose = 0xe35b77,
+  gold = 0xffac28,
+  violet = 0x9266bb;
+ // Western gardens, Pury, Mont-Blanc, Ostervald and the university.
+ for (const [x, z, u, v, c] of [
+  [-250, 4, -246, 5, violet],
+  [-219, 4, -216, 5, gold],
+  [-183, 7, -170, 9, rose],
+  [-155, 15, -152, 16, gold],
+  [-121, 30, -110, 36, violet],
+  [-98, 35, -94, 37, rose],
+  [-79, 39, -84, 51, 0],
+  [-30, 68, -29, 70, gold],
+  [-23, 76, -20, 78, rose],
+  [9, 81, 10, 80, violet],
+  [-52, 127, -49, 128, rose],
+  [-39, 131, -36, 132, gold],
+  [-11, 150, -10, 154, rose],
+  [122, 160, 125, 158, violet],
+  [137, 147, 141, 144, rose],
+  [188, 117, 191, 115, gold],
+  [190, 76, 196, 72, rose],
+  [196, 72, 200, 78, violet],
+  [200, 78, 204, 81, violet],
+  [204, 81, 209, 82, rose],
+  [209, 82, 215, 81, rose],
+  [220, 73, 228, 78, gold],
+  [233, 76, 240, 69, violet],
+  [241, 52, 248, 47, rose],
+  [248, 47, 254, 55, gold],
+  [281, 58, 285, 56, violet],
+  [294, 50, 297, 48, rose],
+  [596, -157, 607, -164, violet],
+  [629, -179, 640, -186, rose],
+  [650, -193, 658, -198, violet],
+  [717, -233, 723, -237, rose],
+  [733, -244, 739, -248, violet],
+  [448, -164, 451, -160, rose],
+  [455, -152, 458, -154, gold],
+  [640, -73, 644, -75, violet],
+  [658, 13, 662, 11, gold],
+  [675, 7, 678, 6, rose],
+  [767, -152, 771, -154, violet],
+  [838, -180, 842, -182, gold],
+  [788, -138, 791, -140, rose],
+  [855, -324, 859, -326, gold],
+  [839, -312, 843, -314, violet],
+  [860, -304, 864, -306, rose]
+ ])
+  border(x, z, u, v, c);
+ // Round lawn on Quai Ostervald.
+ for (let i = 0; i < 12; i++) {
+  const a = (i * Math.PI) / 6,
+   b = a + Math.PI / 6;
+  border(
+   194 + 1.65 * Math.cos(a),
+   112 + 1.65 * Math.sin(a),
+   194 + 1.65 * Math.cos(b),
+   112 + 1.65 * Math.sin(b),
+   i % 3 ? rose : gold
+  );
+ }
+ // Jeunes-Rives flowerbed (OSM 980824363), following the curve of the path.
+ const arc = [
+  [696, -118.2],
+  [703, -117.1],
+  [710.5, -114.6],
+  [716.7, -111.6],
+  [722, -107.8],
+  [727, -104.1],
+  [732, -100.2],
+  [734.1, -97.7]
+ ];
+ for (let i = 1; i < arc.length; i++) {
+  const [a, b] = arc[i - 1],
+   [x, z] = arc[i];
+  border(a, b, x, z, i % 2 ? rose : gold);
+ }
  const rows = Array.from(blocks.values(), k => {
   const body = k.build('Court fittings', lampsOn, pool);
   group.add(body);

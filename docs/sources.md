@@ -2101,11 +2101,26 @@ in the viewer. No reference photographs are included.
 Bench positions and orientations come from the same local transforms as
 the rendered seats. The seat surface is 0.522 m above the model origin.
 Occupancy, clearance distances and animation timing are illustrative.
-For local finishes, the existing SWISSIMAGE centre crop supplies colour
-variation across the full mask. The [city’s guide to permeable surfaces](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/Sortir_et_decouvrir/040500_Neuchatel_Guide_RevetementsPermeab-150704.pdf)
+The existing SWISSIMAGE centre crop provides the ground classification.
+The material uses procedural colour variation at all scales. The [city’s guide to permeable surfaces](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/Sortir_et_decouvrir/040500_Neuchatel_Guide_RevetementsPermeab-150704.pdf)
 and [Jeunes-Rives nature description](https://www.neuchatelville.ch/sortir-et-decouvrir/nature/parc-des-jeunes-rives/cote-nature)
 provide regional references. Slab bevels, seed heads and individual stones
 are procedural approximations. No parcel-by-parcel survey was made.
+
+### Central lakefront gardens
+
+Using the OpenStreetMap extract below (© OpenStreetMap contributors, ODbL),
+reviewed parks 43317560 and 50838850, six gardens (104032571, 138989535,
+138989539, 961702703, 979817184 and 1148450941), four lawns (995411456,
+1314241291, 1314241295 and 1314241296), hedge 961883579 and flowerbed
+980824363. The hedge is shortened at the ends and the flowerbed follows
+a simplified centreline. The circular planting on Quai Ostervald follows
+the mapped shape, shifted 4.55 m west and 3 m south to clear the modelled path. Other planting lines, heights and flower colours are
+illustrative summer details on the centre crop, including at Collège Latin.
+The [Mont-Blanc gardens](https://www.neuchatelville.ch/parcs-et-promenades/esplanade-du-mont-blanc)
+have seasonal beds. The [Jeunes-Rives beach](https://www.neuchatelville.ch/sortir-et-decouvrir/nature/parc-des-jeunes-rives/cote-plage)
+has open recreation areas. Photos and municipal descriptions inform the
+character of the planting only. No images were imported.
 
 ### Furniture in uncovered centre patches
 

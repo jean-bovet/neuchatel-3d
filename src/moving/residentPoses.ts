@@ -240,3 +240,88 @@ export function stride(
   );
  }
 }
+
+// Insert one stop on short walks and several on longer ones. Route time
+// stays continuous across each stop and the hidden interval at the door.
+export function itinerary(duration: number, i: number, returnTrip = false) {
+ const stops = Math.max(1, Math.floor(duration / 30)),
+  hold = 3.2 + (i % 5) * 0.34;
+ const segment = duration / stops,
+  period = segment + hold,
+  total = period * stops;
+ const start = segment * (0.32 + (0.36 * ((i * 17) % 29)) / 28);
+ return (time: number) => {
+  const cycle = Math.floor(time / (total + 5 + (i % 9)));
+  const t = time - cycle * (total + 5 + (i % 9));
+  if (t >= total) {
+   if (!returnTrip) return;
+   return {
+    u: 1,
+    blend: 1,
+    gesture: -1,
+    rest: 0,
+    cycle,
+    pivot: T.MathUtils.smoothstep(t - total, 0.35, 2.1),
+    action: -1
+   };
+  }
+  const n = Math.floor(t / period),
+   local = t - n * period - start;
+  const rest = T.MathUtils.clamp(local, 0, hold);
+  const blend = T.MathUtils.smoothstep(Math.min(rest, hold - rest), 0, 0.84);
+  const gesture = (i % 6 === 0 || i % 6 === 4) && (n + cycle) % 2 === 0 ? 0 : [1, 2, 4, 5][(i + n + cycle) % 4];
+  // Ease into each stop without changing the route length or schedule.
+  const ease = 0.61;
+  const before = Math.max(0, ease + Math.min(local, 0));
+  const after = Math.max(0, ease - Math.max(0, local - hold));
+  const correction = local < 0 ? (-before * before) / (2 * ease) : local > hold ? (after * after) / (2 * ease) : 0;
+  const d = t - n * hold - rest + correction;
+  // Familiar habits alternate with occasional incidental gestures.
+  const habits = [29, 45, 23, 43, 44, 31, 18, 32, 19, 42, 30, 24];
+  const action =
+   (i + n + cycle) % 5 === 0 ? -1 : (n + cycle) % 3 === 1 ? habits[i % 12] : (i * 13 + n * 7 + cycle * 11) % 48;
+  return {u: d / duration, blend, gesture, rest, cycle, pivot: 0, action};
+ };
+}
+
+// A seated landing, a brief balance check and a two-stage rise. The pelvis
+// pitches independently of the thighs so the knees fold under the body.
+export function stumble(actor: ReturnType<typeof person>, t: number) {
+ const b = actor.joints,
+  s = T.MathUtils.smoothstep;
+ const seat = s(t, 0.12, 0.86) - s(t, 2.35, 3.8);
+ const brace = s(t, -0.09, 0.28) - s(t, 0.52, 1.26);
+ const push = s(t, 1.74, 2.65) - s(t, 2.7, 3.93);
+ const shock = s(t, -0.12, 0.02) - s(t, 0.02, 0.24);
+ const lean = 0.16 * shock - 0.57 * seat + 0.81 * push - 0.18 * brace;
+ b[0].rotation.x += lean;
+ // The leading toe meets the planter first, then recoils.
+ const toe = s(t, -0.12, 0) - s(t, 0, 0.23);
+ b[2].rotation.x -= 0.365 * toe;
+ b[4].rotation.x += 0.31 * toe;
+ b[1].rotation.x += 0.28 * seat + 0.24 * push - 0.16 * shock;
+ for (const j of [2, 7]) {
+  const sign = j === 2 ? 1 : -1;
+  b[j].rotation.x += -lean - 1.81 * seat - 0.09 * push;
+  b[j + 1].rotation.x += (0.53 + 0.11 * sign) * seat + 1.23 * push;
+  b[j + 2].rotation.x += 0.67 * seat - 0.53 * push;
+  b[j + 3].rotation.set(-lean - 0.95 * brace + 0.65 * seat - 0.97 * push, 0, sign * (0.79 * brace + 0.23 * seat));
+  b[j + 4].rotation.x = -0.24 - 0.35 * push;
+ }
+}
+
+// Pitch forward during weight transfer. Counter-rotate the hips so
+// the shins stay upright and the feet remain planted in front of the seat.
+export function sit(actor: ReturnType<typeof person>, w: number) {
+ const b = actor.joints,
+  lean = 0.12 * w + 0.54 * Math.sin(Math.PI * w),
+  bend = 1.37 * w;
+ b[0].rotation.x = lean;
+ for (const j of [2, 7]) {
+  b[j].rotation.x = -lean - bend;
+  b[j + 1].rotation.x = bend;
+  b[j + 3].rotation.x = -lean - 0.25 * w;
+  b[j + 4].rotation.x = -0.97 * w;
+ }
+ actor.mesh.translateZ(-0.4 * Math.sin(bend));
+}

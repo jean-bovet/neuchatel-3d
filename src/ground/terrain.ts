@@ -122,7 +122,6 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  };
  function finish(surface: THREE.MeshStandardMaterial, photos: string) {
   surface.onBeforeCompile = s => {
-   s.uniforms.courts = detail.sampler;
    s.uniforms.courtReady = detail.ready;
    s.uniforms.cover = {value: cover};
    s.uniforms.gare = {value: gare};
@@ -145,7 +144,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     evoleRock +
     rives +
     varyings +
-    'uniform bool courtReady;uniform sampler2D courts,cover,centre,gare,evole,rochette;\n' +
+    'uniform bool courtReady;uniform sampler2D cover,centre,gare,evole,rochette;\n' +
     s.fragmentShader.replace(
      '#include <map_fragment>',
      openings + '\n#include <map_fragment>\n' + photos + vegetatedGround + courtFinish + '\n' + evoleCliff

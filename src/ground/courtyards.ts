@@ -7,15 +7,12 @@ import {phone} from '../app/phone';
 // The terrain itself fills narrow seams and is the distant level of detail.
 // The mask stores surface type, never photographed shadows or parked cars.
 export const courtFinish = `
- float rangeCourt=distance(cameraPosition,vec3(metres.x,courtHeight,metres.y));
- vec2 uvCourt=(metres+vec2(300.,400.))/vec2(1200.,600.);
- if(courtReady&&rangeCourt<165.&&all(greaterThan(uvCourt,vec2(0.)))&&all(lessThan(uvCourt,vec2(1.)))){
-  vec2 surfaces=texture2D(courts,uvCourt).rg;
-  // Roof overhangs hide strips of land from a vertical survey.
-  float paved=smoothstep(.15,1.,courtHeight)*(1.-smoothstep(105.,165.,rangeCourt));
-  // A bounded aerial tone preserves local variation without baking in shadows.
-  vec3 photo=texture2D(centre,(floor(metres)+vec2(300.5,-399.5))*vec2(1.,-1.)/vec2(1400.,800.)).rgb;
-  float tone=clamp(dot(photo,vec3(.25,.6,.15))-.18,-.11,.14);
+ vec2 cell=metres+vec2(300.,400.);
+ if(courtReady&&all(greaterThanEqual(cell,vec2(0.)))&&all(lessThan(cell,vec2(1200.,600.)))){
+  vec2 uvCourt=clamp(cell,vec2(.5),vec2(1199.5,599.5))/vec2(2000.,1340.);
+  vec2 surfaces=vec2(texture2D(cover,uvCourt).g,texture2D(cover,uvCourt+vec2(0.,600./1340.)).g);
+  float paved=smoothstep(.15,1.,courtHeight)*smoothstep(.03,.32,surfaces.g);
+  float tone=.12*clumps(metres*.072);
   vec2 slab=metres*2.;
   vec2 gap=min(fract(slab),1.-fract(slab));
   float joint=1.-smoothstep(.008,.025+pixel,min(gap.x,gap.y));
@@ -29,17 +26,14 @@ export const courtFinish = `
 export function courtyardDetail(
  ground: CameraGround,
  wake: () => void,
- fallback: T.Texture,
+ cover: T.DataTexture,
  g: Geography,
  group: T.Group
 ) {
  const width = 1200,
   height = 600;
- // Share the ground sampler until the camera approaches the centre.
- const sampler = {value: fallback},
-  ready = {value: false};
- let loading = false,
-  field: Uint8Array;
+ const ready = {value: false};
+ const field = new Uint8Array(width * height * 2);
  let props: typeof import('./courtObjects') | undefined, show: ((eye: T.Vector3) => void) | undefined;
  // The same load supplies geometry and walking clearances. Resolve before
  // assigning seats so route identity cannot depend on network timing.
@@ -55,27 +49,28 @@ export function courtyardDetail(
     request = undefined;
     console.warn('Court fittings unavailable', error);
    }));
- function load() {
-  void g.prepareFurniture?.();
-  loading = true;
-  new T.ImageLoader().load(
-   '/data/courtyards.png',
-   image => {
-    field = new Uint8Array(width * height * 2);
-    const texture = new T.DataTexture(field, width, height, T.RGFormat);
-    texture.minFilter = texture.magFilter = T.LinearFilter;
-    decode(image, field);
-    texture.needsUpdate = true;
-    sampler.value = texture;
-    ready.value = true;
-    wake();
-   },
-   undefined,
-   () => {
-    console.warn('Courtyard details unavailable');
-   }
-  );
- }
+ // Load the land-cover classification with the city, independently of
+ // furniture. Zooming out only removes the close-range geometry.
+ new T.ImageLoader().load(
+  '/data/courtyards.png',
+  image => {
+   decode(image, field);
+   const {width: stride, data} = cover.image;
+   if (!data) return;
+   for (let z = 0; z < height; z++)
+    for (let x = 0; x < width; x++) {
+     const i = 2 * (z * width + x),
+      j = 2 * (z * stride + x) + 1;
+     data[j] = field[i];
+     data[j + 2 * height * stride] = field[i + 1];
+    }
+   cover.needsUpdate = true;
+   ready.value = true;
+   wake();
+  },
+  undefined,
+  () => console.warn('Courtyard details unavailable')
+ );
  function decode(image: HTMLImageElement, field: Uint8Array) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -117,24 +112,14 @@ export function courtyardDetail(
   lastZ = NaN;
  // Only rebuild when crossing a four-metre tile. The apron keeps the
  // moving edge of the detail outside the immediate walking view.
- // A flight between two views can cross the centre: wait for the arrival,
- // like the pedestrians, so that a view elsewhere never holds the mask.
+ // Delay fittings until a flight over the centre has landed.
  function update(eye: T.Vector3, travelling: boolean) {
   const range = Math.hypot(
    Math.max(-300 - eye.x, eye.x - 900, 0),
    Math.max(-400 - eye.z, eye.z - 200, 0),
    Math.max(0, eye.y - 95)
   );
-  if (!loading && !travelling && range < 190) load();
-  if (ready.value && range > 260) {
-   sampler.value.dispose();
-   sampler.value = fallback;
-   ready.value = false;
-   loading = false;
-   cells = undefined;
-   lastX = NaN;
-   mesh.visible = false;
-  }
+  if (!request && !travelling && range < 190) void g.prepareFurniture?.();
   show?.(eye);
   if (!cells || !props) return;
   const cx = Math.round(eye.x / 4) * 4,
@@ -159,5 +144,5 @@ export function courtyardDetail(
     : 0;
   return ground.height(x, z) + (c === 1 ? 0.027 : c === 3 ? 0.032 : 0);
  }
- return {sampler, ready, mesh, update, support};
+ return {ready, mesh, update, support};
 }
