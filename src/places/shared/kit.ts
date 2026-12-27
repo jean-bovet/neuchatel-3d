@@ -227,7 +227,7 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
  // the colour is passed in.
  const family = glazed ? 'glazed' : kind === 'asphalt' ? kind : 'plain';
  material.customProgramCacheKey = () => 'place-' + family + paving + limestone;
- const glow = kind === 'lamp' ? [4, 2.14, 0.65] : kind === 'pane' ? [0.63, 0.35, 0.15] : undefined;
+ const glow = kind === 'lamp' ? [4.65, 2.59, 1.02] : kind === 'pane' ? [0.57, 0.324, 0.169] : undefined;
  material.onBeforeCompile = s => {
   s.uniforms.uDusk = night;
   // Light of its own, and light tinted by its surface.
@@ -314,7 +314,7 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
    s.fragmentShader.replace(
     '#include <emissivemap_fragment>',
     `#include <emissivemap_fragment>
-      totalEmissiveRadiance+=uDusk*uGlow+uDusk*diffuseColor.rgb*uTint;
+      totalEmissiveRadiance+=uDusk*uGlow+uDusk*diffuseColor.rgb*uTint*(.72+.45*max(0.,inverseTransformDirection(normal,viewMatrix).y));
     `
    );
   if (glazed)

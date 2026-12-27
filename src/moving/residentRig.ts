@@ -1,3 +1,4 @@
+import {litGround} from '../rendering/cityLight';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from 'three';
 
@@ -139,6 +140,7 @@ function suit(pose: T.Matrix4[], map: T.Texture | null, wet: boolean, mood: T.Ve
      'vec3 local=position;local.y+=dot(mood,expression);vec3 transformed=(bend*vec4(local,1.)).xyz;'
     );
  };
+ if (!wet) litGround(mat, 'person');
  return mat;
 }
 // Garments follow the torso. Bags use the same local frame as the game rig.

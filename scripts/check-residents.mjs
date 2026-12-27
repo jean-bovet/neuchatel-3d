@@ -67,8 +67,16 @@ try {
   root.children.map(m => m.count),
   [4, 1]
  );
- const shader = {uniforms: {}, vertexShader: ''};
+ // Street lighting needs both stages, including the instanced projection.
+ const shader = {...T.ShaderLib.standard, uniforms: {}};
  root.children[0].material.onBeforeCompile(shader);
+ const near = {...T.ShaderLib.standard, uniforms: {}};
+ people[0].mesh.material.onBeforeCompile(near);
+ for (const stage of [shader, near]) {
+  assert.match(stage.vertexShader, /streetUV=.*mvPosition/);
+  assert.match(stage.fragmentShader, /texture2D\(streetField,streetUV\)/);
+ }
+ assert.equal(near.uniforms.streetField.value, shader.uniforms.streetField.value);
  for (let i = 0; i < 4; i++) {
   assert.equal(root.children[0].instanceMatrix.array[16 * i + 12], i);
   assert.equal(shader.uniforms.rigs.value[192 * i + 13], i);

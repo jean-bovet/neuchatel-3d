@@ -44,10 +44,10 @@ class CityAO extends GTAOPass {
   this.output = GTAOPass.OUTPUT.Default;
   // Concentrate the same samples near wheel, bench and wall contacts.
   // A shorter depth cutoff keeps foreground objects off distant façades.
-  this.blendIntensity = 0.74;
+  this.blendIntensity = 0.79;
   this.updateGtaoMaterial({
-   radius: 1.68,
-   thickness: 0.74,
+   radius: 1.35,
+   thickness: 0.59,
    distanceExponent: 2,
    distanceFallOff: 1,
    scale: 1,
@@ -124,7 +124,7 @@ export function createRenderPipeline(
   `$&
  vec3 c=gl_FragColor.rgb;
  float y=dot(c,vec3(.2126,.7152,.0722));
- gl_FragColor.rgb=max(vec3(0.),mix(vec3(y),c,1.055)*mix(vec3(.94,.991,1.065),vec3(1.04,1.01,.966),smoothstep(.04,.82,y)));`
+ gl_FragColor.rgb=max(vec3(0.),mix(vec3(y),c,1.016)*mix(vec3(.953,.995,1.038),vec3(1.022,1.01,.982),smoothstep(.04,.82,y)));`
  );
  composer.addPass(renderPass);
  composer.addPass(ao);
@@ -223,8 +223,8 @@ export function createRenderPipeline(
  }
  function setNight(value: number) {
   const n = THREE.MathUtils.clamp(value, 0, 1);
-  bloom.strength = THREE.MathUtils.lerp(0.085, 0.28, n);
-  bloom.threshold = THREE.MathUtils.lerp(2.18, 0.78, n);
+  bloom.strength = THREE.MathUtils.lerp(0.086, 0.235, n);
+  bloom.threshold = THREE.MathUtils.lerp(2.05, 0.96, n);
  }
  resize(width, height, pixelRatio);
  function render(moving = false, now = performance.now()) {

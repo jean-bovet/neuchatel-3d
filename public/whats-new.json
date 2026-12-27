@@ -111,6 +111,8 @@
  {"date":"2026-12-27","view":"latin","en":"Wind in the trees","fr":"Vent dans les arbres","de":"Wind in den Bäumen","it":"Vento tra gli alberi"},
  {"date":"2026-12-27","view":"galets","en":"Lake glints and shallows","fr":"Reflets et hauts-fonds","de":"Licht auf dem See","it":"Riflessi e fondali"},
  {"date":"2026-12-27","view":"halles","en":"Night lighting and colour","fr":"Lumière et couleurs de nuit","de":"Licht und Farben bei Nacht","it":"Luci e colori di notte"},
+ {"date":"2026-12-27","view":"panorama","en":"Sunlight and sky light","fr":"Lumière du soleil et du ciel","de":"Sonnen- und Himmelslicht","it":"Luce del sole e del cielo"},
+ {"date":"2026-12-27","view":"seyon","en":"Lamplight on façades","fr":"Façades sous les réverbères","de":"Laternenschein an Fassaden","it":"Facciate illuminate"},
  {"date":"2026-12-26","view":"prebarreau","en":"Prébarreau tunnel","fr":"Tunnel de Prébarreau","de":"Prébarreau-Tunnel","it":"Galleria di Prébarreau"},
  {"date":"2026-12-26","view":"falaises","en":"Falaises roundabouts","fr":"Giratoires des Falaises","de":"Kreisel an den Falaises","it":"Rotatorie delle Falaises"},
  {"date":"2026-12-26","view":"puitsgodet","en":"Pierre-à-Bot roundabouts","fr":"Giratoires de Pierre-à-Bot","de":"Kreisel bei Pierre-à-Bot","it":"Rotatorie di Pierre-à-Bot"},

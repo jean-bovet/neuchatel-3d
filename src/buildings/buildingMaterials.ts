@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {litGround} from '../rendering/cityLight';
 import {glazing} from './glazing';
 import {centreImagery, cityPhoto} from '../ground/centreImagery';
 import {donjonOpening} from '../roads/donjonPass';
@@ -481,5 +482,6 @@ totalEmissiveRadiance+=glow;`
    );
   }
  };
+ if (!roof) litGround(material, 'wall');
  return material;
 }
