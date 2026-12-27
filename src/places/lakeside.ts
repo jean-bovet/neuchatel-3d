@@ -15,13 +15,14 @@ export function beaulac(k: Kit) {
   [488.4, -45.7, 541.3, -80.5, 18],
   [541.3, -80.5, 552.5, -63.5, 5]
  ]) {
-  const lake = b > -60 && n > 5 && a > 500;
+  const lake = b > -60 && n > 5 && a > 500,
+   end = a < 499.2 && n === 5; // Glazed stair shafts between white panels.
   front(k, [a, b], [c, d], L => {
    const w = L / n;
    k.box([L / 2, 14.21, 0.13], [L, 24.03, 0.37], steel);
    for (let i = 0; i < n; i++) {
     const x = w * (i + 0.5);
-    for (let j = 0; j < 7; j++) {
+    for (let j = 0; j < 7 && !end; j++) {
      const y = 4.17 + j * 3.4;
      k.box([x, y, 0.41], [w - 0.14, 3.17, 0.162], j ? 0x436478 : glass, 'pane');
      k.box([x, y, 0.54], [0.065, 3.17, 0.113], steel);
@@ -31,6 +32,18 @@ export function beaulac(k: Kit) {
       if ((2 * i + j) % 5 === 1) k.box([x, y + 0.897, 0.66], [w - 0.23, 1.31, 0.053], 0xc7c9bf);
      }
     }
+   }
+   if (end) {
+    for (const [x, wide, out, color] of [
+     [1.75, 3.5, 0.9, white],
+     [4.9, 2.8, 0.7, 0x9fc0cf],
+     [8, 3.4, 0.3, 0x33424c],
+     [11.1, 2.8, 0.7, 0x9fc0cf],
+     [14.7, L - 12.5, 0.9, white]
+    ])
+     k.box([x, 16.4, out / 2], [wide, 19.6, out], color);
+    for (let j = 0; j < 6; j++) k.box([14.7, 8.6 + j * 3.1, 0.93], [2.1, 1.7, 0.1], 0x436478, 'pane');
+    return;
    }
    for (let i = 0; i <= n; i++) {
     k.box([i * w, 14.82, 0.63], [0.219, 16.94, 0.72], white);

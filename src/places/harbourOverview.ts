@@ -2,7 +2,7 @@ import {Box3, Vector3, type PerspectiveCamera} from 'three';
 import {front} from './shared/craft';
 import {harbourDecks} from './harbour-place';
 import {quayRow} from './portEast';
-import type {Kit} from './shared/kit';
+import type {Kit, XY} from './shared/kit';
 import {quayOffsets} from './portStages';
 
 // Reuse the marina's seeded moorings. The independently moving steamer
@@ -10,17 +10,21 @@ import {quayOffsets} from './portStages';
 export function harbourOverview(k: Kit) {
  harbourDecks(k);
  quayRow(k);
- // Match the fourth pier and passengerLaunch, down to the cabin setback.
- front(k, [417.4, -46.7], [390, -87.7], length => {
-  const offset = quayOffsets[3];
-  k.at([offset + (length - offset) * 0.56, 0, -5.66], 0, () => {
-   k.box([0, 0.26, 0], [28.8, 0.53, 5.86], 0xa53528);
-   k.box([0, 0.96, 0], [29, 1, 6.1], 0xf4efe0);
-   k.box([-0.75, 2.55, 0], [21.9, 2.2, 4.92], 0x244756);
-   k.box([-0.75, 3.78, 0], [23.65, 0.3, 5.98], 0xf4efe0);
-   k.box([6, 4.53, 0], [4, 1.3, 3.9], 0xf4efe0);
+ // Match the two moored launches, down to the cabin setback.
+ for (const [i, a, b] of [
+  [1, [363.8, -12.3], [341.8, -45.6]],
+  [3, [417.4, -46.7], [390, -87.7]]
+ ] as [number, XY, XY][])
+  front(k, a, b, length => {
+   const offset = quayOffsets[i];
+   k.at([offset + (length - offset) * 0.56, 0, -5.66], 0, () => {
+    k.box([0, 0.26, 0], [28.8, 0.53, 5.86], 0xa53528);
+    k.box([0, 0.96, 0], [29, 1, 6.1], 0xf4efe0);
+    k.box([-0.75, 2.55, 0], [21.9, 2.2, 4.92], 0x244756);
+    k.box([-0.75, 3.78, 0], [23.65, 0.3, 5.98], 0xf4efe0);
+    k.box([6, 4.53, 0], [4, 1.3, 3.9], 0xf4efe0);
+   });
   });
- });
 }
 
 // Projected distance to the whole waterfront, including both entrances.

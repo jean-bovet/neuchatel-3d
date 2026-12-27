@@ -3,7 +3,7 @@ import type {Geography} from '../data/geography';
 import {type Kit, type P, type XY, iron, glass} from './shared/kit';
 import {front} from './shared/craft';
 
-// Eastern quays of the port, read from SWISSIMAGE (2023) in the viewer's LV95
+// Quays of the port, read from SWISSIMAGE (2023) in the viewer's LV95
 // frame. The lane beside the water lies three metres below the street. The
 // four-metre terrain grid turns that wall into one long slope, so level the
 // ground under both and draw the quay itself. Levels and fittings are
@@ -39,6 +39,14 @@ const walk: Station[] = [
  [657.4, -16.2, 0.76, -0.65, 2],
  [660.3, -9.4, 0.96, -0.28, 2.7]
 ];
+// The west quay, from the jetty back to the carousel corner. Same two levels.
+const west: Station[] = [
+ [84, 1.9],
+ [60, 1.9],
+ [0, 1.9],
+ [-5, 2.1],
+ [-15, 3.9]
+].map(([u, y]) => [296.1 + 0.5609 * u, -8.9 + 0.8279 * u, -0.8279, 0.5609, y]);
 const edge = (s: Station, d: number, y: number): P => [s[0] + s[2] * d, y, s[1] + s[3] * d];
 
 // A ribbon between two lines of points, in the permanent paving batch.
@@ -74,8 +82,11 @@ export function gradePort(g: Geography) {
  for (let i = 0; i < t.heights.length; i++) {
   const x = t.minX + ((i % t.columns) * t.width) / (t.columns - 1),
    z = t.minZ + (Math.floor(i / t.columns) * t.depth) / (t.rows - 1);
-  if (x < 400 || x > 680 || z < -125 || z > 0 || t.waterMask?.[i]) continue;
+  if (x < 270 || x > 680 || z < -125 || z > 75 || t.waterMask?.[i]) continue;
   const lower = (y: number) => (t.heights[i] = Math.min(t.heights[i], 429 + y));
+  const town = x < 350 && across(west, x, z);
+  if (town && town[0] < 16.4) lower(town[0] < 4.5 ? -0.7 : town[1] - 0.45);
+  if (z > 0 || x < 400) continue;
   const low = across(quay, x, z),
    east = across(walk, x, z);
   // Keep the whole cell behind the wall down. The street slab bridges it.
@@ -119,6 +130,28 @@ export function portEastGround(k: Kit) {
  ribbon(k, line(wall, 13, 1), line(wall, 13, street + 0.18), rubble);
  ribbon(k, line(wall, 12.88, street + 0.18), line(wall, 13.4, street + 0.18), concrete);
  ribbon(k, line(wall, 13.35, street + 0.02), line(wall, 24.5, street), 0x8b8a84, 'asphalt');
+ ribbon(k, line(west, 0, -0.8), line(west, 0, level), rubble);
+ ribbon(
+  k,
+  line(west, -0.1, s => s[4] + 0.03),
+  line(west, 0.7, s => s[4] + 0.03),
+  concrete
+ );
+ ribbon(k, line(west, 0.65, level), line(west, 13.1, level), 0x85857f, 'asphalt');
+ const rise = (s: Station) => (s === west[0] ? 3.3 : street);
+ ribbon(
+  k,
+  line(west, 13, 1),
+  line(west, 13, s => rise(s) + 0.16),
+  rubble
+ );
+ ribbon(
+  k,
+  line(west, 12.9, s => rise(s) + 0.16),
+  line(west, 13.4, s => rise(s) + 0.16),
+  concrete
+ );
+ ribbon(k, line(west.slice(1), 13.35, street), line(west.slice(1), 20.5, street - 0.02), 0x9b9a93, 'asphalt');
  // Forecourt between the lane, the hotel and the two jetties.
  const court: XY[] = [
   [472.6, -8.5],
