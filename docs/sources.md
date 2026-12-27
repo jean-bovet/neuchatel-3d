@@ -73,6 +73,43 @@ planted bank climbs to the pavement through the readings
 ([444.9 m](https://api3.geo.admin.ch/rest/services/height?easting=2560868.5&northing=1204698.5) half-way up),
 and the camera stands on the drawn ground rather than on the 4 m nodes.
 
+### Covered passage between Place des Halles and Rue du Seyon
+
+Mapped as [42713439](https://www.openstreetmap.org/way/42713439) (`tunnel=building_passage`) © OpenStreetMap contributors,
+a line that follows the party wall between two surveyed houses.
+[ArcInfo, 22 January 2024](https://www.arcinfo.ch/neuchatel-canton/littoral/neuchatel-commune/neuchatel-un-bar-reliera-la-place-des-halles-a-la-rue-du-seyon-1357820)
+calls it the "passage public couvert" between the square and the street. Its two photographs of
+17 January 2024 (Lucas Vuitel) show both ends open, with daylight from one to the other:
+a segmental arch in the northern bay of the yellow stone house Place des Halles 11, and a wider one in the
+northern bay of Rue du Seyon 1, each against the neighbouring white house. The photographs are not reproduced here.
+The swisstopo height service (LN02) reads
+[434.7 m](https://api3.geo.admin.ch/rest/services/height?easting=2561207.6&northing=1204542.0) at the square and
+[434.6 m](https://api3.geo.admin.ch/rest/services/height?easting=2561236.3&northing=1204538.8) at the street, so the floor is level.
+Both mouths stand on the swissBUILDINGS3D street walls of the southern house. Interpreted from the two
+photographs: the 2.0 m and 2.7 m widths, the 2.7 m and 2.8 m crowns, the piers beside them, the straight
+29 m run, its 2.95 m flat ceiling, the lights, the plain walls and the house-number plates. The shops that
+line the real passage are not drawn. The surveyed party wall bows up to 0.25 m into the straight run and is
+left out there, below the ceiling only. One illustrative lamp post on the square moved 3.4 m south, out of the way in.
+### Arcades du Faubourg de l’Hôpital
+
+The pavement runs under Faubourg de l’Hôpital 1, 3 and 5, from the Hôtel de Ville corner to
+Passage Max-Meuron: [129222128](https://www.openstreetmap.org/way/129222128), a covered, lit
+sidewalk © OpenStreetMap contributors. A
+[2009 photograph](https://commons.wikimedia.org/wiki/File:Avantmaintenant_Maison_De_Commune_(23954631).jpeg)
+(Mathieu Despont, CC BY-SA 3.0) shows open rectangular bays between square piers at the western end.
+The shops are named after it (Mode des Arcades at 1, Optique des Arcades at 3, the Arcades cinema at 5).
+A [2020 photograph](https://commons.wikimedia.org/wiki/File:Faubourg_de_l_hopital_nov_2020.jpg)
+(PetOtools, CC BY-SA 4.0) shows a round arch on a stone pier at a corner where the kerb turns north
+beside yellow no-stopping lines: it is not geotagged, and is read here as the eastern corner at
+Passage Max-Meuron. The three street fronts, the 3.86 m return at the western corner and the eastern
+side wall are the surveyed walls. The level soffits about 3.3 m above the sloping pavement, the pier
+spacing, the round arches along number 3, the shop windows and both open ends are estimates: no
+photograph shows the middle front closely, either end wall or the inside. The pavement under the arcade is the graded ground, which rises up to 0.3 m
+towards the shops. The mapped ways east of the passage,
+[1151956533](https://www.openstreetmap.org/way/1151956533) and
+[1151956549](https://www.openstreetmap.org/way/1151956549), are not opened: no located photograph
+shows an arcade there.
+
 ### Passage Matthias-Hipp
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563445,1205980,2563490,1206025&WIDTH=450&HEIGHT=450&FORMAT=image/jpeg)
@@ -1108,6 +1145,28 @@ estimates from adjoining streets. These are visual approximations, not
 surveyed public boundaries. The paving patterns below use these same widths.
 The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
 for terrain insets, steep approaches and clearance from the road sheets.
+
+### Passage des Corbets
+
+The passage between Rue Fleury and Rue du Trésor is two covered bays with an
+open court and alley between them. The
+[cadastral plan](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.kantone.cadastralwebmap-farbe&STYLES=&CRS=EPSG:2056&BBOX=2561165,1204585,2561221,1204627&WIDTH=1400&HEIGHT=1050&FORMAT=image/png)
+names it and shows the court, and OpenStreetMap way
+[39664244](https://www.openstreetmap.org/way/39664244) maps it as a public
+pedestrian way, drawn about 1.5 m from the bays. The swissBUILDINGS3D
+shells already leave both bays open, about 2 m wide, with the underside at
+438.1 m LN02. `src/roads/corbetsPass.ts` takes its corners from those wall
+ends and adds the missing lids. A
+[photograph from the alley](https://commons.wikimedia.org/wiki/File:Passage_des_Corbets_-_Neuch%C3%A2tel_-_panoramio.jpg)
+(apollo13, CC BY 3.0) shows the court bay beside the stair turret open,
+without a gate, with a round head: the semicircle under the measured
+underside is an approximation. No photograph of either street bay was
+found, so both keep the surveyed rectangular outline, and whether they are
+closed at night is unknown. The interpreted shop front on Rue du Trésor
+previously covered the surveyed bay with a door and now leaves it open.
+The backing walls 1.3 m behind the surveyed side walls and the second
+ceiling a metre above the lids are not real: they fill the view where the
+camera's near plane cuts a side wall or a lid.
 
 ### Centre paving and crossing details
 

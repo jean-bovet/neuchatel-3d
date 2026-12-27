@@ -4,6 +4,7 @@ import {farFacades} from './distantFacades';
 import {sash, front, cafe, terraceFront} from './shared/craft';
 import {terraceDetail, fanlight} from './marketCraft';
 import {cafeFronts, shopLettering} from './oldTown';
+import {hallesPassWest} from './hallesPassFronts';
 
 // Keep the café frontage on the three individual surveyed walls. The lowest
 // eaves beside the Maison have pale, solid shutters and a dark green shop.
@@ -130,7 +131,8 @@ function halles(k: Kit) {
  terraceFront(k, [8.73, -53.38], [9.62, -63.1], 23.4, 0xe3d2af, blue);
  terraceFront(k, [8.3, -48.03], [8.73, -53.38], 18.4, 0xdaa078, green);
  terraceFront(k, [7.55, -42.03], [8.3, -48.03], 18.3, 0xf0dec6, red);
- terraceFront(k, [5.76, -24.39], [7.55, -42.03], 19.1, 0xe9c68f, green);
+ terraceFront(k, [5.76, -24.39], [7.55, -42.03], 19.1, 0xe9c68f, green, true);
+ hallesPassWest(k);
  function frieze(width: number, y: number) {
   k.box([width / 2, y, 0.108], [width, 0.75, 0.23], 0xb98f5e);
   for (const dy of [-0.41, 0.41]) k.box([width / 2, y + dy, 0.16], [width + 0.08, 0.125, 0.33], cream);
@@ -249,7 +251,7 @@ function halles(k: Kit) {
   cafe(k, x, z, r, c, 0.13, terraceDetail);
  for (const [x, z] of [
   [-11, -45],
-  [4, -41],
+  [4, -37.6], // Clear of the way into the covered passage.
   [-17, -23],
   [1, -26]
  ])

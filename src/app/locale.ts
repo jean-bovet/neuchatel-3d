@@ -327,6 +327,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  Pavillon: ['Pavillon', 'Pavillon', 'Padiglione'],
  Gare: ['Gare', 'Bahnhof', 'Stazione'],
  'Covered platform': ['Quai couvert', 'Überdachter Perron', 'Banchina coperta'],
+ 'Covered passage': ['Passage couvert', 'Gedeckter Durchgang', 'Passaggio coperto'],
  Quais: ['Quais', 'Perrons', 'Binari'],
  'Toits de la vieille ville': ['Toits de la vieille ville', 'Dächer der Altstadt', 'Tetti della città vecchia'],
  Giratoires: ['Giratoires', 'Kreisel', 'Rotatorie'],

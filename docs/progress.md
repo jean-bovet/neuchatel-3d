@@ -4,9 +4,9 @@ Written by a script on 27 December 2026 from the street checklist, the GitHub is
 
 | | |
 | --- | --- |
-| Streets, places and areas checked | **236 of 336** in the model · ███████░░░ 70% |
+| Streets, places and areas checked | **237 of 336** in the model · ███████░░░ 71% |
 | Issues | **71 open**, 80 closed |
-| Improvements shipped | **117** on the What's new page |
+| Improvements shipped | **122** on the What's new page |
 
 ## Open work
 
@@ -104,7 +104,7 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 
 | Locality | Checked | Still to review | Not in the model | Progress |
 | --- | ---: | ---: | ---: | --- |
-| Neuchâtel | 202 | 77 | 11 | ███████░░░ 72% |
+| Neuchâtel | 203 | 76 | 11 | ███████░░░ 73% |
 | Peseux | 31 | 2 | 16 | █████████░ 94% |
 | Corcelles NE | 0 | 4 | 44 | ░░░░░░░░░░ 0% |
 | Cormondrèche | 0 | 2 | 17 | ░░░░░░░░░░ 0% |
@@ -112,7 +112,7 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 | Valangin | 2 | 11 | 4 | ██░░░░░░░░ 15% |
 | Hauterive NE | 0 | 0 | 1 | ░░░░░░░░░░ 0% |
 | Montmollin | 0 | 0 | 1 | ░░░░░░░░░░ 0% |
-| **All** | 236 | 100 | 106 | ███████░░░ 70% |
+| **All** | 237 | 99 | 106 | ███████░░░ 71% |
 
 “Not in the model” means the viewer has no road of that name: the street lies outside the model or its name needs checking. The progress bar leaves those out.
 
@@ -127,8 +127,8 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 - **Escalier du Château** (Neuchâtel): Checked part of the lower approach. Verify the upper return and both landings.
 - **Faubourg du Lac** (Neuchâtel): Adjusted the Orangerie crossing and aligned Vaucher with its footway. Verify the Vaucher stripes and remaining junctions.
 - **Grand-Rue** (Neuchâtel): Mapped in the centre as Grand Rue.
-- **Passage Marval** (Neuchâtel): Check the covered gallery against building openings before editing.
 - **Passage des Arbalétriers** (Neuchâtel): Mapped in the centre as Passages des Arbalétriers.
+- **Passage des Corbets** (Neuchâtel): Closed both surveyed covered bays with lids and opened the Rue du Trésor bay ([#135](https://github.com/jean-bovet/neuchatel-3d/issues/135)). Check both street bays against photographs on site.
 - **Quai Léopold-Robert** (Neuchâtel): Reviewed the asphalt footways between junctions. Check both ends.
 - **Quai Philippe-Godet** (Neuchâtel): Checked the lane by the tracks. Follow the waterfront to the far junction.
 - **Quai du Port** (Neuchâtel): Check the raised bank near (312, −44) and identify the surfaces of the three service ways.
@@ -176,12 +176,12 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 
 ## Recently shipped
 
-- **27 December 2026**: Rue de l’Evole pavement, La Cernia junction and path, Place de la Fontaine, Peseux, Grands-Pins steps, Chemin de Maujobia junction, Rue du Stand junction, Chemin Gabriel junction, Cadolles junction, Tree shade, Pury underpass, Station subway, Station west subway, Université subway, Chemin de la Favarge slope, Trees at Desor and Pury, Place Pury bus lane, Old town paving, City centre crossings, Centre asphalt footways, Casse-Bras footbridge, Poudrières underpass, Saars underpass, Source underpass, Maillefer steps, Paul-Bouvier underpass, Matthias-Hipp underpass, Ravines-Dessus underpass, Châble steps, A5 carriageways at Vauseyon, Under Falaises roundabout, A5 · Falaises underpass, Monruz A5 underpass, Favarge foot tunnel, Immobilière steps, Prébarreau underpass, Monruz slip road, Tunnel Est at Nid-du-Crô, A5 · Tunnel Ouest, A5 tunnels at Monruz, Champ-Coco A5 ramps, Pierre-à-Bot footpath, Denis-de-Rougemont car park, Chemin de la Chênaie, Peseux side road, Avenue du Mail junction, Nid-du-Crô ramp tunnel, Vauseyon road tunnels, Smooth return to the map, Port-Roulant underpass, Quai Jeanrenaud underpass, Serrières twin tunnels, Shareable street views, Street view on phones, Gibet rail tunnel, Champréveyres tunnel, Vauseyon rail tunnel, Mulets railway tunnel, Seyon Gorge tunnel, Champ-Coco slip road.
+- **27 December 2026**: Rue de l’Evole pavement, La Cernia junction and path, Place de la Fontaine, Peseux, Grands-Pins steps, Chemin de Maujobia junction, Rue du Stand junction, Chemin Gabriel junction, Cadolles junction, Tree shade, Passage des Corbets, Passage Marval gallery, Faubourg de l’Hôpital arcades, Passage at Rue de l’Hôpital 20, Pury underpass, Station subway, Station west subway, Université subway, Chemin de la Favarge slope, Trees at Desor and Pury, Place Pury bus lane, Old town paving, Place des Halles passage, City centre crossings, Centre asphalt footways, Casse-Bras footbridge, Poudrières underpass, Saars underpass, Source underpass, Maillefer steps, Paul-Bouvier underpass, Matthias-Hipp underpass, Ravines-Dessus underpass, Châble steps, A5 carriageways at Vauseyon, Under Falaises roundabout, A5 · Falaises underpass, Monruz A5 underpass, Favarge foot tunnel, Immobilière steps, Prébarreau underpass, Monruz slip road, Tunnel Est at Nid-du-Crô, A5 · Tunnel Ouest, A5 tunnels at Monruz, Champ-Coco A5 ramps, Pierre-à-Bot footpath, Denis-de-Rougemont car park, Chemin de la Chênaie, Peseux side road, Avenue du Mail junction, Nid-du-Crô ramp tunnel, Vauseyon road tunnels, Smooth return to the map, Port-Roulant underpass, Quai Jeanrenaud underpass, Serrières twin tunnels, Shareable street views, Street view on phones, Gibet rail tunnel, Champréveyres tunnel, Vauseyon rail tunnel, Mulets railway tunnel, Seyon Gorge tunnel, Champ-Coco slip road.
 - **26 December 2026**: Prébarreau tunnel, Falaises roundabouts, Pierre-à-Bot roundabouts, Rue du Seyon paving, Old town pedestrians, Courtyards and lawns, Jeunes-Rives swimmers, Tivoli junction, Passage des Deurres underpass, Suchiez steps, Escalier du Soleil steps, Bel-Air footpath, Path below Rue Caselle, Narrow lanes between houses, Feedback button.
 - **25 December 2026**: Gouttes-d’Or roundabout, Ruelle Bonhomme, Chemin de la Caille.
 - **24 December 2026**: Place Pury crossings, Walls stop the camera, Hillside streets, Houses on their slopes, Pierre-à-Bot farm and meadows, Maladière entrances.
 
-The full list is on the site's What's new page (117 improvements since 16 December 2026).
+The full list is on the site's What's new page (122 improvements since 16 December 2026).
 
 ### Issues closed lately
 

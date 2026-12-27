@@ -12,6 +12,7 @@ import {cocoCut, gradeCoco} from '../roads/champCoco';
 import {estCells, estCut, gradeEst} from '../roads/tunnelEst';
 import {gradeRamps, rampCut} from '../roads/champCocoRamps';
 import {immobiliereCut, immobilierePath} from '../roads/immobiliere';
+import {hallesPassGround} from '../roads/hallesPass';
 import {puryOpening, puryPath, puryPaths} from '../roads/puryPass';
 import {stationOpening} from '../roads/stationPass';
 import {sablonsCut, sablonsGrade, sablonsJoin, sablonsPath} from '../roads/sablonsPass';
@@ -84,6 +85,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   ravinesOpening +
   sourceOpening +
   puryOpening +
+  hallesPassGround +
   universityOpening;
  // The contact shading pass draws the ground with this material in place of
  // its own, which would close every opening again with a lid.

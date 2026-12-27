@@ -64,15 +64,19 @@ export function cafe(
   }
  });
 }
-export function terraceFront(k: Kit, a: XY, b: XY, top: number, paint: number, cloth: number) {
+// `passage` leaves the ground floor of the bay next to `b` open.
+export function terraceFront(k: Kit, a: XY, b: XY, top: number, paint: number, cloth: number, passage = false) {
  front(k, a, b, L => {
   const base = k.height((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-  k.box([L / 2, (base + top) / 2 - 0.23, 0.035], [L, top - base + 0.46, 0.09], paint);
-  const bays = Math.max(2, Math.round(L / 3.02));
+  const bays = Math.max(2, Math.round(L / 3.02)),
+   open = passage ? L / bays : 0;
+  k.box([(L + open) / 2, (base + top) / 2 - 0.23, 0.035], [L - open, top - base + 0.46, 0.09], paint);
+  if (open) k.box([open / 2, (base + 3.3 + top) / 2, 0.035], [open, top - base - 3.3, 0.09], paint);
   for (const h of [base + 3.57, top - 0.31]) k.box([L / 2, h, 0.153], [L, 0.235, 0.35], stone);
   for (let i = 0; i < bays; i++) {
    const x = ((i + 0.5) * L) / bays;
    for (let y = top - 2.18; y > base + 4.3; y -= 3.26) sash(k, x, y, 0.08, 1.09, 1.72, L / bays > 2.75 ? cloth : 0);
+   if (x < open) continue;
    k.box([x, base + 1.57, 0.123], [L / bays - 0.39, 3.13, 0.12], oak);
    k.box([x, base + 1.58, 0.216], [L / bays - 0.64, 2.74, 0.07], glass, 'pane');
    k.box([x, base + 1.58, 0.282], [0.075, 2.78, 0.059], cream);
