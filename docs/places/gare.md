@@ -5,6 +5,24 @@ Use `#gare` for the pedestrian approach, `#stationfront` for the east entrance a
 the other clock. Both sets of hands follow the viewer’s Swiss time.
 Compare the overhead `#quais` view with `#garevoie` under the first island roof.
 
+## Chemin du Châble
+
+The [mapped steps](https://www.openstreetmap.org/way/49771177) run 12.90 m
+between ways 1353881836 and 49771173. The [SWISSIMAGE photograph](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563900,1206417,2563960,1206477&WIDTH=600&HEIGHT=600&FORMAT=image/jpeg)
+shows the north junction and steps on both approaches. Trees hide the south
+mouth. Neither portal profile is visible. The [city notice](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/presse/communiques_presse/imported/2010/chemin_20du_20chable.pdf)
+describes pedestrian access during works, not a permanent cross section.
+
+The upper grade falls to 473.4 m LN02 then rises 0.2 m beside the bank.
+Use the junction at about 473.46 m and the lower approach at 471.4 m,
+with the usual 0.18 m path lift. The [swisstopo profile](https://api3.geo.admin.ch/rest/services/profile.json?geom=%7B%22type%22%3A%22LineString%22%2C%22coordinates%22%3A%5B%5B2563919.5%2C1206468%5D%2C%5B2563925.42%2C1206455.59%5D%2C%5B2563926.83%2C1206452.87%5D%2C%5B2563933.53%2C1206441.85%5D%2C%5B2563939.76%2C1206431.6%5D%5D%7D&sr=2056&nb_points=46&distinct_points=true&elevation_models=COMB)
+reads 472.3 and 469.0 m near the mapped ends but 474.7–474.8 m over
+the railway. Those terrain samples mix the bank, sunken stair and deck.
+The inferred floor drops from 472.36 to 471.58 m beneath the existing
+475.6 m railway, a difference of 3.24–4.02 m. The 2 m width, flat soffit
+at 474.85 m, eight plus four risers and short landing are approximations.
+See `#chablenord` and `#chablepass`.
+
 ## Measurements
 
 The existing swissBUILDINGS3D shell sets the wall and roof lines. The south

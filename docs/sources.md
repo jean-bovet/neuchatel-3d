@@ -1,5 +1,23 @@
 # What is measured
 
+### Passage Matthias-Hipp
+
+The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563445,1205980,2563490,1206025&WIDTH=450&HEIGHT=450&FORMAT=image/jpeg)
+shows the street approach, single track and uphill turn between walls.
+The model follows [119830289](https://www.openstreetmap.org/way/119830289),
+[119830284](https://www.openstreetmap.org/way/119830284) and
+[119830283](https://www.openstreetmap.org/way/119830283) © OpenStreetMap contributors.
+The swisstopo height service gives [458.4 m south](https://api3.geo.admin.ch/rest/services/height?easting=2563469.5&northing=1205998.16),
+[461.5 m over the passage](https://api3.geo.admin.ch/rest/services/height?easting=2563467.61&northing=1206000.49)
+and [458.6 m north](https://api3.geo.admin.ch/rest/services/height?easting=2563465.72&northing=1206002.82) in LN02.
+The floor joins the two mouth samples. The upper track keeps its existing smoothed grade, about 0.9 m higher than the central sample.
+The north ramp blends back to the coarser grid at the next bend.
+
+The [city journal, 1 July 2015, page 12](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/presse/Journal_N_/imported/2015/No22_01_07_2015_LOW_20_2_.pdf#page=12)
+shows a retaining wall and flat lintel on this street. The precise crossing in that photograph is uncertain.
+Neither portal was confirmed from ground level. The 2 m width, 2.65 m headroom, flat soffit,
+continuous slopes, wall heights and finishes are estimates.
+
 ### Monruz service road over the A5
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563470,1205760,2563770,1206060&WIDTH=1500&HEIGHT=1500&FORMAT=image/jpeg)

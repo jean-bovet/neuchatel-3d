@@ -526,7 +526,8 @@ export function railBeds(
  ground: Pick<CameraGround, 'height'>,
  batch: Batch | null,
  offsets: (p: number[][], w: number) => number[][],
- span?: Span
+ span?: Span,
+ supportedBed?: (x: number, z: number) => boolean
 ) {
  const {add, blocked} = clearance(),
   tile = g.terrain,
@@ -794,6 +795,7 @@ export function railBeds(
    // Do not hang a vertical skirt through either opening.
    const supported =
     row.deck ||
+    supportedBed?.(x, z) ||
     yardCut(x, z) ||
     (Math.abs(x - 2343) < 14 && Math.abs(z + 1708) < 13) ||
     (Math.abs(x + 1405) < 14 && Math.abs(z - 448) < 12) ||

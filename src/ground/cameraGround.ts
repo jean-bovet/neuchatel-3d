@@ -9,6 +9,11 @@ import {passDeck, passFloor} from '../roads/monruzPass';
 import {slipFloor} from '../roads/monruzSlip';
 import {rampFloor} from '../roads/champCocoRamps';
 import {immobiliereFloor} from '../roads/immobiliere';
+import {mailleferFloor} from '../roads/mailleferPass';
+import {bouvierDeck, bouvierFloor} from '../roads/bouvierPass';
+import {hippDeck, hippFloor} from '../roads/hippPass';
+import {ravinesFloor} from '../roads/ravinesPass';
+import {chableFloor, chableDeck} from '../roads/chablePass';
 import {seyonFloor} from '../roads/seyon';
 import {serrieresFloor} from '../roads/serrieresTunnel';
 import {jeanrenaudFloor} from '../roads/jeanrenaud';
@@ -28,6 +33,11 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  slipFloor(x, y, z) ??
  rampFloor(x, y, z) ??
  immobiliereFloor(x, y, z) ??
+ mailleferFloor(x, y, z) ??
+ bouvierFloor(x, y, z) ??
+ hippFloor(x, y, z) ??
+ ravinesFloor(x, y, z) ??
+ chableFloor(x, y, z) ??
  vauseyonFloor(x, y, z) ??
  roulantFloor(x, y, z) ??
  ouestFloor(x, y, z) ??
@@ -145,7 +155,11 @@ export class CameraGround {
 
  // Lowest camera height allowed over this spot.
  minimum(x: number, z: number) {
-  return Math.max(2, this.height(x, z) + 1.8, (falaisesDeck(x, z) ?? 0) + 1.8);
+  return Math.max(
+   2,
+   this.height(x, z) + 1.8,
+   (hippDeck(x, z) ?? falaisesDeck(x, z) ?? bouvierDeck(x, z) ?? chableDeck(x, z) ?? 0) + 1.8
+  );
  }
 
  // Once per destination, bend an obstructed path over the ridge instead of

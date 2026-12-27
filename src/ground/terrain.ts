@@ -12,6 +12,11 @@ import {cocoCut, gradeCoco} from '../roads/champCoco';
 import {estCells, estCut, gradeEst} from '../roads/tunnelEst';
 import {gradeRamps, rampCut} from '../roads/champCocoRamps';
 import {immobiliereCut, immobilierePath} from '../roads/immobiliere';
+import {mailleferCut, mailleferSteps} from '../roads/mailleferPass';
+import {bouvierCells, bouvierCut, bouvierPath} from '../roads/bouvierPass';
+import {hippBridge, hippCut, hippPath} from '../roads/hippPass';
+import {ravinesOpening, ravinesPath} from '../roads/ravinesPass';
+import {chableCut} from '../roads/chablePass';
 import {gradeSerrieres, serrieresCut} from '../roads/serrieresTunnel';
 import {seyonBanks, seyonCut} from '../roads/seyon';
 import {gradeJeanrenaud, jeanrenaudCells, jeanrenaudCut, jeanrenaudPath} from '../roads/jeanrenaud';
@@ -90,6 +95,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
       slipOpening() +
       nidOpening +
       westOpening +
+      ravinesOpening +
       '\n#include <map_fragment>\n' +
       photos +
       vegetatedGround +
@@ -119,6 +125,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   // Fill the final horizontal grid directly. Preserve the centred plane's
   // Float32 rounding before translation, including at shared district edges.
   if (t === g.terrain) jeanrenaudCells(refineCell);
+  if (t === g.terrain) bouvierCells(refineCell);
   if (t === g.terrain) estCells(refineCell);
   const cuts = t === g.terrain ? groundCuts(g) : [];
   const quay = 'name' in t && t.name === 'serrieres';
@@ -170,6 +177,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    for (let col = 0; col < t.columns - 1; col++) {
     if (col === skip) col += 5;
     if (quay && jeanrenaudCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.terrain && hippCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     if (t === g.coreTerrain && cocoCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     if (t === g.coreTerrain && rampCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     if (t === g.coreTerrain && immobiliereCut(t.minX + col * dx, t.minZ + row * dz)) continue;
@@ -193,6 +201,9 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    const nid = cut.open && cut.minZ >= -790 && cut.minZ <= -730 && cut.minX <= 1910 && cut.minX + cut.width >= 1850;
    if (nid) gradeEst(points);
    const portal = (i: number, w = 1, h = 1) =>
+    (cut.open && cut.minZ >= 690 && cut.minZ <= 710 && mailleferCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (cut.open && bouvierCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (cut.open && cut.minZ >= -1970 && cut.minZ <= -1950 && chableCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
     (nid && estCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
     (nearA5 && serrieresCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
     (quayEast && jeanrenaudCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
@@ -366,13 +377,14 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
  g.surfaceAreaIds?.add(31144326); // Rue de l'Hôpital, filled by historicSurfaces.
  g.surfaceAreaIds?.add(1343526363); // Last 7 m are part of the Tunnel Ouest approach.
  g.surfaceAreaIds?.add(35431614); // The Champ-Coco east portal replaces this entire approach.
+ for (const id of mailleferSteps) g.surfaceAreaIds?.add(id);
  const positions: number[] = [],
   colors: number[] = [],
   edges: number[] = [],
   indices: number[] = [];
  const {ways, mesh, radii} = network(g, ground, {positions, colors, edges, indices}, audit);
  const railway = railDetails(g, ground);
- railBeds(g, ground, {positions, colors, edges, indices}, roadOffsets, railway.span);
+ railBeds(g, ground, {positions, colors, edges, indices}, roadOffsets, railway.span, hippBridge);
  const showWires = railway.finish();
  for (const road of g.roads || []) {
   if (passRibbon(road)) continue;
@@ -389,10 +401,13 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   const offsets = roadOffsets(road.points, width);
   let chainage = 0;
   for (let i = 1; i < road.points.length; i++) {
+   if (hippPath(road.id, i)) continue;
+   if (ravinesPath(road.id, i)) continue;
    // The terminal segments meet the mapped Halles polygon at existing nodes.
    if ((road.id === 27654532 && i === road.points.length - 1) || (road.id === 31976948 && i === 1)) continue;
    // The Vieux-Châtel steps end at the kerb before the centreline node.
    if (road.id === 215311995 && i === road.points.length - 1) continue;
+   if (road.id === 1353881836 && i === road.points.length - 1) continue;
    const from = road.points[i - 1],
     to = road.points[i],
     length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -496,7 +511,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
        z = row ? b[1] + side * mz : a[1] + side * nz;
       const h = road.id === 386334775 ? 45.72 : path ? ground.height(x, z) : sampleHeight(g, x, z);
       const lift = path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18;
-      positions.push(x, jeanrenaudPath(road.id, x, h) + lift, z);
+      positions.push(x, bouvierPath(road.id, x, z) ?? jeanrenaudPath(road.id, x, h) + lift, z);
       if (road.id === 43141407 && i >= 7 && i <= 14) colors.push(0.22, 0.095, 0.065);
       else colors.push(color.r, color.g, color.b);
       const s = row ? next : step;

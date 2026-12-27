@@ -13,6 +13,11 @@ import {monruzPass} from './monruzPass';
 import {monruzSlip} from './monruzSlip';
 import {champCocoRamps} from './champCocoRamps';
 import {immobiliere} from './immobiliere';
+import {mailleferPass} from './mailleferPass';
+import {bouvierPass} from './bouvierPass';
+import {hippAbutments, hippPass} from './hippPass';
+import {ravinesPass} from './ravinesPass';
+import {chablePass} from './chablePass';
 import {vauseyon} from './vauseyon';
 import {portRoulant} from './portRoulant';
 import {tunnelOuest} from './tunnelOuest';
@@ -68,6 +73,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
  }
  const corner = (p: Section, s: number, h: number): Point => [p.x + s * p.nx, p.y + h, p.z + s * p.nz];
  function span(a: Section, b: Section) {
+  hippAbutments(a, b, face);
   line(contact(a), contact(b));
   // Keep both running edges readable where the two sleeper textures
   // overlap at a turnout, including the converging frog.
@@ -234,6 +240,11 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [monruzSlip(g, ground, face), 300],
    [champCocoRamps(ground, face), 400],
    [immobiliere(ground, face), 200],
+   [mailleferPass(ground, face), 200],
+   [bouvierPass(ground, face), 200],
+   [hippPass(ground, face), 200],
+   [ravinesPass(ground, face), 200],
+   [chablePass(ground, face), 200],
    [nidRamp(ground, face), 400],
    [falaisesWest(ground, face), 400],
    [serrieresTunnel(g, ground, face), 600],
