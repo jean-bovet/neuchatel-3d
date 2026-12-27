@@ -292,6 +292,8 @@ export function wardrobe(model: ReturnType<typeof models>[number], i: number, we
  return {variants, palette: swatch, bag: wet ? null : luggage(i, model)};
 }
 
+const sized = new T.Matrix4();
+
 export function person(
  model: ReturnType<typeof models>[number],
  i: number,
@@ -320,10 +322,15 @@ export function person(
  mesh.receiveShadow = true;
  const height = 0.925 + (0.13 * ((i * 17) % 47)) / 46;
  mesh.scale.set(height * (0.95 + (0.1 * ((i * 13) % 23)) / 22), height, height);
- function updatePose() {
+ const scale = mesh.scale.clone();
+ function updatePose(bagSize = 1) {
   joints[0].updateMatrixWorld();
   for (let j = 0; j < pose.length; j++) pose[j].multiplyMatrices(joints[j].matrixWorld, inverse[j]);
-  if (bag) bag.matrix.copy(pose[0]);
+  if (bag) {
+   bag.matrix.copy(pose[0]);
+   if (bagSize < 1)
+    bag.matrix.multiply(sized.makeScale(bagSize, bagSize, bagSize).setPosition(0, 1.1 * (1 - bagSize), 0));
+  }
  }
- return {bag, palette: outfit.palette, mesh, joints, height, variants, pose, updatePose, model, mood, style: i};
+ return {bag, palette: outfit.palette, mesh, scale, joints, height, variants, pose, updatePose, model, mood, style: i};
 }
