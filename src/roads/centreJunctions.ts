@@ -25,6 +25,8 @@ export const centreLines = [
  [406.6, -691.3, 403.2, -688, 0.55, 6],
  // Rue du Roc into Rue du Rocher.
  [658.3, -889.4, 653.7, -888.2, 0.56, 6],
- // Premier-Mars entry to the roundabout.
+ // Premier-Mars. Fit the splitter nose to the single 7 m ribbon.
+ [852, -455.5, 856.2, -458.5, 0.16],
+ [852, -455.5, 856.8, -457.5, 0.16],
  [864.9, -463.8, 868.1, -460.6, 0.56, 6]
 ];
