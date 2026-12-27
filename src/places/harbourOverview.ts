@@ -1,6 +1,7 @@
 import {Box3, Vector3, type PerspectiveCamera} from 'three';
 import {front} from './shared/craft';
 import {harbourDecks} from './harbour-place';
+import {quayRow} from './portEast';
 import type {Kit} from './shared/kit';
 import {quayOffsets} from './portStages';
 
@@ -8,6 +9,7 @@ import {quayOffsets} from './portStages';
 // and its bridge must never be baked into this batch.
 export function harbourOverview(k: Kit) {
  harbourDecks(k);
+ quayRow(k);
  // Match the fourth pier and passengerLaunch, down to the cabin setback.
  front(k, [417.4, -46.7], [390, -87.7], length => {
   const offset = quayOffsets[3];

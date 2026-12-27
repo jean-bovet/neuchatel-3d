@@ -5,8 +5,9 @@ import {landing} from './landing';
 import {portStage, quayOffsets} from './portStages';
 import {portQuay} from './portQuay';
 import {breakwater} from './breakwater';
+import {gradePort, portEast} from './portEast';
 
-// OSM pier axes in the project's LV95 frame, plus an inferred middle finger in the east basin.
+// OSM pier axes in the project's LV95 frame, checked on SWISSIMAGE (2023).
 const axes: XY[][] = [
  [
   [340.5, 3.9],
@@ -33,10 +34,6 @@ const axes: XY[][] = [
   [522, 42.7]
  ],
  [
-  [522, -14],
-  [557, 39]
- ],
- [
   [548, -24.9],
   [586.3, 33.5]
  ],
@@ -59,8 +56,31 @@ const axes: XY[][] = [
  [
   [341.9, 19.9],
   [359.8, 47]
+ ],
+ [
+  [592.6, -89.3],
+  [574.9, -77.5]
+ ],
+ [
+  [346.4, 28.7],
+  [331.3, 38.6]
  ]
 ];
+// Moorings read on SWISSIMAGE (2023), by pontoon from the fifth on: the range
+// of hull lengths, the share of empty berths, of covered boats, and of blue
+// covers among them. Each boat's own shape and place stay illustrative.
+const berths = [
+ [4.6, 6.4, 0.08, 0.78, 0.62],
+ [7.4, 10.2, 0.14, 0.3, 0.3],
+ [7.6, 10.6, 0.04, 0.24, 0.4],
+ [6, 8.6, 0.05, 0.42, 0.4],
+ [5.4, 7.6, 0.05, 0.6, 0.6],
+ [5, 6.4, 0.3, 0.5, 0.2],
+ [8, 11.6, 0.42, 0.25, 0.2],
+ [8, 11.4, 0.42, 0.3, 0.5],
+ [5.8, 7.8, 0.04, 0.5, 0.2]
+];
+const last = 13;
 // Half breadths at stations from the transom. Share each strake around
 // the hull, with a narrower waterline and rising sheer at the stem.
 const stations = [
@@ -72,7 +92,7 @@ const stations = [
  [1, 0]
 ];
 const outline = [...stations.map(([z, x]) => [z, -x]), ...stations.slice(0, -1).reverse()];
-function hull(k: Kit, length: number, beam: number, sail: boolean, paint: number, roof: number) {
+function hull(k: Kit, length: number, beam: number, sail: boolean, paint: number, roof: number, cover = 0) {
  const navy = [0x284960, 0x486978, 0x416564, 0x812f27, 0xede6d2][Math.floor(paint * 5)];
  const white = 0xf2efe4;
  const positions: number[] = [],
@@ -109,6 +129,28 @@ function hull(k: Kit, length: number, beam: number, sail: boolean, paint: number
  shell.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
  shell.computeVertexNormals();
  k.add(shell, [0, 0, 0], white);
+ if (cover) {
+  // A tarpaulin from the rail up to a narrow ridge.
+  const skin: number[] = [],
+   faces: number[] = [];
+  for (const [y, r] of [
+   [0.66, 1.04],
+   [0.8 + 0.07 * length, 0.2]
+  ])
+   for (const [z, x] of outline)
+    skin.push(x * r * beam, y - (r < 1 ? 0.3 * z * z : 0), (r < 1 ? 0.07 + z * 0.84 : z) * length);
+  for (let i = 0; i < n; i++) {
+   const j = (i + 1) % n;
+   faces.push(i, j, i + n, j, j + n, i + n);
+  }
+  for (let i = 1; i < n - 1; i++) faces.push(n, n + i, n + i + 1);
+  const canvas = new T.BufferGeometry().setIndex(faces);
+  canvas.setAttribute('position', new T.Float32BufferAttribute(skin, 3));
+  canvas.computeVertexNormals();
+  k.add(canvas, [0, 0, 0], cover);
+  if (sail) k.post([0, length * 0.62 + 0.7, length * 0.56], 0.06, 0.037, length * 1.24, 0xdad9cf, 6);
+  return;
+ }
  k.box([0, 0.725, length * 0.21], [beam * 0.63, 0.09, length * 0.28], 0xa68a6b);
  k.box([0, 0.88, length * 0.51], [beam * 0.64, 0.41, length * 0.32], white);
  k.box([0, 1.21, length * 0.5], [beam * 0.6, 0.35, length * 0.26], glass);
@@ -207,6 +249,7 @@ export function harbourDecks(k: Kit) {
 }
 export const place: Place = {
  draw: harbour,
+ grade: gradePort,
  far(k) {
   if (import.meta.env.VITE_PORT_PILOT !== '1') breakwater(k, true);
  }
@@ -217,6 +260,7 @@ export function harbour(k: Kit) {
  marina(k, false);
  harbourTrees(k);
  breakwater(k);
+ portEast(k);
 }
 export function harbourTrees(k: Kit) {
  k.trees.push([464, 61, 3.4], [625, 29, 3.6], [640, 24, 4.1]);
@@ -254,13 +298,14 @@ function marina(k: Kit, simple: boolean) {
   front(k, a, b, L => {
    const dx = (a[0] - b[0]) / L,
     dz = (a[1] - b[1]) / L;
-   const ramp = i >= 7 && i <= 9;
+   const ramp = i >= 6 && i <= 8;
    const {width, offset} = deck(k, L, i);
    if (!simple) {
     if (ramp) gangway(k);
     if (i < 4) k.at([offset, 0, 0], 0, () => portStage(k, i, L - offset));
     k.fine(local => {
-     for (let u = 0.6 + offset; u < L; u += 0.44) local.box([u, 0.706, 0], [0.023, 0.016, width], 0x837b68);
+     for (let u = 0.6 + offset; u < L; u += 0.44)
+      local.box([u, 0.706, 0], [0.023, 0.016, width], i < 4 ? 0x837b68 : 0x5f6566);
      // Recovery ladder on the open end, clear of the side berths.
      for (const z of [-0.24, 0.24]) {
       local.post([L + 0.21, 0.31, z], 0.036, 0.036, 2.22, cream, 7);
@@ -276,7 +321,7 @@ function marina(k: Kit, simple: boolean) {
       k.box([u, 0.856, width * 0.413 * s], [0.33, 0.056, 0.082], iron);
      }
     }
-    for (let u = 1; u < L; u += 8.4) {
+    for (let u = 1; u < L && i < last; u += 8.4) {
      if (u < offset || (i < 4 && u < offset + 8)) continue;
      for (const d of [-1, 1]) k.post([u, 0.15, d * width * 0.49], 0.15, 0.14, 1.91, iron, 8);
      if ((u < 2 && !ramp) || u > L - 9) {
@@ -285,12 +330,27 @@ function marina(k: Kit, simple: boolean) {
      }
     }
    }
-   for (let u = 3; u < L - 2; u += 4.2)
-    for (const side of [-1, 1]) {
-     if (k.random() < (i < 4 ? 0.69 : 0.14)) continue;
-     const length = 5.6 + 3.65 * k.random(),
+   if (i === last) return;
+   const [short, long, empty, covered, blue] = berths[i - 4] ?? [5.6, 8, 0.6, 0.4, 0.5];
+   for (const side of [-1, 1]) {
+    // The first passenger pier shelters a few small craft on its town side.
+    if (i < 4 && (i > 0 || side < 0)) continue;
+    const row: XY[] = [];
+    let next = ramp ? 6 : i < 4 ? offset + 9 : i === 5 ? 17 : 1.4;
+    while (next < L - 1.6) {
+     const length = short + (long - short) * k.random(),
       beam = length * 0.31,
-      off = width / 2 + 0.66;
+      off = width / 2 + 0.66,
+      u = next + beam / 2;
+     next += beam + 0.55;
+     const free = k.random() < empty;
+     // Keep the same seeded sequence in the full and phone batches.
+     const paint = k.random(),
+      roof = k.random(),
+      mast = k.random() < (i >= 5 && i <= 8 ? 0.21 : 0.4),
+      wrap = k.random() < covered,
+      tone = k.random();
+     if (free) continue;
      const footprint: XY[] = [];
      for (const v of [0, length * 0.5, length]) {
       const x = b[0] + dx * u - dz * (off + v) * side,
@@ -299,26 +359,23 @@ function marina(k: Kit, simple: boolean) {
      }
      if (footprint.some(([x, z]) => !inside(x, z) || occupied.some(([a, b]) => Math.hypot(x - a, z - b) < 0.98)))
       continue;
-     occupied.push(...footprint);
-     // Keep the passenger berth and the approaches clear without reseeding
-     // the rest of the marina. Each hull uses three palette/type draws.
-     if ((i < 4 && (i > 0 || side < 0 || u < offset + 9)) || (ramp && u < 14.7)) {
-      k.random();
-      k.random();
-      k.random();
-      continue;
-     }
-     // Keep the same seeded sequence in the full and phone batches.
-     const paint = k.random(),
-      roof = k.random();
-     const mast = k.random() < (i >= 4 && i <= 9 ? 0.21 : 0.43);
+     row.push(...footprint);
+     const cover = wrap
+      ? tone < blue
+       ? [0x2f55a4, 0x3c69b8, 0x27478a][Math.floor(paint * 3)]
+       : [0xc9c8c1, 0xa9adab, 0xd9cfb4][Math.floor(paint * 3)]
+      : 0;
      if (simple) {
       k.box([u, 0.36, side * (off + length * 0.45)], [beam * 0.86, 0.78, length * 0.9], 0xf2efe4);
-      k.box([u, 1.07, side * (off + length * 0.42)], [beam * 0.68, 0.65, length * 0.46], 0x506781);
+      k.box(
+       [u, 1.07, side * (off + length * 0.42)],
+       [beam * 0.68, 0.65, length * (cover ? 0.8 : 0.46)],
+       cover || 0x506781
+      );
       if (mast) k.box([u, length * 0.65, side * (off + length * 0.56)], [0.1, length * 1.29, 0.1], cream);
       continue;
      }
-     k.at([u, 0, side * off], side > 0 ? 0 : Math.PI, () => hull(k, length, beam, mast, paint, roof));
+     k.at([u, 0, side * off], side > 0 ? 0 : Math.PI, () => hull(k, length, beam, mast, paint, roof, cover));
      k.fine(local => {
       for (const d of [-1, 1]) {
        const x = u + d * 1.46,
@@ -329,12 +386,15 @@ function marina(k: Kit, simple: boolean) {
       }
      });
     }
+    occupied.push(...row);
+   }
   });
 }
 function deck(k: Kit, L: number, i: number) {
- const width = i < 4 ? 3.5 : 1.8,
-  offset = quayOffsets[i] ?? (i >= 7 && i <= 9 ? 3 : 0);
+ const width = i === 1 || i === 2 ? 4.9 : i < 4 ? 3.5 : 1.8,
+  offset = quayOffsets[i] ?? (i >= 6 && i <= 8 ? 3 : 0),
+  metal = i >= 4 && (i < 9 || i === 12);
  k.box([(L + offset) / 2, 0.29, 0], [L - offset, 0.58, width], 0x6c726d);
- k.box([(L + offset) / 2, 0.63, 0], [L - offset, 0.14, width + 0.11], 0xc4b69c);
+ k.box([(L + offset) / 2, 0.63, 0], [L - offset, 0.14, width + 0.11], metal ? 0x8b9498 : i < 4 ? 0xb9b1a0 : 0x8d7d6a);
  return {width, offset};
 }

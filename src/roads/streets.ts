@@ -193,7 +193,9 @@ export function centralStreets(g: Geography) {
          : r.kind === 'residential'
            ? 5.9
            : 7.5;
-  return {points: r.points, width, count, walk, stone};
+  // The quay below the wall draws its own lane (portEast.ts).
+  const points = r.id === 113470165 ? r.points.slice(0, 4) : r.points;
+  return {points, width, count, walk, stone};
  });
  function line(points: number[][], w: number, c: string, offset = 0) {
   ctx.lineWidth = w;

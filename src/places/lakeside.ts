@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {type Kit, iron, cream, stone, glass} from './shared/kit';
 import {front, sash} from './shared/craft';
+import {beaulacTop} from './portEast';
 
 const white = 0xebece5,
  steel = 0x46555b;
@@ -9,8 +10,12 @@ export function beaulac(k: Kit) {
  for (const [a, b, c, d, n] of [
   [528.33, -47.67, 502.34, -30.57, 10],
   [550.54, -65.28, 526.94, -49.8, 9],
-  [499.1, -29.51, 489.8, -43.65, 5]
+  [499.1, -29.51, 489.8, -43.65, 5],
+  // Town side and east end, interpreted with the same grid.
+  [488.4, -45.7, 541.3, -80.5, 18],
+  [541.3, -80.5, 552.5, -63.5, 5]
  ]) {
+  const lake = b > -60 && n > 5 && a > 500;
   front(k, [a, b], [c, d], L => {
    const w = L / n;
    k.box([L / 2, 14.21, 0.13], [L, 24.03, 0.37], steel);
@@ -36,7 +41,7 @@ export function beaulac(k: Kit) {
    k.box([L / 2, 6.19, 1.19], [L, 0.31, 2.56], steel);
    k.box([L / 2, 3.47, 1.52], [L, 0.25, 3.88], 0x999484);
    // Continuous quay below the glazing, across the coarse shoreline mesh.
-   if (n > 5) {
+   if (lake) {
     k.box([L / 2, 1.04, 2.65], [L + 0.12, 3.97, 5.88], 0x958b7c);
     k.box([L / 2, 3.12, 2.65], [L + 0.24, 0.24, 6.12], 0xcabda7);
     for (let i = 0; i < n; i++) {
@@ -63,6 +68,7 @@ export function beaulac(k: Kit) {
    }
   });
  }
+ beaulacTop(k);
  front(k, [502.34, -30.57], [499.1, -29.51], L => k.box([L / 2, 15.69, 0.14], [L, 21.1, 0.48], white));
 }
 export function casino(k: Kit) {
