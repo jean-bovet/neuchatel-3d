@@ -15,6 +15,7 @@ import {champCocoRamps} from './champCocoRamps';
 import {immobiliere} from './immobiliere';
 import {corbetsPass} from './corbetsPass';
 import {hallesPass} from './hallesPass';
+import {amandiersPass, amandiersReach} from './amandiersPass';
 import {meuronPass} from './meuronPass';
 import {poteauxPass, poteauxReach} from './poteauxPass';
 import {puryPass} from './puryPass';
@@ -31,8 +32,11 @@ import {bouvierPass} from './bouvierPass';
 import {hippAbutments, hippPass} from './hippPass';
 import {marvalPass} from './marvalPass';
 import {ravinesPass} from './ravinesPass';
+import {martenetPass} from './martenetPass';
 import {sourcePass} from './sourcePass';
+import {usinesPass} from './usinesPass';
 import {chablePass} from './chablePass';
+import {tertrePass} from './tertrePass';
 import {vauseyon} from './vauseyon';
 import {portRoulant} from './portRoulant';
 import {tunnelOuest} from './tunnelOuest';
@@ -41,6 +45,7 @@ import {falaises as falaisesWest} from './falaisesWest';
 import {serrieresTunnel} from './serrieresTunnel';
 import {seyon} from './seyon';
 import {jeanrenaud} from './jeanrenaud';
+import {perrierPass} from './perrierPass';
 import {lineGibet} from './gibet';
 import {groundCover} from '../ground/green';
 import {champreveyres} from './champreveyres';
@@ -258,6 +263,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [champCocoRamps(ground, face), 400],
    [immobiliere(ground, face), 200],
    [poteauxPass(ground, face), poteauxReach],
+   [amandiersPass(ground, face), amandiersReach],
    [puryPass(ground, face), 240],
    [stationPass(ground, face), 200],
    [sablonsPass(ground, face), 200],
@@ -272,8 +278,12 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [hippPass(ground, face), 200],
    [marvalPass(face), 200],
    [ravinesPass(ground, face), 200],
+   [martenetPass(ground, face), 1200],
    [sourcePass(ground, face), 200],
+   // As far as the opening in the house wall can be made out.
+   [usinesPass(face), 1200],
    [chablePass(ground, face), 200],
+   [tertrePass(ground, face), 1000],
    [nidRamp(ground, face), 400],
    [falaisesWest(ground, face), 400],
    [serrieresTunnel(g, ground, face), 600],
@@ -281,7 +291,9 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [jeanrenaud(ground, face), 300],
    [falaisesPassage(ground, face), 300],
    // As far as the two openings in the houses can be made out.
-   [hallesPass(), 1200]
+   [hallesPass(), 1200],
+   // As far as its two mouths can be made out: the walls stay open in them.
+   [perrierPass(ground, face), 1200]
   ] as const;
   for (const [mesh] of interiors) {
    mesh.geometry.computeBoundingBox();

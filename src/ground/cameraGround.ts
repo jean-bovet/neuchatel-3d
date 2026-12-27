@@ -11,6 +11,7 @@ import {rampFloor} from '../roads/champCocoRamps';
 import {immobiliereFloor} from '../roads/immobiliere';
 import {corbetsEast, corbetsFloor, corbetsHead, corbetsWest} from '../roads/corbetsPass';
 import {passageKeep} from '../roads/passageOutline';
+import {amandiersFloor, amandiersKeep} from '../roads/amandiersPass';
 import {meuronFloor, meuronKeep} from '../roads/meuronPass';
 import {poteauxFloor, poteauxKeep} from '../roads/poteauxPass';
 import {puryFloor} from '../roads/puryPass';
@@ -27,7 +28,9 @@ import {bouvierDeck, bouvierFloor} from '../roads/bouvierPass';
 import {hippDeck, hippFloor} from '../roads/hippPass';
 import {marvalFloor, marvalKeep} from '../roads/marvalPass';
 import {ravinesFloor} from '../roads/ravinesPass';
+import {martenetDeck, martenetFloor, martenetKeep} from '../roads/martenetPass';
 import {sourceFloor} from '../roads/sourcePass';
+import {usinesPassFloor, usinesPassKeep} from '../roads/usinesPass';
 import {chableFloor, chableDeck} from '../roads/chablePass';
 import {seyonFloor} from '../roads/seyon';
 import {serrieresFloor} from '../roads/serrieresTunnel';
@@ -36,9 +39,11 @@ import {roulantFloor} from '../roads/portRoulant';
 import {ouestFloor, ouestLid} from '../roads/tunnelOuest';
 import {nidFloor, nidDeck} from '../roads/nidRamp';
 import {falaisesDeck, falaisesFloor as westFloor} from '../roads/falaisesWest';
+import {tertreDeck, tertreFloor, tertreKeep} from '../roads/tertrePass';
 import {vauseyonFloor} from '../roads/vauseyon';
 import {falaisesFloor} from '../roads/falaisesPassage';
 import {hallesPassFloor, hallesPassKeep} from '../roads/hallesPass';
+import {perrierFloor, perrierKeeps} from '../roads/perrierPass';
 
 export const tunnelFloor = (x: number, y: number, z: number) =>
  prebarreauFloor(x, y, z) ??
@@ -50,6 +55,7 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  rampFloor(x, y, z) ??
  immobiliereFloor(x, y, z) ??
  corbetsFloor(x, y, z) ??
+ amandiersFloor(x, y, z) ??
  meuronFloor(x, y, z) ??
  poteauxFloor(x, y, z) ??
  puryFloor(x, y, z) ??
@@ -66,8 +72,11 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  hippFloor(x, y, z) ??
  marvalFloor(x, y, z) ??
  ravinesFloor(x, y, z) ??
+ martenetFloor(x, y, z) ??
  sourceFloor(x, y, z) ??
+ usinesPassFloor(x, y, z) ??
  chableFloor(x, y, z) ??
+ tertreFloor(x, y, z) ??
  vauseyonFloor(x, y, z) ??
  roulantFloor(x, y, z) ??
  ouestFloor(x, y, z) ??
@@ -77,20 +86,28 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  jeanrenaudFloor(x, y, z) ??
  seyonFloor(x, y, z) ??
  hallesPassFloor(x, y, z) ??
+ perrierFloor(x, y, z) ??
  falaisesFloor(x, y, z);
 
 // Each covered way through a building may keep a hand-moved camera off its
 // walls, by changing the point it is given: see `passageKeep`. One line per
 // passage. Poses it must leave alone are passed on with `free`, for a keep
-// that remembers where the camera was.
-type Keep = (p: Point, free: boolean, placed: boolean) => unknown;
+// that remembers where the camera was. Under soil no roof stops a step through
+// the wall, and it looks free: `handY`, the height a hand-made move started
+// from, is there for every such move and for no scripted one.
+type Keep = (p: Point, free: boolean, placed: boolean, handY?: number) => unknown;
 const keeps: Keep[] = [
  marvalKeep,
  meuronKeep,
  poteauxKeep,
  hallesPassKeep,
  passageKeep(corbetsWest, [2, 5], () => corbetsHead - 0.3),
- passageKeep(corbetsEast, [1, 3], () => corbetsHead - 0.3)
+ passageKeep(corbetsEast, [1, 3], () => corbetsHead - 0.3),
+ amandiersKeep,
+ usinesPassKeep,
+ ...perrierKeeps,
+ (p, _, placed, handY) => tertreKeep(p, handY === undefined, placed),
+ martenetKeep
 ];
 
 const covered = (x: number, y: number, z: number) => tunnelFloor(x, y, z) !== undefined;
@@ -198,6 +215,7 @@ export class CameraGround {
    // Surface streets and footways follow the lid over the lower carriageway.
    return Math.max(
     ouestLid(x, z, h),
+    tertreDeck(x, z) ?? h,
     vauseyonFloor(x, undefined, z) ?? h,
     nidDeck(x, z) ?? h,
     passDeck(x, z) ?? h,
@@ -214,7 +232,7 @@ export class CameraGround {
   return Math.max(
    2,
    this.height(x, z) + 1.8,
-   (hippDeck(x, z) ?? falaisesDeck(x, z) ?? bouvierDeck(x, z) ?? chableDeck(x, z) ?? 0) + 1.8
+   (hippDeck(x, z) ?? martenetDeck(x, z) ?? falaisesDeck(x, z) ?? bouvierDeck(x, z) ?? chableDeck(x, z) ?? 0) + 1.8
   );
  }
 
@@ -266,11 +284,14 @@ export class CameraGround {
    // It enters by a mouth, not through a house or its roof. A long step may
    // not change passages through the houses either.
    else if (within ? far > 2 : !roofs.closed(from)) roof = roofs.move(from, p, covered);
-   // Checked all the way into the open: nothing is left to hold it to.
-   out = !covered(p.x, p.y, p.z);
+   // Checked all the way into the open: nothing is left to hold it to. A way
+   // under soil has no roof to check against, so its keep must still answer.
+   out = !covered(p.x, p.y, p.z) && (!within || roofs.closed(from));
   }
-  for (const keep of keeps) keep(p, out, placed);
+  for (const keep of keeps) keep(p, out, placed, scripted ? undefined : from.y);
   this.blocked = p.x !== x || p.z !== z;
+  // Held short of the goal: the roof there no longer counts.
+  if (this.blocked && this.roofs) roof = Math.min(roof, this.roofs.floor(p.x, p.z));
   moved ||= this.blocked;
   const deck = tunnelFloor(p.x, p.y, p.z);
   this.inside = deck !== undefined;
