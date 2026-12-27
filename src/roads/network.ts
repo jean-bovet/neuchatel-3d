@@ -353,6 +353,12 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  }
  for (const w of ways.values()) {
   const {road, dist, breaks, gaps} = w;
+  // The forest track above Chemin Gabriel meets the north kerb 5.54 m
+  // along the loop, measured where their two offset edges intersect.
+  if (road.id === 967355127) {
+   breaks.add(5.54);
+   w.cuts[0].push([0, 5.54]);
+  }
   const inLane = (d: number) => !!w.lanes?.some(([a, b]) => d > a && d < b);
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
