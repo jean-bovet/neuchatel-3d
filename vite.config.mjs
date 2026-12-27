@@ -1,16 +1,22 @@
 import {defineConfig} from 'vite';
 import sharp from 'sharp';
 
-// Keep line boundaries, macro definitions and Three's include directives.
+// Preserve directive lines and the leading/trailing newlines used by Three's includes.
 function compactShader(source) {
  return source
   .split('\n')
   .map(line => {
    const text = line.trim();
-   if (text.startsWith('#')) return text;
-   return text.replace(/\/\/.*$/, '').replace(/ *([(),;{}=<>*]) */g, '$1');
+   if (text.startsWith('#') && !/^#(?:if|elif)\s/.test(text)) return text;
+   return text
+    .replace(/\/\/.*$/, '')
+    .replace(/ *([(),;{}=<>*?:\[\]]) */g, '$1')
+    .replace(/(?<=[\w.)\]]) +([+-]) +(?=[\w.(])/g, '$1')
+    .replace(/\b(\d+)\.0\b/g, '$1.')
+    .replace(/(?<=[\w.)\]]) *\/ *(?=[\w.(])/g, '/');
   })
-  .join('\n');
+  .join('\n')
+  .replace(/^(?!#)([^\n]*[;{},(])\n+(?=[^#\n])/gm, '$1');
 }
 
 let phoneDetail = false;
@@ -36,20 +42,21 @@ export default defineConfig({
    apply: 'build',
    enforce: 'pre',
    async transform(code, id) {
-    // Only static GLSL literals. Leave interpolations, escaped strings and
-    // exact-match shader replacement patterns untouched.
+    // Accept only simple shader substitutions. Leave nested templates,
+    // escaped strings and exact-match replacement patterns untouched.
     if (id.includes('/src/') && id.endsWith('.ts')) {
      const literal =
-      /(const (?:fragmentDeclarations|wallColor|roofColor|glazing|groundCover|vegetatedGround|asphaltFinish|crossingPaint)\s*=\s*|fragmentShader\s*[:=]\s*|\.replace\(\s*'#include <\w+>',\s*)`([^`$\\]*)`/g;
+      /(const (?:fragmentDeclarations|wallColor|roofColor|glazing|groundCover|vegetatedGround|asphaltFinish|stoneFinish|courtFinish|crossingPaint|centreAsphalt|champOpening)\s*=\s*|fragmentShader\s*[:=]\s*|\.replace\(\s*'#include <\w+>',\s*)`((?:[^`$\\]|\$\{(?:\w+|tint\(0x[\da-f]+\)|roulantOpening\(true\))\})*)`/g;
      return {
-      code: code.replace(literal, (_, prefix, source) => prefix + JSON.stringify(compactShader(source))),
+      code: code.replace(literal, (_, prefix, source) => prefix + '`' + compactShader(source) + '`'),
       map: null
      };
     }
     if (
      id.endsWith('/three/build/three.module.js') ||
      id.includes('/three/examples/jsm/shaders/') ||
-     id.endsWith('/three/examples/jsm/objects/Sky.js')
+     id.endsWith('/three/examples/jsm/objects/Sky.js') ||
+     id.endsWith('/postprocessing/UnrealBloomPass.js')
     ) {
      // Three exports the complete shaders as const vertex$N / fragment$N.
      const chunks = code.replace(

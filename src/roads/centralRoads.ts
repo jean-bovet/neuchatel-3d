@@ -43,6 +43,10 @@ export const centreSurfaces = [
 export function centreApproach(road: Geography['roads'][number]) {
  const {id, points} = road;
  switch (id) {
+  case 31799297:
+   // Ease the Rocher fork into the westbound tangent. The straight
+   // chord creates a kerb across the merge before the refuge starts.
+   return {...road, points: [...points.slice(0, -1), [655, -886.3], [653, -882.55], points.at(-1)!]};
   case 35431604:
    return {...road, points: points.slice(0, 4)}; // Oriette to Godet
   case 32795527:
@@ -83,8 +87,10 @@ export function centreSetbacks(id: number, length: number, cuts: number[][][], b
 // The local extract has no travel directions. Avoid drawing an opposing
 // lane where the mapped axes form pairs, a loop or a historic forecourt.
 export const centreGaps = new Set<number>([
+ // Separate carriageway at the Sablons refuge, Avenue de la Gare.
+ 625276406,
  // Ends of the hand-painted Premier-Mars avenue.
- 706206933, 321474664,
+ 706206933, 321474664, 471108666,
  // Halles, Promenade-Noire and Pury connections.
  26202609, 886346844, 1158128714, 1314965769, 1314965771, 1314965772, 27654323, 1314965751, 1314965774,
  // The two sides of the Écluse fork.

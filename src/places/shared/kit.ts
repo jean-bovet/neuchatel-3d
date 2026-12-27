@@ -261,6 +261,7 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
      #include <color_fragment>
      vec2 roadXZ=vPlace.xz;
      ${asphaltFinish}
+     ${paving ? centreAsphalt : ''}
      if(allowCrossings&&tarmac>.5){${crossingPaint}}
      ${
       paving
@@ -317,3 +318,20 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
  pool?.set(key, material);
  return material;
 }
+
+// Project onto the straight Pury and Hôpital axes between junctions.
+// Infer gutter tone, the lighter bus pad and a darker longitudinal repair.
+const centreAsphalt = `
+ bool bus=${tint(0x757471)};
+ if(bus||${tint(0x686868)}){
+  vec2 d=roadXZ-(bus?vec2(28,71.6):vec2(297,-226.065));
+  vec2 n=normalize(bus?vec2(39,15):vec2(33.51,58.33));
+  float u=abs(dot(d,vec2(n.y,-n.x))),v=dot(d,n);
+  float a=bus?4.5:2.66;
+  if(u<13.&&abs(v)<a){
+   float w=max(.01,footprint);
+   float r=max(u-8.,bus?abs(v)-4.:abs(v-1.42)-.41);
+   diffuseColor.rgb*=1.+(1.-smoothstep(.08,.42,w))*smoothstep(0.,2.,13.-u)*
+    ((bus?.14:-.21)*(1.-smoothstep(-w,w,r))-.22*smoothstep(a-.2-w,a-.2+w,abs(v)));
+  }
+ }`;

@@ -792,9 +792,52 @@ old town, perpendicular sections at approximately 1.5 m intervals through
 swissBUILDINGS3D walls informed the widths. A single rounded value per way
 allows some overlap under façades. Short links and open junctions use
 estimates from adjoining streets. These are visual approximations, not
-surveyed public boundaries. The light stone finish follows Rue du Seyon.
+surveyed public boundaries. The paving patterns below use these same widths.
 The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
 for terrain insets, steep approaches and clearance from the road sheets.
+
+### Centre paving and crossing details
+
+Photographs checked on 27 December 2026 are visual references only. The
+viewer draws the paving and paint procedurally. No photographs from these
+pages are included. Stone sizes, colours, spacing and wear are estimates.
+
+- The [city's Halles photograph](https://www.neuchatelville.ch/medias/actualites/detail/rajeunissement-programme-pour-l-ilot-des-halles-au-coeur-de-la-vieille-ville)
+  shows small grey stones in arcs. The model repeats the arcs every 1.8 m
+  with roughly 13 × 11 cm stones. The lower [Château climb](https://www.j3l.ch/fr/P48018/a-faire/boire-manger/restaurants/creperie-du-chateau)
+  has redder setts and [Coq-d’Inde](https://notrehistoire.ch/documents/01k81cdfe17ja1e4714646cf27)
+  has darker grey ones.
+- [Seyon](https://www.photos-neuch.net/Neuch/rue_seyon.html),
+  [Hôpital](https://notrehistoire.ch/documents/01k81cde1grv4fch13ahwg2882),
+  [Moulins](https://www.arcinfo.ch/neuchatel-canton/littoral/neuchatel-commune/neuchatel-ville/la-rue-des-moulins-et-la-collegiale-de-neuchatel-en-fete-pour-ce-jeudi-oui-1375121),
+  [Treille](https://www.coop.ch/de/unternehmen/standorte-und-oeffnungszeiten/detail.html/1401/coop-supermarkt-neuchatel-la-treille.html)
+  and [Bassin](https://www.photos-neuch.net/Neuch/rue_bassin.html) inform
+  the pale transverse bands on a darker walking surface. The 4.8 m repeat
+  follows the model axes. Drain offsets and transitions at Croix-du-Marché
+  are approximate.
+- The lighter [Place Pury bus pad](https://www.bus-bild.de/1600/transn-hess-trolleybus-nr131-211118.jpg)
+  and darker longitudinal [Faubourg de l’Hôpital repair](https://martouf.ch/2010/11/avant-maintenant-le-faubourg-de-l-hopital/)
+  interpret photographs from 2024 and 2009 respectively. The latter
+  does not establish the current patch location. The footway treatment
+  uses the contrast between dark asphalt and light kerbs visible on
+  [Rue des Parcs](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/images/Actualites_et_communiques/2022/Rue_des_Parcs.jpg).
+  Selection by location and uninterrupted kerb length is an estimate.
+
+Crossings use © OpenStreetMap contributors and SWISSIMAGE © swisstopo,
+consulted on the same date. The flight dates are unknown. The
+[Pury exit](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561120,1204380,2561320,1204500&WIDTH=2000&HEIGHT=1200&FORMAT=image/jpeg)
+and station bars fit the modelled asphalt. The Premier-Mars crossing
+leaves a 1.16 m painted gap on the single ribbon. The wider physical
+refuge remains unmodelled. At [Vaucher](https://www.openstreetmap.org/node/13848602619)
+the mapped footway fixes the direction, but the five bars are inferred.
+The [Rocher fork](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561810,1205310,2561950,1205430&WIDTH=1400&HEIGHT=1200&FORMAT=image/jpeg)
+uses two estimated intermediate points on way 31799297. Its mapped
+endpoints and surveyed heights are unchanged.
+
+Two hand-placed trees stood in traffic lanes. The replacement positions
+in local metres, (39, 70) in the Pury bed and (929, −444) between two
+surveyed crowns west of Desor, are inferred from SWISSIMAGE. Neither is
+a measured trunk position. The LiDAR tree inventory is unchanged.
 On Chaudronniers, Neubourg, Fleury and Rocher the raised inset surface
 keeps the paving above creases in the terrain.
 
