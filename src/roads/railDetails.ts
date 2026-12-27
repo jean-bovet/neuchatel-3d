@@ -13,10 +13,15 @@ import {monruzPass} from './monruzPass';
 import {monruzSlip} from './monruzSlip';
 import {champCocoRamps} from './champCocoRamps';
 import {immobiliere} from './immobiliere';
+import {favargePath} from './favargePath';
+import {casseBrasPass} from './casseBrasPass';
+import {poudrieresPass} from './poudrieresPass';
+import {saarsPass} from './saarsPass';
 import {mailleferPass} from './mailleferPass';
 import {bouvierPass} from './bouvierPass';
 import {hippAbutments, hippPass} from './hippPass';
 import {ravinesPass} from './ravinesPass';
+import {sourcePass} from './sourcePass';
 import {chablePass} from './chablePass';
 import {vauseyon} from './vauseyon';
 import {portRoulant} from './portRoulant';
@@ -240,10 +245,15 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [monruzSlip(g, ground, face), 300],
    [champCocoRamps(ground, face), 400],
    [immobiliere(ground, face), 200],
+   [favargePath(ground, face), 200],
+   [casseBrasPass(ground, face), 200],
+   [poudrieresPass(ground, face), 200],
+   [saarsPass(ground, face), 200],
    [mailleferPass(ground, face), 200],
    [bouvierPass(ground, face), 200],
    [hippPass(ground, face), 200],
    [ravinesPass(ground, face), 200],
+   [sourcePass(ground, face), 200],
    [chablePass(ground, face), 200],
    [nidRamp(ground, face), 400],
    [falaisesWest(ground, face), 400],

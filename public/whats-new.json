@@ -1,4 +1,8 @@
 [
+ {"date":"2026-12-27","view":"cassebraspass","en":"Casse-Bras footbridge","fr":"Passerelle du Casse-Bras","de":"Casse-Bras-Steg","it":"Passerella di Casse-Bras"},
+ {"date":"2026-12-27","view":"poudrierespass","en":"Poudrières underpass","fr":"Passage des Poudrières","de":"Unterführung Poudrières","it":"Sottopasso Poudrières"},
+ {"date":"2026-12-27","view":"saarspass","en":"Saars underpass","fr":"Passage des Saars","de":"Saars-Unterführung","it":"Sottopasso Saars"},
+ {"date":"2026-12-27","view":"sourcepass","en":"Source underpass","fr":"Passage de la Source","de":"Unterführung La Source","it":"Sottopasso La Source"},
  {"date":"2026-12-27","view":"mailleferpass","en":"Maillefer steps","fr":"Escalier de Maillefer","de":"Maillefer-Treppe","it":"Scala di Maillefer"},
  {"date":"2026-12-27","view":"bouvierpass","en":"Paul-Bouvier underpass","fr":"Passage Paul-Bouvier","de":"Unterführung Paul-Bouvier","it":"Sottopasso Paul-Bouvier"},
  {"date":"2026-12-27","view":"hipppass","en":"Matthias-Hipp underpass","fr":"Passage Matthias-Hipp","de":"Unterführung Matthias-Hipp","it":"Sottopasso Matthias-Hipp"},
@@ -7,6 +11,7 @@
  {"date":"2026-12-27","view":"falaisesmerge","en":"Under Falaises roundabout","fr":"Sous le giratoire des Falaises","de":"Unter dem Falaises-Kreisel","it":"Sotto la rotonda des Falaises"},
  {"date":"2026-12-27","view":"falaisesouest","en":"A5 · Falaises underpass","fr":"A5 · Passage des Falaises","de":"A5 · Unterführung Falaises","it":"A5 · Sottopasso Falaises"},
  {"date":"2026-12-27","view":"monruzpass","en":"Monruz A5 underpass","fr":"Passage A5 de Monruz","de":"A5-Unterführung Monruz","it":"Sottopasso A5 di Monruz"},
+ {"date":"2026-12-27","view":"favargepath","en":"Favarge foot tunnel","fr":"Passage de la Favarge","de":"Favarge-Unterführung","it":"Sottopasso della Favarge"},
  {"date":"2026-12-27","view":"immobiliere","en":"Immobilière steps","fr":"Escalier de l’Immobilière","de":"Immobilière-Treppe","it":"Scala dell’Immobilière"},
  {"date":"2026-12-27","view":"monruzslip","en":"Monruz slip road","fr":"Bretelle de Monruz","de":"Zufahrt Monruz","it":"Rampa di Monruz"},
  {"date":"2026-12-27","view":"tunnelest","en":"Tunnel Est at Nid-du-Crô","fr":"Tunnel Est au Nid-du-Crô","de":"Tunnel Est am Nid-du-Crô","it":"Tunnel Est al Nid-du-Crô"},

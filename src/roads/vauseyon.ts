@@ -172,7 +172,8 @@ export function vauseyon(
   strip(-0.001, 0, 0, 0, 0x676a70);
   for (const side of [-1, 1]) {
    const edge = side < 0 ? -0.001 : 0;
-   strip(edge, -6, edge, 0.68, 0x737570);
+   // The first slip-road footing crosses the Poudrières foot tunnel.
+   strip(edge, a === -1456.28 ? -1.5 : -6, edge, 0.68, 0x737570);
    strip(edge, 0.68, edge, covered ? 5.35 : Infinity, covered ? 0xa5a198 : 0x92938e);
    if (covered) strip(side * 0.02, 0.68, side * 0.02, 0.78, 0xede3b8);
    strip(side * 0.43, 0.025, side * 0.56, 0.025, 0xeeeada);

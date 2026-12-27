@@ -3,6 +3,7 @@ import {inside, outerHeight, sampleGrid, sampleHeight, type Geography, type Terr
 import {cutting, eastCut, openPassage, roadCuts, type RoadCut} from '../roads/rail';
 import {gradeCuts, graded, hasGrade} from './streetGrades';
 import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
+import {saarsBank} from '../roads/saarsPass';
 
 // Squares where a graded cut is narrower than the 2.9 m grid can show, at
 // a third of it instead: the underpass of Passage des Deurres. Every point of
@@ -12,6 +13,7 @@ import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
 // The trench under the Nid-du-Crô roundabout also shapes its two ends.
 type Shape = (x: number, z: number, h: number, level: (x: number, z: number) => number) => number;
 const narrow: (typeof falaisesPatch & {way: number; shape?: Shape})[] = [
+ saarsBank,
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
  {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
 ];

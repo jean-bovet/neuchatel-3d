@@ -9,10 +9,15 @@ import {passDeck, passFloor} from '../roads/monruzPass';
 import {slipFloor} from '../roads/monruzSlip';
 import {rampFloor} from '../roads/champCocoRamps';
 import {immobiliereFloor} from '../roads/immobiliere';
+import {favargeDeck, favargeFloor} from '../roads/favargePath';
+import {casseBrasFloor} from '../roads/casseBrasPass';
+import {poudrieresFloor} from '../roads/poudrieresPass';
+import {saarsDeck, saarsFloor} from '../roads/saarsPass';
 import {mailleferFloor} from '../roads/mailleferPass';
 import {bouvierDeck, bouvierFloor} from '../roads/bouvierPass';
 import {hippDeck, hippFloor} from '../roads/hippPass';
 import {ravinesFloor} from '../roads/ravinesPass';
+import {sourceFloor} from '../roads/sourcePass';
 import {chableFloor, chableDeck} from '../roads/chablePass';
 import {seyonFloor} from '../roads/seyon';
 import {serrieresFloor} from '../roads/serrieresTunnel';
@@ -33,10 +38,15 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  slipFloor(x, y, z) ??
  rampFloor(x, y, z) ??
  immobiliereFloor(x, y, z) ??
+ favargeFloor(x, y, z) ??
+ casseBrasFloor(x, y, z) ??
+ poudrieresFloor(x, y, z) ??
+ saarsFloor(x, y, z) ??
  mailleferFloor(x, y, z) ??
  bouvierFloor(x, y, z) ??
  hippFloor(x, y, z) ??
  ravinesFloor(x, y, z) ??
+ sourceFloor(x, y, z) ??
  chableFloor(x, y, z) ??
  vauseyonFloor(x, y, z) ??
  roulantFloor(x, y, z) ??
@@ -148,7 +158,14 @@ export class CameraGround {
      ? xyz[top] * (1 - a - b) + xyz[top + 3] * a + xyz[bottom] * b
      : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a);
    // Surface streets and footways follow the lid over the lower carriageway.
-   return Math.max(ouestLid(x, z, h), vauseyonFloor(x, undefined, z) ?? h, nidDeck(x, z) ?? h, passDeck(x, z) ?? h);
+   return Math.max(
+    ouestLid(x, z, h),
+    vauseyonFloor(x, undefined, z) ?? h,
+    nidDeck(x, z) ?? h,
+    passDeck(x, z) ?? h,
+    favargeDeck(x, z) ?? h,
+    saarsDeck(x, z) ?? h
+   );
   }
   return 0;
  }

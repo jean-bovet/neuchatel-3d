@@ -88,7 +88,7 @@
    "data/vauseyon.webp": 920489,
    "data/vegetation.json": 1761835,
    "index.html": 7606,
-   "map-source.json": 14000000,
+   "map-source.json": 14200000,
    "phone/assets/hochberg-gabd.webp": 167444,
    "phone/data/bellevaux.webp": 316819,
    "phone/data/centre.webp": 179372,
@@ -115,7 +115,7 @@
    "places/roofs.webp": 15635,
    "share.jpg": 199077,
    "whats-new.html": 4140,
-   "whats-new.json": 14500,
+   "whats-new.json": 15300,
    "(total)": 103000000
   },
   "gzip": {

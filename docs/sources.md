@@ -1,5 +1,19 @@
 # What is measured
 
+### Chemin de la Source
+
+The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&SRS=EPSG:2056&BBOX=2559597,1204658,2559677,1204738&WIDTH=800&HEIGHT=800&FORMAT=image/jpeg)
+shows the western cut alongside the road. Trees hide the eastern approach.
+The 15.76 m crossing follows [911155436](https://www.openstreetmap.org/way/911155436),
+between [268434655](https://www.openstreetmap.org/way/268434655) and
+[911155435](https://www.openstreetmap.org/way/911155435) © OpenStreetMap contributors.
+The [swisstopo profile](https://api3.geo.admin.ch/rest/services/profile.json?geom=%7B%22type%22%3A%22LineString%22%2C%22coordinates%22%3A%5B%5B2559624%2C1204707%5D%2C%5B2559627.53%2C1204696.55%5D%2C%5B2559628.98%2C1204696.31%5D%2C%5B2559644.24%2C1204700.25%5D%2C%5B2559647.13%2C1204701.07%5D%2C%5B2559651%2C1204716%5D%5D%7D&sr=2056&nb_points=48)
+gives 520.8 m west, 523.4–524.0 m over the crossing and 519.1 m east (LN02).
+The floor drops from 520.05 to 519.10 m to fit under the viewer’s smoothed road.
+No ground-level photograph confirmed either end. The 1.66 m wide rectangular opening,
+2.6 m headroom, walls, slight adjustment to the western bend and continuous slopes
+on the two mapped paths are estimates. The eastern descent rejoins the coarser wooded terrain.
+
 ### Passage Matthias-Hipp
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563445,1205980,2563490,1206025&WIDTH=450&HEIGHT=450&FORMAT=image/jpeg)
@@ -89,6 +103,20 @@ shows a flat concrete deck, a low median and daylight through the passage.
 The bore grade interpolates the approaches. The 10 m width, 4.85 m clearance,
 lighting, wall finishes and northeast elevation are approximations.
 The open road continues towards the separate city tunnel.
+
+### Casse-Bras railway footbridge
+
+The [walk](https://www.openstreetmap.org/way/32148542), [covered section](https://www.openstreetmap.org/way/387909319)
+and [stairs](https://www.openstreetmap.org/way/150133738) follow © OpenStreetMap contributors.
+[La Torpille’s Zone Nord photographs](https://torpille.ch/listing/gor-du-vauseyon/)
+show a timber walkway suspended inside a masonry arch above the Seyon,
+with metal guards and a turning staircase upstream. The covered axis is
+21.37 m long. The Vauseyon swissALTI3D grid (© swisstopo) puts the rail
+crossing at 488.56 m LN02 and the south path bend at 479.78 m.
+The suspended deck (480.10 to 480.45 m), vault radius (3.1 m), clear width
+(1.56 m), water levels, banks, railings and 46 steps to the existing
+road bridge are approximations. The model simplifies the wire mesh guards
+to rails and the channel to a short stretch at the crossing.
 
 ### Chemin des Mulets railway box
 
