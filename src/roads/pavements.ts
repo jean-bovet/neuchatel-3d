@@ -65,41 +65,39 @@ function deform(source: string) {
  );
 }
 
+// Lower faubourgs, Beaux-Arts down to Quai Léopold-Robert and Rue Pury.
+function centreFootway(x: number, z: number) {
+ return (
+  (x > 245 && x < 850 && z > -500 && z < -365) ||
+  (x > 345 && x < 850 && z > -500 && z < -100) ||
+  (x > 75 && x < 130 && z > 95 && z < 200)
+ );
+}
+
 export class Pavements {
  private points: number[][] = [[], []];
  private shapes: number[][] = [[], []];
  private bounds = new T.Box3();
  private last?: {point: number[]; shape: number[]};
- private first = 0;
+ private first = -1;
 
  breakPath() {
+  if (this.first >= 0) this.finishFootway();
+  this.last = undefined;
+ }
+
+ private finishFootway() {
   const [starts, ends] = this.points;
   const end = ends.length;
-  // Infer asphalt on uninterrupted runs in the lower faubourgs, the
-  // Beaux-Arts grid down to Quai Léopold-Robert and the Rue Pury spur.
-  // Keep short junction returns, steps, walls and custom aprons unchanged.
-  if (end > this.first && ends[end - 1] - starts[this.first + 3] > 15 && this.asphaltRun()) {
+  // Infer asphalt on uninterrupted runs. Leave short junction returns,
+  // steps, walls and custom aprons unchanged.
+  if (end > this.first && ends[end - 1] - starts[this.first + 3] > 15) {
    for (let i = this.first + 3; i < end; i += 4) {
     starts[i] = -1024 - starts[i];
     ends[i] = -1024 - ends[i];
    }
   }
-  this.first = end;
-  this.last = undefined;
- }
-
- private asphaltRun() {
-  const inside = (x: number, z: number) =>
-   (x > 245 && x < 850 && z > -500 && z < -365) ||
-   (x > 345 && x < 850 && z > -500 && z < -100) ||
-   (x > 75 && x < 130 && z > 95 && z < 200);
-  const p = this.points[0],
-   shape = this.shapes[0];
-  for (let i = this.first; i < p.length; i += 4) {
-   if (!inside(p[i], p[i + 2]) || shape[i + 2] > 120 || shape[i] ** 2 + shape[i + 1] ** 2 < 1e6) return false;
-  }
-  const q = this.points[1];
-  return inside(q[q.length - 4], q[q.length - 2]);
+  this.first = -1;
  }
 
  add(x: number, y: number, z: number, along: number, dx: number, dz: number, rise: number, back: number) {
@@ -112,7 +110,8 @@ export class Pavements {
    this.points[1].push(...point);
    this.shapes[0].push(...this.last.shape);
    this.shapes[1].push(...shape);
-  }
+  } else this.first = this.points[0].length;
+  if (this.first >= 0 && (along < 0 || rise > 0.12 || dx * dx + dz * dz < 1 || !centreFootway(x, z))) this.first = -1;
   this.last = {point, shape};
   this.bounds.expandByPoint(new T.Vector3(x, y - 0.05, z));
   this.bounds.expandByPoint(new T.Vector3(x, y + rise, z));
