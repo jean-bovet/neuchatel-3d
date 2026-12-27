@@ -15,7 +15,7 @@ export function beaulac(k: Kit) {
   [488.4, -45.7, 541.3, -80.5, 18],
   [541.3, -80.5, 552.5, -63.5, 5]
  ]) {
-  const lake = b > -60 && n > 5 && a > 500,
+  const lake = n > 5 && a > 500,
    end = a < 499.2 && n === 5; // Glazed stair shafts between white panels.
   front(k, [a, b], [c, d], L => {
    const w = L / n;

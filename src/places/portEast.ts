@@ -23,7 +23,7 @@ const corner: XY = [424.1, -95.2];
 /** The straight east quay: metres along it from the north corner, then inland. */
 const at = (u: number, d: number): XY => [corner[0] + D[0] * u + N[0] * d, corner[1] + D[1] * u + N[1] * d];
 const quay: Station[] = [
- [400.6, -86.8, -0.55, -0.835, 3.9],
+ [400.9, -84.1, -0.55, -0.835, lane],
  [408.6, -92.1, -0.55, -0.835, lane],
  [416, -97.1, -0.55, -0.835, lane],
  [420.2, -98.2, 0.18, -1.2, lane],
@@ -73,7 +73,7 @@ function across(path: Station[], x: number, z: number) {
   const L = Math.hypot(c - a, d - b),
    t = ((x - a) * (c - a) + (z - b) * (d - b)) / (L * L),
    away = ((x - a) * (d - b) - (z - b) * (c - a)) / L;
-  if (t >= -0.05 && t <= 1.05 && away > -1 && away < 24) return [away, h + (v - h) * t, t * L];
+  if (t >= -0.05 && t <= 1.05 && away > -1 && away < 24) return [away, h + (v - h) * t, i];
  }
 }
 export function gradePort(g: Geography) {
@@ -91,7 +91,10 @@ export function gradePort(g: Geography) {
   const low = across(quay, x, z),
    east = across(walk, x, z);
   // Keep the whole cell behind the wall down. The street slab bridges it.
-  if (low && x < 500 && low[0] < (D[0] * (x - corner[0]) + D[1] * (z - corner[1]) > 80 ? 27 : 17.7))
+  if (low && low[2] < 5 && low[0] > 8) {
+   // The street above the north arm keeps its own bank.
+   if (x > 427 && z > -111 && (x - 427.3) * 0.797 - (z + 112.8) * 0.604 < 1) lower(1.3);
+  } else if (low && x < 500 && low[0] < (D[0] * (x - corner[0]) + D[1] * (z - corner[1]) > 80 ? 27 : 17.7))
    lower(low[0] < 7 ? -0.7 : low[1] - 0.45);
   else if (east && x > 580 && east[0] < 11) lower(east[0] < 5 ? -0.7 : east[1] - 0.4);
  }
@@ -109,8 +112,8 @@ function railing(k: Kit, a: XY, b: XY, y: number, z = 0) {
 
 /** Paving, walls and slopes that every device keeps at any distance. */
 export function portEastGround(k: Kit) {
- const line = (path: Station[], d: number, y: number | ((s: Station) => number)) =>
-  path.map(s => edge(s, d, typeof y === 'number' ? y : y(s)));
+ const line = (path: Station[], d: number | number[], y: number | ((s: Station) => number)) =>
+  path.map((s, i) => edge(s, typeof d === 'number' ? d : d[i], typeof y === 'number' ? y : y(s)));
  const level = (s: Station) => s[4];
  // Weed below the water, a stone apron, its kerb, then the lane.
  ribbon(k, line(quay, -0.3, -0.75), line(quay, 1.9, -0.18), 0x59653f);
@@ -126,12 +129,17 @@ export function portEastGround(k: Kit) {
   line(quay, 5.8, level),
   concrete
  );
- ribbon(k, line(quay, 5.8, level), line(quay, 13.1, level), 0x85857f, 'asphalt');
+ ribbon(k, line(quay, 5.8, level), line(quay, [9.9, 9.9, 9.9, 9.5, 13.1, 13.1, 13.1], level), 0x85857f, 'asphalt');
  // Retaining wall and the street above it, up to the hotel shelter.
- const wall = [...quay.slice(0, 5), [...at(83, 0), ...N, lane] as Station];
+ // Its first leg turns the corner and stops short of the street and crossing.
+ const wall: Station[] = [
+  [416.5, -105.4, 0.83, -0.57, lane],
+  [...corner, ...N, lane],
+  [...at(83, 0), ...N, lane]
+ ];
  ribbon(k, line(wall, 13, 1), line(wall, 13, street + 0.18), rubble);
  ribbon(k, line(wall, 12.88, street + 0.18), line(wall, 13.4, street + 0.18), concrete);
- ribbon(k, line(wall, 13.35, street + 0.02), line(wall, 24.5, street), 0x8b8a84, 'asphalt');
+ ribbon(k, line(wall, 13.35, street + 0.02), line(wall, [18, 24.5, 24.5], street), 0x8b8a84, 'asphalt');
  ribbon(k, line(west, 0, -0.8), line(west, 0, level), rubble);
  ribbon(
   k,
@@ -207,6 +215,20 @@ export function portEastGround(k: Kit) {
  ribbon(k, slip[0], slip[1], concrete);
 }
 
+// Colours and widths are illustrative. The rows and their gaps are measured.
+const paint = [0xb5483a, 0x3d6f8e, 0xd9a441, 0x5b7f52, 0xc9c3b4, 0x7a4f77, 0x2f5d62, 0xd07a3a, 0x8aa3b0];
+const cabins = (k: Kit, a: XY, b: XY, n: number, z: number) =>
+ front(k, a, b, L => {
+  const w = L / n;
+  for (let i = 0; i < n; i++) {
+   const x = (i + 0.5) * w,
+    h = 2.25 + 0.28 * ((i * 5) % 3);
+   k.box([x, lane + h / 2, z], [w - 0.09, h, 2.5], paint[(i * 4) % 9]);
+   k.box([x, lane + h + 0.06, z + 0.04], [w + 0.03, 0.12, 2.9], [0x9ba0a1, 0xb7b9b5, 0x82888a][i % 3]);
+   k.box([x + (i % 2 ? 0.45 : -0.45), lane + 0.98, z + 1.28], [0.92, 1.9, 0.07], [0xe6dfcd, 0x4a5357, 0xd8c9a2][i % 3]);
+  }
+ });
+
 /** Two rows of young poplars above the wall and the painted cabins below. */
 export function quayRow(k: Kit) {
  for (const d of [18.2, 25.3])
@@ -235,19 +257,8 @@ export function quayRow(k: Kit) {
     );
    }
   }
- // Colours and widths are illustrative. The row and its gaps are measured.
- const paint = [0xb5483a, 0x3d6f8e, 0xd9a441, 0x5b7f52, 0xc9c3b4, 0x7a4f77, 0x2f5d62, 0xd07a3a, 0x8aa3b0];
- front(k, at(48, 0), at(2, 0), L => {
-  const n = 17,
-   w = L / n;
-  for (let i = 0; i < n; i++) {
-   const x = (i + 0.5) * w,
-    h = 2.25 + 0.28 * ((i * 5) % 3);
-   k.box([x, lane + h / 2, -11.7], [w - 0.09, h, 2.5], paint[(i * 4) % 9]);
-   k.box([x, lane + h + 0.06, -11.66], [w + 0.03, 0.12, 2.9], [0x9ba0a1, 0xb7b9b5, 0x82888a][i % 3]);
-   k.box([x + (i % 2 ? 0.45 : -0.45), lane + 0.98, -10.42], [0.92, 1.9, 0.07], [0xe6dfcd, 0x4a5357, 0xd8c9a2][i % 3]);
-  }
- });
+ cabins(k, at(48, 0), at(2, 0), 17, -11.7);
+ cabins(k, [417.5, -98.1], [402, -87.7], 7, -8.7);
 }
 
 // Stone stair with two arched stores under its landing.
