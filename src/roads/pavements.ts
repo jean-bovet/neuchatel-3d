@@ -91,23 +91,13 @@ export class Pavements {
   const end = ends.length;
   // Infer asphalt on uninterrupted runs. Leave short junction returns,
   // steps, walls and custom aprons unchanged.
-  if (end > this.first && ends[end - 1] - starts[this.first + 3] > 15 && this.asphaltRun()) {
+  if (end > this.first && ends[end - 1] - starts[this.first + 3] > 15) {
    for (let i = this.first + 3; i < end; i += 4) {
     starts[i] = -1024 - starts[i];
     ends[i] = -1024 - ends[i];
    }
   }
   this.first = -1;
- }
-
- private asphaltRun() {
-  const p = this.points[0],
-   shape = this.shapes[0];
-  for (let i = this.first; i < p.length; i += 4) {
-   if (!centreFootway(p[i], p[i + 2]) || shape[i + 2] > 120 || shape[i] ** 2 + shape[i + 1] ** 2 < 1e6) return false;
-  }
-  const q = this.points[1];
-  return centreFootway(q[q.length - 4], q[q.length - 2]);
  }
 
  add(x: number, y: number, z: number, along: number, dx: number, dz: number, rise: number, back: number) {
@@ -120,7 +110,8 @@ export class Pavements {
    this.points[1].push(...point);
    this.shapes[0].push(...this.last.shape);
    this.shapes[1].push(...shape);
-  } else if (along >= 0 && rise <= 0.12 && centreFootway(x, z)) this.first = this.points[0].length;
+  } else this.first = this.points[0].length;
+  if (this.first >= 0 && (along < 0 || rise > 0.12 || dx * dx + dz * dz < 1 || !centreFootway(x, z))) this.first = -1;
   this.last = {point, shape};
   this.bounds.expandByPoint(new T.Vector3(x, y - 0.05, z));
   this.bounds.expandByPoint(new T.Vector3(x, y + rise, z));
