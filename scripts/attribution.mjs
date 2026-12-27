@@ -26,8 +26,11 @@ for (const [root, pattern] of [
   if (!pattern.test(name)) continue;
   const path = root + '/' + name;
   // The diagnostics panel, its timing controls, the welcome note and the
-  // feedback form and settings tabs contain no map inputs.
-  if (root === 'src' && /^app\/(performance|firstDraw|switches|settingsTabs|welcome|feedback)\.ts$/.test(name))
+  // feedback form, visibility and sun controls and settings tabs contain no map inputs.
+  if (
+   root === 'src' &&
+   /^app\/(performance|firstDraw|switches|hideControls|sunToggle|settingsTabs|welcome|feedback)\.ts$/.test(name)
+  )
    continue;
   // Rig angles and GPU instancing contain no mapped coordinates.
   if (root === 'src' && /^moving\/(residentPoses|residentRig|crowdBatch)\.ts$/.test(name)) continue;

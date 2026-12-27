@@ -89,11 +89,7 @@ export function createDaylight({
   waterMaterial.uniforms.sunDirection.value.copy(direction);
   waterMaterial.uniforms.lightLevel.value = 0.105 + 0.895 * daylight;
   waterMaterial.uniforms.wind.value = breeze.value = overcast ? 1.8 : 1;
-  const fog = new THREE.Color().setHSL(
-   0.575 - direction.y * 0.016,
-   overcast ? 0.075 : 0.195,
-   0.54 + direction.y * 0.12
-  );
+  const fog = new THREE.Color().setHSL(0.59 - direction.y * 0.012, overcast ? 0.085 : 0.27, 0.56 + direction.y * 0.145);
   const dusk = overcast ? 0 : daylight * (1 - THREE.MathUtils.smoothstep(direction.y, 0.05, 0.41));
   // Warm grazing light and cool sky fill diverge as the sun reaches the ridge.
   ambient.color
@@ -109,14 +105,14 @@ export function createDaylight({
   sun.color.b *= 1 - 0.315 * dusk;
   waterMaterial.uniforms.sunTint.value.copy(sun.color).multiplyScalar(sun.intensity);
   // Retain the blue cast of distant ridges as the horizon warms.
-  fog.lerp(new THREE.Color(0xdf9e86), dusk * 0.82);
-  fog.lerp(new THREE.Color(0x111e32), 1 - daylight);
+  fog.lerp(new THREE.Color(0xffb485), dusk * 0.68);
+  fog.lerp(new THREE.Color(0x192943), 1 - daylight);
   fogLayer.color.copy(fog);
-  // Clear daylight loses about 14% contrast at 1 km, under 0.2% at 100 m.
-  const dayDensity = haze ? 0.00072 : overcast ? 0.00046 : 0.00039;
-  fogLayer.density = THREE.MathUtils.lerp(0.00013, dayDensity, daylight) + dusk * 0.00038;
+  // Clear daylight loses about 19% contrast at 1 km, under 0.3% at 100 m.
+  const dayDensity = haze ? 0.00081 : overcast ? 0.00052 : 0.00046;
+  fogLayer.density = THREE.MathUtils.lerp(0.00019, dayDensity, daylight) + dusk * 0.00029;
   photoSky.veil.value.copy(fog);
-  photoSky.mist.value = (haze ? 0.75 : overcast ? 0.53 : 0.35) * (0.42 + 0.58 * daylight);
+  photoSky.mist.value = (haze ? 0.75 : overcast ? 0.55 : 0.42) * (0.42 + 0.58 * daylight);
   const clockText = new Intl.DateTimeFormat('en-GB', {
    timeZone: 'Europe/Zurich',
    hour: '2-digit',

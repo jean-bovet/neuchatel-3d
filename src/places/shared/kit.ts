@@ -260,7 +260,7 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
      float pores=fract(sin(dot(floor(p*39.),vec3(37.2,93.4,12.6)))*43758.545);
      float stone=smoothstep(.08,.28,diffuseColor.r-diffuseColor.b);
      float visible=1.-smoothstep(.07,.34,length(aa));
-     diffuseColor.rgb*=1.+stone*(visible*((block-.5)*.095-.19*(1.-bed.x*bed.y))
+     diffuseColor.rgb*=1.+stone*(visible*((block-.5)*.135-.24*(1.-bed.x*bed.y)+.036*sin(wall.y*28.+block*3.+sin(wall.x*6.)))
       +.19*(pores-.5)*(1.-smoothstep(.012,.045,length(fwidth(p))))-.035);
     `
    );

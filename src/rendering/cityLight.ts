@@ -53,8 +53,8 @@ export function litGround(material: T.MeshStandardMaterial) {
     #include <emissivemap_fragment>
     if(streetNight>0. && all(greaterThan(streetUV,vec2(0.))) && all(lessThan(streetUV,vec2(1.)))){
       float pool=texture2D(streetField,streetUV).r;
-      vec3 lamp=mix(vec3(.94,.445,.146),vec3(1.,.724,.393),pool);
-      totalEmissiveRadiance+=streetNight*pool*lamp*(.145+diffuseColor.rgb);
+      vec3 lamp=mix(vec3(.97,.486,.182),vec3(1.,.768,.47),pool);
+      totalEmissiveRadiance+=streetNight*pool*lamp*(.175+diffuseColor.rgb);
     }
   `
    );

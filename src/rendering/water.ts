@@ -134,17 +134,19 @@ void main(){
   float a=sin(sand.x+sin(sand.y+time*.88)*1.3+time*.52);
   float b=sin(dot(sand,vec2(.47,.88))+.93*sin(sand.x-time*.73));
   float glint=pow(max(0.,1.-abs(a+b*.74)),9.);
-  base+=sunTint*vec3(.043,.061,.039)*glint*shallows*nearWave*max(0.,sunDirection.y);
+  base+=sunTint*vec3(.063,.089,.052)*glint*shallows*nearWave*max(0.,sunDirection.y);
  }
- float sparkle=pow(max(dot(reflect(-sunDirection,n),v),0.),max(180.,420./(wind*wind)))*.95;
- float mirror=mix(.21,.126,shallows*max(0.,v.y))+.86*fresnel;
+ float sun=max(dot(reflect(-sunDirection,n),v),0.);
+ float sparkle=pow(sun,max(190.,510./(wind*wind)))*1.24+.115*pow(sun,36.);
+ sparkle+=.83*pow(sun,1024.)*nearWave;
+ float mirror=mix(.265,.102,shallows*max(0.,v.y))+.91*fresnel;
  vec3 col=mix(base,reflected,min(.944,mirror))+sunTint*sparkle;
  if(shore<3.2){
   float chop=lakeNoise(q*1.72+time*.24);
   float rim=shore+.42*chop-.19*sin(time*1.76+q.x*.71+q.y*.92);
   float crest=1.-smoothstep(.035,.18+min(.38,footprint),abs(rim-.57));
   float wash=(1.-smoothstep(.2,3.2,shore))*smoothstep(.45,.81,chop);
-  col=mix(col,vec3(.58,.69,.66)*lightLevel,(wash*.2+crest*chop*.32)*nearWave);
+  col=mix(col,vec3(.58,.69,.66)*lightLevel,(wash*.26+crest*chop*.4)*nearWave);
  }
  float haze=0.;
  #ifdef USE_FOG

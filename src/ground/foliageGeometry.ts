@@ -20,7 +20,7 @@ export function leafLight(shader: THREE.WebGLProgramParametersWithUniforms) {
   #if NUM_DIR_LIGHTS == 1
    float back=max(0.,-dot(normal,directLight.direction));
    float towardSun=max(0.,-dot(geometryViewDir,directLight.direction));
-   float through=back*(.084+.18*towardSun*towardSun);
+   float through=back*(.117+.235*towardSun*towardSun);
    reflectedLight.directDiffuse+=diffuseColor.rgb*directLight.color*vec3(1.14,1.,.52)*through;
   #endif`
  );
@@ -141,13 +141,13 @@ export function createLeafTexture(): THREE.CanvasTexture {
     const x = baseX + dx * t + nx * side * (8 + random() * 8),
      y = baseY + dy * t + ny * side * (8 + random() * 8);
     const shade = 182 + Math.round(random() * 64),
-     rotation = Math.atan2(dy, dx) + side * 0.75;
+     rotation = Math.atan2(dy, dx) + side * (0.54 + 0.45 * t);
     context.save();
     context.translate(x, y);
     context.rotate(rotation);
     context.fillStyle = `rgb(${shade},${Math.min(255, shade + 5)},${Math.max(0, shade - 12)})`;
-    const l = 10 + random() * 5,
-     w = 5 + random() * 3;
+    const l = 8 + random() * 8,
+     w = 4 + random() * 4;
     context.beginPath();
     context.moveTo(-l, 0);
     context.bezierCurveTo(-l * 0.41, -w * 1.4, l * 0.34, -w * 0.99, l, 0);
@@ -158,6 +158,11 @@ export function createLeafTexture(): THREE.CanvasTexture {
     context.beginPath();
     context.moveTo(-8, 0);
     context.lineTo(8, 0);
+    for (const i of [-4, 0, 4])
+     for (const sign of [-1, 1]) {
+      context.moveTo(i, 0);
+      context.lineTo(i + 3, sign * w * 0.72);
+     }
     context.stroke();
     context.restore();
    }

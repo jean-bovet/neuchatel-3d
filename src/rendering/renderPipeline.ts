@@ -118,6 +118,14 @@ export function createRenderPipeline(
  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.08, 0.3, 2.5),
   antialias = new SMAAPass(),
   output = new OutputPass();
+ // Grade scene radiance in the existing output pass, before ACES.
+ output.material.fragmentShader = output.material.fragmentShader.replace(
+  'gl_FragColor = texture2D( tDiffuse, vUv );',
+  `$&
+ vec3 c=gl_FragColor.rgb;
+ float y=dot(c,vec3(.2126,.7152,.0722));
+ gl_FragColor.rgb=max(vec3(0.),mix(vec3(y),c,1.055)*mix(vec3(.94,.991,1.065),vec3(1.04,1.01,.966),smoothstep(.04,.82,y)));`
+ );
  composer.addPass(renderPass);
  composer.addPass(ao);
  composer.addPass(bloom);
@@ -215,8 +223,8 @@ export function createRenderPipeline(
  }
  function setNight(value: number) {
   const n = THREE.MathUtils.clamp(value, 0, 1);
-  bloom.strength = THREE.MathUtils.lerp(0.08, 0.23, n);
-  bloom.threshold = THREE.MathUtils.lerp(2.5, 0.9, n);
+  bloom.strength = THREE.MathUtils.lerp(0.085, 0.28, n);
+  bloom.threshold = THREE.MathUtils.lerp(2.18, 0.78, n);
  }
  resize(width, height, pixelRatio);
  function render(moving = false, now = performance.now()) {

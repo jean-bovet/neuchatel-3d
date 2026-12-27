@@ -1133,7 +1133,7 @@ function animate(now: number) {
  const scripted = !!transition || tourInput.checked;
  if (transition) {
   const f = THREE.MathUtils.clamp((now - transition.start) / 2200, 0, 1),
-   s = f * f * (3 - 2 * f);
+   s = f * f * f * (10 + f * (6 * f - 15));
   camera.position.lerpVectors(transition.from, transition.to, s);
   camera.position.y += 4 * s * (1 - s) * transition.arc;
   if (transition.returnAngles && f < 1) {

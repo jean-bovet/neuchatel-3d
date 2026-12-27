@@ -36,11 +36,11 @@ function distantCrown() {
 function scaffold() {
  const stem = new THREE.CylinderGeometry(0.015, 0.025, 0.58, 5, 1, true).translate(0, 0.27, 0);
  const limbs = [0, 1, 2].map(j => {
-  const angle = j * 2.0944,
-   r = 0.14 + 0.022 * j;
+  const angle = j * 2.4,
+   r = 0.127 + 0.034 * j;
   const v = new THREE.Vector3(Math.cos(angle) * r, 0.242 + j * 0.023, Math.sin(angle) * r);
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize());
-  return new THREE.CylinderGeometry(0.005, 0.015, v.length(), 5, 1, true)
+  return new THREE.CylinderGeometry(0.003, 0.014, v.length(), 5, 1, true)
    .applyQuaternion(q)
    .translate(v.x / 2, 0.286 + 0.042 * j + v.y / 2, v.z / 2);
  });
@@ -222,7 +222,9 @@ export function createVegetation(
     '#include <begin_vertex>',
     `#include <begin_vertex>
  #ifdef USE_INSTANCING
- transformed.x+=sin(uFoliageTime*.7+instanceMatrix[3].x*.03+instanceMatrix[3].z*.02)*pow(max(0.,position.y+.6),2.)*.025;
+ float gust=uFoliageTime*.91+dot(instanceMatrix[3].xz,vec2(.056,.034));
+ float tip=pow(max(0.,position.y+.62),2.);
+ transformed.xz+=tip*vec2(.032*sin(gust)+.009*sin(2.7*gust+position.z*5.),.018*sin(gust*.73+position.x));
  #endif`
    );
   leafLight(s);
@@ -303,12 +305,12 @@ export function createVegetation(
   // Use the LiDAR aspect ratio only as a palette cue. Narrow crowns
   // trend towards deeper, cooler greens without assuming evergreen status.
   const narrow = height ? 1 - THREE.MathUtils.smoothstep(radius / height, 0.17, 0.38) : 0;
-  const hue = (kind ? 0.339 : plane ? 0.219 : 0.175) + random() * 0.054 + narrow * 0.061;
+  const hue = (kind ? 0.339 : plane ? 0.219 : 0.164) + random() * 0.077 + narrow * 0.061;
   crown.setColorAt(
    index,
    new THREE.Color().setHSL(
     hue,
-    kind ? 0.31 : 0.32 + random() * 0.23,
+    kind ? 0.31 : 0.36 + random() * 0.24,
     (kind ? 0.135 : plane ? 0.201 : 0.224) + random() * 0.079 - narrow * 0.028
    )
   );

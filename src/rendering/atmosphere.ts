@@ -73,10 +73,10 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
    cb=cb*vec3(.16,.31,.58)/(1.+peakB*1.9);
  }
  vec3 radiance=mix(ca,cb,blend)*intensity;
- float band=exp(-3.8*abs(d.y));
+ float band=exp(-3.35*abs(d.y));
  float forwardGlow=pow(max(0.,dot(d,sunward)),6.);
  vec3 horizon=mix(vec3(.75,.57,.62),vec3(1.38,.58,.21),forwardGlow);
- radiance*=mix(vec3(1.),mix(vec3(.46,.56,.91),horizon,band),dusk);
+ radiance*=mix(vec3(1.),mix(vec3(.41,.52,.89),horizon,band),dusk);
  radiance+=vec3(.37,.105,.035)*forwardGlow*band*dusk;
  float lowSun=exp(-7.*abs(d.y))*dusk;
  radiance=mix(radiance,radiance*vec3(1.12,.715,.448),lowSun);
@@ -84,6 +84,8 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
  // Blend the low sky into the same air colour used for the Jura. Keep
  // the brightest part of the sunset local to the solar azimuth.
  float air=band*band*mist;
+ vec3 scatter=mix(vec3(.062,.115,.21),vec3(.78,.28,.084),dusk);
+ radiance+=scatter*band*pow(max(0.,dot(d,sunward)),18.)*mist;
  radiance=mix(radiance,veil,air*(1.-.6*forwardGlow));
  radiance*=mix(vec3(1.),vec3(.78,.92,1.12),(1.-band)*(1.-forwardGlow)*dusk);
  float peak=max(radiance.r,max(radiance.g,radiance.b));

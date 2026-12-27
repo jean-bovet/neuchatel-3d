@@ -32,6 +32,7 @@ export const stoneFinish = `
  hash+=dot(hash,hash.yzx+33.33);
  float noise=fract((hash.x+hash.y)*hash.z);
  vec2 f=fract(paver);
+ f+=.014*sin(f.yx*7.+noise*16.);
  vec2 inset=smoothstep(vec2(.008),vec2(.033+.019*noise)+da*.53,min(f,1.-f));
  vec3 stoneTone=1.+(1.-smoothstep(.28,1.,length(da)))*((noise-.5)*vec3(.18,.21,.26)
   +.36*(inset.x*inset.y-1.)+.105*(1.-inset.y)*sign(.5-f.y));
