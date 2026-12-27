@@ -2,7 +2,7 @@ import {parcsMessages} from './parcsMessages';
 
 // English keys double as the fallback. Unlisted names (including official
 // place names) pass through unchanged. Startup chooses the document language.
-const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
+export const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
  ...parcsMessages,
  'Main entrance': ['Entrée principale', 'Haupteingang', 'Ingresso principale'],
  'Starting graphics': ['Initialisation graphique', 'Grafik wird gestartet', 'Avvio della grafica'],
@@ -124,6 +124,7 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
  ],
  'Map navigation': ['Navigation sur la carte', 'Kartennavigation', 'Navigazione sulla mappa'],
  'Face north': ['Orienter au nord', 'Nach Norden ausrichten', 'Orienta a nord'],
+ 'North entrance': ['Entrée nord', 'Nordportal', 'Ingresso nord'],
  'View from above': ['Vue de dessus', 'Von oben ansehen', 'Vista dall’alto'],
  'Tilt the map': ['Incliner la carte', 'Karte neigen', 'Inclina la mappa'],
  'Castle hill': ['Colline du Château', 'Schlosshügel', 'Collina del castello'],
@@ -343,6 +344,7 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
  Vélos: ['Vélos', 'Velos', 'Biciclette'],
  Circulation: ['Circulation', 'Verkehr', 'Traffico'],
  Est: ['Est', 'Osten', 'Est'],
+ Ouest: ['Ouest', 'Westen', 'Ovest'],
  Coteaux: ['Coteaux', 'Hänge', 'Pendii'],
  'Du lac au Château': ['Du lac au Château', 'Vom See zum Château', 'Dal lago al castello'],
  'Transept sud': ['Transept sud', 'Südquerhaus', 'Transetto sud'],
@@ -456,6 +458,11 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
   'Zum Beispiel: Hier fehlt die Treppe',
   'Per esempio: qui manca la scalinata'
  ],
+ 'The link to this view may show your position.': [
+  'Le lien vers cette vue peut indiquer votre position.',
+  'Der Link zu dieser Ansicht kann Ihren Standort zeigen.',
+  'Il link a questa vista può indicare la tua posizione.'
+ ],
  'Sent to the author · No account': [
   'Envoyé à l’auteur · Sans compte',
   'Geht an den Autor · Ohne Konto',
@@ -469,6 +476,8 @@ const messages: Record<string, readonly [fr: string, de: string, it: string]> = 
    'Il messaggio, questa immagine e il link a questa vista vanno all’autore del progetto. Sono conservati su Google Cloud a Zurigo ed eliminati dopo sei mesi. Il tuo indirizzo di rete non viene salvato con essi.'
   ],
  Send: ['Envoyer', 'Senden', 'Invia'],
+ 'New version': ['Nouvelle version', 'Neue Version', 'Nuova versione'],
+ Reload: ['Recharger', 'Neu laden', 'Ricarica'],
  Sending: ['Envoi en cours', 'Wird gesendet', 'Invio in corso'],
  'Sending failed. Check your connection and try again.': [
   'L’envoi a échoué. Vérifiez votre connexion et réessayez.',

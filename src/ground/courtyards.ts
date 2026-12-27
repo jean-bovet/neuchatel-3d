@@ -2,6 +2,8 @@ import * as T from 'three';
 import type {CameraGround} from './cameraGround';
 import {litGround} from '../rendering/cityLight';
 import {phone} from '../app/phone';
+import {puryOpen} from '../roads/puryPass';
+import {universityOpen} from '../roads/universityPass';
 
 // The terrain itself fills narrow seams and is the distant level of detail.
 // The mask stores surface type, never photographed shadows or parked cars.
@@ -125,7 +127,7 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
    for (let x = Math.max(-300, cx - radius); x < Math.min(900, cx + radius); x++) {
     const id = (z + 400) * width + x + 300,
      c = cells[id];
-    if (!c) continue;
+    if (!c || puryOpen(x + 0.5, z + 0.5) || universityOpen(x + 0.5, z + 0.5, 0.75)) continue;
     let seed = id + 1;
     const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
     if (c === 1) {

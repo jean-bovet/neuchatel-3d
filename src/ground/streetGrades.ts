@@ -79,6 +79,9 @@ export function indexGrades(roads: Geography['roads']) {
 }
 
 export const hasGrade = (x: number, z: number) => gradeCell(x, z) in cells;
+export function refineCell(x: number, z: number) {
+ cells[gradeCell(x, z)] ??= [];
+}
 export const hasWall = (x: number, z: number) => walled.has(gradeCell(x, z));
 // Level for 5.6 m on either side, or 3.4 m along paths and steps, then back
 // to the ground over 3.4 m. Where streets meet, the nearest one decides. Beside a street over two metres
@@ -89,7 +92,7 @@ export const hasWall = (x: number, z: number) => walled.has(gradeCell(x, z));
 // the leg past a sharp corner is farther along.
 // Distance, level, half width, leg and place along it of each, kept between calls.
 const near: number[] = [];
-const unit = (v: number) => Math.max(0, Math.min(1, v));
+export const unit = (v: number) => Math.max(0, Math.min(1, v));
 export function graded(x: number, z: number, h: number) {
  const legs = cells[gradeCell(x, z)];
  if (!legs) return h;

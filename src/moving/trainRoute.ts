@@ -4,7 +4,7 @@ type Point = Pick<Section, 'x' | 'y' | 'z'>;
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 // Follow only built spans, in increasing easting. Coordinates identify the
-// mapped Vauseyon and eastern portals and the short covered way 1150958137.
+// bend beyond Vauseyon and the Champréveyres tile edge.
 export function itinerary(build: (span: Span) => void, angle: number, axis: number) {
  type Node = {p: Point; next: Node[]; cost: number; prev?: Node};
  const nodes = new Map<string, Node>();
@@ -18,7 +18,6 @@ export function itinerary(build: (span: Span) => void, angle: number, axis: numb
   if (a.x < b.x) node(a).next.push(node(b));
  });
  const get = (key: string) => nodes.get(key)!;
- get('1612.48,-1226.64').next.push(get('1617.65,-1227.83'));
  const platform = (u: number) =>
   node({
    x: 540 + u * Math.cos(angle) + axis * Math.sin(angle),
@@ -28,8 +27,8 @@ export function itinerary(build: (span: Span) => void, angle: number, axis: numb
  const stop = platform(0);
  platform(-105).next.push(stop);
  stop.next.push(platform(105));
- const start = get('-974.23,69.09'),
-  end = get('2965.55,-2028.13');
+ const start = get('-1046.55,215.67'),
+  end = get('2990.00,-2044.84');
  start.cost = 0;
  for (const a of [...nodes.values()].sort((a, b) => a.p.x - b.p.x)) {
   for (const b of a.next) {

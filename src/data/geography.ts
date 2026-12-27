@@ -1,5 +1,6 @@
 import {cityJson} from './cityData';
 import {graded, hasWall, indexGrades} from '../ground/streetGrades';
+import {seyonGrades} from '../roads/seyon';
 import {annexBed, channelBed, channelInset} from '../places/serrieresGrade';
 export const ORIGIN = [2561200, 1204500, 429] as const;
 export interface Geography {
@@ -23,7 +24,7 @@ export async function loadDistricts(
  read = (name: string) => cityJson<TerrainGrid>('/data/' + name + '.json')
 ) {
  channelBed(g.terrain);
- indexGrades(g.roads);
+ indexGrades(seyonGrades(g.roads));
  g.districts = await Promise.all(
   districtNames.map(async name => {
    const tile = await read(name);
@@ -63,6 +64,7 @@ export interface Geography {
   rim?: number[];
   grade?: number[][];
   shelf?: number | (number | null)[];
+  flights?: number[][]; // Stairs with their own levels (citySteps.ts).
   // One width for the whole way, or runs: start, end and width in metres.
   // Measured on lanes between houses, estimated on old town walking streets.
   width?: number | number[][];

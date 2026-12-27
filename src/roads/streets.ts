@@ -6,6 +6,7 @@ import {finishSheet} from '../places/shared/ground';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 import lanes from './lanes.json';
 import {walkWidth} from './paths';
+import {prebarreauPathClear} from './prebarreauPath';
 import {hotelJunction} from '../places/hotelrue-place';
 import {centreSurfaces} from './centralRoads';
 import {type Kit, iron, cream} from '../places/shared/kit';
@@ -98,6 +99,33 @@ function streetDistrict(
    }
    c.stroke();
   }
+ // Stop the round cap of the Prébarreau bridge inside the tunnel.
+ if (aprons) {
+  c.save();
+  c.translate(-342.87, -144.1);
+  c.rotate(-0.188);
+  // Blend the third lane into the junction instead of ending it square.
+  const approach = (w: number, tip: number) => {
+   c.beginPath();
+   c.moveTo(-w, 0);
+   c.lineTo(w, 0);
+   c.lineTo(w, -14);
+   c.lineTo(tip, -23);
+   c.lineTo(-tip, -23);
+   c.lineTo(-w, -14);
+   c.fill();
+  };
+  c.fillStyle = '#bcb5a6';
+  approach(6.95, 5.68);
+  c.fillStyle = '#666968';
+  approach(5.25, 3.32);
+  c.fillStyle = '#e7e1d1';
+  for (const u of [1.56, 1.82]) c.fillRect(u, -14, 0.13, 14);
+  for (const d of [-10, -3]) c.fillRect(-1.83, d, 0.16, 3);
+  c.clearRect(-7, 0, 14, 7);
+  c.restore();
+  prebarreauPathClear(c);
+ }
  return mappedSheet(g, canvas, name, left, north, w, h, 4);
 }
 export function terreaux(g: Geography) {

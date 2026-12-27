@@ -1,5 +1,16 @@
 /* Both share the pill look of the Sun button in destinations.css. */
 #locate{min-width:46px;padding:0;justify-content:center}
+#look-around{width:46px;height:46px;display:grid;place-items:center;padding:0;border-radius:50%;color:#eed4a3;background:#10272df2;border:1px solid #ffffff26;pointer-events:auto;box-shadow:0 3px 12px #07161940}
+#look-around:hover,#look-around[aria-pressed=true],#look-around[aria-busy=true]{border-color:#eed4a3;background:#31494d}
+#look-around[aria-pressed=true] svg{display:none}
+#look-around[aria-pressed=true]::after{content:"×";font:26px/1 system-ui}
+.controls:has(#sun-toggle[aria-expanded=true]) #location-status{display:none}
+body:not(:has(#startup)) #look-around.suggested{animation:look-hint 4s ease-out}
+@keyframes look-hint{
+ 0%,80%{color:#10272d;background:#eed4a3;box-shadow:0 0 0 3px #fff9,0 3px 12px #07161940}
+}
+@media(max-width:380px){.controls .view-actions{gap:5px}.controls #browse-places,.controls #sun-toggle{padding:0 10px}}
+#locate[aria-pressed=true]{border-color:#eed4a3;background:#31494d}
 #location-status{
  position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50%;width:max-content;max-width:94vw;
  padding:11px 18px;text-align:center;pointer-events:none

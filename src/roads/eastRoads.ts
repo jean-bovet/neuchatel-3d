@@ -12,8 +12,24 @@ const paired = [
  1314965756, 1314965757, 743135844, 1314965755, 1314965765, 1314965766, 1314965767, 1318436541, 33142159, 72475519
 ];
 
-// The four axes beside the covered parking cross a terrain crease.
-export const littoral = new Set([29247663, 948727029, 948727030, 948727031]);
+const parking = [29247663, 948727029, 948727030, 948727031];
+
+// Sample the crown as well as both edges where the ground breaks across
+// an undivided carriageway. These ways already have no pavement or paint.
+export const littoral = new Set([
+ // Covered parking
+ ...parking,
+ // Route des Falaises, including the east arm of the western circle
+ 37299711,
+ 147519419,
+ 866753919,
+ // The motorway link that joins the lanes before the Nid-du-Crô underpass
+ 32520979,
+ // Pierre-à-Bot and Puits-Godet
+ 37300808,
+ 694340507,
+ 694341694
+]);
 
 // Keep the asphalt connections at the edges of the painted junction and
 // the church block. Their wider custom surfaces supply the visible kerbs.
@@ -28,7 +44,7 @@ const inset = [
  1166227665,
  1166227666,
  1245038652,
- ...littoral,
+ ...parking,
  32538647
 ];
 

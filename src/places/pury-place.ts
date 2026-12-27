@@ -3,16 +3,22 @@ import {type Kit, type Place, type XY, iron, stone} from './shared/kit';
 import {strip, walk} from './shared/ground';
 import {platform} from './puryPlatforms';
 import {puryLane} from '../roads/centralRoads';
-export const place: Place = {draw: pury};
+import {gradePury} from '../roads/puryPass';
+// Level the ground around the subway openings before any place measures it.
+export const place: Place = {draw: pury, grade: g => gradePury(g.coreTerrain!)};
 function pury(k: Kit) {
  const road = 0x757471,
   pale = 0xc2b8a7;
  // Fill to the shop thresholds on both sides of the pavilion.
- strip(k, [46, 4], [60, 91], 57, 0x998f81, 0.212);
+ // Keep the west edge of the forecourt clear of the subway ramp.
+ strip(k, [46, 4], [53.6, 51.23], 57, 0x998f81, 0.212);
+ strip(k, [62.65, 49.94], [64.3, 60.2], 38.7, 0x998f81, 0.212);
+ strip(k, [63.15, 60.2], [67.9, 89.73], 41, 0x998f81, 0.212);
+ strip(k, [38, 81], [39.6, 94.3], 13, 0x998f81, 0.212);
  strip(k, [62, 6], [86, 86], 10.8, 0xb1a796, 0.246);
- strip(k, [50, 14], [52, 64], 24, 0xa59d90, 0.236);
- for (let i = 0; i < 7; i++) strip(k, [40 + i * 3.45, 18], [41 + i * 3.45, 63], 0.16, pale, 0.27);
- for (let i = 0; i < 11; i++) strip(k, [40, 20 + i * 4], [62, 19 + i * 4], 0.17, pale, 0.28);
+ strip(k, [50, 14], [51.6, 54], 24, 0xa59d90, 0.236);
+ for (let i = 0; i < 7; i++) strip(k, [40 + i * 3.45, 18], [41 + i * 3.45, i < 2 ? 53 : 63], 0.16, pale, 0.27);
+ for (let i = 0; i < 11; i++) strip(k, [i > 8 ? 45 : 40, 20 + i * 4], [62, 19 + i * 4], 0.17, pale, 0.28);
  for (const d of [-1, 1]) strip(k, [62 + d * 0.15, 8], [75 + d * 0.15, 56], 0.107, 0x645d54, 0.266);
  walk(k, puryLane, 9, road, 0.29, 'asphalt');
  walk(
@@ -93,14 +99,14 @@ function pury(k: Kit) {
   [61, 81, 5.3],
   [32, 84, 3],
   [71, 84, 3],
-  [30, 72, 2.1],
+  [39, 70, 2.1], // Approximate bed east of the curved walk on SWISSIMAGE.
   [66, 68, 2.9]
  ])
   k.trees.push([x, z, r]);
- strip(k, [35, 82], [40, 63], 5, 0x628044, 0.36);
+ strip(k, [39, 82], [44, 63], 5, 0x628044, 0.36);
  for (const x of [36, 55]) strip(k, [x, 81], [x + 12, 80.6], 6, 0x577441, 0.34);
  strip(k, [51, 87], [51, 73], 5, pale, 0.29);
- for (const x of [42, 61]) k.bench(x, k.height(x, 72) + 0.23, 72, x === 42 ? 1.57 : -1.57);
+ for (const x of [46, 61]) k.bench(x, k.height(x, 72) + 0.23, 72, x === 46 ? 1.57 : -1.57);
  strip(k, [68, 82], [65, 62], 6, 0x647d40, 0.32);
  const y = k.height(51, 71) + 0.22;
  k.at([51, y, 71], Math.PI, () => {

@@ -1,28 +1,95 @@
 # Progress
 
-Written by a script on 24 December 2026 from the street checklist, the GitHub issues, What's new and the performance budgets. Do not edit it by hand: change the source, then run `npm run progress`.
+Written by a script on 27 December 2026 from the street checklist, the GitHub issues, What's new and the performance budgets. Do not edit it by hand: change the source, then run `npm run progress`.
 
 | | |
 | --- | --- |
-| Streets, places and areas checked | **213 of 330** in the model · ██████░░░░ 65% |
-| Issues | **9 open**, 69 closed |
-| Improvements shipped | **40** on the What's new page |
+| Streets, places and areas checked | **235 of 334** in the model · ███████░░░ 70% |
+| Issues | **71 open**, 80 closed |
+| Improvements shipped | **114** on the What's new page |
 
 ## Open work
 
-### Under way (2)
+### Every box ticked, waiting for review or landing (3)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
-| [#70](https://github.com/jean-bovet/neuchatel-3d/issues/70) Audit Neuchâtel streets and fix the La Boine railway underpass | 5 of 7 | open to anyone | 24 December 2026 |
-| [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 1 of 5 | open to anyone | 24 December 2026 |
+| [#148](https://github.com/jean-bovet/neuchatel-3d/issues/148) Reduce conflicts between photographed shadows and the moving sun | 4 of 4 | open to anyone | 27 December 2026 |
+| [#90](https://github.com/jean-bovet/neuchatel-3d/issues/90) A page left open across a publish: the feedback form does not open, trains and pedestrians go missing | 3 of 3 | open to anyone | 26 December 2026 |
+| [#86](https://github.com/jean-bovet/neuchatel-3d/issues/86) Welcome message on first visit, and a feedback button with an annotated picture | 7 of 7 | open to anyone | 26 December 2026 |
 
-### Not started (7)
+### Under way (38)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
+| [#89](https://github.com/jean-bovet/neuchatel-3d/issues/89) Location button: stand in the street and look around with the phone | 7 of 9 | open to anyone | 27 December 2026 |
+| [#70](https://github.com/jean-bovet/neuchatel-3d/issues/70) Audit Neuchâtel streets and fix the La Boine railway underpass | 5 of 7 | open to anyone | 27 December 2026 |
+| [#129](https://github.com/jean-bovet/neuchatel-3d/issues/129) Tunnel review · Chemin de la Source woodland underpass | 2 of 3 | open to anyone | 27 December 2026 |
+| [#128](https://github.com/jean-bovet/neuchatel-3d/issues/128) Tunnel review · Prébarreau footway under Rue de l’Écluse | 2 of 3 | open to anyone | 27 December 2026 |
+| [#127](https://github.com/jean-bovet/neuchatel-3d/issues/127) Tunnel review · Casse-Bras railway steps towards Valangines | 2 of 3 | open to anyone | 27 December 2026 |
+| [#126](https://github.com/jean-bovet/neuchatel-3d/issues/126) Tunnel review · Favarge path under Avenue du Vignoble | 2 of 3 | open to anyone | 27 December 2026 |
+| [#125](https://github.com/jean-bovet/neuchatel-3d/issues/125) Tunnel review · Gare de Neuchâtel western subway towards Sablons | 2 of 3 | open to anyone | 27 December 2026 |
+| [#124](https://github.com/jean-bovet/neuchatel-3d/issues/124) Tunnel review · Falaises to Saars pedestrian underpass | 2 of 3 | open to anyone | 27 December 2026 |
+| [#123](https://github.com/jean-bovet/neuchatel-3d/issues/123) Tunnel review · Gare de Neuchâtel main pedestrian subway and platform access | 2 of 3 | open to anyone | 27 December 2026 |
+| [#122](https://github.com/jean-bovet/neuchatel-3d/issues/122) Tunnel review · Rue des Poudrières pedestrian underpass | 2 of 3 | open to anyone | 27 December 2026 |
+| [#121](https://github.com/jean-bovet/neuchatel-3d/issues/121) Tunnel review · Université pedestrian subway near Rue Coulon | 2 of 3 | open to anyone | 27 December 2026 |
+| [#120](https://github.com/jean-bovet/neuchatel-3d/issues/120) Tunnel review · Chemin du Châble steps under the railway | 2 of 3 | open to anyone | 27 December 2026 |
+| [#119](https://github.com/jean-bovet/neuchatel-3d/issues/119) Tunnel review · Place Pury pedestrian subway | 2 of 3 | open to anyone | 27 December 2026 |
+| [#118](https://github.com/jean-bovet/neuchatel-3d/issues/118) Tunnel review · Maillefer to Amandiers steps under the railway | 2 of 3 | open to anyone | 27 December 2026 |
+| [#117](https://github.com/jean-bovet/neuchatel-3d/issues/117) Tunnel review · Paul-Bouvier pedestrian railway crossing | 2 of 3 | open to anyone | 27 December 2026 |
+| [#116](https://github.com/jean-bovet/neuchatel-3d/issues/116) Tunnel review · Matthias-Hipp pedestrian railway crossing | 2 of 3 | open to anyone | 27 December 2026 |
+| [#115](https://github.com/jean-bovet/neuchatel-3d/issues/115) Tunnel review · Ravines-Dessus to Pierre-de-Vingle railway passage | 2 of 3 | open to anyone | 27 December 2026 |
+| [#114](https://github.com/jean-bovet/neuchatel-3d/issues/114) Tunnel review · Escalier de l’Immobilière railway passage | 2 of 3 | open to anyone | 27 December 2026 |
+| [#113](https://github.com/jean-bovet/neuchatel-3d/issues/113) Tunnel review · Monruz short slip-road underpass | 2 of 3 | open to anyone | 27 December 2026 |
+| [#112](https://github.com/jean-bovet/neuchatel-3d/issues/112) Tunnel review · Monruz short A5 mainline underpass | 2 of 3 | open to anyone | 27 December 2026 |
+| [#111](https://github.com/jean-bovet/neuchatel-3d/issues/111) Tunnel review · Falaises roundabout short merging lanes | 2 of 3 | open to anyone | 27 December 2026 |
+| [#110](https://github.com/jean-bovet/neuchatel-3d/issues/110) Tunnel review · Port-Roulant short motorway cover | 2 of 3 | open to anyone | 27 December 2026 |
+| [#109](https://github.com/jean-bovet/neuchatel-3d/issues/109) Tunnel review · Falaises short A5 crossing near Nid-du-Crô | 2 of 3 | open to anyone | 27 December 2026 |
+| [#108](https://github.com/jean-bovet/neuchatel-3d/issues/108) Tunnel review · Champ-Coco short covered slip road | 2 of 3 | open to anyone | 27 December 2026 |
+| [#107](https://github.com/jean-bovet/neuchatel-3d/issues/107) Tunnel review · Nid-du-Crô curved slip road under Route des Falaises | 2 of 3 | open to anyone | 27 December 2026 |
+| [#106](https://github.com/jean-bovet/neuchatel-3d/issues/106) Tunnel review · Champ-Coco ramps into the A5 underground junction | 2 of 3 | open to anyone | 27 December 2026 |
+| [#105](https://github.com/jean-bovet/neuchatel-3d/issues/105) Tunnel review · A5 covered carriageways between Falaises and Monruz | 2 of 3 | open to anyone | 27 December 2026 |
+| [#104](https://github.com/jean-bovet/neuchatel-3d/issues/104) Tunnel review · A5 Tunnel Est towards Nid-du-Crô | 2 of 3 | open to anyone | 27 December 2026 |
+| [#103](https://github.com/jean-bovet/neuchatel-3d/issues/103) Tunnel review · A5 Tunnel Ouest from Port-Roulant to the underground junction | 2 of 3 | open to anyone | 27 December 2026 |
+| [#102](https://github.com/jean-bovet/neuchatel-3d/issues/102) Tunnel review · A5 Vauseyon crossing from Rue des Poudrières towards Champ-Coco | 2 of 3 | open to anyone | 27 December 2026 |
+| [#101](https://github.com/jean-bovet/neuchatel-3d/issues/101) Tunnel review · Quai Jeanrenaud covered road at Serrières | 2 of 3 | open to anyone | 27 December 2026 |
+| [#100](https://github.com/jean-bovet/neuchatel-3d/issues/100) Tunnel review · A5 Serrières twin bores | 2 of 3 | open to anyone | 27 December 2026 |
+| [#99](https://github.com/jean-bovet/neuchatel-3d/issues/99) Tunnel review · Tunnel des Gorges du Seyon | 2 of 3 | open to anyone | 27 December 2026 |
+| [#97](https://github.com/jean-bovet/neuchatel-3d/issues/97) Tunnel review · Chemin des Mulets lower railway crossing | 2 of 3 | open to anyone | 27 December 2026 |
+| [#96](https://github.com/jean-bovet/neuchatel-3d/issues/96) Tunnel review · Champréveyres railway tunnel near Rue de la Dîme | 2 of 3 | open to anyone | 27 December 2026 |
+| [#95](https://github.com/jean-bovet/neuchatel-3d/issues/95) Tunnel review · Gibet railway tunnel | 2 of 3 | open to anyone | 27 December 2026 |
+| [#94](https://github.com/jean-bovet/neuchatel-3d/issues/94) Tunnel review · Vauseyon railway twin tracks near Chemin de la Caille | 2 of 3 | open to anyone | 27 December 2026 |
+| [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 2 of 5 | open to anyone | 25 December 2026 |
+
+### Not started (30)
+
+| Issue | Steps done | Who | Last change |
+| --- | --- | --- | --- |
+| [#153](https://github.com/jean-bovet/neuchatel-3d/issues/153) Keep neighbouring trees unchanged when editing district and landmark planting | 0 of 4 | open to anyone | 27 December 2026 |
+| [#152](https://github.com/jean-bovet/neuchatel-3d/issues/152) Check all surveyed roofs for degenerate triangles, reversed faces and gaps | 0 of 3 | open to anyone | 27 December 2026 |
+| [#151](https://github.com/jean-bovet/neuchatel-3d/issues/151) Test shader bevels on building corners and roof edges | 0 of 4 | open to anyone | 27 December 2026 |
+| [#150](https://github.com/jean-bovet/neuchatel-3d/issues/150) Generate a citywide diagnostic map before rendering | 0 of 3 | open to anyone | 27 December 2026 |
+| [#149](https://github.com/jean-bovet/neuchatel-3d/issues/149) Give nearby façades depth with selective balconies, window recesses and cornices | 0 of 4 | open to anyone | 27 December 2026 |
+| [#147](https://github.com/jean-bovet/neuchatel-3d/issues/147) Centre-ville · Match asphalt, footways and kerbs to street photographs | 0 of 4 | open to anyone | 27 December 2026 |
+| [#146](https://github.com/jean-bovet/neuchatel-3d/issues/146) Centre-ville · Rebuild the visible layout of crossroads and crossings from photographs | 0 of 4 | open to anyone | 27 December 2026 |
+| [#145](https://github.com/jean-bovet/neuchatel-3d/issues/145) Centre-ville · Match old-town paving and stone lanes to photographs | 0 of 4 | open to anyone | 27 December 2026 |
+| [#144](https://github.com/jean-bovet/neuchatel-3d/issues/144) Tunnel review · Mater-Haut path connection near Chemin de l’Abbaye | 0 of 3 | open to anyone | 27 December 2026 |
+| [#143](https://github.com/jean-bovet/neuchatel-3d/issues/143) Tunnel review · Short passage by Rue de la Collégiale and Escalier du Château | 0 of 3 | open to anyone | 27 December 2026 |
+| [#142](https://github.com/jean-bovet/neuchatel-3d/issues/142) Tunnel review · Rue de Maillefer service passage near Rue des Amandiers | 0 of 3 | open to anyone | 27 December 2026 |
+| [#141](https://github.com/jean-bovet/neuchatel-3d/issues/141) Tunnel review · Sentier du Donjon area covered footway near Rue du Château | 0 of 3 | open to anyone | 27 December 2026 |
+| [#140](https://github.com/jean-bovet/neuchatel-3d/issues/140) Tunnel review · Rue du Château footway towards Évole | 0 of 3 | open to anyone | 27 December 2026 |
+| [#139](https://github.com/jean-bovet/neuchatel-3d/issues/139) Tunnel review · Foot passage near Rue de l’Hôpital and Rue des Poteaux | 0 of 3 | open to anyone | 27 December 2026 |
+| [#138](https://github.com/jean-bovet/neuchatel-3d/issues/138) Tunnel review · Rue des Usines foot passage by Passage du Temple | 0 of 3 | open to anyone | 27 December 2026 |
+| [#137](https://github.com/jean-bovet/neuchatel-3d/issues/137) Tunnel review · Passage Max-Meuron covered pedestrian route | 0 of 3 | open to anyone | 27 December 2026 |
+| [#136](https://github.com/jean-bovet/neuchatel-3d/issues/136) Tunnel review · Place des Halles passage towards Rue de Flandres | 0 of 3 | open to anyone | 27 December 2026 |
+| [#135](https://github.com/jean-bovet/neuchatel-3d/issues/135) Tunnel review · Passage des Corbets between Rue du Trésor and Rue Fleury | 0 of 3 | open to anyone | 27 December 2026 |
+| [#134](https://github.com/jean-bovet/neuchatel-3d/issues/134) Tunnel review · Passage Marval covered bend | 0 of 3 | open to anyone | 27 December 2026 |
+| [#132](https://github.com/jean-bovet/neuchatel-3d/issues/132) Tunnel review · Évole steps to Quai Louis-Perrier | 0 of 3 | open to anyone | 27 December 2026 |
+| [#131](https://github.com/jean-bovet/neuchatel-3d/issues/131) Tunnel review · Rue du Tertre short foot passage | 0 of 3 | open to anyone | 27 December 2026 |
+| [#130](https://github.com/jean-bovet/neuchatel-3d/issues/130) Tunnel review · Serrières foot tunnel near Rue Martenet and Quai Jeanrenaud | 0 of 3 | open to anyone | 27 December 2026 |
+| [#92](https://github.com/jean-bovet/neuchatel-3d/issues/92) Feedback sent after Go to my location has no link to the view 🐞 | 0 of 2 | open to anyone | 27 December 2026 |
 | [#76](https://github.com/jean-bovet/neuchatel-3d/issues/76) Memory experiments needing a visual comparison | 0 of 3 | open to anyone | 24 December 2026 |
-| [#71](https://github.com/jean-bovet/neuchatel-3d/issues/71) Review the streets in the centre of Neuchâtel | 0 of 5 | @noambovet | 24 December 2026 |
+| [#71](https://github.com/jean-bovet/neuchatel-3d/issues/71) Review the streets in the centre of Neuchâtel | 0 of 5 | @noambovet | 27 December 2026 |
 | [#34](https://github.com/jean-bovet/neuchatel-3d/issues/34) Landmark scalability P5 · Track performance and optimise measured bottlenecks | 0 of 5 | open to anyone | 17 December 2026 |
 | [#33](https://github.com/jean-bovet/neuchatel-3d/issues/33) Landmark scalability P4 · Expand proven landmark loading across the city | 0 of 4 | open to anyone | 17 December 2026 |
 | [#32](https://github.com/jean-bovet/neuchatel-3d/issues/32) Landmark scalability P3 · Select landmark detail by visible screen size | 0 of 4 | open to anyone | 24 December 2026 |
@@ -37,91 +104,96 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 
 | Locality | Checked | Still to review | Not in the model | Progress |
 | --- | ---: | ---: | ---: | --- |
-| Neuchâtel | 182 | 92 | 16 | ███████░░░ 66% |
-| Peseux | 29 | 3 | 17 | █████████░ 91% |
+| Neuchâtel | 201 | 77 | 12 | ███████░░░ 72% |
+| Peseux | 31 | 1 | 17 | ██████████ 97% |
 | Corcelles NE | 0 | 4 | 44 | ░░░░░░░░░░ 0% |
 | Cormondrèche | 0 | 2 | 17 | ░░░░░░░░░░ 0% |
 | Chaumont | 1 | 4 | 12 | ██░░░░░░░░ 20% |
-| Valangin | 1 | 12 | 4 | █░░░░░░░░░ 8% |
+| Valangin | 2 | 11 | 4 | ██░░░░░░░░ 15% |
 | Hauterive NE | 0 | 0 | 1 | ░░░░░░░░░░ 0% |
 | Montmollin | 0 | 0 | 1 | ░░░░░░░░░░ 0% |
-| **All** | 213 | 117 | 112 | ██████░░░░ 65% |
+| **All** | 235 | 99 | 108 | ███████░░░ 70% |
 
 “Not in the model” means the viewer has no road of that name: the street lies outside the model or its name needs checking. The progress bar leaves those out.
 
 <details>
-<summary>Started, not finished (48)</summary>
+<summary>Started, not finished (53)</summary>
 
-- **Avenue de la Gare** (Neuchâtel): Checked the crossing and uphill bend. Review side streets at the station.
+- **Avenue de la Gare** (Neuchâtel): Checked the crossing and uphill bend. Review side streets at the station. Adjusted the Sablons markings.
 - **Avenue des Alpes** (Neuchâtel): Followed the survey west of the centre. The last 130 m towards it are up to 2.1 m off.
-- **Avenue du Premier-Mars** (Neuchâtel): Checked the central crossing and median. Verify the outer junctions.
-- **Chemin de Bel-Air** (Neuchâtel): Levelled the bend and the lower lane. The footpath is up to 3.5 m off. Levelling the path brought no visible gain.
-- **Chemin de Chantemerle** (Corcelles NE): No street of this name lies here on the map. The one near Bellevaux is levelled.
-- **Chemin de la Caille** (Neuchâtel): Separated upper road from Rue de Grise-Pierre. The upper bend and the stretch beside the railway follow the survey. Where the tracks are 5 m away, 30 m of its lower edge are still cut.
-- **Chemin des Grands Ras** (Valangin): Followed the survey where it exists. The northwest end still tilts.
-- **Chemin des Grands-Pins** (Neuchâtel): Supported the two carriageways. Check the four pedestrian and step links.
-- **Chemin des Jardinets** (Peseux): The lane is within 0.5 m of the survey. Buildings still stand over the pavement.
+- **Avenue du Premier-Mars** (Neuchâtel): Checked the central crossing and median. Split the western zebra at Pierre-à-Mazel and painted the splitter outline. Check the full-width refuge and outer junctions.
 - **Chemin des Pavés** (Neuchâtel): Improved the steep approach. Review the remaining cross slope.
-- **Chemin des Perrolets-St-Jean** (Neuchâtel): Cleared both mapped Perrolets-Saint-Jean stretches. Check the long bank. Mapped as Chemin des Perrolets-Saint-Jean.
-- **Chemin des Vignes** (Corcelles NE): No street of this name lies here on the map. The one at the eastern edge is up to 0.6 m off.
-- **Chemin du Bois-du-Foux** (Neuchâtel): Mapped as Chemin du Bois-de-Foux.
-- **Chemin du Châble** (Neuchâtel): Followed the survey on most of it. 60 m are still more than 0.5 m off, up to 4.3 m.
-- **Chemin du Coq** (Neuchâtel): Uncovered the track. The last metres at the model edge still tilt; two sections are outside it.
-- **Chemin du Réservoir** (Chaumont): No street of this name lies here on the map. The one near Peseux is uncovered.
-- **Escalier du Soleil** (Neuchâtel): Uncovered the steps. The landing between the flights is still ragged after two more attempts.
-- **Escalier du Suchiez** (Neuchâtel): Measured, not changed: up to 1.7 m off. Levelling the steps brought no visible gain.
-- **Grand'Rue** (Cormondrèche): No street of this name lies here on the map. The one near Corcelles follows the survey.
+- **Croix-du-Marché** (Neuchâtel): Inside the model, in the centre at local (24, −149). No road carries the name: it is the crossing of Rue de l'Hôpital and Rue du Seyon, drawn as those two streets.
+- **Escalier du Château** (Neuchâtel): Checked part of the lower approach. Verify the upper return and both landings.
+- **Faubourg du Lac** (Neuchâtel): Adjusted the Orangerie crossing and aligned Vaucher with its footway. Verify the Vaucher stripes and remaining junctions.
 - **Grand-Rue** (Neuchâtel): Mapped in the centre as Grand Rue.
 - **Passage Marval** (Neuchâtel): Check the covered gallery against building openings before editing.
 - **Passage des Arbalétriers** (Neuchâtel): Mapped in the centre as Passages des Arbalétriers.
-- **Passage des Deurres** (Peseux): Followed the survey on most of it. 24 m are still more than 0.5 m off, up to 3.1 m.
-- **Passage des Gerles** (Neuchâtel): Followed the survey on most of it. 14 m are still more than 0.5 m off, up to 0.7 m.
-- **Passage du Temple** (Neuchâtel): Measured, not changed: up to 0.7 m off.
+- **Quai Léopold-Robert** (Neuchâtel): Reviewed the asphalt footways between junctions. Check both ends.
 - **Quai Philippe-Godet** (Neuchâtel): Checked the lane by the tracks. Follow the waterfront to the far junction.
-- **Quai Philippe-Suchard** (Neuchâtel): Followed the survey on most of it. 34 m are still more than 0.5 m off, up to 1.1 m.
-- **Quai Robert-Comtesse** (Neuchâtel): Followed the survey on the eastern street. Check the section entering the centre.
-- **Route des Gouttes-d'Or** (Neuchâtel): Improved two sections named Route des Gouttes d'Or. Check remaining intrusions. Mapped as Route des Gouttes d'Or.
-- **Route des Longschamps** (Neuchâtel): Followed the survey at the west end. The part along the model edge is up to 1.4 m off.
+- **Quai du Port** (Neuchâtel): Check the raised bank near (312, −44) and identify the surfaces of the three service ways.
 - **Rue Arnold-Guyot** (Neuchâtel): Improved the slope below the houses. Check the bend.
-- **Rue Caselle** (Neuchâtel): Followed the survey. The footpath below shows broken paving.
 - **Rue Charles-Knapp** (Neuchâtel): Connected the lane to Pertuis-du-Sault. Check the upper bank.
-- **Rue de l'Eglise** (Neuchâtel): Mapped as Rue de l'Église, just east of the centre.
+- **Rue Fleury** (Neuchâtel): Widened the paved surface. Check the grade along both edges.
 - **Rue de l'Evole** (Neuchâtel): Followed the survey on most of it. 18 m are still more than 0.5 m off, up to 0.9 m.
-- **Rue de la Chapelle** (Corcelles NE): No street of this name lies here on the map. The mapped one, 1.7 km away, is fine.
+- **Rue de l'Hôpital** (Neuchâtel): Matched bands and channels west to Croix-du-Marché. Check Grand-Rue, Trésor and the eastern asphalt transition.
 - **Rue de la Main** (Neuchâtel): Supported the approach from Évole. Recheck the tree cover.
-- **Rue des Messeillers** (Neuchâtel): Followed the survey on most of it. 16 m are still more than 0.5 m off, up to 0.7 m.
-- **Rue des Usines** (Neuchâtel): Followed the survey on the street and back lanes. A short footway at the passage is 0.9 m off.
-- **Rue du Château** (Cormondrèche): No way of this name lies in Cormondrèche on the map.
-- **Rue du Pommier** (Neuchâtel): Improved both stretches. Check the narrow lane near the church.
+- **Rue de la Treille** (Neuchâtel): Pale bands along the shopfronts. Check the raised edge at Bassin separately.
+- **Rue des Chavannes** (Neuchâtel): Checked the painted incline and stepped sides. Verify upper landings and junction.
+- **Rue des Messeillers** (Neuchâtel): Followed the survey on most of it. 16 m of the service road are still more than 0.5 m off, up to 0.7 m, near local (−986, −996). They lie within 10 m of the centre grid, where no street grade may go, and nothing shows in the picture: for the centre review (#71) or to accept. The 4 m with no surface is where the footway stops at that road.
+- **Rue des Moulins** (Neuchâtel): Trimmed the asphalt approach. Crossbands turn around the upper bend beside the central channel. Verify the upper finish and passage.
+- **Rue du Bassin** (Neuchâtel): Added bands towards Saint-Honoré. Check southern continuation and the Treille lip.
+- **Rue du Coq-d'Inde** (Neuchâtel): Smaller dark setts between existing drains. Check the square edges towards Pommier.
+- **Rue du Neubourg** (Neuchâtel): Widened the paved surface. Check the uphill connection.
+- **Rue du Pommier** (Neuchâtel): Improved both stretches. Checked the court frontage. Review the narrow lane near the church and connecting stairs.
 - **Rue du Roc** (Neuchâtel): Cleared the asphalt. Check the high wall beside the street.
+- **Rue du Seyon** (Neuchâtel): Extended paving and both drains uphill. Crossbands continue through Croix-du-Marché. Check the Écluse end, junction and grades on site.
 - **Ruelle Bellevaux** (Neuchâtel): Check the sharp change in grade at the bend.
-- **Ruelle Bonhomme** (Neuchâtel): Followed the survey on the lower part. The path is still broken beside Rue de Maillefer, and up to 5.3 m off above it.
+- **Ruelle des Chaudronniers** (Neuchâtel): Adjusted paving on way 31133083. The second way still needs review.
 - **Ruelle du Fornel** (Neuchâtel): Four edge samples barely intersect the ground by the junction.
-- **Espace Tilo-Frey** (Neuchâtel): Followed the survey on most of it. 32 m are still more than 0.5 m off, up to 0.9 m.
+- **Espace Tilo-Frey** (Neuchâtel): 40 m differ from the survey by more than 0.5 m, up to 0.94 m below at (1011.5, -359.1). No burial, tilt or gaps detected.
+- **Esplanade du Mont-Blanc** (Neuchâtel): In the centre.
+- **Place Alexis-Marie-Piaget** (Neuchâtel): In the centre.
+- **Place Blaise-Cendrars** (Neuchâtel): In the centre.
+- **Place Coquillon** (Neuchâtel): In the centre.
+- **Place Gérard-Bauer** (Neuchâtel): In the centre.
 - **Place Numa-Droz** (Neuchâtel): Checked the main junction from above. Verify the turning lanes.
+- **Place Pury** (Neuchâtel): Reviewed asphalt edges, the bus standing area and gutters. Fitted both crossings at the bus exit. Moved the misplaced tree into the nearby bed at an estimated position. Check platform joins and the refuge.
+- **Place de la Fontaine** (Peseux): No road of its own. Near Rue de la Chapelle and Rue du Lac at (-2975, 350).
+- **Place de la Gare** (Neuchâtel): In the centre.
+- **Place des Halles** (Neuchâtel): In the centre. Curved grey setts and quay crossing pairs. Check the market threshold and refuge ends.
+- **Place du Douze-Septembre** (Neuchâtel): In the centre.
+- **Place du Grand-Mazel** (Neuchâtel): In the centre.
+- **Place du Port** (Neuchâtel): In the centre.
 - **Place du Tertre** (Neuchâtel): Lane connects. A building above the bend lacks ground support.
+- **Domaine de Champréveyres** (Hauterive NE): No road of its own. Near Rue de Champréveyres and Route de Champréveyres at (2971, -2004).
+- **La Cernia** (Neuchâtel): No road of its own. Near Route de Fenin and Route des Plaines-Roches at (-1746, -1778).
+- **Place Agota-Kristof** (Neuchâtel): In the centre.
+- **Place de l'Escargot** (Neuchâtel): No road of its own. On Rue de Bourgogne near Rue des Draizes at (-2115, 122).
+- **Port de Serrières** (Neuchâtel): No road of its own. Near Quai Jeanrenaud and Chaussée Isabelle-de-Charrière at (-1962, 1056).
+- **Station de Vauseyon** (Neuchâtel): In the centre.
 
 </details>
 
 ## Recently shipped
 
+- **27 December 2026**: Grands-Pins steps, Chemin de Maujobia junction, Rue du Stand junction, Chemin Gabriel junction, Cadolles junction, Tree shade, Pury underpass, Station subway, Station west subway, Université subway, Chemin de la Favarge slope, Trees at Desor and Pury, Place Pury bus lane, Old town paving, City centre crossings, Centre asphalt footways, Casse-Bras footbridge, Poudrières underpass, Saars underpass, Source underpass, Maillefer steps, Paul-Bouvier underpass, Matthias-Hipp underpass, Ravines-Dessus underpass, Châble steps, A5 carriageways at Vauseyon, Under Falaises roundabout, A5 · Falaises underpass, Monruz A5 underpass, Favarge foot tunnel, Immobilière steps, Prébarreau underpass, Monruz slip road, Tunnel Est at Nid-du-Crô, A5 · Tunnel Ouest, A5 tunnels at Monruz, Champ-Coco A5 ramps, Pierre-à-Bot footpath, Denis-de-Rougemont car park, Chemin de la Chênaie, Peseux side road, Avenue du Mail junction, Nid-du-Crô ramp tunnel, Vauseyon road tunnels, Smooth return to the map, Port-Roulant underpass, Quai Jeanrenaud underpass, Serrières twin tunnels, Shareable street views, Street view on phones, Gibet rail tunnel, Champréveyres tunnel, Vauseyon rail tunnel, Mulets railway tunnel, Seyon Gorge tunnel, Champ-Coco slip road.
+- **26 December 2026**: Prébarreau tunnel, Falaises roundabouts, Pierre-à-Bot roundabouts, Rue du Seyon paving, Old town pedestrians, Courtyards and lawns, Jeunes-Rives swimmers, Tivoli junction, Passage des Deurres underpass, Suchiez steps, Escalier du Soleil steps, Bel-Air footpath, Path below Rue Caselle, Narrow lanes between houses, Feedback button.
+- **25 December 2026**: Gouttes-d’Or roundabout, Ruelle Bonhomme, Chemin de la Caille.
 - **24 December 2026**: Place Pury crossings, Walls stop the camera, Hillside streets, Houses on their slopes, Pierre-à-Bot farm and meadows, Maladière entrances.
-- **23 December 2026**: Streets of La Boine, Streets and bridges.
-- **22 December 2026**: Hôtel Palafitte, Piscines du Nid-du-Crô, Port du Nid-du-Crô, La Maladière, Jeunes-Rives, Quai Ostervald, Passerelle de l’Utopie, Place des Halles cafés, Rue du Coq-d’Inde, Littorail · Port-de-Serrières.
-- **21 December 2026**: Littorail · Évole, Live streets, Paddle steamer, Chaumont funicular, Musée d’ethnographie, Centre Dürrenmatt, Jardin botanique, Station entrance, Passenger trains.
 
-The full list is on the site's What's new page (40 improvements since 16 December 2026).
+The full list is on the site's What's new page (114 improvements since 16 December 2026).
 
 ### Issues closed lately
 
-- 24 December 2026: [#78](https://github.com/jean-bovet/neuchatel-3d/issues/78) Check every pedestrian crossing against the aerial photo and correct the wrong ones
-- 24 December 2026: [#74](https://github.com/jean-bovet/neuchatel-3d/issues/74) Keep the camera out of buildings
-- 24 December 2026: [#75](https://github.com/jean-bovet/neuchatel-3d/issues/75) Size check fails on main: buildings manifest and landmarks file over their limits
-- 24 December 2026: [#77](https://github.com/jean-bovet/neuchatel-3d/issues/77) Remove the temporary memory switches from Settings → Performance
-- 24 December 2026: [#50](https://github.com/jean-bovet/neuchatel-3d/issues/50) Movement test: "Test stopped" message blames the window for any failure
-- 24 December 2026: [#37](https://github.com/jean-bovet/neuchatel-3d/issues/37) Reduce memory: second copies, uncompressed imagery, per-frame geometry
-- 24 December 2026: [#13](https://github.com/jean-bovet/neuchatel-3d/issues/13) Performance and memory: regression gates first, then quick fixes
-- 24 December 2026: [#57](https://github.com/jean-bovet/neuchatel-3d/issues/57) Add optional moving passenger trains on the Neuchâtel railway
+- 27 December 2026: [#91](https://github.com/jean-bovet/neuchatel-3d/issues/91) A road ends at a wooded slope where a tunnel should open
+- 27 December 2026: [#98](https://github.com/jean-bovet/neuchatel-3d/issues/98) Update sharp to 0.35.6 to clear the npm audit warning
+- 26 December 2026: [#93](https://github.com/jean-bovet/neuchatel-3d/issues/93) Unit tests for the sun clock, view links, translations, address search and the funicular route
+- 26 December 2026: [#87](https://github.com/jean-bovet/neuchatel-3d/issues/87) Tivoli junction in Serrières: one clean surface, a narrower Rue Guillaume-Farel, the annex bedded in
+- 26 December 2026: [#84](https://github.com/jean-bovet/neuchatel-3d/issues/84) Chemin des Jardinets: the lane is drawn too wide
+- 26 December 2026: [#85](https://github.com/jean-bovet/neuchatel-3d/issues/85) Passage des Deurres: the railway underpass is not modelled
+- 26 December 2026: [#83](https://github.com/jean-bovet/neuchatel-3d/issues/83) Escalier du Suchiez: steps are not drawn in the Vauseyon inset
+- 26 December 2026: [#82](https://github.com/jean-bovet/neuchatel-3d/issues/82) Escalier du Soleil: ragged landing between the flights
 
 ## Performance budgets
 
@@ -129,7 +201,7 @@ The full list is on the site's What's new page (40 improvements since 16 Decembe
 | --- | ---: | ---: | --- |
 | Built file `data/geography.json` | 3.2 MB | 3.2 MB | ██████████ 99% |
 | Desktop, lake view: triangles | 12,345,000 | 12,368,364 | ██████████ 100% |
-| Phone, lake view: triangles | 4,675,000 | 4,743,923 | ██████████ 99% |
+| Phone, lake view: triangles | 4,743,923 | 4,743,923 | ██████████ 100% |
 | Phone, lake view: geometry memory | 210.5 MB | 210.5 MB | ██████████ 100% |
 | Phone, panorama view: geometry memory | 210.5 MB | 210.5 MB | ██████████ 100% |
 

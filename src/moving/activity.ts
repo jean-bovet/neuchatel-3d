@@ -7,6 +7,7 @@ import {sailing} from './sailing';
 import {tram} from './tram';
 import {godetWays} from '../places/godet-place';
 import {sampleHeight, type Geography} from '../data/geography';
+import {newVersion} from '../app/newVersion';
 
 /** Subtle synthetic activity, constrained to measured lake and road geometry. */
 export function createActivity(
@@ -183,7 +184,10 @@ export function createActivity(
       walk = await module.residents(data, g, roads, group, contacts, walls, camera, crowdBatch);
       wake();
      })
-     .catch(error => console.warn('Pedestrians unavailable', error));
+     .catch(error => {
+      console.warn('Pedestrians unavailable', error);
+      newVersion();
+     });
    }
    // Walkers, cyclists and cars share one clock, back at zero when Live
    // activity is off: everyone returns to the landmark pose together.

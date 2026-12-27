@@ -7,6 +7,8 @@ import {clockHands} from './poste';
 import {eastReturn, hall, shop, westClock, westHands} from './gareHall';
 import {cab, halfGauge, platforms, railTop} from './garePlatforms';
 import {platformAxes, stationAngle as angle} from '../roads/rail';
+import {bed, stationWays} from '../roads/stationPass';
+import {sablonsJamb} from '../roads/sablonsPass';
 import type {XY} from './shared/kit';
 
 const slate = 0x495157,
@@ -239,7 +241,7 @@ function level(u: number) {
 }
 export function stationGrade(g: Geography) {
  for (const id of [1455328104, 1455328103, 1169604179, 1178747456]) g.surfaceAreaIds?.add(id);
- for (const id of [1166198765, 1169604164, 1169604184, 1222102214]) g.surfaceAreaIds?.add(id);
+ for (const id of [1166198765, 1169604164, 1169604184, 1222102214, ...stationWays]) g.surfaceAreaIds?.add(id);
  const t = g.coreTerrain!;
  for (let i = 0; i < t.heights.length; i++) {
   const x = t.minX + ((i % t.columns) * t.width) / (t.columns - 1) - 540;
@@ -288,14 +290,19 @@ export function montee(k: Kit) {
  for (let u = 15; u < 117; u += 2) {
   const [x, z] = ramp(u, -8.64),
    top = 50.52,
-   bottom = level(u) - 0.36;
+   base = level(u) - 0.36,
+   jamb = sablonsJamb(u),
+   bottom = jamb ? 49.52 : base,
+   tint = u % 4 === 1 ? 0xa59d8e : 0xaca494;
   k.at([x, 0, z], pitch, () => {
-   k.box([0, (top + bottom) / 2, 0], [2.01, top - bottom, 1.12], u % 4 === 1 ? 0xa59d8e : 0xaca494);
+   k.box([0, (top + bottom) / 2, 0], [2.01, top - bottom, 1.12], tint);
+   if (jamb) k.box([jamb, (bottom + base) / 2, 0.51], [0.395, bottom - base, 0.1], tint);
    k.box([0, 49.82, -4.66], [2.02, 0.57, 8.26], 0x857d70);
    k.box([0, top, 0.01], [1.99, 0.28, 1.38], 0xc8bdae);
    k.box([0, top + 0.65, 0], [0.062, 1.12, 0.07], iron);
    for (const h of [0.54, 1.18]) k.box([0, top + h, 0], [2.01, 0.055, 0.068], iron);
-   for (let y = top - 0.63; y > bottom; y -= 0.55) k.box([0, y, 0.57], [2, 0.028, 0.025], 0x837968);
+   for (let y = top - 0.63; y > base; y -= 0.55)
+    if (y > bottom || jamb) k.box([y > bottom ? 0 : jamb!, y, 0.57], [y > bottom ? 2 : 0.395, 0.028, 0.025], 0x837968);
   });
  }
  for (let u = 11; u < 116; u += 21) {
@@ -328,18 +335,24 @@ export function montee(k: Kit) {
 }
 export function quais(k: Kit) {
  // Batch the verge, road and divider in the same station paving mesh.
- walk(
-  k,
-  [
-   [461, -719],
-   [612, -795]
-  ],
-  8.11,
-  0xa99e8c,
-  0.295,
-  'asphalt',
-  1.5
- );
+ // The verge stops at the north wall of the station subway's open court.
+ for (const [a, b, c, d, w] of [
+  [461, -719, 468.47, -722.77, 8.11],
+  [467.67, -724.38, 540.87, -760.68, 4.9],
+  [541.45, -759.5, 612, -795, 8.11]
+ ])
+  walk(
+   k,
+   [
+    [a, b],
+    [c, d]
+   ],
+   w,
+   0xa99e8c,
+   0.295,
+   'asphalt',
+   1.5
+  );
  walk(
   k,
   [
@@ -367,7 +380,8 @@ export function quais(k: Kit) {
     1.5
    );
  k.at([540, 0, -694], angle, () => {
-  k.box([0, 49.86, -26.55], [210, 0.55, 46.83], 0x68635e);
+  // The ballast leaves the stair and ramp wells of the subway open.
+  for (const [a, b, c, d] of bed) k.box([(a + b) / 2, 49.86, (c + d) / 2], [b - a, 0.55, d - c], 0x68635e);
   // Rail pairs follow OSM track axes and extend over the straight platform section.
   for (const z of platformAxes) {
    k.box([0, 50.13, z], [210, 0.137, 3.51], 0x77736b);

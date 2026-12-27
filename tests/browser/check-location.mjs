@@ -12,6 +12,12 @@ const inside = {latitude: 46.9919855, longitude: 6.9262566},
  bern = {latitude: 46.948, longitude: 7.4474};
 const phone = {viewport: {width: 320, height: 690}, hasTouch: true, isMobile: true},
  desktop = {viewport: {width: 1280, height: 800}};
+const raised = {
+ en: 'Street view unavailable · Map centred',
+ fr: 'Vue au sol indisponible · Carte centrée',
+ de: 'Strassenansicht nicht verfügbar · Karte zentriert',
+ it: 'Vista stradale non disponibile · Mappa centrata'
+};
 const texts = {
  en: [
   'Go to my location',
@@ -174,7 +180,7 @@ try {
    // Inside: a neighbourhood view centred on the position, above the ground.
    await button.click();
    await page.evaluate(coords => answer('fix', coords), inside);
-   await fits(page, found);
+   await fits(page, device === phone ? raised[lang] : found);
    await arrive(page, -175.07, -175.02);
    await page.waitForTimeout(400);
    const view = await page.evaluate(() => ({
@@ -199,6 +205,91 @@ try {
    const link = await page.evaluate(() => copied);
    assert.match(link, /#v1\//);
    assert.equal(await page.evaluate(() => location.hash), '');
+   if (device === phone) {
+    await page.keyboard.press('Escape');
+    // A public point on Place des Halles. No location or sensor data from the host.
+    const square = {latitude: 46.99043, longitude: 6.92834, accuracy: 15};
+    const ios = lang === 'fr' || lang === 'it';
+    await page.evaluate(ios => {
+     if (ios)
+      DeviceOrientationEvent.requestPermission = async () => {
+       window.prompted = navigator.userActivation.isActive;
+       return 'granted';
+      };
+     else DeviceOrientationEvent.requestPermission = undefined;
+     window.point = (heading, beta) => {
+      const event = new Event(ios ? 'deviceorientation' : 'deviceorientationabsolute');
+      window.dispatchEvent(
+       Object.assign(event, {
+        beta,
+        gamma: 0,
+        absolute: !ios,
+        alpha: 360 - heading,
+        webkitCompassHeading: ios ? heading : undefined
+       })
+      );
+     };
+    }, ios);
+    await button.click();
+    if (ios) assert.equal(await page.evaluate(() => prompted), true);
+    await page.evaluate(coords => {
+     answer('fix', coords);
+     point(0, 90);
+    }, square);
+    await page.waitForFunction(() => {
+     const {camera, ground} = neuchatel,
+      {x, y, z} = camera.position;
+     return camera.near === 0.1 && Math.abs(y - ground.height(x, z) - 1.6) < 0.001;
+    });
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    for (const colorScheme of ['light', 'dark']) {
+     await page.emulateMedia({colorScheme});
+     await fits(page, await status(page).textContent());
+    }
+    await page.evaluate(() => point(90, 120));
+    await page.waitForFunction(() => {
+     const {camera, controls} = neuchatel;
+     const aim = controls.target.clone().sub(camera.position).normalize();
+     return Math.abs(aim.y - 0.5) < 0.01 && aim.x > 0.85;
+    });
+    assert.equal(await stored(page), storage);
+    assert.equal(await page.evaluate(() => location.hash), '');
+    if (ios) await button.click();
+    else await page.touchscreen.tap(150, 300);
+    assert.equal(await button.getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.evaluate(() => neuchatel.camera.near), 1);
+    assert.equal(await page.evaluate(() => asked), 9);
+    if (lang === 'en') {
+     // No usable sensor event, then a late event after the fallback.
+     await button.click();
+     await page.evaluate(coords => answer('fix', coords), square);
+     await fits(page, raised.en);
+     await page.evaluate(() => point(90, 90));
+     assert.equal(await button.getAttribute('aria-pressed'), 'false');
+     await button.click();
+     await page.evaluate(coords => {
+      point(0, 90);
+      answer('fix', {...coords, accuracy: 80});
+     }, square);
+     await fits(page, raised.en);
+     await button.click();
+     await page.evaluate(coords => {
+      point(0, 90);
+      answer('fix', coords);
+      neuchatel.goTo('port');
+      point(90, 120);
+     }, square);
+     assert.equal(await button.getAttribute('aria-pressed'), 'false');
+     assert.equal(await page.evaluate(() => neuchatel.camera.near), 1);
+    }
+    await page.evaluate(() => {
+     DeviceOrientationEvent.requestPermission = async () => 'denied';
+    });
+    await button.click();
+    await page.evaluate(coords => answer('fix', coords), square);
+    await fits(page, raised[lang]);
+    assert.equal(await page.evaluate(() => neuchatel.camera.near), 1);
+   }
    await page.context().close();
    const bare = await open(lang, device, {stub: 'none'});
    const before = await pose(bare);

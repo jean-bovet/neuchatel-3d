@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {Kit, iron, cream, glass} from './shared/kit';
+import {blocked, deckParts, roofBays} from '../roads/stationPass';
 
 export const halfGauge = 0.7175,
  railTop = 50.436;
@@ -27,7 +28,10 @@ export function platforms(k: Kit) {
   [-31.04, 0, 202, -70.11, 82.11, 54.27, 3.72, 4],
   [-45.32, 13, 174, -23.86, 82.09, 54.52, 3.02, 6]
  ]) {
-  k.box([x, 50.42, z], [length, 0.99, 6.28], 0xa8a49b);
+  // Side strips and a centre strip that opens over the subway stairs and ramps.
+  for (const s of [-1, 1]) k.box([x, 50.42, z + s * 2.22], [length, 0.99, 1.84], 0xa8a49b);
+  for (const [a, b, thin] of deckParts(x - length / 2, x + length / 2, z))
+   k.box([(a + b) / 2, thin ? 50.7075 : 50.42, z], [b - a, thin ? 0.415 : 0.99, 2.6], 0xa8a49b);
   const centre = (start + end) / 2,
    len = end - start;
   for (const s of [-1, 1]) {
@@ -44,12 +48,15 @@ export function platforms(k: Kit) {
    }
   }
   k.box([centre, h - 0.1, z], [len, 0.24, 0.26], iron);
-  const bays = Math.ceil(len / 9.5),
-   step = len / bays;
-  for (let i = 0; i < bays; i++) {
-   const u = start + (i + 0.5) * step;
-   k.post([u, (50.9 + h) / 2, z], 0.122, 0.122, h - 50.9, steel, 8);
-   k.box([u, 51.14, z], [0.37, 0.46, 0.37], iron);
+  const {posts, shelters} = roofBays(start, end, z);
+  for (const [i, u] of posts.entries()) {
+   // At a subway well the post becomes a pair beside it under a cross beam, an approximation.
+   const pair = blocked(u, u, z);
+   for (const d of pair ? [-1.5, 1.5] : [0]) {
+    k.post([u, (50.9 + h) / 2, z + d], 0.122, 0.122, h - 50.9, steel, 8);
+    k.box([u, 51.14, z + d], [0.37, 0.46, 0.37], iron);
+   }
+   if (pair) k.box([u, h - 0.83, z], [0.2, 0.3, 3.2], steel);
    k.box([u, h - 0.68, z], [0.31, 0.4, 0.32], steel);
    for (const s of [-1, 1]) {
     k.bar([u, h - 0.98, z], [u, h - 0.06, z + s * 1.45], 0.083, steel, 6);
@@ -57,13 +64,12 @@ export function platforms(k: Kit) {
     k.box([u, h - 0.19, z + s * 1.3], [4.32, 0.09, 0.16], cream, 'lamp');
    }
    if (i % 3 === 1) board(k, u, z + 1.3, n, h - 0.12);
-   if (i % 3 === 0 && i < bays - 1) {
-    const b = u + step / 2;
-    for (const d of [-1.75, 0, 1.75]) k.box([b + d, 52.01, z], [0.085, 2.22, 0.108], steel);
-    for (const d of [-0.875, 0.875]) k.box([b + d, 52.14, z], [1.67, 1.81, 0.048], glass);
-    for (const y of [51.22, 52.35, 53.08]) k.box([b, y, z], [3.62, 0.095, 0.134], y === 52.35 ? cream : steel);
-    for (const s of [-1, 1]) k.bench(b, 50.915, z + s * 0.53, s === 1 ? 0 : Math.PI);
-   }
+  }
+  for (const b of shelters) {
+   for (const d of [-1.75, 0, 1.75]) k.box([b + d, 52.01, z], [0.085, 2.22, 0.108], steel);
+   for (const d of [-0.875, 0.875]) k.box([b + d, 52.14, z], [1.67, 1.81, 0.048], glass);
+   for (const y of [51.22, 52.35, 53.08]) k.box([b, y, z], [3.62, 0.095, 0.134], y === 52.35 ? cream : steel);
+   for (const s of [-1, 1]) k.bench(b, 50.915, z + s * 0.53, s === 1 ? 0 : Math.PI);
   }
  }
 }

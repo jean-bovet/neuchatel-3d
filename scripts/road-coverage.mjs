@@ -193,6 +193,50 @@ try {
  // A tunnel tag alone used to pass the audit even when no road was drawn.
  // Check the emitted surface, clear opening and supporting slab separately.
  const bridges = roads.getObjectByName('Railway bridges and portals');
+ // Keep a clear sightline from both directions, including the outer lanes.
+ const tunnel = roads.getObjectByName('Tunnel de Prébarreau');
+ const {boreLength, boreLevel, east, south, prebarreau} = await load('roads/rail');
+ for (const [x, z, , sign] of prebarreau) {
+  const slope = (boreLevel(boreLength) - boreLevel(0)) / boreLength;
+  const direction = new Vector3(east, slope, south).normalize().multiplyScalar(sign);
+  for (const u of [-3.5, 0, 3.5]) {
+   const start = new Vector3(x - south * u, boreLevel(sign > 0 ? 0 : boreLength) + 2, z + east * u);
+   const ray = new Raycaster(start, direction, 0, boreLength + 1);
+   assert.equal(ray.intersectObjects([tunnel, bridges], false).length, 0, 'Prébarreau sightline');
+   assert.equal(refined.arc(start, start.clone().addScaledVector(direction, boreLength)), 0, 'Fly through Prébarreau');
+   for (let d = 1; d < boreLength; d += 4) {
+    const eye = start.clone().addScaledVector(direction, d);
+    assert.equal(refined.constrain(eye, false), 0, 'Camera stays in Prébarreau');
+    const floor = new Raycaster(eye, new Vector3(0, -1, 0)).intersectObject(tunnel, false)[0];
+    assert.ok(Math.abs(floor?.distance - 2) < 0.01, 'Continuous Prébarreau roadway');
+   }
+  }
+ }
+ // Nid-du-Crô: nothing drawn with the roads may stand in the bore, the
+ // retaining faces of the roundabout above it included. Lane edges and
+ // centre, from one trench to the other, at three heights above the floor.
+ const nid = roads.getObjectByName('Nid-du-Crô · Falaises');
+ assert.ok(nid, 'Nid-du-Crô underpass below the Falaises roundabout');
+ for (const [south, north] of [
+  [2111.6, 2122.2],
+  [2114.6, 2125.5],
+  [2117.6, 2128.6]
+ ])
+  for (const h of [0.6, 2.5, 4.2]) {
+   const ends = [new Vector3(south, 2.72 + h, -960), new Vector3(north, 2.96 + h, -1004)];
+   for (const [from, to] of [ends, [...ends].reverse()]) {
+    const ray = new Raycaster(from, to.clone().sub(from).normalize(), 0, from.distanceTo(to));
+    const blocked = ray.intersectObject(roads, true).map(hit => hit.object.name);
+    assert.deepEqual(blocked, [], 'Nid-du-Crô sightline');
+   }
+   if (h < 2.5) continue;
+   assert.equal(refined.arc(ends[0], ends[1]), 0, 'Fly through Nid-du-Crô');
+   for (let t = 0.3; t < 0.75; t += 0.05) {
+    const eye = ends[0].clone().lerp(ends[1], t);
+    assert.equal(refined.constrain(eye, false), 0, 'Camera stays in Nid-du-Crô');
+    assert.ok(new Raycaster(eye, new Vector3(0, -1, 0), 0, h + 0.5).intersectObject(nid, false)[0], 'Nid-du-Crô floor');
+   }
+  }
  const {westBridges} = await load('roads/westBridges');
  const decks = westBridges(g, ground);
  // Both branches must reach the top of the Tivoli abutment. The
@@ -204,6 +248,35 @@ try {
  ]) {
   const ray = new Raycaster(new Vector3(x, 100, z), new Vector3(0, -1, 0));
   assert.ok(Math.abs(ray.intersectObject(roads, false)[0]?.point.y - h) < 0.15, `Tivoli approach at ${x}`);
+ }
+ // Chemin Gabriel: the service bend and the forest track used to
+ // disappear into the bank. Check the drop and both shoulders as well.
+ for (const [x, z, expected] of [
+  [-2748.36, 1.5, 158.47],
+  [-2724.84, 0.15, 155.5],
+  [-2725.04, -1.34, 155.5],
+  [-2724.64, 1.64, 155.5],
+  [-2614.78, -38.67, 163.03],
+  [-2615.46, -36.54, 162.95]
+ ]) {
+  const ray = new Raycaster(new Vector3(x, 170, z), new Vector3(0, -1, 0));
+  const y = ray.intersectObject(roads, false)[0]?.point.y;
+  const clearance = y - ground.height(x, z);
+  assert.ok(Math.abs(y - expected) < 0.2 && clearance > 0 && clearance < 0.3, `Gabriel bank at ${x}, ${z}`);
+ }
+ // Chemin des Grands-Pins: the bank used to cover the footways between the
+ // two flights. Check the middle and both sides of the 1.6 m paving.
+ for (const id of [31741504, 993401085]) {
+  const [[a, b], [c, d]] = g.roads.find(r => r.id === id).points;
+  const length = Math.hypot(c - a, d - b);
+  for (let t = 0.03; t < 1; t += 0.03)
+   for (const s of [-0.7, 0, 0.7]) {
+    const x = a + t * (c - a) - (s * (d - b)) / length,
+     z = b + t * (d - b) + (s * (c - a)) / length;
+    const ray = new Raycaster(new Vector3(x, 80, z), new Vector3(0, -1, 0));
+    const clearance = ray.intersectObject(roads, false)[0]?.point.y - ground.height(x, z);
+    assert.ok(clearance > 0 && clearance < 0.35, `Grands-Pins footway at ${x}, ${z}: ${clearance}`);
+   }
  }
  // Chemin des Mulets crosses the railway and then passes under a road.
  // A top-only ray would mistake the second deck for a jump in the lane.
@@ -548,7 +621,7 @@ const rows = g.roads.map(({id, name, kind, bridge, tunnel, points}) => {
       ? 'New ribbon'
       : plans.length
         ? 'Pilot sheet'
-        : g.surfaceAreaIds.has(id) || id === 31976953
+        : g.surfaceAreaIds.has(id) || id === 31976953 || id === 1311531851 || id === 1343526357
           ? 'Custom'
           : tunnel && tunnel !== 'no'
             ? 'Tunnel'

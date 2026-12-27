@@ -10,10 +10,67 @@ const server = await createServer({
  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
  optimizeDeps: {noDiscovery: true}
 });
+const {direction, follow, streetPoint, readSpot, spotHash} = await server.ssrLoadModule('/src/app/streetView.ts');
+test('street links share a standing spot within the city', () => {
+ const spot = {x: -15.7, z: 32.28};
+ assert.deepEqual(readSpot(spotHash(spot)), spot);
+ assert.equal(spotHash(readSpot('#pury360')), '#pury360');
+ for (const hash of [
+  '#look/0,',
+  ' #look/1,2',
+  '#look/0,Infinity',
+  '#look/-2501,0',
+  '#look/1,2,3',
+  '#look/1,1501',
+  '#pury'
+ ])
+  assert.equal(readSpot(hash), undefined);
+});
 const {toLocal, modelled, inModel, locator} = await server
  .ssrLoadModule('/src/app/location.ts')
  .finally(() => server.close());
 const data = name => JSON.parse(readFileSync(new URL('../../public/data/' + name + '.json', import.meta.url)));
+
+test('rear camera direction uses absolute readings, including landscape and upward tilt', () => {
+ const upright = {beta: 90, gamma: 0, alpha: 270, absolute: true};
+ const east = direction(upright);
+ assert.ok(Math.abs(Math.sin(east.heading) - 1) < 1e-6 && Math.abs(east.pitch) < 1e-6);
+ assert.ok(Math.abs(direction({...upright, alpha: 0, beta: 0, gamma: -90}).heading - Math.PI / 2) < 1e-6);
+ const ios = {...upright, absolute: false, webkitCompassHeading: 180, beta: 120};
+ assert.ok(Math.abs(direction(ios).pitch - Math.PI / 6) < 1e-6);
+ assert.equal(direction(ios).heading, Math.PI);
+ for (const bad of [
+  {...upright, absolute: false},
+  {...upright, beta: null},
+  {...upright, beta: 0},
+  {...ios, webkitCompassAccuracy: -1}
+ ])
+  assert.equal(direction(bad), undefined);
+});
+
+test('smoothing turns across north and rests despite sensor noise', () => {
+ const aim = {heading: 2 * Math.PI - 0.1, pitch: 0};
+ const target = {heading: 0.1, pitch: 0.4};
+ assert.ok(follow(aim, target, 0.05));
+ assert.ok(aim.heading > 2 * Math.PI - 0.1 && aim.heading < 2 * Math.PI);
+ for (let i = 0; i < 30; i++) follow(aim, target, 0.05);
+ assert.equal(follow(aim, target, 0.05), false);
+});
+
+test('snap to nearby mapped open ground, avoiding roofs, tunnels, water and coarse fixes', () => {
+ const way = z => ({
+  kind: 'path',
+  points: [
+   [-10, z],
+   [10, z]
+  ]
+ });
+ const roads = [way(0), {...way(1), tunnel: 'yes'}, way(2), way(5)];
+ const ground = {height: (_, z) => (z === 2 ? 0 : 12), roofs: {floor: (_, z) => (z === 0 ? 20 : -Infinity)}};
+ assert.deepEqual(streetPoint(3, 0, 10, roads, ground), {x: 3, y: 13.6, z: 5});
+ for (const accuracy of [26, NaN, -1, Infinity]) assert.equal(streetPoint(3, 0, accuracy, roads, ground), undefined);
+ assert.equal(streetPoint(3, 40, 12, roads, ground), undefined);
+});
 
 // Public landmarks: centroids of OpenStreetMap ways 31430244 and 43138131,
 // with LV95 from swisstopo's REFRAME service (geodesy.geo.admin.ch/reframe/wgs84tolv95),

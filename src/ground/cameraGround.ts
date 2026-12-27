@@ -1,6 +1,72 @@
 import type {TerrainGrid} from '../data/geography';
 import {keepArray} from '../rendering/releaseCopies';
 import type {RoofMap} from './roofMap';
+import {tunnelFloor as prebarreauFloor} from '../roads/rail';
+import {cocoFloor} from '../roads/champCoco';
+import {estFloor} from '../roads/tunnelEst';
+import {monruzFloor} from '../roads/monruz';
+import {passDeck, passFloor} from '../roads/monruzPass';
+import {slipFloor} from '../roads/monruzSlip';
+import {rampFloor} from '../roads/champCocoRamps';
+import {immobiliereFloor} from '../roads/immobiliere';
+import {puryFloor} from '../roads/puryPass';
+import {stationFloor} from '../roads/stationPass';
+import {sablonsDeck, sablonsFloor} from '../roads/sablonsPass';
+import {prebarreauPathFloor} from '../roads/prebarreauPath';
+import {universityFloor} from '../roads/universityPass';
+import {favargeDeck, favargeFloor} from '../roads/favargePath';
+import {casseBrasFloor} from '../roads/casseBrasPass';
+import {poudrieresFloor} from '../roads/poudrieresPass';
+import {saarsDeck, saarsFloor} from '../roads/saarsPass';
+import {mailleferFloor} from '../roads/mailleferPass';
+import {bouvierDeck, bouvierFloor} from '../roads/bouvierPass';
+import {hippDeck, hippFloor} from '../roads/hippPass';
+import {ravinesFloor} from '../roads/ravinesPass';
+import {sourceFloor} from '../roads/sourcePass';
+import {chableFloor, chableDeck} from '../roads/chablePass';
+import {seyonFloor} from '../roads/seyon';
+import {serrieresFloor} from '../roads/serrieresTunnel';
+import {jeanrenaudFloor} from '../roads/jeanrenaud';
+import {roulantFloor} from '../roads/portRoulant';
+import {ouestFloor, ouestLid} from '../roads/tunnelOuest';
+import {nidFloor, nidDeck} from '../roads/nidRamp';
+import {falaisesDeck, falaisesFloor as westFloor} from '../roads/falaisesWest';
+import {vauseyonFloor} from '../roads/vauseyon';
+import {falaisesFloor} from '../roads/falaisesPassage';
+
+export const tunnelFloor = (x: number, y: number, z: number) =>
+ prebarreauFloor(x, y, z) ??
+ cocoFloor(x, y, z) ??
+ estFloor(x, y, z) ??
+ monruzFloor(x, y, z) ??
+ passFloor(x, y, z) ??
+ slipFloor(x, y, z) ??
+ rampFloor(x, y, z) ??
+ immobiliereFloor(x, y, z) ??
+ puryFloor(x, y, z) ??
+ stationFloor(x, y, z) ??
+ sablonsFloor(x, y, z) ??
+ prebarreauPathFloor(x, y, z) ??
+ universityFloor(x, y, z) ??
+ favargeFloor(x, y, z) ??
+ casseBrasFloor(x, y, z) ??
+ poudrieresFloor(x, y, z) ??
+ saarsFloor(x, y, z) ??
+ mailleferFloor(x, y, z) ??
+ bouvierFloor(x, y, z) ??
+ hippFloor(x, y, z) ??
+ ravinesFloor(x, y, z) ??
+ sourceFloor(x, y, z) ??
+ chableFloor(x, y, z) ??
+ vauseyonFloor(x, y, z) ??
+ roulantFloor(x, y, z) ??
+ ouestFloor(x, y, z) ??
+ nidFloor(x, y, z) ??
+ westFloor(x, y, z) ??
+ serrieresFloor(x, y, z) ??
+ jeanrenaudFloor(x, y, z) ??
+ seyonFloor(x, y, z) ??
+ falaisesFloor(x, y, z);
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};
@@ -97,16 +163,31 @@ export class CameraGround {
     if (y !== undefined) return y;
    }
    // Match PlaneGeometry's diagonal instead of averaging across a ridge.
-   return a + b <= 1
-    ? xyz[top] * (1 - a - b) + xyz[top + 3] * a + xyz[bottom] * b
-    : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a);
+   const h =
+    a + b <= 1
+     ? xyz[top] * (1 - a - b) + xyz[top + 3] * a + xyz[bottom] * b
+     : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a);
+   // Surface streets and footways follow the lid over the lower carriageway.
+   return Math.max(
+    ouestLid(x, z, h),
+    vauseyonFloor(x, undefined, z) ?? h,
+    nidDeck(x, z) ?? h,
+    passDeck(x, z) ?? h,
+    favargeDeck(x, z) ?? h,
+    saarsDeck(x, z) ?? h,
+    sablonsDeck(x, z) ?? h
+   );
   }
   return 0;
  }
 
  // Lowest camera height allowed over this spot.
  minimum(x: number, z: number) {
-  return Math.max(2, this.height(x, z) + 1.8);
+  return Math.max(
+   2,
+   this.height(x, z) + 1.8,
+   (hippDeck(x, z) ?? falaisesDeck(x, z) ?? bouvierDeck(x, z) ?? chableDeck(x, z) ?? 0) + 1.8
+  );
  }
 
  // Once per destination, bend an obstructed path over the ridge instead of
@@ -118,8 +199,11 @@ export class CameraGround {
   let lift = 0;
   for (let i = 1; i < 32; i++) {
    const t = i / 32;
-   const floor = this.minimum(from.x + t * dx, from.z + t * dz);
-   const rise = floor - (from.y + t * (to.y - from.y));
+   const x = from.x + t * dx,
+    z = from.z + t * dz,
+    y = from.y + t * (to.y - from.y);
+   const deck = tunnelFloor(x, y, z);
+   const rise = (deck === undefined ? this.minimum(x, z) : deck + 1.8) - y;
    lift = Math.max(lift, rise / (4 * t * (1 - t)));
   }
   return Math.min(lift, distance * 0.2);
@@ -130,6 +214,14 @@ export class CameraGround {
  // more than 5 m is then a camera set down from outside, not a move to follow.
  constrain(p: Point, scripted: boolean, placed = false) {
   this.blocked = false;
+  const deck = tunnelFloor(p.x, p.y, p.z);
+  if (deck !== undefined) {
+   this.x = this.z = NaN;
+   this.floor = deck + 1.8;
+   const lift = Math.max(0, this.floor - p.y);
+   this.lastY = p.y += lift;
+   return lift;
+  }
   if (this.x !== p.x || this.z !== p.z || this.free !== scripted) {
    // A hand-made move stops at walls and rests on roofs. The first one after
    // a scripted pose starts from wherever that pose left the camera.

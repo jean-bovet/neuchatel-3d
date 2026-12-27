@@ -3,10 +3,45 @@ import * as THREE from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutPositions, cutting, eastCut, hiddenTunnel, railBeds, railCut, roadOffsets} from '../roads/rail';
-import {hasGrade} from './streetGrades';
+import {cutPositions, cutting, eastCut, hiddenTunnel, prebarreau, railBeds, railCut, roadOffsets} from '../roads/rail';
+import {hasGrade, refineCell} from './streetGrades';
 import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
+import {railOpenings, railCrown} from '../roads/railBores';
+import {cocoCut, gradeCoco} from '../roads/champCoco';
+import {estCells, estCut, gradeEst} from '../roads/tunnelEst';
+import {gradeRamps, rampCut} from '../roads/champCocoRamps';
+import {immobiliereCut, immobilierePath} from '../roads/immobiliere';
+import {puryOpening, puryPath, puryPaths} from '../roads/puryPass';
+import {stationOpening} from '../roads/stationPass';
+import {sablonsCut, sablonsGrade, sablonsJoin, sablonsPath} from '../roads/sablonsPass';
+import {prebarreauPathCut, prebarreauPathGrade, prebarreauPathSkip} from '../roads/prebarreauPath';
+import {gradeUniversity, universityOpening, universityPath} from '../roads/universityPass';
+import {favargeCut} from '../roads/favargePath';
+import {cadollesWall} from '../roads/cadolles';
+import {casseBrasCut, casseBrasJoin, casseBrasPath} from '../roads/casseBrasPass';
+import {poudrieresCut} from '../roads/poudrieresPass';
+import {saarsCut, saarsCycle} from '../roads/saarsPass';
+import {mailleferCut, mailleferSteps} from '../roads/mailleferPass';
+import {bouvierCells, bouvierCut, bouvierPath} from '../roads/bouvierPass';
+import {hippBridge, hippCut, hippPath} from '../roads/hippPass';
+import {ravinesOpening, ravinesPath} from '../roads/ravinesPass';
+import {sourceOpening, sourcePath} from '../roads/sourcePass';
+import {chableCut} from '../roads/chablePass';
+import {gradeSerrieres, serrieresCut} from '../roads/serrieresTunnel';
+import {seyonBanks, seyonCut} from '../roads/seyon';
+import {gradeJeanrenaud, jeanrenaudCells, jeanrenaudCut, jeanrenaudPath} from '../roads/jeanrenaud';
+import {falaisesCut, falaisesPatch} from '../roads/falaisesPassage';
+import {gibetOpening} from '../roads/gibet';
+import {champOpening} from '../roads/champreveyres';
+import {vauseyonOpening, viaductBank} from '../roads/vauseyon';
+import {roulantOpening} from '../roads/portRoulant';
+import {ouestOpening} from '../roads/tunnelOuest';
+import {monruzBank, monruzOpening} from '../roads/monruz';
+import {passOpening, passRibbon} from '../roads/monruzPass';
+import {slipBank, slipOpening} from '../roads/monruzSlip';
+import {nidOpening} from '../roads/nidRamp';
+import {falaisesOpening as westOpening} from '../roads/falaisesWest';
 import {network, type Audit} from '../roads/network';
 import {pathStyle} from '../roads/paths';
 import {nearbyPavements} from '../roads/pavements';
@@ -33,6 +68,39 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  // onBeforeCompile uniforms aren't enumerable on MeshStandardMaterial.
  group.userData.groundCover = cover;
  group.userData.courtyards = detail.sampler;
+ const openings =
+  railOpenings +
+  gibetOpening +
+  champOpening +
+  vauseyonOpening +
+  roulantOpening() +
+  ouestOpening() +
+  monruzOpening() +
+  passOpening() +
+  slipOpening() +
+  nidOpening +
+  westOpening +
+  stationOpening +
+  ravinesOpening +
+  sourceOpening +
+  puryOpening +
+  universityOpening;
+ // The contact shading pass draws the ground with this material in place of
+ // its own, which would close every opening again with a lid.
+ const contact = new THREE.MeshNormalMaterial({blending: THREE.NoBlending});
+ contact.allowOverride = false;
+ contact.onBeforeCompile = s => {
+  const varyings = 'varying float courtHeight; varying vec2 metres;\n';
+  s.vertexShader =
+   varyings +
+   s.vertexShader.replace(
+    '#include <begin_vertex>',
+    '#include <begin_vertex>\nmetres=position.xz;courtHeight=position.y;'
+   );
+  s.fragmentShader =
+   varyings +
+   s.fragmentShader.replace('#include <clipping_planes_fragment>', openings + '\n#include <clipping_planes_fragment>');
+ };
  function finish(surface: THREE.MeshStandardMaterial, photos: string) {
   surface.onBeforeCompile = s => {
    s.uniforms.courts = detail.sampler;
@@ -60,7 +128,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     'uniform bool courtReady;uniform sampler2D courts,cover,centre,gare,evole,rochette;\n' +
     s.fragmentShader.replace(
      '#include <map_fragment>',
-     '#include <map_fragment>\n' + photos + vegetatedGround + courtFinish
+     openings + '\n#include <map_fragment>\n' + photos + vegetatedGround + courtFinish
     );
   };
   litGround(surface);
@@ -85,7 +153,17 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  function grid(t: TerrainGrid, core: boolean, surface = material) {
   // Fill the final horizontal grid directly. Preserve the centred plane's
   // Float32 rounding before translation, including at shared district edges.
+  if (t === g.terrain) jeanrenaudCells(refineCell);
+  if (t === g.terrain) bouvierCells(refineCell);
+  if (t === g.terrain) estCells(refineCell);
   const cuts = t === g.terrain ? groundCuts(g) : [];
+  const quay = 'name' in t && t.name === 'serrieres';
+  const gorge = 'name' in t && t.name === 'vauseyon';
+  if (t === g.coreTerrain) gradeCoco(t);
+  if (t === g.coreTerrain) gradeRamps(t);
+  if (t === g.coreTerrain) sablonsGrade(t);
+  if (t === g.coreTerrain) prebarreauPathGrade(t);
+  if (t === g.coreTerrain) gradeUniversity(t);
   const geo = new THREE.BufferGeometry(),
    size = t.columns * t.rows;
   // The railway cuttings are separate grids, the other inserts part of this one.
@@ -105,9 +183,12 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
       ? Math.min(t.heights[i] - 429, -0.7)
       : t.heights[i] - 429;
    xyz[3 * i] = x;
-   xyz[3 * i + 1] = height;
+   xyz[3 * i + 1] = core ? viaductBank(x, z, railCrown(x, z, height)) : height;
    xyz[3 * i + 2] = z;
   }
+  if (quay) gradeJeanrenaud(xyz);
+  if (t === g.terrain) monruzBank(xyz);
+  if (t === g.terrain) slipBank(xyz);
   ground.add(t, xyz);
   const insets = core ? [g.hill] : cuts.length ? fineAreas(g) : [];
   const Index = count > 65535 ? Uint32Array : Uint16Array;
@@ -121,18 +202,53 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    faces[used++] = b;
    faces[used++] = d;
   }
-  for (let row = 0; row < t.rows - 1; row++)
+  // Replace five 4 m cells at each mouth with the arch and its spandrels.
+  const mouths = t === g.coreTerrain ? prebarreau : [];
+  for (let row = 0; row < t.rows - 1; row++) {
+   const opening = mouths.find(([, , , sign, , front]) => t.minZ + row * dz === Math.min(front, front - sign * dz));
+   const skip = opening ? (opening[4] - t.minX) / dx : -1;
    for (let col = 0; col < t.columns - 1; col++) {
+    if (col === skip) col += 5;
+    if (quay && jeanrenaudCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (gorge && casseBrasCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (gorge && poudrieresCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.terrain && hippCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.coreTerrain && cocoCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.coreTerrain && rampCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.coreTerrain && immobiliereCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.coreTerrain && sablonsCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.coreTerrain && prebarreauPathCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     const a = row * t.columns + col,
      b = a + t.columns;
     triangle(a, b, a + 1);
     triangle(b, b + 1, a + 1);
    }
+  }
   // Append to the same buffers and draw tiles as the surrounding terrain.
   let first = size;
   for (const cut of cuts) {
    const {columns, rows} = cut;
    const points = cutPositions(cut, ground);
+   if (cut.open && cut.minX > 1900) monruzBank(points);
+   const nearA5 = cut.open && cut.minZ >= 990 && cut.minZ <= 1290 && cut.minX < -1850;
+   if (nearA5) gradeSerrieres(points);
+   if (cut.open) seyonBanks(points);
+   const quayEast = cut.open && cut.minZ === 990 && cut.minX <= -1850;
+   if (quayEast) gradeJeanrenaud(points);
+   const nid = cut.open && cut.minZ >= -790 && cut.minZ <= -730 && cut.minX <= 1910 && cut.minX + cut.width >= 1850;
+   if (nid) gradeEst(points);
+   const portal = (i: number, w = 1, h = 1) =>
+    (cut.open && (cut.minZ === -1810 || cut.minZ === -1790) && favargeCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (cut.open && cut.minZ >= -770 && cut.minZ <= -710 && saarsCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (cut.open && cut.minZ >= 690 && cut.minZ <= 710 && mailleferCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (cut.open && bouvierCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (cut.open && cut.minZ >= -1970 && cut.minZ <= -1950 && chableCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (nid && estCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (nearA5 && serrieresCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (quayEast && jeanrenaudCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
+    (cut.minX === falaisesPatch.minX &&
+     cut.minZ === falaisesPatch.minZ &&
+     falaisesCut(xyz[3 * i], xyz[3 * i + 2], w, h));
    xyz.set(points, first * 3);
    if (!cut.open)
     gaps.push(
@@ -141,6 +257,9 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    // Along graded streets, one pair of triangles covers each rectangle that
    // is flat to within 8 cm, inside a 20 m square.
    const flat = (a: number, w: number, h: number) => {
+    if (portal(a, w, h)) return;
+    if (seyonCut(xyz[3 * a], xyz[3 * a + 2], (w * cut.width) / (columns - 1), (h * cut.depth) / (rows - 1)))
+     return false;
     const o = 3 * a + 1,
      down = 3 * columns,
      p = xyz[o],
@@ -187,7 +306,8 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     for (let i = 0; i < columns - 1; i++) {
      const k = i + j * columns,
       a = first + k;
-     if (done[k]) continue;
+     if (done[k] || portal(a)) continue;
+     if (cut.open && seyonCut(xyz[3 * a], xyz[3 * a + 2])) continue;
      let w = 1,
       h = 1;
      if (cut.open) {
@@ -232,6 +352,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   if (t !== g.terrain) districts.set(t, geo);
   if (districts.has(t) && t !== g.coreTerrain) {
    const mesh = new THREE.Mesh(geo, surface);
+   mesh.userData.contactNormals = contact;
    mesh.receiveShadow = true;
    trimTerrain(mesh);
    group.add(mesh);
@@ -268,6 +389,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    tile.computeBoundingSphere();
    if (core) tile.setIndex(indices).attributes = geo.attributes;
    const mesh = new THREE.Mesh(tile, surface);
+   mesh.userData.contactNormals = contact;
    trimTerrain(mesh);
    mesh.name = core ? 'Central terrain' : 'Outer terrain';
    mesh.receiveShadow = true;
@@ -294,16 +416,26 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
 export {roadOffsets};
 export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
  g.surfaceAreaIds?.add(31144326); // Rue de l'Hôpital, filled by historicSurfaces.
+ g.surfaceAreaIds?.add(1343526363); // Last 7 m are part of the Tunnel Ouest approach.
+ g.surfaceAreaIds?.add(35431614); // The Champ-Coco east portal replaces this entire approach.
+ for (const id of mailleferSteps) g.surfaceAreaIds?.add(id);
+ for (const id of puryPaths) g.surfaceAreaIds?.add(id);
  const positions: number[] = [],
   colors: number[] = [],
   edges: number[] = [],
   indices: number[] = [];
  const {ways, mesh, radii} = network(g, ground, {positions, colors, edges, indices}, audit);
  const railway = railDetails(g, ground);
- railBeds(g, ground, {positions, colors, edges, indices}, roadOffsets, railway.span);
+ railBeds(g, ground, {positions, colors, edges, indices}, roadOffsets, railway.span, hippBridge);
  const showWires = railway.finish();
  for (const road of g.roads || []) {
+  if (passRibbon(road)) continue;
   if (road.id === 31976953) continue; // Rue de la Treille has a full-width surface.
+  if (immobilierePath(road.id)) continue;
+  if (sablonsPath(road.id)) continue;
+  if (prebarreauPathSkip(road.id)) continue;
+  if (universityPath(road.id)) continue;
+  if (road.id === 1093026657) continue;
   if (road.id !== undefined && (ways.has(road.id) || g.surfaceAreaIds?.has(road.id))) continue;
   if (hiddenTunnel(road) || (road.bridge && road.bridge !== 'no')) continue;
   if (road.points.length < 2) continue;
@@ -315,10 +447,18 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   const offsets = roadOffsets(road.points, width);
   let chainage = 0;
   for (let i = 1; i < road.points.length; i++) {
+   if (i === 1 && (road.id === 363768362 || road.id === 743713292)) continue;
+   if (puryPath(road.id, i)) continue;
+   if (hippPath(road.id, i)) continue;
+   if (casseBrasPath(road.id, i)) continue;
+   if (road.id === 32018399 && i > 1) continue;
+   if (ravinesPath(road.id, i)) continue;
+   if (sourcePath(road.id, i)) continue;
    // The terminal segments meet the mapped Halles polygon at existing nodes.
    if ((road.id === 27654532 && i === road.points.length - 1) || (road.id === 31976948 && i === 1)) continue;
    // The Vieux-Châtel steps end at the kerb before the centreline node.
    if (road.id === 215311995 && i === road.points.length - 1) continue;
+   if (road.id === 1353881836 && i === road.points.length - 1) continue;
    const from = road.points[i - 1],
     to = road.points[i],
     length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -333,8 +473,23 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
      (inside(t, from[0], from[1], -12) || inside(t, to[0], to[1], -12))
    );
    // Sheet roads have no network node radius.
-   const head = walking ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0)) : 0;
-   const tail = walking ? (radii.get(String(to)) ?? 0) : 0;
+   const head =
+    road.id === 1239579700 || (road.id === 1239579699 && from[0] === -302.96)
+     ? 1.3
+     : walking
+       ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0))
+       : 0;
+   // At Cadolles the drive ends against the walk at a 25° angle.
+   // Tuck the metre-wide half of the walk 0.5 m under the asphalt
+   // to cover the triangular gap on the outside of the bend.
+   const tail =
+    road.id === 491362016 && i === road.points.length - 1
+     ? -0.5
+     : road.id === 1239579699 && to[0] === -302.96
+       ? 1.2
+       : walking
+         ? (radii.get(String(to)) ?? 0)
+         : 0;
    if (length <= head + tail) continue;
    const levelled = hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]);
    // The switchbacks and the approach to the footbridge cross sharp
@@ -422,7 +577,15 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
        z = row ? b[1] + side * mz : a[1] + side * nz;
       const h = road.id === 386334775 ? 45.72 : path ? ground.height(x, z) : sampleHeight(g, x, z);
       const lift = path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18;
-      positions.push(x, h + lift, z);
+      const bed = road.id === 363766834 ? saarsCycle(x, h) : h;
+      positions.push(
+       x,
+       sablonsJoin(road.id, x, z) ??
+        casseBrasJoin(road.id, x, z) ??
+        bouvierPath(road.id, x, z) ??
+        jeanrenaudPath(road.id, x, bed) + lift,
+       z
+      );
       if (road.id === 43141407 && i >= 7 && i <= 14) colors.push(0.22, 0.095, 0.065);
       else colors.push(color.r, color.g, color.b);
       const s = row ? next : step;
@@ -431,6 +594,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    }
   }
  }
+ if (ways.has(1239579704)) cadollesWall({positions, colors, edges, indices});
  const roads = streetMesh(streetGeometry(positions, colors, edges, indices));
  roads.add(mesh, railway.group);
  const pavements = nearbyPavements(mesh),
@@ -497,6 +661,8 @@ export function streetMesh(geo: THREE.BufferGeometry) {
     bed=mix(bed,vec3(.084,.066,.052),detail*(1.-smoothstep(-aa,aa,tie)));
     bed=mix(bed,vec3(.10,.056,.036),detail*(1.-smoothstep(.072-aa,.072+aa,rail)));
     diffuseColor.rgb=mix(bed,vec3(.61,.58,.52),detail*(1.-smoothstep(.037-aa,.037+aa,rail)));
+    diffuseColor.rgb*=1.-.73*vColor.b;
+    if(roadXZ.x < -1500.) diffuseColor.rgb*=1.-.94*vColor.b;
    }else if(z<=0.){
     ${crossingPaint}
    }else{

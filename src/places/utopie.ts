@@ -251,7 +251,17 @@ function bank(k: Kit, a: XY, b: XY) {
  });
 }
 export function esplanade(k: Kit) {
- lawn(k, [...edge, [108, 175], [0, 175], [1, 131], [-18, 135], [-51, 123]], 5.18, 0xb8b2a6);
+ // Step around the top of the Place Pury lake incline.
+ const top: XY[] = [
+  [108, 175],
+  [0, 175],
+  [1, 131],
+  [-9.39, 133.04],
+  [-16.25, 140.09],
+  [-18.75, 137.7],
+  [-18, 135]
+ ];
+ lawn(k, [...edge, ...top, [-51, 123]], 5.18, 0xb8b2a6);
  for (let i = 1; i < edge.length; i++) bank(k, edge[i], edge[i - 1]);
  // Fill the wedges where successive stretches of riprap change direction.
  for (let i = 1; i < edge.length - 1; i++) {

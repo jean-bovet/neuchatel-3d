@@ -93,7 +93,7 @@ export function trains(g: Geography, ground: CameraGround, night: {value: number
  const {sample, west, east} = route,
   {pose, period} = service(route);
  const material = new T.MeshLambertMaterial({vertexColors: true});
- // Cut the cars progressively at the recessed faces of the two portals.
+ // Cut the cars beyond the Vauseyon bend and at the eastern tile edge.
  material.onBeforeCompile = shader => {
   shader.uniforms.night = night;
   const vary = 'varying vec3 trainWorld; varying float glow;\n';
@@ -110,8 +110,8 @@ export function trains(g: Geography, ground: CameraGround, night: {value: number
    shader.fragmentShader.replace(
     '#include <emissivemap_fragment>',
     `
-   if(dot(trainWorld.xz-vec2(-974.23,69.09),vec2(.39,-.92))<-.25 ||
-      dot(trainWorld.xz-vec2(2965.55,-2028.13),vec2(.89,-.455))>.25)discard;
+   if(dot(trainWorld.xz-vec2(-1046.55,215.67),vec2(.57,-.82))<-.25 ||
+      trainWorld.x>2990.)discard;
    totalEmissiveRadiance+=glow<0.?vec3(1.,.01,.01):vec3(1.,.76,.46)*glow*(night+step(2.,glow)*.42);
   `
    );

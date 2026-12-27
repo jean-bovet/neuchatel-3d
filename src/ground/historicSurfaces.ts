@@ -61,15 +61,23 @@ export function createHistoricSurfaces(g: Geography, surfaces: Pick<HistoricSurf
   });
   material.customProgramCacheKey = () => `historic-ground-${kind}`;
   material.onBeforeCompile = s => {
-   s.vertexShader = s.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vPavingPosition;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPavingPosition=position;');
+   s.vertexShader =
+    'varying vec2 roadXZ;\n' +
+    s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nroadXZ=position.xz;');
+   // Only the Halles polygon intersects this circle. Approximate curved
+   // rows of small grey setts between its existing drains.
    s.fragmentShader =
-    'varying vec3 vPavingPosition;\n' +
+    'varying vec2 roadXZ;\n' +
     s.fragmentShader.replace(
      '#include <color_fragment>',
      `#include <color_fragment>
-vec2 paver=vPavingPosition.xz/vec2(${kind === 'cobble' ? '.22,.15' : '.7,.5'});
+vec2 paver=roadXZ/vec2(${kind === 'cobble' ? '.22,.15' : '.7,.5'});
+if(length(roadXZ+vec2(12,27))<48.){
+ vec2 q=mat2(.97,-.24,.24,.97)*roadXZ;
+ float a=mod(q.x,1.8)-.9;
+ paver=vec2(q.x,q.y+sqrt(1.6-a*a))/vec2(.13,.11);
+ diffuseColor.rgb*=vec3(.91,.97,1.04);
+}
 ${stoneFinish}
 diffuseColor.rgb*=stoneTone;`
     );

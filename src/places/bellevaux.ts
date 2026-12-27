@@ -4,9 +4,10 @@ import * as T from 'three';
 import {sheetMaterial} from '../roads/streets';
 import {Pavements} from '../roads/pavements';
 import {westRoads} from '../roads/westRoads';
+import {jeanrenaudApproach} from '../roads/jeanrenaud';
 import {crossingRamp} from '../roads/crossings';
 
-type Street = {points: number[][]; width: number; walk: number; lane?: number};
+type Street = {points: number[][]; width: number; walk: number; lane?: number; survey?: number[][]};
 type Bounds = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth'>;
 // OSM crossing nodes on Maillefer, Port-Roulant, Martenet and Tivoli.
 // Approximate outward bearings in the east/south plane from SWISSIMAGE.
@@ -33,7 +34,7 @@ function grade(t: TerrainGrid, streets: Street[]) {
  const step = t.width / (t.columns - 1);
  const original = {...t, heights: t.heights.slice()};
  const nearest = new Float32Array(t.heights.length).fill(Infinity);
- for (const {points, width, walk} of streets) {
+ for (const {points: line, survey: points = line, width, walk} of streets) {
   // Leave room for the terrain triangles straddling the outside edge.
   // Otherwise a steep bank can pierce the new pavement between samples.
   const radius = width / 2 + walk + (walk ? step * 0.85 : 0);
@@ -123,8 +124,12 @@ export function gradeStreets(g: Geography) {
     else g.streetApproaches!.add(r.id!);
     const avenue = /^(primary|secondary|tertiary)$/.test(r.kind);
     const service = r.kind === 'service';
+    const approach = jeanrenaudApproach(r);
+    if (approach !== r) openings.push(approach.points[0]);
     streets.push({
-     points: r.points,
+     points: approach.points,
+     // Trim only the mask. Keep the survey stations on the full approach.
+     survey: r.points,
      lane: typeof r.width === 'number' ? r.width : undefined,
      width: service ? 3.4 : r.id === 866038021 ? 7.4 : avenue ? 6 : 5.26,
      walk: service ? 0 : avenue ? 1.35 : 1.12

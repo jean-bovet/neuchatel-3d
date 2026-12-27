@@ -5,14 +5,12 @@ import type {Pavements} from './pavements';
 // Flight starts, keyed by rounded local east * 10000 + south. Path
 // triangles either enter a tread or leave over 46 cm exposed.
 const blocked = new Set([
- 5849167, 4899105, 4839083, 319255, 599331, 549322, 3169591, 769703, -27879908, -27879911, -27889913, 18489169,
- 10688812, 10678809, 4419142, 5239134, 5229130, 20518429, 7339053, 9138994, 9108987, 9588936, 9778975, 26897951,
- -25259625, 11818809, 12208873, 12188870, 13368769, 24067743, 23447789, -2880257, 649266, 7779351, -3350390, -11850113,
- -12160278, -12190288, -12260309, -7710327, -5280457, -5750435, -10420296, -8730213, -8341150, -7290335, 19908499,
- 19848492, 19658469, 19528454, 19268438, 19248435, -20550011, -20540029, -26269986, -26229969, -24940046, -24940049,
- -24850029, -24850033, -29199958, -28569966, -28579970, -28940147, -28950152, -28870105, -28880111, -29180067,
- -29280135, -29300149, 9108879, -6071051, -5160982, -5050014, -11899528, -11101036, 139739, -12530190, -7549784,
- 27088009, 3419225, 3399221, 3299202, -28480155, 19309035, 19798998, 19738991, 19598973, 19588971, 18528853, 2409626
+ 5849167, 4899105, 4839083, 319255, 599331, 549322, 3169591, 769703, -27879908, -27879911, -27889913, 18489169, 4419142,
+ 5239134, 5229130, 20518429, 7339053, 9138994, 9108987, 9588936, 11818809, 12208873, 12188870, 13368769, -2880257,
+ 649266, 7779351, -3350390, -12160278, -12190288, -12260309, -7710327, -5280457, -5750435, -10420296, -8730213,
+ -8341150, -7290335, 19908499, 19848492, -20540029, -26269986, -26229969, -24850029, -29199958, -28569966, -28579970,
+ -28870105, -29180067, -29280135, -5160982, -5050014, -11101036, 139739, -12530190, -7549784, 3419225, 3399221, 3299202,
+ 19798998, 19588971, 2409626
 ]);
 
 // OSM gives the axis, not the risers. Fit short stone flights to the
@@ -29,7 +27,7 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
    continue;
   // Vieux-Châtel ends early at the kerb. A pole crosses the next site.
   // The last two have path triangles cutting through the fitted treads.
-  if ([215311995, 333462936, 1018237715, 1103895337].includes(road.id!)) continue;
+  if ([215311995, 333462936, 1018237715, 1103895337, 111648398, 363768362].includes(road.id!)) continue;
   const pts = road.points.slice();
   // An inset shows its stairs in the aerial image only, except those with
   // a grade: the tile is level under them, so the flights fit there too.
@@ -73,6 +71,51 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
    // Set the datum on the uphill edge, allowing the downhill cheek
    // to carry a modest drop without tilting the walking surface.
    const high = (d: number) => Math.max(bed(d, -1), bed(d, 1));
+   function draw(
+    start: number,
+    run: number,
+    count: number,
+    level: (j: number) => number,
+    rise: number,
+    lift: number,
+    drop: number
+   ) {
+    for (let j = 0; j < count; j++) {
+     const d = start + run * j;
+     p.breakPath();
+     for (const s of [-0.78, 0.78])
+      p.add(x(d, s), level(j) - 0.5, z(d, s), s, dx * run, dz * run, 0.5 + lift + rise, -0.1);
+    }
+    // A slab over a metre deep is an open step where paths meet.
+    if (run > 1) return;
+    // Continuous cheek walls retain the stair bedding on the bank.
+    // Reverse one edge to keep the profile normal facing up.
+    for (const s of [-1, 1]) {
+     p.breakPath();
+     for (const j of s > 0 ? [count + 1, count, 0, -1] : [-1, 0, count, count + 1]) {
+      const tip = j < 0 || j > count;
+      const d = j < 0 ? start - 0.36 : j > count ? start + run * count + 0.36 : start + run * j;
+      p.add(
+       x(d, 0.78 * s),
+       level(j) - 0.7,
+       z(d, 0.78 * s),
+       d,
+       -dz * 0.26 * s,
+       dx * 0.26 * s,
+       tip ? 0.18 : 0.92 + lift,
+       -drop
+      );
+     }
+    }
+   }
+   // Flights with measured levels: segment, distance from its lower end to
+   // the first riser, tread depth, number of treads, foot and riser height.
+   // Their cheeks reach down to the ground. A single flat tread is a landing.
+   if (road.flights) {
+    for (const [k, start, run, count, foot, rise] of road.flights)
+     if (k === i) draw(start, run, count, j => foot + rise * j, rise, 0, 1.2);
+    continue;
+   }
    function fit(start: number, end: number): boolean {
     if (end - start < 1.3) return false;
     const low = high(start),
@@ -101,31 +144,7 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
     if (blocked.has(Math.round(x(start, 0)) * 10000 + Math.round(z(start, 0)))) return true;
     if ([49771173, 326426416, 983018527, 1023641362, 1593960831].includes(road.id!)) lift += 0.045;
     if (road.id === 36336285) lift += 0.01; // neighbouring path triangle
-    for (let j = 0; j < count; j++) {
-     const d = start + run * j;
-     p.breakPath();
-     for (const s of [-0.78, 0.78])
-      p.add(x(d, s), level(j) - 0.5, z(d, s), s, dx * run, dz * run, 0.5 + lift + gain / count, -0.1);
-    }
-    // Continuous cheek walls retain the stair bedding on the bank.
-    // Reverse one edge to keep the profile normal facing up.
-    for (const s of [-1, 1]) {
-     p.breakPath();
-     for (const j of s > 0 ? [count + 1, count, 0, -1] : [-1, 0, count, count + 1]) {
-      const tip = j < 0 || j > count;
-      const d = j < 0 ? start - 0.36 : j > count ? end + 0.36 : start + run * j;
-      p.add(
-       x(d, 0.78 * s),
-       level(j) - 0.7,
-       z(d, 0.78 * s),
-       d,
-       -dz * 0.26 * s,
-       dx * 0.26 * s,
-       tip ? 0.18 : 0.92 + lift,
-       -0.15
-      );
-     }
-    }
+    draw(start, run, count, level, gain / count, lift, 0.15);
     return true;
    }
    // Re-test either side of a landing independently.

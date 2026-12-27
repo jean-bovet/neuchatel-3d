@@ -2,13 +2,49 @@ import type {CameraGround} from './cameraGround';
 import {inside, outerHeight, sampleGrid, sampleHeight, type Geography, type TerrainGrid} from '../data/geography';
 import {cutting, eastCut, openPassage, roadCuts, type RoadCut} from '../roads/rail';
 import {gradeCuts, graded, hasGrade} from './streetGrades';
+import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
+import {saarsBank} from '../roads/saarsPass';
+import {favargeWall} from '../roads/favargeWall';
+import {cadolles} from '../roads/cadolles';
 
 // Squares where a graded cut is narrower than the 2.9 m grid can show, at
 // a third of it instead: the underpass of Passage des Deurres. Every point of
 // the squares around them is then one of theirs, so the shared edge is closed.
 // Each belongs to a passage, and is left out with it where the map holds no
 // floor for it.
-const narrow = [{way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43}];
+// The trench under the Nid-du-Crô roundabout also shapes its two ends, and
+// the squares at the top of Chemin de la Favarge the wall beside it and the
+// mouth of its service road. Those are drawn one by one, like an insert.
+type Shape = (x: number, z: number, h: number, level: (x: number, z: number) => number) => number;
+const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolean})[] = [
+ // Rue du Stand: the service lane runs above the street. The 2.9 m grid
+ // spreads the bank onto the lane. Keep the surveyed centre level across
+ // the lane and let the bank start beyond its 1.7 m half-width.
+ {
+  way: 1589182577,
+  minX: -2730,
+  minZ: -150,
+  width: 40,
+  depth: 40,
+  columns: 43,
+  rows: 43,
+  open: false,
+  shape(x, z, h, level) {
+   const centre = -133.77 + ((x + 2729.46) * 1.09) / 25.09;
+   const weight = Math.min(1, (x + 2730) / 4, (-2704.37 - x) / 3, 3.5 - Math.abs(z - centre));
+   return weight > 0 ? h + weight * (level(x, centre) - h) : h;
+  }
+ },
+ saarsBank,
+ favargeWall,
+ // Narrow banks separate Chemin Gabriel from its service lane and
+ // the uphill loop from the forest track. Keep both edges supported.
+ {way: 1587665878, minX: -2770, minZ: -10, width: 60, depth: 20, columns: 64, rows: 22, open: false},
+ {way: 334752473, minX: -2630, minZ: -50, width: 40, depth: 20, columns: 43, rows: 22, open: false},
+ cadolles,
+ {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
+ {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
+];
 const passages = (g: Geography) => narrow.filter(t => openPassage(g, t.way));
 
 // Areas with a finer ground of their own.
@@ -34,17 +70,26 @@ export function groundCuts(g: Geography): RoadCut[] {
   // Their edge follows the squares around them, as outerHeight does.
   ...passages(g).map(t => ({
    ...t,
-   open: true,
-   grade: (x: number, z: number) =>
-    inside(t, x, z) ? graded(x, z, sampleGrid(g.terrain, x, z, true)) : outerHeight(g, x, z, true)
+   open: t.open ?? true,
+   grade: (x: number, z: number) => {
+    if (!inside(t, x, z)) return outerHeight(g, x, z, true);
+    const level = (x: number, z: number) => graded(x, z, sampleGrid(g.terrain, x, z, true));
+    return t.shape ? t.shape(x, z, level(x, z), level) : level(x, z);
+   }
   })),
   // East of the station yard, the Rue de Gibraltar insert shapes its road
-  // over the street grades that enter it. The other inserts were fitted
-  // without them.
+  // over the street grades that enter it. The Favarge insert takes the
+  // grade of the service road that loops through its south side, 15 m clear
+  // of the fitted approaches. The other inserts were fitted without them.
   ...roadCuts.map(c =>
    c.minX === 1070
     ? {...c, grade: (x: number, z: number, h: number) => c.grade(x, z, x < 1185 ? h : graded(x, z, h))}
-    : c
+    : c.minX === 2310
+      ? {
+         ...c,
+         grade: (x: number, z: number, h: number) => (z < -1728 ? graded(x, z, c.grade(x, z, h)) : c.grade(x, z, h))
+        }
+      : c
   )
  ];
 }

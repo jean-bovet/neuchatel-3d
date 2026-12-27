@@ -29,7 +29,7 @@ export const inModel = (x: number, z: number) =>
  x >= modelled.minX && x <= modelled.maxX && z >= modelled.minZ && z <= modelled.maxZ;
 
 export type LocationState = 'locating' | 'found' | 'denied' | 'unavailable' | 'timeout' | 'unsupported' | 'outside';
-type Fix = {coords: {latitude: number; longitude: number}};
+type Fix = {coords: {latitude: number; longitude: number; accuracy?: number}};
 export type PositionSource = {
  getCurrentPosition(
   found: (position: Fix) => void,
@@ -44,7 +44,7 @@ export type PositionSource = {
 export function locator(
  source: PositionSource | undefined,
  show: (state: LocationState | undefined) => void,
- go: (x: number, z: number) => void,
+ go: (x: number, z: number, accuracy?: number) => void,
  timeout = 10000
 ) {
  let request = 0,
@@ -65,11 +65,11 @@ export function locator(
    return;
   }
   const id = ++request;
-  const settle = (state: LocationState, x = 0, z = 0) => {
+  const settle = (state: LocationState, x = 0, z = 0, accuracy?: number) => {
    if (id !== request || !waiting) return;
    waiting = false;
-   if (state === 'found') go(x, z);
    show(state);
+   if (state === 'found') go(x, z, accuracy);
   };
   waiting = true;
   show('locating');
@@ -78,7 +78,7 @@ export function locator(
     ({coords}) => {
      const {x, z} = toLocal(coords.latitude, coords.longitude);
      if (!Number.isFinite(x) || !Number.isFinite(z)) settle('unavailable');
-     else if (inModel(x, z)) settle('found', x, z);
+     else if (inModel(x, z)) settle('found', x, z, coords.accuracy);
      else settle('outside');
     },
     error => settle(error.code === 1 ? 'denied' : error.code === 3 ? 'timeout' : 'unavailable'),
