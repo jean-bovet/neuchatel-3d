@@ -1,6 +1,7 @@
 import {inside, sampleHeight, type Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
 import type {Pavements} from './pavements';
+import {evoleWall} from './evoleSteps';
 
 // Flight starts, keyed by rounded local east * 10000 + south. Path
 // triangles either enter a tread or leave over 46 cm exposed.
@@ -28,7 +29,9 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
   // Vieux-Châtel ends early at the kerb. A pole crosses the next site.
   // The last two have path triangles cutting through the fitted treads.
   if ([215311995, 333462936, 1018237715, 1103895337, 111648398, 363768362].includes(road.id!)) continue;
-  const pts = road.points.slice();
+  const pts = road.points.slice(),
+   evole = road.id === 740725168;
+  if (evole) evoleWall(p);
   // An inset shows its stairs in the aerial image only, except those with
   // a grade: the tile is level under them, so the flights fit there too.
   if (
@@ -59,14 +62,14 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
    let a = pts[i - 1],
     b = pts[i];
    const h = (x: number, z: number) => sampleHeight(g, x, z) + 0.18;
-   if (h(a[0], a[1]) > h(b[0], b[1])) [a, b] = [b, a];
+   if (!evole && h(a[0], a[1]) > h(b[0], b[1])) [a, b] = [b, a];
    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
    const start = (radii.get(String(a)) ?? 0) + 0.85,
     end = length - (radii.get(String(b)) ?? 0) - 0.85;
    const dx = (b[0] - a[0]) / length,
     dz = (b[1] - a[1]) / length;
-   const x = (d: number, s: number) => a[0] + dx * d - dz * s,
-    z = (d: number, s: number) => a[1] + dz * d + dx * s;
+   const x = (d: number, s: number) => a[0] + dx * d - dz * (evole ? s + 0.5 : s),
+    z = (d: number, s: number) => a[1] + dz * d + dx * (evole ? s + 0.5 : s);
    const bed = (d: number, s: number) => h(x(d, s), z(d, s));
    // Set the datum on the uphill edge, allowing the downhill cheek
    // to carry a modest drop without tilting the walking surface.

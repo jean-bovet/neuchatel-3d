@@ -6,6 +6,7 @@ import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
 import {saarsBank} from '../roads/saarsPass';
 import {favargeWall} from '../roads/favargeWall';
 import {cadolles} from '../roads/cadolles';
+import {evoleSteps} from '../roads/evoleSteps';
 
 // Squares where a graded cut is narrower than the 2.9 m grid can show, at
 // a third of it instead: the underpass of Passage des Deurres. Every point of
@@ -42,6 +43,7 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
  {way: 1587665878, minX: -2770, minZ: -10, width: 60, depth: 20, columns: 64, rows: 22, open: false},
  {way: 334752473, minX: -2630, minZ: -50, width: 40, depth: 20, columns: 43, rows: 22, open: false},
  cadolles,
+ evoleSteps,
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
  {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
 ];

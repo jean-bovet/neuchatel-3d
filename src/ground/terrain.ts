@@ -435,7 +435,8 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   if (sablonsPath(road.id)) continue;
   if (prebarreauPathSkip(road.id)) continue;
   if (universityPath(road.id)) continue;
-  if (road.id === 1093026657) continue;
+  // The flights and landings of the Evole steps replace their strip.
+  if (road.id === 1093026657 || road.id === 740725168) continue;
   if (road.id !== undefined && (ways.has(road.id) || g.surfaceAreaIds?.has(road.id))) continue;
   if (hiddenTunnel(road) || (road.bridge && road.bridge !== 'no')) continue;
   if (road.points.length < 2) continue;

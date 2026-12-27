@@ -2,6 +2,37 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
+import {evoleSteps} from '../../src/roads/evoleSteps.ts';
+
+test('The Evole steps join their landings and leave the pavement alone', () => {
+ const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+ const {points, flights} = roads.find(r => r.id === evoleSteps.way);
+ const [[ax, az], [bx, bz]] = points,
+  length = Math.hypot(bx - ax, bz - az);
+ // Each part starts where the last one ends, at its height, up to the pavement.
+ let end = flights[0][1],
+  top = flights[0][4];
+ for (const [, start, run, count, foot, rise] of flights) {
+  assert.ok(Math.abs(start - end) < 0.02, `gap at ${start}`);
+  assert.ok(Math.abs(foot - top) < 0.02, `step at ${start}`);
+  assert.ok(rise < 0.18 && (count === 1 || run > 0.3));
+  end = start + run * count;
+  top = foot + rise * count;
+ }
+ assert.ok(end > length && Math.abs(top - 24.05) < 0.02);
+ // The insert digs only beside the wall, 10 m and more from the margin of the centre.
+ assert.ok(evoleSteps.minX + evoleSteps.width <= -1010);
+ const at = (t, s) => [ax + ((bx - ax) * t - (bz - az) * s) / length, az + ((bz - az) * t + (bx - ax) * s) / length];
+ for (let t = -8; t <= 20; t++) {
+  assert.equal(evoleSteps.shape(...at(t, -0.75), 24.2), 24.2);
+  assert.ok(evoleSteps.shape(...at(t, 3), 15) <= 15);
+ }
+ // The ground stays under every landing and tread.
+ for (const [, start, run, count, foot, rise] of flights)
+  for (let j = 0; j < count; j++)
+   for (const s of [-0.4, 0.5, 1.4])
+    assert.ok(evoleSteps.shape(...at(start + run * (j + 0.5), s), 24) < foot + rise * (j + 1) - 0.05);
+});
 
 test('Rue de l’Evole keeps both pavements level with the street outside the centre margin', () => {
  const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));

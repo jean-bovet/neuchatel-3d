@@ -697,10 +697,18 @@ where the line lies on the wall. The uphill pavement (1541266536) and the
 steps above the crossing (1125452024) take the same median. The heights in
 the last 20 m before the centre margin are unchanged.
 The steps down to the footbridge (740725168) follow the foot of that wall,
-16.8 to 23.9 m above the origin. They are still drawn level with the
-pavement, an approximation: with their own grade, the ground grid broke
-through the pavement 3 m away, also with a wall `shelf`. The footbridge
-(740725167) is not drawn.
+16.8 to 24.05 m above the origin. A 0.36 m insert (`evoleSteps.ts`) lowers
+the ground beside the wall only, 40 m clear of the centre grid. The survey
+gives the levels of the foot, the middle landing and the top. The aerial
+image (© swisstopo) shows two flights with a landing near 6 m. The number of
+treads (17 and 25), the wall face with its coping, the ends of the landings
+and the bank past the foot are approximate. The footbridge (740725167) is not
+drawn, so the steps end at a landing on the bank.
+
+The Port-Roulant sheet lies 1.8 cm above its ground, the street network
+18 cm. Where the two meet at local (−1213, 504), the asphalt of 40705398 now
+starts 3 cm above the ground and climbs to 18 cm over 8 m (`network.ts`,
+this road only). The ground itself is unchanged.
 
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
