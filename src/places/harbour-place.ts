@@ -343,12 +343,15 @@ function marina(k: Kit, simple: boolean) {
       off = width / 2 + 0.66,
       u = next + beam / 2;
      next += beam + 0.55;
-     const free = k.random() < empty;
+     // Boats lie past the bare end of the hotel pontoon. Masts stand clear
+     // of the gangways.
+     const busy = i === 5 && u < 32,
+      free = k.random() < empty && !busy;
      // Keep the same seeded sequence in the full and phone batches.
      const paint = k.random(),
       roof = k.random(),
-      mast = k.random() < (i >= 5 && i <= 8 ? 0.21 : 0.4),
-      wrap = k.random() < covered,
+      mast = k.random() < (ramp && u < 16 ? 0 : i >= 5 && i <= 8 ? 0.21 : 0.4),
+      wrap = k.random() < covered && !busy,
       tone = k.random();
      if (free) continue;
      const footprint: XY[] = [];
