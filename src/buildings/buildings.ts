@@ -1,6 +1,6 @@
 import {cityData, cityJson} from '../data/cityData';
 import * as THREE from 'three';
-import {createCityMaterial} from './buildingMaterials';
+import {createCityMaterial, wallContact} from './buildingMaterials';
 import {facadeLayout, central} from './facadeLayout';
 import {chimneyStacks} from './chimneys';
 import type {CameraGround} from '../ground/cameraGround';
@@ -233,6 +233,7 @@ export function loadBuildings(
   );
   const mesh = new THREE.Mesh(city, createCityMaterial(roof, buildingNight));
   mesh.name = `city-${key}`;
+  if (!roof) mesh.userData.contactNormals = wallContact();
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);

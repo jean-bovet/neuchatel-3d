@@ -113,10 +113,10 @@ void main(){
  // lengthens the path through water and hides the lake bed sooner.
  float reach=shore*(1.18-.45*fetch);
  float shallows=1.-smoothstep(.3,23.,reach);
- vec3 base=mix(vec3(.016,.187,.167),vec3(.008,.056,.115),smoothstep(2.,62.,reach));
+ vec3 base=mix(vec3(.011,.098,.081),vec3(.007,.044,.07),smoothstep(2.,62.,reach));
  if(shallows>0.){
   float bed=lakeNoise(p*.79+slope)*.6+lakeNoise(p*2.36+slope*2.)*.4;
-  vec3 gravel=mix(vec3(.106,.159,.073),vec3(.032,.195,.154),smoothstep(.2,7.,reach));
+  vec3 gravel=mix(vec3(.1,.142,.066),vec3(.025,.12,.084),smoothstep(.2,7.,reach));
   float clarity=exp(-reach*.052/max(.23,v.y));
   float stones=lakeNoise(p*9.3+3.6*slope);
   gravel*=1.+(stones-.5)*.71*fineWave;

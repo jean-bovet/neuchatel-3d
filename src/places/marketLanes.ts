@@ -10,7 +10,9 @@ const plaster = [0xe6c989, 0xdbc2aa, 0xdba383, 0xf0d9b1, 0xc7c1a7];
 const trim = [0x344d50, 0x753932, 0x425c44, 0x354357, 0x624536];
 function shops(k: Kit, walls: number[][], offset: number, coqLane = false) {
  for (const [i, wall] of walls.entries()) {
-  const [a, b, c, d, top] = wall,
+  // A sixth value is the measured head of a passage in the first bay, the
+  // seventh its near jamb in metres: the survey leaves that bay open.
+  const [a, b, c, d, top, head, jamb] = wall,
    style = (i + offset) % 5,
    wood = trim[style];
   sidewalk(k, wall, 1.16, 0.32, 0xb2a797);
@@ -20,7 +22,17 @@ function shops(k: Kit, walls: number[][], offset: number, coqLane = false) {
    const floor = k.height((a + c) / 2, (b + d) / 2) + 0.31;
    const floors = Math.max(2, Math.round((top - floor - 4) / 3.36)),
     step = (top - floor - 4) / floors;
-   k.box([L / 2, (floor + top) / 2 - 0.5, 0.14], [L, top - floor + 1, 0.35], plaster[style]);
+   const slab = (u: number, v: number, y: number, h: number, z: number, d: number, tint: number) =>
+    k.box([(u + v) / 2, (y + h) / 2, z], [v - u, h - y, d], tint);
+   slab(head ? w : 0, L, floor - 1, top, 0.14, 0.35, plaster[style]);
+   if (head)
+    for (const [z, d, to, tint] of [
+     [0.14, 0.35, top, plaster[style]],
+     [0.36, 0.21, floor + 3.15, stone]
+    ]) {
+     slab(0, jamb, floor - 1, to, z, d, tint);
+     slab(jamb, w, head, to, z, d, tint);
+    }
    for (const y of [floor + 3.6, top - 0.29, top - 0.09]) k.box([L / 2, y, 0.39], [L, 0.157, 0.49], stone);
    for (let j = 0; j < n; j++) {
     const x = (j + 0.5) * w,
@@ -31,6 +43,7 @@ function shops(k: Kit, walls: number[][], offset: number, coqLane = false) {
      sash(k, x, h, 0.32, Math.min(1.19, w * 0.45), Math.min(step * 0.65, 2.05), w > 2.79 && style !== 3 ? wood : 0);
      if (f === floors - 1) k.box([x, h + 1.16, 0.53], [1.62, 0.136, 0.43], cream);
     }
+    if (head && !j) continue;
     const door = j === (style % 2 ? 0 : n - 1),
      width = door ? Math.min(1.68, w - 0.31) : w - 0.34;
     k.box([x, y + 1.37, 0.36], [w, 4.19, 0.21], stone);
@@ -142,7 +155,7 @@ export function tresor(k: Kit) {
    [11.58, -91.85, 10.88, -99.91, 20.59],
    [10.84, -76.34, 11.94, -87.85, 21.02],
    [9.6, -62.94, 10.39, -71.57, 24.09],
-   [1.19, -127.9, 3.68, -108.57, 17.62],
+   [1.19, -127.9, 3.68, -108.57, 17.62, 9.144, 0.83],
    [3.68, -108.57, 5.11, -96.2, 17.78]
   ],
   1

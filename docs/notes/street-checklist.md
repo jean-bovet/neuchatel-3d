@@ -174,14 +174,14 @@ also extend beyond the extract.
 - [ ] Le Bourg · 2042 Valangin · 4 mapped · Outside the model. Nothing to check.
 - [ ] Les Bastides · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Les Scies · 2042 Valangin · 5 mapped · Outside the model. Nothing to check.
-- [ ] Passage Marval · 2000 Neuchâtel · 3 mapped · Check the covered gallery against building openings before editing.
+- [x] Passage Marval · 2000 Neuchâtel · 3 mapped · The covered gallery is open through its three houses, from a mouth on the western court to the stone arch beside Rue Fleury 8. Width, headroom and fittings are estimates; the western mouth rests on a 2010 photograph ([note](../places/marvalPass.md), #134).
 - [ ] Passage Max-Meuron · 2000 Neuchâtel · 1 mapped
 - [ ] Passage Pierre-qui-Roule · 2000 Neuchâtel · 2 mapped
 - [ ] Passage Saint-Jean · 2000 Neuchâtel · 3 mapped
 - [x] Passage de l'Ancienne-école-normale · 2034 Peseux · 2 mapped · Checked.
 - [ ] Passage des Arbalétriers · 2000 Neuchâtel · 0 mapped · Mapped in the centre as Passages des Arbalétriers.
 - [ ] Passage des Boucheries · 2000 Neuchâtel · 1 mapped
-- [ ] Passage des Corbets · 2000 Neuchâtel · 1 mapped
+- [ ] Passage des Corbets · 2000 Neuchâtel · 1 mapped · Closed both surveyed covered bays with lids and opened the Rue du Trésor bay ([#135](https://github.com/jean-bovet/neuchatel-3d/issues/135)). Check both street bays against photographs on site.
 - [x] Passage des Deurres · 2034 Peseux · 3 mapped · The underpass below the railway is open: both paths go down to its floor, within 0.2 m of the survey, and the passage is covered for 11.5 m. Its walls, cover and the banks of the cut are approximations (#85).
 - [x] Passage des Gerles · 2000 Neuchâtel · 8 mapped · Followed the survey on most of it. Looked along all eight ways: paths and steps sit on the ground, at most 0.7 m off for 14 m beside the Serrières inset.
 - [ ] Passage des Greniers · 2000 Neuchâtel · 4 mapped
