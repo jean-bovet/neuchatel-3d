@@ -1,4 +1,9 @@
 [
+ {"id":"pabpath","area":"town","name":"Pierre-à-Bot · Passage","eye":[-1272,249,-1182],"target":[-1253,245.5,-1199],"fov":52,"hour":14},
+ {"id":"rougemont","area":"town","name":"Rue Denis-de-Rougemont","eye":[-898.6,263,-1234.6],"target":[-872,233,-1208],"fov":52,"hour":14},
+ {"id":"chenaie","area":"town","name":"Chemin de la Chênaie","eye":[-2492,150.5,-11],"target":[-2471,126.5,10],"fov":52,"hour":14},
+ {"id":"peseuxlane","area":"town","name":"Peseux","eye":[-2722,160.2,39],"target":[-2701,136.2,60],"fov":52,"hour":14},
+ {"id":"avmail","area":"town","name":"Avenue du Mail","eye":[2111,67.5,-1239],"target":[2090,43.5,-1260],"fov":52,"hour":14},
  {"id":"lemail","area":"town","name":"Collège du Mail · Overview","eye":[1903,166,-1222],"target":[1777,68,-1190],"fov":56,"hour":11,"stage":280},
  {"id":"lemailentree","area":"town","name":"Collège du Mail · Main entrance","eye":[1735.35,63.7,-1195.1],"target":[1741,65.7,-1182.3],"fov":62,"hour":11,"stage":281},
  {"id":"lesparcs","area":"town","name":"Les Parcs · Hillside","eye":[-417,154,-238],"target":[-441,79,-375],"fov":48,"hour":13,"stage":237},
