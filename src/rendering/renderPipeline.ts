@@ -44,10 +44,10 @@ class CityAO extends GTAOPass {
   this.output = GTAOPass.OUTPUT.Default;
   // Concentrate the same samples near wheel, bench and wall contacts.
   // A shorter depth cutoff keeps foreground objects off distant façades.
-  this.blendIntensity = 0.64;
+  this.blendIntensity = 0.74;
   this.updateGtaoMaterial({
-   radius: 2.1,
-   thickness: 0.9,
+   radius: 1.68,
+   thickness: 0.74,
    distanceExponent: 2,
    distanceFallOff: 1,
    scale: 1,

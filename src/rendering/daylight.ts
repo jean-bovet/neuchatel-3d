@@ -61,7 +61,7 @@ export function createDaylight({
   // PCF radius is in texels. Avoid metre-wide blur on the overview map.
   const extent = sun.shadow.camera.right;
   const diffusion = weather.value === 'overcast' ? 1.65 : weather.value === 'haze' ? 1.3 : 1;
-  sun.shadow.radius = extent <= 80 ? 2.15 * diffusion : extent <= 208 ? 1.54 * diffusion : extent <= 570 ? 1.08 : 0.85;
+  sun.shadow.radius = extent <= 80 ? 2.6 * diffusion : extent <= 208 ? 1.85 * diffusion : extent <= 570 ? 1.08 : 0.85;
  }
  function updateSun() {
   setSeason(layers.vegetation, dateInput.value);
@@ -81,7 +81,7 @@ export function createDaylight({
   sun.shadow.autoUpdate = sun.intensity > 0;
   sun.shadow.needsUpdate = sun.shadow.map === null;
   softenShadows();
-  ambient.intensity = 0.285 + daylight * (0.8 + 0.81 * (1 - beam));
+  ambient.intensity = 0.285 + daylight * (0.86 + 0.75 * (1 - beam));
   buildingNight.value = 1 - daylight;
   pipeline.setNight(buildingNight.value);
   skyU.sunPosition.value.copy(direction);
@@ -94,7 +94,7 @@ export function createDaylight({
    overcast ? 0.075 : 0.195,
    0.54 + direction.y * 0.12
   );
-  const dusk = overcast ? 0 : daylight * (1 - THREE.MathUtils.smoothstep(direction.y, 0.05, 0.32));
+  const dusk = overcast ? 0 : daylight * (1 - THREE.MathUtils.smoothstep(direction.y, 0.05, 0.41));
   // Warm grazing light and cool sky fill diverge as the sun reaches the ridge.
   ambient.color
    .set(0xc6dcf3)
@@ -104,9 +104,9 @@ export function createDaylight({
    .set(0x81735b)
    .lerp(new THREE.Color(0xe69869), dusk * 0.73)
    .lerp(new THREE.Color(0x635d75), 1 - daylight);
-  ambient.intensity += 0.245 * dusk;
-  sun.color.g *= 1 - 0.174 * dusk;
-  sun.color.b *= 1 - 0.244 * dusk;
+  ambient.intensity += 0.28 * dusk;
+  sun.color.g *= 1 - 0.195 * dusk;
+  sun.color.b *= 1 - 0.315 * dusk;
   waterMaterial.uniforms.sunTint.value.copy(sun.color).multiplyScalar(sun.intensity);
   // Retain the blue cast of distant ridges as the horizon warms.
   fog.lerp(new THREE.Color(0xdf9e86), dusk * 0.82);
@@ -170,7 +170,7 @@ export function createDaylight({
   sun.shadow.camera.updateProjectionMatrix();
   softenShadows();
   sun.shadow.bias = size === 80 ? -0.000008 : size === 208 ? -0.000022 : size === 570 ? -0.000068 : -0.0002;
-  sun.shadow.normalBias = size === 80 ? 0.061 : size === 208 ? 0.13 : size === 570 ? 0.32 : 0.8;
+  sun.shadow.normalBias = size === 80 ? 0.05 : size === 208 ? 0.11 : size === 570 ? 0.32 : 0.8;
   renderer.shadowMap.needsUpdate = true;
  }
  return {updateSun, updateShadowExtent};

@@ -18,7 +18,7 @@ export const courtFinish = `
   float joint=1.-smoothstep(.008,.025+pixel,min(gap.x,gap.y));
   vec3 flags=vec3(.325,.294,.242)*(1.+.14*grain(floor(slab))-.27*joint*(1.-smoothstep(.04,.29,pixel)));
   surfaces.g=smoothstep(.55,.95,surfaces.g);
-  vec3 mineral=looseGround(mix(flags,vec3(.395,.343,.262),surfaces.g),metres,pixel,surfaces.g);
+  vec3 mineral=looseGround(mix(flags,mix(vec3(.395,.343,.262),vec3(.56,.428,.258),1.-smoothstep(30.,41.,distance(metres,vec2(222.,63.)))),surfaces.g),metres,pixel,surfaces.g);
   vec3 lawn=turf(vec3(.119,.193,.052),metres,pixel,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,smoothstep(.42,.58,surfaces.r))*(1.+tone),paved);
  }`;
@@ -80,7 +80,15 @@ export function courtyardDetail(
   const data = ctx.getImageData(0, 0, width, height).data;
   cells = new Uint8Array(width * height);
   for (let i = 0; i < cells.length; i++) {
-   const c = (cells[i] = Math.round(data[i * 4] / 85));
+   let c = Math.round(data[i * 4] / 85);
+   const x = (i % width) - 525.5,
+    z = Math.floor(i / width) - 468.4;
+   if (Math.abs(x) < 32 && Math.abs(z) < 32) {
+    const u = Math.abs(0.817 * x - 0.577 * z),
+     v = 0.577 * x + 0.817 * z;
+    if (v > -16.5 && v < 9 && u < 34 && (c === 1 || (u < 12 && v < 4 && c === 2))) c = 3;
+   }
+   cells[i] = c;
    if (c) field[2 * i + 1] = c === 3 ? 255 : 128;
    if (c === 2) field[2 * i] = 255;
   }

@@ -2126,8 +2126,12 @@ The basin at Collège Latin follows [OpenStreetMap way 35434400](https://www.ope
 from that extract (© OpenStreetMap contributors, ODbL). Its long axis is
 16.3 m and the width is 8.3 m. Rounded corners follow the illustration in
 the [municipal competition brief, figure 1](https://espazium.s3.eu-central-1.amazonaws.com/files/2025-09/Cahier_des_charges_College_latin_phase_1_DEF.pdf#page=1).
-The rim profile, static sprays and four symmetrical flowerbeds are design
-interpretations. No image data is included.
+For this design the basin is shifted 5.7 m toward the façade along the
+short axis to centre it on the forecourt. The compacted sand, four facing
+benches, rim profile, flowing sprays and symmetrical beds are illustrative.
+Four of nine lawn benches are retained. Twelve illustrative low shrubs
+sit within 4 m square grass patches clear of the formal beds.
+No image data is included.
 
 ### Furniture in uncovered centre patches
 

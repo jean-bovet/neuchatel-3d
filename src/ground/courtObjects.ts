@@ -1,3 +1,4 @@
+import {fountainWater} from '../places/shared/fountain';
 import * as T from 'three';
 import type {CameraGround} from './cameraGround';
 import type {Geography} from '../data/geography';
@@ -200,7 +201,6 @@ const sites = {
   [674.9, 14.5, 21],
   [678.4, 12.7, 21],
   [657.3, 6.7, 21],
-  [231.2, 78.8, 34],
   [836.8, -220.8, 0],
   [154.6, -378.4, 34],
   [161.3, -382.6, 34],
@@ -209,13 +209,9 @@ const sites = {
   [-60.0, 123.8, -90],
   [637.0, -83.4, 0],
   [627.6, -88.3, 0],
-  [207.0, 97.1, 34],
   [212.0, 93.9, 34],
-  [214.4, 92.0, 34],
-  [219.1, 89.0, 34],
   [222.5, 87.1, 34],
   [242.4, 73.3, 34],
-  [246.6, 71.1, 34],
   [250.5, 68.4, 34],
   [52.0, -380.5, -112],
   [47.8, -383.0, -112],
@@ -421,8 +417,16 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
  // Collège Latin. OSM basin corners define the axes and outer dimensions.
  const basin = new Kit(g);
  const point = (x: number, z: number) => [226 + 0.817 * x + 0.577 * z, 68.9 - 0.577 * x + 0.817 * z] as const;
- for (const z of [-3, 0, 3]) furniture.push([...point(-7, z), ...point(7, z), 0, 2.05]);
- basin.at([226, ground.height(226, 68.9), 68.9], 0.615, () => {
+ const centre = -5.7,
+  [cx, cz] = point(0, centre);
+ for (const z of [-3, 0, 3]) furniture.push([...point(-7, z + centre), ...point(7, z + centre), 0, 2.05]);
+ for (const side of [-1, 1])
+  for (const offset of [-3, 3]) {
+   const [x, z] = point(side * 12, offset + centre);
+   basin.bench(x, ground.height(x, z) + 0.03, z, 0.615 - (side * Math.PI) / 2);
+   furniture.push(basin.seats.at(-1)!);
+  }
+ basin.at([cx, ground.height(cx, cz), cz], 0.615, () => {
   function tier(w: number, y: number, h: number, c: number) {
    const s = new T.Shape(),
     d = w - 4;
@@ -445,25 +449,33 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
   tier(8.08, 0.16, 0.26, 0x938779);
   tier(8.18, 0.41, 0.16, 0xe1d3b9);
   tier(7.77, 0.57, 0.012, 0x527476);
-  tier(7.68, 0.582, 0.01, 0x469da5);
+  // Three contiguous water panels share the clock and follow the curved rim.
   for (const x of [-4, 0, 4]) {
-   const h = x ? 1.45 : 2.45;
-   basin.post([x, 0.59 + h / 2, 0], 0.085, 0.035, h, 0xc1e6e9);
-   for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4;
-    const path = Array.from({length: 9}, (_, j) => {
-     const t = j / 8;
-     return new T.Vector3(x + 1.24 * t * Math.cos(a), 0.6 + 3 * h * t * (1 - t), 1.24 * t * Math.sin(a));
-    });
-    basin.add(new T.TubeGeometry(new T.CatmullRomCurve3(path), 12, 0.024, 5), [0, 0, 0], 0xc5ecee);
-   }
-   for (let j = 0; j < 32; j++) {
-    const t = j * 2.4,
-     r = 1.24 + 0.12 * Math.sin(j);
-    basin.add(leaf, [x + r * Math.cos(t), 0.61, r * Math.sin(t)], 0xdaf2ef, 'solid', [0.098, 0.055, 0.098]);
-   }
-   for (const r of [0.45, 1.24, 1.53])
-    basin.add(new T.TorusGeometry(r, 0.021, 4, 36).rotateX(Math.PI / 2), [x, 0.605, 0], 0x99d9d9);
+   const s = new T.Shape(),
+    d = 3.68;
+   s.moveTo(-2, -d);
+   s.lineTo(2, -d);
+   if (x) {
+    s.quadraticCurveTo(d, -d, d, -2);
+    s.lineTo(d, 2);
+    s.quadraticCurveTo(d, d, 2, d);
+   } else s.lineTo(2, d);
+   s.lineTo(-2, d);
+   s.closePath();
+   const water = fountainWater({
+    origin: [0, 0, 0],
+    surface: s,
+    radius: 5.4,
+    sides: 32,
+    count: 8,
+    yaw: 0,
+    start: 0.04,
+    reach: 1.35,
+    height: 0.12,
+    lift: x ? 1.1 : 1.95,
+    thickness: 0.061
+   });
+   basin.attach(water, [x, 0.596, 0], x < 0 ? Math.PI : 0);
   }
  });
  const fountain = basin.build('Collège Latin fountain', lampsOn, pool);
@@ -487,6 +499,30 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
     for (let i = 0; i < 16; i++) border(...p(i), ...p(i + 1), c, true);
    }
   }
+ // Each shrub is centred in a four-metre square of lawn.
+ for (const [x, z] of [
+  [190, 80],
+  [196, 88],
+  [202, 94],
+  [202, 85],
+  [212, 87],
+  [218, 95],
+  [232, 84],
+  [241, 80],
+  [248, 62],
+  [256, 57],
+  [250, 47],
+  [261, 66]
+ ]) {
+  furniture.push([x, z, x, z, 0, 1.08]);
+  for (let j = 0; j < 5; j++) {
+   const a = j * 2.4 + x,
+    r = 0.23 + 0.07 * Math.sin(z + j),
+    u = x + 0.19 * Math.cos(a),
+    v = z + 0.19 * Math.sin(a);
+   block(x, z).add(mound, [u, ground.height(u, v) + r * 0.51, v], j % 2 ? 0x416429 : 0x62883c, 'solid', [r, r, r]);
+  }
+ }
  // Round lawn on Quai Ostervald.
  for (let i = 0; i < 12; i++) {
   const a = (i * Math.PI) / 6,
@@ -521,7 +557,7 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
   return {body, box: new T.Box3().setFromObject(body)};
  });
  return (eye: T.Vector3) => {
-  fountain.visible = Math.hypot(eye.x - 226, eye.y - 5, eye.z - 68.9) < 500;
+  fountain.visible = Math.hypot(eye.x - cx, eye.y - 5, eye.z - cz) < 500;
   for (const {body, box} of rows) body.visible = box.distanceToPoint(eye) < (phone ? 58 : 110);
  };
 }

@@ -17,6 +17,7 @@ interface Fountain {
  height: number;
  lift: number;
  thickness: number;
+ surface?: T.Shape;
 }
 
 // The path parameter is elapsed flight time divided by the flight duration.
@@ -32,13 +33,13 @@ export function fountainWater({
  height,
  lift,
  thickness,
- outline
+ outline,
+ surface
 }: Fountain) {
- const pool = (
-  outline
-   ? new T.ShapeGeometry(new T.Shape(outline.map(([x, z]) => new T.Vector2(x, -z))))
-   : new T.CircleGeometry(radius, sides, Math.PI / 2)
- ).rotateX(-Math.PI / 2);
+ const shape = surface ?? (outline && new T.Shape(outline.map(([x, z]) => new T.Vector2(x, -z))));
+ const pool = (shape ? new T.ShapeGeometry(shape) : new T.CircleGeometry(radius, sides, Math.PI / 2)).rotateX(
+  -Math.PI / 2
+ );
  const position = pool.attributes.position;
  for (let i = 0; i < position.count; i++) pool.attributes.uv.setXY(i, position.getX(i), position.getZ(i));
  const parts: T.BufferGeometry[] = [pool];
