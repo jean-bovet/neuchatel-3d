@@ -31,7 +31,7 @@ The viewer shows 3,863 buildings, the terrain and aerial imagery from Swiss surv
 
 It runs in English, French, German and Italian, following the browser language.
 
-Centre the map on a street and tap the binoculars to look around from anywhere. Turn your phone or, without a compass, drag to turn. Tap the binoculars again to leave. Use Share or Copy link under Places to send someone the same standing spot. The [Place Pury demo](https://neuchatel-3d.ch/#pury360) opens with a start button. Neither the demo nor the binoculars need GPS.
+Centre the map on a street and tap the binoculars to look around from anywhere. Turn your phone or, without a compass, drag to turn. Tap the binoculars again to leave. Use Share or Copy link under Places to send someone the same standing spot. Shared street views and the [Place Pury demo](https://neuchatel-3d.ch/#pury360) briefly highlight the binoculars. Neither the demo nor the binoculars need GPS.
 
 Tap the location button for a single position fix. On a phone, hold it upright and allow compass access to look around from a nearby mapped street or path. The alignment is approximate. Tap the button again or drag the map to leave. The viewer processes position and orientation on the device, without saving them or following you as you walk. Sharing a view includes the camera position and direction.
 

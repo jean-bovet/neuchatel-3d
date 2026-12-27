@@ -28,6 +28,9 @@ try {
   });
   await page.goto(origin + '#pury360');
   await page.waitForSelector('#startup', {state: 'detached'});
+  const look = page.locator('#look-around');
+  assert.equal(await page.locator('#start-looking').count(), 0);
+  assert.equal(await look.evaluate(el => getComputedStyle(el).animationName), 'look-hint');
   await page.waitForTimeout(2400);
   assert.equal(await page.evaluate(() => window.prompts), 0);
   async function shot(name) {
@@ -37,8 +40,11 @@ try {
    }
   }
   await shot('start');
-  const start = page.locator('#start-looking');
-  await start.click();
+  if (locale === 'en') {
+   await look.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+   assert.equal(await look.evaluate(el => el.getAnimations().length), 0);
+  }
+  await look.click();
   if (mobile) await page.evaluate(() => turn(0));
   await page.waitForTimeout(2600);
   const [x, , z] = await page.evaluate(() => neuchatel.camera.position.toArray());
@@ -74,7 +80,8 @@ try {
    assert.ok(link.startsWith(origin + '#look/'));
    const spot = await page.evaluate(() => neuchatel.camera.position.toArray());
    await page.goto(link);
-   await start.click();
+   await page.waitForSelector('#look-around.suggested');
+   await look.click();
    await page.evaluate(() => turn(0));
    await page.waitForTimeout(2600);
    assert.ok(

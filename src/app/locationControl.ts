@@ -1,12 +1,11 @@
 import {language} from './locale';
 import {locator, type LocationState} from './location';
 import {phone} from './phone';
-import {direction, preciseEnough, pury, type Spot, type Aim} from './streetView';
+import {direction, preciseEnough, type Spot, type Aim} from './streetView';
 import './location.css';
 
 const labels = {
  look: ['Look around', 'Regarder autour de moi', 'Umsehen', 'Guardati intorno'],
- start: ['Start looking around', 'Explorer à 360°', 'Umsehen', 'Guardati intorno'],
  upright: [
   'Hold your phone upright',
   'Tenez le téléphone debout',
@@ -106,10 +105,6 @@ export function locationControl(
  look.innerHTML =
   '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><circle cx="6" cy="16" r="4.5"/><circle cx="18" cy="16" r="4.5"/><path d="M1.7 14.5 5 5q2-3 5 0l.5 11h3L14 5q3-3 5 0l3.3 9.5M10 8h4"/></svg>';
  button.after(look);
- const start = document.createElement('button');
- start.id = 'start-looking';
- start.hidden = true;
- document.querySelector('.controls')!.prepend(start);
  let selected: Spot | undefined, offered: Spot | undefined;
  const status = document.createElement('div');
  status.id = 'location-status';
@@ -134,7 +129,7 @@ export function locationControl(
   look.setAttribute('aria-label', look.title);
   look.setAttribute('aria-busy', String(busy && !!selected));
   look.setAttribute('aria-pressed', String(active && !!selected));
-  start.hidden = !offered || !!state;
+  look.classList.toggle('suggested', !!offered && !state);
   status.classList.toggle('hidden', !state);
   status.textContent = state ? text(state) : '';
   if (state && !busy && !active)
@@ -231,7 +226,7 @@ export function locationControl(
    deadline = window.setTimeout(finish, 5000);
   });
  }
- look.onclick = start.onclick = begin;
+ look.onclick = begin;
  button.onclick = () => {
   if (selected) reset();
   if (busy || active) reset();
@@ -242,7 +237,6 @@ export function locationControl(
  return Object.assign(reset, {
   offer(spot: Spot) {
    offered = spot;
-   start.textContent = (spot === pury ? 'Place Pury · ' : '') + text('start');
    show();
   },
   offered: () => offered

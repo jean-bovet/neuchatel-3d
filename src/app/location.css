@@ -4,8 +4,11 @@
 #look-around:hover,#look-around[aria-pressed=true],#look-around[aria-busy=true]{border-color:#eed4a3;background:#31494d}
 #look-around[aria-pressed=true] svg{display:none}
 #look-around[aria-pressed=true]::after{content:"×";font:26px/1 system-ui}
-.controls:has(#sun-toggle[aria-expanded=true]) :is(#location-status,#start-looking){display:none}
-#start-looking{position:absolute;bottom:calc(100% + 10px);left:50%;translate:-50%;width:max-content;max-width:94vw;padding:12px 18px;min-height:46px;white-space:normal;text-align:center;border-radius:25px;background:#eed4a3;color:#192d31;pointer-events:auto;font-weight:650}
+.controls:has(#sun-toggle[aria-expanded=true]) #location-status{display:none}
+body:not(:has(#startup)) #look-around.suggested{animation:look-hint 4s ease-out}
+@keyframes look-hint{
+ 0%,80%{color:#10272d;background:#eed4a3;box-shadow:0 0 0 3px #fff9,0 3px 12px #07161940}
+}
 @media(max-width:380px){.controls .view-actions{gap:5px}.controls #browse-places,.controls #sun-toggle{padding:0 10px}}
 #locate[aria-pressed=true]{border-color:#eed4a3;background:#31494d}
 #location-status{
