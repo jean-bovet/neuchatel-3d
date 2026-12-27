@@ -1,5 +1,34 @@
 # What is measured
 
+### Jeunes-Rives lawn shadows
+
+The centre aerial is SWISSIMAGE © swisstopo. Beside the lawn north of
+Café-bain, a dark strip along the west wall and dark lobes on the grass
+remain when sun shadows are disabled. They disagree with the moving sun,
+especially around noon. Compare these two views on 21 June at 08:00,
+12:00 and 19:00 in clear weather and at 12:00 under overcast skies.
+
+- Building `#v1/976,53,-290,1007,4,-310,44,12,2026-06-21,clear`
+- Trees `#v1/1007,42,-236,1015,4,-273,44,12,2026-06-21,clear`
+
+Six hand-traced masks approximate shade on grass. The offline correction
+adds up to (49, 62, 30) in 8-bit sRGB, tapering over five pixels at the
+edges and fading out as green reaches 96. This keeps local variation but
+cannot recover the original unshaded colours. The narrow strip by the
+wall, shade on paving and parts of the photographed crowns remain visible.
+The correction is confined to a 272 × 304 pixel JPEG patch at (3840, 112)
+from the top left. Re-encoding the patch can slightly change nearby pixels.
+The normal phone build downsamples the corrected image.
+
+Reproduce with project dependencies and libjpeg-turbo's `jpegtran` on macOS
+or Linux. Use the original file, since applying the lift twice would bleach
+the grass. The script checks its SHA-256.
+
+```sh
+git show 41d26f1:public/data/centre.jpg > original.jpg
+node scripts/lift-lawn-shadows.mjs original.jpg > corrected.jpg
+```
+
 ### Chemin de la Source
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&SRS=EPSG:2056&BBOX=2559597,1204658,2559677,1204738&WIDTH=800&HEIGHT=800&FORMAT=image/jpeg)
