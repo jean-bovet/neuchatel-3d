@@ -69,7 +69,19 @@ export function createHistoricSurfaces(g: Geography, surfaces: Pick<HistoricSurf
     s.fragmentShader.replace(
      '#include <color_fragment>',
      `#include <color_fragment>
-vec2 paver=vPavingPosition.xz/vec2(${kind === 'cobble' ? '.22,.15' : '.7,.5'});
+vec2 roadXZ=vPavingPosition.xz;
+vec2 paver=roadXZ/vec2(${kind === 'cobble' ? '.22,.15' : '.7,.5'});
+${
+ kind === 'cobble'
+  ? // Halles: approximate arcs of small grey setts between the existing drains.
+    `if(abs(roadXZ.x+12.)<23.&&abs(roadXZ.y+27.)<44.){
+ vec2 q=mat2(.97,-.24,.24,.97)*roadXZ;
+ float a=mod(q.x,1.8)-.9;
+ paver=vec2(q.x,q.y+sqrt(1.6-a*a))/vec2(.13,.11);
+ diffuseColor.rgb*=vec3(.91,.97,1.04);
+}`
+  : ''
+}
 ${stoneFinish}
 diffuseColor.rgb*=stoneTone;`
     );
