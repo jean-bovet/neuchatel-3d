@@ -2,7 +2,7 @@ import {parcsMessages} from './parcsMessages';
 
 // English keys double as the fallback. Unlisted names (including official
 // place names) pass through unchanged. Startup chooses the document language.
-const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
+export const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
  ...parcsMessages,
  'Main entrance': ['Entrée principale', 'Haupteingang', 'Ingresso principale'],
  'Starting graphics': ['Initialisation graphique', 'Grafik wird gestartet', 'Avvio della grafica'],
