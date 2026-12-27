@@ -83,8 +83,10 @@ export function centreSetbacks(id: number, length: number, cuts: number[][][], b
 // The local extract has no travel directions. Avoid drawing an opposing
 // lane where the mapped axes form pairs, a loop or a historic forecourt.
 export const centreGaps = new Set<number>([
+ // Separate carriageway at the Sablons refuge, Avenue de la Gare.
+ 625276406,
  // Ends of the hand-painted Premier-Mars avenue.
- 706206933, 321474664,
+ 706206933, 321474664, 471108666,
  // Halles, Promenade-Noire and Pury connections.
  26202609, 886346844, 1158128714, 1314965769, 1314965771, 1314965772, 27654323, 1314965751, 1314965774,
  // The two sides of the Écluse fork.
