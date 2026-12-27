@@ -494,11 +494,19 @@ the walls and the plateau follow the survey. The east feet stand 1.2 m inside
 the mapped retaining walls 743713297 and 743713298, and the first of these is
 cut at the edge of that square: farther south it would cross the graded bank
 of the link at mid-height. The two concrete headwalls, their openings 5.6 m
-high and their parapets are interpretations. The covered section itself is
-not modelled. OpenStreetMap places the roundabout and its northern arm up to
+high and their parapets are interpretations. The covered section is open
+from one trench to the other: the ground squares that closed each mouth are
+left out, and a lining 5.2 m clear joins the headwalls, with a straight grade
+between the two surveyed floors. Its floor carries the mapped motorway
+(40388446, 1394048674) at 7 m and the link (40388444) that merges into it from
+the east over the first 11 m, so the cover is about 10.5 m wide at the south
+and 8.6 m at the north. The lining, its width, its lamps and the merge are
+interpretations: no photograph of the inside was used. Under each headwall
+slab the roundabout and its arms get no retaining face of their own, since the
+slab carries them. OpenStreetMap places the roundabout and its northern arm up to
 2.4 m over the motorway at the northern end, so that headwall stands about
 3 m north of the surveyed edge and its slab covers the overlap, and the west
-wall there follows the mapped lane, up to 3 m west of the surveyed one. The
+wall there follows the mapped lane, up to 3.7 m west of the surveyed one. The
 link is 0.4 m above the survey where its grade starts, to meet the old
 ground, and samples its crown like the other littoral ways.
 

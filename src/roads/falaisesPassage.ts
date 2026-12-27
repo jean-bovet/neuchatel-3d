@@ -39,15 +39,15 @@ const holes = [
 // West and east feet of the trench walls, splayed at the southern headwall
 // as surveyed. The east feet stand 1.2 m inside the mapped retaining walls
 // (OSM 743713297 and 743713298). On the north side the mapped motorway lies
-// up to 3 m west of the surveyed trench, so that wall stands a metre outside
-// the edge of the lane instead.
+// up to 3 m west of the surveyed trench, so that wall stands 1.6 m outside
+// the edge of the lane instead: one ground square behind the lining.
 function walls(z: number, isSouth: boolean) {
  if (isSouth)
   return [
    Math.max(2110.5 - 0.2 * (z + 970), 2112.6 - 0.55 * (z - south)),
    Math.min(2125.7, 2125.7 - 0.1883 * (z + 962.5), 2124.2 + 0.45 * (z - south))
   ];
- return [2118.48 - 0.2523 * (z + 994.94), 2132.5 - 0.1822 * Math.min(0, z + 999.8)];
+ return [2117.8 - 0.2523 * (z + 994.94), 2132.5 - 0.1822 * Math.min(0, z + 999.8)];
 }
 const unit = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -189,7 +189,7 @@ export function falaisesPassage(ground: CameraGround, face: Face) {
   northFront
  ];
  // Daylight reaches about 9 m in from each mouth.
- const light = (z: number) => 1 - 0.5 * unit(Math.min(southFront - z, z - northFront) / 9);
+ const light = (z: number) => 1 - 0.4 * unit(Math.min(southFront - z, z - northFront) / 9);
  for (let i = 1; i < stations.length; i++) {
   // Each strip joins two heights across the bore, given from its floor.
   function strip(edge: (z: number) => number[], tint: number, lamp = false) {
@@ -205,9 +205,9 @@ export function falaisesPassage(ground: CameraGround, face: Face) {
   }
   const top = (x: number, z: number) => soffit(z) - level(x, z);
   if (stations[i - 1] <= pavedEnds[0] && stations[i] >= pavedEnds[1]) {
-   strip(z => [bore(z)[0], lift(z), paved(z)[0], lift(z)], 0x8d8d86);
-   strip(z => [paved(z)[0], lift(z), paved(z)[1], lift(z)], 0x868c8e);
-   strip(z => [paved(z)[1], lift(z), bore(z)[1], lift(z)], 0x8d8d86);
+   strip(z => [bore(z)[0], lift(z), paved(z)[0], lift(z)], 0xb5b5ad);
+   strip(z => [paved(z)[0], lift(z), paved(z)[1], lift(z)], 0xa9afb1);
+   strip(z => [paved(z)[1], lift(z), bore(z)[1], lift(z)], 0xb5b5ad);
   }
   strip(z => [bore(z)[0], top(bore(z)[0], z), bore(z)[1], top(bore(z)[1], z)], 0x9a988f);
   for (const side of [0, 1]) {
