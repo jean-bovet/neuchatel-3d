@@ -1,3 +1,5 @@
+import {unit} from '../ground/streetGrades.ts';
+
 // Chemin de la Favarge (© OpenStreetMap contributors, 37300265) leaves
 // Avenue du Vignoble level with it and drops 21% beside it. Twelve metres
 // down, the avenue's east footway (1482453365) stands 1 to 2 m above the
@@ -9,7 +11,6 @@ const street = [
  [2304, -1792.44],
  [2293.76, -1776.75]
 ];
-const unit = (v: number) => Math.max(0, Math.min(1, v));
 
 // Below the wall, the street, its service road (1150954576) and two
 // footpaths meet on a 21% slope. Their grades join in creases, and the

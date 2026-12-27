@@ -18,6 +18,7 @@ import {sablonsCut, sablonsGrade, sablonsJoin, sablonsPath} from '../roads/sablo
 import {prebarreauPathCut, prebarreauPathGrade, prebarreauPathSkip} from '../roads/prebarreauPath';
 import {gradeUniversity, universityOpening, universityPath} from '../roads/universityPass';
 import {favargeCut} from '../roads/favargePath';
+import {cadollesWall} from '../roads/cadolles';
 import {casseBrasCut, casseBrasJoin, casseBrasPath} from '../roads/casseBrasPass';
 import {poudrieresCut} from '../roads/poudrieresPass';
 import {saarsCut, saarsCycle} from '../roads/saarsPass';
@@ -472,16 +473,23 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
      (inside(t, from[0], from[1], -12) || inside(t, to[0], to[1], -12))
    );
    // Sheet roads have no network node radius.
-   const head = walking ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0)) : 0;
-   // At Cadolles the walk meets the end of the drive head-on. The
-   // usual side setback would leave 1.7 m of bare ground between them.
-   // On the avenue the same entrance crosses the walk obliquely.
-   const tail =
-    road.id === 1239579699 && to[0] === -302.96
-     ? 1.4
-     : walking && road.id !== 491362016
-       ? (radii.get(String(to)) ?? 0)
+   const head =
+    road.id === 1239579700 || (road.id === 1239579699 && from[0] === -302.96)
+     ? 1.3
+     : walking
+       ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0))
        : 0;
+   // At Cadolles the drive ends against the walk at a 25° angle.
+   // Tuck the metre-wide half of the walk 0.5 m under the asphalt
+   // to cover the triangular gap on the outside of the bend.
+   const tail =
+    road.id === 491362016 && i === road.points.length - 1
+     ? -0.5
+     : road.id === 1239579699 && to[0] === -302.96
+       ? 1.2
+       : walking
+         ? (radii.get(String(to)) ?? 0)
+         : 0;
    if (length <= head + tail) continue;
    const levelled = hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]);
    // The switchbacks and the approach to the footbridge cross sharp
@@ -586,6 +594,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    }
   }
  }
+ if (ways.has(1239579704)) cadollesWall({positions, colors, edges, indices});
  const roads = streetMesh(streetGeometry(positions, colors, edges, indices));
  roads.add(mesh, railway.group);
  const pavements = nearbyPavements(mesh),

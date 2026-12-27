@@ -92,7 +92,7 @@ export const hasWall = (x: number, z: number) => walled.has(gradeCell(x, z));
 // the leg past a sharp corner is farther along.
 // Distance, level, half width, leg and place along it of each, kept between calls.
 const near: number[] = [];
-const unit = (v: number) => Math.max(0, Math.min(1, v));
+export const unit = (v: number) => Math.max(0, Math.min(1, v));
 export function graded(x: number, z: number, h: number) {
  const legs = cells[gradeCell(x, z)];
  if (!legs) return h;

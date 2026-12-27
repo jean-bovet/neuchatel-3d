@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {unit} from '../ground/streetGrades.ts';
 import {tunnelMesh} from './tunnelMesh.ts';
 import type {CameraGround} from '../ground/cameraGround';
 
@@ -49,7 +50,6 @@ function walls(z: number, isSouth: boolean) {
   ];
  return [2117.8 - 0.2523 * (z + 994.94), 2132.5 - 0.1822 * Math.min(0, z + 999.8)];
 }
-const unit = (v: number) => Math.min(1, Math.max(0, v));
 
 // Hold the floor level up to each headwall and keep the walls upright: the
 // ground beside the trench takes the level found 4.5 m farther out. Towards
