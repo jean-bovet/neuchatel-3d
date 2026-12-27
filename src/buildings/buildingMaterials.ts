@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import {glazing} from './glazing';
 import {centreImagery, cityPhoto} from '../ground/centreImagery';
+import {hallesPassOpening} from '../roads/hallesPass';
+import {marvalDoorways} from '../roads/marvalPass';
+import {meuronOpening} from '../roads/meuronPass';
+import {poteauxOpening} from '../roads/poteauxPass';
+
+// Bays that are open to the street in a surveyed wall, one per passage.
+const wallOpenings = marvalDoorways + meuronOpening + poteauxOpening + hallesPassOpening;
 
 // Original procedural material study. Geometry remains the measured source mesh.
 // The loader supplies building-level attributes so adjoining triangles agree.
@@ -332,6 +339,24 @@ if(vBuilding.z== -3.25){
 }
 `;
 
+/** For the contact shading pass, which would otherwise keep the opened walls as a lid across each passage. */
+export function wallContact() {
+ const contact = new THREE.MeshNormalMaterial({blending: THREE.NoBlending});
+ contact.allowOverride = false;
+ contact.onBeforeCompile = s => {
+  const position = 'varying vec3 vCityPos;\n';
+  s.vertexShader =
+   position + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCityPos=position;');
+  s.fragmentShader =
+   position +
+   s.fragmentShader.replace(
+    '#include <clipping_planes_fragment>',
+    wallOpenings + '#include <clipping_planes_fragment>'
+   );
+ };
+ return contact;
+}
+
 /** Swiss residential materials; hero monuments use their own architectural model. */
 export function createCityMaterial(roof: boolean, night: {value: number}): THREE.MeshStandardMaterial {
  const material = new THREE.MeshStandardMaterial({
@@ -393,6 +418,10 @@ if(vBuilding.z<0.&&vBuilding.z> -1.5){
    );
   }
   if (!roof) {
+   shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <clipping_planes_fragment>',
+    wallOpenings + '#include <clipping_planes_fragment>'
+   );
    shader.vertexShader =
     'attribute vec2 facadeExtent;varying vec2 vExtent;\n' +
     shader.vertexShader.replace('vFacade = uv;', 'vFacade = uv; vExtent=facadeExtent;');

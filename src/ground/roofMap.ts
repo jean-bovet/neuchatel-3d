@@ -1,4 +1,6 @@
 type Point = {x: number; y: number; z: number};
+/** True inside a covered way: open to the camera although a roof is above it. */
+type Covered = (x: number, y: number, z: number) => boolean;
 
 // One-metre cells in squares of sixteen. Only the squares that hold a building
 // exist, about a quarter of the city's area, in one shared array. A cell is
@@ -9,10 +11,12 @@ const side = 16,
  below = 60;
 // The camera stays this far above a roof and this far from a wall. It climbs
 // anything lower than a step (a garden wall, a kiosk, the pitch of a roof) and
-// stops in front of anything higher.
+// stops in front of anything higher. It rises no closer than `head` to a
+// ceiling: the view starts 1 m ahead of the eye, and would open it.
 const above = 1,
  beside = 0.4,
  climb = 2.5,
+ head = 0.6,
  stride = 0.5;
 
 /** The highest roof over every square metre, drawn once from the roof triangles. */
@@ -94,20 +98,45 @@ export class RoofMap {
   );
  }
 
+ /** Whether a covered way has room for this step, headroom included. */
+ fits(from: Point, {x, y, z}: Point, covered: Covered) {
+  return covered(x, y > from.y ? y + head : y, z);
+ }
+
+ /**
+  * Whether a building closes this point: too far below its roof to climb it.
+  * Under a roof, from a covered way, even a low one cannot be climbed.
+  */
+ closed({x, y, z}: Point, under = false) {
+  return y < this.floor(x, z) - (under ? 0 : climb);
+ }
+
  // Walk towards the goal. Stop in front of a wall, and report how far it got.
- private walk(at: Point, to: Point) {
+ // Inside a covered way the ceiling holds the camera down, up to a metre
+ // lower where a beam crosses.
+ private walk(at: Point, to: Point, covered?: Covered) {
   const dx = to.x - at.x,
    dz = to.z - at.z,
    dy = to.y - at.y;
-  const steps = Math.min(20000, Math.ceil(Math.hypot(dx, dz) / stride));
+  const steps = Math.min(20000, Math.ceil(Math.hypot(dx, dz, covered ? dy : 0) / stride));
   const {x, y, z} = at;
   for (let i = 1; i <= steps; i++) {
    const t = i / steps,
-    floor = this.floor(x + dx * t, z + dz * t);
-   if (at.y < floor - climb) return (i - 1) / steps;
-   at.x = x + dx * t;
-   at.z = z + dz * t;
-   at.y = Math.max(y + dy * t, floor);
+    e = x + dx * t,
+    s = z + dz * t,
+    floor = this.floor(e, s);
+   let under: number | undefined;
+   // From on top of a roof there is no way under it: one stride falls no deeper.
+   if (covered && y + dy * t < floor && at.y < floor && at.y - y - dy * t < 1.1)
+    for (let k = -1; k <= 10 && under === undefined; k++) {
+     const h = k < 0 ? y + dy * t : at.y - k / 10;
+     if (covered(e, h > at.y ? h + head : h, s)) under = h;
+    }
+   if (under === undefined && this.closed({x: e, y: at.y, z: s}, covered && this.closed(at, true)))
+    return (i - 1) / steps;
+   at.x = e;
+   at.z = s;
+   at.y = under ?? Math.max(y + dy * t, floor);
   }
   return 1;
  }
@@ -116,14 +145,28 @@ export class RoofMap {
   * Move the camera from a point it was allowed to be at towards `to`, which is
   * changed to where it may go: stopped at a wall and slid along it. Returns the
   * lowest height allowed there. A camera that starts under a roof (a named
-  * view in an arcade) is left alone until it comes out.
+  * view in an arcade) is left alone until it comes out, unless `covered` tells
+  * which points under the roofs are open: it then stays in there or leaves by
+  * a mouth. One that rises straight up against the ceiling goes out the
+  * shortest way.
   */
- move(from: Point, to: Point) {
+ move(from: Point, to: Point, covered?: Covered) {
   // Most moves pass above every roof in the city: nothing to look up.
   if (Math.min(from.y, to.y) > this.highest + above) return -Infinity;
-  if (from.y < this.floor(from.x, from.z) - 0.01) return -Infinity;
+  if (!covered && from.y < this.floor(from.x, from.z) - 0.01) return -Infinity;
   const at = {x: from.x, y: from.y, z: from.z};
-  if (this.walk(at, to) < 1) {
+  const stopped = this.walk(at, to, covered) < 1,
+   far = Math.hypot(to.x - from.x, to.z - from.z),
+   rise = to.y - from.y;
+  if (covered && rise > far / 5 && at.y < to.y - 1e-6 && this.closed(at, true)) {
+   // Up against the ceiling. Going straight up, the way out is sideways.
+   if (!covered((at.x = from.x), at.y, (at.z = from.z))) at.y = from.y;
+   if (!far) {
+    const out = this.wayOut(at, covered),
+     part = Math.min(1, rise / out.far);
+    this.walk(at, {x: at.x + out.x * part, y: at.y, z: at.z + out.z * part}, covered);
+   }
+  } else if (stopped) {
    // Which way the wall faces, from the closed cells around the stop.
    let nx = 0,
     nz = 0;
@@ -131,7 +174,10 @@ export class RoofMap {
     const x = Math.cos((a * Math.PI) / 8),
      z = Math.sin((a * Math.PI) / 8);
     for (const r of [0.75, 1.5])
-     if (at.y < this.floor(at.x + x * r, at.z + z * r) - climb) {
+     if (
+      this.closed({x: at.x + x * r, y: at.y, z: at.z + z * r}, !!covered) &&
+      !covered?.(at.x + x * r, at.y, at.z + z * r)
+     ) {
       nx += x;
       nz += z;
      }
@@ -141,10 +187,25 @@ export class RoofMap {
     rz = to.z - at.z,
     into = (rx * nx + rz * nz) / length;
    // Slide along the wall with what is left of the move.
-   this.walk(at, {x: at.x + rx - (into * nx) / length, y: to.y, z: at.z + rz - (into * nz) / length});
+   this.walk(at, {x: at.x + rx - (into * nx) / length, y: to.y, z: at.z + rz - (into * nz) / length}, covered);
   }
   to.x = at.x;
   to.z = at.z;
+  // Held under the ceiling, or on the roof it met on the way down.
+  if (covered && (at.y > to.y || covered(at.x, at.y, at.z))) to.y = at.y;
   return this.floor(at.x, at.z);
+ }
+
+ // The nearest open sky in a straight line under the ceiling.
+ private wayOut({x, y, z}: Point, covered: Covered) {
+  let best = {x: 0, z: 0, far: 60};
+  for (let a = 0; a < 64; a++)
+   for (let far = stride; far < best.far; far += stride) {
+    const e = Math.cos((a * Math.PI) / 32) * far,
+     s = Math.sin((a * Math.PI) / 32) * far;
+    if (!this.closed({x: x + e, y, z: z + s}, true)) best = {x: e, z: s, far};
+    else if (!covered(x + e, y, z + s)) break;
+   }
+  return best;
  }
 }

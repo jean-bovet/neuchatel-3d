@@ -34,6 +34,7 @@ import {createMarket} from './places/marche-place';
 import {centralStreets, terreaux, ecluse, pavingPlan} from './roads/streets';
 import {westStreets} from './places/west';
 import {streetSheet} from './places/bellevaux';
+import {marvalFloor} from './roads/marvalPass';
 import {westBridges} from './roads/westBridges';
 import {vineyardPaths, vineyards} from './places/vines';
 import {fieldRows} from './ground/fieldRows';
@@ -811,6 +812,8 @@ renderer.domElement.addEventListener('dblclick', e => {
 const marchPoint = new THREE.Vector3();
 function groundDistance(origin: THREE.Vector3, direction: THREE.Vector3, buildings = false) {
  if (!ready) return;
+ // From inside Passage Marval a level ray would run on through the houses.
+ buildings ||= marvalFloor(origin.x, origin.y, origin.z) !== undefined;
  const clearance = (t: number) => {
   marchPoint.copy(origin).addScaledVector(direction, t);
   const {x, z} = marchPoint;
@@ -1197,6 +1200,15 @@ function animate(now: number) {
   ? Math.max(0, ground.height(camera.position.x, camera.position.z) + 1.6 - camera.position.y)
   : ground.constrain(camera.position, scripted, !fly);
  if (street) camera.position.y += lift;
+ else {
+  // Inside Passage Marval the walls are 0.4 m away: a metre would cut them open.
+  const {x, y, z} = camera.position,
+   near = marvalFloor(x, y, z) === undefined ? 1 : 0.2;
+  if (camera.near !== near) {
+   camera.near = near;
+   camera.updateProjectionMatrix();
+  }
+ }
  updateCourts?.(camera.position, !!transition);
  if (lift > 0 || (!street && ground.blocked)) {
   if (fly && !scripted) {

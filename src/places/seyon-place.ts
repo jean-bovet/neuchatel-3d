@@ -2,9 +2,13 @@ import * as T from 'three';
 import {type Kit, type Place, cream, stone, iron, glass, oak} from './shared/kit';
 import {front, sash} from './shared/craft';
 import {walk} from './shared/ground';
+import {hallesPassEast} from './hallesPassFronts';
+import {hallesBays} from '../roads/hallesPass';
 
 // Endpoints of street-facing swissBUILDINGS3D wall charts, with eave heights.
 // Shorter segments on long charts break the shopfronts into separate units.
+// A sixth number picks the shops, a seventh is the width a passage takes of
+// the ground floor at the first end.
 const walls = [
  [18.75, -141.95, 19.67, -138.05, 19.9],
  [19.67, -138.05, 20.84, -133.05, 22.47],
@@ -17,7 +21,7 @@ const walls = [
  [34.01, -61.26, 34.45, -52.04, 22.55],
  [34.54, -51.97, 35.22, -46.27, 19.72],
  [35.52, -46.29, 36.31, -38.93, 19.88],
- [36.31, -38.93, 37.75, -20.74, 23.49],
+ [36.31, -38.93, 37.75, -20.74, 23.49, 11, hallesBays[1]],
  [37.75, -20.74, 38.78, -8.85, 19.08],
  [31.22, -140.21, 30.03, -146.16, 24.18],
  [35.39, -116.64, 30.66, -139.03, 24.06],
@@ -97,36 +101,41 @@ export const seyonPots = [
  [31, -112],
  [26, -125]
 ];
-function shopfront(k: Kit, L: number, id: number) {
+// `cut` metres at the far end make way for a passage. The rest stays in place.
+function shopfront(k: Kit, L: number, id: number, cut = 0) {
  const paint = fabric[id % fabric.length],
   door = 1.39,
-  w = (L - door - 0.44) / 2;
- k.box([L / 2, 1.65, 0.165], [L, 3.85, 0.2], paint);
- for (const s of [-1, 1]) display(k, L / 2 + (s * (door + w)) / 2, w, paint, id);
+  w = (L - door - 0.44) / 2,
+  end = L - cut,
+  sides = cut ? [-1] : [-1, 1];
+ k.box([end / 2, 1.65, 0.165], [end, 3.85, 0.2], paint);
+ for (const s of sides) display(k, L / 2 + (s * (door + w)) / 2, w, paint, id);
  k.box([L / 2, 1.54, 0.327], [door - 0.18, 2.88, 0.13], oak);
  k.box([L / 2, 1.65, 0.41], [door - 0.4, 2.14, 0.06], glass, 'pane');
  k.box([L / 2 + 0.39, 1.45, 0.498], [0.044, 0.51, 0.06], brass);
- k.box([L / 2, 3.48, 0.382], [L, 0.45, 0.47], paint);
+ k.box([end / 2, 3.48, 0.382], [end, 0.45, 0.47], paint);
  for (const x of [0.17, L - 0.17, (L - door) / 2, (L + door) / 2]) {
+  if (x > end) continue;
   k.box([x, 1.66, 0.589], [0.172, 3.11, 0.207], paint);
   k.box([x, 1.66, 0.701], [0.034, 2.71, 0.023], brass);
   for (const y of [0.238, 3.105]) k.box([x, y, 0.6], [0.25, 0.142, 0.28], cream);
  }
- for (const s of [-1, 1]) {
+ for (const s of sides) {
   const x = L / 2 + (s * (door + w)) / 2;
   k.box([x, 2.46, 0.642], [w - 0.26, 0.067, 0.09], 0xffde9b, 'lamp');
   k.box([x, 0.55, 0.61], [w - 0.14, 0.19, 0.33], paint);
  }
- for (const h of [3.22, 3.71]) k.box([L / 2, h, 0.56], [L, 0.063, 0.19], brass);
+ for (const h of [3.22, 3.71]) k.box([end / 2, h, 0.56], [end, 0.063, 0.19], brass);
  if (id % 4 !== 2) {
   const count = Math.ceil(L / 0.45);
   for (let i = 0; i < count; i++) {
    const c = id % 3 !== 0 && i % 2 ? cream : paint,
     u = ((i + 0.5) * L) / count;
+   if (u > end) break;
    k.add(new T.BoxGeometry(L / count, 0.067, 1.58).rotateX(0.293), [u, 3.01, 1.21], c);
    k.add(valance, [u, 2.787, 1.966], c, 'solid', [L / count, 1, 1]);
   }
-  for (const u of [0.19, L - 0.19]) k.bar([u, 2.14, 0.66], [u, 2.76, 1.93], 0.038, iron);
+  for (const u of [0.19, end - 0.19]) k.bar([u, 2.14, 0.66], [u, 2.76, 1.93], 0.038, iron);
  }
  // Projecting enamel sign with a simple gilded motif.
  const x = 0.58;
@@ -163,10 +172,12 @@ export function shoppingStreet(
  fronts: number[][],
  custom?: (k: Kit, length: number, index: number) => boolean
 ) {
- for (const [i, [a, b, c, d, top, style = i]] of fronts.entries())
+ for (const [i, [a, b, c, d, top, style = i, bay = 0]] of fronts.entries())
   front(k, [a, b], [c, d], L => {
    const y = k.height((a + c) / 2, (b + d) / 2) + 0.23;
-   k.box([L / 2, (top + y) / 2 - 0.35, 0.046], [L, top - y + 0.7, 0.164], plaster[i % plaster.length]);
+   const paint = plaster[i % plaster.length];
+   k.box([(L - bay) / 2, (top + y) / 2 - 0.35, 0.046], [L - bay, top - y + 0.7, 0.164], paint);
+   if (bay) k.box([L - bay / 2, (y + 3.6 + top) / 2, 0.046], [bay, top - y - 3.6, 0.164], paint);
    for (const h of [y + 3.92, top - 0.37]) k.box([L / 2, h, 0.203], [L, 0.22, 0.39], stone);
    const bays = Math.max(1, Math.round(L / 3.06)),
     floors = Math.floor((top - y - 3.92) / 3.02);
@@ -190,7 +201,8 @@ export function shoppingStreet(
     if (done) return;
    }
    const shops = Math.max(1, Math.round(L / 7.85));
-   for (let j = 0; j < shops; j++) k.at([(L * j) / shops, y, 0], 0, () => shopfront(k, L / shops, style + j));
+   for (let j = 0; j < shops; j++)
+    k.at([(L * j) / shops, y, 0], 0, () => shopfront(k, L / shops, style + j, j === shops - 1 ? bay : 0));
   });
 }
 function cycleStand(k: Kit, x: number, z: number, yaw: number, paint: number) {
@@ -223,6 +235,7 @@ function cycleStand(k: Kit, x: number, z: number, yaw: number, paint: number) {
 export const place: Place = {draw: seyon};
 function seyon(k: Kit) {
  shoppingStreet(k, walls);
+ hallesPassEast(k);
  // Keep the centre clear for pedestrians. Small fittings are local to this view.
  k.fine(local => {
   cycleStand(local, 36.9, -58, 1.72, 0x965341);

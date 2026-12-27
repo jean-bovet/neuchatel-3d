@@ -9,6 +9,10 @@ import {passDeck, passFloor} from '../roads/monruzPass';
 import {slipFloor} from '../roads/monruzSlip';
 import {rampFloor} from '../roads/champCocoRamps';
 import {immobiliereFloor} from '../roads/immobiliere';
+import {corbetsEast, corbetsFloor, corbetsHead, corbetsWest} from '../roads/corbetsPass';
+import {passageKeep} from '../roads/passageOutline';
+import {meuronFloor, meuronKeep} from '../roads/meuronPass';
+import {poteauxFloor, poteauxKeep} from '../roads/poteauxPass';
 import {puryFloor} from '../roads/puryPass';
 import {stationFloor} from '../roads/stationPass';
 import {sablonsDeck, sablonsFloor} from '../roads/sablonsPass';
@@ -21,6 +25,7 @@ import {saarsDeck, saarsFloor} from '../roads/saarsPass';
 import {mailleferFloor} from '../roads/mailleferPass';
 import {bouvierDeck, bouvierFloor} from '../roads/bouvierPass';
 import {hippDeck, hippFloor} from '../roads/hippPass';
+import {marvalFloor, marvalKeep} from '../roads/marvalPass';
 import {ravinesFloor} from '../roads/ravinesPass';
 import {sourceFloor} from '../roads/sourcePass';
 import {chableFloor, chableDeck} from '../roads/chablePass';
@@ -33,6 +38,7 @@ import {nidFloor, nidDeck} from '../roads/nidRamp';
 import {falaisesDeck, falaisesFloor as westFloor} from '../roads/falaisesWest';
 import {vauseyonFloor} from '../roads/vauseyon';
 import {falaisesFloor} from '../roads/falaisesPassage';
+import {hallesPassFloor, hallesPassKeep} from '../roads/hallesPass';
 
 export const tunnelFloor = (x: number, y: number, z: number) =>
  prebarreauFloor(x, y, z) ??
@@ -43,6 +49,9 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  slipFloor(x, y, z) ??
  rampFloor(x, y, z) ??
  immobiliereFloor(x, y, z) ??
+ corbetsFloor(x, y, z) ??
+ meuronFloor(x, y, z) ??
+ poteauxFloor(x, y, z) ??
  puryFloor(x, y, z) ??
  stationFloor(x, y, z) ??
  sablonsFloor(x, y, z) ??
@@ -55,6 +64,7 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  mailleferFloor(x, y, z) ??
  bouvierFloor(x, y, z) ??
  hippFloor(x, y, z) ??
+ marvalFloor(x, y, z) ??
  ravinesFloor(x, y, z) ??
  sourceFloor(x, y, z) ??
  chableFloor(x, y, z) ??
@@ -66,7 +76,24 @@ export const tunnelFloor = (x: number, y: number, z: number) =>
  serrieresFloor(x, y, z) ??
  jeanrenaudFloor(x, y, z) ??
  seyonFloor(x, y, z) ??
+ hallesPassFloor(x, y, z) ??
  falaisesFloor(x, y, z);
+
+// Each covered way through a building may keep a hand-moved camera off its
+// walls, by changing the point it is given: see `passageKeep`. One line per
+// passage. Poses it must leave alone are passed on with `free`, for a keep
+// that remembers where the camera was.
+type Keep = (p: Point, free: boolean, placed: boolean) => unknown;
+const keeps: Keep[] = [
+ marvalKeep,
+ meuronKeep,
+ poteauxKeep,
+ hallesPassKeep,
+ passageKeep(corbetsWest, [2, 5], () => corbetsHead - 0.3),
+ passageKeep(corbetsEast, [1, 3], () => corbetsHead - 0.3)
+];
+
+const covered = (x: number, y: number, z: number) => tunnelFloor(x, y, z) !== undefined;
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};
@@ -113,6 +140,7 @@ export class CameraGround {
  private floor = 0;
  private lastY = NaN;
  private free = true;
+ private inside = false;
  /** Buildings, once loaded. Tours, named views and their transitions ignore them. */
  roofs?: RoofMap;
  /** The last move met a wall and ended somewhere else than asked. */
@@ -213,25 +241,49 @@ export class CameraGround {
  // `placed` is for a caller that did not move the camera itself: a jump of
  // more than 5 m is then a camera set down from outside, not a move to follow.
  constrain(p: Point, scripted: boolean, placed = false) {
-  this.blocked = false;
+  const {x, z} = p,
+   from = {x: this.x, y: this.lastY, z: this.z},
+   far = Math.hypot(x - from.x, z - from.z),
+   within = this.inside;
+  let moved = within || far !== 0 || this.free !== scripted,
+   roof = -Infinity,
+   out = scripted;
+  // A hand-made move stops at walls and rests on roofs. The first one after
+  // a scripted pose starts from wherever that pose left the camera.
+  if (moved && this.roofs && !scripted && !Number.isNaN(this.x + this.lastY)) {
+   const {roofs} = this,
+    backs = p.y - from.y > far / 5 && !roofs.closed(from, within),
+    enters = within ? roofs.fits(from, p, covered) : covered(x, p.y, z);
+   if (placed && far > 5) roof = enters ? roof : roofs.move({x, y: p.y, z}, p);
+   // A step that leaves a covered way meets the walls and ceiling around it.
+   // One that backs up and away from the street does not enter: it rises in
+   // front of the building, as at any other wall.
+   else if (!enters || (backs && roofs.closed(p))) {
+    roof = roofs.move(from, p, within && !backs ? covered : undefined);
+    // One stopped on a roof stays there: the way under it may be a passage.
+    if (!within && covered(p.x, p.y, p.z)) p.y = Math.max(p.y, roof);
+   }
+   // It enters by a mouth, not through a house or its roof. A long step may
+   // not change passages through the houses either.
+   else if (within ? far > 2 : !roofs.closed(from)) roof = roofs.move(from, p, covered);
+   // Checked all the way into the open: nothing is left to hold it to.
+   out = !covered(p.x, p.y, p.z);
+  }
+  for (const keep of keeps) keep(p, out, placed);
+  this.blocked = p.x !== x || p.z !== z;
+  moved ||= this.blocked;
   const deck = tunnelFloor(p.x, p.y, p.z);
+  this.inside = deck !== undefined;
   if (deck !== undefined) {
-   this.x = this.z = NaN;
+   this.x = p.x;
+   this.z = p.z;
+   this.free = scripted;
    this.floor = deck + 1.8;
    const lift = Math.max(0, this.floor - p.y);
    this.lastY = p.y += lift;
    return lift;
   }
-  if (this.x !== p.x || this.z !== p.z || this.free !== scripted) {
-   // A hand-made move stops at walls and rests on roofs. The first one after
-   // a scripted pose starts from wherever that pose left the camera.
-   let roof = -Infinity;
-   if (this.roofs && !scripted && !Number.isNaN(this.x + this.lastY)) {
-    const {x, z} = p,
-     jump = placed && Math.hypot(x - this.x, z - this.z) > 5;
-    roof = this.roofs.move(jump ? {x, y: p.y, z} : {x: this.x, y: this.lastY, z: this.z}, p);
-    this.blocked = p.x !== x || p.z !== z;
-   }
+  if (moved) {
    this.x = p.x;
    this.z = p.z;
    this.free = scripted;

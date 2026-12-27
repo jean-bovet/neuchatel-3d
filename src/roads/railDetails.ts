@@ -13,6 +13,10 @@ import {monruzPass} from './monruzPass';
 import {monruzSlip} from './monruzSlip';
 import {champCocoRamps} from './champCocoRamps';
 import {immobiliere} from './immobiliere';
+import {corbetsPass} from './corbetsPass';
+import {hallesPass} from './hallesPass';
+import {meuronPass} from './meuronPass';
+import {poteauxPass, poteauxReach} from './poteauxPass';
 import {puryPass} from './puryPass';
 import {stationPass} from './stationPass';
 import {sablonsPass} from './sablonsPass';
@@ -25,6 +29,7 @@ import {saarsPass} from './saarsPass';
 import {mailleferPass} from './mailleferPass';
 import {bouvierPass} from './bouvierPass';
 import {hippAbutments, hippPass} from './hippPass';
+import {marvalPass} from './marvalPass';
 import {ravinesPass} from './ravinesPass';
 import {sourcePass} from './sourcePass';
 import {chablePass} from './chablePass';
@@ -240,6 +245,8 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   group.add(champCoco(ground, face));
   group.add(vauseyon(ground, face));
   group.add(portRoulant(ground, face));
+  corbetsPass(face);
+  meuronPass(ground, face);
   const interiors = [
    // The long Est box reaches across town. Keep the buried lining
    // nearby only; the exposed approaches and portals stay in structures.
@@ -250,6 +257,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [monruzSlip(g, ground, face), 300],
    [champCocoRamps(ground, face), 400],
    [immobiliere(ground, face), 200],
+   [poteauxPass(ground, face), poteauxReach],
    [puryPass(ground, face), 240],
    [stationPass(ground, face), 200],
    [sablonsPass(ground, face), 200],
@@ -262,6 +270,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [mailleferPass(ground, face), 200],
    [bouvierPass(ground, face), 200],
    [hippPass(ground, face), 200],
+   [marvalPass(face), 200],
    [ravinesPass(ground, face), 200],
    [sourcePass(ground, face), 200],
    [chablePass(ground, face), 200],
@@ -270,7 +279,9 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [serrieresTunnel(g, ground, face), 600],
    [seyon(ground, face), 900],
    [jeanrenaud(ground, face), 300],
-   [falaisesPassage(ground, face), 300]
+   [falaisesPassage(ground, face), 300],
+   // As far as the two openings in the houses can be made out.
+   [hallesPass(), 1200]
   ] as const;
   for (const [mesh] of interiors) {
    mesh.geometry.computeBoundingBox();
