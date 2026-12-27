@@ -473,7 +473,15 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    );
    // Sheet roads have no network node radius.
    const head = walking ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0)) : 0;
-   const tail = walking ? (radii.get(String(to)) ?? 0) : 0;
+   // At Cadolles the walk meets the end of the drive head-on. The
+   // usual side setback would leave 1.7 m of bare ground between them.
+   // On the avenue the same entrance crosses the walk obliquely.
+   const tail =
+    road.id === 1239579699 && to[0] === -302.96
+     ? 1.4
+     : walking && road.id !== 491362016
+       ? (radii.get(String(to)) ?? 0)
+       : 0;
    if (length <= head + tail) continue;
    const levelled = hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]);
    // The switchbacks and the approach to the footbridge cross sharp

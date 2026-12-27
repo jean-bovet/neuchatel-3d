@@ -529,6 +529,19 @@ to 4 m into the uphill bank for about 15 m, so the survey under it is not
 the road and the grade is an approximation there. The path that leaves it
 at local (247, −1323) starts its grade 10 m on, clear of the bend.
 
+At Avenue des Cadolles (local −308, −1147), the 2021 swissALTI3D 2 m
+tile 2560-1205 puts the entrance, pavement and fork of service 1239579704
+at 597.19, 597.28 and 597.31 m LN02. The last mapped point samples the
+bank at 601.54 m. The drive continues at an estimated 597.5 m, from the
+last level cells just west of the bank. The return (1239579688) climbs
+to 597.95 m at the lower walk. Their level strips reach 2.3 and 3.2 m
+respectively. The avenue and adjoining walks use rounded, interpolated
+survey heights. A 0.8 m shelf on the upper bend of 1152408616 (40–60 m)
+and on 1239579691 approximates the steep face above the drive. The
+upper paths retain the climb towards the woods. The walk meeting the
+drive end-on has no setback, and the oblique approach on the avenue
+stops 1.4 m from the drive centre so its corner meets the asphalt.
+
 East of the Pierre-à-Bot roundabout, the footway from the crossing up to
 the service road (37300810) carries a grade over its 30 m: a steady 15%
 over 20 m, then 4% to the top, where the 20 m grid gave a flat start, a

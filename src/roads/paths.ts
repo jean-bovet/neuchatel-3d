@@ -26,7 +26,7 @@ export function pathStyle(road: Geography['roads'][number]) {
  // The three short links above the Vauseyon switchbacks meet a service
  // drive along their northern edge. Leave its 3.4 m sheet unobstructed.
  const setback = id === 1150184044 || id === 1150184045 ? 2 : id === 33900011 || id === 171768905 ? 5 : 0;
- const fine = id === 86922702 || id === 389767768 || id === 1218245301;
+ const fine = id === 86922702 || id === 389767768 || id === 1218245301 || id === 1152408616;
  const inset =
   fine ||
   id === 1125456843 ||
