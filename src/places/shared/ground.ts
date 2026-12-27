@@ -7,7 +7,16 @@ import {crossingUniform, crossingPaint} from '../../roads/crossings';
 // World coordinates keep the joints aligned across separately drawn ways.
 // Slightly irregular rows, warm and cool blocks and fine grain fade at distance.
 export const seyonGrid = 'mat2(.94,.342,-.342,.94)*roadXZ/vec2(.42,.26)';
+// Approximate colours, sett sizes and spacing from street photographs.
+// Use the same world-space bands on adjoining sheets and strips. The two
+// components are distance along the street and offset from its drain.
+// Château has a distinct tint. Match the shaded stone at the foot of Seyon's
+// walls by channel ratio. Moulins bends twice, Seyon already has channels,
+// Bassin follows the diagonal across Treille's slightly darker paving
+// (0xb4ab99) and Hôpital overlaps a separate polygon.
 export const stoneFinish = `
+ bool chateau=abs(roadXZ.x+39.)<45.&&abs(roadXZ.y+138.)<15.&&distance(diffuseColor.rgb,vec3(.462,.381,.279))<.003;
+ if(chateau)paver=roadXZ.yx/vec2(.16,.12);
  vec2 stoneAA=max(fwidth(paver),vec2(.001));
  float row=floor(paver.y);
  paver.x=paver.x*(1.+.045*sin(row*8.))+.5*mod(row,2.);
@@ -18,7 +27,28 @@ export const stoneFinish = `
  vec2 inset=smoothstep(vec2(.008),vec2(.033+.019*noise)+stoneAA*.53,min(f,1.-f));
  float seam=1.-inset.x*inset.y;
  float bevel=(1.-inset.y)*sign(.5-f.y);
- vec3 stoneTone=1.+(1.-smoothstep(.28,1.,length(stoneAA)))*((noise-.5)*vec3(.18,.21,.26)-.36*seam+.105*bevel);`;
+ vec3 stoneTone=1.+(1.-smoothstep(.28,1.,length(stoneAA)))*((noise-.5)*vec3(.18,.21,.26)-.36*seam+.105*bevel);
+ float aa=clamp(length(fwidth(roadXZ))*.48,.002,.5);
+ if(chateau)stoneTone*=vec3(.83,.56,.58);
+ if(abs(roadXZ.x-20.)<125.&&abs(roadXZ.y+156.)<171.){
+ float x=roadXZ.x,y=roadXZ.y;
+ vec2 lane=vec2(0.);
+ bool walk=distance(diffuseColor.rgb,vec3(1.,.871,.681)*diffuseColor.r)<.002;
+ if(walk||distance(diffuseColor.rgb,vec3(.456,.407,.319))<.003){
+  float m=x-2.47-.403*(y+143.13)+.063*min(0.,y+220.)-.79*min(0.,y+279.);
+  if(y< -148.&&y> -324.&&abs(m)<6.5)lane=vec2(y+.403*x,m);
+  if(y<12.&&y> -148.&&abs(x-48.-.137*y-.093*min(y+88.,0.))<9.)lane=vec2(y+.137*x,10.);
+  float b=x-118.33-.49*(y+23.);
+  if(y<14.&&y> -87.&&abs(b)<6.8)lane=vec2(y+.49*x,abs(b)-3.);
+ }
+ if(x>40.&&x<141.&&abs(y+157.)<11.&&(walk||distance(diffuseColor.rgb,vec3(.305,.292,.238))<.003))
+ lane=vec2(x,abs(y+156.4+.12*max(0.,x-94.))-3.1);
+ if(lane.x!=0.){
+  float bar=abs(mod(lane.x,4.8)-2.4);
+  vec3 base=mix(vec3(.2,.19,.18),vec3(.65,.58,.45),1.-smoothstep(.12-aa,.12+aa,bar));
+  stoneTone=mix(base,vec3(.12)*(1.+.4*noise),1.-smoothstep(.21-aa,.21+aa,abs(lane.y)))/max(diffuseColor.rgb,vec3(.1));
+ }
+ }`;
 
 // One world-scale finish for painted junctions and terrain-following strips.
 // Preserve the light stone, grass and crossing paint in mixed road sheets.
