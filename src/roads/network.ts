@@ -282,6 +282,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const first = arms[0],
    center = sample(first.way, first.at);
   if (excluded(first.way.road, center.x, center.z)) continue;
+  // The Stand footpath continues straight from the end of the service
+  // lane. A junction setback here leaves 1.7 m of grass between them.
+  if (arms.length === 1 && first.way.road.id === 1589182577 && first.at === 0) continue;
   radii.set(key, Math.max(...arms.map(a => a.way.width)));
   if (arms.length < 2 || (arms.length === 2 && arms[0].way === arms[1].way)) continue;
   // A portal split on a bend is still one street. Use the same mitre on
@@ -360,6 +363,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const ridge = crease || road.id === 26211758 || road.id === 1589223028 || road.id === 36136021;
   const hillside =
    road.rim?.length === road.points.length ||
+   road.id === 736304491 || // Rue du Stand over the crest at Trembley.
    road.id === 1315428528 ||
    road.id === 35479273 ||
    road.id === 27157858 ||
@@ -385,6 +389,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    }
   }
   centreSetbacks(road.id!, dist.at(-1)!, w.cuts, breaks);
+  // Follow the toe of the Stand bank as it turns into the service lane.
+  if (road.id === 51870994) for (let d = 1; d <= 15; d++) breaks.add(dist.at(-1)! - d);
   const bank = sampleBridgeBank(road.id!, dist.at(-1)!, breaks);
   const samples = [...breaks].sort((a, b) => a - b).map(d => sample(w, d));
   // Support the downhill shoulder on steep banks. Keep the correction

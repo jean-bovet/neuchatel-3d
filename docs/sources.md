@@ -301,6 +301,19 @@ The separate railway passage (29247445) joins approaches at 472.2 and
 roof follows the outer tracks and interpolates over the full width of
 the crossing. Its construction and thickness are inferred.
 
+### Rue du Stand in Peseux
+
+The first 60 m of 36914255 use the existing surveyed rim, interpolated
+every 10 m and rounded to decimetres for the ground. The street climbs
+4.25 m in the first 35 m. Track 53561027 keeps its lower profile.
+Above 51870994, the bank follows the straight part of service lane
+1589182577 between its mapped bends (© OpenStreetMap contributors).
+The 40 m square uses a 0.95 m grid. The level shoulder to 2.5 m from
+the centre and the next metre of transition are inferred. The lane ends
+at footway 1589182581, so the paving starts at their shared point.
+The short link to Trembley (736304491) uses the same 6.5 cm extra
+clearance as the uphill road to keep the crest clear of the asphalt.
+
 ### Chemin de la Favarge
 
 The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02

@@ -16,6 +16,24 @@ import {favargeWall} from '../roads/favargeWall';
 // mouth of its service road. Those are drawn one by one, like an insert.
 type Shape = (x: number, z: number, h: number, level: (x: number, z: number) => number) => number;
 const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolean})[] = [
+ // Rue du Stand: the service lane runs above the street. The 2.9 m grid
+ // spreads the bank onto the lane. Keep the surveyed centre level across
+ // the lane and let the bank start beyond its 1.7 m half-width.
+ {
+  way: 1589182577,
+  minX: -2730,
+  minZ: -150,
+  width: 40,
+  depth: 40,
+  columns: 43,
+  rows: 43,
+  open: false,
+  shape(x, z, h, level) {
+   const centre = -133.77 + ((x + 2729.46) * 1.09) / 25.09;
+   const weight = Math.min(1, (x + 2730) / 4, (-2704.37 - x) / 3, 3.5 - Math.abs(z - centre));
+   return weight > 0 ? h + weight * (level(x, centre) - h) : h;
+  }
+ },
  saarsBank,
  favargeWall,
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
