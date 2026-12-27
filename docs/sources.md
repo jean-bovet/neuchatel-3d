@@ -341,6 +341,33 @@ shows a level bench beside it on the downhill side. Three path heights,
 bench instead of the bank under the line, an approximation. The survey under
 the trees does not show which line people walk.
 
+### La Cernia, Route de Fenin and Route des Plaines-Roches
+
+La Cernia is a named area in the official street directory (© swisstopo),
+without a road of its own. Its outline follows the east side of Route de
+Fenin (144833466) from local z = −1668 to −1855. Its two addressed buildings
+stand beside that road, so Route de Fenin is its access. Route des
+Plaines-Roches (34234795) passes its south end and yard road 1149182257 its
+east side. Heights come from the 2021 swissALTI3D tile 2559-1206
+(© swisstopo) along © OpenStreetMap contributors’ lines.
+
+The wooded path (1174254693) from Route de Neuchâtel follows a surveyed bench.
+The 20 m grid held it up to 2.8 m higher at its upper bend. It now carries a
+grade over its whole length. From 130 m its level strip is 1.5 m (`shelf`), an
+approximation that keeps the bank clear of Route de Fenin beside it.
+
+At the bend where path 56213200 meets Route des Plaines-Roches, the ground
+crested through the asphalt. The first seven points carry surveyed road
+heights (`rim`), which keep the surface above that crest. The height at the
+bend is from the 0.5 m grid, the others from the 2 m grid. The last one, at
+the yard road, is set 15 cm under its survey, level with the modelled ground.
+The ground grade at 80 m is 10 cm higher. Both are approximations that avoid
+a kerb face across the path.
+
+The yard road falls from 316.0 to 312.0 m above the origin, and its short branch
+(1149182258) climbs from 313.3 to 315.2 m. The 20 m grid carried the end of
+the yard road 2.2 m up the quarry face. That face remains an approximation.
+
 ### Chemin de la Favarge
 
 The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02
