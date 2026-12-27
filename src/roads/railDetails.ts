@@ -7,8 +7,13 @@ import {prebarreauTunnel} from './prebarreau';
 import {falaisesPassage} from './falaisesPassage';
 import {lineRailBores} from './railBores';
 import {champCoco} from './champCoco';
+import {tunnelEst} from './tunnelEst';
+import {monruz} from './monruz';
+import {champCocoRamps} from './champCocoRamps';
 import {vauseyon} from './vauseyon';
 import {portRoulant} from './portRoulant';
+import {tunnelOuest} from './tunnelOuest';
+import {nidRamp} from './nidRamp';
 import {serrieresTunnel} from './serrieresTunnel';
 import {seyon} from './seyon';
 import {jeanrenaud} from './jeanrenaud';
@@ -216,6 +221,13 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   group.add(vauseyon(ground, face));
   group.add(portRoulant(ground, face));
   const interiors = [
+   // The long Est box reaches across town. Keep the buried lining
+   // nearby only; the exposed approaches and portals stay in structures.
+   [tunnelEst(g, ground, face), 420],
+   [tunnelOuest(ground, face), 550],
+   [monruz(g, ground, face), 650],
+   [champCocoRamps(ground, face), 400],
+   [nidRamp(ground, face), 400],
    [serrieresTunnel(g, ground, face), 600],
    [seyon(ground, face), 900],
    [jeanrenaud(ground, face), 300],

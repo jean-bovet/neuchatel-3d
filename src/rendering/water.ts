@@ -2,6 +2,8 @@ import {cityData} from '../data/cityData';
 import * as THREE from 'three';
 import {lightWater} from './cityLight';
 import {roulantOpening} from '../roads/portRoulant';
+import {ouestOpening} from '../roads/tunnelOuest';
+import {nidWater} from '../roads/nidRamp';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 export function createWater(onReady: () => void) {
  // Ripple distortion already filters the reflected view. Keep its full
@@ -64,6 +66,8 @@ float lakeNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mi
 void main(){
  vec2 p=worldPosition.xz;
  ${roulantOpening(true)}
+ ${ouestOpening(true)}
+ ${nidWater}
  vec2 q=p+vec2(lakeNoise(p*.013+time*.018),lakeNoise(p*.011-vec2(time*.013,0.)))*2.4;
  float footprint=max(length(dFdx(p)),length(dFdy(p)));vec2 slope=vec2(0.);
  // Incommensurate directions and a slowly warped domain break visible wave rows.

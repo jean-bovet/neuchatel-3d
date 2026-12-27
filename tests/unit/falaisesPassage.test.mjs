@@ -47,7 +47,7 @@ test('Nid-du-Crô carries both lanes on one floor under a closed lining', () => 
  assert.equal(falaisesFloor(2118, 4, -960), undefined);
  assert.equal(falaisesFloor(2124, 4, -1003), undefined);
  assert.equal(falaisesFloor(2109, 4, -982), undefined);
- assert.equal(lining.name, 'Nid-du-Crô');
+ assert.equal(lining.name, 'Nid-du-Crô · Falaises');
 });
 
 test('Nid-du-Crô is clear from one trench to the other, both ways', () => {

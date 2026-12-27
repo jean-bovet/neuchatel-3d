@@ -216,5 +216,5 @@ export function falaisesPassage(ground: CameraGround, face: Face) {
    strip(z => [x(z) - 0.09, top(x(z) - 0.09, z) - 0.04, x(z) + 0.09, top(x(z) + 0.09, z) - 0.04], 0xffe9bb, true);
   }
  }
- return tunnelMesh('Nid-du-Crô', positions, colors, indices);
+ return tunnelMesh('Nid-du-Crô · Falaises', positions, colors, indices);
 }

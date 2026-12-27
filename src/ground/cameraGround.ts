@@ -3,18 +3,28 @@ import {keepArray} from '../rendering/releaseCopies';
 import type {RoofMap} from './roofMap';
 import {tunnelFloor as prebarreauFloor} from '../roads/rail';
 import {cocoFloor} from '../roads/champCoco';
+import {estFloor} from '../roads/tunnelEst';
+import {monruzFloor} from '../roads/monruz';
+import {rampFloor} from '../roads/champCocoRamps';
 import {seyonFloor} from '../roads/seyon';
 import {serrieresFloor} from '../roads/serrieresTunnel';
 import {jeanrenaudFloor} from '../roads/jeanrenaud';
 import {roulantFloor} from '../roads/portRoulant';
+import {ouestFloor, ouestLid} from '../roads/tunnelOuest';
+import {nidFloor, nidDeck} from '../roads/nidRamp';
 import {vauseyonFloor} from '../roads/vauseyon';
 import {falaisesFloor} from '../roads/falaisesPassage';
 
 export const tunnelFloor = (x: number, y: number, z: number) =>
  prebarreauFloor(x, y, z) ??
  cocoFloor(x, y, z) ??
+ estFloor(x, y, z) ??
+ monruzFloor(x, y, z) ??
+ rampFloor(x, y, z) ??
  vauseyonFloor(x, y, z) ??
  roulantFloor(x, y, z) ??
+ ouestFloor(x, y, z) ??
+ nidFloor(x, y, z) ??
  serrieresFloor(x, y, z) ??
  jeanrenaudFloor(x, y, z) ??
  seyonFloor(x, y, z) ??
@@ -120,7 +130,7 @@ export class CameraGround {
      ? xyz[top] * (1 - a - b) + xyz[top + 3] * a + xyz[bottom] * b
      : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a);
    // Surface streets and footways follow the lid over the lower carriageway.
-   return Math.max(h, vauseyonFloor(x, undefined, z) ?? h);
+   return Math.max(ouestLid(x, z, h), vauseyonFloor(x, undefined, z) ?? h, nidDeck(x, z) ?? h);
   }
   return 0;
  }

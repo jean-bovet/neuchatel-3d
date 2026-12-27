@@ -9,6 +9,8 @@ import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
 import {railOpenings, railCrown} from '../roads/railBores';
 import {cocoCut, gradeCoco} from '../roads/champCoco';
+import {estCells, estCut, gradeEst} from '../roads/tunnelEst';
+import {gradeRamps, rampCut} from '../roads/champCocoRamps';
 import {gradeSerrieres, serrieresCut} from '../roads/serrieresTunnel';
 import {seyonBanks, seyonCut} from '../roads/seyon';
 import {gradeJeanrenaud, jeanrenaudCells, jeanrenaudCut, jeanrenaudPath} from '../roads/jeanrenaud';
@@ -17,6 +19,9 @@ import {gibetOpening} from '../roads/gibet';
 import {champOpening} from '../roads/champreveyres';
 import {vauseyonOpening, viaductBank} from '../roads/vauseyon';
 import {roulantOpening} from '../roads/portRoulant';
+import {ouestOpening} from '../roads/tunnelOuest';
+import {monruzBank, monruzOpening} from '../roads/monruz';
+import {nidOpening} from '../roads/nidRamp';
 import {network, type Audit} from '../roads/network';
 import {pathStyle} from '../roads/paths';
 import {nearbyPavements} from '../roads/pavements';
@@ -75,6 +80,9 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
       champOpening +
       vauseyonOpening +
       roulantOpening() +
+      ouestOpening() +
+      monruzOpening() +
+      nidOpening +
       '\n#include <map_fragment>\n' +
       photos +
       vegetatedGround +
@@ -104,9 +112,11 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   // Fill the final horizontal grid directly. Preserve the centred plane's
   // Float32 rounding before translation, including at shared district edges.
   if (t === g.terrain) jeanrenaudCells(refineCell);
+  if (t === g.terrain) estCells(refineCell);
   const cuts = t === g.terrain ? groundCuts(g) : [];
   const quay = 'name' in t && t.name === 'serrieres';
   if (t === g.coreTerrain) gradeCoco(t);
+  if (t === g.coreTerrain) gradeRamps(t);
   const geo = new THREE.BufferGeometry(),
    size = t.columns * t.rows;
   // The railway cuttings are separate grids, the other inserts part of this one.
@@ -130,6 +140,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    xyz[3 * i + 2] = z;
   }
   if (quay) gradeJeanrenaud(xyz);
+  if (t === g.terrain) monruzBank(xyz);
   ground.add(t, xyz);
   const insets = core ? [g.hill] : cuts.length ? fineAreas(g) : [];
   const Index = count > 65535 ? Uint32Array : Uint16Array;
@@ -152,6 +163,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     if (col === skip) col += 5;
     if (quay && jeanrenaudCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     if (t === g.coreTerrain && cocoCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.coreTerrain && rampCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     const a = row * t.columns + col,
      b = a + t.columns;
     triangle(a, b, a + 1);
@@ -163,12 +175,16 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   for (const cut of cuts) {
    const {columns, rows} = cut;
    const points = cutPositions(cut, ground);
+   if (cut.open && cut.minX > 1900) monruzBank(points);
    const nearA5 = cut.open && cut.minZ >= 990 && cut.minZ <= 1290 && cut.minX < -1850;
    if (nearA5) gradeSerrieres(points);
    if (cut.open) seyonBanks(points);
    const quayEast = cut.open && cut.minZ === 990 && cut.minX <= -1850;
    if (quayEast) gradeJeanrenaud(points);
+   const nid = cut.open && cut.minZ >= -790 && cut.minZ <= -730 && cut.minX <= 1910 && cut.minX + cut.width >= 1850;
+   if (nid) gradeEst(points);
    const portal = (i: number, w = 1, h = 1) =>
+    (nid && estCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
     (nearA5 && serrieresCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
     (quayEast && jeanrenaudCut(xyz[3 * i], xyz[3 * i + 2], w, h)) ||
     (cut.minX === falaisesPatch.minX &&
@@ -339,6 +355,8 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
 export {roadOffsets};
 export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
  g.surfaceAreaIds?.add(31144326); // Rue de l'Hôpital, filled by historicSurfaces.
+ g.surfaceAreaIds?.add(1343526363); // Last 7 m are part of the Tunnel Ouest approach.
+ g.surfaceAreaIds?.add(35431614); // The Champ-Coco east portal replaces this entire approach.
  const positions: number[] = [],
   colors: number[] = [],
   edges: number[] = [],

@@ -215,7 +215,8 @@ try {
  // Nid-du-Crô: nothing drawn with the roads may stand in the bore, the
  // retaining faces of the roundabout above it included. Lane edges and
  // centre, from one trench to the other, at three heights above the floor.
- const nid = roads.getObjectByName('Nid-du-Crô');
+ const nid = roads.getObjectByName('Nid-du-Crô · Falaises');
+ assert.ok(nid, 'Nid-du-Crô underpass below the Falaises roundabout');
  for (const [south, north] of [
   [2111.6, 2122.2],
   [2114.6, 2125.5],
