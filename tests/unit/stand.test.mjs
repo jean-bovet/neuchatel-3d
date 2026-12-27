@@ -44,6 +44,19 @@ test('Rue du Stand keeps the bank between the service lane, street and lower tra
   const batch = {positions: [], colors: [], edges: [], indices: []};
   const {radii} = network({...g, roads: [lane, path]}, {height: () => 187.5}, batch);
   assert.equal(radii.get(String(path.points[0])) ?? 0, 0);
+  // Even on flat ground, only the upper road gets the hillside lift.
+  // Both widths must end on the same line, including the raised height.
+  const roads = g.roads.filter(r => r.id === 51870994 || r.id === 36914255);
+  const positions = [];
+  network({...g, roads}, {height: () => 185.31}, {positions, colors: [], edges: [], indices: []});
+  const ends = [];
+  for (let i = 0; i < positions.length; i += 3) {
+   const x = positions[i] + 2701.15,
+    z = positions[i + 2] + 127.3;
+   if (Math.hypot(x, z) < 3 && Math.abs(7.45 * x - 2.24 * z) < 0.001) ends.push(positions[i + 1]);
+  }
+  assert.equal(ends.length, 4);
+  assert.ok(Math.max(...ends) - Math.min(...ends) < 0.001);
  } finally {
   await server.close();
  }
