@@ -254,6 +254,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  let previous: number[] = [];
  function curb(p: Point, width: number, join?: boolean) {
   const rise = 0.018 + 0.102 * crossingRamp(p.x, p.z);
+  // The island on Place de la Fontaine is too small for two pavements.
+  if (Math.hypot(p.x + 2969.3, p.z - 354.9) < 5.6) width = 0.4;
   const scale = width / (Math.hypot(p.nx, p.nz) || 1);
   const dx = p.nx * scale,
    dz = p.nz * scale,
