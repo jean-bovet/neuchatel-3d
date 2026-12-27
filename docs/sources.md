@@ -27,6 +27,23 @@ eastward, with local transitions at the ramps and eastern joins. The
 concrete boxes, 4.8 m clearance, lighting and divider tips are
 interpretations. The aerial photograph does not show the portal profiles
 and no ground-level photograph of the faces could be verified.
+### A5 · Tunnel Ouest
+
+The two carriageways and the [slip road](https://www.openstreetmap.org/way/37323416)
+follow OpenStreetMap ways 487824341, 31993679, 4719212, 487967720 and
+1343526356, 1343526355, 1343526354 (© OpenStreetMap contributors).
+[swissALTI3D 2019, 2 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2019_2559-1203/swissalti3d_2019_2559-1203_2_2056_5728.tif)
+puts the exposed approaches near 426.7, 433.8 and 430.3 m LN02 respectively
+for the westbound, eastbound and slip lanes. [SWISSIMAGE](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage-product&STYLES=&CRS=EPSG:2056&BBOX=2559610,1203550,2559960,1203900&WIDTH=1000&HEIGHT=1000&FORMAT=image/jpeg)
+shows the separate cuts, narrow planted cover and open stretch after
+Port-Roulant (both datasets © swisstopo).
+[Approach](https://www.autobahnen.ch/images/600x450/pic01620.jpg),
+[portal](https://www.autobahnen.ch/images/600x450/pic01621.jpg) and
+[interior](https://www.autobahnen.ch/images/600x450/pic01622.jpg)
+photographs from 2008 guide the concrete parapet and lighting. The other
+portal profiles, underground grades, fork, 10 and 6.6 m widths and 4.85 m
+clearance are approximations. The ramp junctions have no surface mouths.
+
 ### Port-Roulant motorway cover
 
 [OSM way 37323360](https://www.openstreetmap.org/way/37323360) runs
@@ -755,6 +772,20 @@ from the uncovered road beside it. The lips snap to the refined terrain
 rows within 1.2 m of the mapped ends. The 10.6 m width, 6.15 m crown,
 concrete returns, lining, ribs, lights and paint are approximations.
 
+At Nid-du-Crô the 137.24 m hairpin follows
+[OpenStreetMap way 40189316](https://www.openstreetmap.org/way/40189316)
+between ways 40189315 and 40189317. The
+[SWISSIMAGE photograph of both approaches](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563080,1205260,2563260,1205420&WIDTH=1080&HEIGHT=960&FORMAT=image/jpeg)
+shows a rounded western rim in plan and the eastern lane under the crossing ramp.
+No street-level photo of either face was verified. The concrete sections,
+8 m width with margins, 4.8 m clearance, markings and light strip are estimates.
+
+The [2021 swissALTI3D 0.5 m tile](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2563-1205/swissalti3d_2021_2563-1205_0.5_2056_5728.tif)
+gives 430.29 and 428.43 m LN02 at LV95 2 563 140.34 / 1 205 340.11
+and 2 563 207.94 / 1 205 332.45. The hidden grade dips to an inferred
+428 m. The upper ramp samples on either side are 437.01 and 437.16 m.
+A separate deck at 437.06 m corrects the sag in the viewer's 20 m grid.
+
 At Champ-Coco the covered slip road follows the 79.88 m bend of
 [OpenStreetMap way 35431617](https://www.openstreetmap.org/way/35431617).
 The [SWISSIMAGE aerial photograph of both approaches](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2560470,1204550,2560650,1204670&WIDTH=1800&HEIGHT=1200&FORMAT=image/jpeg)
@@ -771,7 +802,22 @@ The model uses 460.00 and 461.32 m before the 11.5 cm roadway lift.
 The cuts follow grid edges 0.49 m and 2.84 m eastward along the road
 from the mapped ends, giving a 1.61% rise over 82.24 m. At the rims,
 the upper carriageways continue the adjacent crossfall where the survey
-grid blends the two levels. No other motorway tunnel is opened here.
+grid blends the two levels.
+
+The [SWISSIMAGE photograph of the three A5 approaches © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2560310,1204460,2560570,1204700&WIDTH=2080&HEIGHT=1920&FORMAT=image/jpeg)
+shows the separate cuts beside the railway and inside the loop. The
+underground forks and portal profiles are not visible. The links follow
+OpenStreetMap [24468548](https://www.openstreetmap.org/way/24468548),
+[35431625](https://www.openstreetmap.org/way/35431625) and
+[1187064860](https://www.openstreetmap.org/way/1187064860) with the
+openings snapped to 4 m grid columns. Beside the mouths, swissALTI3D
+at LV95 2 560 362 / 1 204 514, 2 560 438 / 1 204 614 and
+2 560 494 / 1 204 606 reads 456.42, 460.42 and 460.12 m LN02.
+The model uses pavement levels of 456.45, 460.55 and 460.22 m.
+The concrete returns, 7 m wide boxes, 4.85 m clearance, lighting and
+steep short descents to the level merge areas at 453.50, 457.50 and
+457.50 m are approximations. No verified street-level views or surveys
+of the buried junctions were available.
 
 At Serrières the A5 follows OpenStreetMap ways
 [139016170](https://www.openstreetmap.org/way/139016170) and

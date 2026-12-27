@@ -9,8 +9,13 @@ import {crossingRamp} from './crossings';
 import {centreKerbs} from './centreKerbs';
 import {centreGaps, centreApproach, onPourtalesSheet, centreSetbacks} from './centralRoads';
 import {cocoApproach} from './champCoco';
+import {estApproach} from './tunnelEst';
+import {monruzApproach} from './monruz';
+import {rampApproach} from './champCocoRamps';
 import {vauseyonApproach} from './vauseyon';
 import {roulantApproach} from './portRoulant';
+import {ouestApproach} from './tunnelOuest';
+import {nidApproach} from './nidRamp';
 import {serrieresApproach} from './serrieresTunnel';
 import {seyonApproach} from './seyon';
 import {jeanrenaudApproach} from './jeanrenaud';
@@ -21,12 +26,17 @@ import {protectedWest, customWest, westApproach, sampleBridgeBank, tivoliLink, t
 
 type Road = Geography['roads'][number];
 const approaches = [
+ estApproach,
+ monruzApproach,
  jeanrenaudApproach,
  seyonApproach,
  serrieresApproach,
  roulantApproach,
+ ouestApproach,
+ nidApproach,
  vauseyonApproach,
  cocoApproach,
+ rampApproach,
  centreApproach
 ];
 function tunnelApproach(road: Road) {

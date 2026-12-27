@@ -344,6 +344,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  Vélos: ['Vélos', 'Velos', 'Biciclette'],
  Circulation: ['Circulation', 'Verkehr', 'Traffico'],
  Est: ['Est', 'Osten', 'Est'],
+ Ouest: ['Ouest', 'Westen', 'Ovest'],
  Coteaux: ['Coteaux', 'Hänge', 'Pendii'],
  'Du lac au Château': ['Du lac au Château', 'Vom See zum Château', 'Dal lago al castello'],
  'Transept sud': ['Transept sud', 'Südquerhaus', 'Transetto sud'],
