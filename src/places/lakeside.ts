@@ -35,7 +35,7 @@ export function beaulac(k: Kit) {
    }
    if (end) {
     for (const [x, wide, out, color] of [
-     [1.75, 3.5, 0.9, white],
+     [0.4, 6.2, 0.9, white],
      [4.9, 2.8, 0.7, 0x9fc0cf],
      [8, 3.4, 0.3, 0x33424c],
      [11.1, 2.8, 0.7, 0x9fc0cf],

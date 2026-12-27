@@ -41,7 +41,8 @@ const walk: Station[] = [
 ];
 // The west quay, from the jetty back to the carousel corner. Same two levels.
 const west: Station[] = [
- [84, 1.9],
+ [97, 1.9],
+ [82, 1.9],
  [60, 1.9],
  [0, 1.9],
  [-5, 2.1],
@@ -90,7 +91,8 @@ export function gradePort(g: Geography) {
   const low = across(quay, x, z),
    east = across(walk, x, z);
   // Keep the whole cell behind the wall down. The street slab bridges it.
-  if (low && x < 500 && low[0] < 17.7) lower(low[0] < 7 ? -0.7 : low[1] - 0.45);
+  if (low && x < 500 && low[0] < (D[0] * (x - corner[0]) + D[1] * (z - corner[1]) > 80 ? 27 : 17.7))
+   lower(low[0] < 7 ? -0.7 : low[1] - 0.45);
   else if (east && x > 580 && east[0] < 11) lower(east[0] < 5 ? -0.7 : east[1] - 0.4);
  }
 }
@@ -138,7 +140,7 @@ export function portEastGround(k: Kit) {
   concrete
  );
  ribbon(k, line(west, 0.65, level), line(west, 13.1, level), 0x85857f, 'asphalt');
- const rise = (s: Station) => (s === west[0] ? 3.3 : street);
+ const rise = (s: Station) => (s === west[0] ? 1.9 : s === west[1] ? 3.6 : street);
  ribbon(
   k,
   line(west, 13, 1),
@@ -151,13 +153,14 @@ export function portEastGround(k: Kit) {
   line(west, 13.4, s => rise(s) + 0.16),
   concrete
  );
- ribbon(k, line(west.slice(1), 13.35, street), line(west.slice(1), 20.5, street - 0.02), 0x9b9a93, 'asphalt');
+ ribbon(k, line(west.slice(2), 13.35, street), line(west.slice(2), 20.5, street - 0.02), 0x9b9a93, 'asphalt');
  // Forecourt between the lane, the hotel and the two jetties.
  const court: XY[] = [
   [472.6, -8.5],
   [473, -14.2],
   [475, -18.4],
-  at(92.1, 12.9),
+  at(84, 12.9),
+  [483.8, -40.9],
   [494.3, -25.6],
   [499.8, -29.6],
   [503.6, -20.6],
@@ -169,7 +172,9 @@ export function portEastGround(k: Kit) {
  ];
  const shape = new T.Shape(court.map(([x, z]) => new T.Vector2(x, -z)));
  k.pavement.add(new T.ShapeGeometry(shape).rotateX(-Math.PI / 2), [0, 2.44, 0], 0x85857f, 'asphalt');
- for (const i of [7, 8])
+ // End of the upper street beside the hotel terrace.
+ front(k.pavement, [484.4, -41.2], at(83, 12.8), L => k.pavement.box([L / 2, 2.95, -0.1], [L, 4.3, 0.4], rubble));
+ for (const i of [8, 9])
   front(k.pavement, court[i], court[i - 1], L => k.pavement.box([L / 2, 0.9, 0], [L, 3.1, 0.5], rubble));
  // East basin: a low wall and one open promenade instead of a road.
  ribbon(k, line(walk, 0, -0.8), line(walk, 0, level), rubble);
@@ -214,13 +219,21 @@ export function quayRow(k: Kit) {
     [0.36, 1.12, 0.3],
     [0.6, 0.93, 0.29],
     [0.82, 0.56, 0.21]
-   ])
+   ]) {
+    // Uneven sprays instead of a clipped cone.
+    const crown = new T.IcosahedronGeometry(1, 1),
+     p = crown.attributes.position;
+    for (let j = 0; j < p.count; j++) {
+     const spread = 0.86 + 0.32 * Math.abs(Math.sin(p.getX(j) * 9 + p.getY(j) * 13 + p.getZ(j) * 11 + i));
+     p.setXYZ(j, p.getX(j) * spread * r, p.getY(j) * l * h * (0.94 + spread * 0.12), p.getZ(j) * spread * r);
+    }
     k.add(
-     new T.IcosahedronGeometry(1, 1).scale(r, l * h, r).rotateY(i + t * 7),
+     crown.rotateY(i + t * 7),
      [x, y + t * h, z],
-     [0x4d6a35, 0x587539, 0x456031][i % 3],
+     [0x6d8a45, 0x7a964c, 0x5f7c40][(i + Math.round(t * 5)) % 3],
      'leaves'
     );
+   }
   }
  // Colours and widths are illustrative. The row and its gaps are measured.
  const paint = [0xb5483a, 0x3d6f8e, 0xd9a441, 0x5b7f52, 0xc9c3b4, 0x7a4f77, 0x2f5d62, 0xd07a3a, 0x8aa3b0];
@@ -348,7 +361,10 @@ export function beaulacTop(k: Kit) {
     [x, 27.4, z],
     0xc9c0ae
    );
-  for (const x of [4, 7.4, 10.8, 14.2, 24, 27.4, 30.8, 34.2]) k.box([x, 29.1, -1.7], [3.1, 0.09, 2.5], 0xf5f3ec);
+  for (const x of [4, 7.4, 10.8, 14.2, 24, 27.4, 30.8, 34.2]) {
+   k.box([x, 28.75, -2], [3.1, 0.12, 2.5], 0xf5f3ec);
+   k.post([x, 27.6, -2], 0.05, 0.05, 2.2, white, 5);
+  }
   for (const z of [-0.1, -20]) k.box([L / 2, 27.05, z], [L, 1.1, 0.06], 0x9fb4ba);
   for (const x of [0.1, L - 0.1]) k.box([x, 27.05, -10], [0.06, 1.1, 20], 0x9fb4ba);
  });

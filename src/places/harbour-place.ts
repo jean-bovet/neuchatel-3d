@@ -391,7 +391,7 @@ function marina(k: Kit, simple: boolean) {
   });
 }
 function deck(k: Kit, L: number, i: number) {
- const width = i === 1 || i === 2 ? 4.9 : i < 4 ? 3.5 : 1.8,
+ const width = i === 1 ? 4.9 : i < 4 ? 3.5 : 1.8,
   offset = quayOffsets[i] ?? (i >= 6 && i <= 8 ? 3 : 0),
   metal = i >= 4 && (i < 9 || i === 12);
  k.box([(L + offset) / 2, 0.29, 0], [L - offset, 0.58, width], 0x6c726d);
