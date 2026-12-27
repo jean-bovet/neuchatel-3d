@@ -355,6 +355,29 @@ path beside them (39360744), which lies inside the same refined squares. The
 ring keeps its surveyed rim. The western arm (866753924) no longer needs one.
 The banks beside the lanes are approximations.
 
+At Nid-du-Crô, near local (2112, −985), the motorway passes under the
+roundabout of Route des Falaises. The 2021 swissALTI3D 2 m tile 2563-1205
+(© swisstopo) shows a trench 7 m deep with upright walls, its floor at 2.4 to
+3.2 m, covered between local z = −970 and −996 under a plateau at 9.5 to
+10.3 m. The 20 m grid smeared the trench into ramps on both sides. The ring
+(40027608), its arms (40027610, 46698762, 866753932, 866753933, 57691567) and
+the lower lanes (1150911147, the first 100 m of 24641564 and 20 m of the link
+32520979) now carry street grades. The ring and its arms keep their surveyed
+rims. The grades of the lower lanes stop 10 m before the covered section, and
+a 60 m square of 0.95 m ground (`falaisesPassage.ts`) holds the floor level up
+to a headwall at each end, with walls one cell wide. The floor, the feet of
+the walls and the plateau follow the survey. The east feet stand 1.2 m inside
+the mapped retaining walls 743713297 and 743713298, and the first of these is
+cut at the edge of that square: farther south it would cross the graded bank
+of the link at mid-height. The two concrete headwalls, their openings 5.6 m
+high and their parapets are interpretations. The covered section itself is
+not modelled. OpenStreetMap places the roundabout and its northern arm up to
+2.4 m over the motorway at the northern end, so that headwall stands about
+3 m north of the surveyed edge and its slab covers the overlap, and the west
+wall there follows the mapped lane, up to 3 m west of the surveyed one. The
+link is 0.4 m above the survey where its grade starts, to meet the old
+ground, and samples its crown like the other littoral ways.
+
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
 (26211760), Rue Martenet (44680235) and Chemin-Vieux (44680234).

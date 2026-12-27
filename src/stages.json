@@ -231,5 +231,6 @@
  {"id":"deurres","area":"town","name":"Passage des Deurres","eye":[-2226,87,563],"target":[-2243,78.5,538],"fov":55,"hour":14},
  {"id":"tivoli","area":"town","name":"Serrières · Tivoli","eye":[-1925,50,886],"target":[-1957,28,860],"fov":50,"hour":14},
  {"id":"falaises","area":"town","name":"Route des Falaises","eye":[1740,40,-677],"target":[1719,6,-719],"fov":51,"hour":14},
- {"id":"puitsgodet","area":"town","name":"Puits-Godet","eye":[-928,252,-993],"target":[-949,218,-1035],"fov":51,"hour":14}
+ {"id":"puitsgodet","area":"town","name":"Puits-Godet","eye":[-928,252,-993],"target":[-949,218,-1035],"fov":51,"hour":14},
+ {"id":"niducro","area":"town","name":"Route des Falaises · Nid-du-Crô","eye":[2127,27,-938],"target":[2116,6,-978],"fov":52,"hour":14}
 ]
