@@ -60,6 +60,10 @@ export function jeanrenaudCut(x: number, z: number, w = 1, h = 1) {
  );
 }
 
+// swissALTI3D climbs evenly from the top of the east portal to the path
+// 1125456843. The 20 m grid runs it down to the road, up to 2 m lower.
+const crest = 11.4;
+
 export function gradeJeanrenaud(p: Float32Array) {
  for (let i = 0; i < p.length; i += 3) {
   const x = p[i],
@@ -71,10 +75,11 @@ export function gradeJeanrenaud(p: Float32Array) {
    // without moving the motorway grid on the other side of z = 1010.
    if (d < 6.8 || x === east || x === west)
     p[i + 1] = Math.max(p[i + 1], level(x) + clear + (x === east || x === west ? 0.65 : 0.42));
+   if (x > east - 9) p[i + 1] = Math.max(p[i + 1], crest + (east - x) * 0.055);
   } else if (x < west && z <= 996) {
    p[i + 1] = Math.max(p[i + 1], 12.82);
   } else if (x > east && x < -1841 && z < 996) {
-   p[i + 1] = Math.max(p[i + 1], 9.67);
+   p[i + 1] = Math.max(p[i + 1], crest - (996 - z) / 4);
   } else if (d < 5.9 || (x > east && z >= 998 && x < -1830)) {
    const t = x < west ? (-1960 - x) / 2 : (x + 1838) / 8;
    const f = Math.max(0, Math.min(1, t));
@@ -94,7 +99,7 @@ export function jeanrenaudPath(id: number | undefined, x: number, y: number, z =
   if (x < -1998.4) return y - 0.12 * Math.min(1, (-1998.4 - x) / 3);
   if (x >= west - 14 && x <= west + 2) return Math.max(y, ledge(x));
  }
- if (id === 553052867 && x > east - 1.5) return Math.max(y, 9.67);
+ if (id === 553052867 && x > east - 1.5) return Math.max(y, crest);
  // Crests stand between the edges of a path, where no point reads them: on the
  // way to the harbour steps, at the top of the steps above the passage and
  // twice on the spur to Rue Guillaume-Farel.
@@ -144,7 +149,7 @@ export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
    rows = j ? 4 : 6,
    z = centre(x),
    y = level(x),
-   top = y + clear + 0.52;
+   top = j ? crest : y + clear + 0.52;
   const rim = (v: number, d = 0): Point => [x + s * d, ground.height(x + s * d, v), v];
   const at = (v: number, h: number, d = 0): Point => [x + s * d, h, v + centre(x + s * d) - z];
   for (let i = 0; i < rows; i++) {

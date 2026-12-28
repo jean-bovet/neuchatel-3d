@@ -1,4 +1,5 @@
 [
+ {"id":"farelsteps","area":"town","name":"Serrières · Escalier Guillaume-Farel","eye":[-1820,22,1000],"target":[-1838,8.5,987],"fov":55,"hour":15.5},
  {"id":"spinnerwoods","area":"town","name":"Chemin Henri-Spinner, woods","eye":[-1426.5,150.5,-344],"target":[-1432.5,152.5,-373],"fov":60,"hour":13},
  {"id":"passagetemple","area":"town","name":"Serrières · Passage du Temple","eye":[-1869,17,950],"target":[-1860.5,12,938.5],"fov":50,"hour":15.5},
  {"id":"spinner","area":"town","name":"Chemin Henri-Spinner","eye":[-1379,138.5,-277.5],"target":[-1345,139.5,-298],"fov":55,"hour":13},
