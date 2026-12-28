@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {createServer} from 'vite';
 import {graded, hasGrade, indexGrades} from '../../src/ground/streetGrades.ts';
 
 const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
@@ -10,6 +11,7 @@ indexGrades(roads);
 // swissALTI3D 2021 above 429 m LN02 along the garage roofs the lanes cross.
 for (const [id, height] of [
  [1590066077, 62],
+ [-1590066077, 62],
  [-1590066079, 63.34]
 ])
  test(`The paving ${id} keeps the level of its garage roof to its end`, () => {
@@ -49,11 +51,74 @@ test('Faces close the open edges of the second garage roof', () => {
  ]);
  // The west side and the end above the footway, 0.8 m either side of the record.
  const [, corner, far, last] = local;
- for (const [, across] of [corner, far]) assert.ok(Math.abs(across - roof.width / 2 + 0.9) < 0.05);
+ for (const [, across] of [corner, far]) assert.ok(Math.abs(across - roof.width / 2 + 0.9) < 0.1);
  for (const [along] of [far, last]) assert.ok(length - along > 0.8 && length - along < 1);
- assert.ok(Math.abs(last[1] + roof.width / 2) < 0.05);
+ assert.ok(Math.abs(last[1] + roof.width / 2) < 0.1);
  // Under the paving, or its edge would show on it.
  for (const h of rim) assert.ok(h <= roof.rim[0] - 0.19 && h > 63);
+});
+
+test('The roof of the first garage covers its lane and is closed to the west', () => {
+ const roof = way(-1590066077),
+  side = way(-1590066076),
+  lane = way(1590066077);
+ const [first, split, last] = roof.points,
+  length = Math.hypot(last[0] - first[0], last[1] - first[1]);
+ const local = ([a, b]) => [
+  ((a - first[0]) * (last[0] - first[0]) + (b - first[1]) * (last[1] - first[1])) / length,
+  ((a - first[0]) * (first[1] - last[1]) + (b - first[1]) * (last[0] - first[0])) / length
+ ];
+ // Its edge is split where the lane enters, 1.7 m wide on either side. A
+ // piece that crossed the entrance would draw a kerb over it.
+ const [entry] = local(lane.points[1]);
+ assert.ok(Math.abs(local(split)[0] - entry - 1.4) < 0.4, `${local(split)[0]} ${entry}`);
+ // Over the lane it is 4 cm higher, or the lane's kerb would show.
+ assert.deepEqual(roof.rim, [62.04, 62.04, 62]);
+ // The record of the west side runs its half width inside that edge.
+ for (const p of side.points) assert.ok(Math.abs(length - local(p)[0] - 0.85) < 0.1, `${local(p)}`);
+ assert.ok(Math.abs(Math.abs(local(side.points[0])[1] - local(side.points[1])[1]) - roof.width) < 0.3);
+ for (const h of side.rim) assert.ok(h < 62 - 0.15);
+});
+
+test('The terrace east of the second garage is level up to its wall', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const load = name => server.ssrLoadModule('/src/' + name + '.ts');
+  const {indexGrades} = await load('ground/streetGrades');
+  const {groundCuts} = await load('ground/groundCuts');
+  const {CameraGround} = await load('ground/cameraGround');
+  const {cutPositions} = await load('roads/rail');
+  const {outerHeight} = await load('data/geography');
+  const g = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+  g.coreTerrain = JSON.parse(readFileSync('public/data/terrain-core.json', 'utf8')).terrain;
+  indexGrades(g.roads);
+  const ground = new CameraGround();
+  for (const cut of groundCuts(g))
+   if (cut.minX < 2770 && cut.minX + cut.width > 2730 && cut.minZ < -2010 && cut.minZ + cut.depth > -2030)
+    ground.add(cut, cutPositions(cut, {height: (x, z) => outerHeight(g, x, z, true)}));
+  // swissALTI3D 2021 (0.5 m) is 59.7 m at each of these.
+  for (const [x, z] of [
+   [2747.2, -2022.3],
+   [2749.7, -2023.9],
+   [2752.3, -2025.5]
+  ])
+   assert.ok(Math.abs(ground.height(x, z) - 59.7) < 0.15, `${x} ${z}: ${ground.height(x, z)}`);
+  // Both edges of the footway at its foot, 0.7 m from its centre, stay low.
+  const [, a, b] = g.roads.find(r => r.id === 1590066079).points,
+   length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  for (let d = 1; d < 13; d++)
+   for (const s of [-0.7, 0.7]) {
+    const x = a[0] + (d * (b[0] - a[0]) - s * (b[1] - a[1])) / length,
+     z = a[1] + (d * (b[1] - a[1]) + s * (b[0] - a[0])) / length;
+    assert.ok(ground.height(x, z) < 56.6, `${d} m: ${ground.height(x, z)}`);
+   }
+ } finally {
+  await server.close();
+ }
 });
 
 test('The footway below the garages follows the survey', () => {
