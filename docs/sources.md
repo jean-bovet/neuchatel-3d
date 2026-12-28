@@ -660,6 +660,18 @@ approximation, keeps the bank off the service lane below (1154058125).
 There the 20 m grid held the street up to 1.1 m too high. It ends where
 that grid meets the survey again, near 350 m.
 
+The service lane below (1154058125) leaves the street near local (−1304, −325).
+Its heights come from the 2021 swissALTI3D tile 2559-1204 (© swisstopo) over its
+whole 57 m. The survey is nearly level across the lane, where the 20 m grid
+held it up to 2 m too high, tilted by up to 38%. The first 10 m start 0.4 m above the
+survey, an approximation that meets the street, which is drawn higher there.
+Their level strip is 3.4 m, so that the ground does not cover the outer corner of
+the mouth. From there it is 2 m and from 40 m, where the street stands 3 m above,
+1.2 m (`shelf`), so that the street keeps its level ground up to the edge of the
+asphalt. The last two heights are 1 and 3 dm under the survey, because the 20 m
+grid still lifts the edges there. The bank, the retaining face above it and
+the slope towards the houses are approximations.
+
 Two woodland paths climb from this stretch. Path 1106323214 is mapped from the
 street centre, so its grade now starts 5 m along it, beyond the pavement.
 Path 1106320644 starts at the top of the short stair 1155599056, and its grade
