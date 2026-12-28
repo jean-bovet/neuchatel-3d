@@ -654,8 +654,8 @@ the car park between Rue Jämes-Paris and Avenue Fornachon (35536183 to 35536186
 1125456534, 1133002235, 1485126886 to 1485126888, 1485126890, 1485126891,
 1485126896), its delivery lane (1485126892), the drive 42098317, the passage
 1593597796 and the woodland path 353469965. Others also need surveyed grades,
-because the 20 m grid tilts or misses them by up to 2 m: the yard of Chemin
-Gabriel (35474168), the upper lane of Chemin des Prises (803029215), and the
+because the 20 m grid tilts or misses them by up to 2 m: the upper lane of
+Chemin des Prises (803029215), and the
 drives and steps 36288470, 41993855, 193383054, 1589182574 and 43727509.
 
 Not planned: ways with under 10 m inside the model (934023213, 684943982, 680513417, 43860056, 35536180,
@@ -794,7 +794,24 @@ contribute to triangles that straddle the boundary.
 Continue with Rue Emer-de-Vattel (43923812), Chemin du Chanet (35474184
 886354097), Chemin du Soleil (35473580), Chemin Gabriel (334752466) and
 Rue du Clos (35473639). Chemin Gabriel’s western way (51870993) extends
-beyond the terrain. Its later grade starts 45.5 m along the way.
+beyond the terrain. It is clipped 10 cm inside the edge, pavement included,
+19.91 m along the mapped way. The part beyond lay hidden about 150 m under the
+regional ground. The grade now starts 8.6 m from the new end, before
+the bank that covered its north kerb near (−2975, 24). Its two added heights
+are medians of the same survey as the yard below, and an extra point on
+the mapped line, 34.1 m from the end, keeps the asphalt above the ground.
+
+The yard of Chemin Gabriel (35474168, © OpenStreetMap contributors, ODbL, read
+2026-12-28) leaves this street 14 m beyond the edge, so the two do not meet in
+the model. It is clipped at the edge in the same way. Its 52.3 m, checked
+against SWISSIMAGE (© swisstopo), keep the mapped lane width of 4 m and have no
+pavement. The aerial shows a parking area about 10 m wide at the eastern end,
+which is not drawn as asphalt. Heights are medians of the 2021 swissALTI3D 2 m
+tile 2558-1204 (© swisstopo) within 2 m along and 1 m across. The level
+strips, 3 m and then 4.5 m to either side, and the banks beyond them are
+approximations. A grade cannot reach the edge itself, so the first 3 m
+still tilt with the 20 m grid, up to 19%. Extra points at the grade stops lie on
+the mapped line to within 1 cm.
 
 The service lane (1587665878) descends from Chemin Gabriel to the east.
 The 2021 swissALTI3D 2 m grid (2558-1204, LN02) gives 587.69 m at the
