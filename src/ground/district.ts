@@ -65,11 +65,12 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
   fruit = new FruitPlanting(),
   emitters: number[][] = [];
  // Keep all sprays of one tree together, even when it straddles a cell edge.
- const cells = new Map<string, {twigs: Parts; wood: Parts; leaves: Parts; blades: Parts}>();
+ // `crowns` lists each tree's centre and its rows of leaf blades and fine forks.
+ const cells = new Map<string, {twigs: Parts; wood: Parts; leaves: Parts; blades: Parts; crowns: number[][]}>();
  function cell(x: number, z: number) {
   const key = Math.floor((x + 285) / 380) + ',' + Math.floor((z + 290) / 380);
   if (!cells.has(key))
-   cells.set(key, {twigs: new Parts(), wood: new Parts(), leaves: new Parts(), blades: new Parts()});
+   cells.set(key, {twigs: new Parts(), wood: new Parts(), leaves: new Parts(), blades: new Parts(), crowns: []});
   return cells.get(key)!;
  }
  function branch(wood: Parts, a: THREE.Vector3, b: THREE.Vector3, r: number) {
@@ -80,7 +81,9 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
  for (const tree of data.trees) {
   const [x, z, radius, form] = tree;
   const random = treeRandom(...tree);
-  const {leaves, wood, blades, twigs} = cell(x, z);
+  const {leaves, wood, blades, twigs, crowns} = cell(x, z);
+  const firstBlade = blades.matrices.length,
+   firstTwig = twigs.matrices.length;
   const r = Math.hypot(x + 122.77, z + 168.6) < 0.3 ? 0.93 : radius;
   const broad = form === 1;
   const base = new V(x, (terraceHeight(x, z) ?? sampleHeight(g, x, z, true)) - 0.04, z);
@@ -206,6 +209,7 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
     a
    );
   }
+  crowns.push([x, base.y + h * 0.69, z, firstBlade, blades.matrices.length, firstTwig, twigs.matrices.length]);
  }
  // Preserve the original independent shrub seed.
  const random = randomSequence(725515073);
@@ -261,6 +265,32 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
  return {cells, flowers, springBlooms, fruit, emitters};
 }
 
+/** The crowns close enough for single leaves and fine forks, nearest first,
+ * as [patch, row, share]. The share falls from 1 at `full` to 0 at `none`,
+ * so the detail grows in while the camera approaches. Above `limit` crowns
+ * both ranges shrink to the nearest ones, which keeps that growth gradual. */
+export function nearCrowns(
+ patches: number[][][],
+ eye: {x: number; y: number; z: number},
+ full: number,
+ none: number,
+ limit: number
+) {
+ const found: number[][] = [];
+ patches.forEach((crowns, patch) =>
+  crowns.forEach(([x, y, z], row) => {
+   const distance = Math.hypot(x - eye.x, y - eye.y, z - eye.z);
+   if (distance < none) found.push([patch, row, distance]);
+  })
+ );
+ found.sort((a, b) => a[2] - b[2]);
+ const reach = found.length > limit ? found[limit][2] : none,
+  inner = (full * reach) / none;
+ return found
+  .slice(0, limit)
+  .map(([patch, row, distance]) => [patch, row, 1 - THREE.MathUtils.smoothstep(distance, inner, reach)]);
+}
+
 export function plantDistrict(data: District, g: Geography, group: THREE.Object3D) {
  const {cells, flowers, springBlooms, fruit, emitters} = districtPlanting(data, g);
  (group.userData.leafEmitters ??= []).push(...emitters);
@@ -280,7 +310,7 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   thin = new THREE.CylinderGeometry(0.54, 1, 1, 4, 1, true);
  const bladeGeometry = createIndividualLeaves(230, 0.061);
  const bladeMaterial = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.8, side: THREE.DoubleSide});
- const patches = Array.from(cells.values(), ({leaves, wood, blades, twigs}) => {
+ const patches = Array.from(cells.values(), ({leaves, wood, blades, twigs, crowns}) => {
   const canopy = leaves.build('Terrace foliage', full, foliage);
   // Keep trunks and scaffold limbs first so distant patches skip fine forks.
   const coarse = wood.matrices.length;
@@ -294,8 +324,89 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   group.add(canopy, branches, individual);
   canopy.computeBoundingSphere();
   branches.computeBoundingSphere();
-  return {canopy, branches, individual, coarse, bounds: canopy.boundingSphere!};
+  // The complete leaf blades are for maximum detail only.
+  individual.visible = false;
+  return {canopy, branches, individual, coarse, crowns, bounds: canopy.boundingSphere!};
  });
+ // A whole patch of single leaves is about two million triangles, and the
+ // centre always lies inside one. Draw the leaves and the fine forks under
+ // them for the crowns around the camera only: complete up to 60 m, then
+ // shrinking to nothing at 80 m. Each patch keeps its full set for maximum
+ // detail and, for the forks, for the bare season.
+ const nearLimit = 64,
+  fullRange = 60,
+  noRange = 80,
+  timberColor = new THREE.Color(0x76604a);
+ const rows = (first: number, last: number) =>
+  Math.max(1, ...patches.flatMap(patch => patch.crowns.map(crown => crown[last] - crown[first])));
+ const nearBlades = new THREE.InstancedMesh(bladeGeometry, bladeMaterial, nearLimit * rows(3, 4));
+ const nearTwigs = new THREE.InstancedMesh(limbs, bark, nearLimit * rows(5, 6));
+ nearBlades.name = 'Near leaf blades';
+ nearTwigs.name = 'Near fine forks';
+ for (const mesh of [nearBlades, nearTwigs]) {
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // The forks keep the colour of the limbs. Each leaf cluster copies its own.
+  for (let i = 0; i < mesh.count; i++) mesh.setColorAt(i, timberColor);
+  mesh.count = 0;
+  mesh.visible = false;
+  mesh.receiveShadow = true;
+  mesh.userData.excludeFromAO = true;
+ }
+ nearTwigs.castShadow = true;
+ nearBlades.instanceColor!.setUsage(THREE.DynamicDrawUsage);
+ group.add(nearBlades, nearTwigs);
+ const refreshed = new V();
+ let shown = '';
+ function showNear(camera: THREE.PerspectiveCamera, scale: number, leafy: boolean) {
+  // The same crowns while moving and at rest, refreshed every 1.5 m of travel.
+  const state = [leafy, scale, group.userData.leafDate].join();
+  if (state === shown && (!leafy || refreshed.distanceToSquared(camera.position) < 2.25)) return;
+  shown = state;
+  refreshed.copy(camera.position);
+  let leaves = 0,
+   forks = 0;
+  const near = leafy
+   ? nearCrowns(
+      patches.map(patch => patch.crowns),
+      camera.position,
+      fullRange / scale,
+      noRange / scale,
+      nearLimit
+     )
+   : [];
+  for (const [patch, row, share] of near) {
+   const {individual, branches, coarse, crowns} = patches[patch];
+   const [, , , firstBlade, lastBlade, firstTwig, lastTwig] = crowns[row];
+   for (let i = firstBlade; i < lastBlade; i++, leaves++) {
+    const to = nearBlades.instanceMatrix.array,
+     from = individual.instanceMatrix.array;
+    // Shrink each cluster of leaves about its own centre.
+    for (let k = 0; k < 16; k++) to[leaves * 16 + k] = from[i * 16 + k] * (k < 12 ? share : 1);
+    for (let k = 0; k < 3; k++)
+     nearBlades.instanceColor!.array[leaves * 3 + k] = individual.instanceColor!.array[i * 3 + k];
+   }
+   for (let i = coarse + firstTwig; i < coarse + lastTwig; i++, forks++) {
+    const to = nearTwigs.instanceMatrix.array,
+     from = branches.instanceMatrix.array;
+    // Thin each fork, keeping its length.
+    for (let k = 0; k < 16; k++) to[forks * 16 + k] = from[i * 16 + k] * (k < 4 || (k > 7 && k < 12) ? share : 1);
+   }
+  }
+  for (const [mesh, count] of [
+   [nearBlades, leaves],
+   [nearTwigs, forks]
+  ] as const) {
+   mesh.count = count;
+   mesh.visible = count > 0;
+   if (!count) continue;
+   for (const attribute of mesh === nearBlades ? [mesh.instanceMatrix, mesh.instanceColor!] : [mesh.instanceMatrix]) {
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(0, count * attribute.itemSize);
+    attribute.needsUpdate = true;
+   }
+   mesh.computeBoundingSphere();
+  }
+ }
  // Detailed rounded blossoms with separate pollen centres, not faceted balls.
  const beds = new THREE.Group();
  group.add(beds);
@@ -326,6 +437,9 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
  return (camera: THREE.PerspectiveCamera, moving: boolean, maximum: boolean) => {
   const scale = Math.tan((camera.fov * Math.PI) / 360) / 0.445;
   beds.visible = maximum || bedBounds.distanceToPoint(camera.position) * scale < 180;
+  const leafy = patches.some(patch => patch.canopy.visible);
+  showNear(camera, scale, leafy && !maximum);
+  nearTwigs.geometry = moving ? thin : limbs;
   for (const {canopy, branches, individual, coarse, bounds} of patches) {
    // Measure from the near side of the whole patch so foreground trees
    // retain their full detail even in a narrow, zoomed-in view.
@@ -337,9 +451,11 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
       : moving || distance > 175
         ? medium
         : full;
-   branches.count = maximum || distance < 175 ? branches.instanceMatrix.count : coarse;
+   // Under leaves the fine forks only show near the camera. A bare patch
+   // keeps all of them.
+   branches.count = maximum || (!leafy && distance < 175) ? branches.instanceMatrix.count : coarse;
    branches.geometry = maximum || (!moving && distance < 140) ? limbs : thin;
-   individual.visible = canopy.visible && (maximum || distance < (moving ? 38 : 100));
+   individual.visible = canopy.visible && maximum;
   }
  };
 }
