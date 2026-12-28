@@ -1,7 +1,7 @@
 import type {CameraGround} from './cameraGround';
 import {inside, outerHeight, sampleGrid, sampleHeight, type Geography, type TerrainGrid} from '../data/geography';
 import {cutting, eastCut, openPassage, roadCuts, type RoadCut} from '../roads/rail';
-import {gradeCuts, graded, hasGrade} from './streetGrades';
+import {gradeCuts, graded, hasGrade, unit} from './streetGrades';
 import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
 import {saarsBank} from '../roads/saarsPass';
 import {favargeWall} from '../roads/favargeWall';
@@ -42,6 +42,30 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
  // the uphill loop from the forest track. Keep both edges supported.
  {way: 1587665878, minX: -2770, minZ: -10, width: 60, depth: 20, columns: 64, rows: 22, open: false},
  {way: 334752473, minX: -2630, minZ: -50, width: 40, depth: 20, columns: 43, rows: 22, open: false},
+ // The path below Route de Neuchâtel follows a surveyed bench, 1 to 3 m from
+ // the edge of the road. The 2.9 m grid tilts the path with the bank between
+ // them. Keep the road's level to the edge of its asphalt, then let the bank
+ // fall to the bench.
+ {
+  way: 967342300,
+  minX: -1890,
+  minZ: -1670,
+  width: 40,
+  depth: 60,
+  columns: 43,
+  rows: 64,
+  open: false,
+  shape(x, z, h, level) {
+   const road = 0.263 * (z + 1611.2) - 1854.6,
+    path = 0.4883 * (z + 1666.96) - 1881.83,
+    crest = road - 4,
+    toe = Math.min(path + 1.3, crest - 0.8);
+   if (x >= road || x <= toe) return h;
+   const top = level(road + 2, z),
+    bank = top + unit((crest - x) / (crest - toe)) * (level(toe, z) - top);
+   return h + Math.min(1, road - x, (z + 1670) / 4) * (bank - h);
+  }
+ },
  cadolles,
  evoleSteps,
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
