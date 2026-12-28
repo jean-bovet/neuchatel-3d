@@ -287,9 +287,10 @@ export function autumnLeaves(vegetation: T.Object3D) {
  }
  group.userData.emitterCount = (vegetation.userData.leafEmitters ?? []).length;
  return Object.assign(group, {
-  update(camera: T.Camera, dt: number, _target = camera.position) {
+  // The leaves belong to the trees: pass false while vegetation is hidden.
+  update(camera: T.Camera, dt: number, shown = true) {
    const {y: fall, z: bare} = seasonAppearance.value;
-   group.visible = fall > 0.22 && bare < 0.73;
+   group.visible = shown && fall > 0.22 && bare < 0.73;
    if (!group.visible) return;
    clock.value += dt;
    for (const {mesh, base, full, centre} of patches) {

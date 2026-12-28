@@ -1270,14 +1270,17 @@ function animate(now: number) {
  // Allocate the citywide leaf buffers only when the season first needs them.
  if (
   !fallingLeaves &&
-  layers.vegetation?.userData.leafEmitters &&
+  layers.vegetation?.visible &&
+  layers.vegetation.userData.leafEmitters &&
   seasonAppearance.value.y > 0.22 &&
   seasonAppearance.value.z < 0.73
  ) {
   fallingLeaves = autumnLeaves(layers.vegetation);
   scene.add(fallingLeaves);
+  // The ambient-occlusion pass caches the list of objects it leaves out.
+  pipeline.sceneChanged();
  }
- fallingLeaves?.update(camera, dt, controls.target);
+ fallingLeaves?.update(camera, falling, layers.vegetation?.visible);
  if (firstFrame) firstDrawFrame();
  const movingFrame = renderCity(now, scripted, requested);
  frames++;
