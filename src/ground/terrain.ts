@@ -272,7 +272,11 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    xyz.set(points, first * 3);
    if (!cut.open)
     gaps.push(
-     ...rimGaps({...cut, heights: Array.from({length: columns * rows}, (_, i) => 429 + points[3 * i + 1])}, ground)
+     ...rimGaps(
+      {...cut, heights: Array.from({length: columns * rows}, (_, i) => 429 + points[3 * i + 1])},
+      ground,
+      cut.shared
+     )
     );
    // Along graded streets, one pair of triangles covers each rectangle that
    // is flat to within 8 cm, inside a 20 m square.

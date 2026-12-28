@@ -1028,11 +1028,13 @@ the street, and the survey falls from 70.2 to 66.0 m at the same place. The path
 now takes that way, on a raised profile at 70.2 m whose face stands for the
 wall. The steps are not in OpenStreetMap: their record has the number of the
 footway with a minus sign. The 13 and 8 treads are counted on the 2020 image;
-their riser of 0.18 m and the exact outline are approximations. The ground
-below the raised path stays a bank of up to 3 m, where the survey has the wall
-rise straight from the pavement. The run from 600 to 650 m on Rue des
-Berthoudes is listed five times: this weight keeps the strip above from
-lifting the pavement. The end of lane 1590066065 is graded from 50 m.
+their riser of 0.18 m and the exact outline are approximations. The survey is
+level from the street to the foot of the wall, which the 2.9 m grid cannot
+show. Two rectangles of finer ground, 40 by 20 m each (`berthoudesWall.ts`,
+0.63 m grid), keep the
+level of the street up to the wall and rise under the paving of the path and
+its steps. The raised profile goes on under the flights, up to 0.4 m below
+their treads, so that one wall face reaches their foot. The end of lane 1590066065 is graded from 50 m.
 
 At the edge of the model Rue de la Dîme (375148978) is level across up to 70 m,
 11 m from the edge. From 30 m it is lowered step by step, by 1.3 m at 70 m, to

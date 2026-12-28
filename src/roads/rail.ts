@@ -268,7 +268,11 @@ export const roadCuts = [
  }
 ];
 
-export type RoadCut = (typeof roadCuts)[number] & {open?: boolean};
+export type RoadCut = (typeof roadCuts)[number] & {
+ open?: boolean;
+ // On the edge with another insert that has the same points there.
+ shared?: (x: number, z: number) => boolean;
+};
 export function cutPositions(cut: RoadCut, ground: Pick<CameraGround, 'height'>) {
  const {columns, rows, minX, minZ, width, depth} = cut;
  const xyz = new Float32Array(columns * rows * 3);
@@ -277,7 +281,7 @@ export function cutPositions(cut: RoadCut, ground: Pick<CameraGround, 'height'>)
    const x = minX + (width * i) / (columns - 1),
     z = minZ + (depth * j) / (rows - 1),
     h = cut.open ? 0 : ground.height(x, z);
-   const inner = cut.open || (i && j && i < columns - 1 && j < rows - 1);
+   const inner = cut.open || (i && j && i < columns - 1 && j < rows - 1) || cut.shared?.(x, z);
    const at = 3 * (i + j * columns);
    xyz[at] = x;
    xyz[at + 1] = inner ? cut.grade(x, z, h) : h;
