@@ -133,7 +133,7 @@ export function mailGrounds(k: Kit) {
   [-5, -19],
   [6, -17]
  ])
-  k.trees.push([...world(u, v), 1.7 + k.random() * 0.65]);
+  k.tree(...world(u, v), 1.7, 0.65);
  for (const u of [-6, -4, 4, 6]) k.post(seat(u, -21), 0.09, 0.09, 1.65, iron);
  function worldPoint(u: number, v: number, y: number): [number, number, number] {
   const [x, z] = world(u, v);

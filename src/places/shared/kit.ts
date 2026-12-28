@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {treeRandom} from '../../ground/planting';
 import {glazing} from '../../buildings/glazing';
 import {registerLamp, litGround} from '../../rendering/cityLight';
 import {Batch, cylinder, unitBox} from './batch';
@@ -86,6 +87,10 @@ export class Kit {
    rocks.instanceColor = new T.InstancedBufferAttribute(prepared.rocks.colors, 3);
    this.details.push(rocks);
   }
+ }
+ tree(x: number, z: number, radius: number, variation: number, form = 0) {
+  const size = radius + treeRandom(x, z, radius, variation, form)() * variation;
+  this.trees.push(form ? [x, z, size, form] : [x, z, size]);
  }
  random() {
   this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
