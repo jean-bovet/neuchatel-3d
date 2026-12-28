@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {graded, hasGrade, indexGrades} from '../../src/ground/streetGrades.ts';
+import {roadOffsets} from '../../src/roads/rail.ts';
+import {walkBanks, walkFloor, walkRim} from '../../src/roads/raisedWalks.ts';
 
 const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
 const way = id => roads.find(r => r.id === id);
@@ -100,8 +102,86 @@ test('people on the south pavement of Rue de l’Orée stand near its level, not
  }
 });
 
+// Distance along the stair and swissSURFACE3D height of its treads above 429 m LN02 (2025).
+const treads = [
+ [7.1, 80.19],
+ [9.1, 81.47],
+ [11.1, 82.12],
+ [13.1, 83.12],
+ [16.1, 84.88],
+ [18.1, 85.72],
+ [21.2, 86.95],
+ [23.7, 88.56],
+ [25.2, 89.13],
+ [27.7, 90.43],
+ [29.7, 91.56],
+ [31.7, 92.38]
+];
+
+const lengths = points => {
+ const dist = [0];
+ for (let i = 1; i < points.length; i++)
+  dist.push(dist[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+ return dist;
+};
+// Top of the tread at a distance along a stair.
+const tread = ({points, flights}, d) => {
+ const dist = lengths(points),
+  [i, start, run, , foot, rise] = flights.find(
+   ([i, start, run, count]) => d >= dist[i - 1] + start && d < dist[i - 1] + start + run * count
+  );
+ return foot + rise * (1 + Math.floor((d - dist[i - 1] - start) / run));
+};
+const steps = ({flights}) => flights.reduce((sum, f) => sum + (f[5] ? f[3] : 0), 0);
+
+test('the stair along the wall of Rue de Fontaine-André climbs at the level of its treads', () => {
+ const stair = way(37087372),
+  dist = lengths(stair.points);
+ for (const [d, height] of treads) {
+  const top = tread(stair, d);
+  assert.ok(Math.abs(top - height) < 0.2, `${d} m: ${top}`);
+  // The paving below the treads never comes through them.
+  const k = dist.findIndex(v => v > d);
+  assert.ok(walkRim(stair, k, (d - dist[k - 1]) / (dist[k] - dist[k - 1])) + 0.18 < top, `${d} m`);
+ }
+ // OpenStreetMap counts 77 steps. The street covers the three lowest.
+ assert.equal(steps(stair), 74);
+});
+
+test('that stair stands on faces that reach the street, and walkers stand on it', () => {
+ const banks = [];
+ walkBanks({roads: [way(37087372)]}, {height: () => 79}, banks, () => undefined, roadOffsets);
+ for (const [, , top, , , , drop] of banks) assert.ok(Math.abs(top - drop - 79) < 1e-6);
+ assert.ok(banks.some(b => b[6] > 6));
+ assert.ok(walkFloor(834.91, -1028.58, 79) > 85.4);
+ assert.equal(walkFloor(837.2, -1026.4, 79), 79);
+});
+
+test('the cobbled steps above Rue Georges-Auguste-Matile follow the bank', () => {
+ const stair = way(32736476);
+ for (const [d, height] of [
+  [6, 94.49],
+  [8, 95],
+  [10, 95.55],
+  [12.1, 96.03],
+  [14.1, 96.43],
+  [16.1, 96.89],
+  [17.1, 97.12]
+ ])
+  assert.ok(Math.abs(tread(stair, d) - height) < 0.25, `${d} m: ${tread(stair, d)}`);
+ assert.equal(steps(stair), 15); // As in OpenStreetMap.
+ // The bank stays below them, without the old rise beside the street.
+ indexGrades(roads);
+ for (const [d, x, z, before] of [
+  [8, 812.6, -1046.8, 95.2],
+  [14.1, 809.1, -1050.4, 96.3],
+  [17.1, 806.4, -1051.8, 95.3]
+ ])
+  assert.ok(graded(x, z, before) + 0.18 < tread(stair, d), `${x}, ${z}: ${graded(x, z, before)}`);
+});
+
 test('the grades have one height for each mapped point and leave the centre alone', () => {
- for (const id of [32047846, 32047847, 1067613137, 35683186, 35683188, 1067613111])
+ for (const id of [35683187, 32047846, 32047847, 1067613137, 35683186, 35683188, 1067613111, 37087372])
   assert.equal(way(id).rim.length, way(id).points.length);
  // Refining a square redraws all of it. The next row reaches the detailed
  // centre and its 10 m margin, south of z = -1000.

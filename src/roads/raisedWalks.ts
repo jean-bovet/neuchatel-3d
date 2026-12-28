@@ -5,7 +5,7 @@ import type {roadOffsets} from './rail';
 
 type Road = Geography['roads'][number];
 
-// Level a footway keeps between points i - 1 and i, where the outer grid is
+// Level a footway or stair keeps between points i - 1 and i, where the outer grid is
 // too coarse for the wall it runs on. Like the lanes, it never sinks below it.
 export function walkRim({rim}: Road, i: number, t: number) {
  return rim?.[i] === undefined ? -Infinity : rim[i - 1] + t * (rim[i] - rim[i - 1]);
@@ -25,6 +25,7 @@ export function walkFloor(x: number, z: number, ground: number) {
 }
 
 // The faces below both edges of those footways, as for a lane on a bank.
+// The bedding of a stair is 2 m wide (terrain.ts).
 export function walkBanks(
  g: Geography,
  ground: Pick<CameraGround, 'height'>,
@@ -34,7 +35,7 @@ export function walkBanks(
 ) {
  legs.length = 0;
  for (const road of g.roads) {
-  const width = road.rim && style(road)?.width;
+  const width = road.rim && (road.kind === 'steps' ? 1 : style(road)?.width);
   if (!width) continue;
   const {points} = road,
    offsets = offset(points, width);
