@@ -543,12 +543,17 @@ that strip is now 3.4 m (`shelf`), an approximation that moves the drop back
 towards the surveyed top of the face.
 
 The path from Route de Neuchâtel down to the fork at (−1882, −1667)
-(967342300) follows a surveyed bench 1 to 3 m below the edge of the road. The
-2.9 m grid cannot hold that bench without pulling down the asphalt, so the
-path keeps the slope of the modelled bank: up to 1.4 m above the survey and
-steeply tilted between 6 and 35 m. The paving of all three paths at the
-fork (with 145774204 and 967643587) is sampled every metre and lies 16 cm above
-the ground instead of 10, so that the creases of that bank do not show through.
+(967342300) follows a surveyed bench 3.5 to 5 m wide, 1 to 3 m from the edge of
+the road. The 2.9 m grid could not hold it: the path lay up to 1.4 m above the
+survey and tilted by up to 114% with the bank. A 40 × 60 m patch at 0.95 m
+(`narrow` in `groundCuts.ts`) now carries the bench. The ground keeps the level
+of the road to 4 m from its centre. From there an even bank, an approximation
+of the surveyed one, falls to 1.3 m from the path. The path carries surveyed heights
+(swissALTI3D 2021, 0.5 m grid), except at 34 and 44 m, set 25 and 20 cm higher.
+This eases the climb on to the shoulder of the road, where the path still
+tilts by up to 30%. The other two paths at the fork (145774204 and 967643587)
+now start their surveyed heights at 5 m instead of 15. The paving of all three
+is sampled every metre and lies 16 cm above the ground instead of 10.
 
 The first 70 m of Route de Neuchâtel (375524289), where that path ends, carry
 road heights at their four points (`rim`) from the 0.5 m grid, the last two
