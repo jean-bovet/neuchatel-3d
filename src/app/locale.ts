@@ -331,6 +331,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  Octobre: ['Octobre', 'Oktober', 'Ottobre'],
  'Reflets du lac': ['Reflets du lac', 'Spiegelungen im See', 'Riflessi sul lago'],
  'Enrochements du quai': ['Enrochements du quai', 'Ufersteine', 'Scogliera del lungolago'],
+ Viaduc: ['Viaduc', 'Viadukt', 'Viadotto'],
  Pontons: ['Pontons', 'Stege', 'Pontili'],
  Nuit: ['Nuit', 'Nacht', 'Notte'],
  Crépuscule: ['Crépuscule', 'Dämmerung', 'Crepuscolo'],

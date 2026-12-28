@@ -53,7 +53,7 @@ import {nidOpening} from '../roads/nidRamp';
 import {falaisesOpening as westOpening} from '../roads/falaisesWest';
 import {network, type Audit} from '../roads/network';
 import {pathStyle} from '../roads/paths';
-import {materHautPath} from '../roads/materHautPath';
+import {materHautGap, materHautPath} from '../roads/materHautPath';
 import {nearbyPavements} from '../roads/pavements';
 import {streetFurniture} from '../roads/streetFurniture';
 import {litGround} from '../rendering/cityLight';
@@ -472,6 +472,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   for (let i = 1; i < road.points.length; i++) {
    if (i === 1 && (road.id === 363768362 || road.id === 743713292)) continue;
    if (puryPath(road.id, i)) continue;
+   if (materHautGap(road, i)) continue;
    if (hippPath(road.id, i)) continue;
    if (casseBrasPath(road.id, i)) continue;
    if (road.id === 32018399 && i > 1) continue;

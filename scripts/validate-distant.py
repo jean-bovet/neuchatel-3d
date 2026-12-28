@@ -28,8 +28,8 @@ assert t['waterMaskBufferMetres']==8 and t['lakeBounds']==list(lake.bounds)
 assert h[mask.astype(bool)].max()>429,'Measured lake heights must not be lowered in the source asset'
 with rasterio.open(ROOT/'data/raw/distant/swissaltiregio-320m.tif') as src:
     assert np.array_equal(h,src.read(1)), 'Export must preserve source overview values'
-    assert abs(t['minX']-(src.transform.c+src.transform.a/2-2561200))<1e-6
-    assert abs(t['minZ']-(1204500-src.transform.f-src.transform.e/2))<1e-6
+    assert abs(t['minX']-(src.transform.c+src.transform.a/2-2561200-129))<1e-6
+    assert abs(t['minZ']-(1204500-src.transform.f-src.transform.e/2-119))<1e-6
     assert abs(t['width']-(src.width-1)*src.res[0])<1e-6
     assert abs(t['depth']-(src.height-1)*src.res[1])<1e-6
     project=Transformer.from_crs(4326,2056,always_xy=True)

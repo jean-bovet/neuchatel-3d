@@ -6,11 +6,12 @@ import {sidewalk} from './shared/ground';
 const slate = 0x494c4c,
  green = 0x335348;
 
-// The summit lies beyond the city grid. Fit foundations and trees to
-// the rendered swissALTIRegio triangles instead of clamping to the city edge.
-// Local tangent estimated from the station and lookout height samples.
+// The summit lies beyond the city grid, on the hill of funicularHill.ts. This
+// curve follows its surveyed ground to 1.2 m on average, enough for the trees.
 function summit(x: number, z: number) {
- return 678.64 - 0.052 * (x - 2227) - 0.155 * (z + 3999);
+ const u = (x - 2250) / 50,
+  v = (z + 3970) / 50;
+ return 646.77 - 3.14 * u - 9.35 * v + 0.07 * u * u - 1.03 * u * v - 1.18 * v * v - 0.63 * u * v * v - 0.15 * v ** 3;
 }
 function firs(k: Kit, x: number, z: number, n: number) {
  for (let i = 0; i < n; i++) {
@@ -18,7 +19,7 @@ function firs(k: Kit, x: number, z: number, n: number) {
    r = 18 + k.random() * 43;
   const u = x + r * Math.cos(t),
    v = z + r * Math.sin(t);
-  if (v > -3990 && Math.abs(u - 2227 - ((v + 3989) * 247) / 1959) < 7) continue;
+  if (v > -3990 && Math.abs(u - 2227.5 - (v + 3989) * 0.0415) < 7) continue;
   if ((Math.abs(u - 2227) < 15 && v < -3965) || (Math.abs(u - 2276) < 10 && v < -3943)) continue;
   if (u > 2228 && u < 2278 && Math.abs(v + 3943 - (u - 2276) * 1.16) < 5) continue;
   const y = summit(u, v),
@@ -80,8 +81,11 @@ function station(k: Kit, upper: boolean) {
     }
     k.box([s * 7.52, 3.56, 0.15], [0.38, 6.9, 0.43], stone);
    }
-   if (track) k.box([0, 2.14, 0.41], [4.16, 4.39, 0.28], 0x202926);
-   else sash(k, 0, 2, 0.19, 1.77, 2.16, green);
+   if (track) {
+    k.box([0, 2.14, 0.41], [4.16, 4.39, 0.28], 0x202926);
+    // The track reaches the upper station below its floor.
+    if (upper) k.box([0, -1.7, 1.08], [4.16, 3.4, 0.28], 0x202926);
+   } else sash(k, 0, 2, 0.19, 1.77, 2.16, green);
    k.box([0, 4.04, 1.21], [12.95, 0.23, 2.56], slate);
    k.box([0, 7.97, 0.19], [8.87, 1.18, 0.23], green);
    for (const s of [-1, 1]) k.post([s * 5.08, 1.96, 2.16], 0.104, 0.104, 4, oak, 8);
@@ -95,9 +99,9 @@ function station(k: Kit, upper: boolean) {
 
 export function funichaumont(k: Kit) {
  firs(k, 2227, -3999, 49);
- k.at([2227, 680.45, -3999], 0, () => {
+ k.at([2227, 656.6, -3999], 0, () => {
   station(k, true);
-  k.box([0, -1.34, -14.4], [24, 2.64, 10.4], 0x908d80);
+  k.box([0, -1.34, -12], [20, 2.64, 5.6], 0x908d80);
  });
 }
 
@@ -106,7 +110,7 @@ export function funichaumont(k: Kit) {
 // Vivre la Ville 12/2009, p. 12. Stair treads and trusses are illustrative.
 export function tourchaumont(k: Kit) {
  firs(k, 2276, -3943, 76);
- k.at([2276, 667.8, -3943], 0, () => {
+ k.at([2276, 640.1, -3943], 0, () => {
   const concrete = 0xc4bca8;
   k.post([0, -0.45, 0], 4.5, 4.12, 3.16, concrete, 12);
   for (let j = 0; j < 8; j++)
@@ -144,12 +148,12 @@ export function tourchaumont(k: Kit) {
    for (let j = 0; j < 16; j++) {
     const w = L / 16,
      x = j * w,
-     y = 10 + j * 0.127;
+     y = 10 + j * 0.4;
     k.box([x + w / 2, y, 0], [w + 0.04, 0.23, 1.96], 0x7d817c);
     for (const s of [-1, 1]) {
      const z = s * 0.95;
-     k.bar([x, y, z], [x + w, y + 1.71, z], 0.074, iron, 5);
-     k.bar([x, y + 1.59, z], [x + w, y + 0.127, z], 0.074, iron, 5);
+     k.bar([x, y, z], [x + w, y + 1.98, z], 0.074, iron, 5);
+     k.bar([x, y + 1.59, z], [x + w, y + 0.4, z], 0.074, iron, 5);
      k.box([x + w / 2, y + 1.65, z], [w + 0.08, 0.13, 0.14], 0xd3a542);
     }
    }
@@ -158,7 +162,8 @@ export function tourchaumont(k: Kit) {
 }
 
 export function coudre(k: Kit) {
- k.at([2474, 86.89, -2020], 0, () => {
+ // Turned and placed as mapped, over the first metres of the track.
+ k.at([2473.2, 85.3, -2020.5], 0.595, () => {
   station(k, false);
   k.box([0, -1.46, 13], [21, 2.88, 7.13], 0xb5b0a2);
   for (let j = 0; j < 10; j++) k.box([0, -0.14 - j * 0.178, 16.77 + j * 0.38], [12, 0.27, 0.58], stone);
@@ -171,7 +176,6 @@ export function coudre(k: Kit) {
  // Interpreted neighbourhood massing beside the lower station.
  for (const [x, z, yaw] of [
   [2438, -2019, 0.33],
-  [2449, -2048, 0.22],
   [2507, -2054, 0.31],
   [2511, -2014, 0.35],
   [2527, -2037, 0.31]
@@ -185,8 +189,12 @@ export function coudre(k: Kit) {
     });
   });
  }
- for (let i = 0; i < 24; i++)
-  k.trees.push([2474 + (i % 2 ? 1 : -1) * (13 + k.random() * 9), -2027 - k.random() * 54, 2.4 + k.random() * 2]);
+ // On both sides of the track, which leaves at a slant.
+ for (let i = 0; i < 24; i++) {
+  const aside = (i % 2 ? 1 : -1) * (13 + k.random() * 9),
+   along = k.random() * 54;
+  k.trees.push([2468.9 + aside - 0.69 * along, -2027 - along, 2.4 + k.random() * 2]);
+ }
 }
 
 // Ferme de Pierre-à-Bot, surveyed shell 2E74B4.

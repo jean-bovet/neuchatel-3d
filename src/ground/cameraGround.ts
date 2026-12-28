@@ -1,5 +1,6 @@
 import type {TerrainGrid} from '../data/geography';
 import {keepArray} from '../rendering/releaseCopies';
+import {stripHeight} from './funicularHill.ts';
 import type {RoofMap} from './roofMap';
 import {tunnelFloor as prebarreauFloor} from '../roads/rail';
 import {cocoFloor} from '../roads/champCoco';
@@ -125,7 +126,7 @@ const covered = (x: number, y: number, z: number) => tunnelFloor(x, y, z) !== un
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};
-type Surface = Grid & {xyz: ArrayLike<number>; shiftedRows: boolean};
+type Surface = Grid & {xyz: ArrayLike<number>; shiftedRows: boolean; shiftedColumns: boolean};
 
 // Side of the squares that remember their grids, and how many fit on each
 // side of the city centre. Together they span the city and its near shore;
@@ -184,14 +185,14 @@ export class CameraGround {
   return Math.max(this.height(x, z), this.roofs?.top(x, z) ?? 0);
  }
 
- add(grid: Grid, xyz: ArrayLike<number>, shiftedRows = false) {
+ add(grid: Grid, xyz: ArrayLike<number>, shiftedRows = false, shiftedColumns = false) {
   keepArray(xyz);
   const {minX, minZ, width, depth, columns, rows} = grid;
   // The metre of margin keeps rounding at a shared edge from hiding a grid.
   for (let i = place(minX - 1); i <= place(minX + width + 1); i++)
    for (let j = place(minZ - 1); j <= place(minZ + depth + 1); j++) {
     const near = (this.squares[i + j * span] ??= []);
-    near.push({minX, minZ, width, depth, columns, rows, xyz, shiftedRows});
+    near.push({minX, minZ, width, depth, columns, rows, xyz, shiftedRows, shiftedColumns});
     near.sort((a, b) => cellSize(a) - cellSize(b));
    }
   this.x = NaN;
@@ -206,6 +207,7 @@ export class CameraGround {
    const dx = x - g.minX,
     dz = z - g.minZ;
    if (dx < 0 || dx > g.width || dz < 0 || dz > g.depth) continue;
+   if (g.shiftedColumns) return stripHeight(xyz, g, x, z);
    const u = (dx * (g.columns - 1)) / g.width,
     v = (dz * (g.rows - 1)) / g.depth;
    const col = Math.min(Math.floor(u), g.columns - 2),

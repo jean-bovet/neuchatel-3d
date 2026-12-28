@@ -263,6 +263,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - Paths: any mapped footway, path or cycleway that nothing else owns is drawn automatically. To change how one looks, add its id in `src/roads/paths.ts`.
 - Stairs: `citySteps.ts` fits them to the slope from the mapped axes.
 - Retaining walls: the table in `retaining.ts` comes from `python scripts/retaining.py`, fed a map extract kept outside the project.
+- The Chaumont funicular: its route, viaducts and hill come from `scripts/funicular-line.py`, fed survey files kept outside the project ([its note](places/funicular.md)).
 - Rail beds: `src/roads/rail.ts`, from the railways in `geography.json`.
 - Vineyards and fields: vineyard outlines come from `vegetation.json`. `vines.ts` draws three detailed parcels. `fieldRows.ts` draws rows on selected outlines and on blocks traced by hand; add a row direction or a traced block there.
 - Park, wood and field colour: one coarse mask in `src/ground/greenMask.ts`, coloured by `src/ground/green.ts`.

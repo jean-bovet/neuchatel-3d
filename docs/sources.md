@@ -598,10 +598,8 @@ the top of the track near 569.6 m and about 3 m from ground to track. The
 headroom under the beams is not measured. No ground-level photograph of the
 crossing was found, so the piers and the underside are not known.
 
-The viewer draws the funicular on a straight approximate axis
-([its note](places/funicular.md)). At this latitude the axis runs 78 m east
-of the surveyed track, and about 16 m lower. A viaduct at the crossing would be a
-second funicular, so none is drawn. The missing piece is drawn as open trail
+The funicular's first viaduct stands over the route
+([its note](places/funicular.md)). The missing piece is drawn as open trail
 (`materHautPath.ts`). SWISSIMAGE shows the asphalt end about 2 m east of the
 deck and gravel under it and beyond. The model keeps the change of surface at
 the mapped node, and the usual inferred trail width, 1.36 m. The real gravel

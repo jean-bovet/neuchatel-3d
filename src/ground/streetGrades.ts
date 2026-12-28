@@ -1,4 +1,5 @@
 import type {Geography, TerrainGrid} from '../data/geography';
+import {trackGrade} from '../moving/funicularRoute.ts';
 
 // The outer 20 m grid tilts streets on a slope and can miss their level by
 // metres. A road with a grade holds surveyed heights in one or more runs: the
@@ -19,7 +20,7 @@ export function indexGrades(roads: Geography['roads']) {
  walled.clear();
  // A copy of the map saved by an earlier version holds a single run.
  let chain = 0;
- for (const {points, grade = [], kind, shelf} of roads) {
+ for (const {points, grade = [], kind, shelf} of [...roads, trackGrade]) {
   let run = 0;
   for (const [start, ...steps] of typeof grade[0] === 'number' ? [grade as unknown as number[]] : grade) {
    let h = 0;
@@ -62,7 +63,7 @@ export function indexGrades(roads: Geography['roads']) {
     // Every square the street can reshape, tested once a metre.
     const [west, north] = corner(gradeCell(Math.min(x, u) - reach, Math.min(z, v) - reach));
     for (let c = west; c < Math.max(x, u) + reach; c += 20)
-     for (let d = north; d < Math.max(z, v) + reach; d += 20) {
+     for (let d = Math.max(north, -2490); d < Math.max(z, v) + reach; d += 20) {
       for (let t = 0; t <= 1; t += 0.1)
        if (
         Math.max(c - x - t * dx, 0, x + t * dx - c - 20) ** 2 + Math.max(d - z - t * dz, 0, z + t * dz - d - 20) ** 2 <

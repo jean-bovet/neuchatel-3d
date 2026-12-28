@@ -41,6 +41,7 @@ const tint = (hex: number) => `vec3(${new THREE.Color(hex).toArray()})`;
 export async function createDistantTerrain(near: Geography, ground: CameraGround) {
  const meshData = await prepareRegional(near);
  ground.add(meshData.grid, meshData.position);
+ ground.add(meshData.strip.grid, meshData.strip.xyz, false, true);
  const {minX: x0, minZ: z0, width, depth} = near.terrain,
   x1 = x0 + width,
   z1 = z0 + depth;

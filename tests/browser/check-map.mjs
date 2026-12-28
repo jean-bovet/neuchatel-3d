@@ -561,6 +561,11 @@ try {
    await page.mouse.move(680, 500, {steps: 10});
    await page.mouse.up();
    await page.keyboard.up('Alt');
+   // The gestures above end far out over the Alps, where a move over a
+   // slope changes the range too. Come back above the city first.
+   await page.evaluate(() => neuchatel.goTo('panorama'));
+   await page.waitForTimeout(300);
+   await rest();
    await page.mouse.move(680, 440);
    await wheel(8, 400);
    const beforeWheel = await pose();

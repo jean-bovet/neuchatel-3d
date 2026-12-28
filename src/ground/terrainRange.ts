@@ -8,7 +8,7 @@ import {Box3, Frustum, Matrix4, Vector3, type BufferGeometry, type Mesh} from 't
 export function trimTerrain(mesh: Mesh) {
  const geometry = mesh.geometry,
   index = geometry.index;
- const stride = 3 * 2048;
+ const stride = 3 * 1024;
  if (!index || index.count <= stride) return;
  const xyz = geometry.attributes.position.array,
   corners = index.array;
