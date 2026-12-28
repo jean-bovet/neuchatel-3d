@@ -614,7 +614,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
        sablonsJoin(road.id, x, z) ??
         casseBrasJoin(road.id, x, z) ??
         bouvierPath(road.id, x, z) ??
-        jeanrenaudPath(road.id, x, bed) + lift,
+        jeanrenaudPath(road.id, x, bed, z) + lift,
        z
       );
       if (road.id === 43141407 && i >= 7 && i <= 14) colors.push(0.22, 0.095, 0.065);
