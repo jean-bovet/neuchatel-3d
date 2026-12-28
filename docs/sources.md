@@ -1463,6 +1463,39 @@ cutting grid follows a straight 8.2% grade there, within 10 cm of the
 surveyed centre, level for 5.5 m on either side. It returns to the
 existing bank over 1.5 m. The bank is an approximation of the walls.
 
+The streets around that lane and at Monruz carry more surveyed 10 m grades,
+medians of swissALTI3D 2021 at 0.5 m (© swisstopo): Rue Matthias-Hipp
+(47279782) to 146 m and from 228 m, Rue de Monruz (1252325151 whole, 43145600
+from 140 m), Route des Falaises (56129657) from its start, the drive at
+Nid-du-Crô (344843975) to its end, Avenue des Portes-Rouges (173935171) over its
+first 90 m, Rue des Fahys (26211760) over its last 53 m, and Chemin des Mulets
+(32479115) over its first 190 m and its last 100 m. The level strips (`shelf`,
+1.6 to 8.4 m) are approximations that carry the kerbs. Matthias-Hipp shares a
+ground square with Rue Frédéric-Carl-de-Marval (37300260), whose own record is
+unchanged: 20 m of it, from 200 m, now lie up to 0.8 m above the survey instead
+of 0.4 m. Between 146 and 228 m Matthias-Hipp runs 8 to 10 m from the track and
+keeps the coarse ground, up to 1.5 m above the survey. Two places on Rue des
+Fahys (380 to 406 m and 596 to 601 m) stay as they are for the same reason, up
+to 0.4 m off.
+
+North of the Mulets bridge the lane (32479119) and its side road (109141575)
+shared a corner but not a height: the side road floated up to 2.9 m over the
+junction. Both now follow one `rim`, an even 15.6% ramp from the drawn deck.
+The deck and this ramp stay up to 2.7 m below the survey, because the bridge
+keeps its original grade.
+
+The footways beside these streets (1482507490, 948721162, 1482453365) have
+points added on their mapped lines and a `rim` at the surveyed level, with a
+stone face below. Beside Monruz the survey shows a wall there, 3 to 7 m high.
+Footway 1482507490 takes the level of the lane instead over its first 75 m, by
+the low bridge deck, from 197 to 222 m, where the survey on its line catches the
+garden bank, and from 326 to 350 m, at the top of the steps. The path at the
+Falaises roundabout (1042593817) has a low `rim` just over the drawn ground and
+stays up to 2.2 m below the survey, which shows a wall beside the street. The
+lane (32479115) takes no `rim`: the bridge deck would follow it. The steps from
+Monruz to Mulets (1137849926) and the short footway at the roundabout (39727089)
+are graded whole.
+
 At the eastern roundabout of Route des Gouttes d’Or, near local (2715, −1722),
 the 20 m grid stood up to 2.5 m above the survey. The ring, its four arms and
 both carriageways west of it carry street grades, as does 40 m of the cycle
