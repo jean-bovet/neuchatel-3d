@@ -518,6 +518,25 @@ at up to 30%. With the usual width the track counted its own lower stretch as
 a lower street and sank by up to 40 cm around 32 m. A 3.1 m level strip
 (`shelf`) keeps that stretch out of reach. Its surveyed heights are unchanged.
 
+Between 66 and 75 m the same track runs along the top of the quarry face, 10 m
+from the end of the yard road and 17 m above it. The level strip of the yard
+road reached under the track and pulled its ground down. Over its last 15 m
+that strip is now 3.4 m (`shelf`), an approximation that moves the drop back
+towards the surveyed top of the face.
+
+The path from Route de Neuchâtel down to the fork at (−1882, −1667)
+(967342300) follows a surveyed bench 1 to 3 m below the edge of the road. The
+2.9 m grid cannot hold that bench without pulling down the asphalt, so the
+path keeps the slope of the modelled bank: up to 1.4 m above the survey and
+steeply tilted between 6 and 35 m. Its `width` of 1.36 m is the usual inferred
+width of a woodland path. It is given only so that the paving follows the
+creases of that bank closely and no ground shows through.
+
+The first 70 m of Route de Neuchâtel (375524289), where that path ends, carry
+surveyed road heights at their four points (`rim`), from the 0.5 m grid. They
+lift the asphalt by a few centimetres, above the end of the path. The ground
+under it is unchanged.
+
 At the bend where path 56213200 meets Route des Plaines-Roches, the ground
 crested through the asphalt. The first seven points carry surveyed road
 heights (`rim`), which keep the surface above that crest. The height at the

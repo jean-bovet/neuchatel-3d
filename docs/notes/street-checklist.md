@@ -208,7 +208,7 @@ also extend beyond the extract.
 - [ ] Route de Dombresson · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [x] Route de Fenin · 2000 Neuchâtel · 4 mapped · Levelled the forest road inside the model. Rechecked along La Cernia and through the Plaines-Roches junction: within 20 cm of the survey, asphalt clear of the ground. Levelled path 1174254693, which joins at (−1779, −1666).
 - [ ] Route de Landeyeux · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
-- [x] Route de Neuchâtel · 2042 Valangin · 4 mapped · Levelled the 907 m inside the model. Three ways lie beyond it.
+- [x] Route de Neuchâtel · 2042 Valangin · 4 mapped · Levelled the 907 m inside the model. Three ways lie beyond it. Cleared path 967342300, which leaves it at (−1855, −1611), of the ground that covered it and took its end off the asphalt. Left for later: that path still tilts with the modelled bank between 6 and 35 m, and the two paths it meets (145774204, 967643587) are buried by up to 8 cm about 8 to 10 m from their fork at (−1882, −1667).
 - [ ] Route de Peseux · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [x] Route de Pierre-à-Bot · 2000 Neuchâtel · 17 mapped · Followed the survey and cleared terrain from all three roundabouts up from Puits-Godet. The footway east of the Pierre-à-Bot roundabout (37300810) now follows the survey up to the service road.
 - [x] Route de Valangin · 2000 Neuchâtel · 7 mapped · Levelled the road up to the edge of the model.
@@ -223,7 +223,7 @@ also extend beyond the extract.
 - [ ] Route des Niclaudes · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route des Nods · 2035 Corcelles NE, 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route des Pins · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [x] Route des Plaines-Roches · 2000 Neuchâtel · 1 mapped · Levelled the forest road and removed the grass from it. Closed a hole in the asphalt at the bend at (−1708, −1675) and levelled yard road 1149182257 and its branch. Cleared the first 50 m of track 913275254 from its mouth at (−1665, −1692). Left for later: the same track at 68–73 m, buried by up to 11 cm.
+- [x] Route des Plaines-Roches · 2000 Neuchâtel · 1 mapped · Levelled the forest road and removed the grass from it. Closed a hole in the asphalt at the bend at (−1708, −1675) and levelled yard road 1149182257 and its branch. Cleared track 913275254 from its mouth at (−1665, −1692), over the first 50 m and above the quarry face at 66–75 m. Its whole 190 m is now clear of the ground.
 - [x] Rue Abram-Louis-Breguet · 2000 Neuchâtel · 3 mapped · Checked the approach beside the church.
 - [ ] Rue Alphonse Bourquin · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue Arnold-Guyot · 2000 Neuchâtel · 1 mapped · Improved the slope below the houses. Check the bend.
