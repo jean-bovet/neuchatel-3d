@@ -151,6 +151,9 @@ export function createVegetation(
   if (x === -327.25 && z === -26.25) x = -330;
   // Another overhangs the ramps of the footway. Stand it on the pavement.
   if (x === -308.75 && z === -219.25) z = -218.2;
+  // Another stands in the western mouth of the Serrières foot passage. The
+  // orthophoto shows only asphalt there: plant on the cover behind it.
+  if (x === -1885.25 && z === 1040.75) [x, z] = [-1879, 1036.5];
   // A surveyed crown centroid falls inside the Vauseyon retaining wall.
   if (Math.hypot(x + 1019.25, z - 147.75) < 0.1) return;
   // A crown overhangs the southern arch. Plant on the bank behind it.

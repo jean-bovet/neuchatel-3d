@@ -43,6 +43,26 @@ No ground-level photograph confirmed either end. The 1.66 m wide rectangular ope
 2.6 m headroom, walls, slight adjustment to the western bend and continuous slopes
 on the two mapped paths are estimates. The eastern descent rejoins the coarser wooded terrain.
 
+### Rue des Usines under the Moulin de la Voûte
+
+Mapped as [1022328952](https://www.openstreetmap.org/way/1022328952) (`highway=footway`, `tunnel=yes`, no gate or access limit)
+© OpenStreetMap contributors. It is a way through the ground floor of the mill at Rue des Usines 5, not a tunnel in the ground.
+[Le Temps](https://www.letemps.ch/culture/serriere-vie-apres-suchard) walks it: "On se glisse sous le bâtiment par le passage du
+Temple et l'on entre dans la rue des Usines." The [heritage trail](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/Suchard_neuchatel_serrieres2.pdf)
+(stop 11) sends visitors along the same street to the footbridge, and its photograph shows the eastern mouth: an open arch
+of yellow stone beside the ashlar pier of the stair tower, with pale rendered walls inside. The photograph is not reproduced here.
+
+swissBUILDINGS3D leaves the passage open: two walls 3.2 m apart, 16.6 m long, under a house that starts at 440.59 m LN02 at
+both ends. `ground-walls.mjs` had taken the western wall for a hanging one and drawn it down over the mouth;
+the wall and contact shaders leave that part out again. The floor falls evenly from 438.3 to 437.4 m, the graded survey
+ground at the two mouths, so the headroom is 2.2 m in the west. The ground model rises to 440 m under the house, where it is
+only interpolated, and is left out there.
+
+Interpreted: the springing and rise of the eastern arch (below the surveyed 440.59 m), its stone surround, the depth of the
+walls, the even floor, plain finishes and daylight. No photograph of the western mouth or of the inside was found, so the west is
+the plain surveyed rectangle, with plain wall over it instead of half a drawn window. A second, narrower arch in the
+photograph, just north of the first, is not modelled: what lies behind it is not known.
+
 ### Passage de Prébarreau
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2560850,1204670,2560910,1204735&WIDTH=1200&HEIGHT=1300&FORMAT=image/jpeg)
@@ -400,6 +420,7 @@ The viewer renders 3,863 buildings using Swiss survey geometry. It processes LV9
 
 Each note records the measurements, interpretations and references for one place.
 
+- [Covered drive at Rue des Amandiers 2](places/amandiersPass.md)
 - [Bellevaux roads](places/bellevaux.md)
 - [Gare de Neuchâtel](places/gare.md)
 - [La Maladière](places/maladiere.md)
@@ -407,7 +428,10 @@ Each note records the measurements, interpretations and references for one place
 - [Le Port](places/le-port.md)
 - [Les Parcs and Valangines](places/les-parcs.md)
 - [Place Pury](places/place-pury.md)
+- [Rue du Tertre foot passage](places/tertrePass.md)
 - [Serrières](places/serrieres.md)
+- [Évole steps and the brewery drive](places/perrierPass.md). The top of the steps meets the drawn pavement, 0.55 m below the surveyed 440.8 m LN02, so the number of steps is approximate.
+- [Serrières harbour foot passage](places/martenetPass.md)
 
 The other places are described below.
 

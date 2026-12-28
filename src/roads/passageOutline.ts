@@ -1,6 +1,13 @@
 type Spot = [number, number];
 type Point = {x: number; y: number; z: number};
 
+/** Whether a point lies inside a closed outline. */
+export const within = (outline: Spot[], x: number, z: number) =>
+ outline.reduce((odd, [a, b], i) => {
+  const [c, d] = outline[(i + 1) % outline.length];
+  return b > z !== d > z && x < a + ((z - b) * (c - a)) / (d - b) ? !odd : odd;
+ }, false);
+
 /**
  * Keeps a hand-moved camera inside one covered way until it leaves by a mouth.
  * `outline` runs once round the way, bends included, as [x, z] corners in
@@ -26,11 +33,7 @@ export function passageKeep(outline: Spot[], mouths: number[], top: (x: number, 
    on: (e: number, s: number) => (e - x) * ux + (s - z) * uz
   };
  });
- const contains = (x: number, z: number) =>
-  outline.reduce((odd, [a, b], i) => {
-   const [c, d] = outline[(i + 1) % outline.length];
-   return b > z !== d > z && x < a + ((z - b) * (c - a)) / (d - b) ? !odd : odd;
-  }, false);
+ const contains = (x: number, z: number) => within(outline, x, z);
  let held: Spot | undefined;
  return (p: Point, free = false, placed = false) => {
   const {x, z} = p,
@@ -85,6 +88,15 @@ export function passageKeep(outline: Spot[], mouths: number[], top: (x: number, 
      p.x += (past * s.ux - off * s.uz) * push;
      p.z += (past * s.uz + off * s.ux) * push;
     }
+   // Two walls that meet at a sharp corner may push it out between them. At a
+   // mouth it may go: the open side is then the nearest.
+   if (was && !contains(p.x, p.z)) {
+    const away = (s: (typeof sides)[number]) => {
+     const on = s.on(p.x, p.z);
+     return Math.hypot(on - Math.max(0, Math.min(s.length, on)), s.off(p.x, p.z));
+    };
+    if (!sides.some(s => s.open && away(s) < room)) [p.x, p.z] = was;
+   }
   }
   if (contains(p.x, p.z)) held = [p.x, p.z];
   return p.x !== x || p.z !== z;
