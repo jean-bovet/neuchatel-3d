@@ -386,7 +386,10 @@ try {
     assert.ok(requested.has(nightSky));
     assert.equal(await lakeTime(), stopped, 'sky change restarted ambient motion');
    }
-   assert.equal(await page.locator('.top-actions button:visible').count(), 3);
+   assert.deepEqual(
+    await page.locator('.top-actions button:visible').evaluateAll(buttons => buttons.map(button => button.id)),
+    ['season-toggle', 'feedback', 'photo', 'settings']
+   );
    await page.keyboard.press('h');
    assert.ok(await page.isVisible('#restore-hint'));
    await page.mouse.move(400, 300);
