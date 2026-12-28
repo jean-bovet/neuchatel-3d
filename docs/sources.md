@@ -1349,6 +1349,16 @@ side road (181659268) drops about 23% beside a level branch (109141568),
 3 to 6 m away. It is graded from the junction with a 2.8 m `shelf`, an
 approximation that keeps its level strip clear of the branch.
 
+The grade of Route Pierre-à-Bot (1318465892) stopped at 90 m, and beyond it
+the 20 m grid lifted the road up to 1.7 m over the survey beside the car park.
+Two more runs carry the heights of the swissALTI3D 2021 0.5 m tile 2559-1205
+(© swisstopo) to its end. Their level strips, 3.3 m to 123 m and 2.9 m from
+there (`shelf`), are approximations. They hold the mouth of the car park lane
+(1151264562) and keep the drop clear of the ends of the parking aisles below.
+The footway 40760702 at Vauseyon stays up to 7 m under the survey. It runs on a
+bench cut in the bank, 8 to 12 m from the mapped axes of two footbridges and the
+viaduct along much of its line, too close for a grade.
+
 At the top of the town several streets had no grade or a gap in it. Their
 heights now come from the 2021 swissALTI3D 0.5 m tiles 2559/2560-1205,
 2559/2560-1206 and 2563-1206 (© swisstopo) along © OpenStreetMap

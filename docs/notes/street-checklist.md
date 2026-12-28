@@ -210,7 +210,7 @@ also extend beyond the extract.
 - [ ] Route de Landeyeux · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
 - [x] Route de Neuchâtel · 2042 Valangin · 4 mapped · Levelled the 907 m inside the model. Three ways lie beyond it. Cleared path 967342300, which leaves it at (−1855, −1611), of the ground that covered it and took its end off the asphalt. Cleared the two paths it meets at the fork at (−1882, −1667), 145774204 and 967643587, over their whole length. Put path 967342300 on its surveyed bench below the bank: its largest side tilt between 6 and 34 m fell from 113% to 12%. It still tilts by up to 31% where it climbs on to the shoulder of the road, between 34 and 41 m.
 - [ ] Route de Peseux · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
-- [x] Route de Pierre-à-Bot · 2000 Neuchâtel · 17 mapped · Followed the survey and cleared terrain from all three roundabouts up from Puits-Godet. The footway east of the Pierre-à-Bot roundabout (37300810) now follows the survey up to the service road.
+- [x] Route de Pierre-à-Bot · 2000 Neuchâtel · 17 mapped · Followed the survey and cleared terrain from all three roundabouts up from Puits-Godet. The footway east of the Pierre-à-Bot roundabout (37300810) now follows the survey up to the service road. West of the car park stairs the road (1318465892) is level to its end, where it rose up to 1.7 m in a hump over 60 m.
 - [x] Route de Valangin · 2000 Neuchâtel · 7 mapped · Levelled the road up to the edge of the model.
 - [ ] Route de la Pistoule · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route de la Sauge · 2042 Valangin · 4 mapped · Outside the model. Nothing to check.
