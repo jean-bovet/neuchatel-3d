@@ -727,8 +727,10 @@ corner between both lanes, 0.4 m wide, an approximation. The exit to Grand'Rue
 Heights come from the 2021 swissALTI3D 2 m tile 2558-1204 (© swisstopo).
 The grades of Rue du Lac (35473273, 1485281222, 39953420) now run on from
 139 m through its junction with Rue Jämes-Paris to the square, and
-Rue Jämes-Paris (1485281220, 1485281221, 35473642) is graded from there to
-12 m from the edge of the model. They replace the surveyed rim that
+Rue Jämes-Paris (1485281220, 35473642) is graded from there to
+12 m from the edge of the model. The map splits it at the bend by the crossing,
+which left the outer corner without asphalt. Way 1485281220 therefore also
+holds the points of 1485281221, unchanged. These grades replace the surveyed rim that
 raised the upper part of Rue du Lac. The drive below (1485128306) and the
 lane of the yard (35536187) follow the same survey. The lane's grade stops
 12 m before Rue du Lac, where the street's own level strip begins. Extra
@@ -799,7 +801,9 @@ widths and lie on the existing 20 m ground, without grades: within 0.4 m of the
 SWISSIMAGE. It shows the asphalt of the drive from about 2.7 m west to 0.7 m
 east of the mapped line, 12 to 30 m from the avenue, where both edges are
 visible. The drive is 3.4 m wide there, as drawn, with its centre about 1 m west
-of the mapped line, which is kept. Trees hide its east edge farther on.
+of the mapped line, which is kept. Trees hide its east edge farther on. The
+drive starts on the centreline of the avenue, 2 mm above it there, and hides
+half the width of one dash.
 
 Avenue Fornachon has a point 0.6 m on either side of the drive, within 7 mm of
 its mapped line. They make it straight there: on a slight bend the junction
@@ -820,6 +824,20 @@ of the ground. A graded leg whose reach (its level strip plus 3.5 m) crosses
 x = -2990 is not applied, so the level strip is 1.75 m wide there, and 2.9, 3.4 and
 2.2 m on the other runs. These widths, and the usual 3.4 m of asphalt, are
 approximations. The rest of the yard, the garage and its wall are not modelled.
+
+The footway below that yard (983018543) stood up to 1 m above the foot of the
+wall and tilted by up to 33%. It is graded over its first 28 m and from 34 to
+64 m, from the 2021 swissALTI3D 0.5 m tile 2558-1204 (© swisstopo). SWISSIMAGE
+shows a short stair between the two, which is drawn as a slope. The level strips
+(`shelf`), 2.7 and 3 m to either side, are approximations, and so are the low
+faces they leave below the lane above.
+
+At Chemin de Pierre Gelée (1246272042) the ground showed through the asphalt
+where track 51820065 drops away. The lane has an extra point there, 3.2 m after
+the junction and within 1 cm of its mapped line. Its width of 4.3 m, 10 cm more
+than usual, is an approximation that lets the asphalt follow the ground along
+its middle. The first height of the track is 25 cm above the 2021 survey, to
+keep the join level.
 
 Four private drives and a garden stair in the strip carry surveyed grades
 (© OpenStreetMap contributors, ODbL, read 2026-12-28, checked against
