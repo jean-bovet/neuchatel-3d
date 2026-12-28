@@ -44,7 +44,7 @@ also extend beyond the extract.
 - [x] Avenue du Vignoble · 2000 Neuchâtel · 2 mapped · Matched adjoining roads at the vineyard junction.
 - [x] Chaussée Isabelle-de-Charrière · 2000 Neuchâtel · 1 mapped · Checked the climb on the Serrières surface. Opened the kerb at the car park, where the path to the harbour (1125456843) starts.
 - [x] Chemin Gabriel · 2034 Peseux · 3 mapped · Levelled both sections inside the model. Repaired the service bend at (−2751, −5) and cleared the forest track above the loop. Closed the false gap in the north kerb at (−2975, 24), where the bank covered it, and ended the street at the edge of the model. Drew the yard below it (35474168, 52 m), 4 m wide on its surveyed level. They join 14 m beyond the edge. The first 3 m of the yard still tilt, and its wider parking area is not drawn.
-- [x] Chemin Henri-Spinner · 2000 Neuchâtel · 1 mapped · Smoothed the wooded climb.
+- [x] Chemin Henri-Spinner · 2000 Neuchâtel · 1 mapped · Smoothed the wooded climb. Levelled the first 76 m from Chemin de Maujobia, where the mapped line follows the foot of the bank, and lowered the end of path 282511427 to meet it. The bank is approximate. Left for later: the tilt beyond 90 m (up to 18% near 125 m), and a low kerb about 5 m long on the uphill side near 80 m.
 - [ ] Chemin Le Merveilleux · 2067 Chaumont · 2 mapped · Outside the model. Nothing to check.
 - [ ] Chemin Maîtreta · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin Principal · 2000 Neuchâtel · 1 mapped · Followed the survey.
@@ -58,7 +58,7 @@ also extend beyond the extract.
 - [x] Chemin de Chantemerle · 2000 Neuchâtel · 2 mapped · Aligned the approach to Bellevaux.
 - [ ] Chemin de Closel · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de Gratte-Semelle · 2000 Neuchâtel · 3 mapped
-- [x] Chemin de Maujobia · 2000 Neuchâtel · 1 mapped · Reduced the cross slope west of the fine grid. Rechecked the fork at (−1405, −261) from the lower bend to the Spinner junction. Levelled the service lane 1159140596 at the foot of the bank, the street above it and the last bend of path 495547369. The bank and path bench are approximate. Left for later: the street above Spinner (220–240 m, up to 0.9 m high) and the first 25 m of Chemin Henri-Spinner (up to 1.2 m high, 20% tilt).
+- [x] Chemin de Maujobia · 2000 Neuchâtel · 1 mapped · Reduced the cross slope west of the fine grid. Rechecked the fork at (−1405, −261) from the lower bend to the Spinner junction. Levelled the service lane 1159140596 at the foot of the bank, the street above it and the last bend of path 495547369. The bank and path bench are approximate. Levelled the street above Spinner up to 298 m. Left for later: 308–325 m, up to 0.9 m high, the narrow break in the downhill pavement at the Spinner junction and the unmapped drive near (−1355, −288).
 - [x] Chemin de Mont-Riant · 2000 Neuchâtel · 1 mapped · Levelled the lane.
 - [x] Chemin de Pierre Gelée · 2034 Peseux · 2 mapped · Supported the lane through the woods.
 - [ ] Chemin de Roqueval · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.

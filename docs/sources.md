@@ -499,9 +499,11 @@ The street (44680663), the service lane (1159140596) and the woodland path
 (495547369) meet near local (−1405, −261). Heights come from the 2021
 swissALTI3D tile 2559-1204 (© swisstopo) along © OpenStreetMap contributors’
 lines, checked at 0.5 m across each one. The street grade continues from
-38 m to 198 m, just below the Spinner junction, where the ground keeps the
-20 m grid. From 128 m its level strip is 3.9 m (`shelf`), an approximation
-that leaves the drop to the lane at the pavement edge.
+38 m to 298 m, past the Spinner junction. From 128 m its level
+strip is 3.9 m (`shelf`), an approximation that leaves the drop to the lane
+at the pavement edge. Refining a 20 m square replaces its two flat triangles
+with a curved surface. Between 255 and 275 m that would lift the street by up
+to 0.4 m, so the grade ends beyond it.
 
 The lane falls from 129.0 m above the origin at the street to 127.5 m
 after 20 m, then stays between 127.3 and 127.5 m at the foot of the bank.
@@ -513,6 +515,16 @@ shows a level bench beside it on the downhill side. Three path heights,
 126.0, 124.5 and 125.0 m at 699, 709 and 719 m along the way, follow that
 bench instead of the bank under the line, an approximation. The survey under
 the trees does not show which line people walk.
+
+Chemin Henri-Spinner (39529525) starts at this street near local
+(−1371, −283). Between 10 and 35 m its mapped line follows the foot of the
+uphill bank. The survey and SWISSIMAGE (© swisstopo) show the road beside it,
+centred about 2 m to the south-west. The line stays as mapped. Its first 76 m
+take the surveyed height of that road, so the bank is cut back up to 3.4 m
+(`shelf`), an approximation. The heights at the first five points (`rim`)
+follow the same road. The first two are 14 and 24 cm below the survey, so that
+no kerb stands above the ground in the mouth. The woodland path 282511427
+comes down to this level, up to 0.3 m under the survey over its last 3 m.
 
 ### La Cernia, Route de Fenin and Route des Plaines-Roches
 
