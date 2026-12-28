@@ -386,25 +386,26 @@ test('The pavements south and east of the bridge from Rue des Fahys are open on 
   {sampleHeight} = await load('data/geography');
  const ground = {height: (x, z) => graded(x, z, sampleHeight(geography, x, z))};
  // Street coping as drawn: across the western path, along the middle of the eastern one at
- // both ends and at the crossing, then the first piece where that path lies far below the pavement.
+ // both ends and past the crossing, then a piece past the place where that path leaves the pavement.
  const pieces = [
   [1590.85, -1281.4, 1593.77, -1282.71],
   [1613.7, -1291.6, 1617.3, -1293.2],
   [1693.8, -1326.6, 1696.9, -1327.9],
-  [1721.2, -1338.6, 1724.8, -1340.2]
+  [1735.5, -1345, 1739.1, -1346.6],
+  [1742.7, -1348.2, 1746.3, -1349.8]
  ].map(([a, b, c, d]) => [
   [a, b, 57, 0, 0.4, 0.9, 1],
   [c, d, 57, 3, 0.4, 0.9, 1]
  ]);
  const banks = pieces.flat(),
-  beyond = pieces[3];
+  beyond = pieces[4];
  walkBanks({roads: [way(1314736903), way(1482453365)]}, ground, banks, pathStyle, roadOffsets);
  assert.deepEqual(banks.slice(0, 2), beyond);
- assert.ok(!pieces.slice(0, 3).some(([a, b]) => banks.includes(a) || banks.includes(b)));
+ assert.ok(!pieces.slice(0, 4).some(([a, b]) => banks.includes(a) || banks.includes(b)));
  // Way, node from which the street side is open, side of the street seen along the way.
  for (const [id, open, street] of [
   [1314736903, 24, -1],
-  [1482453365, 47, 1]
+  [1482453365, 45, 1]
  ]) {
   const {points, rim} = way(id),
    legs = {street: 0, outer: 0};
@@ -430,10 +431,12 @@ test('The pavements south and east of the bridge from Rue des Fahys are open on 
     } else {
      // The coping above the railway stays, with its face down to the bank.
      legs.outer++;
-     assert.ok(proud > 0.05 && Math.max(a[6], b[6]) > 0.5, `${id}, leg ${i}: ${proud}`);
+     assert.ok(proud > 0.05 && Math.max(a[6], b[6]) > (i === 46 ? 0.3 : 0.5), `${id}, leg ${i}: ${proud}`);
     }
    }
   }
   assert.ok(legs.street > 1 && legs.outer > 1, JSON.stringify(legs));
+  // Past the crossing the held level ends on the ground, without a ramp.
+  if (id === 1482453365) assert.ok(Math.abs(rim[45] - ground.height(...points[45])) < 0.05, String(rim[45]));
  }
 });

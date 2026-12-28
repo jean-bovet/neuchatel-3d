@@ -2014,9 +2014,12 @@ asphalt of the deck by up to 0.9 m, so it stays under it and leaves a kerb of 15
 paving where they open on to the street pavement, and widens it to a slab over a
 hole behind the rounded corner. The eastern path runs on beside Avenue des
 Portes-Rouges, half over its pavement. There the coping between the two is sunk
-as far as local x 1700, and the coping of the avenue left out as far as x 1697.
-From x 1721 the ground beside the pavement lies 0.5 to 1 m lower, and the coping
-stays as the edge of that drop. The survey has no step where the crossing
+as far as local x 1750, and the coping of the avenue left out as far as x 1740.
+The held level of the path used to end at x 1703, where it fell 0.3 m in 2.3 m, and
+ran up to 0.9 m under the survey as far as x 1750. One more level, at x 1778, now
+carries it straight on, within 0.1 m of the survey from x 1710. A slab closes the
+wedge, up to 0.2 m wide, that opens between the path and the pavement from x 1729,
+and the path has a coping above the lower ground on its other side. The survey has no step where the crossing
 (1482485271) meets the path. The drawn pavement lies 0.3 m over the survey there,
 so two levels of the path are raised by 0.10 m to meet it. Near x 1623
 one level is lowered by 0.07 m, closer to the survey. The coping above the railway stays throughout. The shape of this paving is approximate. The
