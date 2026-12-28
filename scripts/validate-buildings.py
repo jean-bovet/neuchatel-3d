@@ -1,4 +1,5 @@
 """Validate packaged building buffers and sample source-geometry fidelity."""
+import argparse
 import array
 import json
 import math
@@ -6,6 +7,12 @@ from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
+
+from roof_audit import audit
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--packaged-only', action='store_true', help='skip the private CityGML comparison')
+args = parser.parse_args()
 
 manifest = json.loads(Path('public/data/buildings-manifest.json').read_text())
 binary = Path('public/data/buildings.bin').read_bytes()
@@ -53,6 +60,11 @@ assert triangles - sum(b['meshes']['walls']['vertexCount']//3 for b in posts) ==
 sections.sort()
 assert all(a[1] <= b[0] for a, b in zip(sections, sections[1:]))
 assert sections[-1][1] == len(binary)
+
+audit(manifest, decoded)
+if args.packaged_only:
+    print('Packaged checks complete. Source comparison skipped.')
+    sys.exit(0)
 
 # Independently reconstruct LV95 coordinates from packaged vertices and compare
 # against first 24 source polygons in each measured surface class. This catches
