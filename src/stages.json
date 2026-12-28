@@ -1,4 +1,5 @@
 [
+ {"id":"pierreamazel","area":"town","name":"Rue de la Pierre-à-Mazel","eye":[1141.2,8.9,-575.6],"target":[1115.7,5.2,-564],"fov":50,"hour":14},
  {"id":"dime","area":"wide","name":"Rue de la Dîme","eye":[2905,75,-2020],"target":[2872,50,-2056],"fov":50,"hour":14},
  {"id":"suchiezstreet","area":"town","name":"Rue du Suchiez","eye":[-1856,97.9,61.7],"target":[-1829.4,91.8,70.1],"fov":55,"hour":14},
  {"id":"matile","area":"town","name":"Rue Matile and Rue de l’Orée","eye":[911.4,91.4,-1080.8],"target":[936.4,87.3,-1092.7],"fov":50,"hour":14},
