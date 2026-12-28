@@ -24,6 +24,7 @@ import {seyonApproach} from './seyon';
 import {jeanrenaudApproach} from './jeanrenaud';
 import {falaisesSlab} from './falaisesPassage';
 import {favargeApproach} from './favargePath';
+import {materHautApproach} from './materHautPath';
 import {undividedEast, noWalkEast, onMazelSheet, littoral} from './eastRoads';
 import {eastKerbs} from './eastKerbs';
 import {laneRuns} from './laneRuns';
@@ -32,6 +33,7 @@ import {protectedWest, customWest, westApproach, sampleBridgeBank, tivoliLink, t
 type Road = Geography['roads'][number];
 const approaches = [
  favargeApproach,
+ materHautApproach,
  estApproach,
  monruzApproach,
  slipApproach,

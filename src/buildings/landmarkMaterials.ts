@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {collegialeOpening} from '../roads/collegialePass';
 
 type LandmarkKind = 'collegiale' | 'chateau' | 'prisons';
 
@@ -70,6 +71,11 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
  float joint=max(1.-smoothstep(.025,.025+aa.x,min(f.x,1.-f.x)),1.-smoothstep(.03,.03+aa.y,min(f.y,1.-f.y)));
  float variation=monumentHash(floor(tile));return color*(1.+((variation-.5)*.32-joint*.33+.21*(f.y-.5))*detail+.13*weathering(tile*.12));
 }`
+  );
+  shader.fragmentShader = shader.fragmentShader.replace(
+   '#include <clipping_planes_fragment>',
+   `if(monument==1&&!roof){vec3 vCityPos=vMonumentPosition;${collegialeOpening}}
+#include <clipping_planes_fragment>`
   );
   shader.fragmentShader = shader.fragmentShader.replace(
    '#include <color_fragment>',
