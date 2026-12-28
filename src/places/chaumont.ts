@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {randomSequence} from '../ground/planting';
 import {type Kit, cream, glass, iron, oak, stone} from './shared/kit';
 import {front, sash} from './shared/craft';
 import {sidewalk} from './shared/ground';
@@ -189,11 +190,13 @@ export function coudre(k: Kit) {
     });
   });
  }
- // On both sides of the track, which leaves at a slant.
+ // Preserve the original three draws per planting site along the track.
+ const layout = randomSequence(578070766);
  for (let i = 0; i < 24; i++) {
-  const aside = (i % 2 ? 1 : -1) * (13 + k.random() * 9),
-   along = k.random() * 54;
-  k.trees.push([2468.9 + aside - 0.69 * along, -2027 - along, 2.4 + k.random() * 2]);
+  const aside = (i % 2 ? 1 : -1) * (13 + layout() * 9),
+   along = layout() * 54;
+  layout();
+  k.tree(2468.9 + aside - 0.69 * along, -2027 - along, 2.4, 2);
  }
 }
 

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {randomSequence} from '../ground/planting';
 import {Kit, type Place, type XY, cream} from './shared/kit';
 import {walk, strip} from './shared/ground';
 import {lawn, paths, trees, rows, benches, beds, pond} from './jardinData';
@@ -64,18 +65,20 @@ function jardin(k: Kit) {
  for (const [i, path] of paths.entries()) walk(k, path, i === 0 ? 4.65 : 3.25, 0xc7bda8, 0.245 + i * 0.003);
  for (const [i, bed] of beds.entries()) surface(k, bed, 0.32, [0xc93b55, 0xea6940, 0xe7b487, 0xb5517a][i % 4], true);
  for (const [x, z] of benches) k.bench(x, k.height(x, z) + 0.22, z, 0.72);
- for (const [x, z] of trees) k.trees.push([x, z, 3.35 + k.random() * 1.4]);
- for (const [i, [a, b]] of rows.entries()) {
+ for (const [x, z] of trees) k.tree(x, z, 3.35, 1.4);
+ for (const [a, b, seed] of rows) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const clipped = i >= 5;
+  const clipped = seed === null;
+  const layout = clipped ? null : randomSequence(seed);
   const n = Math.ceil(len / (clipped ? 5.4 : 10.5));
   if (clipped) strip(k, a, b, 1.42, 0x516435, 0.31);
   for (let j = 0; j < n; j++) {
-   const t = (j + 0.5 + (clipped ? 0 : (k.random() - 0.5) * 0.33)) / n,
+   const t = (j + 0.5 + (layout ? (layout() - 0.5) * 0.33 : 0)) / n,
     x = a[0] + t * (b[0] - a[0]),
     z = a[1] + t * (b[1] - a[1]);
+   layout?.(); // Keep the old radius draw in the spacing pattern, even beside a bench.
    if (benches.some(([u, v]) => Math.hypot(x - u, z - v) < 1.4)) continue;
-   k.trees.push([x, z, clipped ? 1.77 + k.random() * 0.16 : 3.25 + k.random() * 1.65]);
+   k.tree(x, z, clipped ? 1.77 : 3.25, clipped ? 0.16 : 1.65);
   }
  }
  for (const [x, z] of [

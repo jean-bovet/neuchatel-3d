@@ -384,7 +384,7 @@ export function esplanade(k: Kit) {
   k.bench(-46.2 + i * 8.67, 5.2, 188.3 - i * 0.67, 0.077);
   k.bench(-61.5 - i * 1.3, 5.2, 140.4 + i * 9.43, -1.708);
  }
- for (let i = 0; i < 9; i++) k.trees.push([4 + i * 10.3, 179.6 - i * 0.57, (i < 5 ? 2.35 : 3.18) + k.random() * 0.73]);
+ for (let i = 0; i < 9; i++) k.tree(4 + i * 10.3, 179.6 - i * 0.57, i < 5 ? 2.35 : 3.18, 0.73);
  for (const [x, z] of [
   [-63, 180],
   [-50, 185],
