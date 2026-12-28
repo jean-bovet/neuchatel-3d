@@ -128,9 +128,8 @@ export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
  // SWISSIMAGE shows a concrete wall below the path (1125456843). Close the
  // drop under its south edge, from the portal to the bank.
  const foot = (x: number, up?: boolean): Point => {
-  const z = 998.2 + 0.222 * (x - west),
-   h = ground.height(x, z);
-  return [x, up ? Math.max(h, ledge(x)) + 0.15 : h - 0.4, z];
+  const z = 998.12 + 0.222 * (x - west);
+  return [x, up ? ledge(x) + 0.12 : ground.height(x, z) - 0.4, z];
  };
  for (let x = west - 14; x < west; x += 2) face(foot(x, true), foot(x + 2, true), foot(x + 2), foot(x), stone);
  for (const [j, x] of [west, east].entries()) {

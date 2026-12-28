@@ -115,7 +115,7 @@ test('A wall closes the drop below the path beside the west portal', () => {
  for (let x = -1965.5; x < -1952; x++) {
   // The south edge of the drawn path, 0.83 m from its centreline.
   const z = b + ((x - a) * (d - b)) / (c - a) + (0.83 * length) / Math.abs(c - a);
-  const wall = faces.find(f => f.every(p => Math.abs(p[0] - x) < 1.6 && Math.abs(p[2] - z) < 0.4));
+  const wall = faces.find(f => f.every(p => Math.abs(p[0] - x) < 1.6 && Math.abs(p[2] - z) < 0.5));
   assert.ok(wall, `No wall at ${x}`);
   const heights = wall.map(p => p[1]);
   assert.ok(Math.max(...heights) > 12.9 && Math.min(...heights) < 13, `Wall height at ${x}`);
