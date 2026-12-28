@@ -68,6 +68,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
  const wires = new Map<number, number[]>(),
   supports: Section[] = [];
  const ends = new Map<string, Section>();
+ let latest: Section | undefined;
  const endKey = (x: number, z: number) => x.toFixed(2) + ',' + z.toFixed(2);
  const stone = new T.Color(0x908979),
   dark = new T.Color(0x292826),
@@ -128,8 +129,10 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    face(corner(a, -1, -0.68), corner(a, 1, -0.68), corner(b, 1, -0.68), corner(b, -1, -0.68), iron);
   }
   blocks.add([a.x, a.z], [b.x, b.z], 2.05);
-  ends.set(endKey(a.x, a.z), a);
+  // Along a run each span starts at the end just stored.
+  if (a !== latest) ends.set(endKey(a.x, a.z), a);
   ends.set(endKey(b.x, b.z), b);
+  latest = b;
   if (
    a.shade === undefined &&
    !a.deck &&

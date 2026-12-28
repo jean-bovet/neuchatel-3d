@@ -1,7 +1,7 @@
 import {courtFinish, courtyardDetail} from './courtyards';
 import * as THREE from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
-import {trimTerrain} from './terrainRange';
+import {stripOrder, trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
 import {cutPositions, cutting, eastCut, hiddenTunnel, prebarreau, railBeds, railCut, roadOffsets} from '../roads/rail';
 import {hasGrade, refineCell} from './streetGrades';
@@ -606,7 +606,9 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
        side = 1 - (2 * k) / across;
       const x = row ? b[0] + side * mx : a[0] + side * nx,
        z = row ? b[1] + side * mz : a[1] + side * nz;
-      const h = road.id === 386334775 ? 45.72 : path ? ground.height(x, z) : sampleHeight(g, x, z);
+      // The straightness check has looked up the edges of a levelled path.
+      const known = across === 1 ? sides[row ? next : step]?.[k] : undefined;
+      const h = road.id === 386334775 ? 45.72 : path ? (known ?? ground.height(x, z)) : sampleHeight(g, x, z);
       const lift = path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18;
       const bed = road.id === 363766834 ? saarsCycle(x, h) : h;
       positions.push(
@@ -626,7 +628,10 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   }
  }
  if (ways.has(1239579704)) cadollesWall({positions, colors, edges, indices});
- const roads = streetMesh(streetGeometry(positions, colors, edges, indices));
+ const surface = streetGeometry(positions, colors, edges, indices);
+ stripOrder(surface);
+ const roads = streetMesh(surface);
+ trimTerrain(roads);
  roads.add(mesh, railway.group);
  const pavements = nearbyPavements(mesh),
   furniture = streetFurniture(g, ground, roads);
