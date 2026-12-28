@@ -1405,6 +1405,20 @@ The Port-Roulant sheet lies 1.8 cm above its ground, the street network
 starts 3 cm above the ground and climbs to 18 cm over 8 m (`network.ts`,
 this road only). The ground itself is unchanged.
 
+Three ways meet the Vauseyon sheet in the same manner, near local
+(−1767, 160) and (−1768, 79): the service lanes 86914149 and 43492372, which
+both leave the end of Chemin des Ravières (43492370), and Rue du Suchiez
+(43967213). Their asphalt now comes down to 3 cm above the ground over 4.8
+to 5.7 m, at the centre and both edges (`vauseyonJoins.ts`, these ways only).
+The lane 86914149 carries a grade from 4 to 24 m along it, medians within 2 m
+of the centreline from the 2021 swissALTI3D 0.5 m tile 2559-1204
+(© swisstopo), rounded to 10 cm: the ground lay up to 34 cm below the survey
+there. The turning lane starts in the plane of the asphalt it leaves. The
+length of the slopes, that plane and the level strip of 2 m on either side are
+approximations. On Rue du Suchiez the sheet now levels the ground up to 2 m
+from its edge, not 10 m: its south side had sagged by up to 42 cm below the
+survey, towards the lower pavement.
+
 Place de l'Escargot is a named area in the official street directory (©
 swisstopo). Its outline runs from local (−2145, 107) to (−2086, 138) and
 covers the first 50 m of Rue de Bourgogne (36288497), which is its road

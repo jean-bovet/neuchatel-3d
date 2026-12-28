@@ -504,7 +504,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     }
    for (const p of samples) if (p.left) p.left.rim = p.right!.rim = p.rim;
   }
-  const middle = ridge || (w.width > 2.1 && !(undividedEast.has(road.id!) && noWalkEast.has(road.id!)));
+  // The lane 86914149 needs its centre to meet the crown of Chemin des Ravières.
+  const middle =
+   ridge || road.id === 86914149 || (w.width > 2.1 && !(undividedEast.has(road.id!) && noWalkEast.has(road.id!)));
   const usable = (p: Point, q: Point) => q.d - p.d > 0.01 && !excluded(road, (p.x + q.x) / 2, (p.z + q.z) / 2);
   // On planar ground the side vertices already describe the crown.
   // Share each row across both spans so transitions never leave a crack.

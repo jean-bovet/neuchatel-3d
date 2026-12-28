@@ -16,7 +16,7 @@ export const joins: Record<number, [number, number]> = {
 export function mouthLevel(x: number, z: number, fall: number) {
  const along = (x + 1772.44) * 0.924 - (z - 162.36) * 0.382,
   north = -(x + 1772.44) * 0.382 - (z - 162.36) * 0.924;
- return 103.285 - along * (along > 0 ? fall : 0.035) + 0.03 * Math.max(0, north);
+ return 103.285 - along * (along > 0 ? fall : 0.035) + 0.062 * Math.max(0, north);
 }
 
 // Bring the asphalt and its kerbs down to 3 cm above the ground, at the
@@ -39,7 +39,7 @@ export function easeVauseyon<P extends Section>(
   const ease = Math.max(0, Math.min(1, (p.d - from) / (to - from)));
   if (!ease && !lane) continue;
   for (const q of [p, flank(p, 1), flank(p, -1)]) {
-   const start = lane ? mouthLevel(q.x, q.z, id === first ? 0.04 : 0.07) : surface(q);
+   const start = lane ? mouthLevel(q.x, q.z, id === first ? 0.04 : 0.105) : surface(q);
    q.level = start + (ground.height(q.x, q.z) - start) * ease;
    q.rim = q.level - 0.115;
    q.ease = ease;

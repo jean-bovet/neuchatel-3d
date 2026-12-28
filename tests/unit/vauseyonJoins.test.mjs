@@ -9,7 +9,7 @@ const way = id => roads.find(r => r.id === id);
 const LIFT = 0.115 + 0.065;
 
 // Sections every half metre over one way, on ground that tilts across it.
-function eased(id) {
+function eased(id, height) {
  const {points, rim} = way(id),
   dist = [0];
  for (let i = 1; i < points.length; i++)
@@ -37,7 +37,9 @@ function eased(id) {
    if (!flanks.has(key)) flanks.set(key, at(p.d, 1.7 * s));
    return flanks.get(key);
   };
- const ground = {height: (x, z) => at(joins[id]?.[1] ?? 0, 0).rim + 0.05 * Math.sin(x) + 0.03 * Math.cos(z)};
+ const ground = {
+  height: height ?? ((x, z) => at(joins[id]?.[1] ?? 0, 0).rim + 0.05 * Math.sin(x) + 0.03 * Math.cos(z))
+ };
  const surface = p => p.level ?? Math.max(ground.height(p.x, p.z), p.rim) + 0.115;
  const before = samples.map(p => surface(p));
  const cuts = [[], []];
@@ -75,13 +77,27 @@ test('The two service lanes leave Chemin des Ravières in one plane', () => {
  const {points, rim} = way(43492370),
   [x, z] = points.at(-1);
  for (const id of [86914149, 43492372]) assert.deepEqual(way(id).points[0], [x, z]);
- assert.ok(Math.abs(mouthLevel(x, z, 0.07) - 0.115 - rim.at(-1)) < 0.01);
+ assert.ok(Math.abs(mouthLevel(x, z, 0.105) - 0.115 - rim.at(-1)) < 0.01);
  // Where the edge of the first lane crosses the mouth of the turning one.
- const {samples, flank, surface} = eased(86914149);
+ // The ground drawn under that edge, metres along it. It dips at the junction.
+ const bed = [
+  [0, 102.47],
+  [1.5, 102.73],
+  [2.3, 102.827],
+  [3.5, 102.897],
+  [5.7, 102.9]
+ ];
+ const height = (px, pz) => {
+  const d = Math.max(0, Math.min(5.69, (px - x) * 0.924 - (pz - z) * 0.382)),
+   i = bed.findIndex(b => b[0] > d),
+   [[a, h], [b, k]] = [bed[i - 1], bed[i]];
+  return h + ((k - h) * (d - a)) / (b - a);
+ };
+ const {samples, flank, surface} = eased(86914149, height);
  const drawn = q => surface(q) - 0.035 * (q.ease ?? 0);
  for (const p of samples.filter(p => p.d < 2.4)) {
   const q = flank(p, 1);
-  assert.ok(Math.abs(drawn(q) - mouthLevel(q.x, q.z, 0.07)) < 0.05, `${p.d}: ${drawn(q)}`);
+  assert.ok(Math.abs(drawn(q) - mouthLevel(q.x, q.z, 0.105)) < 0.05, `${p.d}: ${drawn(q)}`);
  }
 });
 
