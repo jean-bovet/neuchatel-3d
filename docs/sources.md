@@ -690,10 +690,6 @@ leaves a slit of a few millimetres across the road. The older path 61294453 has
 points where its two legs beside the new path cross a crease of the ground. It
 had sunk up to 39 cm into it.
 
-The remaining drives and steps (36288470, 41993855, 193383054, 1589182574
-and 43727509) need surveyed grades because the 20 m grid tilts them or
-misses their heights by up to 2 m.
-
 The upper lane of Chemin des Prises (803029215, 93 m) is drawn from the same
 extract, as mapped, from Chemin de Trembley to the paved yard in front of the
 garage, where the mapped way ends. SWISSIMAGE (© swisstopo) shows the yard and
@@ -707,6 +703,29 @@ of the ground. A graded leg whose reach (its level strip plus 3.5 m) crosses
 x = -2990 is not applied, so the level strip is 1.75 m wide there, and 2.9, 3.4 and
 2.2 m on the other runs. These widths, and the usual 3.4 m of asphalt, are
 approximations. The rest of the yard, the garage and its wall are not modelled.
+
+Four private drives and a garden stair in the strip carry surveyed grades
+(© OpenStreetMap contributors, ODbL, read 2026-12-28, checked against
+SWISSIMAGE, © swisstopo). Heights are medians of the 2021 swissALTI3D 2 m tiles
+2558-1204 and 2558-1205 (© swisstopo) within 2 m along and 1 m across. The
+level strips, 2 to 3 m to either side, and the banks beyond them are
+approximations. The drives have the usual inferred width of 3.4 m.
+
+- 36288470, 71 m north from Rue du Stand, whole.
+- 1589182574, 42 m north from Rue du Stand, whole, and the stair 43727509
+  above it, 62 m. The survey medians differ by 0.4 m where they meet, so both
+  take 167.4 m above 429 m LN02. The lane runs on for 0.8 m and the stair has an
+  extra point 0.5 m from its foot, which close the gap between asphalt and
+  bedding. Flights are fitted to the slope, not counted on site.
+- 41993855, the first 42 m from Rue du Château into a car park. The 20 m ground
+  lies up to 1.9 m too high there. A grade cannot reach the last 6 m
+  before the edge, where the ground climbs back, so the asphalt stops 5 m
+  before x = -2990. The parking bays are not drawn.
+- 193383054, 38 m west from Place de la Fontaine, up to 10 cm inside the edge.
+  Its last 4 m still tilt, up to 10%.
+
+Two surveyed trees whose trunk would stand on the stair or beside the last
+drive moved by 1 and 0.5 m (`scripts/clear-trunks.py`).
 
 Not planned: ways with under 10 m inside the model (934023213, 684943982, 680513417, 43860056, 35536180,
 35536182), a drive under a building (1593637301, `layer=-1`), the parking aisle
