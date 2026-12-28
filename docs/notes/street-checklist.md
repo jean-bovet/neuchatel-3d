@@ -435,7 +435,7 @@ also extend beyond the extract.
 - [ ] Espace Tilo-Frey · 2000 Neuchâtel · 3 mapped · 40 m differ from the survey by more than 0.5 m, up to 0.94 m below at (1011.5, -359.1). No burial, tilt or gaps detected.
 - [x] Espace de l'Europe · 2000 Neuchâtel · 5 mapped · Cleared the station-side lane.
 - [x] Esplanade Léopold-Robert · 2000 Neuchâtel · 1 mapped · Checked the harbour crossing from above.
-- [ ] Esplanade du Mont-Blanc · 2000 Neuchâtel · 6 mapped · In the centre.
+- [x] Esplanade du Mont-Blanc · 2000 Neuchâtel · 6 mapped · Moved the corner and the lake side of the embankment to the survey, up to 3.8 m inland. Gave the north lawn its kerb and stopped the lawns coming through the paving. Added seats between the planters. Not checked on site. Left for the quay: east of the Beau-Rivage terrace the real bank is a paved slope, drawn as a wall with riprap 2 to 3.5 m too far out.
 - [ ] Place Alexis-Marie-Piaget · 2000 Neuchâtel · 1 mapped · In the centre.
 - [ ] Place Blaise-Cendrars · 2000 Neuchâtel · 2 mapped · In the centre.
 - [ ] Place Coquillon · 2000 Neuchâtel · 0 mapped · In the centre.
