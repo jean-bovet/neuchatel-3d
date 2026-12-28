@@ -1910,6 +1910,18 @@ ended 0.8 to 0.9 m above the lower one. A `rim` above the ground is therefore
 also drawn inside the finer Vauseyon tile, and Rue du Suchiez no longer raises
 the ground there south of local z = 83.
 
+Above the bend of Rue du Suchiez the footway 131624575 and the steps 1594701503
+lead down to the street near local (−1857, 57). The footway carries a grade from
+22 m to its end, from the 2021 swissALTI3D 0.5 m tile 2559-1204 (© swisstopo) on
+its centreline, rounded to 10 cm, within 30 cm of the survey. Its 1.2 m `shelf`
+is an approximation that leaves the street's ground alone. Over the last
+10 m it keeps the surveyed level as `rim`; the other `rim` values, 60 m, have
+no effect. The steps carry `flights`: 16 treads from the pavement, at 93.6 m, to
+the end of the footway. Their top and slope follow the survey, and the 2023
+SWISSIMAGE aerial (© swisstopo) shows a stair there. The number and depth of the
+treads and the faces below the lower edge, up to 2 m high where the survey shows
+a steep bank, are approximations.
+
 The link 1154055833 above Chemin des Valangines descends by 46% beside a wall in
 the survey, parallel to the path 1534269955. It has its own `rim` there, with one
 point added on its line, and a width of 1.2 m, an approximation. Rue du Suchiez has a `rim` 10 cm below the survey for the same
