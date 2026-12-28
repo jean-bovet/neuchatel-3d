@@ -497,19 +497,15 @@ export function clearance() {
    l = dx * dx + dz * dz;
   if (!l) return;
   const segment = [a[0], a[1], dx, dz, l, radius * radius];
-  for (
-   let i = Math.floor((Math.min(a[0], b[0]) - radius) / 32);
-   i <= Math.floor((Math.max(a[0], b[0]) + radius) / 32);
-   i++
-  )
-   for (
-    let j = Math.floor((Math.min(a[1], b[1]) - radius) / 32);
-    j <= Math.floor((Math.max(a[1], b[1]) + radius) / 32);
-    j++
-   ) {
-    const k = i * 1024 + j;
-    if (!cells.has(k)) cells.set(k, []);
-    cells.get(k)!.push(segment);
+  const east = Math.floor((Math.max(a[0], b[0]) + radius) / 32),
+   north = Math.floor((Math.min(a[1], b[1]) - radius) / 32),
+   south = Math.floor((Math.max(a[1], b[1]) + radius) / 32);
+  for (let i = Math.floor((Math.min(a[0], b[0]) - radius) / 32); i <= east; i++)
+   for (let j = north; j <= south; j++) {
+    const k = i * 1024 + j,
+     cell = cells.get(k);
+    if (cell) cell.push(segment);
+    else cells.set(k, [segment]);
    }
  }
  function blocked(x: number, z: number) {

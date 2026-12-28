@@ -238,6 +238,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - A crossing changes the kerb as well as the paint, because the kerb drops there.
 - A crossing outside the street grid stops the viewer with an error. A crossing more than 1.5 m from a road node stops `crossings.py`.
 - Surfaces sit at fixed small heights above the ground so they do not flicker. Keep their order when adding a layer.
+- The network is drawn in 250 m strips from west to east, so each view leaves out the strips beside it. `stripOrder` in `terrainRange.ts` sorts the finished triangles and keeps overlapping ribbons in the order they were built. Give each new ribbon its own vertices, as the others do.
 - Phone masks are half size, with wider paint strokes. Look at the paint as a phone.
 - `check-performance` checks each named sheet's mask format, size and mipmaps, that it shares the terrain's positions, and that its pavements are instanced.
 
