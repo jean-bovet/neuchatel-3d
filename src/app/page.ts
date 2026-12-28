@@ -9,9 +9,10 @@ export function buildPage() {
   `<header class="panel"><p>${t('Switzerland · 46.99° N / 6.93° E')}</p><h1>Neuchâtel</h1></header>
 <div class="top-actions">
  <button id="feedback" aria-label="${t('Send feedback')}" title="${t('Send feedback')}" aria-haspopup="dialog">${feedbackIcon}</button>
- <button id="capture" aria-label="${t('Save a screenshot')}" title="${t('Save a screenshot')}">
+ <button id="photo" aria-label="${t('Photo and sharing')}" title="${t('Photo and sharing')}" aria-controls="photo-menu" aria-expanded="false">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.75H7l1.7-3h6.6l1.7 3h2.5a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9.5a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.15"/></svg>
  </button>
+ <div id="photo-menu" hidden><button id="capture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>${t('Save photo')}</span></button></div>
  <button id="settings" aria-label="${t('Settings')}" title="${t('Settings')}" aria-controls="settings-panel" aria-expanded="false">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.4-2 .85-2.1-1.3-2.45 2.6L4.2 8.6l-.8 1.85-1.9.4v3.3l2.2.5.85 1.9-1.1 1.85 2.5 2.3 2-1.15 1.85.7.45 2h3.5l.45-2 1.85-.7 2 1.15 2.5-2.3-1.1-1.85.85-1.9 2.2-.5v-3.3l-1.9-.4-.8-1.85 1.25-2.05-2.45-2.6-2.1 1.3-2-.85L14 2Z"/><circle cx="12" cy="12.2" r="3.6"/></svg>
  </button>

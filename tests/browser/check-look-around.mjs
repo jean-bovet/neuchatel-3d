@@ -63,8 +63,8 @@ try {
    assert.equal(await page.evaluate(() => neuchatel.camera.near), 0.1);
   }
   async function copy() {
-   await page.click('#browse-places');
-   await page.click('.share-view button[aria-live]');
+   await page.click('#photo');
+   await page.click('#copy-link');
    await page.keyboard.press('Escape');
    return page.evaluate(() => window.link);
   }

@@ -21,7 +21,7 @@ Open [the city](http://127.0.0.1:5173/) or jump to [the Château](http://127.0.0
 
 For Free flight, change Navigation in Settings. On touchscreens, drag to look around, spread two fingers to fly forward or pinch to go back. Drag two fingers together to move sideways or change altitude.
 
-Open Places to browse neighbourhoods such as [Les Parcs](http://127.0.0.1:5173/#lesparcs) or search for a street and number, for example `Parcs 49`. Set the date and sunlight, then reopen Places and choose Copy link or Share view where supported. The link includes the exact viewpoint, date, local time and atmosphere. It leaves out your search text, but the location itself is visible to the recipient.
+Open Places and tap one of twelve landmarks, or search for any view, neighbourhood such as [Les Parcs](http://127.0.0.1:5173/#lesparcs), or street and number, for example `Parcs 49`. Set the date and sunlight, then tap the camera and choose Copy link or Share view where supported. The link includes the exact viewpoint, date, local time and atmosphere. It leaves out your search text, but the location itself is visible to the recipient.
 
 ## Build and test
 
