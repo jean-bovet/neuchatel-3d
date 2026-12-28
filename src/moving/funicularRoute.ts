@@ -58,9 +58,12 @@ export const place = (d: number) => between(d, 'd');
 
 // Beside the city's 20 m grid the track needs ground of its own: at the lower
 // station, and from the first viaduct through the cutting to the city's edge.
+// A run has a height every ten metres, so a short one carries the bank on to
+// the abutment at 88 m. Beyond it Vy-d'Etra and its footway pass at their level.
 const cutTo = line.findIndex(p => p.z < -2490);
 const ways = [
- [4, 94],
+ [4, 84],
+ [78, 88],
  [284, 10 * Math.ceil((line[cutTo].d - 284) / 10) + 284]
 ].map(([from, to]) => Array.from({length: Math.round((to - from) / 10) + 1}, (_, i) => place(from + 10 * i)));
 const plan = ways.flat().map(p => [p.x, p.z]);
@@ -71,7 +74,7 @@ export const trackGrade = {
  grade: ways.map((way, w) => {
   // Where the run starts along the points, then its heights in decimetres.
   let start = 0;
-  for (let i = 1; i <= (w ? ways[0].length : 0); i++)
+  for (let i = 1; i <= ways.slice(0, w).flat().length; i++)
    start += Math.hypot(plan[i][0] - plan[i - 1][0], plan[i][1] - plan[i - 1][1]);
   const levels = way.map(p => Math.round(10 * p.y - 6));
   return [start, ...levels.map((h, i) => (i ? h - levels[i - 1] : h))];

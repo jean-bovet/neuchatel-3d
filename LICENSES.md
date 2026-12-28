@@ -25,7 +25,7 @@ The scripts directory includes the geographic transformations. Extracts were cli
 
 ## Swiss buildings, terrain, vegetation and imagery
 
-Covered road profiles and crossing checks use swissTLM3D 2026-02 (© swisstopo), under the free geodata terms below. See docs/sources.md.
+Covered road profiles, crossing checks and the lane, walks and steps at Vauseyon use swissTLM3D 2026-02 (© swisstopo), under the free geodata terms below. See docs/sources.md.
 
 Source: FOEN / BAFU, Forest mix rate NFI. The inferred conifer flags in vegetation.json use the [31 October 2023 forest mixture grid](https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.landesforstinventar-waldmischungsgrad). [Free use with source attribution](https://opendata.swiss/en/terms-of-use/#terms_by).
 

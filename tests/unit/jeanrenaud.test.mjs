@@ -209,7 +209,7 @@ test('The steps down to Rue Guillaume-Farel stand clear of the bank and meet bot
      assert.ok(top - ground.height(x, z) < 1, `tread ${i / 2} above the bank at ${s}, ${w}`);
     }
   }
-  for (let i = 1; i < 30; i++) assert.ok(Math.abs(tops[i] - tops[i - 1] - 0.157) < 0.01);
+  for (let i = 1; i < 30; i++) assert.ok(Math.abs(tops[i] - tops[i - 1] - 0.1667) < 0.001);
   // Bare landings at both ends, level with the first and last riser.
   const landing = s => sampleHeight(city, ...at(s, 0)) + 0.18;
   for (const s of [0, 0.5, 0.9, 22, 22.5, 23, 24])
@@ -237,9 +237,52 @@ test('The steps down to Rue Guillaume-Farel stand clear of the bank and meet bot
    }
   const lower = sampleHeight(city, ...road(1125466661).points[0]);
   assert.ok(Math.abs(landing(24) - 0.18 - lower) < 0.05);
+  // swissALTI3D reads 6.3 m from the lowest tread to the street.
+  const link = road(1125466661).points;
+  for (const s of [22, 23, 24]) assert.ok(Math.abs(sampleHeight(city, ...at(s, 0)) - 6.3) < 0.1, `foot at ${s}`);
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+   const [x, z] = [0, 1].map(i => link[0][i] + t * (link[1][i] - link[0][i]));
+   assert.ok(Math.abs(sampleHeight(city, x, z) - 6.3) < 0.15, `footway at ${t}`);
+  }
  } finally {
   await server.close();
  }
+});
+
+test('The ground between the two east portals lies level at the foot of the wall', () => {
+ // Both squares beside the Quai Jeanrenaud go, and the A5 keeps its own.
+ const step = 20 / 7;
+ assert.ok(jeanrenaudCut(-1850, 1010 - step) && jeanrenaudCut(-1850 - step, 1010 - step));
+ assert.ok(!jeanrenaudCut(-1850 - step, 1010) && !jeanrenaudCut(-1850, 1010));
+ assert.ok(!jeanrenaudCut(-1850 - step, 1010 - 2 * step) && !jeanrenaudCut(-1850 - 2 * step, 1010 - step));
+ assert.ok(!jeanrenaudCut(-1850 + step, 1010 - step));
+ // The survey reads 4.4 m there. The ground still holds the crest at x = -1850.
+ const faces = [];
+ const height = (x, z) => (z < 1009 && x < -1849 ? 11.4 : 4.4);
+ const face = (a, b, c, d) => faces.push(...a, ...b, ...c, ...a, ...c, ...d);
+ jeanrenaud({height}, face);
+ const drawn = new Mesh(
+  new BufferGeometry().setAttribute('position', new Float32BufferAttribute(faces, 3)),
+  new MeshBasicMaterial({side: DoubleSide})
+ );
+ for (const [x, z] of [
+  [-1849.5, 1007.8],
+  [-1849.5, 1009.8],
+  [-1848, 1008.5],
+  [-1847.3, 1009.9],
+  [-1850.5, 1008.5],
+  [-1852, 1009.8]
+ ]) {
+  const [top] = new Raycaster(new Vector3(x, 20, z), down).intersectObject(drawn);
+  assert.ok(top && Math.abs(top.point.y - 4.4) < 0.1, `${top?.point.y} at ${x}, ${z}`);
+ }
+ // Nor does a slit open at its foot, or a hole beside the lintel above.
+ const over = (x, z) => new Raycaster(new Vector3(x, 20, z), down).intersectObject(drawn)[0]?.point.y;
+ for (let x = -1852.8; x < -1850; x += 0.05) assert.ok(over(x, 1007.7 - (x + 1850) * 0.776) > 4.3, `slit at ${x}`);
+ assert.ok(over(-1850.05, 1007.18) > 11.3);
+ // No bank stands in front of the wall, which starts at x = -1849.7.
+ const across = new Raycaster(new Vector3(-1840, 7, 1009), new Vector3(-1, 0, 0), 0, 9.6);
+ assert.equal(across.intersectObject(drawn).length, 0);
 });
 
 test('A wall closes the drop below the path beside the west portal', () => {

@@ -1,6 +1,6 @@
 import type {CameraGround} from '../ground/cameraGround';
 import {inside, toEdge, type Geography} from '../data/geography';
-import {hiddenTunnel, rimHeight} from './rail';
+import {hiddenTunnel, muletsDeck, rimHeight} from './rail';
 import {roadOffsets} from '../ground/terrain';
 import {Pavements} from './pavements';
 import {citySteps} from './citySteps';
@@ -117,6 +117,9 @@ function sample(w: Way, d: number): Point {
  // At the edge of a surveyed run fade back to the existing grade.
  const rim = profile && i < profile.length ? profile[i - 1] + t * (profile[i] - profile[i - 1]) : undefined;
  const taper = profile && i === profile.length ? 1 - t : undefined;
+ // The south approach to the Mulets bridge falls evenly over its last 25 m,
+ // within 6 cm of the survey. Before that the ground stands higher.
+ const lip = w.road.id === 32479115 && x < 1915 ? muletsDeck - 0.0614 * (x - 1895.89) : undefined;
  return {
   x,
   z: lerp(points, 1),
@@ -124,8 +127,14 @@ function sample(w: Way, d: number): Point {
   nz: lerp(offset, 1),
   d,
   deck,
-  rim: taper ? profile![i - 1] : rim,
-  taper
+  rim: lip ?? (taper ? profile![i - 1] : rim),
+  taper,
+  // Every point holds the same fields from the start: the loops below read
+  // them by the hundred thousand, and mixed objects make each read slower.
+  level: undefined,
+  ease: undefined,
+  left: undefined,
+  right: undefined
  };
 }
 
@@ -157,7 +166,10 @@ function side(p: Point, s: number): Point {
   deck: p.deck,
   rim: p.rim,
   taper: p.taper,
-  ease: p.ease
+  level: undefined,
+  ease: p.ease,
+  left: undefined,
+  right: undefined
  };
 }
 
@@ -266,15 +278,19 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  const y = (x: number, z: number, deck = 0) => {
   const h = ground.height(x, z);
   if (deck) return h + (47.7 - h) * deck + 0.115;
-  // The oblique south kerb still crosses the cut 11 m from the span centre.
-  return (Math.abs(x - 1895) < 12 && Math.abs(z + 1331) < 14 ? Math.max(h, rimHeight(x, z, h)) : h) + 0.115;
+  // The oblique kerbs still cross the cut there. Up to 3.3 m from the track their
+  // faces hang above it. Farther out they reach down to the bank.
+  const over = Math.abs(x - 1895) < 12 && Math.abs(0.364 * (x - 1895.08) + 0.931 * (z + 1330.52)) < 3.3;
+  return (over ? Math.max(h, rimHeight(x, z, h)) : h) + 0.115;
  };
  // The shoulder, crown, asphalt and kerbs all meet at the same three points
  // of a cross-section. Look each one up once and share it between them.
  const level = (p: Point) => (p.level ??= y(p.x, p.z) - 0.115 * (p.ease ?? 0));
+ // Few streets ease onto a sheet. Find theirs once, not at every point of the city.
+ const eased = new Map(g.districts?.flatMap(t => (joins[t.name] ?? []).map(id => [id, t] as const)));
  const station = (w: Way, d: number) => {
   const p = sample(w, d),
-   t = g.districts?.find(t => joins[t.name]?.includes(w.road.id!));
+   t = eased.get(w.road.id!);
   if (t && !apart(w.road.id!, p)) {
    // The drive beside Rue de Tivoli takes 4 m: the ground outside comes closer to it.
    const run = w.road.id === 1593990708 ? 4 : 8;
@@ -597,6 +613,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    middle &&
    (w.paint ||
     ridge ||
+    road.id === 374364465 || // Avenue Fornachon has no paint but keeps its centre.
     (road.id === 32904657 && Math.abs(p.x - 742) < 11) ||
     Math.abs(level(p) - (level(flank(p, 1)) + level(flank(p, -1))) / 2) > 0.015);
   let last = -1,

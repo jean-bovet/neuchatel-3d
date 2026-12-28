@@ -65,8 +65,13 @@ export function jeanrenaudCells(add: (x: number, z: number) => void) {
 
 export function jeanrenaudCut(x: number, z: number, w = 1, h = 1) {
  if (x === west - 2) return z >= 996 && z < 1008;
+ // Up to the wall of the A5 the road takes one more row, and the square behind.
+ const row = z + h * step > 1010 - step + 0.01 ? 1 : 0;
  return (
-  x < east + step - 0.01 && x + w * step > east + 0.01 && z < 1010 - step - 0.01 && z + h * step > 990 + 2 * step + 0.01
+  x < east + step - 0.01 &&
+  x + w * step > east - row * step + 0.01 &&
+  z < 1010 - 0.01 &&
+  z + h * step > 990 + 2 * step + 0.01
  );
 }
 
@@ -183,7 +188,18 @@ export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
     v = north + (sign > 0 ? rows * dx : 0),
     d = sign < 0 ? reach : 0.3,
     w = u + sign * 0.36;
-   face(at(v, y - 0.16), rim(v, dx), rim(v), at(v, top), bank);
+   // Between the two east portals the ground stays level to the foot of the
+   // drawn wall. Its own squares climbed 7 m there, in front of that wall.
+   if (j && sign > 0) {
+    const near = at(v, y - 0.16),
+     far = (d: number): Point => [x + d, ground.height(x + d, 1010), 1010];
+    const [a, h] = far(-step);
+    // A strip behind the wall, so that no slit shows at its foot, and a cap
+    // between the lintel and the grass on the wall.
+    face(near, [a, h, 1009.6], far(-step), far(0), edge);
+    face(near, far(0), far(step), rim(v, dx), edge);
+    face(rim(v), rim(v, -0.3), [x - 0.3, top, v + 0.2], [x, top, v + 0.2], bank);
+   } else face(at(v, y - 0.16), rim(v, dx), rim(v), at(v, top), bank);
    face(at(u, y), at(u, top), at(v, top), at(v, y - 0.16), stone);
    face(at(u, y), at(u, top), at(u, top, d), at(u, level(x + s * d) - 0.2, d), stone);
    face(at(u, top), at(w, top), at(w, top, d), at(u, top, d), edge);

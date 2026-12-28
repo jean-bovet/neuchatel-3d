@@ -56,6 +56,49 @@ test('The south end of Rue Martenet and the foot of Rue Guillaume-Farel follow t
  );
 });
 
+test('The asphalt of the lower Rue Guillaume-Farel stays clear of its ground beside the house', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const load = name => server.ssrLoadModule('/src/' + name + '.ts');
+  const {network} = await load('roads/network');
+  const {indexGrades} = await load('ground/streetGrades');
+  const {groundCuts} = await load('ground/groundCuts');
+  const {CameraGround} = await load('ground/cameraGround');
+  const {cutPositions} = await load('roads/rail');
+  const {outerHeight} = await load('data/geography');
+  const city = {...g, coreTerrain: JSON.parse(readFileSync('public/data/terrain-core.json')).terrain};
+  indexGrades(city.roads);
+  const ground = new CameraGround();
+  for (const c of groundCuts(city)) {
+   if (c.minX > -1810 || c.minX + c.width < -1870 || c.minZ > 990 || c.minZ + c.depth < 940) continue;
+   ground.add(c, cutPositions(c, {height: (x, z) => outerHeight(city, x, z, true)}));
+  }
+  const batch = {positions: [], colors: [], edges: [], indices: []};
+  const way = road(374489773);
+  network({...city, roads: [way], districts: []}, ground, batch);
+  const vertex = i => batch.positions.slice(3 * i, 3 * i + 3);
+  let samples = 0;
+  for (let i = 0; i < batch.indices.length; i += 3) {
+   const [a, b, c] = [0, 1, 2].map(k => vertex(batch.indices[i + k]));
+   for (let u = 0.02; u < 1; u += 0.06)
+    for (let v = 0.02; u + v < 1; v += 0.06) {
+     const [x, y, z] = [0, 1, 2].map(k => a[k] + u * (b[k] - a[k]) + v * (c[k] - a[k]));
+     // The stretch beside the house, where the ground showed through.
+     if (x < -1836.5 || x > -1829) continue;
+     samples++;
+     assert.ok(y > ground.height(x, z) + 0.02, `${y - ground.height(x, z)} at ${x}, ${z}`);
+    }
+  }
+  assert.ok(samples > 500);
+ } finally {
+  await server.close();
+ }
+});
+
 test('The streets of Serrières meet the painted sheets without a step', async () => {
  const server = await createServer({
   configFile: false,

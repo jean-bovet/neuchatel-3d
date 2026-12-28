@@ -549,9 +549,11 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
        ? -0.5
        : road.id === 1239579699 && to[0] === -302.96
          ? 1.2
-         : walking
-           ? (radii.get(String(to)) ?? 0)
-           : 0);
+         : road.id === 1482507489 && i === 2
+           ? 1 // Under the pavement, inside its face.
+           : walking
+             ? (radii.get(String(to)) ?? 0)
+             : 0);
    if (length <= head + tail) continue;
    // One leg of the walk south of Rue des Parcs runs on into the centre, where
    // its spans stay as they are: only its west end lies on levelled ground.
@@ -584,8 +586,21 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    // Graded stairs keep their bedding in an inset, under the flights of citySteps.
    const bedded = path?.inset || (road.kind === 'steps' && road.grade);
    // A finer tile shows its own paths, except where one stands on a wall above it.
+   // Most legs lie clear of all four: ask once for the leg, then at each step near one.
+   // A step starts at most 0.6 m past its leg, far less than the 3 m asked for inside.
+   const tiles = bedded
+    ? []
+    : (g.districts ?? []).filter(
+       t =>
+        Math.max(from[0], to[0]) > t.minX &&
+        Math.min(from[0], to[0]) < t.minX + t.width &&
+        Math.max(from[1], to[1]) > t.minZ &&
+        Math.min(from[1], to[1]) < t.minZ + t.depth
+      );
    const finer = (x: number, z: number, s: number) =>
-    !bedded && g.districts?.some(tile => inside(tile, x, z, 3)) && !(road.rim && floor(x, z, s) > ground.height(x, z));
+    tiles.length > 0 &&
+    tiles.some(tile => inside(tile, x, z, 3)) &&
+    !(road.rim && floor(x, z, s) > ground.height(x, z));
    // On levelled ground, one span covers up to 10 m that are straight to
    // within 3 cm at both edges, and stops where another ground takes over.
    const sides: number[][] = [];

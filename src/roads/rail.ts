@@ -331,6 +331,10 @@ export function rimHeight(x: number, z: number, ground: number) {
  const t = Math.max(0, Math.min(1, (32 - Math.hypot(x - 1895, z + 1331)) / 17));
  return ground + (43.35 + 0.025 * (z + 1331) - ground) * t * t * (3 - 2 * t);
 }
+// The survey puts the street 2.7 m higher at both lips of this short bridge.
+// The deck and its approaches stand there on retaining faces, while the
+// ground above keeps the banks of the cutting. Level of the south lip.
+export const muletsDeck = 46.12;
 // Chemin des Mulets above the Bern line, where the 20 m grid mixes the
 // lane with garden walls up to 3 m higher. A straight fit to the survey
 // (within 10 cm) levels lane and kerbs, short of the footpath uphill.

@@ -168,3 +168,27 @@ test('The ground under the railway at Rue des Chansons keeps the shape it had', 
   await server.close();
  }
 });
+
+test('Chemin des Péreuses falls towards the footway at its lower corner', () => {
+ // Held level at the survey of its centre, the street kept its downhill kerb
+ // up to 58 cm above the footway. It now takes the cross slope of the ground.
+ const street = way(32018127),
+  {points, rim} = street;
+ assert.equal(rim.length, points.length);
+ for (const [x, z] of [
+  [-2001.6, 182.7],
+  [-2004.6, 182.8],
+  [-2007.6, 183]
+ ]) {
+  const {i, t, along} = nearest(street, x, z),
+   held = rim[i - 1] + t * (rim[i] - rim[i - 1]),
+   north = s => graded(x - s * along[1], z + s * along[0], 95);
+  // The kerb runs 2.63 m from the centre, the footway about 5.5 m.
+  const kerb = Math.max(held, north(2.63));
+  assert.ok(held < north(0), `${x}: held at ${held}, over the ground at ${north(0)}`);
+  assert.ok(kerb - north(5.5) < 0.4, `${x}: ${kerb} is too high over the footway at ${north(5.5)}`);
+ }
+ // The walkway on the wall (86922715) still meets the street at its own height.
+ assert.equal(rim[5], 93.96);
+ assert.equal(way(86922715).rim.at(-1), 94);
+});

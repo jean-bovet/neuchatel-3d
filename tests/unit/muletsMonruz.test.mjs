@@ -265,15 +265,241 @@ test('Chemin des Mulets and its side road share one ramp up from the deck', () =
   side = way(109141575),
   at = lane.points.findIndex(p => String(p) === String(side.points[0]));
  assert.equal(lane.rim[at], side.rim[0]);
- // No step over 16% along either rim near the joint.
- for (const {points, rim} of [lane, side])
-  for (let i = 1; i < 4; i++) {
-   const run = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-   assert.ok(Math.abs(rim[i] - rim[i - 1]) / run < 0.165, `${points[i]}: ${rim[i - 1]} to ${rim[i]}`);
+ // Medians of the survey, along the lane from the north lip and along the side road.
+ for (const [{points, rim}, levels] of [
+  [
+   lane,
+   [
+    [2, 46.5],
+    [8, 46.86],
+    [15, 47.18],
+    [24, 47.53]
+   ]
+  ],
+  [
+   side,
+   [
+    [4, 47.27],
+    [12, 47.25],
+    [20, 47.09],
+    [33, 46.92]
+   ]
+  ]
+ ])
+  for (const [from, level] of levels) {
+   const [{i, t}] = along(points, from);
+   assert.ok(Math.abs(rim[i - 1] + t * (rim[i] - rim[i - 1]) - level) < 0.1, `${points[i]}`);
   }
+ for (const {points, rim} of [lane, side])
+  for (let i = 1; i < 5; i++) {
+   const run = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+   assert.ok(Math.abs(rim[i] - rim[i - 1]) / run < 0.06, `${points[i]}: ${rim[i - 1]} to ${rim[i]}`);
+  }
+ // The side road returns to its accepted level at 34 m and keeps its bend.
+ assert.deepEqual(
+  side.rim.slice(4),
+  [46.94, 46.03, 45.95, 45.7, 45.43, 44.39, 43.1, 42.78, 42.49, 42.2, 41.91, 41.87, 41.75, 41.44, 41.24, 41.14]
+ );
 });
 
-test('The eastern lane has no rim, which would pull down the bridge deck it joins', () => {
+test('The Mulets bridge meets the survey at both lips above an unchanged cutting', async () => {
+ const {westBridges} = await load('roads/westBridges'),
+  {network} = await load('roads/network'),
+  {railBeds, railCut, eastCut, roadOffsets} = await load('roads/rail'),
+  {sampleHeight} = await load('data/geography');
+ // The banks and the floor of the cutting as the viewer draws them.
+ const cut = railCut(geography, {height: (x, z) => graded(x, z, sampleHeight(geography, x, z))}, eastCut),
+  height = (x, z) => sampleHeight({...geography, terrain: cut, districts: undefined, coreTerrain: undefined}, x, z);
+ // The ground at both lips stays low: the street stands above it.
+ for (const [x, z] of [
+  [1897.4, -1341],
+  [1892.4, -1322.4]
+ ])
+  assert.ok(height(x, z) < 43.8, `${height(x, z)}`);
+ const batch = {positions: [], colors: [], edges: [], indices: []};
+ network({roads: [way(32479115), way(32479119)], districts: []}, {height}, batch);
+ const deck = westBridges(geography, {height}).geometry;
+ // Every surface over a point, from the lowest.
+ const over = (positions, indices) => {
+  const near = [];
+  for (let i = 0; i < indices.length; i += 3) {
+   const t = [0, 1, 2].map(k => positions.slice(3 * indices[i + k], 3 * indices[i + k] + 3));
+   if (t.some(([x, , z]) => Math.hypot(x - 1897, z + 1332) < 50)) near.push(t);
+  }
+  return (x, z) =>
+   near
+    .flatMap(([a, b, c]) => {
+     const area = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+     if (Math.abs(area) < 1e-6) return [];
+     const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / area,
+      v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / area;
+     return Math.min(u, v, 1 - u - v) < -1e-6 ? [] : [u * a[1] + v * b[1] + (1 - u - v) * c[1]];
+    })
+    .sort((a, b) => a - b);
+ };
+ const street = over(batch.positions, batch.indices),
+  bridge = over(Array.from(deck.attributes.position.array), Array.from(deck.index.array));
+ // The south lip with its approach and the north lip, over the full width.
+ for (const [id, from, level] of [
+  [32479115, 440, 45.48],
+  [32479115, 446, 45.8],
+  [32479115, 452, 46.07],
+  [32479119, 2, 46.48],
+  [32479119, 10, 46.95]
+ ]) {
+  const [{x, z, nx, nz}] = along(way(id).points, from);
+  for (const s of [-2.5, 0, 2.5]) {
+   const top = street(x + s * nx, z + s * nz).at(-1);
+   assert.ok(Math.abs(top - 0.115 - level) < 0.12, `${id} at ${from} m, ${s} m across: ${top}`);
+  }
+ }
+ // The approach leaves the leaning ground without a step.
+ for (let d = 415, last; d < 445; d += 0.5) {
+  const [{x, z}] = along(way(32479115).points, d),
+   top = street(x, z).at(-1);
+  assert.ok(last === undefined || Math.abs(top - last) < 0.06, `${last} to ${top} at ${d} m`);
+  last = top;
+ }
+ // No step where the deck meets either street, across the whole width.
+ const [[ax, az], [bx, bz]] = way(32479118).points,
+  l = Math.hypot(bx - ax, bz - az),
+  [ux, uz] = [(bx - ax) / l, (bz - az) / l];
+ for (const across of [-2.4, 0, 2.4])
+  for (const [end, out] of [
+   [0, -1],
+   [l, 1]
+  ]) {
+   const at = s => [ax + ux * s + uz * across, az + uz * s - ux * across],
+    a = bridge(...at(end - 0.4 * out)).at(-1),
+    b = street(...at(end + 0.4 * out)).at(-1);
+   assert.ok(Math.abs(a - b) < 0.05, `${a} beside ${b}`);
+  }
+ let least = Infinity;
+ railBeds(geography, {height}, {positions: [], indices: [], colors: [], edges: []}, roadOffsets, (a, b) => {
+  for (let t = 0; t <= 1; t += 0.25) {
+   const x = a.x + t * (b.x - a.x),
+    z = a.z + t * (b.z - a.z),
+    s = (x - ax) * ux + (z - az) * uz;
+   if (s > 1 && s < l - 1 && Math.abs((x - ax) * uz - (z - az) * ux) < 4.3)
+    least = Math.min(least, bridge(x, z)[0] - a.y - t * (b.y - a.y));
+  }
+ });
+ assert.ok(least > 9 && least < 10.5, String(least));
+ // Both abutments reach below the floor of the cutting.
+ const {position} = deck.attributes;
+ for (const [x, z] of [
+  [ax, az],
+  [bx, bz]
+ ]) {
+  let foot = Infinity;
+  for (let i = 0; i < position.count; i++)
+   if (Math.hypot(position.getX(i) - x, position.getZ(i) - z) < 1) foot = Math.min(foot, position.getY(i));
+  assert.ok(foot < 35, String(foot));
+ }
+});
+
+test('Trains clear both supports of the Mulets bridge in each direction', async () => {
+ const {westBridges} = await load('roads/westBridges'),
+  {trains} = await load('moving/trains'),
+  {railCut, eastCut} = await load('roads/rail'),
+  {sampleHeight} = await load('data/geography');
+ const cut = railCut(geography, {height: (x, z) => graded(x, z, sampleHeight(geography, x, z))}, eastCut),
+  height = (x, z) => sampleHeight({...geography, terrain: cut, districts: undefined, coreTerrain: undefined}, x, z);
+ // Across the one track there, which is straight for 270 m. North is positive.
+ const [[ax, az], [bx, bz]] = railFeatures.find(t => t.id === 1222936422).points,
+  l = Math.hypot(bx - ax, bz - az),
+  across = (x, z) => ((x - ax) * (az - bz) + (z - az) * (bx - ax)) / l;
+ // Half the width that the drawn cars sweep past the bridge, by direction.
+ const {group, update} = trains(geography, {height}, {value: 0}),
+  swept = {};
+ for (let t = 0; t < 600; t += 0.3) {
+  update(0.3);
+  for (const unit of group.children)
+   for (const mesh of unit.visible ? unit.children : []) {
+    if (Math.hypot(mesh.position.x - 1895, mesh.position.z + 1331) > 15) continue;
+    mesh.updateMatrix();
+    const {position} = mesh.geometry.attributes,
+     e = mesh.matrix.elements,
+     way = e[0] > 0 ? 'east' : 'west';
+    for (let i = 0; i < position.count; i++) {
+     const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)],
+      side = across(e[0] * x + e[4] * y + e[8] * z + e[12], e[2] * x + e[6] * y + e[10] * z + e[14]);
+     swept[way] = Math.max(swept[way] ?? 0, Math.abs(side));
+    }
+   }
+ }
+ const {
+   attributes: {position},
+   index
+  } = westBridges(geography, {height}).geometry,
+  clear = {north: Infinity, south: Infinity};
+ // Every face of the bridge that comes down to the height of a train.
+ for (let i = 0; i < index.count; i += 3) {
+  const t = [0, 1, 2].map(k => index.getX(i + k)),
+   sides = t.map(k => across(position.getX(k), position.getZ(k)));
+  if (t.some(k => Math.hypot(position.getX(k) - 1895, position.getZ(k) + 1331) > 15)) continue;
+  if (Math.min(...t.map(k => position.getY(k))) > 40.5) continue;
+  const side = Math.max(...sides) > -Math.min(...sides) ? 'north' : 'south';
+  clear[side] = Math.min(clear[side], side === 'north' ? Math.min(...sides) : -Math.max(...sides));
+ }
+ // The north support reached 0.79 m into the trains.
+ for (const way of ['east', 'west']) {
+  assert.ok(swept[way] > 1.4 && swept[way] < 1.55, `${way}: ${swept[way]}`);
+  for (const side of ['north', 'south']) {
+   const room = clear[side] - swept[way];
+   assert.ok(room > 1.25 && room < 1.6, `${room} m ${side} of a train going ${way}`);
+  }
+ }
+});
+
+test('The faces beside the Mulets bridge reach the bank and leave the track clear', async () => {
+ const {network} = await load('roads/network'),
+  {railCut, eastCut} = await load('roads/rail'),
+  {sampleHeight} = await load('data/geography');
+ const cut = railCut(geography, {height: (x, z) => graded(x, z, sampleHeight(geography, x, z))}, eastCut),
+  height = (x, z) => sampleHeight({...geography, terrain: cut, districts: undefined, coreTerrain: undefined}, x, z),
+  near = [32479115, 32479119, 109141575, 1482507489, 1482507490].map(way),
+  batch = {positions: [], colors: [], edges: [], indices: []},
+  {attributes} = network({roads: near, districts: []}, {height}, batch).mesh.geometry,
+  track = clearance(legs(railFeatures.find(t => t.id === 1222936422).points));
+ let banks = 0,
+  hanging = 0;
+ for (const end of ['start', 'end']) {
+  const {array: p} = attributes[end + 'Point'],
+   {array: q} = attributes[end + 'Shape'];
+  for (let i = 0; i < p.length; i += 4) {
+   // The faces of the pavements, not the narrow copings.
+   const [dx, dz, , back] = [0, 1, 2, 3].map(k => q[i + k] / 1000),
+    [x, z] = [p[i] + dx, p[i + 2] + dz],
+    foot = p[i + 1] + back;
+   if (Math.hypot(dx, dz) < 1.2 || Math.hypot(x - 1895, z + 1331) > 16) continue;
+   if (track(x, z) > 3.4) {
+    banks++;
+    assert.ok(foot < height(x, z) + 0.12, `face ${foot} over the bank ${height(x, z)} at ${x}, ${z}`);
+   } else if (track(x, z) < 3.2) {
+    hanging++;
+    assert.ok(foot > 43, `face down to ${foot} by the track at ${x}, ${z}`);
+   }
+  }
+ }
+ assert.ok(banks > 60 && hanging > 5, `${banks} ${hanging}`);
+});
+
+test('The paths over the crossing south of the Mulets bridge stay under its asphalt', () => {
+ // Walkers follow these levels, up to 0.55 m below the surface they stand on.
+ for (const [x, z] of way(1482507489).points) {
+  const [{level}] = [...along(way(1482507489).points)]
+    .filter(p => Math.hypot(p.x - x, p.z - z) < 0.6)
+    .map(({i, t}) => {
+     const {rim} = way(1482507489);
+     return {level: rim[i - 1] + t * (rim[i] - rim[i - 1])};
+    }),
+   lane = 46.12 - 0.0614 * (1899.88 - 1895.89) + 0.115;
+  assert.ok(level < lane - 0.18 && level > lane - 0.63, `${level} under ${lane}`);
+ }
+});
+
+test('The eastern lane has no rim in the map, so that only its end is held', () => {
  assert.equal(way(32479115).rim, undefined);
 });
 

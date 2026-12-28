@@ -9,6 +9,7 @@ import {cadolles} from '../roads/cadolles';
 import {acaciasRamp} from '../roads/acaciasRamp';
 import {evoleSteps} from '../roads/evoleSteps';
 import {berthoudesWall} from '../roads/berthoudesWall';
+import {vauseyonHollow} from './vauseyonHollow';
 
 // Squares where a graded cut is narrower than the 2.9 m grid can show, at
 // a third of it instead: the underpass of Passage des Deurres. Every point of
@@ -44,6 +45,25 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
  // the uphill loop from the forest track. Keep both edges supported.
  {way: 1587665878, minX: -2770, minZ: -10, width: 60, depth: 20, columns: 64, rows: 22, open: false},
  {way: 334752473, minX: -2630, minZ: -50, width: 40, depth: 20, columns: 43, rows: 22, open: false},
+ // The yard below it (35474168) starts at the edge of the model, where a grade
+ // cannot reach. Carry the surveyed rise and cross slope on from its first
+ // stop: metres along the yard, east, and across it, south. The square to the
+ // north holds the street above and stays as it is.
+ {
+  way: 35474168,
+  minX: -2990,
+  minZ: 50,
+  width: 20,
+  depth: 20,
+  columns: 57,
+  rows: 22,
+  open: false,
+  shape(x, z, h) {
+   const along = 0.952 * (x + 2983.39) + 0.307 * (z - 53.48),
+    across = 0.952 * (z - 53.48) - 0.307 * (x + 2983.39);
+   return h + unit(-along) * unit((6.4 - Math.abs(across)) / 3.4) * (148.7 - along * (0.1 - 0.01 * across) - h);
+  }
+ },
  // The path below Route de Neuchâtel follows a surveyed bench, 1 to 3 m from
  // the edge of the road. The 2.9 m grid tilts the path with the bank between
  // them. Keep the road's level to the edge of its asphalt, then let the bank
@@ -72,6 +92,7 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
  acaciasRamp,
  evoleSteps,
  ...berthoudesWall,
+ vauseyonHollow,
  // East of the second garage by Rue des Berthoudes a terrace stands level at
  // 59.7 m up to a wall 1 m from the footway below. The 2.9 m grid slopes from
  // the garage to the footway instead. Metres down from the street and west.
@@ -135,8 +156,12 @@ export function groundCuts(g: Geography): RoadCut[] {
        ...c,
        // Chemin de Belleroche keeps its surveyed level where the insert would shape it,
        // as do the garden path and the stairs above it, clear of the lane on the ledge.
+       // The yard behind Rue des Fahys (73909155) lies level at the foot of the bank below
+       // Chemin des Liserons, whose own grade stays out.
        grade: (x: number, z: number, h: number) =>
-        (x > 1120 && z > -945) || (x >= 1130 && x <= 1165 && x + z >= 170)
+        (x > 1120 && z > -945) ||
+        (x >= 1130 && x <= 1165 && x + z >= 170) ||
+        (x < 1096 && z < -1046 && x + 1.72 * z > -760)
          ? graded(x, z, c.grade(x, z, h))
          : c.grade(x, z, x < 1185 ? h : graded(x, z, h))
       }
