@@ -83,10 +83,17 @@ export function gradeJeanrenaud(p: Float32Array) {
  }
 }
 
+// The path above the west portal climbs half a metre to the bank past it.
+const ledge = (x: number) => 12.82 + 0.5 * Math.max(0, Math.min(1, (west - 8 - x) / 4));
+
 // Carry the path and its spur to the steps over the projecting returns,
-// above the terrain lowered for the carriageway.
+// above the terrain lowered for the carriageway. The path comes down to the
+// asphalt over its last 3 m, at the car park of Chaussée Isabelle-de-Charrière.
 export function jeanrenaudPath(id: number | undefined, x: number, y: number) {
- if (id === 1125456843 && x >= west - 8 && x <= west + 2) return Math.max(y, 12.82);
+ if (id === 1125456843) {
+  if (x < -1998.4) return y - 0.12 * Math.min(1, (-1998.4 - x) / 3);
+  if (x >= west - 14 && x <= west + 2) return Math.max(y, ledge(x));
+ }
  if (id === 553052867 && x > east - 1.5) return Math.max(y, 9.67);
  return y;
 }
@@ -94,7 +101,7 @@ export function jeanrenaudPath(id: number | undefined, x: number, y: number) {
 // Walkers normally use the survey. On this covered stretch it can
 // place their feet below the restored path and inside the lining.
 export function jeanrenaudCover(x: number, z: number, y: number) {
- if (x >= west - 8 && x < west && z >= 994 && z < 998) return Math.max(y, 12.82);
+ if (x >= west - 14 && x < west && z >= 994 && z < 998) return Math.max(y, ledge(x));
  if (x < west || x > east || z < 990 || z > 1010 || Math.abs(z - centre(x)) >= 5) return y;
  return Math.max(y, level(x) + clear + 0.42);
 }
@@ -114,6 +121,14 @@ export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
   face(seam(last, -1), seam(last, 1), seam(z, 1), seam(z, -1), bank);
   last = z;
  }
+ // SWISSIMAGE shows a concrete wall below the path (1125456843). Close the
+ // drop under its south edge, from the portal to the bank.
+ const foot = (x: number, up?: boolean): Point => {
+  const z = 998.2 + 0.222 * (x - west),
+   h = ground.height(x, z);
+  return [x, up ? Math.max(h, ledge(x)) + 0.15 : h - 0.4, z];
+ };
+ for (let x = west - 14; x < west; x++) face(foot(x, true), foot(x + 1, true), foot(x + 1), foot(x), stone);
  for (const [j, x] of [west, east].entries()) {
   const s = j ? 1 : -1,
    dx = j ? step : 2,

@@ -506,13 +506,15 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    // to cover the triangular gap on the outside of the bend.
    const tail =
     tertreTail(road.id, i === road.points.length - 1) ??
-    (road.id === 491362016 && i === road.points.length - 1
-     ? -0.5
-     : road.id === 1239579699 && to[0] === -302.96
-       ? 1.2
-       : walking
-         ? (radii.get(String(to)) ?? 0)
-         : 0);
+    (road.id === 1125456843 && i === road.points.length - 1
+     ? 2.2 // The edge of the asphalt.
+     : road.id === 491362016 && i === road.points.length - 1
+       ? -0.5
+       : road.id === 1239579699 && to[0] === -302.96
+         ? 1.2
+         : walking
+           ? (radii.get(String(to)) ?? 0)
+           : 0);
    if (length <= head + tail) continue;
    const levelled = hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]);
    // The switchbacks and the approach to the footbridge cross sharp
