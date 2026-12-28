@@ -1,4 +1,6 @@
 [
+ {"id":"jamesparis","area":"town","name":"Rue Jämes-Paris, Peseux","eye":[-2926.8,111.8,433.5],"target":[-2909,108.5,427.1],"fov":40,"hour":14},
+ {"id":"prisesstair","area":"town","name":"Chemin des Prises, Peseux","eye":[-2972.5,201.5,-172.5],"target":[-2965,198,-174],"fov":40,"hour":14},
  {"id":"acaciaslane","area":"town","name":"Rue des Acacias","eye":[-562,198.2,-1111.2],"target":[-538,193.5,-1114.5],"fov":55,"hour":14},
  {"id":"combespeseux","area":"town","name":"Rue des Combes, Peseux","eye":[-2641.3,114.5,201.5],"target":[-2647,111,174.1],"fov":55,"hour":14},
  {"id":"belleroche","area":"town","name":"Chemin de Belleroche","eye":[1162,60,-962],"target":[1138,47,-957],"fov":55,"hour":14},
