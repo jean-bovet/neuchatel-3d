@@ -47,7 +47,7 @@ import {CameraGround, tunnelFloor} from './ground/cameraGround';
 import {createFarel} from './places/farel';
 import {createVegetation, foliageTime} from './ground/vegetation';
 import {fountainTime} from './places/shared/fountain';
-import {autumnLeaves, seasonalSurface, setSeason, snowfall} from './ground/season';
+import {seasonAppearance, autumnLeaves, seasonalSurface, setSeason, snowfall} from './ground/season';
 import {createActivity} from './moving/activity';
 import {steamer} from './moving/steamer';
 import {funicular, clearFunicular} from './moving/funicular';
@@ -366,8 +366,6 @@ async function init() {
   seasonalSurface(layers.buildings);
   seasonalSurface(layers.vegetation);
   setSeason(layers.vegetation, dateInput.value);
-  fallingLeaves = autumnLeaves(layers.vegetation);
-  scene.add(fallingLeaves);
   await stage('Adding lights and street details', 'lights');
   // Retain only the paving needed by walkers after the first GPU upload.
   layers.roads.traverse(o => {
@@ -1264,6 +1262,16 @@ function animate(now: number) {
  lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
  treesOn.value = layers.vegetation?.visible ? 1 : 0;
  snow.update(camera, dt);
+ // Allocate the citywide leaf buffers only when the season first needs them.
+ if (
+  !fallingLeaves &&
+  layers.vegetation?.userData.leafEmitters &&
+  seasonAppearance.value.y > 0.22 &&
+  seasonAppearance.value.z < 0.73
+ ) {
+  fallingLeaves = autumnLeaves(layers.vegetation);
+  scene.add(fallingLeaves);
+ }
  fallingLeaves?.update(camera, dt, controls.target);
  if (firstFrame) firstDrawFrame();
  const movingFrame = renderCity(now, scripted, requested);

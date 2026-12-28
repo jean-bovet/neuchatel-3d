@@ -64,6 +64,7 @@ function scaffold() {
   new V(0.014, 0.68, -0.005),
   new V(0.006, 0.93, 0.018)
  ];
+ const distantStem = new THREE.CylinderGeometry(0.015, 0.025, 0.58, 5, 1, true).translate(0, 0.27, 0);
  const stem = tube(trunkPath.slice(0, 3), 0.023, 0.008, 6, 3);
  const trunk = tube(trunkPath, 0.025, 0.0018, 7, 7);
  const limbs = [trunk],
@@ -93,6 +94,7 @@ function scaffold() {
   }
  }
  return {
+  distantStem,
   stem,
   branched: mergeGeometries([stem, ...limbs.slice(1, 3)]),
   winterMiddle: mergeGeometries(limbs),
@@ -312,7 +314,7 @@ export function createVegetation(
   return key;
  });
  const distant = distantCrown(),
-  {stem, branched, winterMiddle, winterFine} = scaffold();
+  {distantStem, stem, branched, winterMiddle, winterFine} = scaffold();
  const bark = new THREE.MeshStandardMaterial({color: 0x6d604e});
  bark.onBeforeCompile = timber;
  const patches = new Map(
@@ -660,7 +662,13 @@ export function createVegetation(
    pine.visible = !combined;
    pine.geometry = combined ? distant : templates[1][tier];
    trunks.visible = distance < (moving ? 330 : 500);
-   trunks.geometry = !crown.visible ? (distance < 260 ? winterMiddle : stem) : tier === 'full' ? branched : stem;
+   trunks.geometry = !crown.visible
+    ? distance < 160
+     ? winterMiddle
+     : distantStem
+    : distance < 85
+      ? branched
+      : distantStem;
    if (!crown.visible && crown.name === 'Deciduous trees' && distance < 100 && !moving) {
     for (let i = 0; i < trunks.count && bareTwigs.count < 96; i++) {
      trunks.getMatrixAt(i, closeTransform);

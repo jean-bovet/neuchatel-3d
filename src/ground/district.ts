@@ -65,10 +65,11 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
   fruit = new FruitPlanting(),
   emitters: number[][] = [];
  // Keep all sprays of one tree together, even when it straddles a cell edge.
- const cells = new Map<string, {wood: Parts; leaves: Parts; blades: Parts}>();
+ const cells = new Map<string, {twigs: Parts; wood: Parts; leaves: Parts; blades: Parts}>();
  function cell(x: number, z: number) {
   const key = Math.floor((x + 285) / 380) + ',' + Math.floor((z + 290) / 380);
-  if (!cells.has(key)) cells.set(key, {wood: new Parts(), leaves: new Parts(), blades: new Parts()});
+  if (!cells.has(key))
+   cells.set(key, {twigs: new Parts(), wood: new Parts(), leaves: new Parts(), blades: new Parts()});
   return cells.get(key)!;
  }
  function branch(wood: Parts, a: THREE.Vector3, b: THREE.Vector3, r: number) {
@@ -79,7 +80,7 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
  for (const tree of data.trees) {
   const [x, z, radius, form] = tree;
   const random = treeRandom(...tree);
-  const {leaves, wood, blades} = cell(x, z);
+  const {leaves, wood, blades, twigs} = cell(x, z);
   const r = Math.hypot(x + 122.77, z + 168.6) < 0.3 ? 0.93 : radius;
   const broad = form === 1;
   const base = new V(x, (terraceHeight(x, z) ?? sampleHeight(g, x, z, true)) - 0.04, z);
@@ -134,8 +135,8 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
     .clone()
     .lerp(end, 0.52)
     .add(new V(Math.cos(a + 0.5) * r * 0.06, r * 0.045, Math.sin(a + 0.5) * r * 0.06));
-   branch(wood, fork, joint, r * 0.0105);
-   branch(wood, joint, end, r * 0.0065);
+   branch(twigs, fork, joint, r * 0.0105);
+   branch(twigs, joint, end, r * 0.0065);
    // Side twigs leave a secondary limb at shallow angles; split again rather
    // than ending in a blunt, uniformly thick spike.
    for (const sign of [-1, 1]) {
@@ -146,10 +147,10 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
     const tip = mid
      .clone()
      .add(new V(Math.cos(a + sign * 0.43) * r * 0.095, r * 0.105, Math.sin(a + sign * 0.43) * r * 0.095));
-    branch(wood, start, mid, r * 0.0036);
-    branch(wood, mid, tip, r * 0.0019);
+    branch(twigs, start, mid, r * 0.0036);
+    branch(twigs, mid, tip, r * 0.0019);
     branch(
-     wood,
+     twigs,
      mid,
      mid.clone().add(new V(Math.cos(a + sign * 1.27) * r * 0.072, r * 0.09, Math.sin(a + sign * 1.27) * r * 0.072)),
      r * 0.0015
@@ -168,14 +169,14 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
         Math.sin(angle) * size * (0.35 + 0.08 * j)
        )
       );
-     branch(wood, end, attachment, r * 0.0016);
+     branch(twigs, end, attachment, r * 0.0016);
      fruit.add(attachment.clone().add(new V(0, -0.04, 0)), citrus);
     }
    if (broad) {
     const tip = end.clone().add(new V(Math.cos(a + 0.4) * 0.86, 1.14, Math.sin(a + 0.4) * 0.86));
-    branch(wood, joint, tip, r * 0.0055);
+    branch(twigs, joint, tip, r * 0.0055);
     branch(
-     wood,
+     twigs,
      tip,
      tip.clone().add(new V(Math.cos(a + 0.9) * r * 0.12, r * 0.11, Math.sin(a + 0.9) * r * 0.12)),
      r * 0.0019
@@ -279,8 +280,12 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   thin = new THREE.CylinderGeometry(0.54, 1, 1, 4, 1, true);
  const bladeGeometry = createIndividualLeaves(230, 0.061);
  const bladeMaterial = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.8, side: THREE.DoubleSide});
- const patches = Array.from(cells.values(), ({leaves, wood, blades}) => {
+ const patches = Array.from(cells.values(), ({leaves, wood, blades, twigs}) => {
   const canopy = leaves.build('Terrace foliage', full, foliage);
+  // Keep trunks and scaffold limbs first so distant patches skip fine forks.
+  const coarse = wood.matrices.length;
+  wood.matrices = wood.matrices.concat(twigs.matrices);
+  wood.colors = wood.colors.concat(twigs.colors);
   const branches = wood.build('Terrace branches', limbs, bark);
   canopy.userData.excludeFromAO = branches.userData.excludeFromAO = true;
   const individual = blades.build('Terrace leaf blades', bladeGeometry, bladeMaterial);
@@ -288,9 +293,12 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   individual.userData.excludeFromAO = true;
   group.add(canopy, branches, individual);
   canopy.computeBoundingSphere();
-  return {canopy, branches, individual, bounds: canopy.boundingSphere!};
+  branches.computeBoundingSphere();
+  return {canopy, branches, individual, coarse, bounds: canopy.boundingSphere!};
  });
  // Detailed rounded blossoms with separate pollen centres, not faceted balls.
+ const beds = new THREE.Group();
+ group.add(beds);
  const crownMaterial = new THREE.MeshStandardMaterial({roughness: 0.81, side: THREE.DoubleSide});
  for (const [parts, name, kind] of [
   [flowers, 'Garden flowers', 0],
@@ -308,15 +316,17 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   const pollen = centres.build(name, new THREE.SphereGeometry(1, 6, 4).scale(1, 0.57, 1), crownMaterial);
   flowering.castShadow = pollen.castShadow = false;
   flowering.userData.excludeFromAO = pollen.userData.excludeFromAO = true;
-  group.add(flowering, pollen);
+  beds.add(flowering, pollen);
  }
- terraceFlowers(group);
+ terraceFlowers(beds);
+ const bedBounds = new THREE.Box3().setFromObject(beds);
  fruit.build(group);
  group.userData.districtTrees = data.trees.length;
  group.userData.broadTrees = data.trees.filter(tree => tree[3] === 1).length;
  return (camera: THREE.PerspectiveCamera, moving: boolean, maximum: boolean) => {
   const scale = Math.tan((camera.fov * Math.PI) / 360) / 0.445;
-  for (const {canopy, branches, individual, bounds} of patches) {
+  beds.visible = maximum || bedBounds.distanceToPoint(camera.position) * scale < 180;
+  for (const {canopy, branches, individual, coarse, bounds} of patches) {
    // Measure from the near side of the whole patch so foreground trees
    // retain their full detail even in a narrow, zoomed-in view.
    const distance = bounds.distanceToPoint(camera.position) * scale;
@@ -327,6 +337,7 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
       : moving || distance > 175
         ? medium
         : full;
+   branches.count = maximum || distance < 175 ? branches.instanceMatrix.count : coarse;
    branches.geometry = maximum || (!moving && distance < 140) ? limbs : thin;
    individual.visible = canopy.visible && (maximum || distance < (moving ? 38 : 100));
   }

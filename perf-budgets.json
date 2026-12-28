@@ -281,6 +281,7 @@
     "assets/bellevaux.json.pack",
     "assets/buildings-manifest.json.pack",
     "assets/buildings.bin.pack",
+    "assets/collegiale-blend.mesh.bin",
     "assets/distant-heights.bin.pack",
     "assets/distant-water-mask.bin.pack",
     "assets/district.json.pack",
@@ -289,6 +290,7 @@
     "assets/hill.json.pack",
     "assets/historic-surfaces.json.pack",
     "assets/hochberg-gabd.jpg",
+    "assets/hochberg-terraces.mesh.json",
     "assets/index.css",
     "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
@@ -319,7 +321,7 @@
     "index.html"
    ],
    "limits": {
-    "files": 42,
+    "files": 45,
     "bytes": 45486783
    }
   },
@@ -329,6 +331,7 @@
     "assets/bellevaux.json.pack",
     "assets/buildings-manifest.json.pack",
     "assets/buildings.bin.pack",
+    "assets/collegiale-blend.mesh.bin",
     "assets/distant-heights.bin.pack",
     "assets/distant-water-mask.bin.pack",
     "assets/district.json.pack",
@@ -337,6 +340,7 @@
     "assets/hill-heights.bin.pack",
     "assets/hill.json.pack",
     "assets/historic-surfaces.json.pack",
+    "assets/hochberg-terraces.mesh.json",
     "assets/index.css",
     "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
@@ -368,8 +372,8 @@
     "phone/data/vauseyon.webp"
    ],
    "limits": {
-    "files": 41,
-    "bytes": 22164041
+    "files": 44,
+    "bytes": 22600000
    }
   }
  },
@@ -388,11 +392,11 @@
  "render": {
   "desktop": {
    "lake": {
-    "drawCalls": 980,
+    "drawCalls": 1020,
     "triangles": 12345000,
     "geometries": 363,
     "textures": 76,
-    "programs": 74,
+    "programs": 98,
     "geometryBytes": 368608448,
     "texturePixels": 104883548
    },
@@ -401,27 +405,27 @@
     "triangles": 15571695,
     "geometries": 633,
     "textures": 95,
-    "programs": 86,
+    "programs": 110,
     "geometryBytes": 368597906,
     "texturePixels": 104883548
    }
   },
   "phone": {
    "lake": {
-    "drawCalls": 230,
+    "drawCalls": 260,
     "triangles": 4743923,
-    "geometries": 138,
-    "textures": 33,
-    "programs": 46,
+    "geometries": 144,
+    "textures": 35,
+    "programs": 64,
     "geometryBytes": 220749594,
     "texturePixels": 46973102
    },
    "panorama": {
-    "drawCalls": 404,
+    "drawCalls": 420,
     "triangles": 4700000,
-    "geometries": 264,
+    "geometries": 275,
     "textures": 45,
-    "programs": 55,
+    "programs": 74,
     "geometryBytes": 220739052,
     "texturePixels": 46973102
    }
