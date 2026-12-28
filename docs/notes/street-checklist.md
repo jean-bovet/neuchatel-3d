@@ -30,7 +30,7 @@ also extend beyond the extract.
 - [ ] Avenue Beauregard · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [x] Avenue DuPeyrou · 2000 Neuchâtel · 1 mapped · Raised the lane beside the garden.
 - [x] Avenue Edouard-Dubois · 2000 Neuchâtel · 3 mapped · Levelled the lower hillside and the upper avenue.
-- [x] Avenue Fornachon · 2034 Peseux · 2 mapped · Matched the approach at the pedestrian crossing. Ended the road cleanly at the edge of the model, where its last 4 m had sunk into the ground. Drew the 12 aisles of the car park up to Rue Jämes-Paris. The corner near (−2983, 562) lies up to 0.9 m too low.
+- [x] Avenue Fornachon · 2034 Peseux · 2 mapped · Matched the approach at the pedestrian crossing. Ended the road cleanly at the edge of the model, where its last 4 m had sunk into the ground. Drew the 12 aisles of the car park up to Rue Jämes-Paris. The corner near (−2983, 562) lies up to 0.9 m too low. Drew the drive to the north (42098317), 60 m, on its mapped line, up to about 2 m east of the real one. It covers part of one centre dash.
 - [x] Avenue Jean-Jacques-Rousseau · 2000 Neuchâtel · 1 mapped · Cleared the approach near the garden.
 - [ ] Avenue Soguel · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Avenue de Bellevaux · 2000 Neuchâtel · 2 mapped · Followed the survey along the whole avenue.
@@ -166,7 +166,7 @@ also extend beyond the extract.
 - [x] Faubourg de l'Hôpital · 2000 Neuchâtel · 2 mapped · Confirmed the separately drawn section joins the uphill road. Lowered driveway edges near Ruelle du Port and added an estimated repair and gutters to the west. Check both returns.
 - [x] Faubourg de la Gare · 2000 Neuchâtel · 10 mapped · Restored the underpass and both footways at the station ramp. Kept crossing paint off the railway footway.
 - [ ] Faubourg du Lac · 2000 Neuchâtel · 6 mapped · Adjusted the Orangerie crossing and aligned Vaucher with its footway. Verify the Vaucher stripes and remaining junctions.
-- [x] Grand'Rue · 2034 Peseux · 2 mapped · Checked the curve and centre markings. Drew the missing 47 m to the edge of the model.
+- [x] Grand'Rue · 2034 Peseux · 2 mapped · Checked the curve and centre markings. Drew the missing 47 m to the edge of the model, and the last metres of the passage on its north side (1593597796).
 - [ ] Grand'Rue · 2036 Cormondrèche · 1 mapped · Outside the model. Nothing to check. The mapped way of the same name near Corcelles follows the survey.
 - [ ] Grand-Rue · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Grand-Rue · 2000 Neuchâtel · 0 mapped · Mapped in the centre as Grand Rue.

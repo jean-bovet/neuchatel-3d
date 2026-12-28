@@ -1,4 +1,5 @@
 [
+ {"id":"fornachondrive","area":"wide","name":"Avenue Fornachon, Peseux","eye":[-2951,115,677],"target":[-2967,107,646],"fov":60,"hour":14},
  {"id":"gabrielyard","area":"wide","name":"Chemin Gabriel, Peseux","eye":[-2932,161,66],"target":[-2964,148,55],"fov":60,"hour":14},
  {"id":"fornachon","area":"wide","name":"Fornachon, Peseux","eye":[-2930,116,528],"target":[-2968,106,530],"fov":60,"hour":14},
  {"id":"cassebraspass","name":"Passerelle du Casse-Bras","eye":[-1479.08,53,93.6],"target":[-1486,52,80],"fov":60,"hour":13},
