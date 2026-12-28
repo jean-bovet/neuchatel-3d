@@ -1401,9 +1401,17 @@ The 20 m ground used to fill the gap and cover the corner of the roof; the
 insert now follows the survey there.
 
 The Port-Roulant sheet lies 1.8 cm above its ground, the street network
-18 cm. Where the two meet at local (−1213, 504), the asphalt of 40705398 now
-starts 3 cm above the ground and climbs to 18 cm over 8 m (`network.ts`,
-this road only). The ground itself is unchanged.
+11.5 or 18 cm. Where the two meet at local (−1213, 504), the asphalt of 40705398
+starts 3 cm above the ground and climbs to 18 cm over 8 m (`joins` in
+`network.ts`, named streets only). The ground itself is unchanged.
+The same holds at the west edge of that sheet for 30573024, 44680234, 44680235
+and the drive 1593990708 (over 4 m), at its south edge for 374018698, and on the
+Serrières sheet for 157637741, 157637743 and 158080365 at their junction and for
+35535518. The heights are a drawing choice, not survey values. So that the
+asphalt comes down with them, five `rim` heights beside these joins lie under
+the ground and are not survey values: the second last of 44680234, the one of
+44680235 at (−1575, 711), those of 157637741 at (−2033, 770) and (−2012, 791),
+and the first of 158080365.
 
 Place de l'Escargot is a named area in the official street directory (©
 swisstopo). Its outline runs from local (−2145, 107) to (−2086, 138) and
@@ -1942,7 +1950,32 @@ tried on 1589598870 buried or tilted one of the two streets.
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
 (26211760), Rue Martenet (44680235) and Chemin-Vieux (44680234).
-The last two share a bank and should be checked together.
+The last two share a wall and must be changed together, as described next.
+
+From 236 m to 283 m along it Chemin-Vieux runs on top of a wall, 1.5 m from its
+mapped line. swissALTI3D (2021, 0.5 m grid, © swisstopo) gives 22.2 to 22.4 m
+above the origin on the lane and 18.5 to 20.6 m on Rue Martenet, 5 m beside it.
+The 2.9 m ground cannot hold that drop. It keeps the level of Rue Martenet, with
+a strip of 3.2 m (`shelf`), and rises under the lane. The lane keeps its
+surveyed height (`rim`) and the network draws the face of the wall below it.
+The survey shows an open lane 3 to 4.5 m wide and the asphalt of Rue
+Martenet up to the foot of the wall, so the lane is 3.2 m wide from 224 m to
+the Port-Roulant sheet, without pavements, and Rue Martenet has no pavement on that side from
+222 m. The first five `rim` heights lie under the ground and change nothing.
+The last two are up to 0.25 m under the survey, to meet the Port-Roulant sheet.
+Above the lane no mapped way carries the level of the gardens. A line 3.6 m
+from it (`terrace` in `streetGrades.ts`) holds them at 22.4 m, falling to
+21.2 m at the junction. In the survey they stand up to 1.2 m higher
+behind a second, low wall, which is not drawn. The finish of the wall is
+an approximation. The lake-side footway of Rue Martenet (1541238799) carries the
+surveyed grade of the street over its first 48 m, with a strip of 2.6 m.
+
+Rue de Tivoli (30573024) carries one surveyed grade from 20 to 240 m, in place
+of two shorter runs. The south end of Rue Martenet (992506307), the whole
+lower Rue Guillaume-Farel (374489773) and the spur 553052871 from 24 m are
+graded from the same survey. The spur's grade starts 14 m from the Quai
+Jeanrenaud tunnel. Extra points on the straight legs of 374489773, 374180949 and
+1312955107 bring the asphalt closer to the ground. They do not change the mapped line.
 
 On the 4 m terrain use `--core --smooth` for Chemin de Trois-Portes
 (1315428528 31775587), Chemin du Petit-Pontarlier (32148543 155022772

@@ -42,7 +42,8 @@ TILES = ('bellevaux',)
 # Tivoli abutment in src/roads/network.ts keeps its standard street.
 RAISED = {32795606}
 # The yard of Chemin Gabriel stands clear of the walls. OpenStreetMap gives its width.
-MAPPED = {35474168}
+# Chemin-Vieux is a lane on top of a wall, measured on the survey, not between houses.
+MAPPED = {35474168, 44680234}
 folder = Path(__file__).resolve().parents[1] / 'public/data'
 manifest = json.loads((folder / 'buildings-manifest.json').read_text())
 # The posts that ground-walls.mjs adds under open roofs are not surveyed.
