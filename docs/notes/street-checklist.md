@@ -269,7 +269,7 @@ also extend beyond the extract.
 - [x] Rue William-Roethlisberger · 2000 Neuchâtel · 1 mapped · Levelled the whole street and its kerbs.
 - [x] Rue de Beauregard · 2000 Neuchâtel · 4 mapped · Levelled both sections and cleared the lane near Vauseyon.
 - [x] Rue de Boubin · 2034 Peseux · 1 mapped · Followed the survey along the street.
-- [x] Rue de Bourgogne · 2000 Neuchâtel · 2 mapped · Joined the two raised sections. Removed a folded strip of asphalt at the corner (−2140, 119) and joined the kerb beside it. The upper bend near (−2211, −23) still tilts by up to 32%.
+- [x] Rue de Bourgogne · 2000 Neuchâtel · 2 mapped · Joined the two raised sections. Removed a folded strip of asphalt at the corner (−2140, 119) and joined the kerb beside it. Lowered the upper bend near (−2211, −23) by up to 2.4 m to its surveyed level, which removes a tilt of up to 32%, and cleared the lane below it and the parking lane above it.
 - [x] Rue de Champréveyres · 2000 Neuchâtel · 3 mapped · Levelled the street and cleared the ground from it.
 - [x] Rue de Comba-Borel · 2000 Neuchâtel · 2 mapped · Kept the downhill lane above the bank.
 - [ ] Rue de Corcelles · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
