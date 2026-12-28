@@ -6,6 +6,7 @@ import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
 import {saarsBank} from '../roads/saarsPass';
 import {favargeWall} from '../roads/favargeWall';
 import {cadolles} from '../roads/cadolles';
+import {acaciasRamp} from '../roads/acaciasRamp';
 import {evoleSteps} from '../roads/evoleSteps';
 import {berthoudesWall} from '../roads/berthoudesWall';
 
@@ -68,6 +69,7 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
   }
  },
  cadolles,
+ acaciasRamp,
  evoleSteps,
  ...berthoudesWall,
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},

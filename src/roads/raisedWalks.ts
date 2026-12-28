@@ -24,6 +24,10 @@ export function walkFloor(x: number, z: number, ground: number) {
  return floor;
 }
 
+// At Rue des Acacias two footways turn on to a stair on a shared landing: way, leg
+// and side with no wall between them. 1152401416 has one across its outer end.
+const landing: Record<string, number> = {'1152401415/3': -1, '1152401416/1': -1, '1152410849/3': 1};
+
 // The faces below both edges of those footways, as for a lane on a bank.
 // The bedding of a stair is 2 m wide (terrain.ts).
 export function walkBanks(
@@ -50,6 +54,14 @@ export function walkBanks(
     n = Math.ceil(length / 4);
    legs.push([x, z, dx, dz, road.rim![i - 1], road.rim![i] - road.rim![i - 1], width]);
    for (const s of [-1, 1]) {
+    if (s === landing[`${road.id}/${i}`]) {
+     if (road.id === 1152401416) {
+      const h = road.rim![0] + 0.1,
+       end = (b: number, d: number) => [x + 0.05, b, h, d, -1, 0, h - ground.height(x, b)];
+      banks.push(end(z - 0.4, 0), end(z + width + 0.04, width + 0.44)); // Both corners overlap.
+     }
+     continue;
+    }
     let last: number[] | undefined;
     for (let j = 0; j <= n; j++) {
      const t = open + ((1 - open) * j) / n,

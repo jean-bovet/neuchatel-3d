@@ -1221,23 +1221,47 @@ contributors' lines:
 - Rue des Acacias (33143317, 35780312, 1341062783), the link across its loop
   (1152401424), the lane 1379253529 and the first 10 m of the lane 1379253530.
   The 20 m grid was up to 2.2 m off. The bank between the street and its lanes
-  is an approximation: level strips of 5, 1.5 and 2.5 m (`shelf`). The lower
-  ramp of 1379253530 keeps the grid, up to 4 m off, because a grade there
-  buried the footway beside it (1152401419).
+  is an approximation: level strips of 5, 1.5 and 2.5 m (`shelf`).
+- The rest of the lane 1379253530, which goes down 11% to an underground garage.
+  SWISSIMAGE (© swisstopo) shows the garage door and a retaining wall on each
+  side. A 40 × 20 m patch at 2.86 × 0.48 m (`acaciasRamp.ts`) keeps the lane level
+  between them, to 1.8 m south and 2.5 m north of the mapped line. The faces of
+  the walls, their exact line and the door are approximations. The footway on the
+  south wall (1152401419) holds its level with a `rim`. The parking lane
+  (374178816) and Rue des Acacias (1379253526) above now have ground at their level.
+- The terrace north of the street: 1152410851, 1152410852 and the steps 1152410850,
+  which the grid had up to 6 m too high. The steps drop 2.5 m in their first 6 m and
+  then run level over a hollow 2 m deep in the survey, not drawn. Their first run starts 4 m
+  before the mapped line, on the bank above. The footway 1152410849 at their top holds
+  its level with a `rim`, and 1152410846 above it has its level from 12 to 62 m.
+- The terrace east of the garage, on a wall 3 to 4 m high: 1152401407, 1152401408 and
+  1152401415 at 194.2 m, the steps 1152401416 down from it, and 1152401406 at its
+  foot. The survey gives the levels and the line of the wall, not its face. The
+  ground under the end of 1152401415 slopes away under its walls, an
+  approximation that keeps the footway below clear. The two ways share a landing
+  1.6 m long, closed at its outer end (`raisedWalks.ts`). It reaches 0.8 m past the
+  mapped corner and the top of the bank. The footway 1152401422 further down has
+  its level from 154 to 174 m as well.
 - The Puits-Godet roundabout (694341694), now over its whole ring, Avenue des
   Cadolles (59403595) between 204 and 234 m, and Route de Pierre-à-Bot
   (373754459) from 4 m.
 - The path west of La Cernia (145774204) from 145 m to its end.
+- The path 220892596 up to 218 m and from 246 m. In between it crosses Route de
+  Neuchâtel on a 50% slope and keeps the ground of the road, up to 2.2 m off on
+  the bank below it. Its paving is 16 cm above the ground, sampled every metre and
+  every 35 cm on both banks of the road.
+- The end of path 108955405 at Route de Chaumont, from 125 m.
 - Route de Fenin (144833466) from 1401 m, at least 9 m from the edge of the model.
 - Chemin des Prises (307761807) from 83 m to its end. The mapped line runs on the
   bank, so the lane takes the level of the track about 2.5 m downhill of it, an
-  approximation. The path that joins it (307761810) comes down to that level.
+  approximation. The path that joins it (307761810) comes down to that level and
+  runs 0.5 m past the mapped end of the lane, to meet its asphalt.
   The first 83 m, at the edge of the model, keep the grid.
 
 Where the ground crested through the asphalt, points were added on the mapped
 lines so that both bend together: Route de Chaumont (55684558) at Chemin
-Paul-Etienne, Route de Fenin near local (−1545, −1367), Chemin des Prises near
-(2642, −2483) and lane 1379253530. Three heights are adjusted by hand: the first
+Paul-Etienne, Route de Fenin near local (−1545, −1367) and Chemin des Prises near
+(2642, −2483). Three heights are adjusted by hand: the first
 road height (`rim`) of Chemin Paul-Etienne is 27 cm lower and no longer leaves
 a kerb across the junction, path 56213196 is 20 cm higher at 80 m, and the last
 step of 218341066 is left out.
