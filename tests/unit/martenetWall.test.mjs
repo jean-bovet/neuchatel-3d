@@ -99,6 +99,40 @@ test('The streets of Serrières meet the painted sheets without a step', async (
  }
 });
 
+test('Rue des Battieux leaves the Serrières sheet and passes Chemin de la Papeterie without a step', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {network} = await server.ssrLoadModule('/src/roads/network.ts');
+  const districts = [{name: 'serrieres', minX: -2330, minZ: 770, width: 380, depth: 280}];
+  // Heights of the drawn asphalt above the ground, for the points that pass the filter.
+  const above = (ids, height, keep) => {
+   const batch = {positions: [], colors: [], edges: [], indices: []};
+   network({...g, roads: ids.map(road), districts}, {height}, batch);
+   const out = [];
+   for (let i = 0; i < batch.positions.length; i += 3) {
+    const [x, y, z] = batch.positions.slice(i, i + 3);
+    if (keep(x, z)) out.push(y - height(x, z));
+   }
+   assert.ok(out.length);
+   return out;
+  };
+  // Along the street at z 825 the ground falls 14 %, from 32.7 m.
+  const slope = (x, z) => 32.7 - 0.14 * ((x + 1975.4) * 0.72 + (z - 825) * 0.69);
+  const start = above([157637741], slope, (x, z) => Math.hypot(x + 1975.4, z - 825) < 3.5);
+  assert.ok(Math.max(...start) < 0.13, `The street starts ${Math.max(...start)} m above the sheet`);
+  // The ground at the corner falls 11 % across the lane, towards Rue des Battieux.
+  const tilt = (x, z) => 42.38 - 0.11 * ((x + 2031.4) * 0.74 + (z - 767.7) * 0.67);
+  const edge = above([157637741, 157637743, 158080365], tilt, (x, z) => Math.hypot(x + 2030.1, z - 770.2) < 1.1);
+  assert.ok(Math.max(...edge) < 0.24, `The corner hangs ${Math.max(...edge)} m over the ground`);
+ } finally {
+  await server.close();
+ }
+});
+
 test('Chemin-Vieux stands on its wall and Rue Martenet has no pavement below it', async () => {
  const lane = road(44680234),
   street = road(44680235);

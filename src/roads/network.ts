@@ -271,6 +271,12 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    p.ease = Math.max(0, Math.min(1, (toEdge(t, p.x, p.z) - 3) / run + 1));
    if (p.rim !== undefined) p.rim -= 0.115 * p.ease;
   }
+  // The network takes Rue des Battieux over from the Serrières sheet at z 825.
+  // There the sheet follows its ground, 10 cm under the surveyed heights.
+  if (w.road.id === 157637741 && p.z >= 824.9 && p.z < 833) {
+   p.ease = Math.min(0.95, (833 - p.z) / 8);
+   if (p.rim !== undefined) p.rim += (ground.height(p.x, p.z) - 0.115 - p.rim) * p.ease;
+  }
   return p;
  };
  const flank = (p: Point, s: number) => (s > 0 ? (p.left ??= side(p, 1)) : (p.right ??= side(p, -1)));
@@ -454,6 +460,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   }
   // The bank above Maujobia creases between two sections here.
   if (road.id === 44680663) breaks.add(321);
+  if (road.id === 157637741) breaks.add(366.7);
   const inLane = (d: number) => !!w.lanes?.some(([a, b]) => d > a && d < b);
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
@@ -537,7 +544,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     if (edge <= p.rim + rise) continue;
     const held = Math.min(edge - rise, surface(p) - 0.115 + 0.8, p.rim + 1.5);
     // The centre comes down to the ground again where a painted sheet starts.
-    p.rim = south === undefined ? held + (p.rim - held) * (p.ease ?? 0) : held;
+    // Chemin de la Papeterie lets go sooner: its downhill edge stood 26 cm over the corner.
+    const ease = Math.min(1, (p.ease ?? 0) * (road.id === 158080365 ? 2 : 1));
+    p.rim = south === undefined ? held + (p.rim - held) * ease : held;
    }
    // Limit the added height from both approaches. Preserve survey
    // grades where the road itself is steeper than this transition.
