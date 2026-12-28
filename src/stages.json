@@ -1,4 +1,5 @@
 [
+ {"id":"suchiezsteps","area":"town","name":"Rue du Suchiez","eye":[-1845.5,96.4,65],"target":[-1858,95.7,56.2],"fov":50,"hour":14},
  {"id":"dimelanes","area":"wide","name":"Rue des Berthoudes lanes","eye":[2694,112,-2070],"target":[2724,62,-2020],"fov":50,"hour":14},
  {"id":"falaisesroad","area":"town","name":"Route des Falaises","eye":[2138.5,15.5,-1132],"target":[2143,12.3,-1153],"fov":50,"hour":14},
  {"id":"bellevauxjoin","area":"town","name":"Avenue de Bellevaux","eye":[1322,34.5,-931.9],"target":[1312.82,31.3,-925.86],"fov":50,"hour":14},

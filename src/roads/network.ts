@@ -18,6 +18,7 @@ import {slipApproach} from './monruzSlip';
 import {rampApproach} from './champCocoRamps';
 import {vauseyonApproach} from './vauseyon';
 import {easeVauseyon} from './vauseyonJoins';
+import {landing, landingWalk} from './suchiezSteps';
 import {roulantApproach} from './portRoulant';
 import {ouestApproach} from './tunnelOuest';
 import {nidApproach} from './nidRamp';
@@ -365,12 +366,12 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    pair = lac ? arms.filter(a => a.way.walk && a.way.road.id !== 1485281220 && !(exit && a.dir === 1 && a.at)) : arms,
    through = lac && pair.length === 2;
   // Rue des Tunnels (39267344, 1312964410) bends by a degree between its two
-  // halves above the A5.
-  const tunnels = key === '-1434.05,184.94' && arms.length === 2;
+  // halves above the A5, and Rue du Suchiez (43967213, 1333517363) by 14° below its steps.
+  const bend = (key === '-1434.05,184.94' || key === '-1852.43,62.53') && arms.length === 2;
   if (
    ledge ||
    through ||
-   tunnels ||
+   bend ||
    (arms.length === 2 &&
     arms.some(a => a.way.road.tunnel === 'yes') &&
     first.way.width === arms[1].way.width &&
@@ -480,6 +481,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    breaks.add(2.8);
    for (const cuts of w.cuts) cuts.push([2.8, dist.at(-1)!]);
   }
+  const steps = road.id === 1333517363;
+  if (steps) for (const [d] of landing) breaks.add(d);
   // The bank above Maujobia creases between two sections here.
   if (road.id === 44680663) breaks.add(321);
   if (road.id === 157637741) breaks.add(366.7);
@@ -717,8 +720,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      connected = false;
      continue;
     }
-    if (!connected) curb(flank(p, s), w.walk, false);
-    curb(flank(q, s), w.walk, true);
+    const walk = (p: Point) => (steps && s > 0 ? landingWalk(p.d) : w.walk);
+    if (!connected) curb(flank(p, s), walk(p), false);
+    curb(flank(q, s), walk(q), true);
     connected = true;
    }
   }
