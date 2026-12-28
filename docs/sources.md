@@ -1389,6 +1389,36 @@ and the strip hidden under it. Two points on the footway 1482503771, within 7 cm
 of its line, end the stretch that is sampled again beside the graded street. The
 rest of it, inside the centre, is drawn as before.
 
+Beside the centre's eastern edge, four more places carry street grades. The
+heights are medians within 1.5 m of the line, from the 2021 swissALTI3D 0.5 m
+tile 2562-1205, or the 2 m tile 2562-1204 south of z = −500 (© swisstopo). The
+lines are from © OpenStreetMap contributors (ODbL).
+
+- Chemin de Belleroche (86127843) lies in the insert of Rue de Gibraltar, which
+  had held its lower ramp up to 2.5 m too high and its upper side 1 m too low.
+  Between local x = 1120 and the hairpin the insert now takes the grades of the
+  street (`groundCuts.ts`), from 0 to 90 m and from 125 to 175 m. The 4.6 m
+  `shelf` is an approximation for a 5 m grid. The walls between are unchanged.
+- Rue de la Pierre-à-Mazel (39265654) and both its footways are flat in the
+  survey, within 15 cm of 4.45 m above the origin. The 20 m grid had raised two
+  humps, up to 1.1 m on the street and 2.1 m on the north footway. One run at
+  4.5 m covers them all, with a `shelf` of 9 m. The lane to the stadium
+  (995331940) starts at that level.
+- Espace Tilo-Frey (33282257, 33282301) dipped up to 0.75 m where its paths
+  meet. Both now keep the level of the square as far as local x = 1037.
+- The outline of Espace de l'Europe (233137841) runs along the buildings. The
+  square is flat in the survey, but the 20 m grid fell up to 2.5 m towards them.
+  Grades hold it level from 118 to 138 m and at 255 to 265 m, then ease to the
+  old ground. Under the buildings the survey is interpolated. The landing at
+  158 m and the top of the steps 36336285, both 48 m, are approximations, up to
+  1.6 m above it on the steps. Their 25 risers of 16 cm are inferred. The footway
+  below them (36336286) follows the survey for 50 m.
+
+Refining the 20 m squares that start at x = 1010 would redraw the margin of the
+centre, so the grades stop short of them. West of that, Espace Tilo-Frey is
+still up to 0.94 m low, and the recess of Espace de l'Europe near (1035, −918) up
+to 1.7 m.
+
 The footway 1492210430 climbs beside Chemin des Péreuses along the top of a
 wall. Its grade had sampled the ground below, so it sank up to 0.9 m under the
 pavement. The last run, from 621.9 to 791.9 m along the way, now takes the
