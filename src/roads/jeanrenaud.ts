@@ -100,6 +100,8 @@ export function jeanrenaudPath(id: number | undefined, x: number, y: number, z =
  // twice on the spur to Rue Guillaume-Farel.
  if (id === 553052865 && x < -1868 && x > -1873) return y + 0.12;
  if (id === 464078814 && x > -1848.2) return Math.max(y, 9.95);
+ // The spur dips under the asphalt of that street over its last half metre.
+ if (id === 553052871 && z < 947.5) return y - 0.02 * Math.min(1, (947.5 - z) / 0.3);
  if (id === 553052871) return y + (z > 971 && z < 978 ? 0.09 : z > 988 && z < 992 ? 0.05 : 0);
  return y;
 }

@@ -53,13 +53,13 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
   width: 40,
   depth: 60,
   columns: 43,
-  rows: 64,
+  rows: 43,
   open: false,
   shape(x, z, h, level) {
    const road = 0.263 * (z + 1611.2) - 1854.6,
     path = 0.4883 * (z + 1666.96) - 1881.83,
-    crest = road - 4,
-    toe = Math.min(path + 1.3, crest - 0.8);
+    crest = road - 4.1,
+    toe = Math.min(path + 1.45, crest - 0.8);
    if (x >= road || x <= toe) return h;
    const top = level(road + 2, z),
     bank = top + unit((crest - x) / (crest - toe)) * (level(toe, z) - top);

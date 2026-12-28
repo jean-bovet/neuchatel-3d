@@ -499,9 +499,11 @@ The street (44680663), the service lane (1159140596) and the woodland path
 (495547369) meet near local (−1405, −261). Heights come from the 2021
 swissALTI3D tile 2559-1204 (© swisstopo) along © OpenStreetMap contributors’
 lines, checked at 0.5 m across each one. The street grade continues from
-38 m to 198 m, just below the Spinner junction, where the ground keeps the
-20 m grid. From 128 m its level strip is 3.9 m (`shelf`), an approximation
-that leaves the drop to the lane at the pavement edge.
+38 m to 298 m, past the Spinner junction. From 128 m its level
+strip is 3.9 m (`shelf`), an approximation that leaves the drop to the lane
+at the pavement edge. Refining a 20 m square replaces its two flat triangles
+with a curved surface. Between 255 and 275 m that would lift the street by up
+to 0.4 m, so the grade ends beyond it.
 
 The lane falls from 129.0 m above the origin at the street to 127.5 m
 after 20 m, then stays between 127.3 and 127.5 m at the foot of the bank.
@@ -513,6 +515,16 @@ shows a level bench beside it on the downhill side. Three path heights,
 126.0, 124.5 and 125.0 m at 699, 709 and 719 m along the way, follow that
 bench instead of the bank under the line, an approximation. The survey under
 the trees does not show which line people walk.
+
+Chemin Henri-Spinner (39529525) starts at this street near local
+(−1371, −283). Between 10 and 35 m its mapped line follows the foot of the
+uphill bank. The survey and SWISSIMAGE (© swisstopo) show the road beside it,
+centred about 2 m to the south-west. The line stays as mapped. Its first 76 m
+take the surveyed height of that road, so the bank is cut back up to 3.4 m
+(`shelf`), an approximation. The heights at the first five points (`rim`)
+follow the same road. The first two are 14 and 24 cm below the survey, so that
+no kerb stands above the ground in the mouth. The woodland path 282511427
+comes down to this level, up to 0.3 m under the survey over its last 3 m.
 
 ### La Cernia, Route de Fenin and Route des Plaines-Roches
 
@@ -545,13 +557,13 @@ towards the surveyed top of the face.
 The path from Route de Neuchâtel down to the fork at (−1882, −1667)
 (967342300) follows a surveyed bench 3.5 to 5 m wide, 1 to 3 m from the edge of
 the road. The 2.9 m grid could not hold it: the path lay up to 1.4 m above the
-survey and tilted by up to 114% with the bank. A 40 × 60 m patch at 0.95 m
+survey and tilted by up to 114% with the bank. A 40 × 60 m patch at 0.95 × 1.43 m
 (`narrow` in `groundCuts.ts`) now carries the bench. The ground keeps the level
-of the road to 4 m from its centre. From there an even bank, an approximation
-of the surveyed one, falls to 1.3 m from the path. The path carries surveyed heights
+of the road to 4.1 m from its centre. From there an even bank, an approximation
+of the surveyed one, falls to 1.45 m from the path. The path carries surveyed heights
 (swissALTI3D 2021, 0.5 m grid), except at 34 and 44 m, set 25 and 20 cm higher.
 This eases the climb on to the shoulder of the road, where the path still
-tilts by up to 30%. The other two paths at the fork (145774204 and 967643587)
+tilts by up to 31%. The other two paths at the fork (145774204 and 967643587)
 now start their surveyed heights at 5 m instead of 15. The paving of all three
 is sampled every metre and lies 16 cm above the ground instead of 10.
 
@@ -1804,6 +1816,11 @@ From there the survey stays level at 10.1 to 10.5 m above the local origin.
 The model instead descends to its lower ground, 10 m further on, because the
 face over the east A5 portal ends at that ground. This descent, down to 3 m
 below the survey, is an approximation.
+The spur reaches the street over a paved terrace. SWISSIMAGE shows a row of
+bollards and no kerb where the terrace opens, so the drawn kerb of Rue de la
+Coquemène (35535518) stops 4.6 m before the junction. The end of the spur dips
+2 cm to stay under the asphalt. Bollards, walls and the paving of the terrace
+are not drawn.
 Ways 1125456843, 553052865, 464078814 and 553052871 are © OpenStreetMap
 contributors.
 
