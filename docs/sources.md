@@ -1830,6 +1830,14 @@ model follows a straight line between the two (`crest`), within 0.3 m, which als
 first metres of 553052871 and the footway 553052867. Beyond the portal the
 survey stays at 11.3 to 11.4 m as far as x = −1844. The model carries the
 footway there on the uphill return of the portal.
+The steps 553052868 lead from there down to Rue Guillaume-Farel. The
+[SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559340,1203490,2559380,1203530&WIDTH=1200&HEIGHT=1200&FORMAT=image/jpeg)
+shows one straight flight of about 30 treads. The survey falls from 11.3 m to
+6.3 m along it. The ground carries that grade, and the flight stands on it
+(`flights`). Its foot is 0.3 m above the survey, to meet the modelled footway
+1125466661 at 7.0 m. The 30 equal risers of 15.7 cm, the 1.6 m width and the
+cheek walls are estimates. A flat slab carries the top tread over the seam with
+the footway.
 North-east of the paths the survey falls 7 to 9 m to the road and the tracks. The
 [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559310,1203440,2559370,1203495&WIDTH=1200&HEIGHT=1100&FORMAT=image/jpeg)
 shows one concrete retaining wall with a pale coping along that edge, curving

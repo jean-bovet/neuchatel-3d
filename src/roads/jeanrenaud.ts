@@ -79,8 +79,7 @@ export function gradeJeanrenaud(p: Float32Array) {
   } else if (x < west && z <= 996) {
    p[i + 1] = Math.max(p[i + 1], 12.82);
   } else if (x > east && x < -1841 && z < 996) {
-   // Leave the bank on the steps 553052868 as low as it was.
-   p[i + 1] = Math.max(p[i + 1], z < 995 && x > -1842 ? 9.67 : crest - (996 - z) / 4);
+   p[i + 1] = Math.max(p[i + 1], crest - (996 - z) / 4);
   } else if (d < 5.9 || (x > east && z >= 998 && x < -1830)) {
    const t = x < west ? (-1960 - x) / 2 : (x + 1838) / 8;
    const f = Math.max(0, Math.min(1, t));

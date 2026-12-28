@@ -127,10 +127,6 @@ test('The cover over the east portal carries both paths on the survey and leaves
  const p = new Float32Array(survey.flatMap(([x, z]) => [x, 9.7, z]));
  gradeJeanrenaud(p);
  survey.forEach(([x, z, h], i) => assert.ok(Math.abs(p[3 * i + 1] - h) < 0.25, `${p[3 * i + 1]} at ${x},${z}`));
- // The bank stays low where it would bury the steps 553052868.
- const bank = new Float32Array([-1841.43, 9.5, 992.86, -1844.29, 9.5, 995.71]);
- gradeJeanrenaud(bank);
- assert.ok(bank[1] < 9.7 && bank[4] > 11.2);
  // Straight through the mouth, over both lanes and up to the lintel.
  const faces = [];
  jeanrenaud({height: x => (x > -1849.9 ? 4.2 : 11.4)}, (a, b, c, d) => faces.push(...a, ...b, ...c, ...a, ...c, ...d));
@@ -146,6 +142,92 @@ test('The cover over the east portal carries both paths on the survey and leaves
   for (const h of [5.2, 7, 9]) assert.equal(through(offset, h), 0, `${offset}, ${h}`);
  // One face closes it from the lintel to the paths.
  for (const h of [9.4, 10.4, 11.3]) assert.ok(through(0, h) > 0, `open at ${h}`);
+});
+
+test('The steps down to Rue Guillaume-Farel stand clear of the bank and meet both footways', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const load = name => server.ssrLoadModule('/src/' + name + '.ts');
+  const {indexGrades, refineCell} = await load('ground/streetGrades');
+  const {groundCuts} = await load('ground/groundCuts');
+  const {CameraGround} = await load('ground/cameraGround');
+  const {cutPositions} = await load('roads/rail');
+  const {outerHeight, sampleHeight} = await load('data/geography');
+  const {citySteps} = await load('roads/citySteps');
+  const drawn = await load('roads/jeanrenaud');
+  const city = {...g, coreTerrain: JSON.parse(readFileSync('public/data/terrain-core.json')).terrain};
+  indexGrades(city.roads);
+  drawn.jeanrenaudCells(refineCell);
+  const ground = new CameraGround();
+  for (const c of groundCuts(city)) {
+   if (c.minX > -1810 || c.minX + c.width < -1870 || c.minZ > 1010 || c.minZ + c.depth < 960) continue;
+   const points = cutPositions(c, {height: (x, z) => outerHeight(city, x, z, true)});
+   if (c.open && c.minZ === 990 && c.minX <= -1850) drawn.gradeJeanrenaud(points);
+   ground.add(c, points);
+  }
+  const steps = road(553052868),
+   parts = [];
+  citySteps({...city, roads: [steps]}, ground, {breakPath() {}, add: (...part) => parts.push(part)}, new Map());
+  const [[a, b], [c, d]] = steps.points,
+   length = Math.hypot(c - a, d - b),
+   // Metres down from the top, and south of the axis.
+   at = (s, w) => [a + ((c - a) * s - (d - b) * w) / length, b + ((d - b) * s + (c - a) * w) / length],
+   down = ([x, , z]) => ((x - a) * (c - a) + (z - b) * (d - b)) / length;
+  // Each tread is a pair of parts, 0.78 m on either side of the axis.
+  const treads = parts.filter(p => p[7] === -0.1);
+  assert.equal(treads.length, 62);
+  // A flat slab carries the top tread over the seam with the footway, which turns there.
+  const slab = treads[60];
+  assert.ok(Math.abs(slab[1] + slab[6] - 11.52) < 0.001);
+  assert.ok(Math.abs(down(slab) - 1.04) < 0.01 && down(slab) - Math.hypot(slab[4], slab[5]) < -0.08);
+  const tops = [];
+  for (let i = 0; i < 60; i += 2) {
+   const top = treads[i][1] + treads[i][6],
+    low = down(treads[i]);
+   tops.push(top);
+   for (let s = low - 0.69; s <= low; s += 0.085)
+    for (const w of [-0.78, -0.4, 0, 0.4, 0.78]) {
+     const [x, z] = at(s, w);
+     assert.ok(top > ground.height(x, z) + 0.1, `tread ${i / 2} in the bank at ${s}, ${w}`);
+     assert.ok(top > sampleHeight(city, x, z) + 0.19, `bedding through tread ${i / 2} at ${s}, ${w}`);
+     assert.ok(top - ground.height(x, z) < 1, `tread ${i / 2} above the bank at ${s}, ${w}`);
+    }
+  }
+  for (let i = 1; i < 30; i++) assert.ok(Math.abs(tops[i] - tops[i - 1] - 0.157) < 0.01);
+  // Bare landings at both ends, level with the first and last riser.
+  const landing = s => sampleHeight(city, ...at(s, 0)) + 0.18;
+  for (const s of [0, 0.5, 0.9, 22, 22.5, 23, 24])
+   for (const w of [-1, 0, 1]) {
+    const [x, z] = at(s, w);
+    assert.ok(landing(s) > ground.height(x, z) + 0.01, `landing in the bank at ${s}, ${w}`);
+   }
+  assert.ok(Math.abs(tops[29] - 11.52) < 0.01);
+  assert.ok(Math.abs(tops[29] - landing(0.9)) < 0.1 && Math.abs(tops[0] - landing(22) - 0.17) < 0.06);
+  // The footway over the Quai Jeanrenaud is drawn 16 cm above its floor.
+  assert.ok(Math.abs(jeanrenaudPath(553052867, a, 5) + 0.16 - landing(0)) < 0.1);
+  // Beside the top landing the lintel or the bank stands level with it: no open drop.
+  const lids = [];
+  drawn.jeanrenaud(ground, (p, q, r, s) => lids.push(...p, ...q, ...r, ...p, ...r, ...s));
+  const lid = new Mesh(
+   new BufferGeometry().setAttribute('position', new Float32BufferAttribute(lids, 3)),
+   new MeshBasicMaterial({side: DoubleSide})
+  );
+  for (let s = 0; s <= 2; s += 0.25)
+   for (const w of [-2, -1.5, -1.1, 1.1, 1.5, 2]) {
+    const [x, z] = at(s, w),
+     hit = new Raycaster(new Vector3(x, 20, z), new Vector3(0, -1, 0)).intersectObject(lid)[0];
+    const side = Math.max(ground.height(x, z), hit?.point.y ?? -Infinity);
+    assert.ok(landing(0) - side < 0.7, `drop to ${side} at ${s}, ${w}`);
+   }
+  const lower = sampleHeight(city, ...road(1125466661).points[0]);
+  assert.ok(Math.abs(landing(24) - 0.18 - lower) < 0.05);
+ } finally {
+  await server.close();
+ }
 });
 
 test('A wall closes the drop below the path beside the west portal', () => {
