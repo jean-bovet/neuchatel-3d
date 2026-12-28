@@ -1,0 +1,67 @@
+import type {Geography} from '../data/geography';
+import type {CameraGround} from '../ground/cameraGround';
+import type {pathStyle} from './paths';
+import type {roadOffsets} from './rail';
+
+type Road = Geography['roads'][number];
+
+// Level a footway keeps between points i - 1 and i, where the outer grid is
+// too coarse for the wall it runs on. Like the lanes, it never sinks below it.
+export function walkRim({rim}: Road, i: number, t: number) {
+ return rim?.[i] === undefined ? -Infinity : rim[i - 1] + t * (rim[i] - rim[i - 1]);
+}
+
+// Start, direction, first level, rise and half width of each such leg.
+const legs: number[][] = [];
+
+// Walkers and the camera stand on the footway, not on the bank under it.
+export function walkFloor(x: number, z: number, ground: number) {
+ let floor = ground;
+ for (const [a, b, dx, dz, y, rise, width] of legs) {
+  const t = ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz);
+  if (t >= 0 && t <= 1 && Math.hypot(x - a - t * dx, z - b - t * dz) <= width) floor = Math.max(floor, y + t * rise);
+ }
+ return floor;
+}
+
+// The faces below both edges of those footways, as for a lane on a bank.
+export function walkBanks(
+ g: Geography,
+ ground: Pick<CameraGround, 'height'>,
+ banks: number[][],
+ style: typeof pathStyle,
+ offset: typeof roadOffsets
+) {
+ legs.length = 0;
+ for (const road of g.roads) {
+  const width = road.rim && style(road)?.width;
+  if (!width) continue;
+  const {points} = road,
+   offsets = offset(points, width);
+  let start = 0;
+  for (let i = 1; i < road.rim!.length; i++) {
+   const [x, z] = points[i - 1],
+    dx = points[i][0] - x,
+    dz = points[i][1] - z,
+    length = Math.hypot(dx, dz),
+    n = Math.ceil(length / 4);
+   legs.push([x, z, dx, dz, road.rim![i - 1], road.rim![i] - road.rim![i - 1], width]);
+   for (const s of [-1, 1]) {
+    let last: number[] | undefined;
+    for (let j = 0; j <= n; j++) {
+     const t = j / n,
+      [u, v] = offsets[i - 1].map((a, k) => s * (a + t * (offsets[i][k] - a))),
+      a = x + t * dx + u,
+      b = z + t * dz + v,
+      bed = ground.height(a, b),
+      h = Math.max(bed, walkRim(road, i, t)) + 0.1,
+      wide = Math.hypot(u, v);
+     const edge = [a, b, h, start + t * length, u / wide, v / wide, h - bed];
+     if (last && Math.max(last[6], edge[6]) > 0.3) banks.push(last, edge);
+     last = edge;
+    }
+   }
+   start += length;
+  }
+ }
+}

@@ -28,6 +28,7 @@ import {saarsCut, saarsCycle} from '../roads/saarsPass';
 import {mailleferCut, mailleferSteps} from '../roads/mailleferPass';
 import {bouvierCells, bouvierCut, bouvierPath} from '../roads/bouvierPass';
 import {hippBridge, hippCut, hippPath} from '../roads/hippPass';
+import {walkRim} from '../roads/raisedWalks';
 import {ravinesOpening, ravinesPath} from '../roads/ravinesPass';
 import {martenetOpening, martenetPath} from '../roads/martenetPass';
 import {sourceOpening, sourcePath} from '../roads/sourcePass';
@@ -550,6 +551,12 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     const t = (head + ((length - head - tail) * s) / steps) / length;
     return [THREE.MathUtils.lerp(from[0], to[0], t), THREE.MathUtils.lerp(from[1], to[1], t)];
    };
+   // A footway on a wall keeps its own level above the bank.
+   const floor = (x: number, z: number, s: number) =>
+    Math.max(
+     ground.height(x, z),
+     path ? walkRim(road, i, (head + ((length - head - tail) * s) / steps) / length) : -Infinity
+    );
    const edge = (s: number, axis: number) => THREE.MathUtils.lerp(offsets[i - 1][axis], offsets[i][axis], s / steps);
    // Graded stairs keep their bedding in an inset, under the flights of citySteps.
    const bedded = path?.inset || (road.kind === 'steps' && road.grade);
@@ -563,7 +570,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
       const [x, z] = point(s),
        u = edge(s, 0),
        v = edge(s, 1);
-      sides[s] = finer(x, z) ? [] : [ground.height(x + u, z + v), ground.height(x - u, z - v)];
+      sides[s] = finer(x, z) ? [] : [floor(x + u, z + v, s), floor(x - u, z - v, s)];
      }
     const a = sides[step],
      b = sides[next];
@@ -613,7 +620,8 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
        z = row ? b[1] + side * mz : a[1] + side * nz;
       // The straightness check has looked up the edges of a levelled path.
       const known = across === 1 ? sides[row ? next : step]?.[k] : undefined;
-      const h = road.id === 386334775 ? 45.72 : path ? (known ?? ground.height(x, z)) : sampleHeight(g, x, z);
+      const h =
+       road.id === 386334775 ? 45.72 : path ? (known ?? floor(x, z, row ? next : step)) : sampleHeight(g, x, z);
       const lift = path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18;
       const bed = road.id === 363766834 ? saarsCycle(x, h) : h;
       positions.push(

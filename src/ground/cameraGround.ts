@@ -35,6 +35,7 @@ import {usinesPassFloor, usinesPassKeep} from '../roads/usinesPass';
 import {chableFloor, chableDeck} from '../roads/chablePass';
 import {chateauEvoleFloor, chateauEvoleKeep} from '../roads/chateauEvolePass';
 import {seyonFloor} from '../roads/seyon';
+import {walkFloor} from '../roads/raisedWalks';
 import {serrieresFloor} from '../roads/serrieresTunnel';
 import {jeanrenaudFloor} from '../roads/jeanrenaud';
 import {roulantFloor} from '../roads/portRoulant';
@@ -241,7 +242,7 @@ export class CameraGround {
  minimum(x: number, z: number) {
   return Math.max(
    2,
-   this.height(x, z) + 1.8,
+   walkFloor(x, z, this.height(x, z)) + 1.8,
    (hippDeck(x, z) ?? martenetDeck(x, z) ?? falaisesDeck(x, z) ?? bouvierDeck(x, z) ?? chableDeck(x, z) ?? 0) + 1.8
   );
  }

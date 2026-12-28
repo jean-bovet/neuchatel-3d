@@ -107,7 +107,7 @@ also extend beyond the extract.
 - [x] Chemin des Petits-Chênes · 2000 Neuchâtel · 1 mapped · Followed the surveyed climb from the steep entrance.
 - [x] Chemin des Prises · 2000 Neuchâtel · 6 mapped · Followed the survey inside the model. Two ways lie beyond it.
 - [x] Chemin des Prises · 2034 Peseux · 6 mapped · Adjusted the slope near Rouillères. Drew the upper lane from Chemin de Trembley to the yard (803029215, 93 m) at its surveyed level, which also cleared the ground covering Chemin de Trembley at the junction. The footway beside the yard (983018543) still lies up to 1 m above the foot of the wall.
-- [x] Chemin des Péreuses · 2000 Neuchâtel · 1 mapped · Supported the lane on the downhill side. Raised the adjacent footway (1492210430) to the surveyed pavement and cleared the ground showing through it.
+- [x] Chemin des Péreuses · 2000 Neuchâtel · 1 mapped · Supported the lane on the downhill side. Raised the adjacent footway (1492210430) to the surveyed pavement and cleared the ground showing through it. Raised the walkway above the car park east of it (86922715) to its measured level on the wall, up to 2.9 m higher, and cleared the lane (86922712) and the street (86914135) it joins. The kerb still stands above the footway at the lower corner near (−2000, 176), where the street is about 30 cm above the survey.
 - [x] Chemin des Quatre-Ministraux · 2000 Neuchâtel · 1 mapped · Reduced the crossfall along the hillside.
 - [x] Chemin des Ravines · 2000 Neuchâtel · 2 mapped · Same street as the entry in Peseux.
 - [x] Chemin des Ravines · 2034 Peseux · 2 mapped · Followed the survey on both sections.
