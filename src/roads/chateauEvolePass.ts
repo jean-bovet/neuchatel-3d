@@ -248,7 +248,8 @@ export const upperArches = [
  [5.9, 1.7, 2.9, 0x25221e]
 ];
 
-export function chateauEvolePass(ground: Ground, face: Face) {
+/** `near` takes the faces that only an eye close to the entrance can make out. */
+export function chateauEvolePass(ground: Ground, face: Face, near = face) {
  const positions: number[] = [],
   colors: number[] = [],
   indices: number[] = [];
@@ -268,7 +269,8 @@ export function chateauEvolePass(ground: Ground, face: Face) {
    (u[1] * v[2] - u[2] * v[1]) * e[0] + (u[2] * v[0] - u[0] * v[2]) * e[1] + (u[0] * v[1] - u[1] * v[0]) * e[2];
   return out < 0 ? [a, d, c, b] : [a, b, c, d];
  };
- const built = (a: Point, b: Point, c: Point, d: Point, tint: number) => face(...turned(a, b, c, d), new Color(tint));
+ let draw = face;
+ const built = (a: Point, b: Point, c: Point, d: Point, tint: number) => draw(...turned(a, b, c, d), new Color(tint));
  const lining = (a: Point, b: Point, c: Point, d: Point, tint: number) => {
   // Always drawn, unlike the lining: from afar they are the dark of the opening.
   if (tint === shade) return built(a, b, c, d, 0x1c1b18);
@@ -330,9 +332,9 @@ export function chateauEvolePass(ground: Ground, face: Face) {
     up(at(from, s * (outer - 0.02)), y),
     0x989385
    );
-  const [near, bend] = s < 0 ? low : high,
+  const [first, bend] = s < 0 ? low : high,
    end = at(depth + back, s * outer);
-  lining(near, bend, up(end, over[1]), up(end, over[0]), shade);
+  lining(first, bend, up(end, over[1]), up(end, over[0]), shade);
   // The return beside the opening, in front of the rough back of the wall.
   const [edge, rim] = [at(0.2, s * half), at(0.2, s * outer)];
   lining(up(edge, floor - 0.1), up(rim, floor - 0.1), up(rim, over[0]), up(edge, over[0]), shade);
@@ -469,6 +471,7 @@ export function chateauEvolePass(ground: Ground, face: Face) {
    foot = (u: number) => (Math.abs(m) < half ? evoleArch(u) : floor - 0.05);
   const on = (u: number, y: number, z = wall): Point => [middle + u, y, z];
   built(on(a, foot(a)), on(b, foot(b)), on(b, crown), on(a, crown), stone);
+  draw = near;
   built(on(a, crown), on(b, crown), on(b, crown, wall - 0.2), on(a, crown, wall - 0.2), stone);
   // The stone of the arch, back to the doors.
   if (Math.abs(m) < half) {
@@ -476,7 +479,9 @@ export function chateauEvolePass(ground: Ground, face: Face) {
    built(up(jamb(a), foot(a)), up(jamb(b), foot(b)), up(at(sill, b), foot(b)), up(at(sill, a), foot(a)), 0xb3afa3);
    eye = [-204.5, floor + 1.8, street];
   }
+  draw = face;
  }
+ draw = near;
  for (const s of [-half, half])
   built(up(jamb(s), floor), up(at(sill, s), floor), up(at(sill, s), evoleArch(s)), up(jamb(s), evoleArch(s)), 0xb3afa3);
  built(up(jamb(-half), floor), up(jamb(half), floor), up(at(sill, half), floor), up(at(sill, -half), floor), paving);
@@ -512,6 +517,7 @@ export function chateauEvolePass(ground: Ground, face: Face) {
    0x3c414d
   );
 
+ draw = face;
  // The rock around it: a rough face over the cut in the bank, never further in
  // than the cut. Its relief is invented. Where stones stand it lies behind them.
  const rough = (i: number, j: number) => {
@@ -563,6 +569,7 @@ export function chateauEvolePass(ground: Ground, face: Face) {
  }
 
  // Behind the face a second skin under the bank: the view starts 1 m ahead.
+ draw = near;
  const cap = 0.35,
   crest = (x: number, z: number, dx: number, dz: number) => Math.min(h(x, z), h(x + dx, z + dz)) - 0.06;
  const stretch = (a: XY, b: XY, dx: number, dz: number, base = floor - 0.12, stones = base) => {
@@ -620,6 +627,7 @@ export function chateauEvolePass(ground: Ground, face: Face) {
   built([x, base, wall], [e, base, wall], [e, base, s], [x, base, s], rock);
  }
 
+ draw = face;
  // Upper entrances: closed, 5 cm proud of the surveyed front.
  const [[ax, az], [bx, bz]] = front,
   l2 = Math.hypot(bx - ax, bz - az),
@@ -644,6 +652,7 @@ export function chateauEvolePass(ground: Ground, face: Face) {
    on(-Math.cos((i * Math.PI) / 10) * k, spring + Math.sin((i * Math.PI) / 10) * k, out);
   for (let i = 0; i < 10; i++) {
    built(on(0, spring, 0.05), ring(i, radius, 0.05), ring(i + 1, radius, 0.05), on(0, spring, 0.05), tint);
+   draw = near;
    built(
     ring(i, radius, 0.09),
     ring(i, radius + 0.2, 0.09),
@@ -651,6 +660,7 @@ export function chateauEvolePass(ground: Ground, face: Face) {
     ring(i + 1, radius, 0.09),
     0xc6a670
    );
+   draw = face;
   }
   for (const s of [-1, 1])
    for (const [y0, y1, stone] of [
