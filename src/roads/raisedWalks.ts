@@ -33,6 +33,27 @@ const landing: Record<string, number> = {'1152401415/3': -1, '1152401416/1': -1,
 // The second runs beside Avenue des Portes-Rouges from there.
 const flush: Record<number, number[]> = {1314736903: [25, -1], 1482453365: [47.5, 1]};
 
+// Edges of three lanes that stand 5 to 45 cm over the surface beside them, where no
+// coping belongs: x, z and height of the asphalt, with the drop on the right. Chemin-Vieux
+// from Rue Martenet to 40 cm inside the end of its wall, then the two sides of the point
+// between the service lanes at Vauseyon. Check them against network.ts when a lane moves.
+const edges: Record<number, number[][]> = {
+ 44680234: [
+  [-1586.17, 718.7, 21.211],
+  [-1589.81, 722.38, 21.708]
+ ],
+ 43492372: [
+  [-1769.53, 162.99, 103.089],
+  [-1768.22, 164.39, 102.904],
+  [-1766.43, 166.3, 102.529]
+ ],
+ 86914149: [
+  [-1766.54, 161.76, 102.936],
+  [-1768.29, 162.48, 103.023],
+  [-1769.53, 162.99, 103.089]
+ ]
+};
+
 // The faces below both edges of those footways, as for a lane on a bank.
 // The bedding of a stair is 2 m wide (terrain.ts).
 export function walkBanks(
@@ -49,6 +70,16 @@ export function walkBanks(
   if (banks.slice(i, i + 2).every(([x, z]) => Math.abs(x - 1643.5) < 54 && Math.abs(z + 1304.5) < 24))
    banks.splice(i, 2);
  for (const road of g.roads) {
+  // Close them with a face that stays 2 cm under the asphalt.
+  edges[road.id!]?.forEach(([x, z], i, run) => {
+   if (!i) return;
+   const [a, b] = run[i - 1],
+    l = Math.hypot(x - a, z - b),
+    n = (z - b) / l,
+    m = (a - x) / l;
+   for (const [u, v, h] of [run[i - 1], run[i]])
+    banks.push([u - n * 0.03, v - m * 0.03, h - 0.1, u === x ? l : 0, n, m, h - ground.height(u, v)]);
+  });
   const width = road.rim && (road.kind === 'steps' ? 1 : style(road)?.width);
   if (!width) continue;
   const {points} = road,

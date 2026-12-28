@@ -112,7 +112,7 @@ also extend beyond the extract.
 - [x] Chemin des Ravines · 2000 Neuchâtel · 2 mapped · Same street as the entry in Peseux.
 - [x] Chemin des Ravines · 2034 Peseux · 2 mapped · Followed the survey on both sections. Cleared the ground from the kerb near (−2728, 635).
 - [x] Chemin des Ravines-Dessus · 2000 Neuchâtel · 3 mapped · Reduced the tilt along the bank. Rechecked: level and smooth. From 8 to 74 m it stays up to 0.9 m above the survey: a grade would refine ground squares it shares with the railway.
-- [x] Chemin des Ravières · 2000 Neuchâtel · 1 mapped · Joined the upper terrace to three service roads. Checked the western bend. At its east end the two service lanes (86914149, 43492372) no longer step down by 18 to 51 cm onto the painted sheet, and the stone edge across the mouth of the second is gone.
+- [x] Chemin des Ravières · 2000 Neuchâtel · 1 mapped · Joined the upper terrace to three service roads. Checked the western bend. At its east end the two service lanes (86914149, 43492372) no longer step down by 18 to 51 cm onto the painted sheet, and the stone edge across the mouth of the second is gone. The two open edges of the point between them now have a face; the ground there still lies up to 24 cm lower.
 - [x] Chemin des Ribaudes · 2000 Neuchâtel · 2 mapped · Reduced intrusions on both sections.
 - [ ] Chemin des Rochats · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin des Rouillères · 2000 Neuchâtel · 3 mapped · Levelled all three sections.
@@ -153,7 +153,7 @@ also extend beyond the extract.
 - [x] Chemin du Sordet · 2000 Neuchâtel · 3 mapped · Levelled all three sections.
 - [ ] Chemin du Stand · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [x] Chemin du Verger au Renard · 2000 Neuchâtel · 1 mapped · Followed the survey.
-- [x] Chemin-Vieux · 2000 Neuchâtel · 1 mapped · Followed the survey, within 0.4 m. The end beside Rue Martenet now runs level on its wall, as a lane without pavements. It meets the Port-Roulant inset without a step. A second, low wall towards the gardens is not drawn.
+- [x] Chemin-Vieux · 2000 Neuchâtel · 1 mapped · Followed the survey, within 0.4 m. The end beside Rue Martenet now runs level on its wall, as a lane without pavements. It meets the Port-Roulant inset without a step. The open edge between the end of the wall and Rue Martenet now has a face; the edge itself still stands 8 to 45 cm over the street. A second, low wall towards the gardens is not drawn.
 - [x] Cité-Suchard · 2000 Neuchâtel · 1 mapped · Levelled the lane in front of the houses and its two joins with the Port-Roulant inset.
 - [x] Cité-de-l'Ouest · 2000 Neuchâtel · 2 mapped · Joined the two mapped spellings on the slope.
 - [ ] Croix-du-Marché · 2000 Neuchâtel · 0 mapped · Inside the model, in the centre at local (24, −149). No road carries the name: it is the crossing of Rue de l'Hôpital and Rue du Seyon, drawn as those two streets.
