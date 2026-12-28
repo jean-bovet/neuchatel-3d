@@ -439,6 +439,23 @@ eastward, with local transitions at the ramps and eastern joins. The
 concrete boxes, 4.8 m clearance, lighting and divider tips are
 interpretations. The aerial photograph does not show the portal profiles
 and no ground-level photograph of the faces could be verified.
+
+North of the ramp tunnel, Rue des Tunnels
+([39267344](https://www.openstreetmap.org/way/39267344)) runs level across up
+to a wall about 4 m south of its centre, as the swissALTI3D 2021 2 m tile
+2559-1204 and the SWISSIMAGE picture above show. The 2 m ground of the
+Vauseyon area began the bank up to 3 m too far north and blends into the 20 m
+grid at its eastern edge. From local x = −1434 to −1392, `tunnelsBench.ts`
+holds that ground at the surveyed centre heights already stored with the
+street, and starts the bank at the edge of the asphalt. The bank stands for the
+wall. Its crest, over the tunnel roof, is raised by 0.2 to 0.6 m to cover the
+edge of the roof. Both are approximations. The tunnels keep
+their shape. The parapet of the open ramp follows the ground beside it, so its
+top is 0.73 m lower at the portal, 0.7 m above the asphalt. The street bends by
+about a degree where this way meets
+[1312964410](https://www.openstreetmap.org/way/1312964410). Both share one
+mitred edge there (`network.ts`), so no slit opens on the outside of the bend.
+
 ### A5 · Tunnel Ouest
 
 The two carriageways and the [slip road](https://www.openstreetmap.org/way/37323416)

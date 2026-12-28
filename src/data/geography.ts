@@ -2,6 +2,7 @@ import {cityJson} from './cityData';
 import {graded, hasWall, indexGrades} from '../ground/streetGrades';
 import {besideTrack, trackFacet, trackSquare} from '../ground/chansonsTrack';
 import {seyonGrades} from '../roads/seyon';
+import {tunnelsBench} from '../ground/tunnelsBench';
 import {annexBed, channelBed, channelInset} from '../places/serrieresGrade';
 export const ORIGIN = [2561200, 1204500, 429] as const;
 export interface Geography {
@@ -39,6 +40,7 @@ export async function loadDistricts(
    });
    // After the blend into the outer grid, which is what dug the forecourt.
    if (name === 'serrieres') annexBed(tile);
+   if (name === 'vauseyon') tunnelsBench(tile, g.roads);
    return {...tile, name};
   })
  );

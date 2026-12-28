@@ -362,7 +362,7 @@ also extend beyond the extract.
 - [x] Rue des Terreaux · 2000 Neuchâtel · 2 mapped · Checked the bend between the buildings.
 - [x] Rue des Troncs · 2034 Peseux · 3 mapped · Levelled the edge of the inset and the end above Rue des Battieux.
 - [x] Rue des Troncs · 2000 Neuchâtel · 3 mapped · Levelled the edge of the inset and the end above Rue des Battieux. The raised lip at that corner is gone.
-- [x] Rue des Tunnels · 2000 Neuchâtel · 8 mapped · Raised sunken edges and joined the side streets.
+- [x] Rue des Tunnels · 2000 Neuchâtel · 8 mapped · Raised sunken edges and joined the side streets. Second pass (39267344): the bank above the A5 no longer rises under the asphalt. The hump of 0.5 m near local (−1396, 184) and the tilt from there to the west end, up to 3.8 m across the street, are gone. The slit in the asphalt where 39267344 meets 1312964410, at (−1434, 188) and up to 6 cm wide, is closed. The tunnels are unchanged.
 - [x] Rue des Usines · 2000 Neuchâtel · 5 mapped · Followed the survey on the street and back lanes. The stretch over the channel and the covered passage have their own surfaces, which the scan does not measure, and look right. At the top, the bank below Chemin de la Papeterie shows saw teeth beside the pavement. Accepted as an approximation.
 - [x] Rue des Uttins · 2034 Peseux · 2 mapped · Checked the uphill lane and kerb openings.
 - [x] Rue des Vignolants · 2000 Neuchâtel · 1 mapped · Levelled the whole street. The service road at local (2668, −1840) now leaves it in one piece, on a ramp that starts past the kerb line. The ramp is an approximation: the mapped line crosses the terrace wall of a newer building. Second pass: the first 45 m are back on their surveyed ground (0.7 m too high before, 0.4 m after).

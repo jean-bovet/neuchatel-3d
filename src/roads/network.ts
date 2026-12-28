@@ -347,9 +347,13 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    exit = arms.some(a => a.way.road.id === 39438443),
    pair = lac ? arms.filter(a => a.way.walk && a.way.road.id !== 1485281220 && !(exit && a.dir === 1 && a.at)) : arms,
    through = lac && pair.length === 2;
+  // Rue des Tunnels (39267344, 1312964410) bends by a degree between its two
+  // halves above the A5.
+  const tunnels = key === '-1434.05,184.94' && arms.length === 2;
   if (
    ledge ||
    through ||
+   tunnels ||
    (arms.length === 2 &&
     arms.some(a => a.way.road.tunnel === 'yes') &&
     first.way.width === arms[1].way.width &&
