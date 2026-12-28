@@ -2,7 +2,7 @@ import * as T from 'three';
 import type {CameraGround} from './cameraGround';
 import {litGround} from '../rendering/cityLight';
 import {phone} from '../app/phone';
-import {chateauEvoleOpen} from '../roads/chateauEvolePass';
+import {chateauEvoleOpen, evoleBank} from '../roads/chateauEvolePass';
 import {puryOpen} from '../roads/puryPass';
 import {tertreOpen} from '../roads/tertrePass';
 import {universityOpen} from '../roads/universityPass';
@@ -134,7 +134,8 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
      puryOpen(x + 0.5, z + 0.5) ||
      universityOpen(x + 0.5, z + 0.5, 0.75) ||
      tertreOpen(x + 0.5, z + 0.5) ||
-     chateauEvoleOpen(x + 0.5, z + 0.5)
+     chateauEvoleOpen(x + 0.5, z + 0.5) ||
+     evoleBank(x + 0.5, z + 0.5)
     )
      continue;
     let seed = id + 1;

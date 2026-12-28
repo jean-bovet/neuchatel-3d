@@ -17,12 +17,16 @@ const {
  chateauEvoleGround,
  chateauEvolePass,
  chateauEvolePath,
+ evoleArch,
+ evoleBank,
  evoleCourt,
  evoleLevel,
  evoleMouth,
  evoleRamp,
+ evoleShut,
  chateauEvoleOpen
 } = await server.ssrLoadModule('/src/roads/chateauEvolePass.ts');
+const {buildingNight} = await server.ssrLoadModule('/src/rendering/evening.ts');
 const {CameraGround, tunnelFloor} = await server.ssrLoadModule('/src/ground/cameraGround.ts');
 const {RoofMap} = await server.ssrLoadModule('/src/ground/roofMap.ts');
 
@@ -80,10 +84,22 @@ const flat = (faces => {
  const ground = camera();
  const mesh = chateauEvolePass(ground, (a, b, c, d) => faces.push([a, b, c, d]));
  const pos = mesh.geometry.getAttribute('position'),
-  lining = [];
- for (let i = 0; i < pos.count; i += 4)
-  lining.push([0, 1, 2, 3].map(j => [pos.getX(i + j), pos.getY(i + j), pos.getZ(i + j)]));
- return {faces, lining, ground};
+  index = mesh.geometry.index,
+  /** What is drawn for an eye: the doors open, or shut. */
+  shown = ([x, y, z]) => {
+   mesh.onBeforeRender(undefined, {getObjectByProperty() {}}, {position: {x, y, z}});
+   const {start, count} = mesh.geometry.drawRange,
+    list = [];
+   for (let i = start; i < start + count; i += 6)
+    list.push([0, 1, 2, 5].map(j => index.getX(i + j)).map(v => [pos.getX(v), pos.getY(v), pos.getZ(v)]));
+   return list;
+  };
+ return {
+  faces,
+  lining: shown([-204.4, evoleLevel + 1.8, wall - 5]),
+  shut: shown([-204.5, evoleLevel + 1.8, wall + 9]),
+  ground
+ };
 })([]);
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -135,10 +151,13 @@ test('The cut in the ground is the forecourt, and nothing more', () => {
  assert.ok(Math.abs(top(-200.88) - 6.82) < 0.04 && Math.abs(edge(-200.88) + 46.07) < 0.03);
  for (let x = west + 0.05; x < east; x += 0.25)
   for (let z = wall + 0.05; z < edge(x); z += 0.25) {
+   assert.equal(chateauEvoleFloor(x, eye, z), evoleLevel);
+   // The rough face of the rock and the notice board stand out by less than a
+   // camera keeps off the walls.
+   if (Math.min(x - west, east - x, z - wall) < 0.38) continue;
    const hit = look([x, eye, z], [0, -1, 0], drawn),
     level = evoleLevel + (top(x) - evoleLevel) * Math.max(0, (z - toe) / (edge(x) - toe));
    assert.ok(hit && Math.abs(eye - hit.t - level) < (z < toe ? 0.05 : 0.1), `${x}, ${z}`);
-   assert.equal(chateauEvoleFloor(x, eye, z), evoleLevel);
   }
  // The paving relief drawn near the camera comes in squares of a metre.
  for (let x = Math.floor(west) - 3; x < east + 3; x++)
@@ -168,10 +187,14 @@ test('Nothing stands in the walking space, and every surface faces the walker', 
  for (let s = 0.1; s < depth - 0.1; s += 0.7)
   for (const w of [-half + 0.1, -0.5, 0, 0.5, half - 0.1])
    for (const h of [0.1, 1, 1.8, evoleMouth.height - 0.1]) {
+    // Under the arch, then under the flat ceiling behind it.
+    if (s < 0.5 && evoleLevel + h > evoleArch(w) - 0.05) continue;
     const [x, z] = spot(s, w),
      from = [x, evoleLevel + h, z];
     const back = look(from, [-ux, 0, -uz], flat.lining);
-    assert.equal(back, undefined, `in the way at ${s}, ${w}, ${h}`);
+    // The wall over the arch, seen from inside.
+    if (evoleLevel + h > evoleArch(w)) assert.ok(back?.front, `no wall over the arch at ${s}, ${w}, ${h}`);
+    else assert.equal(back, undefined, `in the way at ${s}, ${w}, ${h}`);
     turns(12, (c, n) => {
      for (const slope of [-0.9, 0, 0.9]) {
       const l = Math.hypot(1, slope),
@@ -186,7 +209,7 @@ test('Nothing stands in the walking space, and every surface faces the walker', 
 });
 
 // What a view cut 1 m ahead of the eye shows on a wide screen, to its corners.
-function underground(x, y, z, turns24 = 24) {
+function underground(x, y, z, turns24 = 24, faces = drawn) {
  const up = Math.tan(Math.PI / 6),
   wide = (up * 16) / 9,
   found = [];
@@ -198,7 +221,7 @@ function underground(x, y, z, turns24 = 24) {
      const dir = [cp * c - n * u * wide - sp * c * v * up, sp + cp * v * up, cp * n + c * u * wide - sp * n * v * up],
       end = 25;
      // A sight line that meets no drawn face may not run in the soil.
-     if (look([x, y, z], dir, drawn, 1)) continue;
+     if (look([x, y, z], dir, faces, 1)) continue;
      let air = false;
      for (let t = 1; t < end; t += 0.1) {
       const [e, h, s] = [x + dir[0] * t, y + dir[1] * t, z + dir[2] * t];
@@ -473,4 +496,179 @@ test('Scripted views and tours are left alone', () => {
    const rest = flat.ground.height(x, z) + 1.8;
    assert.equal(tunnelFloor(x, rest, z), evoleLevel, `at rest on the old bank over ${x}, ${z}`);
   }
+});
+
+const atNight = run => {
+ buildingNight.value = 1;
+ try {
+  run();
+ } finally {
+  buildingNight.value = 0;
+ }
+};
+const door = 0.45;
+
+test('The mouth is the arch of the photograph, in stepped stone', () => {
+ assert.ok(Math.abs(evoleMouth.width - 2.35) < 0.2 && Math.abs(evoleMouth.height - 2.2) < 0.2);
+ assert.ok(Math.abs(evoleArch(half) - evoleLevel - 1.75) < 0.01, 'springing');
+ assert.ok(Math.abs(evoleArch(0) - head) < 1e-9);
+ // The stones, by their colour in front of the wall: how high they reach.
+ const stones = [];
+ chateauEvolePass(flat.ground, (a, b, c, d, tint) => {
+  if (tint.b > 0.55 && [a, b, c, d].every(p => p[2] === wall)) stones.push([a, b, c, d]);
+ });
+ const top = u =>
+  Math.max(
+   ...stones
+    .filter(q => q[0][0] <= -204.51 + u && Math.max(...q.map(p => p[0])) >= -204.51 + u)
+    .flat()
+    .map(p => p[1])
+  ) - evoleLevel;
+ for (const [u, h] of [
+  [-5, 2.3],
+  [-2.5, 2.65],
+  [-1.1, 3.35],
+  [0, 3.1],
+  [1, 2.4],
+  [2.3, 1.55],
+  [3.2, 1.2]
+ ])
+  assert.ok(Math.abs(top(u) - h) < 0.15, `${top(u)} at ${u}, ${h} in the photograph`);
+ for (const u of [-5, -3, -1.5, 1.5, 3])
+  assert.ok(look([-204.51 + u, evoleLevel + 0.6, -45], [0, 0, -1], stones), `no stone at ${u}`);
+ for (const u of [-1, 0, 1]) assert.equal(look([-204.51 + u, evoleLevel + 1.6, -45], [0, 0, -1], stones), undefined);
+ // The rock stays behind the stones, right up to every step.
+ for (let u = -5.2; u < 4.5; u += 0.07) {
+  if (Math.abs(u) < half + 0.02 || !Number.isFinite(top(u))) continue;
+  for (let h = 0.1; h < top(u) - 0.03; h += 0.09) {
+   // From before the wall: further out the pavement lies higher.
+   const hit = look([-204.51 + u, evoleLevel + h, wall + 0.6], [0, 0, -1], flat.faces),
+    z = hit && wall + 0.6 - hit.t;
+   assert.ok(z > wall - 1e-6 && z < wall + 0.12, `${z} at ${u}, ${h}`);
+   // It may come over the edge of the top course, no more.
+   if (z > wall + 1e-6) assert.ok((u > -5.2 && u < -2.9) || h > top(u) - 0.2, `rock before the stone at ${u}, ${h}`);
+  }
+ }
+ // The bank beside and over it is painted as rock, never the forecourt itself.
+ assert.ok(evoleBank(-205, -53) && !evoleBank(-205, -45) && !evoleBank(-190, -53));
+});
+
+test('By day the doors are shut from the street and open for a camera close by', () => {
+ for (const [z, shut] of [
+  [-38.9, true],
+  [-43, true],
+  [-46, false],
+  [-49, false],
+  [-51, false]
+ ])
+  assert.equal(evoleShut({x: -204.4, y: eye, z}), shut, `at ${z}`);
+ for (const s of [5, 20, 33]) assert.equal(evoleShut(((x, z) => ({x, y: eye, z}))(...spot(s, 0))), false, `${s} m in`);
+ // Shut, they fill the arch and hide the tunnel.
+ const seen = [...flat.shut, ...flat.faces];
+ for (let w = -half + 0.03; w < half; w += 0.09)
+  for (let y = evoleLevel + 0.05; y < evoleArch(w) - 0.03; y += 0.1) {
+   const [x, z] = spot(door, w),
+    from = [-203.3, eye, -38.9],
+    hit = look(from, [x - from[0], y - from[1], z - from[2]], seen);
+   assert.ok(hit && hit.t < 1.002 && hit.t > 0.9, `open at ${w}, ${y}`);
+   assert.ok(hit.front, `seen from behind at ${w}, ${y}`);
+  }
+});
+
+test('After dark the doors hold every step from the street, however long and rising', () => {
+ atNight(() => {
+  const bad = [];
+  let held = 0;
+  for (const x of [-209, -207, -205.5, -204.5, -203.5, -202, -200])
+   for (const z of [-48.4, -47, -45, -42, -38, -30])
+    for (const angle of [-60, -35, -15, 0, 15, 35, 60])
+     for (const slope of [-0.3, 0, 0.1, 0.3, 0.6])
+      for (const far of [0.1, 0.9, 3, 7.5, 15, 50]) {
+       const ground = camera(),
+        a = (angle * Math.PI) / 180;
+       let p = start(ground, [x, z], z < street ? eye : ground.minimum(x, z));
+       if (!evoleShut(p)) continue;
+       for (let i = 0; i < 3; i++) {
+        const was = p;
+        p = step(ground, was, Math.sin(a) * far, slope * far, -Math.cos(a) * far);
+        const told = `${at(was)} to ${at(p)} at ${angle}, ${slope} by ${far}`;
+        if (tunnel(p.x, p.z) && p.y < head + 0.5) bad.push(`through the doors: ${told}`);
+        if (lost(p)) bad.push(`in a house: ${told}`);
+        if (!court(p.x, p.z) || p.y > evoleLevel + 3.2) break;
+        if (Math.abs(across(p.x, p.z)) < half && p.z < wall + 1.14) bad.push(`too near: ${told}`);
+        if (Math.abs(across(p.x, p.z)) < half && p.z < wall + 1.2) held++;
+       }
+      }
+  assert.ok(held > 200, `${held} held`);
+  assert.deepEqual(bad.slice(0, 9), [], `${bad.length} steps`);
+ });
+});
+
+test('After dark no long rising step goes through the wall onto the hill', () => {
+ atNight(() => {
+  for (const x of [-207, -204.5, -202])
+   for (const z of [-47.5, -44, -36])
+    for (const slope of [0.05, 0.2, 0.45])
+     for (const far of [5, 11, 22]) {
+      const ground = camera(),
+       from = start(ground, [x, z], z < street ? eye : ground.minimum(x, z)),
+       p = step(ground, from, 0, slope * far, -far),
+       t = (from.z - wall) / far;
+      if (t > 1 || from.y + slope * far * t > evoleLevel + 5) continue;
+      assert.ok(p.z > wall - 0.1 && p.y < evoleLevel + 5.6, `${at(from)} to ${at(p)}`);
+     }
+ });
+});
+
+test('Whoever is inside at nightfall walks out, and the doors shut behind them', () => {
+ for (const s of [33, 12, 2, 0.5, 0.1, -0.5, -0.9])
+  for (const far of [0.05, 0.6, 3]) {
+   const ground = camera();
+   let p = step(ground, start(ground, spot(s, 0.3)), 0, 0, 0);
+   atNight(() => {
+    assert.equal(evoleShut(p), false);
+    const was = p;
+    p = step(ground, p, 0, 0, 0);
+    assert.ok(Math.hypot(p.x - was.x, p.y - was.y, p.z - was.z) < 0.02, `pushed from ${at(was)} to ${at(p)}`);
+    for (let i = 0; i < 45 / far && p.z < street + 1; i++) p = step(ground, p, -ux * far, 0, -uz * far);
+    assert.ok(p.z >= street + 1 && p.y < eye + 0.5, `still at ${at(p)} by ${far}`);
+    assert.equal(evoleShut(p), true);
+    for (let i = 0; i < 30; i++) p = step(ground, p, 0, 0, -0.5);
+    assert.ok(!tunnel(p.x, p.z), `back in at ${at(p)}`);
+   });
+  }
+});
+
+test('Against the shut doors a view never shows the tunnel or the soil', () => {
+ const seen = [...flat.shut, ...flat.faces];
+ atNight(() => {
+  for (const w of [-0.8, 0, 0.8]) {
+   const ground = camera();
+   let p = start(ground, spot(-3, w));
+   for (let i = 0; i < 30; i++) p = step(ground, p, 0, 0, -0.2);
+   assert.ok(p.z < wall + 1.3 && p.z > wall + 1.14, at(p));
+   assert.deepEqual(underground(p.x, p.y, p.z, 24, seen).slice(0, 4), []);
+   turns(24, (c, n) => {
+    for (const v of [-0.6, 0, 0.6]) {
+     const hit = look([p.x, p.y, p.z], [c - n * 0.5, v, n + c * 0.5], seen, 1);
+     if (!hit) continue;
+     const z = p.z + (n + c * 0.5) * hit.t;
+     assert.ok(z > wall - door - 1.6, `sees ${z} down the tunnel from ${at(p)}`);
+    }
+   });
+  }
+ });
+});
+
+test('A tour at night is left alone, and finds the doors open where it passes', () => {
+ atNight(() => {
+  const ground = camera();
+  for (let s = -9; s < 30; s += 0.3) {
+   const [x, z] = spot(s, 0),
+    p = {x, y: eye + 0.3, z};
+   ground.constrain(p, true);
+   assert.ok(p.x === x && p.z === z, `moved at ${s}`);
+   if (s > -0.6) assert.equal(evoleShut(p), false, `shut on it at ${s}`);
+  }
+ });
 });

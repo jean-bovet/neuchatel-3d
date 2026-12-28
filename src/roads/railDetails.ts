@@ -14,8 +14,8 @@ import {monruzSlip} from './monruzSlip';
 import {champCocoRamps} from './champCocoRamps';
 import {immobiliere} from './immobiliere';
 import {corbetsPass} from './corbetsPass';
-import {collegialeGlow, collegialePass} from './collegialePass';
-import {buildingNight} from '../buildings/buildings';
+import {collegialeGlow, collegialePass, collegialeShut} from './collegialePass';
+import {buildingNight} from '../rendering/evening';
 import {hallesPass} from './hallesPass';
 import {donjonPass, donjonReach} from './donjonPass';
 import {amandiersPass, amandiersReach} from './amandiersPass';
@@ -39,7 +39,7 @@ import {martenetPass} from './martenetPass';
 import {sourcePass} from './sourcePass';
 import {usinesPass} from './usinesPass';
 import {chablePass} from './chablePass';
-import {chateauEvolePass} from './chateauEvolePass';
+import {chateauEvolePass, evoleRock, evoleStone} from './chateauEvolePass';
 import {tertrePass} from './tertrePass';
 import {vauseyon} from './vauseyon';
 import {portRoulant} from './portRoulant';
@@ -73,12 +73,19 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   dark = new T.Color(0x292826),
   iron = new T.Color(0x454946);
  const steel = new T.Color(0xc8c7c0);
- function face(a: Point, b: Point, c: Point, d: Point, tint = stone) {
-  const i = vertices.length / 3;
-  vertices.push(...a, ...b, ...c, ...d);
-  for (let j = 0; j < 4; j++) colors.push(tint.r, tint.g, tint.b);
-  index.push(i, i + 1, i + 2, i, i + 2, i + 3);
- }
+ const into =
+  (list: number[]) =>
+  (a: Point, b: Point, c: Point, d: Point, tint = stone) => {
+   const i = vertices.length / 3;
+   vertices.push(...a, ...b, ...c, ...d);
+   for (let j = 0; j < 4; j++) colors.push(tint.r, tint.g, tint.b);
+   list.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  };
+ const face = into(index);
+ // The castle gate twice: its leaves folded back, and shut. They come first and
+ // last in the mesh, and the range drawn leaves out one or the other.
+ const folded: number[] = [],
+  shut: number[] = [];
  function line(a: Point, b: Point) {
   const key = Math.floor(a[0] / 500);
   if (!wires.has(key)) wires.set(key, []);
@@ -255,7 +262,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   group.add(vauseyon(ground, face));
   group.add(portRoulant(ground, face));
   corbetsPass(face);
-  collegialePass(ground, face);
+  collegialePass(ground, face, into(folded), into(shut));
   meuronPass(ground, face);
   const interiors = [
    // The long Est box reaches across town. Keep the buried lining
@@ -621,7 +628,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
   geo.setAttribute('color', new T.BufferAttribute(packColors(new Float32Array(colors)), 3, true));
-  geo.setIndex(index);
+  geo.setIndex(folded.concat(index, shut));
   smoothNormals(geo);
   const masonry = new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide});
   masonry.onBeforeCompile = shader => {
@@ -631,6 +638,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
     varying + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrailStone=position;');
    shader.fragmentShader =
     groundCover +
+    evoleRock +
     varying +
     'uniform float uEvening;\n' +
     shader.fragmentShader
@@ -639,7 +647,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
       '#include <color_fragment>',
       `
     #include <color_fragment>
-    if(vColor.g>vColor.r*1.2 && railStone.x < -2000.){
+    ${evoleStone}if(vColor.g>vColor.r*1.2 && railStone.x < -2000.){
      diffuseColor.rgb=turf(diffuseColor.rgb,railStone.xz,length(fwidth(railStone.xz)),0.);
     }else if(vColor.r>.23 && abs(normalize(cross(dFdx(railStone),dFdy(railStone))).y)<.6){
      float row=railStone.y/.37, col=dot(railStone.xz,vec2(.91,.47))+mod(floor(row),2.)*.5;
@@ -668,6 +676,8 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   });
   return (eye: T.Vector3) => {
    for (const [mesh, distance] of interiors) mesh.visible = mesh.geometry.boundingBox!.distanceToPoint(eye) < distance;
+   const away = collegialeShut(eye);
+   geo.setDrawRange(away ? folded.length : 0, index.length + (away ? shut : folded).length);
    for (const mesh of chunks) mesh.visible = mesh.geometry.boundingBox!.distanceToPoint(eye) < 420;
   };
  }

@@ -250,7 +250,7 @@ also extend beyond the extract.
 - [x] Rue Jaquet-Droz · 2000 Neuchâtel · 2 mapped · Followed the survey. The garden path beside it is broken in places.
 - [x] Rue Jean-Jacques-Lallemand · 2000 Neuchâtel · 2 mapped · Checked the kerbs at the junction.
 - [x] Rue Jean-de-la-Grange · 2000 Neuchâtel · 1 mapped · Checked the uphill bend between buildings.
-- [x] Rue Jehanne-de-Hochberg · 2000 Neuchâtel · 1 mapped · Restored continuous asphalt along the slope. The public lift below number 3 has its tunnel from Rue de l'Évole, with an estimated mouth, and its closed upper entrances (#140).
+- [x] Rue Jehanne-de-Hochberg · 2000 Neuchâtel · 1 mapped · Restored continuous asphalt along the slope. The public lift below number 3 has its tunnel from Rue de l'Évole, with a stone mouth read from a photograph and glass doors shut after dark, and its closed upper entrances (#140).
 - [x] Rue Jämes-Paris · 2034 Peseux · 3 mapped · Followed the survey from 12 m inside the edge of the model to Rue du Lac and removed a cross slope of up to 9%.
 - [x] Rue Louis-Bourguet · 2000 Neuchâtel · 1 mapped · Levelled the whole street.
 - [x] Rue Louis-Favre · 2000 Neuchâtel · 2 mapped · Checked the crossing and junction with Boine.
@@ -307,7 +307,7 @@ also extend beyond the extract.
 - [x] Rue de la Chapelle · 2034 Peseux · 3 mapped · Aligned the approach at Rue des Coteaux.
 - [ ] Rue de la Chapelle · 2035 Corcelles NE · 3 mapped · Outside the model. Nothing to check. The mapped street of the same name, 1.7 km away in Peseux, stays within 0.5 m of the survey, level and uncovered over its three ways.
 - [x] Rue de la Cité · 2034 Peseux · 1 mapped · Checked the junction between the buildings.
-- [x] Rue de la Collégiale · 2000 Neuchâtel · 2 mapped · Checked the stone paving along the bend. The castle gate on the forecourt is open to the courtyard, with its doors folded back (#143).
+- [x] Rue de la Collégiale · 2000 Neuchâtel · 2 mapped · Checked the stone paving along the bend. The castle gate on the forecourt is open to the courtyard by day, with its doors folded back, and shut after dark (#143).
 - [x] Rue de la Coquemène · 2000 Neuchâtel · 2 mapped · Levelled the bend and the slope to Guillaume-Farel.
 - [ ] Rue de la Croix · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue de la Cure · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.

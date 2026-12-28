@@ -120,19 +120,34 @@ Mapped as [114540667](https://www.openstreetmap.org/way/114540667) (footway, `tu
 Texts describe a tunnel to a very small public lift: a
 [travel report](https://onholidaysagain.com/europe/suisse/visiter-neuchatel-7-incontournables/), the
 [Théâtre du Passage](https://www.theatredupassage.ch/programme/detail/67-grand-conseil), which gives its hours, 6:30 to 19:00 and
-Thursdays to 20:30, and the [Tour du Fantastique](https://tourdufantastique.com/infos-pratiques/). No text mentions a gate; the mouth
-is drawn open, as in those hours.
+Thursdays to 20:30, and the [Tour du Fantastique](https://tourdufantastique.com/infos-pratiques/).
 
-Measured: the line, the pavement level, and the wall along the pavement, where the height service goes from 435.5 m to
-[441.7 m](https://api3.geo.admin.ch/rest/services/height?easting=2560995.45&northing=1204550) within a metre. The 4 m ground of the
-viewer turns that wall into a bank, so the pavement in front of the mouth is cut back to it over 11 m, between two short
-side walls that only hold the bank and do not exist. The real wall is higher and longer than the one drawn.
-The street's pavement is drawn climbing towards that bank, so the paving slopes up to its back edge by 0.2 to 0.5 m.
-That slope comes from the drawing, not from a survey.
+**Open or closed.** The entrance has glass doors, shut in the photograph described below. By day they are drawn shut from the
+street and open once the camera is within 5 m, which is a choice of this viewer, so that the lit tunnel can be reached. After dark
+they stay shut and nobody walks in; a camera already inside can still walk out. "After dark" is the rule of the evening lights,
+from sunset to sunrise on the chosen date, and not the timetable: around 16:45 at the end of December, around 21:30 in June.
 
-Estimated, because no photograph of the lower entrance could be consulted: the flat-headed opening of 2.4 by 2.5 m, its bare stone
-surround, the plain lit lining, and the closed lift doors 34 m in. The size, shape and colours of the mouth are a few constants at the
-top of `src/roads/chateauEvolePass.ts`.
+**Measured on the map.** The line, the pavement level, and the wall along the pavement, where the height service goes from 435.5 m
+to [441.7 m](https://api3.geo.admin.ch/rest/services/height?easting=2560995.45&northing=1204550) within a metre. The 4 m ground of
+the viewer turns that wall into a bank, so the pavement in front of the mouth is cut back to it over 11 m. The real wall is higher
+and longer than the one drawn, and has no returns: the two short sides of the cut only hold the bank. The street's pavement is
+drawn climbing towards that bank, so the paving slopes up to its back edge by 0.2 to 0.5 m. That slope comes from the drawing, not
+from a survey.
+
+**Read from a photograph** supplied for this review, not reproduced. Its date and author are unknown. The scale comes from the
+usual sizes of the two parked cars, the height of the eye above the pavement and the 1 m door leaf: 59 pixels to the metre on the
+wall, give or take 5. That gives an opening 2.35 m wide and 2.2 m to the crown of a segmental arch that springs at 1.75 m, each to
+about 0.2 m. The steps of the pale ashlar around it are rounded to courses of 0.37 m; those measured are 0.33 to 0.47 m. The arch
+stones, the notice board on the left, the middle door leaf between two panes, its long handle and the notices on it follow the
+same photograph.
+
+**Interpreted.** The doors stand 0.45 m behind the face. How they open is not visible: two halves fold back. The right end of the
+stonework is hidden by a car and is assumed. The yellow layered rock and the ivy are colours and a rough face within 0.32 m of the
+cut, over the measured ground, which is not dug any deeper; their pattern is invented, thicker to the left and further up as in
+the photograph. The same colours cover the bank above for about 10 m, in place of paving that the ground image shows there. The
+nets, the white wall higher up and the bushes that stand out from the rock are left out. The plain lit lining and the closed lift
+doors 34 m in are estimates, as no photograph shows them. The sizes and colours of the mouth are constants in
+`src/roads/chateauEvolePass.ts`.
 
 The upper house front shows two round arches in yellow stone beside the medieval tower. Their sizes and places are read from a photograph
 in [Batimag, 6 June 2023](https://www.batimag.ch/projets/la-tour-des-prisons-de-neuchatel-reconvertie-en-lieu-du-fantastique-5978), whose text puts the main entrance of the tower there, reached from the upper lift
@@ -206,8 +221,9 @@ the large timber doors shut with the small door in them open. They are shut on
 [7 December 2013](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(200).jpg) (Patrick Nouhailler, CC BY-SA 3.0) and
 [8 August 2025](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_Ch%C3%A2teau_acc%C3%A8s_1.jpg) (Zieglhar, CC BY-SA 4.0).
 A [local guide](https://evous.ch/neuchatel/15-lieux-incontournables-a-visiter.html) says that the courtyard is freely
-accessible by day. The gate is therefore drawn open, with both leaves folded back. Opening hours were not found.
-It probably closes at night, but the night view shows it open too.
+accessible by day. The gate is therefore drawn open by day, with both leaves folded back. After dark both are shut, small door
+included, and nobody walks through. Opening hours were not found: closing at night is a choice of this viewer, by the
+rule of its evening lights, from sunset to sunrise on the chosen date.
 
 **Measured.** Both arches stand on the swissBUILDINGS3D castle walls. The ground is the graded castle hill: 43.2 m
 at the forecourt and 43.0 to 43.2 m at the court wall. The swisstopo height service gives
@@ -220,9 +236,11 @@ shallow recess. A pointed arch stands at its back, about 2.0 m wide and 2.6 m hi
 
 **Interpreted.** The portal is simplified to three plain orders, 0.75 m deep, without its bases, hood stops, coat of arms
 or lamp. The recess on the courtyard is drawn 0.18 m deep, without the stone feet of its jambs. The room inside is not visible in any photograph found: its 3.1 m width, flat 3.6 m ceiling and plain masonry
-are assumptions, as is the way the leaves rest against it. The door in the leaf is not drawn. The survey walls around
+are assumptions, as is the way the leaves rest against it. Shut, the leaves show the posts, rails, small door, grille and
+notice box of the 2007 and 2013 photographs, scaled against the doorway to about 0.1 m. Nails and hinges are left out,
+and their inner side is plain. The survey walls around
 the gate keep their earlier pale finish, although the photographs show yellow Hauterive stone.
-After dark the dressed stones of both openings take the same light as the castle's other dressed stones, fading inwards;
+After dark the dressed stones of both openings and the shut leaves take the same light as the castle's other dressed stones, fading inwards;
 the room between them stays dim. This lighting is interpreted.
 The panels behind the lining are not real: they fill the view where the camera's near plane cuts a wall.
 The kerb of the forecourt, which ran on inside the building, now stops at the wall.

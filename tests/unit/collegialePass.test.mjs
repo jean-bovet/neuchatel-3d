@@ -23,9 +23,11 @@ const {
  collegialeLevel,
  collegialeOpening,
  collegialePass,
+ collegialeShut,
  doorHead,
  innerHead
 } = await server.ssrLoadModule('/src/roads/collegialePass.ts');
+const {afterDark, buildingNight} = await server.ssrLoadModule('/src/rendering/evening.ts');
 const {CameraGround} = await server.ssrLoadModule('/src/ground/cameraGround.ts');
 const {RoofMap} = await server.ssrLoadModule('/src/ground/roofMap.ts');
 
@@ -662,4 +664,219 @@ test('before both mouths the frame never opens inside a tower or a wing', () => 
    }
  assert.ok(places > 100, `${places} places`);
  assert.deepEqual([...new Set(open)], []);
+});
+
+// After dark both leaves are shut.
+const atNight = run => {
+ buildingNight.value = 1;
+ try {
+  run();
+ } finally {
+  buildingNight.value = 0;
+ }
+};
+const eye = ([x, y, z]) => ({x, y, z}),
+ leafDepth = 0.7;
+/** Before the shut leaves or behind them, for an eye in the portal, the passage or the ground at either end. */
+const side = p => Math.sign(local(west, flat(p))[1] - leafDepth);
+
+test('the leaves shut at sunset and open again at sunrise', () => {
+ const p = {x: -150, y: 45, z: -186};
+ for (const [value, shut] of [
+  [0, false],
+  [0.5, false],
+  [0.74, false],
+  [0.76, true],
+  [1, true],
+  [0.2, false]
+ ]) {
+  buildingNight.value = value;
+  assert.equal(afterDark(), shut);
+  assert.equal(collegialeShut(p), shut);
+ }
+ buildingNight.value = 0;
+});
+
+test('shut, the leaves fill the doorway, face both ways and carry the castle light', () => {
+ const main = [],
+  folded = [],
+  shut = [];
+ const into = list => (a, b, c, d, tint) => list.push([a, b, c, d, tint.r]);
+ collegialePass(ground, into(main), into(folded), into(shut));
+ assert.equal(main.length + folded.length, shades.length, 'by day the same faces as ever');
+ assert.ok(folded.length > 10 && shut.length > 40);
+ const list = shut.flatMap(([a, b, c, d]) => [prepare([a, b, c]), prepare([a, c, d])]);
+ for (const from of [-4, 4.4])
+  for (let u = -1.26; u < 1.27; u += 0.07)
+   for (let h = 0.02; h < doorHead(u) - 0.03; h += 0.09) {
+    const o = spot(west, u * 0.3, from),
+     [x, z] = spot(west, u, leafDepth),
+     far = first([o[0], 44.8, o[1]], [x - o[0], 43.2 + h - 44.8, z - o[1]], list);
+    assert.ok(far < 1.01 && far > 0.95, `open at ${u}, ${h} from ${from}: ${far}`);
+   }
+ const text = collegialeGlow;
+ assert.match(text, /\*uEvening;\}$/);
+ const lit = ([, d], y, red) => {
+  const [low, high] = text
+    .match(/d>(\.\d+)&&d<([\d.]+)&&railStone\.y>/)
+    .slice(1)
+    .map(Number),
+   floor = Number(text.match(/railStone\.y>(43\.2\d+)/)[1]);
+  return red > 0.23 || (d > low && d < high && y > floor);
+ };
+ let front = 0;
+ for (const [a, b, c, d, red] of shut) {
+  const mid = [0, 1, 2].map(i => (a[i] + b[i] + c[i] + d[i]) / 4),
+   place = local(west, flat(mid));
+  // The side towards the forecourt, and nothing of the other.
+  if (place[1] <= leafDepth + 1e-6) {
+   if (mid[1] > 43.27) assert.ok(lit(place, mid[1], red), `dark at ${mid}`);
+   front++;
+  }
+ }
+ assert.ok(front > 30);
+ // Seen from both sides, two boards in one plane would flicker through each other.
+ const boards = shut
+  .filter(f => Math.max(...f.slice(0, 4).map(p => p[1])) - Math.min(...f.slice(0, 4).map(p => p[1])) > 1.5)
+  .map(([a, b, c, d]) => local(west, flat([0, 1, 2].map(i => (a[i] + b[i] + c[i] + d[i]) / 4)))[1]);
+ const outer = Math.max(...boards.filter(d => d < leafDepth - 1e-6)),
+  inner = Math.min(...boards.filter(d => d >= leafDepth - 1e-6));
+ assert.ok(inner - outer > 0.02, `${inner - outer} m between the two sides`);
+});
+
+test('shut, the leaves hold every step from either side, however long and rising', () => {
+ atNight(() => {
+  const starts = [
+   ...[-0.95, -2, -3.2, -5, -9, -16].flatMap(d => [-0.8, 0, 0.8, 2].map(u => spot(west, u, d))),
+   ...[2.35, 3, 4, 5].flatMap(d => [-0.6, 0, 0.6].map(u => spot(west, u, d))),
+   ...[-1.5, -3, -6, -12].flatMap(d => [-0.6, 0, 0.6].map(u => spot(east, u, d)))
+  ];
+  const bad = [];
+  let held = 0;
+  for (const [x, z] of starts)
+   for (const far of [0.05, 0.4, 1.5, 3, 6, 11, 20, 45])
+    for (let a = 0; a < 360; a += 15)
+     for (const slope of [-0.2, 0, 0.12, 0.35]) {
+      const g = camera(),
+       [dx, dz] = [Math.cos((a * Math.PI) / 180) * far, Math.sin((a * Math.PI) / 180) * far];
+      let at = place(g, [x, 45.05, z]);
+      if (!allowed(at)) continue;
+      const from = side(at);
+      for (let n = 0; n < 3; n++) {
+       const was = at;
+       at = move(g, at, [at[0] + dx, at[1] + slope * far, at[2] + dz]);
+       const [u, d] = local(west, flat(at)),
+        told = `${was.map(v => v.toFixed(2))} to ${at.map(v => v.toFixed(2))} at ${a} by ${far}, ${slope}`;
+       // Over the roofs or round the castle is another matter.
+       if (at[1] > 48 || was[1] > 48 || Math.abs(u) > 10) break;
+       if (side(at) !== from) bad.push(`through: ${told}`);
+       if (Math.abs(u) < 1.3 && Math.abs(d - leafDepth) < 1.59) bad.push(`too near: ${told}`);
+       if (!allowed(at)) bad.push(`in a wall: ${told}`);
+       // Held, it ends on its way and is not thrown aside or up.
+       if (Math.hypot(at[0] - was[0], at[2] - was[2]) > far + 1.2) bad.push(`thrown: ${told}`);
+       if (Math.abs(u) < 1.3 && Math.abs(d - leafDepth) < 1.62) held++;
+      }
+     }
+  assert.ok(held > 500, `${held} held`);
+  assert.deepEqual(bad.slice(0, 10), [], `${bad.length} steps`);
+ });
+});
+
+test('shut, the leaves reach for nobody beside the castle, level with them', () => {
+ atNight(() => {
+  const bad = [];
+  let steps = 0;
+  for (let u = -40; u <= 40; u += 2)
+   for (const d of [0.75, 1.3, 1.9, 2.2]) {
+    if (Math.abs(u) < 7) continue;
+    const [x, z] = spot(west, u, d);
+    for (let a = 0; a < 360; a += 3)
+     for (const far of [0.1, 0.5, 2]) {
+      const g = camera(),
+       at = place(g, [x, g.minimum(x, z) + 0.1, z]);
+      if (!allowed(at)) continue;
+      const goal = [at[0] + Math.cos((a * Math.PI) / 180) * far, at[1], at[2] + Math.sin((a * Math.PI) / 180) * far],
+       to = move(g, at, goal);
+      steps++;
+      if (Math.hypot(to[0] - goal[0], to[2] - goal[2]) > 3)
+       bad.push(`${at.map(v => v.toFixed(2))} to ${to.map(v => v.toFixed(2))} at ${a} by ${far}`);
+     }
+   }
+  assert.ok(steps > 10000, `${steps} steps`);
+  assert.deepEqual(bad.slice(0, 5), [], `${bad.length} thrown`);
+ });
+});
+
+test('shut, the camera still slides along the leaves and walks away from them', () => {
+ atNight(() => {
+  for (const [front, start, way] of [
+   [west, -0.95, -1],
+   [west, 2.4, 1]
+  ])
+   for (const step of [0.05, 0.3, 1]) {
+    const g = camera();
+    let at = place(g, [...spot(front, -0.5, start)].toSpliced(1, 0, 45.05));
+    for (let n = 0; n < 1.2 / step; n++)
+     at = move(g, at, [
+      at[0] + west.along[0] * step - way * west.into[0] * step,
+      at[1],
+      at[2] + west.along[1] * step - way * west.into[1] * step
+     ]);
+    assert.ok(local(west, flat(at))[0] > 0.2, `stuck beside the leaves at ${at}`);
+    for (let n = 0; n < 3 / step; n++)
+     at = move(g, at, [at[0] + way * west.into[0] * step, at[1], at[2] + way * west.into[1] * step]);
+    assert.ok(Math.abs(local(west, flat(at))[1] - leafDepth) > 3, `held back at ${at}`);
+   }
+ });
+});
+
+test('who stands in the doorway or behind it at nightfall is neither thrown nor trapped', () => {
+ for (const d of [-0.8, -0.3, 0.3, 0.7, 1.2, 2, 2.2])
+  for (const way of [-1, 1])
+   for (const step of [0.04, 0.4, 1.5]) {
+    const g = camera(),
+     [x, z] = spot(west, 0.2, d);
+    let at = move(g, place(g, [x, 45.05, z]), [x + 0.01, 45.05, z]);
+    atNight(() => {
+     assert.equal(collegialeShut(eye(at)), false, `shut on an eye at ${d}`);
+     const was = at;
+     at = move(g, at, [at[0], at[1], at[2]]);
+     assert.ok(Math.hypot(at[0] - was[0], at[2] - was[2]) < 0.01, `pushed from ${was} to ${at}`);
+     // Straight out, then on by the axis of the passage.
+     for (let n = 0; n < 9 / step; n++) {
+      const [u, s] = local(west, flat(at)),
+       pull = way > 0 && s < 5.5 ? -0.3 * u : 0;
+      at = move(g, at, [
+       at[0] + (way * west.into[0] + pull * west.along[0]) * step,
+       at[1],
+       at[2] + (way * west.into[1] + pull * west.along[1]) * step
+      ]);
+     }
+     const out = local(west, flat(at))[1];
+     assert.ok(way > 0 ? out > 7 : out < -4, `from ${d} by ${step}: stopped at ${out}`);
+     assert.equal(collegialeShut(eye(at)), true, 'shut behind it');
+    });
+   }
+ // From the middle of the passage the way out is the courtyard.
+ atNight(() => {
+  const g = camera();
+  let at = place(g, [...within(0.6, 0)].toSpliced(1, 0, 45.05));
+  assert.equal(collegialeShut(eye(at)), true);
+  for (let n = 0; n < 30; n++) at = move(g, at, [at[0] - east.into[0] * 0.3, at[1], at[2] - east.into[1] * 0.3]);
+  assert.ok(local(east, flat(at))[1] < -3, `trapped at ${at}`);
+ });
+});
+
+test('a tour or a named view passes the shut gate as it likes', () => {
+ atNight(() => {
+  const g = camera();
+  for (let d = -6; d < 9; d += 0.25) {
+   const [x, z] = d < 2.7 ? spot(west, 0, d) : within(d / 5.4, 0),
+    p = {x, y: 45.05, z};
+   g.constrain(p, true);
+   assert.ok(p.x === x && p.z === z, `moved at ${d}`);
+   // Never a leaf across its view.
+   if (Math.abs(d - leafDepth) < 1.5) assert.equal(collegialeShut(p), false);
+  }
+ });
 });

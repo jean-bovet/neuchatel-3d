@@ -33,7 +33,7 @@ import {martenetOpening, martenetPath} from '../roads/martenetPass';
 import {sourceOpening, sourcePath} from '../roads/sourcePass';
 import {usinesPassGround} from '../roads/usinesPass';
 import {chableCut} from '../roads/chablePass';
-import {chateauEvoleGround, chateauEvolePath} from '../roads/chateauEvolePass';
+import {chateauEvoleGround, chateauEvolePath, evoleCliff, evoleRock} from '../roads/chateauEvolePass';
 import {tertreBank, tertreOpening, tertrePath, tertreTail} from '../roads/tertrePass';
 import {gradeSerrieres, serrieresCut} from '../roads/serrieresTunnel';
 import {seyonBanks, seyonCut} from '../roads/seyon';
@@ -140,12 +140,13 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
      );
    s.fragmentShader =
     groundCover +
+    evoleRock +
     rives +
     varyings +
     'uniform bool courtReady;uniform sampler2D courts,cover,centre,gare,evole,rochette;\n' +
     s.fragmentShader.replace(
      '#include <map_fragment>',
-     openings + '\n#include <map_fragment>\n' + photos + vegetatedGround + courtFinish
+     openings + '\n#include <map_fragment>\n' + photos + vegetatedGround + courtFinish + '\n' + evoleCliff
     );
   };
   litGround(surface);

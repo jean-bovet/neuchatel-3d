@@ -1,4 +1,5 @@
 import {Color} from 'three';
+import {afterDark} from '../rendering/evening.ts';
 import {passageKeep} from './passageOutline.ts';
 
 type Point = [number, number, number];
@@ -8,8 +9,8 @@ type Face = (a: Point, b: Point, c: Point, d: Point, tint?: Color) => void;
 // © OpenStreetMap contributors, way 114541530 (tunnel=yes): the gatehouse of
 // the Château, between the Collégiale forecourt and the castle courtyard.
 // A photograph of July 2014 shows it open right through. Others show its two
-// timber doors shut at the forecourt end, so the leaves are drawn, folded
-// back. See docs/sources.md. Both arches stand on the surveyed walls. Their
+// timber doors shut at the forecourt end. The leaves stand folded back by day
+// and close the doorway after dark. See docs/sources.md. Both arches stand on the surveyed walls. Their
 // sizes are scaled from photographs against those walls. The depth of the
 // portal, the plain room inside and its ceiling are interpreted.
 interface Front {
@@ -129,10 +130,71 @@ export function collegialeFloor(x: number, y: number, z: number) {
  if (x < -147 || x > -131 || z < -199 || z > -185) return;
  if (y < ceiling(x, z) && inside(walk, x, z)) return collegialeLevel(x, z);
 }
-const hold = passageKeep(walk, [2, 3, 4, 10], (x, z) => collegialeLevel(x, z) + collegialeHead - 0.3);
-/** Holds a hand-moved camera off the jambs and walls until it leaves by an end. */
-export const collegialeKeep = (p: {x: number; y: number; z: number}, free = false, placed = false) => {
- const moved = hold(p, free, placed);
+const top = (x: number, z: number) => collegialeLevel(x, z) + collegialeHead - 0.3,
+ hold = passageKeep(walk, [2, 3, 4, 10], top);
+
+// The shut leaves stand this deep in the portal. The view starts 1 m ahead of
+// the eye, 1.6 m at its corners: a camera stops that far from them.
+const leaves = 0.7,
+ stand = 1.6,
+ room = 0.4,
+ [front, rear] = [leaves - stand + room, leaves + stand - room];
+const jamb = (side: number): Spot => {
+ // On the wall of the passage, where the inner outline begins.
+ const [a, b] = [spot(west, side * door.half, 0), spot(east, side * inner.half, 0)],
+  t = rear / local(west, ...b)[1];
+ return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+};
+// After dark the way is two: the portal before the leaves, and the passage behind them.
+const portal = [spot(west, -door.half, front), ...walk.slice(1, 7), spot(west, door.half, front)],
+ passage = [jamb(1), ...walk.slice(8), jamb(-1)],
+ holdPortal = passageKeep(portal, [2, 3, 4], top),
+ holdPassage = passageKeep(passage, [3], top);
+type Eye = {x: number; y: number; z: number};
+/** Whether both leaves are shut. They wait for an eye that stands in the doorway. */
+export function collegialeShut({x, y, z}: Eye) {
+ if (!afterDark()) return false;
+ const [u, d] = local(west, x, z);
+ return Math.abs(d - leaves) > stand - 0.05 || Math.abs(u) > half || y > foot.west + collegialeHead + 1;
+}
+const skew = local(west, ...east.at);
+let last: Eye | undefined;
+/** Stops a move that would end behind the shut leaves, or go through them, on the side it came from. */
+function shutOut(p: Eye, from: Eye) {
+ const [u, d] = local(west, from.x, from.z),
+  [v, e] = local(west, p.x, p.z),
+  // In front of the leaves or behind them.
+  side = Math.sign(d - leaves),
+  edge = leaves + side * stand;
+ if ((e - edge) * side > -1e-6) return;
+ const t = Math.max(0, (d - edge) / (d - e)),
+  h = from.y + (p.y - from.y) * t;
+ // It ends short of them: beside the castle the ground lies as deep.
+ if (t > 1) return;
+ // Not at the doorway: some other wall answers for that.
+ if (Math.abs(u + (v - u) * t) > 3 || h > foot.west + collegialeHead + 1) return;
+ // Beside the doorway, still before the leaves: at the castle wall.
+ if (side < 0 && e < leaves && Math.abs(v) > door.half) return;
+ // The passage behind them runs a little askew, and narrows.
+ const [mid, wide] = side < 0 ? [0, door.half] : [(skew[0] * edge) / skew[1], (door.half + inner.half) / 2],
+  across = Math.max(mid - wide + room, Math.min(mid + wide - room, u + (v - u) * t));
+ [p.x, p.z] = spot(west, across, edge);
+ p.y = h;
+}
+/** Holds a hand-moved camera off the jambs and walls until it leaves by an end, and off the leaves when they are shut. */
+export const collegialeKeep = (p: Eye, free = false, placed = false, handY?: number) => {
+ const from = last,
+  asked = {x: p.x, z: p.z},
+  shut = !!from && collegialeShut(from) && handY !== undefined;
+ let moved = false;
+ if (shut && !(placed && Math.hypot(p.x - from.x, p.z - from.z) > 5)) {
+  moved = [holdPortal, holdPassage].map(keep => keep(p, free, placed)).some(Boolean);
+  shutOut(p, from);
+  moved ||= p.x !== asked.x || p.z !== asked.z;
+ } else moved = hold(p, free, placed);
+ last = {x: p.x, y: p.y, z: p.z};
+ // All three go on from here, whichever of them answers next.
+ for (const keep of [hold, holdPortal, holdPassage]) keep({...last}, true);
  // A slide along the wall may end under the arch: duck there.
  if (moved && inside(walk, p.x, p.z)) p.y = Math.min(p.y, ceiling(p.x, p.z) - 0.01);
  return moved;
@@ -154,11 +216,11 @@ export const collegialeOpening = `if(abs(vCityPos.x+138.2)<6.&&abs(vCityPos.z+19
 {${frame(east)}&&u<${f(arch.half + 0.03)}&&vCityPos.y<${f(foot.east + arch.crown + 0.03 - sweep)}+sqrt(${f(sweep * sweep)}-u*u))discard;}}
 `;
 
-const glow = ({at, along, into}: Front, depth: number) =>
- `{vec2 v=railStone.xz-vec2(${f(at[0])},${f(at[1])});float d=dot(v,vec2(${f(into[0])},${f(into[1])}));if(abs(dot(v,vec2(${f(along[0])},${f(along[1])})))<2.&&d>-.1&&d<${f(depth + 0.01)})lit=1.-.65*smoothstep(0.,${f(depth)},d);}`;
-/** The castle's evening light on the dressed stones of both openings, fading inwards. Zero by day. */
-export const collegialeGlow = `if(vColor.r>.23&&abs(railStone.x+138.2)<6.&&abs(railStone.z+192.3)<6.&&railStone.y>43.&&railStone.y<48.){float lit=0.;
-${glow(west, deep)}
+const glow = ({at, along, into}: Front, depth: number, also = '') =>
+ `{vec2 v=railStone.xz-vec2(${f(at[0])},${f(at[1])});float d=dot(v,vec2(${f(into[0])},${f(into[1])}));if(abs(dot(v,vec2(${f(along[0])},${f(along[1])})))<2.&&d>-.1&&d<${f(depth + 0.01)}&&(vColor.r>.23${also}))lit=1.-.65*smoothstep(0.,${f(depth)},d);}`;
+/** The castle's evening light on the dressed stones of both openings and on the shut leaves, fading inwards. Zero by day. */
+export const collegialeGlow = `if(abs(railStone.x+138.2)<6.&&abs(railStone.z+192.3)<6.&&railStone.y>43.&&railStone.y<48.){float lit=0.;
+${glow(west, deep, `||d>.6&&d<${f(leaves + 0.03)}&&railStone.y>${f(foot.west + 0.06)}`)}
 ${glow(east, reveal)}
 totalEmissiveRadiance+=diffuseColor.rgb*vec3(${castleEvening})*lit*uEvening;}`;
 
@@ -175,12 +237,18 @@ const rim = (head: Rim, r: number, spring: number, steps: number): Spot[] => [
 // Depth of the second skin behind both walls, past their corner stones.
 const behind = 0.13;
 
-export function collegialePass(ground: {height(x: number, z: number): number}, face: Face) {
+export function collegialePass(
+ ground: {height(x: number, z: number): number},
+ face: Face,
+ folded = face,
+ shut: Face = () => {}
+) {
  const [stone, joint, white, wall, roof, setts, timber, iron] = [
   0xc4a873, 0xa98d5c, 0xcfcabb, 0x7a6a4e, 0x52493a, 0x56534c, 0x4b3424, 0x2b2622
  ].map(c => new Color(c));
  // Contact shading only draws front faces: turn each one towards its viewer.
- let eye: Point = [0, 0, 0];
+ let eye: Point = [0, 0, 0],
+  draw = face;
  const quad = (a: Point, b: Point, c: Point, d: Point, tint: Color) => {
   const u = [0, 1, 2].map(i => c[i] - a[i]),
    v = [0, 1, 2].map(i => d[i] - b[i]),
@@ -188,8 +256,8 @@ export function collegialePass(ground: {height(x: number, z: number): number}, f
     (u[1] * v[2] - u[2] * v[1]) * (eye[0] - a[0]) +
     (u[2] * v[0] - u[0] * v[2]) * (eye[1] - a[1]) +
     (u[0] * v[1] - u[1] * v[0]) * (eye[2] - a[2]);
-  if (out > 0) face(a, b, c, d, tint);
-  else face(d, c, b, a, tint);
+  if (out > 0) draw(a, b, c, d, tint);
+  else draw(d, c, b, a, tint);
  };
  const on =
   (front: Front, base: number) =>
@@ -326,6 +394,7 @@ export function collegialePass(ground: {height(x: number, z: number): number}, f
   }
 
  // Both leaves stand open against the side walls, hung from the doorway.
+ draw = folded;
  for (const side of [-1, 1]) {
   const leaf = (t: number, h: number, off = 0): Point => {
    const [a, b] = [spot(west, side * (half - 0.12 - off), deep + 0.05), spot(east, side * (half - 0.12 - off), reveal)],
@@ -347,5 +416,58 @@ export function collegialePass(ground: {height(x: number, z: number): number}, f
    [0.93, 1, 0.32, 3.2]
   ])
    quad(leaf(t, h, 0.02), leaf(s, h, 0.02), leaf(s, k, 0.02), leaf(t, k, 0.02), iron);
+ }
+
+ // Shut, they fill the doorway. The rails, the posts and the small door in the
+ // northern leaf are read from the photographs.
+ draw = shut;
+ const board = (d: number, u0: number, u1: number, h0: number, h1: number, tint: Color) => {
+  // Cut to the arch, in steps short enough to follow it.
+  const n = h1 > door.spring ? Math.ceil((u1 - u0) / 0.2) : 1;
+  for (let i = 0; i < n; i++) {
+   const [a, b] = [i / n, (i + 1) / n].map(t => u0 + (u1 - u0) * t),
+    [p, q] = [a, b].map(u => Math.min(h1, doorHead(u)));
+   quad(w(a, d, h0), w(b, d, h0), w(b, d, q), w(a, d, p), tint);
+  }
+ };
+ const [wood, post, seam, box] = [0x7c6a58, 0x837260, 0x1d1713, 0x5a2a1c].map(c => new Color(c));
+ for (const [from, sign] of [
+  [-6, -1],
+  [2.6, 1]
+ ]) {
+  eye = w(0, from, 1.6);
+  // Two boards with 3.5 cm between them: in one plane they would flicker through each other.
+  const at = (step: number) => leaves + sign * step * 0.02 - (from < 0 ? 0.035 : 0);
+  board(at(0), -door.half, door.half, 0, door.crown, from < 0 ? wood : timber);
+  for (const u of [-1, -0.28, 0.4, 0.68, 0.96]) board(at(0.4), u - 0.008, u + 0.008, 0, door.crown, seam);
+  // Round the small door, a dark gap.
+  for (const [u0, u1, h0, h1] of [
+   [-0.56, -0.53, 0.14, 1.76],
+   [-0.05, -0.02, 0.14, 1.76],
+   [-0.56, -0.02, 1.74, 1.77]
+  ])
+   board(at(1.6), u0, u1, h0, h1, seam);
+  for (const [u0, u1, h0, h1] of [
+   [-door.half, door.half, 1.77, 1.92],
+   [-door.half, -0.72, 0.02, 0.16],
+   [-0.53, -0.05, 0.02, 0.16],
+   [0.12, door.half, 0.02, 0.16],
+   [-0.72, -0.56, 0, door.crown],
+   [-0.02, 0.12, 0, door.crown]
+  ])
+   board(at(1), u0, u1, h0, h1, from < 0 ? post : iron);
+  ring(
+   w,
+   rim(doorHead, 1.15, door.spring, 6),
+   // Inside it hides the lit stone round the leaves, and laps over its edge.
+   rim(doorHead, from < 0 ? door.half : door.half + 0.015, door.spring, 6),
+   from < 0 ? at(1.2) : deep + 0.004,
+   from < 0 ? post : iron
+  );
+  if (from > 0) continue;
+  board(at(1), 0.36, 0.8, 1.1, 1.54, box);
+  board(at(1.3), 0.4, 0.76, 1.14, 1.5, wood);
+  board(at(1), -0.92, -0.8, 1.5, 1.62, seam);
+  board(at(1), -0.34, -0.22, 1, 1.1, seam);
  }
 }
