@@ -7,7 +7,15 @@ import {westRoads} from '../roads/westRoads';
 import {jeanrenaudApproach} from '../roads/jeanrenaud';
 import {crossingRamp} from '../roads/crossings';
 
-type Street = {points: number[][]; width: number; walk: number; lane?: number; survey?: number[][]; south?: number};
+type Street = {
+ points: number[][];
+ width: number;
+ walk: number;
+ lane?: number;
+ survey?: number[][];
+ south?: number;
+ fade?: number;
+};
 type Bounds = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth'>;
 // OSM crossing nodes on Maillefer, Port-Roulant, Martenet and Tivoli.
 // Approximate outward bearings in the east/south plane from SWISSIMAGE.
@@ -34,7 +42,7 @@ function grade(t: TerrainGrid, streets: Street[]) {
  const step = t.width / (t.columns - 1);
  const original = {...t, heights: t.heights.slice()};
  const nearest = new Float32Array(t.heights.length).fill(Infinity);
- for (const {points: line, survey: points = line, width, walk, south = Infinity} of streets) {
+ for (const {points: line, survey: points = line, width, walk, south = Infinity, fade = 10} of streets) {
   // Leave room for the terrain triangles straddling the outside edge.
   // Otherwise a steep bank can pierce the new pavement between samples.
   const radius = width / 2 + walk + (walk ? step * 0.85 : 0);
@@ -67,7 +75,7 @@ function grade(t: TerrainGrid, streets: Street[]) {
      if (dist >= margin || dist >= nearest[k] || z > south) continue;
      nearest[k] = dist;
      const edge = step * Math.min(i, j, t.columns - 1 - i, t.rows - 1 - j);
-     const blend = Math.min(1, (margin - dist) / 3, edge / 10);
+     const blend = Math.min(1, (margin - dist) / 3, edge / fade);
      const h = original.heights[k];
      const m = Math.min(count - 1, Math.floor(u * count));
      const level = levels[m] + (levels[m + 1] - levels[m]) * (u * count - m);
@@ -136,7 +144,9 @@ export function gradeStreets(g: Geography) {
      width: service ? 3.4 : r.id === 866038021 ? 7.4 : avenue ? 6 : 5.26,
      walk: service ? 0 : avenue ? 1.35 : 1.12,
      // The pavement of Rue des Draizes runs below the wall of Rue du Suchiez.
-     south: r.id === 43967213 ? 83 : undefined
+     south: r.id === 43967213 ? 83 : undefined,
+     // Its south side sags towards that pavement. Level it up to the tile edge.
+     fade: r.id === 43967213 ? 2 : undefined
     });
    }
   // Leave a break in the kerb at connections to untreated streets.
@@ -729,7 +739,9 @@ function sidewalks({tile, streets, openings, name, bounds}: Plan, ctx: CanvasRen
     nx = (d - b) / len,
     nz = (a - c) / len;
    const edge = Math.min(x - minX, z - minZ, minX + width - x, minZ + depth - z);
-   if (edge < 0 || openings.some(([a, b, r = 4.6]) => Math.hypot(x - a, z - b) < r)) {
+   // The kerbs of the street network take over on Rue du Suchiez from here.
+   const over = name === 'vauseyon' && x < -1767.9 && z > 75 && z < 82;
+   if (edge < 0 || over || openings.some(([a, b, r = 4.6]) => Math.hypot(x - a, z - b) < r)) {
     paving.breakPath();
     continue;
    }
