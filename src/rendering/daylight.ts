@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import type {Sky} from 'three/addons/objects/Sky.js';
 import {phone} from '../app/phone';
-import {setSeason} from '../ground/season';
+import {seasonName, setSeason} from '../ground/season';
 import {breeze} from '../places/shared/fountain';
 import type {photographicSky} from './atmosphere';
 import {buildingNight} from './evening';
@@ -67,6 +67,11 @@ export function createDaylight({
  }
  function updateSun() {
   setSeason(layers.vegetation, dateInput.value);
+  const season = document.querySelector<HTMLSelectElement>('#season')!;
+  season.value = seasonName(dateInput.value);
+  const button = document.querySelector<HTMLButtonElement>('#season-toggle')!;
+  button.textContent = ['🌷', '☀️', '🍂', '❄️'][season.selectedIndex];
+  button.setAttribute('aria-label', season.options[season.selectedIndex].text);
   const h = +timeInput.value,
    direction = solarDirection(dateInput.value || '2026-06-21', h);
   const daylight = THREE.MathUtils.smoothstep(direction.y, -0.12, 0.25);

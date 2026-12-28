@@ -78,6 +78,11 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Geodaten werden geladen',
   'Caricamento dei dati geografici'
  ],
+ Season: ['Saison', 'Jahreszeit', 'Stagione'],
+ Spring: ['Printemps', 'Frühling', 'Primavera'],
+ Summer: ['Été', 'Sommer', 'Estate'],
+ Autumn: ['Automne', 'Herbst', 'Autunno'],
+ Winter: ['Hiver', 'Winter', 'Inverno'],
  Date: ['Date', 'Datum', 'Data'],
  'Swiss date': ['Date en Suisse', 'Datum in der Schweiz', 'Data in Svizzera'],
  Landmark: ['Lieu', 'Ort', 'Luogo'],

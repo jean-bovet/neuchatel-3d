@@ -20,9 +20,14 @@ vec3 turf(vec3 base,vec2 p,float pixel,float mown){
  float tuft=clumps(p*3.7)*(1.-smoothstep(.09,.32,pixel));
  float blade=grain(floor(q*vec2(27.,13.)))*(1.-smoothstep(.02,.082,pixel));
  float swath=sin(q.y*1.24+patchiness)*mown;
- float tips=grain(floor(q*vec2(51.,9.)+tuft))*(1.-smoothstep(.01,.042,pixel));
+ vec2 shoot=q*vec2(34.,11.);
+ float seed=grain(floor(shoot));
+ vec2 stem=fract(shoot);
+ float tips=(1.-smoothstep(.045,.18,abs(stem.x-.48-stem.y*seed*.6)))
+  *smoothstep(.05,.4,stem.y)*(1.-smoothstep(.65,.98,stem.y))*(1.-smoothstep(.014,.065,pixel));
+ tips*=.42+seed*.7;
  float dry=smoothstep(.11,.47,patchiness+tuft*.6+blade*.18);
- return base*(vec3(.91,.94,.97)+vec3(.45,.15,-.09)*dry+(.46*patchiness+.57*tuft+.63*blade+.4*tips+.061*swath)
+ return base*(vec3(.91,.94,.97)+vec3(.45,.15,-.09)*dry+(.46*patchiness+.57*tuft+.63*blade+.68*tips+.035*swath)
   *(1.-smoothstep(.42,1.7,pixel))+vec3(.18,.03,-.07)*patchiness);
 }
 vec3 looseGround(vec3 base,vec2 p,float pixel,float gravel){

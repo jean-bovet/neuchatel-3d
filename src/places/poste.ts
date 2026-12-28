@@ -267,18 +267,35 @@ export function poste(k: Kit) {
    k.at([0, 0, 0], ((i + 0.5) * Math.PI) / 4, () => {
     for (const u of [-0.74, 0, 0.74]) k.box([u, 35.77, 3.19], [0.51, 1.15, 0.13], glass, 'pane');
    });
-  k.post([0, 36.91, 0], 3.63, 3.63, 0.32, copper, 8);
-  k.post([0, 37.59, 0], 3.63, 2.71, 1.08, copper, 8);
-  k.post([0, 38.42, 0], 2.71, 0.51, 0.6, copper, 8);
+  // Interpreted copper cupola: continuous swept profile rather than stacked cones.
+  const profile = [
+   [3.63, 36.75],
+   [3.61, 37.02],
+   [3.39, 37.31],
+   [2.96, 37.65],
+   [2.36, 38.03],
+   [1.55, 38.39],
+   [0.7, 38.69],
+   [0.28, 38.94]
+  ];
+  k.add(
+   new T.LatheGeometry(
+    profile.map(([r, y]) => new T.Vector2(r, y - 36.75)),
+    24
+   ),
+   [0, 36.75, 0],
+   copper
+  );
   for (let j = 0; j < 8; j++)
    k.at([0, 0, 0], (j * Math.PI) / 4, () => {
-    k.bar([0, 37.04, 3.64], [0, 38.17, 2.73], 0.046, iron, 5);
-    k.bar([0, 38.17, 2.73], [0, 38.76, 0.54], 0.046, iron, 5);
+    for (let i = 1; i < profile.length; i++) {
+     const [r, y] = profile[i - 1],
+      [s, h] = profile[i];
+     k.bar([0, y, r], [0, h, s], 0.025, copper, 4);
+    }
    });
-  k.post([0, 40.65, 0], 0.092, 0.042, 4.5, iron);
-  for (let i = 0; i < 4; i++)
-   k.add(new T.TorusGeometry(0.67, 0.044, 5, 20).rotateY((i * Math.PI) / 4), [0, 39.59, 0], iron);
-  k.box([0.39, 42.06, 0], [0.84, 0.32, 0.05], copper);
+  k.post([0, 39.19, 0], 0.28, 0.11, 0.5, copper, 12);
+  k.post([0, 40.96, 0], 0.085, 0.035, 3.07, iron, 8);
  });
  strip(k, [250, -67], [271, -35], 9.4, 0xb0a58e, 0.16);
  strip(k, [247, -65], [267, -35], 0.31, 0xe0cfab, 0.197);

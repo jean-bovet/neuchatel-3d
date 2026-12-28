@@ -4,12 +4,14 @@ import {Kit, type Place, type XY, cream} from './shared/kit';
 import {walk, strip} from './shared/ground';
 import {lawn, paths, trees, rows, benches, beds, pond} from './jardinData';
 import {fountainWater} from './shared/fountain';
+import {gardenFlower} from '../ground/plantDetails';
 
 export function surface(k: Kit, ring: XY[], lift: number, tone: number, flowers = false, grass = ring === lawn) {
  const points = ring.map(([x, z]) => new T.Vector2(x, z));
  const coords: number[] = [],
   colors: number[] = [];
  const base = new T.Color(tone);
+ const blooms = flowers ? [gardenFlower(1, tone), gardenFlower(2, tone), gardenFlower(0, 0xffdf9c)] : [];
  function triangle(a: T.Vector2, b: T.Vector2, c: T.Vector2) {
   const ab = a.distanceToSquared(b),
    bc = b.distanceToSquared(c),
@@ -37,16 +39,18 @@ export function surface(k: Kit, ring: XY[], lift: number, tone: number, flowers 
     .clone()
     .lerp(b, k.random())
     .lerp(c, 1 - Math.sqrt(k.random()));
-   const color = k.random() < 0.7 ? tone : 0xffc46d;
+   const type = k.random() < 0.7 ? Math.floor(k.random() * 2) : 2;
    const y = k.height(p.x, p.y) + lift;
-   k.add(new T.IcosahedronGeometry(0.36).scale(1, 0.68, 1), [p.x, y + 0.1, p.y], 0x526b32, 'leaves');
    for (let n = 0; n < 3; n++) {
     const a = p.x + p.y + n * 2.094;
+    const scale = 0.86 + 0.33 * Math.sin(a * 3.41) ** 2;
     k.add(
-     new T.IcosahedronGeometry(0.137).scale(1, 0.81, 1),
-     [p.x + 0.16 * Math.cos(a), y + 0.306 + 0.058 * Math.sin(a * 2), p.y + 0.16 * Math.sin(a)],
-     color,
-     'leaves'
+     blooms[type],
+     [p.x + 0.16 * Math.cos(a), y, p.y + 0.16 * Math.sin(a)],
+     0xffffff,
+     'solid',
+     [scale, scale, scale],
+     new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), a)
     );
    }
   }

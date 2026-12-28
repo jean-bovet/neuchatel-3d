@@ -9,6 +9,7 @@ import {chateauEvoleOpen, evoleBank} from '../roads/chateauEvolePass';
 import {puryOpen} from '../roads/puryPass';
 import {tertreOpen} from '../roads/tertrePass';
 import {universityOpen} from '../roads/universityPass';
+import {petalCorolla} from './plantDetails';
 
 export function rebuild(
  mesh: T.Mesh,
@@ -343,14 +344,8 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
  // Approximate summer planting. Keep the middle of the lawns open.
  const leaf = new T.IcosahedronGeometry(1),
   mound = new T.IcosahedronGeometry(1, 1);
- const blossom = new T.CircleGeometry(1, 12);
- const tips = blossom.getAttribute('position');
- for (let i = 1; i < tips.count; i++) {
-  const r = i % 2 ? 0.54 : 1;
-  tips.setXYZ(i, tips.getX(i) * r, tips.getY(i) * r, 0.52 - 0.83 * r);
- }
- blossom.rotateX(-Math.PI / 2);
- blossom.computeVertexNormals();
+ const blossoms = [petalCorolla(0), petalCorolla(1), petalCorolla(2)];
+ const pollen = new T.SphereGeometry(1, 6, 3).scale(1, 0.6, 1);
  function border(x: number, z: number, u: number, v: number, petals: number, loop = false) {
   const n = Math.ceil(Math.hypot(u - x, v - z) / 0.56);
   if (!loop) furniture.push([x, z, u, v, 0, 1]);
@@ -369,7 +364,10 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
      pz = b + r * Math.sin(angle),
      top = y + h * (1.1 - 2 * r * r);
     k.add(leaf, [px, top - 0.055, pz], j % 2 ? 0x41692c : 0x608536, 'solid', [0.132, 0.094, 0.128]);
-    k.add(blossom, [px, top + 0.06, pz], (j + i) % 7 ? petals : 0xffefbd, 'solid', [0.085, 0.083, 0.085]);
+    const shape = blossoms[(i + j) % 3],
+     size = 0.068 + 0.018 * Math.sin(angle) ** 2;
+    k.add(shape, [px, top + 0.06, pz], (j + i) % 7 ? petals : 0xffefbd, 'solid', [size, size, size]);
+    k.add(pollen, [px, top + 0.073, pz], 0xe2af45, 'solid', [size * 0.22, size * 0.22, size * 0.22]);
    }
   }
  }

@@ -124,6 +124,7 @@ const keeps: Keep[] = [
 ];
 
 const covered = (x: number, y: number, z: number) => tunnelFloor(x, y, z) !== undefined;
+import {terraceHeight} from './hochbergTerraces';
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};
@@ -200,6 +201,8 @@ export class CameraGround {
  }
 
  height(x: number, z: number) {
+  const terrace = terraceHeight(x, z);
+  if (terrace !== undefined) return terrace;
   // Grids that can cover the point, finest first.
   const grids = this.squares[place(x) + place(z) * span] ?? [];
   for (let i = 0; i < grids.length; i++) {

@@ -140,3 +140,5 @@ body:not(.ui-hidden) #restore-hint{display:none}
 @media(max-width:600px){
  .time{max-width:330px}
 }
+
+@media(max-width:350px){#season-toggle{display:none}}

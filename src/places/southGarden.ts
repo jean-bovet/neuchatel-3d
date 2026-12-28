@@ -16,6 +16,27 @@ function windowCross(k: Kit, x: number, y: number, w: number, h: number, split =
 }
 
 export function southGarden(k: Kit) {
+ // Sparse longer blades in the interiors of the two mapped hill lawns.
+ k.fine(d => {
+  const blade = new T.Shape();
+  blade.moveTo(-0.009, 0);
+  blade.lineTo(0.01, 0);
+  blade.lineTo(0.037, 0.12);
+  blade.closePath();
+  const leaf = new T.ShapeGeometry(blade);
+  for (const [x, z, w, h] of [
+   [-120, -160, 3, 5],
+   [-103, -158, 2, 2],
+   [-100, -156, 2, 2]
+  ])
+   for (let i = 0; i < w * h * 3; i++) {
+    const u = x + d.random() * w,
+     v = z + d.random() * h,
+     y = d.height(u, v);
+    for (let j = 0; j < 3; j++)
+     d.add(leaf.clone().rotateY(d.random() * Math.PI * 2), [u, y - 0.012, v], j === 0 ? 0x75874b : 0x57713a, 'leaves');
+   }
+ });
  // Facets 4 and 14 meet at the short arcade overlooking the walled garden.
  front(k, [-118.1, -176.3], [-132.8, -173.7], L => {
   for (const y of [39.68, 51.63]) k.box([L / 2, y, 0.16], [L, 0.24, 0.46], stone);
@@ -37,20 +58,12 @@ export function southGarden(k: Kit) {
    k.post([x, 54.71, -0.066], 0.076, 0.024, 0.52, iron, 6);
   }
   k.bar([0.221, 39.75, 0.335], [0.221, 51.77, 0.335], 0.076, iron);
-  k.bar([4.48, 45.16, 0.37], [4.48, 46.72, 2.21], 0.046, iron);
-  k.bar([4.48, 46.7, 2.18], [4.48, 45.51, 2.18], 0.021, iron);
-  k.add(new T.SphereGeometry(0.094, 10, 8), [4.48, 46.72, 2.21], 0xc29b4e);
-  k.attach(banner(1.29, 1.16), [4.48, 46.09, 2.18], -Math.PI / 2);
-  for (const x of [6.88, 9.38, 11.88]) {
-   const z = 4.56,
-    y = k.height(-132.8 + 0.985 * x + 0.174 * z, -173.7 - 0.174 * x + 0.985 * z);
-   k.box([x, y + 0.79, z], [1.83, 0.119, 0.82], oak);
-   for (const side of [-1, 1]) {
-    k.box([x, y + 0.51, z + side * 0.77], [1.89, 0.103, 0.31], 0x865137);
-    for (const d of [-1, 1]) k.box([x + d * 0.68, y + 0.11, z + side * 0.77], [0.074, 0.81, 0.076], iron);
-    k.box([x + side * 0.68, y + 0.19, z], [0.078, 1.22, 0.075], iron);
-   }
-  }
+  // Square Swiss flag, anchored along its hoist to a vertical end fitting.
+  k.box([4.48, 45.52, 0.4], [0.17, 0.32, 0.14], iron);
+  k.bar([4.48, 45.52, 0.42], [4.48, 47.0, 1.65], 0.046, iron);
+  k.bar([4.48, 47.0, 1.65], [4.48, 45.55, 1.65], 0.025, iron);
+  k.add(new T.SphereGeometry(0.075, 10, 8), [4.48, 47.0, 1.65], 0xc29b4e);
+  k.attach(banner(1.42, 1.42), [4.48, 46.27, 1.65], 0.12);
  });
  front(k, [-115.4, -169.6], [-118.1, -176.3], L => {
   k.box([L / 2, 41.81, 0.119], [L, 6.77, 0.248], stone);
