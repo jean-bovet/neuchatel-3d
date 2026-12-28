@@ -18,7 +18,7 @@ const districts = [
  depth: 280
 }));
 const ground = 10;
-let server, network;
+let server, network, kerbEntry;
 
 before(async () => {
  server = await createServer({
@@ -27,6 +27,7 @@ before(async () => {
   optimizeDeps: {noDiscovery: true}
  });
  ({network} = await server.ssrLoadModule('/src/roads/network.ts'));
+ ({kerbEntry} = await server.ssrLoadModule('/src/places/bellevaux.ts'));
 });
 after(() => server.close());
 
@@ -91,8 +92,60 @@ test('A road held level across comes down to the ground of its sheet', () => {
  assert.ok(beyond > 0.55, `Its downhill edge is ${beyond} m high beyond the easing`);
 });
 
-test('Bel-Air south keeps its height while Tivoli and Martenet meet the Port-Roulant sheet', () => {
- for (const h of range(drawn(33487161), [1312.7, -925.8], 0, 6)) assert.ok(Math.abs(h - 0.18) < 0.001);
+test('Bel-Air south, Avenue de Bellevaux and the lane near (1601, -833) meet the Bellevaux sheet', () => {
+ for (const [id, at, full] of [
+  [33487161, [1312.8, -925.9], 0.18],
+  [39727171, [1313.2, -921.2], 0.115],
+  [1589223028, [1600.8, -833.1], 0.18]
+ ]) {
+  const rows = drawn(id);
+  // Level roads have no middle row: the edges lie up to 3.1 m to the side.
+  const [low, high] = range(rows, at, 0, 3.5);
+  assert.ok(low > 0.02 && low < 0.035, `${id} starts at ${low} m`);
+  assert.ok(high < 0.09, `${id} climbs to ${high} m at once`);
+  // Bel-Air ends at the junction, while the easing still runs.
+  if (id !== 33487161)
+   for (const h of range(rows, at, 13, 16)) assert.ok(Math.abs(h - full) < 0.001, `${id} is ${h} m beyond the easing`);
+ }
+});
+
+test('Bel-Air south comes down to the ground on a cross slope', () => {
+ const height = (x, z) => ground + 0.12 * (0.35 * (x - 1312.8) + 0.93 * (z + 925.9));
+ const [low, high] = range(drawn(33487161, {}, height), [1312.8, -925.9], 0, 3.5);
+ assert.ok(low > 0.02 && low < 0.035, `It starts at ${low} m`);
+ assert.ok(high < 0.15, `Its downhill edge climbs to ${high} m at once`);
+});
+
+test('Avenue de Bellevaux follows the dip beside Bel-Air where it meets the sheet', () => {
+ // A hollow 10 cm deep between the middle and the south edge of the avenue.
+ const height = (x, z) => ground - 0.1 * Math.max(0, 1 - Math.hypot(x - 1312.9, z + 922.7) / 1.4);
+ const [low, high] = range(drawn(39727171, {}, height), [1312.9, -922.7], 0, 0.8);
+ assert.ok(low > 0.02 && high < 0.05, `It stands ${low} to ${high} m above the hollow`);
+});
+
+test('The other joins of Avenue de Bellevaux keep their height', () => {
+ const rows = drawn(39727171);
+ for (const at of [
+  [1688, -1034.7],
+  [1676, -1112]
+ ])
+  for (const h of range(rows, at, 0, 12)) assert.ok(Math.abs(h - 0.115) < 0.001, `${at}: ${h}`);
+});
+
+test('Only the two slanting joins of Bellevaux shorten the climb of the sheet kerbs', () => {
+ assert.equal(kerbEntry(1562.6, -1103.4), 1.1);
+ assert.equal(kerbEntry(1312, -928), 1.1);
+ for (const [x, z] of [
+  [1313.1, -1042],
+  [1313, -1012.2],
+  [1687.1, -997.8],
+  [1310, -917],
+  [1600.8, -833.1]
+ ])
+  assert.equal(kerbEntry(x, z), 3, `${x}, ${z}`);
+});
+
+test('Tivoli and Martenet meet the Port-Roulant sheet', () => {
  for (const [id, z] of [
   [30573024, 699],
   [44680235, 724.6]
@@ -110,5 +163,10 @@ test("Rue de l'Evole keeps its own easing", () => {
 });
 
 test('A road without surveyed heights is not eased below the ground', () => {
- for (const [, id] of joins) for (const [, h] of drawn(id, {rim: undefined})) assert.ok(h >= 0.1149, `${id}: ${h}`);
+ for (const [, id] of joins)
+  for (const [, h, z] of drawn(id, {rim: undefined})) {
+   // The south end of Bel-Air is eased from the ground, not from its survey.
+   const least = id === 33487161 && z > -935 ? 0.0299 : 0.1149;
+   assert.ok(h >= least, `${id}: ${h}`);
+  }
 });

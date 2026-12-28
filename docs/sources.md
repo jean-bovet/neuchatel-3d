@@ -1453,6 +1453,16 @@ The network draws them 18 cm above the ground or their survey, the sheet
 and reaches the full height 5 m outside it. The transition is an
 approximation, not a surveyed profile. Stored survey heights are unchanged.
 
+The same easing brings Chemin de Bel-Air and Avenue de Bellevaux (39727171)
+down together at their junction near local (1313, −924), and the unnamed
+service lane (1589223028) near (1601, −833): see `joins` in `network.ts`. The
+avenue's other joins keep their step of about 10 cm. The avenue is drawn with
+finer rows there, to follow a dip in the ground beside Bel-Air. At Bel-Air south and
+Chemin de Chantemerle the road crosses the sheet's edge at a slant, so the
+network's kerb ends on one side while the sheet's was still climbing.
+`kerbEntry` in `bellevaux.ts` shortens that climb from 3 m to 1.1 m there. Both
+lengths are drawing choices, not measurements.
+
 Rue de l'Evole (40705398) and its two pavements run level along the top of
 a wall, and the ground beside the lake drops up to 7 m within 2 m of the
 edge. The grade of the lake pavement (1541266534) had sampled that drop, so
