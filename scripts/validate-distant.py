@@ -1,5 +1,6 @@
 """Check regional source fidelity; LN02 applies only within Switzerland/Liechtenstein."""
 from pathlib import Path
+from download.raw_cache import cache_dir
 import json
 import numpy as np
 import rasterio
@@ -26,7 +27,7 @@ xx,zz=np.meshgrid(t['minX']+np.arange(t['columns'])*t['spacingX'],t['minZ']+np.a
 assert np.array_equal(mask,shapely.contains_xy(lake.buffer(8),xx,zz).astype('uint8'))
 assert t['waterMaskBufferMetres']==8 and t['lakeBounds']==list(lake.bounds)
 assert h[mask.astype(bool)].max()>429,'Measured lake heights must not be lowered in the source asset'
-with rasterio.open(ROOT/'data/raw/distant/swissaltiregio-320m.tif') as src:
+with rasterio.open(cache_dir('distant')/'swissaltiregio-320m.tif') as src:
     assert np.array_equal(h,src.read(1)), 'Export must preserve source overview values'
     assert abs(t['minX']-(src.transform.c+src.transform.a/2-2561200-129))<1e-6
     assert abs(t['minZ']-(1204500-src.transform.f-src.transform.e/2-119))<1e-6

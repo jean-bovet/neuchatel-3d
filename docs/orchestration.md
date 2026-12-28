@@ -1,6 +1,6 @@
 # Coordinating parallel work on Neuchâtel 3D
 
-Use this playbook when the owner has approved parallel sessions. One coordinator owns scope, integration, verification and the review package. Workers own bounded changes. Keep the release separate until the owner explicitly authorizes landing and publishing.
+Use [the shared workflow](contributing.md#the-path-of-a-change) for every task. This playbook adds coordination when parallel work is authorized. Use nested Orca child workspaces even for read-only reviews so workers stay out of the parent's tabs. One coordinator owns scope, integration, verification and the review package.
 
 ## Before launch
 
@@ -27,9 +27,9 @@ Use the installed Orca orchestration guide and check the current CLI help. From 
 run_dir=$(mktemp -d)
 base=$(git rev-parse main)
 orca orchestration worker-start --help
-# Set name, provider (claude or cursor) and spec to the prepared brief path.
+# Set name, provider to the approved agent, and spec to the prepared brief path.
 orca orchestration worker-start --environment local --worktree new-child \
-  --base-branch main --name "$name" --agent "$provider" \
+  --base-branch "$base" --name "$name" --agent "$provider" \
   --spec-file "$spec" --json >"$run_dir/$name.json" 2>"$run_dir/$name.err"
 ```
 
@@ -40,7 +40,7 @@ Let Orca deliver questions and completion events. End the turn when waiting for 
 ## Integrate and report
 
 - Verify commits against the baseline and assigned scope. Inspect diffs for privacy, licensing and unexpected files. Merge locally one result at a time. Resolve overlapping changes explicitly and verify shared registration, loading and fallback behavior.
-- Run `npm ci`, `npm run build` and `npm test` on the combined tree with the Pages Node version. Run applicable recovery and feature checks. Keep browser ports distinct. Investigate regressions before regenerating justified limits as described in the development notes.
-- Replay the worker cameras on the integrated build. Inspect contact sheets, narrow screens, light and dark views, idle frame counts and Live toggles. Label emulation, estimated details and unverified claims. Link photographs when reuse rights are unclear.
+- Follow [combined verification](contributing.md#combined-verification) with the Pages Node version. Keep ports and output directories distinct. Investigate regressions before changing limits.
+- Replay worker cameras on the integrated build. Inspect contact sheets, narrow screens, light and dark views, idle frame counts and Live toggles. Label emulation, estimates and gaps. Link public sources only.
 - Compare each result on correctness, visual fidelity, evidence, test coverage, performance cost and coordinator corrections. Record elapsed time and known usage separately. Different workloads cannot establish a universal winner. Report blocked or untested work explicitly.
 - Update the issue and show the owner before and after views. Wait for release approval. After publication verify the live files and behavior. Release completed sessions through Orca only after retaining their evidence and checking landed work and clean status. Keep unrelated sessions intact.

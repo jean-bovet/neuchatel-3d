@@ -2,11 +2,14 @@
 
 <!-- In simple words. Link the issue: "Closes #12" when nothing is left to do, "Refs #12" otherwise. -->
 
-## How it was checked
+## Evidence for the [shared workflow](https://github.com/jean-bovet/neuchatel-3d/blob/main/docs/contributing.md#the-path-of-a-change)
 
-- [ ] `npm run check` passes
-- [ ] `npm test` passes on a computer with a graphics chip (or say here that you could not run it)
-- [ ] Looked at on desktop and as a phone, in light and dark
+<!-- Give the baseline, worker and combined commits, tested tree, decision and assumptions.
+     Summarize npm run verify, focused checks, retries, skips and next owner.
+     For non-shipped prose only, record the link, command and diff checks instead.
+     Record matched views, light/dark, narrow layout, motion, device or emulation where applicable.
+     For geographic changes include sources, diagnostic differences and unresolved flags.
+     Link the issue table rather than copying it. Keep private galleries and local paths out. -->
 
 ## Before and after pictures
 

@@ -1,6 +1,6 @@
 # Development notes
 
-For parallel work, see [Coordinating agent sessions](orchestration.md) for a worker brief, spending checks, integration steps and review criteria.
+Follow [the shared workflow](contributing.md#the-path-of-a-change) and use [combined verification](contributing.md#combined-verification) before landing. For parallel work, see [Coordinating agent sessions](orchestration.md).
 
 ## Run locally
 
@@ -38,7 +38,7 @@ npm test
 npm run preview
 ```
 
-`npm test` runs three browser tests at a time, then alone the two that measure. It prints a summary at the end and carries on after a failure. Name tests to run only those: `npm test -- check-find check-walks`.
+`npm test` runs up to three groups at a time, then isolates map gestures, performance and movement. It prints a summary and continues after a failure. A named selection such as `npm test -- check-find check-walks` is a focused run.
 
 The tests load the production viewer with compressed and fallback data and check the downloadable source and credits. Serve `dist/` at the root of a domain. Paths such as `/data/` assume a root deployment.
 

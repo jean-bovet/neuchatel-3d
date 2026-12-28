@@ -1,4 +1,5 @@
 """Offline geographic regression checks; run with .venv/bin/python."""
+from download.raw_cache import cache_dir
 import json, math, pathlib
 import numpy as np
 import rasterio
@@ -41,7 +42,7 @@ for name,(lon,lat) in landmarks.items():
     if name=='Port':assert lake.distance(Point(x,z))<150
     lon2,lat2=inverse.transform(x+d['origin'][0],d['origin'][1]-z)
     assert abs(lon-lon2)<1e-7 and abs(lat-lat2)<1e-7
-raw=json.loads((ROOT/'data/raw/osm-geography.json').read_text())
+raw=json.loads((cache_dir()/'osm-geography.json').read_text())
 source={e['id']:e for e in raw['elements'] if e['type']=='way'}
 for road in d['roads']:
     el=source[road['id']]
@@ -59,7 +60,7 @@ assert ct['datum']=='LN02' and 420<min(ct['heights'])<435 and 480<max(ct['height
 assert (ct['minX']-t['minX'])%20==0 and (ct['minZ']-t['minZ'])%20==0
 # Independent checks against original native 2m raster samples: exact core
 # nodes lie midway between four source pixel centers (odd LV95 metres).
-datasets=[rasterio.open(ROOT/'data/raw'/name) for name in ct['assets']]
+datasets=[rasterio.open(cache_dir()/name) for name in ct['assets']]
 for r in range(0,401,61):
     for c in range(0,501,71):
         e=d['origin'][0]+ct['minX']+4*c;n=d['origin'][1]-ct['minZ']-4*r

@@ -2,7 +2,7 @@
 
 This page says what you can add to Neuchâtel 3D, which files to touch, and what to measure so the city stays fast. Read the first half once. Then read only the section for the kind of change you are making.
 
-[AGENTS.md](../AGENTS.md) holds the workflow and privacy rules. [Development notes](development.md) explain how to run, build and test. [What is measured](sources.md) records where each place comes from.
+[AGENTS.md](../AGENTS.md) holds authority and privacy rules. [The path of a change](#the-path-of-a-change) is the shared workflow for every agent and contributor. [Development notes](development.md) cover tooling. [What is measured](sources.md) records the evidence for each place.
 
 ## What you can add
 
@@ -43,21 +43,63 @@ Three things stay as they are.
 
 ## The path of a change
 
-1. Find or open a GitHub issue. Say what you will add and which views show it.
-2. Branch from `main`. Run `npm ci`, `npx playwright install chromium`, `npm run build` and `npm test` once before changing anything, on a computer with a graphics chip. Keep the printed numbers and capture the views you will change. They are your "before".
-3. Make the change. The sections below list the files for each kind.
-4. Record where it comes from. Put the measurements, the interpretations and the reference links in [sources.md](sources.md) or in the note of that place in [`places/`](places). Mark an approximation in the code with a one-line comment that uses a word such as "interpreted", "approximate" or "inferred".
-5. Build and test again. Run `npm run compare`, which opens every named view on the published site and in your build and lists those that look different, in about a minute. Look at each pair in `test-results/views/index.html`: every change should be one you meant. Then look at the result on desktop and as a phone, in light and dark.
-6. Fill in the [before and after table](#what-to-measure) and post it in the issue.
-7. Add the change to the [What's new list](#whats-new) when a visitor can see it.
+1. **Agree on the job.** Find or open the issue, check overlapping work and define the observable result, exclusions and checks. Leave deferred issues alone. Agents agree a short plan with Jean before substantial work unless already directed step by step. A read-only audit ends with findings.
+2. **Establish evidence and a baseline.** Record the exact starting commit on main, device, settings and affected views. Branch from that commit. Reproduce the problem and save the before measurements before editing. For code or data, build and run the normal suite on the baseline. Share a baseline across workers only when revision, inputs and setup match. Use the [source guide below](#choosing-evidence) during research.
+3. **Make a focused change.** Use the relevant technical section. Add a regression case when feasible. Record editions, dates, IDs, links, rights, transforms, uncertainty and decisions as you go in [sources.md](sources.md) or the [place notes](places). Label estimates in code. Run focused checks and review failures before local milestone commits. For [parallel work](orchestration.md) assign one owner per shared file and one integrator.
+4. **Compare and decide.** Inspect the most vulnerable view and its neighbours. Keep, revise, accept an explicit approximation, reject the trial or defer for better evidence. Return to research when the evidence conflicts. Combine accepted work locally, resolve overlaps and [verify the combined candidate](#combined-verification). Repeat the affected comparisons if the base or inputs change.
+5. **Record and hand off.** Post the [measurements](#what-to-measure) for city changes in the issue. Add each visible improvement to [What's new](#whats-new) in all four languages. Use the handoff below. Follow [permission rules](../AGENTS.md) for each action. Prefer a checked pull request when pushing and landing are authorized. Verify the landed tree, reconcile checkboxes and distinguish local merge, GitHub merge and deployment. Use `Refs #N` while work remains and `Closes #N` on its own line in both commit and PR body when complete.
 
-New source files anywhere in `src/` and `scripts/*.py` are bundled into the downloadable map source automatically. So are the JSON files in `public/data/`. Keep private or temporary files out of those folders.
+### Choosing evidence
+
+Start with the object, date and surface. For street details first check the owner's private photo index, where available, with `near X Z RADIUS --sheet OUT.png` outside the checkout. Check date and camera direction. Keep private paths, images, metadata and sheets out of public notes. Use dated public photographs and operator plans for additional evidence. Verify layer-specific reuse terms before importing new sources.
+
+| Question | Evidence and limits |
+| --- | --- |
+| Buildings and appearance | swissBUILDINGS3D for volumes, official addresses for identity, SWISSIMAGE for layout and inferred finishes. Check entrance and façade details from ground views. |
+| Terrain and crossings | swissALTI3D for bare ground, swissALTIRegio for regional context. Use OpenStreetMap for connectivity, swissTLM3D for matched road and rail axes, swissSURFACE3D points or as-built sections for decks. |
+| Planting | swissSURFACE3D and mapped trunks for position. FOEN forest mix describes stands. Check individual trees near roads separately. |
+| Shore and depth | Mapped shoreline for the mask, terrain and dated images for edges, swissBATHY3D for the bed relative to the model's 429 m lake. |
+| Historical changes | Compare dated federal aerials, local archives and municipal plans. Distinguish construction, capture and publication dates. |
+
+Check identity, epoch, units and alignment in LV95 and LN02, preserving regional exceptions. Prefer direct measurements of the right surface within their uncertainty. Distinguish measured, mapped, inferred and illustrative details. If identity or level is uncertain, preserve existing geometry and record what evidence would settle it.
+
+### Checks by change
+
+Apply every relevant row. Workers can run focused checks during development. The integrator owns the full combined review.
+
+| Changed area | Required evidence |
+| --- | --- |
+| Prepared buildings, ground, roads, water or trees | Run the [city diagnostic](city-diagnostic.md) before and after in separate external directories. Compare added and removed flags by location and ID. Inspect them in the viewer before correcting anything. Runtime planting and grading can differ. |
+| Surveyed roofs | Run the [packaged audit and fixtures](roof-audit.md) and compare source samples where available. Confirm openings visually. |
+| Planting | Use [stable identities](#trees-and-planting), run `node --test tests/unit/planting.test.mjs` and compare neighbouring crowns, colours and radii. |
+| Crossings and covered roads | Follow the [swissTLM3D audit](sources.md#road-and-railway-heights-december-2026) before fitting. Confirm mode, direction, level, structure and both ends. Use `--covered` only on reviewed matches. Check slopes, deck thickness and clearance through both approaches. For streets also follow the [street handoff](street-review.md). |
+| Visible city or UI | Compare on the same machine, desktop and touch phone, light and dark. Inspect seams, nearby views, motion, narrow widths, clipping and applicable languages. Label emulation. Real phone speed needs real hardware. |
+| Loading, options or packaging | Check requests, warm and cold loads, broken packs, fallback, credits and exports. Run `npm run test:options` for affected options. Inspect clean build outputs and downloads against [the bundling rules](../scripts/attribution.mjs), which can include untracked local files. |
+| Only prose outside shipped files | Check accuracy, links, commands, privacy and diff. No build required. Changes to bundled notices, generated inputs or executable instructions that affect builds follow full verification. |
+
+### Combined verification
+
+In a clean isolated worktree with the final local commits, normal build flags and project-local dependencies, run the following on a GPU machine. Use a separate environment per worktree. Do not run other builds there concurrently.
+
+```sh
+npm ci
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements.txt
+npx playwright install chromium
+npm run verify
+```
+
+The last command runs `npm run check` in strict CI mode including the build, then the full normal `npm test`. It rejects a dirty checkout, missing Python setup and revision drift. Keep its temporary Markdown report private. If a check fails or cannot run, record the failure, any retry, skips and who will finish verification. Hand browser work to a GPU owner before landing. Investigate new costs before changing any budget.
+
+For visible city changes serve the frozen baseline separately. Run `npm run compare -- --with BASE_URL` and repeat with `--phone`. Each run prints its own temporary gallery. The default comparison is against production. Review missing views on each side separately and inspect small changes directly. The comparison hides controls, so check the UI separately.
+
+**Handoff.** Record the issue, decision, baseline and worker commits, combined commit and tree, sources and assumptions, replay settings, measurements, checks and limitations, next owner and remaining work. Share only a sanitized summary. After landing compare `git rev-parse HEAD^{tree}` with the recorded tree. Investigate differences and verify changed content again before claiming a match.
 
 **Seeing the phone version.** Narrowing a desktop window does not switch to the phone renderer. The viewer decides at load, from a touch pointer and a screen whose short side is at most 600 px. Use the browser's device emulation with touch, then reload, or use a real phone.
 
 ## How contributions are checked
 
-Every pull request runs `npm run check` on GitHub. Run the same command first on your computer. It needs neither a browser nor a graphics chip and takes under a minute.
+Every pull request runs `npm run check` on GitHub. It needs neither a browser nor a graphics chip. Local merges and direct pushes do not trigger this workflow. A passing PR check covers only part of combined verification.
 
 - It runs the linter, the type check and build, the unit tests, the size budgets, the licence check, the road coverage report, the Serrières valley check and three data checks.
 - The data checks need Python 3.12 or newer. Without it they are listed as NOT RUN, and GitHub runs them for you. To install it: `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r scripts/requirements.txt`.
@@ -406,7 +448,7 @@ Coordinates are processed in LV95 and heights in LN02. A scene position is x = E
 **Files to touch**
 
 - The script that writes the file, in `scripts/` or `scripts/download/`, with a matching `scripts/validate-*.py`. Run Python from `.venv`, with the packages in `scripts/requirements.txt`.
-- The data file in `public/data/`. Raw downloads and caches stay outside the project. Some older scripts still expect a local `data/raw/` or `data/cache/`, which Git ignores; never commit their contents.
+- The prepared data file in `public/data/`. Keep raw inputs outside the project. For scripts that formerly used `data/raw/`, set `NEUCHATEL_CACHE` to an external directory with the same layout. See [source setup](sources.md). Existing files are never moved automatically.
 - `src/data/packed.json`, when the file should be compressed for download. Load it through `cityJson` or `cityData` in `src/data/cityData.ts`, which fall back to the plain file. A direct `fetch` bypasses both.
 - The limits: every built file needs one. An image needs bytes and pixels. An image in `public/data/` also gets a smaller phone copy at build time, which needs the same two. A file loaded at startup must also be in the startup list. Record them with `--update`.
 - The credits, in every place they appear: `LICENSES.md`, `public/credits.html` in four languages, the viewer's credit line in `src/app/page.ts`, the exported image credit in `src/app/savePhoto.ts`, and the attribution text in `scripts/attribution.mjs`.

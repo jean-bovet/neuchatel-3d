@@ -1,4 +1,5 @@
 """Check the district against the original core boundary and mapped steps."""
+from download.raw_cache import cache_dir
 import json
 from pathlib import Path
 import numpy as np
@@ -18,7 +19,7 @@ for side in (0,-1):
     for small,big in [(patch[side,:],relief[side,:]),(patch[:,side],relief[:,side])]:
         expected=np.interp(np.arange(len(big)),np.arange(len(small))*8,small)
         assert np.max(np.abs(expected-big))<.00051
-ways={w['id']:w.get('tags',{}) for w in json.loads((root/'data/raw/osm-geography.json').read_text())['elements'] if w['type']=='way'}
+ways={w['id']:w.get('tags',{}) for w in json.loads((cache_dir()/'osm-geography.json').read_text())['elements'] if w['type']=='way'}
 assert len(hill['flights'])==11 and len(hill['walls'])==10
 for f in hill['flights']:
     source=ways[f['id']]

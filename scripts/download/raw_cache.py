@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 
-def cache_dir(name):
+def cache_dir(name=''):
     root = Path(__file__).resolve().parents[2]
     base = Path(os.environ.get('NEUCHATEL_CACHE', Path.home() / '.cache' / 'neuchatel-3d'))
     target = (base.expanduser() / name).resolve()
