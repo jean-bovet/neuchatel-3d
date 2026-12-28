@@ -21,7 +21,9 @@ const devices = {
  desktop: {viewport: {width: 1440, height: 900}, deviceScaleFactor: 1},
  phone: {hasTouch: true, viewport: {width: 375, height: 812}, deviceScaleFactor: 2}
 };
-const views = ['lake', 'panorama'];
+// Place Pury stands for the centre: the camera is inside a patch of planted
+// street trees and among the landmarks, which the two distant views are not.
+const views = ['lake', 'panorama', 'pury'];
 const origin = 'http://127.0.0.1:4179';
 const server = await preview({preview: {host: '127.0.0.1', port: 4179, strictPort: true}});
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu', '--enable-precise-memory-info']});
