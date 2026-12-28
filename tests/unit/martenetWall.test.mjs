@@ -56,6 +56,48 @@ test('The south end of Rue Martenet and the foot of Rue Guillaume-Farel follow t
  );
 });
 
+test('The streets of Serrières meet the painted sheets without a step', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {network} = await server.ssrLoadModule('/src/roads/network.ts');
+  const districts = [
+   {name: 'roulant', minX: -1590, minZ: 470, width: 380, depth: 280},
+   {name: 'serrieres', minX: -2330, minZ: 770, width: 380, depth: 280}
+  ];
+  // Where each street enters the sheet, 3 m inside its edge.
+  for (const [id, x, z] of [
+   [30573024, -1587, 698.9],
+   [44680234, -1587, 717.3],
+   [44680235, -1587, 724.4],
+   [1593990708, -1587, 697.2],
+   [374018698, -1575.5, 747],
+   [157637741, -2030.2, 773],
+   [157637743, -2038.2, 773],
+   [35535518, -1953, 934.2]
+  ]) {
+   const batch = {positions: [], colors: [], edges: [], indices: []};
+   const {rim, ...way} = road(id);
+   network({...g, roads: [way], districts}, {height: () => 0}, batch);
+   const at = [];
+   for (let i = 0; i < batch.positions.length; i += 3)
+    at.push([Math.hypot(batch.positions[i] - x, batch.positions[i + 2] - z), batch.positions[i + 1]]);
+   const [, joint] = at.sort((a, b) => a[0] - b[0])[0];
+   assert.ok(joint > 0.025 && joint < 0.05, `${id} meets the sheet ${joint} m above its ground`);
+   if (id !== 35535518) {
+    // The rest of the street keeps the height of the network.
+    const far = at.filter(([d]) => d > 14).map(([, h]) => h);
+    assert.ok(Math.max(...far) > 0.11, `${id} stays low`);
+   }
+  }
+ } finally {
+  await server.close();
+ }
+});
+
 test('Chemin-Vieux stands on its wall and Rue Martenet has no pavement below it', async () => {
  const lane = road(44680234),
   street = road(44680235);

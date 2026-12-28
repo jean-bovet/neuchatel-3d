@@ -1,5 +1,5 @@
 import type {CameraGround} from '../ground/cameraGround';
-import {inside, type Geography} from '../data/geography';
+import {inside, toEdge, type Geography} from '../data/geography';
 import {hiddenTunnel, rimHeight} from './rail';
 import {roadOffsets} from '../ground/terrain';
 import {Pavements} from './pavements';
@@ -117,6 +117,14 @@ function sample(w: Way, d: number): Point {
  };
 }
 
+// The painted sheets lie 1.8 cm above their ground, the network 11.5 or 18 cm.
+// These streets start 3 cm above it where they leave the sheet, with their
+// kerbs level with its own, and climb to the height of the network over 8 m.
+const joins: Record<string, number[]> = {
+ roulant: [40705398, 30573024, 44680234, 44680235, 1593990708, 374018698],
+ serrieres: [157637741, 157637743, 158080365, 35535518]
+};
+
 function side(p: Point, s: number): Point {
  return {
   x: p.x + s * p.nx,
@@ -126,7 +134,8 @@ function side(p: Point, s: number): Point {
   d: p.d,
   deck: p.deck,
   rim: p.rim,
-  taper: p.taper
+  taper: p.taper,
+  ease: p.ease
  };
 }
 
@@ -240,7 +249,19 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  };
  // The shoulder, crown, asphalt and kerbs all meet at the same three points
  // of a cross-section. Look each one up once and share it between them.
- const level = (p: Point) => (p.level ??= y(p.x, p.z));
+ const level = (p: Point) => (p.level ??= y(p.x, p.z) - 0.115 * (p.ease ?? 0));
+ const station = (w: Way, d: number) => {
+  const p = sample(w, d),
+   t = g.districts?.find(t => joins[t.name]?.includes(w.road.id!));
+  // Rue des Battieux is the network's own again above the Tivoli bridge.
+  if (t && !(w.road.id === 157637741 && p.z > 800)) {
+   // The drive beside Rue de Tivoli takes 4 m: the ground outside comes closer to it.
+   const run = w.road.id === 1593990708 ? 4 : 8;
+   p.ease = Math.max(0, Math.min(1, (toEdge(t, p.x, p.z) - 3) / run + 1));
+   if (p.rim !== undefined) p.rim -= 0.115 * p.ease;
+  }
+  return p;
+ };
  const flank = (p: Point, s: number) => (s > 0 ? (p.left ??= side(p, 1)) : (p.right ??= side(p, -1)));
  const surface = (p: Point) => {
   const h = p.deck ? y(p.x, p.z, p.deck) : level(p);
@@ -248,7 +269,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  };
  function vertex(p: Point, stripe = 0, lift = 0) {
   const i = positions.length / 3;
-  positions.push(p.x, surface(p) + lift - 0.035 * (p.ease ?? 0), p.z);
+  positions.push(p.x, surface(p) + lift - (lift - 0.03) * (p.ease ?? 0), p.z);
   colors.push(0.122, 0.13, 0.125);
   edges.push(stripe, p.d);
   return i;
@@ -281,14 +302,14 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const end = Math.max(0, Math.min(w.dist.at(-1)!, at + dir * length));
   w.cuts[s * dir > 0 ? 1 : 0].push([Math.min(at, end), Math.max(at, end)]);
   w.breaks.add(end);
-  return side(sample(w, end), s * dir);
+  return side(station(w, end), s * dir);
  }
  // Sort the arms around a shared node. Each adjacent pair contributes
  // one rounded corner, never a strip of pavement across the junction.
  for (const [key, arms] of nodes) {
   if (!arms.length) continue;
   const first = arms[0],
-   center = sample(first.way, first.at);
+   center = station(first.way, first.at);
   if (excluded(first.way.road, center.x, center.z)) continue;
   // The Stand footpath continues straight from the end of the service
   // lane. A junction setback here leaves 1.7 m of grass between them.
@@ -372,7 +393,15 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     // Carry the surveyed floor through the corner fan as well as its kerb.
     const rim =
      start.rim !== undefined || end.rim !== undefined ? u * surface(start) + t * surface(end) - 0.115 : undefined;
-    const p = {x, z, nx: u * start.nx + t * end.nx, nz: u * start.nz + t * end.nz, d: along, rim};
+    const p = {
+     x,
+     z,
+     nx: u * start.nx + t * end.nx,
+     nz: u * start.nz + t * end.nz,
+     d: along,
+     rim,
+     ease: u * (start.ease ?? 0) + t * (end.ease ?? 0)
+    };
     const k = vertex(p, 0, raised);
     if (j) indices.push(origin, k, k - 1);
     curb(p, Math.max(0.1, u * a.way.walk + t * b.way.walk));
@@ -450,20 +479,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // Follow the toe of the Stand bank as it turns into the service lane.
   if (road.id === 51870994) for (let d = 1; d <= 15; d++) breaks.add(dist.at(-1)! - d);
   const bank = sampleBridgeBank(road.id!, dist.at(-1)!, breaks);
-  const samples = [...breaks].sort((a, b) => a - b).map(d => sample(w, d));
-  // Rue de l'Evole leaves the Port-Roulant sheet, which lies 1.8 cm above the
-  // ground. Start the asphalt 3 cm above it and the kerbs level with those of
-  // the sheet, and climb to the height of the network over 8 m.
-  if (road.id === 40705398)
-   for (const p of samples) {
-    const ease = Math.min(1, (-1205 - p.x) / 8);
-    if (ease > 0)
-     for (const q of [p, flank(p, 1), flank(p, -1)]) {
-      q.level = level(q) - 0.115 * ease;
-      q.rim! -= 0.115 * ease;
-      q.ease = ease;
-     }
-   }
+  const samples = [...breaks].sort((a, b) => a - b).map(d => station(w, d));
   // Across the fork the wider approach meets a straight, raised section
   // without a crown. Extend that same line to both edges of the approach.
   if (road.id === 51870994 && ways.has(36914255)) {
@@ -496,7 +512,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     // A lane has no kerb to take that rise.
     const rise = inLane(p.d) ? 0 : 0.2;
     if (edge <= p.rim + rise) continue;
-    p.rim = Math.min(edge - rise, surface(p) - 0.115 + 0.8, p.rim + 1.5);
+    const held = Math.min(edge - rise, surface(p) - 0.115 + 0.8, p.rim + 1.5);
+    // The centre comes down to the ground again where a painted sheet starts.
+    p.rim = held + (p.rim - held) * (p.ease ?? 0);
    }
    // Limit the added height from both approaches. Preserve survey
    // grades where the road itself is steeper than this transition.

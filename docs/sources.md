@@ -1349,9 +1349,17 @@ The 20 m ground used to fill the gap and cover the corner of the roof; the
 insert now follows the survey there.
 
 The Port-Roulant sheet lies 1.8 cm above its ground, the street network
-18 cm. Where the two meet at local (−1213, 504), the asphalt of 40705398 now
-starts 3 cm above the ground and climbs to 18 cm over 8 m (`network.ts`,
-this road only). The ground itself is unchanged.
+11.5 or 18 cm. Where the two meet at local (−1213, 504), the asphalt of 40705398
+starts 3 cm above the ground and climbs to 18 cm over 8 m (`joins` in
+`network.ts`, named streets only). The ground itself is unchanged.
+The same holds at the west edge of that sheet for 30573024, 44680234, 44680235
+and the drive 1593990708 (over 4 m), at its south edge for 374018698, and on the
+Serrières sheet for 157637741, 157637743 and 158080365 by Rue des Troncs and for
+35535518. The heights are a drawing choice, not survey values. So that the
+asphalt comes down with them, five `rim` heights beside these joins lie under
+the ground and are not survey values: the second last of 44680234, the one of
+44680235 at (−1575, 711), those of 157637741 at (−2033, 770) and (−2012, 791),
+and the first of 158080365.
 
 Place de l'Escargot is a named area in the official street directory (©
 swisstopo). Its outline runs from local (−2145, 107) to (−2086, 138) and
@@ -1778,7 +1786,7 @@ The survey shows an open lane 3 to 4.5 m wide and the asphalt of Rue
 Martenet up to the foot of the wall, so the lane is 3.2 m wide from 224 to
 283 m, without pavements, and Rue Martenet has no pavement on that side from
 222 m. The first five `rim` heights lie under the ground and change nothing.
-The last two are up to 0.35 m under the survey, to meet the Port-Roulant sheet.
+The last two are up to 0.25 m under the survey, to meet the Port-Roulant sheet.
 Above the lane no mapped way carries the level of the gardens. A line 3.6 m
 from it (`terrace` in `streetGrades.ts`) holds them at 22.4 m, falling to
 21.2 m at the junction. In the survey they stand up to 1.2 m higher
