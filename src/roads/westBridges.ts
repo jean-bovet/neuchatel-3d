@@ -125,8 +125,12 @@ export function westBridges(g: Geography, ground: CameraGround): T.Object3D {
   const overpass = points === road(32479118),
    longSpan = points === road(32479120);
   const height = ([x, z]: number[]) => (overpass ? rimHeight(x, z, ground.height(x, z)) : ground.height(x, z)) + 0.115;
+  // The link from Rue des Fahys carries the surveyed height of its street,
+  // two metres above the coarse ground under this end of the deck. A road
+  // held over its whole length draws its asphalt 6.5 cm higher.
+  const held = longSpan ? profile(49695778)?.[0] : undefined;
   const start = surveyed ? a + 0.115 : height(points[0]),
-   end = surveyed ? b + 0.115 : level ? start : height(points.at(-1)!);
+   end = surveyed ? b + 0.115 : level ? start : held !== undefined ? held + 0.18 : height(points.at(-1)!);
   // Each profile segment shares its corners along the span, but keeps
   // independent normals across the kerb, fascia and soffit.
   const outer = width + walk,
@@ -147,7 +151,9 @@ export function westBridges(g: Geography, ground: CameraGround): T.Object3D {
     ? height([a + u * edge, b + v * edge]) - height([a, b])
     : ground.height(a + u * edge, b + v * edge) - ground.height(a, b);
    const blend =
-    level && bank ? 0 : 1 - Math.min(1, Math.abs(d - dist[bank]) / Math.min(banks && walk ? 1 : 8, length / 2));
+    (level || held !== undefined) && bank
+     ? 0
+     : 1 - Math.min(1, Math.abs(d - dist[bank]) / Math.min(banks && walk ? 1 : 8, length / 2));
    // Évole meets a painted sheet, which sits 17 mm above the grid.
    const base =
     banks?.[1] === 43141412 && d === length
@@ -204,6 +210,24 @@ export function westBridges(g: Geography, ground: CameraGround): T.Object3D {
      edges.push(0, 0);
     }
    for (const a of [j, j + 2]) indices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+  }
+  // Close the raised abutment one step inside the span. It hides the walls
+  // of the two footways, which end on the deck's pavements.
+  if (held !== undefined) {
+   const j = positions.length / 3,
+    last = axis.length - 1;
+   for (const [i, f] of [
+    [last, -outer],
+    [last - 1, -outer],
+    [last - 1, outer],
+    [last, outer]
+   ])
+    for (const h of [-depth, -7]) {
+     position(i, f, h);
+     colors.push(0.27, 0.26, 0.24);
+     edges.push(0, 0);
+    }
+   for (const a of [j, j + 2, j + 4]) indices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
   }
  }
  deck(road(43141410), 3.5, 1.42, true, false, [865754582, 43141409]);

@@ -1486,22 +1486,28 @@ existing `rim` has five more points, up to 1.4 m above the survey. They lift the
 downhill edge, so that the street does not lean more than on the coarse ground.
 
 The bridge between Rue des Fahys and the lane (32479120, with its footways
-1376454350 and 1482485275) keeps the height it has on the coarse ground, and the
-new grades stay at least 11 m from its deck. The survey puts the edge of the
-street at 57.0 to 57.4 m, about 2 m above the south end of the deck. With the
-shared deck code, only a grade that touches the deck can raise it. The last 13 m of Rue des Fahys therefore lean
-towards the bridge by up to 18%, and the paths on that side (1314736903 and
-1482453365) come down to the deck on a `rim`. Avenue des Portes-Rouges
+1376454350 and 1482485275) keeps its northern end on the coarse ground. The survey
+puts the street at the southern end at 57.0 to 57.4 m, 2 m above that ground, and a
+grade there would lie less than 10 m from the deck. The link 49695778 therefore
+carries the surveyed level as a `rim`, and `westBridges.ts` ends this one deck at
+that level, on an abutment closed 3 m into the span. The arch of the deck stays
+approximate. It clears the rails by 7.1 m. Rue des Fahys over its last 13 m and the
+paths beside the deck (1314736903 and 1482453365) keep the surveyed level on a
+`rim` too. The coarse bank below them did not change. Avenue des Portes-Rouges
 (173935171) has no grade over its first 90 m, 6 to 10 m from the ground lowered for
 the railway. The graded footway, 5 m to the south and 12 m from that ground,
 levels most of the avenue with it, to within 0.3 m of the survey. A `rim` at the
-surveyed level holds the avenue's northern edge from 16 to 94 m.
+surveyed level holds the avenue from the crossroads to 94 m.
 
 North of the Mulets bridge the lane (32479119) and its side road (109141575)
 shared a corner but not a height: the side road floated up to 2.9 m over the
 junction. Both now follow one `rim`, an even 15.6% ramp from the drawn deck.
 The deck and this ramp stay up to 2.7 m below the survey, because the bridge
 keeps its original grade.
+
+The footway up from the foot of Route des Falaises (355125341) crosses the
+redrawn ground beside that grade. A `rim` at the level of its uphill edge, up to
+0.2 m higher than before, keeps it from leaning.
 
 The footways beside these streets (1482507490, 948721162, 1482453365) have
 points added on their mapped lines and a `rim` at the surveyed level, with a

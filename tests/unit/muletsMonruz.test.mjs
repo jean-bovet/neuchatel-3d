@@ -287,7 +287,7 @@ test('The footways beside these streets are held without a gap or a jump', () =>
  }
 });
 
-test('The bridge from Rue des Fahys keeps its height, its joins and its clearance over the tracks', async () => {
+test('The bridge from Rue des Fahys joins its streets and clears the tracks', async () => {
  const {westBridges} = await load('roads/westBridges'),
   {railBeds, roadOffsets} = await load('roads/rail'),
   {sampleHeight} = await load('data/geography');
@@ -299,23 +299,33 @@ test('The bridge from Rue des Fahys keeps its height, its joins and its clearanc
  indexGrades(roads.map(r => (near.includes(r.id) ? {...r, grade: undefined} : r)));
  const plain = westBridges(geography, {height}).geometry.attributes.position;
  indexGrades(roads);
+ // Without the level of the link the deck falls back to the coarse ground.
+ const link = way(49695778),
+  coarse = westBridges({...geography, roads: roads.map(r => (r === link ? {...r, rim: undefined} : r))}, {height})
+   .geometry.attributes.position;
  const [[ax, az], , [bx, bz]] = way(32479120).points,
   length = Math.hypot(bx - ax, bz - az),
   [ux, uz] = [(bx - ax) / length, (bz - az) / length];
  // Metres from the north end and across.
  const local = (x, z) => [(x - ax) * ux + (z - az) * uz, (x - ax) * uz - (z - az) * ux];
+ const over = ([x, , z]) => {
+  const [s, o] = local(x, z);
+  return s > -2 && s < length + 2 && Math.abs(o) < 5;
+ };
+ // Only this span follows the link. Its raised abutment has eight more corners.
+ const corners = p => Array.from({length: p.count}, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)]);
+ assert.deepEqual(
+  corners(points).filter(p => !over(p)),
+  corners(coarse).filter(p => !over(p))
+ );
+ assert.equal(points.count, coarse.count + 8);
  const deck = [];
  for (let i = 0; i < geometry.index.count; i += 3) {
   const t = [0, 1, 2].map(k => {
    const j = geometry.index.getX(i + k);
    return [points.getX(j), points.getY(j), points.getZ(j)];
   });
-  if (
-   t.every(([x, , z]) => {
-    const [s, o] = local(x, z);
-    return s > -2 && s < length + 2 && Math.abs(o) < 5;
-   })
-  ) {
+  if (t.every(over)) {
    deck.push(t);
    for (const k of [0, 1, 2]) {
     const j = geometry.index.getX(i + k);
@@ -333,20 +343,29 @@ test('The bridge from Rue des Fahys keeps its height, its joins and its clearanc
     return Math.min(u, v, 1 - u - v) < -1e-6 ? [] : [u * a[1] + v * b[1] + (1 - u - v) * c[1]];
    })
    .sort((a, b) => a - b);
- // Both ends follow the street as drawn. The southern one is 2 m below the survey.
- for (const [end, away, step] of [
-  [0, -1, 0.06],
-  [length, 1, 0.2]
+ // Both ends follow the street as drawn. The southern street is held at its
+ // surveyed level, with 6.5 cm more because the hold covers the whole link.
+ assert.equal(link.rim.length, link.points.length);
+ for (const [end, away] of [
+  [0, -1],
+  [length, 1]
  ])
   for (const across of [-2.5, 0, 2.5]) {
    const at = s => [ax + ux * s + uz * across, az + uz * s - ux * across],
     [x, z] = at(end - 0.05 * away),
     [soffit, , top = levels(x, z)[1]] = levels(x, z),
     ground = height(x, z),
-    street = height(...at(end + 0.5 * away)) + 0.115;
-   assert.ok(Math.abs(top - street) < step, `step of ${top - street} at ${end}`);
-   assert.ok(soffit < ground - 0.4 && ground < top, `${soffit} ${ground} ${top}`);
+    street = end ? link.rim[0] + 0.18 : height(...at(end + 0.5 * away)) + 0.115;
+   assert.ok(Math.abs(top - street) < 0.06, `step of ${top - street} at ${end}`);
+   if (!end) assert.ok(soffit < ground - 0.4 && ground < top, `${soffit} ${ground} ${top}`);
   }
+ // The abutment closes the space below the raised end, down into the bank.
+ const foot = corners(points)
+  .filter(p => over(p) && local(p[0], p[2])[0] > length - 5)
+  .sort((a, b) => a[1] - b[1])
+  .slice(0, 4);
+ assert.equal(new Set(foot.map(([x, , z]) => `${x} ${z}`)).size, 4);
+ for (const [x, y, z] of foot) assert.ok(y < height(x, z) - 0.5, `${y} above ${height(x, z)}`);
  let least = Infinity;
  railBeds(geography, {height}, {positions: [], indices: [], colors: [], edges: []}, roadOffsets, (a, b) => {
   for (let t = 0; t <= 1; t += 0.1) {
@@ -357,5 +376,5 @@ test('The bridge from Rue des Fahys keeps its height, its joins and its clearanc
    if (s > 40 && s < 80 && Math.abs(o) < 4.4) least = Math.min(least, levels(x, z)[0] - a.y - t * (b.y - a.y));
   }
  });
- assert.ok(least > 5.5 && least < 6.5, String(least));
+ assert.ok(least > 6.8 && least < 7.4, String(least));
 });
