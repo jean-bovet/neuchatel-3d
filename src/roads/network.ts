@@ -289,7 +289,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  // A sheet follows its ground, a little below the survey. Let a surveyed road
  // come down to that ground with the easing.
  const settle = (w: Way, p: Point) => {
-  if (p.ease && p.rim !== undefined && sheetJoins.has(w.road.id!)) p.rim -= Math.max(0, surface(p) - level(p)) * p.ease;
+  if (!p.ease || p.rim === undefined || !sheetJoins.has(w.road.id!)) return p;
+  // Bel-Air south crosses the edge at a slant: its north side arrives earlier.
+  const south = w.road.id === 33487161 && p.z > -980;
+  p.rim -= Math.max(0, surface(p) - level(p)) * Math.min(1, p.ease * (south ? 1.3 : 1));
   return p;
  };
  function vertex(p: Point, stripe = 0, lift = 0) {
@@ -583,6 +586,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   for (let i = 1; i < samples.length; i++) {
    const p = samples[i - 1],
     q = samples[i];
+   // The ground dips between Avenue de Bellevaux and the south end of Bel-Air.
+   const dip = road.id === 39727171 && !!(p.ease || q.ease);
    if (!usable(p, q)) {
     last = bankRow = -1;
     continue;
@@ -606,7 +611,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     (road.id === 1315428528 && Math.abs(p.x + 682) < 9) ||
     (road.id === 35479273 && Math.abs(p.x - 1070) < 9) ||
     // Rue Martenet beside the end of Chemin-Vieux, which stands 0.4 m higher.
-    (road.id === 44680235 && p.x > -1592)
+    (road.id === 44680235 && p.x > -1592) ||
+    dip
    ) {
     // The first row on Rue Martenet meets the plain section before it without a gap.
     const row = (p: Point, plain = false) => {
@@ -614,8 +620,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      for (let j = 7; j >= -7; j--) {
       const q = side(p, j / 7),
        t = Math.abs(j) / 7;
-      if (plain) {
-       q.level = surface(p) * (1 - t) + surface(flank(p, j)) * t;
+      if (plain || dip) {
+       const chord = surface(p) * (1 - t) + surface(flank(p, j)) * t;
+       // Straight across, then along the ground as the avenue comes down to it.
+       q.level = plain ? chord : chord + (level(q) - chord) * (p.ease ?? 0);
        q.rim = undefined;
       }
       vertex(q, paint ? -10 + (w.width * j) / 7 : 0, hillside ? lift : 0);

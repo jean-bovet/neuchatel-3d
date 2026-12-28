@@ -116,6 +116,13 @@ test('Bel-Air south comes down to the ground on a cross slope', () => {
  assert.ok(high < 0.15, `Its downhill edge climbs to ${high} m at once`);
 });
 
+test('Avenue de Bellevaux follows the dip beside Bel-Air where it meets the sheet', () => {
+ // A hollow 10 cm deep between the middle and the south edge of the avenue.
+ const height = (x, z) => ground - 0.1 * Math.max(0, 1 - Math.hypot(x - 1312.9, z + 922.7) / 1.4);
+ const [low, high] = range(drawn(39727171, {}, height), [1312.9, -922.7], 0, 0.8);
+ assert.ok(low > 0.02 && high < 0.05, `It stands ${low} to ${high} m above the hollow`);
+});
+
 test('The other joins of Avenue de Bellevaux keep their height', () => {
  const rows = drawn(39727171);
  for (const at of [
