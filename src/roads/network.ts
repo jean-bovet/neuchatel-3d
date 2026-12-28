@@ -293,6 +293,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // The Stand footpath continues straight from the end of the service
   // lane. A junction setback here leaves 1.7 m of grass between them.
   if (arms.length === 1 && first.way.road.id === 1589182577 && first.at === 0) continue;
+  // The steps below the garden wall run along the edge of the yard of
+  // Belleroche. A setback of half its width would swallow them.
+  if (arms.length === 1 && first.way.road.id === 386334777) continue;
   radii.set(key, Math.max(...arms.map(a => a.way.width)));
   if (arms.length < 2 || (arms.length === 2 && arms[0].way === arms[1].way)) continue;
   // A portal split on a bend is still one street. Use the same mitre on
@@ -396,6 +399,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   if (road.id === 32795606) {
    breaks.add(6);
    w.cuts[1].push([0, 6]);
+  }
+  // The yard of Belleroche is open to the lane on the ledge.
+  if (road.id === 386334777) {
+   breaks.add(2.8);
+   for (const cuts of w.cuts) cuts.push([2.8, dist.at(-1)!]);
   }
   // The bank above Maujobia creases between two sections here.
   if (road.id === 44680663) breaks.add(321);

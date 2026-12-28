@@ -140,24 +140,37 @@ test('the way from Belleroche to Bel-Air is held at its surveyed level', () => {
  }
 });
 
-test('the lane above Rue de la Pierre-à-Mazel sags as the survey does', () => {
+test('the lane above Rue de la Pierre-à-Mazel follows the survey from its level mouth', () => {
  const {points, rim} = roads.find(r => r.id === 43860911);
- assert.equal(rim.length, points.length);
- const at = d => {
-  for (let i = 1; ; i++) {
-   const l = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-   if (d <= l) return rim[i - 1] + (d / l) * (rim[i] - rim[i - 1]);
-   d -= l;
-  }
- };
- for (const [d, height] of [
-  [8, 8.18],
-  [16, 7.33],
-  [24, 6.7],
-  [32, 6.12],
-  [40, 5.6],
-  [48, 5.2],
-  [56, 4.78]
- ])
-  assert.ok(Math.abs(at(d) - height) < 0.12, `${d} m: ${at(d)}`);
+ // Heights at the points would lift its asphalt over the street it leaves.
+ assert.equal(rim, undefined);
+ const [, [x, z], [u, v]] = points,
+  l = Math.hypot(u - x, v - z),
+  head = Math.hypot(x - points[0][0], z - points[0][1]);
+ check([
+  [points[0], [0.9, -0.43], 8.65, 7],
+  ...[
+   [8, 8.18],
+   [16, 7.33],
+   [24, 6.7],
+   [32, 6.12],
+   [40, 5.6],
+   [48, 5.2],
+   [56, 4.78]
+  ].map(([d, height]) => {
+   const s = (d - head) / l;
+   return [[x + s * (u - x), z + s * (v - z)], [0.915, -0.404], height, 7];
+  })
+ ]);
+});
+
+test('the yard of Belleroche is level and open to the lane on the ledge', () => {
+ const yard = roads.find(r => r.id === 386334777),
+  lane = roads.find(r => r.id === 386334774),
+  steps = roads.find(r => r.id === 386334776);
+ assert.equal(yard.width, 11);
+ for (const h of yard.rim) assert.ok(Math.abs(h - 45.2) <= 0.1);
+ assert.ok(Math.abs(yard.rim.at(-1) - lane.rim[0]) < 0.05);
+ // The steps stand on it, clear of its asphalt.
+ for (const h of steps.rim) assert.ok(h - yard.rim[0] > 0.05 && h - yard.rim[0] < 0.25);
 });

@@ -1409,12 +1409,17 @@ lines are from © OpenStreetMap contributors (ODbL).
   the steps 386334772 carry heights at their points (`rim`), which hold them over
   the 5 m grid. The garden ends at a wall about 3.6 m high. How the footway comes
   down it is not mapped: the last 4.8 m are drawn as a slope, an approximation.
-  The 25 risers of 386334772 are inferred, on an even bed up to 1 m below the
+  The 25 risers of 386334772 are inferred, on an even bed up to 1.2 m below the
   survey, which ends at the drawn level of the lane. Its two points are listed
   from the lower end. The bank above 386334778 is up to 4 m lower than surveyed
   beside the stairs, because the grid cannot hold a wall there.
-- The lane Pierre à Mazel (43860911) had one straight slope between its ends, up
-  to 0.8 m above the ground. Five points on its line now carry surveyed heights.
+- Below that wall the survey shows one level yard, 45.1 to 45.5 m, from the lane on
+  the ledge to the wall, and the aerial image shows asphalt without a kerb. The
+  stub 386334777 is drawn 11 m wide there, without a pavement. The width is an
+  approximation: the yard is a little larger to the north and east.
+- The lane Pierre à Mazel (43860911) carried heights (`rim`) on one straight slope,
+  up to 0.8 m above the ground. Its grade alone holds it now. The grade starts at
+  3.5 m, because the mouth is level in the survey.
 - Rue de la Pierre-à-Mazel (39265654) and both its footways are flat in the
   survey, within 15 cm of 4.45 m above the origin. The 20 m grid had raised two
   humps, up to 1.1 m on the street and 2.1 m on the north footway. One run at

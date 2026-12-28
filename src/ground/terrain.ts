@@ -520,9 +520,11 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    const head =
     road.id === 1239579700 || (road.id === 1239579699 && from[0] === -302.96)
      ? 1.3
-     : walking
-       ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0))
-       : 0;
+     : road.id === 386334772 || road.id === 386334776
+       ? -0.6 // Over the outside of the bend at each end of the garden footway.
+       : walking
+         ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0))
+         : 0;
    // At Cadolles the drive ends against the walk at a 25° angle.
    // Tuck the metre-wide half of the walk 0.5 m under the asphalt
    // to cover the triangular gap on the outside of the bend.
