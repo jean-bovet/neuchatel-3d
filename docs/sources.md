@@ -1493,7 +1493,7 @@ carries the surveyed level as a `rim`, and `westBridges.ts` ends this one deck a
 that level, on an abutment closed 3 m into the span. The arch of the deck stays
 approximate. It clears the rails by 7.1 m. Rue des Fahys over its last 13 m and the
 paths beside the deck (1314736903 and 1482453365) keep the surveyed level on a
-`rim` too. The coarse bank below them did not change. Avenue des Portes-Rouges
+`rim` too. The bank below them keeps the coarse ground. Avenue des Portes-Rouges
 (173935171) has no grade over its first 90 m, 6 to 10 m from the ground lowered for
 the railway. The graded footway, 5 m to the south and 12 m from that ground,
 levels most of the avenue with it, to within 0.3 m of the survey. A `rim` at the
