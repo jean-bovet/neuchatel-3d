@@ -1798,6 +1798,70 @@ it lifted the street by up to 0.6 m, and the ground now carries it there.
 Up to there the road remains up to 1.7 m above the survey. The first 20 m of
 36136021 lie in the Grise-Pierre insert, which ignores street grades. Where
 it ends, at local x = −1430, the lane still tilts by up to 17%.
+The streets around that lane and at Monruz carry more surveyed 10 m grades,
+medians of swissALTI3D 2021 at 0.5 m (© swisstopo): Rue Matthias-Hipp
+(47279782) to 96 m and from 234 m, Rue de Monruz (1252325151 whole, 43145600
+from 140 m), Route des Falaises (56129657) from its start, the drive at
+Nid-du-Crô (344843975) to its end, Rue des Fahys (26211760) from 864 to 904 m, the
+footway beside Avenue des Portes-Rouges (1482503775) over its first 90 m, and
+Chemin des Mulets (32479115) over its first 190 m. The steps up from Rue des
+Fahys (109141993) are graded from 20 m to a level foot 1.3 m before the footway
+they meet, where the bank had covered them by up to 17 cm. The level strips (`shelf`,
+1.5 to 8.4 m) are approximations that carry the kerbs. A grade redraws every
+20 m square within its reach, for the neighbours too. Matthias-Hipp therefore
+stops at 96 m, 0.4 m above the survey to ease the way back, so that the ground
+under Rue Frédéric-Carl-de-Marval (37300260) stays as it was to 223 m, and starts
+again at 234 m, clear of the squares cut open for its passage under the railway
+(`hippCut`). Between them it keeps the coarse ground, up to 2.1 m above the
+survey. A narrower strip from 106 to 116 m spared Marval as well, but let the
+bank through the uphill pavement. Two places on Rue
+des Fahys (380 to 406 m and 596 to 601 m) stay as they are for the same reason,
+up to 0.4 m off. From 96 to 112 m, where the grade of Matthias-Hipp ends, its
+existing `rim` has five more points, up to 1.4 m above the survey. They lift the
+downhill edge, so that the street does not lean more than on the coarse ground.
+
+The bridge between Rue des Fahys and the lane (32479120, with its footways
+1376454350 and 1482485275) keeps its northern end on the coarse ground. The survey
+puts the street at the southern end at 57.0 to 57.4 m, 2 m above that ground, and a
+grade there would lie less than 10 m from the deck. The link 49695778 therefore
+carries the surveyed level as a `rim`, and `westBridges.ts` ends this one deck at
+that level, on an abutment closed 3 m into the span. The arch of the deck stays
+approximate. It clears the rails by 7.1 m. Rue des Fahys over its last 13 m and the
+paths beside the deck (1314736903 and 1482453365) keep the surveyed level on a
+`rim` too. The bank below them keeps the coarse ground. Avenue des Portes-Rouges
+(173935171) has no grade over its first 90 m, 6 to 10 m from the ground lowered for
+the railway. The graded footway, 5 m to the south and 12 m from that ground,
+levels most of the avenue with it, to within 0.3 m of the survey. A `rim` at the
+surveyed level holds the avenue from the crossroads to 94 m.
+
+North of the Mulets bridge the lane (32479119) and its side road (109141575)
+shared a corner but not a height: the side road floated up to 2.9 m over the
+junction. Both now follow one `rim`, an even 15.6% ramp from the drawn deck.
+The deck and this ramp stay up to 2.7 m below the survey, because the bridge
+keeps its original grade.
+
+The footway up from the foot of Route des Falaises (355125341) crosses the
+redrawn ground beside that grade. A `rim` at the level of its uphill edge, up to
+0.2 m higher than before, keeps it from leaning.
+
+The footways beside these streets (1482507490, 948721162, 1482453365) have
+points added on their mapped lines and a `rim` at the surveyed level, with a
+stone face below. Beside Monruz the survey shows a wall there, 3 to 7 m high.
+Footway 1482507490 takes the level of the lane instead over its first 75 m, by
+the low bridge deck, from 197 to 222 m, where the survey on its line catches the
+garden bank, and from 326 to 350 m, at the top of the steps. From 188 to 206 m,
+near local (2088, −1405), its `rim` is raised over the drawn bank that had
+covered it by up to 23 cm, to at most 0.4 m above the survey. The short footway
+to the steps beside Monruz (1549646047) has a `rim` that slopes from this wall
+top to the steps. The steps themselves (1549646046) stay on the coarse ground,
+up to 3 m above the survey. Rue des Fahys (366 to 416 m) and the footway beside it
+(974405033, 120 to 185 m) have points added every 2 m on their mapped lines, so
+that the paving no longer shows through the asphalt. The path at the
+Falaises roundabout (1042593817) has a low `rim` just over the drawn ground and
+stays up to 2.2 m below the survey, which shows a wall beside the street. The
+lane (32479115) takes no `rim`: the bridge deck would follow it. The steps from
+Monruz to Mulets (1137849926) and the short footway at the roundabout (39727089)
+are graded whole.
 
 At the eastern roundabout of Route des Gouttes d’Or, near local (2715, −1722),
 the 20 m grid stood up to 2.5 m above the survey. The ring, its four arms and
@@ -1856,9 +1920,10 @@ link is 0.4 m above the survey where its grade starts, to meet the old
 ground, and samples its crown like the other littoral ways.
 
 Rue Frédéric-Carl-de-Marval (37300260) is graded from 296 m to its end only.
-Between 129 and 205 m it runs 5 to 10 m from the railway and stays on the coarse
-ground, up to 1.7 m off the survey. Every grade tried on 1589598870 buried or
-tilted one of the two streets.
+Between 130 and 251 m it runs 5 to 10 m from the main line and stays on the
+coarse ground: up to 1.7 m off the survey to 205 m, and up to 1.0 m above it
+between 206 and 246 m (5.8 to 9.4 m from the track, median 0.2 m). Every grade
+tried on 1589598870 buried or tilted one of the two streets.
 
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys

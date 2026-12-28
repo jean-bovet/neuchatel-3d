@@ -410,8 +410,12 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    slices[x + z * columns].push(a, faces[i + 1], faces[i + 2]);
   }
   const at = new Uint32Array(count);
-  while (slices.length) {
-   const indices = slices.splice(0, strips).flat();
+  for (let tileIndex = 0; slices.length; tileIndex++) {
+   // The western shore has many more surveyed points than the lake beside it.
+   // Share the first 50 strips of that row unequally so both tiles fit 16-bit
+   // indices, keeping triangle order, normals and the number of draws intact.
+   const width = !core && tileIndex === 8 ? 19 : !core && tileIndex === 9 ? 31 : strips;
+   const indices = slices.splice(0, width).flat();
    if (!indices.length) continue;
    const tile = new THREE.BufferGeometry(),
     own: number[] = [];
