@@ -1,4 +1,5 @@
 [
+ {"id":"falaisesroad","area":"town","name":"Route des Falaises","eye":[2138.5,15.5,-1132],"target":[2143,12.3,-1153],"fov":50,"hour":14},
  {"id":"bellevauxjoin","area":"town","name":"Avenue de Bellevaux","eye":[1322,34.5,-931.9],"target":[1312.82,31.3,-925.86],"fov":50,"hour":14},
  {"id":"tunnelsstreet","area":"town","name":"Rue des Tunnels","eye":[-1432,74,183.6],"target":[-1396,71.7,184.3],"fov":50,"hour":14},
  {"id":"battieuxjoin","area":"town","name":"Rue des Battieux","eye":[-1980.6,35.6,819.5],"target":[-1973.5,32.4,827],"fov":50,"hour":14},

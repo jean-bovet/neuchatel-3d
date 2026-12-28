@@ -2006,6 +2006,21 @@ lane (32479115) takes no `rim`: the bridge deck would follow it. The steps from
 Monruz to Mulets (1137849926) and the short footway at the roundabout (39727089)
 are graded whole.
 
+Route des Falaises (43145602) also carries surveyed heights from 26 to 156 m,
+10.1 to 10.5 m, medians of swissALTI3D 2021 at 2 m, tile 2563-1205
+(© swisstopo). The 20 m grid had lifted it by up to 2.8 m and leaned it by up to
+31%. It runs there on the covered westbound motorway (137361923), whose drawn
+ceiling lies at 5.3 m, and stays 10 m clear of the open cutting and its portal.
+The 4.9 m level strip (`shelf`) is an approximation that carries the pavements
+and keeps the bank beside that portal almost still. The mapped footway
+on the lake side (1543969455) has a `rim` from 51 m to its end, which holds
+the paving about 8 cm below the drawn pavement beside it, just under the edge of
+the asphalt. It is up to 0.2 m above the survey, which shows a wall there. The footway below Rue des Saars (948721162) has one from
+1085 to 1209 m, within 0.2 m of the survey. The side road (420579892) crosses
+the cover of the portal and has no grade. Its `rim`, 5 to 20 cm below the survey
+after the mouth, eases down to the coarse ground from 16 to 38 m. That ground stays
+up to 0.9 m below the survey. The stone faces below all three are approximations.
+
 At the eastern roundabout of Route des Gouttes d’Or, near local (2715, −1722),
 the 20 m grid stood up to 2.5 m above the survey. The ring, its four arms and
 both carriageways west of it carry street grades, as does 40 m of the cycle
