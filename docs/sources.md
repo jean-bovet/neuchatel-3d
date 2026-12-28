@@ -1591,7 +1591,9 @@ there. The turning lane starts in the plane of the asphalt it leaves. The
 length of the slopes, that plane and the level strip of 2 m on either side are
 approximations. On Rue du Suchiez the sheet now levels the ground up to 2 m
 from its edge, not 10 m: its south side had sagged by up to 42 cm below the
-survey, towards the lower pavement.
+survey, towards the lower pavement. Between the two lanes the ground lies up to
+24 cm below their edges. A plain face closes both sides of that point (`edges` in
+`raisedWalks.ts`). It is fitted to the drawn asphalt, not measured.
 
 Place de l'Escargot is a named area in the official street directory (©
 swisstopo). Its outline runs from local (−2145, 107) to (−2086, 138) and
@@ -2208,7 +2210,10 @@ Above the lane no mapped way carries the level of the gardens. A line 3.6 m
 from it (`terrace` in `streetGrades.ts`) holds them at 22.4 m, falling to
 21.2 m at the junction. In the survey they stand up to 1.2 m higher
 behind a second, low wall, which is not drawn. The finish of the wall is
-an approximation. The lake-side footway of Rue Martenet (1541238799) carries the
+an approximation. Past the end of the wall the edge of the lane still stands up to
+45 cm over Rue Martenet, falling to 8 cm over 5 m. A plain face without a coping
+closes it (`edges` in `raisedWalks.ts`). It is fitted to the drawn asphalt, not
+measured, and the difference in height stays. The lake-side footway of Rue Martenet (1541238799) carries the
 surveyed grade of the street over its first 48 m, with a strip of 2.6 m.
 
 Rue de Tivoli (30573024) carries one surveyed grade from 20 to 240 m, in place
