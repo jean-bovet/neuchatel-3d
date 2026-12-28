@@ -1111,6 +1111,24 @@ ground along it, about 5 cm lower, and hold both edges level above the steep
 bank. All three points lie within 1 cm of the mapped lines (© OpenStreetMap
 contributors, ODbL).
 
+The footway 86922715 runs from the yard at local (−1955, 217) to Chemin des
+Péreuses along the top of a retaining wall, 4 to 5 m above a car park. It is a
+concrete walkway about 2 m wide that overhangs the wall. The bare-earth
+swissALTI3D leaves it out, so its grade had sampled the wall face, up to
+3.4 m too low. Its levels are read from the 2025 swissSURFACE3D point cloud
+(tile 2559-1204, © swisstopo), every 2.5 m: 96.9 m above the origin at the
+yard, 95.3 m at the bend, 94.0 m at the street. They are held at its six mapped
+points by a `rim`, straight between them, within 0.2 m of the points measured.
+A footway with a `rim` never sinks below it, and has a stone face down to the
+bank on both sides (`raisedWalks.ts`). The 2.9 m grid cannot hold the wall, so
+the ground under the walkway is a plain bank, the uphill side is up to 2 m too low
+and the faces are approximations. The railing is not modelled.
+The service lane below it (86922712) has a level strip of 5 m (`shelf`), and
+the street above (86914135) follows the median of the 2021 swissALTI3D 0.5 m
+tile 2559-1204 within 2 m of the line from 10 m on, with a strip of 3 m. Both
+strips are approximations. One point was added on the line of that street at
+(−1962.72, 242.36), within 1 cm of it (© OpenStreetMap contributors, ODbL).
+
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
 steps 993401086 and 31741503 and the footways 993401085 and 31741504 (©
