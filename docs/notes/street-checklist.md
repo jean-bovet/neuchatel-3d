@@ -301,7 +301,7 @@ also extend beyond the extract.
 - [x] Rue de l'Orangerie · 2000 Neuchâtel · 1 mapped · Checked clearance between the two building fronts.
 - [x] Rue de l'Oratoire · 2000 Neuchâtel · 1 mapped · Supported the lane at the junction.
 - [x] Rue de l'Oriette · 2000 Neuchâtel · 1 mapped · Checked the Godet junction and crossing.
-- [x] Rue de l'Orée · 2000 Neuchâtel · 5 mapped · Followed the survey on the long section. The two eastern sections and the 139 m link follow it too, 0.4 m off at most (2.9 m before, with a kink of 54% on the link). Left: the footway beside the link and at the fork with Rue de Sainte-Hélène (1482503773) is partly under the ground, and two paths leave the street steeply at local (1790, −1510) and (2110, −1755).
+- [x] Rue de l'Orée · 2000 Neuchâtel · 5 mapped · Followed the survey on the long section. The two eastern sections and the 139 m link follow it too, 0.4 m off at most (2.9 m before, with a kink of 54% on the link). The footway beside the link and at the fork with Rue de Sainte-Hélène (1482503773) is clear of the ground (1,753 samples before, up to 37 cm), and so are the three paths that leave the street. Left: the paths meet the kerb up to 1.1 m below the survey, above a stone face.
 - [x] Rue de la Balance · 2000 Neuchâtel · 2 mapped · Checked the join at Godet and the pedestrian crossing.
 - [x] Rue de la Cassarde · 2000 Neuchâtel · 1 mapped · Supported the downhill edge.
 - [x] Rue de la Chapelle · 2034 Peseux · 3 mapped · Aligned the approach at Rue des Coteaux.

@@ -893,14 +893,21 @@ and 373752973 has five more points with a rim, set on its mapped line where the
 straight rim ran above a hollow. The service road 1589598880 is graded over its
 whole length.
 
-Where a path or lane joins these streets, the street sets the level. The runs of
-236115086 and 236115087 start 27 m and 4 m from Rue de l’Orée, and the last
-run of 45067958 ends beside its kerb, with points added every 1.2 m. The ground
-between is an approximation: 236115086 lies up to 2.2 m below the survey 20 m
-from the street, and 45067958 up to 2.7 m off it at its end. The
+Where a path joins these streets the hillside is steeper than the ground grid
+can draw beside a level kerb. Paths 236115086 (7 to 27 m), 1236015864 (8 to
+38 m) and 45067958 (from 1,396 m) and footway 1482503773 (882 to 907 m and
+1,366 to 1,430 m) therefore have a strip of their own, 1.2 to 1.5 m to each side
+(`shelf`), and points added every 0.6 to 2 m on their mapped lines. All but
+1236015864 also carry a `rim`, which holds both edges of the paving at that
+level with a stone face below; a rim of 0 means none. The faces are an
+approximation of the banks and walls there. The rims end before the kerbs. The
+paths run down to the kerb earlier than in the survey: up to 0.5 m below it on
+236115086, 0.75 m on 1236015864 and 1.1 m on 45067958. Track 236115087 starts
+4 m from the street and lies up to 1.2 m off the survey over its first 20 m. The
 pavement of the avenue (1482453365) carries one more run of 70 m, with a 2 m
-`shelf`, after the 80 m described below for Chemin de la Favarge. Chemin des Cibleries (32736203) has a 3.8 m `shelf` to keep its
-strip off the footway of the link.
+`shelf`, after the 80 m described below for Chemin de la Favarge.
+Chemin des Cibleries (32736203) has a 3.8 m `shelf` and Rue de Sainte-Hélène (32046758)
+a 4.4 m one to keep their strips off the paths beside them.
 
 The same process follows Chemin de Maujobia (44680663), Chemin Henri-Spinner
 (39529525) and Chemin de la Source (36769820), in that order. The fine

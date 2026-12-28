@@ -104,3 +104,80 @@ test('Marval keeps clear of the railway until its last bend', () => {
  assert.equal(grade[0][0], 296);
  assert.ok(length(points) - grade[0][0] < 40);
 });
+
+// Samples every 25 cm along part of a way: distance, place, direction, segment and share of it.
+function* along(points, from, to) {
+ let start = 0;
+ for (let i = 1; i < points.length; i++) {
+  const [x, z] = points[i - 1],
+   dx = points[i][0] - x,
+   dz = points[i][1] - z,
+   l = Math.hypot(dx, dz);
+  for (let s = 0; s < l; s += 0.25)
+   if (start + s >= from && start + s <= to)
+    yield {d: start + s, x: x + (dx * s) / l, z: z + (dz * s) / l, nx: -dz / l, nz: dx / l, i, t: s / l};
+  start += l;
+ }
+}
+
+test('Paths beside these streets never lie under the ground', () => {
+ // Way, stretch in metres and half its paved width. The paving lies 10 cm
+ // above the higher of the ground and the rim at each edge.
+ for (const [id, from, to, half] of [
+  [236115086, 8, 26, 0.68],
+  [45067958, 1387, 1433, 0.68],
+  [1482503773, 883, 906, 0.8],
+  [1482503773, 1367, 1428, 0.8]
+ ]) {
+  const {points, rim} = way(id);
+  for (const {d, x, z, nx, nz, i, t} of along(points, from, to))
+   for (const coarse of [-2, 2]) {
+    const level = rim[i - 1] + t * (rim[i] - rim[i - 1]);
+    for (const side of [-half, -half / 2, 0, half / 2, half]) {
+     const ground = graded(x + side * nx, z + side * nz, level + coarse);
+     assert.ok(ground < level + 0.1, `${id} at ${d.toFixed(1)} m: ground ${ground}, rim ${level}`);
+    }
+   }
+ }
+});
+
+test('Those paths keep to the survey and are level across', () => {
+ // Way, distance and surveyed height, then the largest difference allowed.
+ // The trail and the path run down early to pass clear of the kerb.
+ for (const [id, at, height, margin] of [
+  [236115086, 10, 87.66, 0.35],
+  [236115086, 17, 89.62, 0.75],
+  [236115086, 24, 90.58, 0.2],
+  [1236015864, 12, 86.92, 0.45],
+  [1236015864, 20, 89.84, 0.65],
+  [1236015864, 30, 92.65, 0.2],
+  [45067958, 1391, 92.48, 0.2],
+  [45067958, 1400, 91.32, 0.2],
+  [45067958, 1409, 90.38, 0.6],
+  [1482503773, 885, 87.08, 0.2],
+  [1482503773, 895, 87.14, 0.2],
+  [1482503773, 905, 87.18, 0.2],
+  [1482503773, 1385, 85.56, 0.2],
+  [1482503773, 1410, 85.08, 0.2],
+  [1482503773, 1420, 84.79, 0.2]
+ ]) {
+  const [{x, z, nx, nz}] = along(way(id).points, at, at + 0.3),
+   level = s => graded(x + s * nx, z + s * nz, height);
+  assert.ok(Math.abs(level(0) - height) < margin, `${id} at ${at} m: ${level(0)} for ${height}`);
+  assert.ok(Math.abs(level(0.6) - level(-0.6)) < 0.3, `${id} at ${at} m: tilt ${level(0.6) - level(-0.6)}`);
+ }
+});
+
+test('The rims of those paths end before the asphalt they meet', () => {
+ const {points, rim} = way(1482503773);
+ const paved = [];
+ for (const {d, i} of along(points, 0, length(points))) if (rim[i - 1] && rim[i]) paved.push(d);
+ assert.ok(paved.every(d => (d > 881 && d < 908) || (d > 1365 && d < 1431)));
+ // The trail ends at the kerb of Orée, 1434 m along it.
+ const trail = way(45067958);
+ assert.ok(length(trail.points.slice(0, trail.rim.length)) < 1434.5);
+});
+
+test('Way 1589598870 of Marval keeps the coarse ground', () => {
+ assert.equal(way(1589598870).grade, undefined);
+});
