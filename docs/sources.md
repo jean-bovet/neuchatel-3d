@@ -2006,7 +2006,15 @@ carries the surveyed level as a `rim`, and `westBridges.ts` ends this one deck a
 that level, on an abutment closed 3 m into the span. The arch of the deck stays
 approximate. It clears the rails by 7.1 m. Rue des Fahys over its last 13 m and the
 paths beside the deck (1314736903 and 1482453365) keep the surveyed level on a
-`rim` too. The bank below them keeps the coarse ground. Avenue des Portes-Rouges
+`rim` too. The bank below them keeps the coarse ground. Their last levels are
+eased, by up to 0.22 m, to meet the dropped kerbs of the crossings and the deck.
+The western path rises to within 7 cm of the pavement of the deck. The eastern
+one overlaps the asphalt of the deck by up to 0.9 m, so it stays under it and
+leaves a kerb of 15 cm. `raisedWalks.ts` sinks the coping of both paths under the
+paving where they open on to the street pavement, and widens it to a slab over a
+hole behind the rounded corner. The shape of this paving is approximate. The
+crossing pieces 1443063593 and 1443063594 lie under the deck and the asphalt. The
+survey under them reads the railway cutting, not the street. Avenue des Portes-Rouges
 (173935171) has no grade over its first 90 m, 6 to 10 m from the ground lowered for
 the railway. The graded footway, 5 m to the south and 12 m from that ground,
 levels most of the avenue with it, to within 0.3 m of the survey. A `rim` at the

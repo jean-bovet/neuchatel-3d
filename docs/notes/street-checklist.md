@@ -343,7 +343,7 @@ also extend beyond the extract.
 - [x] Rue des Deurres · 2000 Neuchâtel, 2034 Peseux · 3 mapped · Followed the survey past the side street.
 - [x] Rue des Draizes · 2000 Neuchâtel · 3 mapped · Cleared both lanes at the Vauseyon approach. Levelled the west end, where the ground lay up to 12 cm above the asphalt beside the crossing at (−2300, 173). Levelled 60 m beside Rue du Suchiez, up to 1.1 m too high and tilted by 24%, with the pavement on its lake side.
 - [ ] Rue des Epancheurs · 2000 Neuchâtel · 2 mapped
-- [x] Rue des Fahys · 2000 Neuchâtel · 2 mapped · Smoothed the eastern section. Set the street on the survey to its end by the Mulets bridge (buried by up to 13 cm before) and raised that end of the bridge by 2 m to meet it, cleared the steps above it (up to 17 cm) and the pale paving on the asphalt at 366 to 416 m. Left: two pieces up to 0.4 m off, 8 to 10 m from the railway.
+- [x] Rue des Fahys · 2000 Neuchâtel · 2 mapped · Smoothed the eastern section. Set the street on the survey to its end by the Mulets bridge (buried by up to 13 cm before) and raised that end of the bridge by 2 m to meet it, cleared the stone strips and closed a hole in the two pavements there, cleared the steps above it (up to 17 cm) and the pale paving on the asphalt at 366 to 416 m. Left: two pieces up to 0.4 m off, 8 to 10 m from the railway, and a low strip along the footway beside Portes-Rouges, from 14 to about 60 m east of the bridge.
 - [ ] Rue des Fausses-Brayes · 2000 Neuchâtel · 4 mapped
 - [ ] Rue des Granges · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue des Guches · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.

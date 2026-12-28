@@ -378,3 +378,55 @@ test('The bridge from Rue des Fahys joins its streets and clears the tracks', as
  });
  assert.ok(least > 6.8 && least < 7.4, String(least));
 });
+
+test('The pavements south of the bridge from Rue des Fahys are open on the street side', async () => {
+ const {walkBanks} = await load('roads/raisedWalks'),
+  {roadOffsets} = await load('roads/rail'),
+  {pathStyle} = await load('roads/paths'),
+  {sampleHeight} = await load('data/geography');
+ const ground = {height: (x, z) => graded(x, z, sampleHeight(geography, x, z))};
+ // Two pieces of street coping: one across the western path, one farther along the avenue.
+ const across = [
+   [1590.85, -1281.4, 57, 0, 0.4, 0.9, 1],
+   [1593.77, -1282.71, 57, 3, 0.4, 0.9, 1]
+  ],
+  beyond = across.map(([x, ...rest]) => [x + 30, ...rest]);
+ const banks = [...across, ...beyond];
+ walkBanks({roads: [way(1314736903), way(1482453365)]}, ground, banks, pathStyle, roadOffsets);
+ assert.ok(!banks.includes(across[0]) && banks.includes(beyond[0]) && banks.includes(beyond[1]));
+ // Way, node from which the street side is open, side of the street seen along the way.
+ for (const [id, open, street] of [
+  [1314736903, 24, -1],
+  [1482453365, 60, 1]
+ ]) {
+  const {points, rim} = way(id),
+   legs = {street: 0, outer: 0};
+  for (let i = open + 1; i < points.length; i++) {
+   const [[ax, az], [bx, bz]] = [points[i - 1], points[i]],
+    dx = bx - ax,
+    dz = bz - az,
+    run = Math.hypot(dx, dz);
+   assert.ok(Math.abs(rim[i] - rim[i - 1]) / run < 0.13, `${id}, leg ${i} is too steep`);
+   for (let k = 4; k < banks.length; k += 2) {
+    const [a, b] = [banks[k], banks[k + 1]],
+     x = (a[0] + b[0]) / 2 - ax,
+     z = (a[1] + b[1]) / 2 - az,
+     t = (x * dx + z * dz) / run ** 2,
+     side = (dx * z - dz * x) / run;
+    if (t < 0 || t > 1 || Math.abs(side) > 1.3) continue;
+    // The top of a coping against the paving, which lies 10 cm over the rim.
+    const proud = (a[2] + b[2]) / 2 + 0.08 - (rim[i - 1] + t * (rim[i] - rim[i - 1]) + 0.1);
+    if (Math.sign(side) === street) {
+     legs.street++;
+     assert.ok(proud < 0, `${id}, leg ${i}: ${proud} over the path`);
+     assert.ok(Math.max(a[6], b[6]) < 0.5, 'a shared corner would rise');
+    } else {
+     // The coping above the railway stays, with its face down to the bank.
+     legs.outer++;
+     assert.ok(proud > 0.05 && Math.max(a[6], b[6]) > 0.8, `${id}, leg ${i}: ${proud}`);
+    }
+   }
+  }
+  assert.ok(legs.street > 1 && legs.outer > 1, JSON.stringify(legs));
+ }
+});
