@@ -1004,6 +1004,22 @@ runs can list one shelf for each (`null` keeps the usual width). District insets
 same grades over their own survey. Joining streets are graded until they meet
 the old ground within about 35 cm.
 
+Rue de la Dîme, Rue des Berthoudes, Rue du Vully, Vy-d'Etra and Rue des
+Vignolants were checked against swissALTI3D 2021 (0.5 m tiles 2563-1206 and
+2564-1206, © swisstopo) and SWISSIMAGE. Beside the railway Rue de la Dîme
+(37210695) carried one raised height at each end, so the asphalt crossed its
+dip as a ramp up to 4 m too high. It now has a grade over its whole length and
+a height every 10 m. Its upper part (1250273052) and Rue du Vully (40188661)
+are graded to their ends, Rue des Berthoudes (37139675) from 560 m, and the
+service lane 48753577 over its length, to meet the lowered street. Vy-d'Etra
+(307763123) and Rue des Vignolants (51572427) already had surveyed ground;
+heights every 10 m on their first long straight stop the raised profile from
+lifting the asphalt off it. The added points are on the mapped lines to within
+1 cm. At the edge of the model Rue de la Dîme (375148978) is level across up
+to 70 m, 11 m from the edge. From 30 m it is lowered step by step, by 1.0 m at
+70 m, to meet the ground of the region. That descent and the three points
+added to Rue des Theyers (1058486290) are approximations.
+
 A run stops at least 9 m from the edge of the model, the reach of its
 level strip and bank, so the edge keeps the heights that the regional
 ground meets. The last metres of a track that leaves the model keep the
