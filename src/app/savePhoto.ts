@@ -56,7 +56,7 @@ export function savePhoto(
     }
    };
    credit(
-    `© swisstopo · ${t('© OpenStreetMap contributors')} · ${t('Sky: Poly Haven')} (CC0) · ${t('Château frieze adapted from Gabd')}, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)`,
+    `© swisstopo · Source: FOEN / BAFU, Forest mix rate NFI · ${t('© OpenStreetMap contributors')} · ${t('Sky: Poly Haven')} (CC0) · ${t('Château frieze adapted from Gabd')}, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)`,
     22
    );
    ctx.font = '13px sans-serif';

@@ -18,7 +18,8 @@ export function setSeason(group: T.Object3D | undefined, date: string) {
   if (!['Terrace foliage', 'Deciduous trees', 'Vine foliage'].includes(mesh.name)) return;
   const base = original.get(mesh) ?? new Float32Array(mesh.instanceColor.array);
   original.set(mesh, base);
-  for (let i = 0; i < mesh.count; i++) {
+  const seasonalCount = mesh.userData.seasonalCount ?? mesh.count;
+  for (let i = 0; i < seasonalCount; i++) {
    mesh.getMatrixAt(i, matrix);
    const v = 0.5 + 0.5 * Math.sin(matrix.elements[12] * 0.49 + matrix.elements[14] * 0.37);
    color.fromArray(base, i * 3);
