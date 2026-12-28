@@ -880,7 +880,27 @@ contributors’ centrelines. It favours a level 5 m cross section, limits vertex
 movement to 5 m and penalises changes around other ways. Residual cross slopes
 are expected near junctions and retaining walls. Way 1067613138 retains its
 original ground grid because fitting it introduced a steep longitudinal
-kink. The road surface uses a surveyed rim instead.
+kink.
+
+The eastern half of Rue de l’Orée (32046759 1067613136 1067613138), Rue de
+Sainte-Hélène (1081551259 32046758) and Avenue du Vignoble (373752973 from
+5 to 262 m, 691236303 from 25 m) also carry surveyed 10 m grades, from
+swissALTI3D 2021 at 0.5 m. These replace that coarse fit under the paving and
+end the kink on the link. The avenue’s grade stops 13 m before the foot tunnel.
+The level strip is 7 m on 32046759 and 373752973, an approximation that
+carries both kerbs. Way 1067613136 has a surveyed `rim` like its neighbours,
+and 373752973 has five more points with a rim, set on its mapped line where the
+straight rim ran above a hollow. The service road 1589598880 is graded over its
+whole length.
+
+Where a path or lane joins these streets, the street sets the level. The runs of
+236115086 and 236115087 start 27 m and 4 m from Rue de l’Orée, and the last
+run of 45067958 ends beside its kerb, with points added every 1.2 m. The ground
+between is an approximation: 236115086 lies up to 2.2 m below the survey 20 m
+from the street, and 45067958 up to 2.7 m off it at its end. The
+pavement of the avenue (1482453365) carries one more run of 70 m, with a 2 m
+`shelf`, after the 80 m described below for Chemin de la Favarge. Chemin des Cibleries (32736203) has a 3.8 m `shelf` to keep its
+strip off the footway of the link.
 
 The same process follows Chemin de Maujobia (44680663), Chemin Henri-Spinner
 (39529525) and Chemin de la Source (36769820), in that order. The fine
@@ -1065,7 +1085,9 @@ further down. It is graded over its whole length; the railway insert keeps
 its own fit from local x = 2310. Its level strip is 2.9 m (`shelf`) over
 the first 40 m and 4.4 m below, an approximation: the pavement of Avenue du
 Vignoble stands on a wall 6 to 10 m west of the mapped line and up to 5 m
-higher. That pavement (1482453365) carries a run of 80 m from the Berthoudes
+higher. Seven points were added on the mapped line, at 10.8, 11.8, 12.8, 45.1,
+97.6, 98.6 and 99.6 m, so that the asphalt bends with the ground at the seams of
+the fine squares. That pavement (1482453365) carries a run of 80 m from the Berthoudes
 junction with a 3 m `shelf`, heights taken on the wall top. Between local
 z = −1805 and −1795 the two lines are about 6 m apart and 1 to 2 m apart
 in height: the two pavements the network draws leave 0.75 m between them,
@@ -1399,6 +1421,11 @@ slab carries them. OpenStreetMap places the roundabout and its northern arm up t
 wall there follows the mapped lane, up to 3.7 m west of the surveyed one. The
 link is 0.4 m above the survey where its grade starts, to meet the old
 ground, and samples its crown like the other littoral ways.
+
+Rue Frédéric-Carl-de-Marval (37300260) is graded from 296 m to its end only.
+Between 129 and 205 m it runs 5 to 10 m from the railway and stays on the coarse
+ground, up to 1.7 m off the survey. Every grade tried on 1589598870 buried or
+tilted one of the two streets.
 
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
