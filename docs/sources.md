@@ -387,7 +387,7 @@ street, and starts the bank at the edge of the asphalt. The bank stands for the
 wall. Its crest, over the tunnel roof, is raised by 0.2 to 0.6 m to cover the
 edge of the roof. Both are approximations. The tunnels keep
 their shape. The parapet of the open ramp follows the ground beside it, so its
-top is 0.75 m lower at the portal, 0.7 m above the asphalt.
+top is 0.73 m lower at the portal, 0.7 m above the asphalt.
 
 ### A5 · Tunnel Ouest
 
