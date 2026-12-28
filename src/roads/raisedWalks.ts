@@ -28,6 +28,10 @@ export function walkFloor(x: number, z: number, ground: number) {
 // and side with no wall between them. 1152401416 has one across its outer end.
 const landing: Record<string, number> = {'1152401415/3': -1, '1152401416/1': -1, '1152410849/3': 1};
 
+// The two paths beside the bridge from Rue des Fahys (32479120) open on to the street
+// pavement: way, leg from which the coping on that side lies under the paving, side.
+const flush: Record<number, number[]> = {1314736903: [25, -1], 1482453365: [60.75, 1]};
+
 // The faces below both edges of those footways, as for a lane on a bank.
 // The bedding of a stair is 2 m wide (terrain.ts).
 export function walkBanks(
@@ -38,6 +42,10 @@ export function walkBanks(
  offset: typeof roadOffsets
 ) {
  legs.length = 0;
+ // There the street's own coping would lie along the middle of both paths.
+ for (let i = banks.length; (i -= 2) >= 0; )
+  if (banks.slice(i, i + 2).every(([x, z]) => Math.abs(x - 1602) < 12 && Math.abs(z + 1286.5) < 5.5))
+   banks.splice(i, 2);
  for (const road of g.roads) {
   const width = road.rim && (road.kind === 'steps' ? 1 : style(road)?.width);
   if (!width) continue;
@@ -63,6 +71,7 @@ export function walkBanks(
      continue;
     }
     let last: number[] | undefined;
+    const [from, side] = flush[road.id!] ?? [];
     for (let j = 0; j <= n; j++) {
      const t = open + ((1 - open) * j) / n,
       [u, v] = offsets[i - 1].map((a, k) => s * (a + t * (offsets[i][k] - a))),
@@ -72,6 +81,17 @@ export function walkBanks(
       h = Math.max(bed, walkRim(road, i, t)) + 0.1,
       wide = Math.hypot(u, v);
      const edge = [a, b, h, start + t * length, u / wide, v / wide, h - bed];
+     // Four centimetres under the path. A drop under 0.5 m keeps a shared corner low.
+     if (s === side && i + j / n >= from) {
+      edge[2] -= 0.12;
+      edge[6] = 0.49;
+      // On this leg it widens to a slab over the hole behind the rounded pavement.
+      if (i === 27)
+       for (const k of [4, 5]) {
+        edge[k - 4] += 0.12 * edge[k];
+        edge[k] *= 9;
+       }
+     }
      if (last && Math.max(last[6], edge[6]) > 0.3) banks.push(last, edge);
      last = edge;
     }
