@@ -47,6 +47,31 @@ test('The steep track above Plaines-Roches does not sink towards its own lower s
  }
 });
 
+test('The track above the quarry face does not sink towards the yard road below', () => {
+ const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+ indexGrades(roads);
+ // Centre, then 3 m towards the face and 2 m uphill, which the triangles
+ // under the asphalt reach. The survey is swissALTI3D (2021, 0.5 m grid).
+ for (const [x, z, height] of [
+  [-1659.5, -1749.8, 330.27],
+  [-1660.3, -1751.7, 330.57],
+  [-1661, -1753.5, 330.97]
+ ]) {
+  const centre = graded(x, z, height);
+  assert.ok(Math.abs(centre - height) < 0.4, `${z}: ${centre}`);
+  for (const side of [-3, 2]) assert.ok(Math.abs(graded(x + side, z, height) - centre) < 0.2, `Edge at ${z}: ${side}`);
+ }
+});
+
+test('The path below Route de Neuchâtel follows the creases of its bank at its usual width', () => {
+ const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+ // A mapped width samples the ground four times across, not only at the edges.
+ assert.equal(roads.find(r => r.id === 967342300).width, 1.36);
+ // The surveyed road heights keep the asphalt above the end of the path.
+ const {rim} = roads.find(r => r.id === 375524289);
+ assert.deepEqual(rim, [285.01, 284.78, 284.48, 284.03]);
+});
+
 test('Route des Plaines-Roches keeps its surveyed level through the bend at the path', () => {
  const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
  const road = roads.find(r => r.id === 34234795);
