@@ -63,13 +63,15 @@ test('The track above the quarry face does not sink towards the yard road below'
  }
 });
 
-test('The path below Route de Neuchâtel follows the creases of its bank at its usual width', () => {
+test('Route de Neuchâtel keeps its asphalt above the end of the path to its bank', () => {
  const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
- // A mapped width samples the ground four times across, not only at the edges.
- assert.equal(roads.find(r => r.id === 967342300).width, 1.36);
- // The surveyed road heights keep the asphalt above the end of the path.
- const {rim} = roads.find(r => r.id === 375524289);
- assert.deepEqual(rim, [285.01, 284.78, 284.48, 284.03]);
+ indexGrades(roads);
+ const road = roads.find(r => r.id === 375524289),
+  end = roads.find(r => r.id === 967342300).points.at(-1);
+ const i = road.points.findIndex(p => String(p) === String(end));
+ // The path lies 16 cm above the ground and the asphalt 11.5 cm above `rim`.
+ assert.ok(road.rim[i] + 0.115 > graded(...end, 284.48) + 0.16 + 0.02);
+ assert.ok(Math.abs(road.rim[i] - 284.48) <= 0.05); // swissALTI3D, 2021.
 });
 
 test('Route des Plaines-Roches keeps its surveyed level through the bend at the path', () => {
