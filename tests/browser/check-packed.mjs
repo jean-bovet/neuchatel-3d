@@ -7,6 +7,12 @@ import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 
+function lakeDepths() {
+ const {shoreMap, depthMax} = neuchatel.layers.water.material.uniforms;
+ const {data} = shoreMap.value.image;
+ return [depthMax.value, data.length, data[2 * (202 * 1024 + 989) + 1], data[2 * (749 * 1024 + 197) + 1]];
+}
+
 function countConifers() {
  const trees = neuchatel.layers.vegetation;
  const crowns = trees.children.filter(o => o.name === 'Deciduous trees' || o.name === 'Conifers');
@@ -188,6 +194,7 @@ try {
     neuchatel.layers.water.userData.shorelineReady &&
     document.querySelector('#status').textContent.includes('At rest')
   );
+  assert.deepEqual(await page.evaluate(lakeDepths), [12, 2097152, 28, 203], 'Monruz and Serrières lake depths');
   // The worker has its own global scope and may support decoding independently.
   for (const name of paths.filter(s => !s.startsWith('distant-'))) {
    const path = '/data/' + name;
@@ -614,6 +621,7 @@ try {
  await recovery.route('**/phone/data/centre.webp', route => route.fulfill({body: 'invalid image'}));
  await recovery.route('**/ground-*.pack', route => route.fulfill({body: 'invalid gzip'}));
  await recovery.route('**' + packPath('geography.json'), route => route.abort());
+ await recovery.route('**' + packPath('shore-distance.bin'), route => route.abort());
  await recovery.route('**' + packPath('vegetation.json'), route => route.fulfill({body: gzipSync('bad')}));
  await recovery.route('**' + packPath('terrain-core.json'), route => route.fulfill({body: gzipSync('invalid grid')}));
  await recovery.route('**' + packPath('buildings.bin'), route =>
@@ -638,6 +646,9 @@ try {
  ]);
  assert.equal(await recovery.evaluate(() => neuchatel.layers.vegetation.userData.count), cases[0][3]);
  assert.ok((await recovery.evaluate(countConifers)) > 13000, 'Fallback retains inferred conifer crowns');
+ assert.ok(phoneAssets.includes('/data/shore-distance.bin'));
+ await recovery.waitForFunction(() => neuchatel.layers.water.userData.shorelineReady);
+ assert.deepEqual(await recovery.evaluate(lakeDepths), [12, 2097152, 28, 203], 'Fallback retains surveyed depths');
  assert.equal(await recovery.evaluate(() => neuchatel.layers.buildings.userData.count), cases[0][0]);
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
  // Advance one frame to Port, halfway through the four legs by waypoint.

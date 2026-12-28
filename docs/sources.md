@@ -47,6 +47,29 @@ The 6,428 trees at up to 25% deciduous cover get conifers, the 28,498 above 75% 
 For the 15,263 in between, a stable draw based on position uses the deciduous percentage as the chance of a broadleaf crown.
 This gives 13,533 inferred conifers. The 7,934 missing samples stay broadleaf without interpolation.
 The 78 reservations for hand-placed trees use a zero placeholder. Estimated gap planting stays independent.
+### Lake depth and shallow water
+
+[swissBATHY3D](https://www.swisstopo.admin.ch/en/height-model-swissbathy3d)
+© swisstopo, Lake Neuchâtel 2020, supplies 1 m lake-bed elevations in LV95 / LN02.
+The product links to the [free geodata terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices).
+The standard swisstopo credit applies. No additional partner credit is specified for this product.
+The [cantonal survey record](https://sitn.ne.ch/geoshop2_api/metadata/re45_zones_releve_sonar_lidar/html/)
+describes sonar in 2012 and 2016 and bathymetric LiDAR in 2020 for water under 5 m.
+These are gridded survey results. Individual cells may be interpolated.
+
+Extract the 25 ASC files listed by the tile loop in `scripts/build-shore-distance.py`
+from the [full ESRI grid archive](https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_lacneuchatel/swissbathy3d_lacneuchatel_2056_5728.esriasciigrid.zip)
+outside the project. Pass that directory to the script, then run
+`python scripts/validate-shore-distance.py`. Each pixel samples the 1 m cell
+containing its centre. The 1024 × 1024 grid spans E 2558200–2564200 and
+N 1202000–1207000. The OSM lake polygon contains 500,298 centres.
+Five lack elevations and use an approximate depth of one fifth of shore distance.
+
+Depth is relative to the scene datum of 429 m, ignoring the 5 cm rendering
+offset. Values below zero and above 12 m clamp to those limits. Green stores
+depth in 255 steps and red retains shore distance for waves and foam.
+The colour response and visibility of gravel are interpretations. The lake
+stays opaque and the water level is fixed.
 
 ### Jeunes-Rives lawn shadows
 
