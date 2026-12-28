@@ -2056,7 +2056,14 @@ The western path rises to within 11 cm of the pavement of the deck, but does not
 reach its inner 0.7 m, where a kerb of 17 cm stays. The eastern one overlaps the
 asphalt of the deck by up to 0.9 m, so it stays under it and leaves a kerb of 15 cm. `raisedWalks.ts` sinks the coping of both paths under the
 paving where they open on to the street pavement, and widens it to a slab over a
-hole behind the rounded corner. The shape of this paving is approximate. The
+hole behind the rounded corner. The eastern path runs on beside Avenue des
+Portes-Rouges, half over its pavement. There the coping between the two is sunk
+as far as local x 1700, and the coping of the avenue left out as far as x 1697.
+From x 1721 the ground beside the pavement lies 0.5 to 1 m lower, and the coping
+stays as the edge of that drop. The survey has no step where the crossing
+(1482485271) meets the path. The drawn pavement lies 0.3 m over the survey there,
+so two levels of the path are raised by 0.10 m to meet it. Near x 1623
+one level is lowered by 0.07 m, closer to the survey. The coping above the railway stays throughout. The shape of this paving is approximate. The
 crossing pieces 1443063593 and 1443063594 lie under the deck and the asphalt. The
 survey under them reads the railway cutting, not the street. Avenue des Portes-Rouges
 (173935171) has no grade over its first 90 m, 6 to 10 m from the ground lowered for
