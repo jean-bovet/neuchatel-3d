@@ -69,10 +69,54 @@ test('Rue de l’Orée follows the dip of the survey between its mapped points',
   assert.ok(Math.abs(height(x) - y) < 0.12, `${x}: ${height(x)}`);
 });
 
-test('the grades have one height for each mapped point and stop short of the centre', () => {
- for (const id of [32047846, 32047847, 1067613137]) assert.equal(way(id).rim.length, way(id).points.length);
- // Refining a square redraws all of it, so these two beside the centre stay
- // coarse. A stair already refines the next one.
+test('Rue de Fontaine-André follows the survey down to the edge of the centre', () => {
+ check([
+  [[859.2, -1041.7], [-0.57, -0.82], 82, 83.5],
+  [[842.7, -1030.4], [-0.57, -0.82], 80.4, 83],
+  [[835.1, -1023.9], [-0.66, -0.75], 79.53, 82.7]
+ ]);
+});
+
+test('the roundabout is level and the stair beside it leaves the asphalt clear', () => {
+ check([
+  [[933.7, -1087.5], [-0.38, 0.92], 86.48, 88],
+  [[924.1, -1093.2], [1, 0], 86.76, 87.5],
+  [[931.3, -1101.5], [0, 1], 86.87, 88]
+ ]);
+});
+
+test('people on the south pavement of Rue de l’Orée stand near its level, not at the foot of the wall', () => {
+ const {points, rim} = way(1482503773),
+  street = way(1067613137);
+ for (const [i, y] of rim.entries()) {
+  const [x] = points[i],
+   j = Math.max(
+    1,
+    street.points.findIndex(p => p[0] >= x)
+   ),
+   t = (x - street.points[j - 1][0]) / (street.points[j][0] - street.points[j - 1][0]),
+   level = street.rim[j - 1] + t * (street.rim[j] - street.rim[j - 1]);
+  assert.ok(level - y > 0.1 && level - y < 0.3, `${x}: ${y} beside ${level}`);
+ }
+});
+
+test('the grades have one height for each mapped point and leave the centre alone', () => {
+ for (const id of [32047846, 32047847, 1067613137, 35683186, 35683188, 1067613111])
+  assert.equal(way(id).rim.length, way(id).points.length);
+ // Refining a square redraws all of it. The next row reaches the detailed
+ // centre and its 10 m margin, south of z = -1000.
  indexGrades(roads);
- for (const x of [800, 820]) assert.ok(!hasGrade(x, -1020), `${x}`);
+ for (const x of [780, 800, 820]) assert.ok(!hasGrade(x, -1000), `${x}`);
+ // A stretch that ends in a refined square is sampled again over its whole
+ // length. These two points keep that out of the centre.
+ for (const p of [
+  [781.11, -1021.06],
+  [779.2, -1020.25]
+ ]) {
+  assert.ok(
+   way(1482503771).points.some(q => String(q) === String(p)),
+   String(p)
+  );
+  assert.ok(!hasGrade(...p), String(p));
+ }
 });
