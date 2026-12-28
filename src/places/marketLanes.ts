@@ -190,7 +190,8 @@ export function croix(k: Kit) {
    [14.97, -151.41, 3.83, -148.29, 23.48],
    [3.83, -148.29, 0.43, -156.17, 23.63]
   ],
-  2
+  // The first wall is now part of the square. Keep both remaining shop styles.
+  3
  );
 }
 export function moulins(k: Kit) {
