@@ -265,10 +265,12 @@ async function init() {
   // Link water, terrain and street programs while the CPU builds the city.
   // If the sky is still loading, avoid preparing a second lighting variant.
   // Phones hide most street detail in the first view: prepare the ground only.
-  if (scene.environment && !renderer.getContext().isContextLost())
-   pipeline.prewarm(phone ? [landscape] : Object.values(layers));
+  // Mark the seasonal surfaces first: a material changed afterwards would
+  // be compiled a second time.
   seasonalSurface(landscape, true);
   seasonalSurface(layers.roads, true);
+  if (scene.environment && !renderer.getContext().isContextLost())
+   pipeline.prewarm(phone ? [landscape] : Object.values(layers));
   await stage('Preparing buildings and landmarks', 'buildings');
   const buildings = loadBuildings(district, geography, measured, ground);
   layers.buildings = buildings.group;
