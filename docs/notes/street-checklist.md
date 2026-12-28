@@ -42,7 +42,7 @@ also extend beyond the extract.
 - [x] Avenue du Mail · 2000 Neuchâtel · 6 mapped · Supported the three affected sections. The side road at local (2086, −1257) is graded from the junction with a narrow level strip: its mouth is open and no asphalt is buried. It still descends at up to 25% (44% before), as the survey does.
 - [ ] Avenue du Premier-Mars · 2000 Neuchâtel · 19 mapped · Checked the central crossing and median. Split the western zebra at Pierre-à-Mazel and painted the splitter outline. Check the full-width refuge and outer junctions.
 - [x] Avenue du Vignoble · 2000 Neuchâtel · 2 mapped · Matched adjoining roads at the vineyard junction.
-- [x] Chaussée Isabelle-de-Charrière · 2000 Neuchâtel · 1 mapped · Checked the climb on the Serrières surface.
+- [x] Chaussée Isabelle-de-Charrière · 2000 Neuchâtel · 1 mapped · Checked the climb on the Serrières surface. Opened the kerb at the car park, where the path to the harbour (1125456843) starts.
 - [x] Chemin Gabriel · 2034 Peseux · 2 mapped · Levelled both sections inside the model. Repaired the service bend at (−2751, −5) and cleared the forest track above the loop. The western end leaves the model.
 - [x] Chemin Henri-Spinner · 2000 Neuchâtel · 1 mapped · Smoothed the wooded climb.
 - [ ] Chemin Le Merveilleux · 2067 Chaumont · 2 mapped · Outside the model. Nothing to check.
@@ -468,7 +468,7 @@ also extend beyond the extract.
 - [ ] Pierre Gelée · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Place Agota-Kristof · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place de l'Escargot · 2000 Neuchâtel · 0 mapped · No road of its own. On Rue de Bourgogne near Rue des Draizes at (-2115, 122).
-- [ ] Port de Serrières · 2000 Neuchâtel · 0 mapped · No road of its own. Near Quai Jeanrenaud and Chaussée Isabelle-de-Charrière at (-1962, 1056).
+- [x] Port de Serrières · 2000 Neuchâtel · 0 mapped · No road of its own: reached on foot. Checked the lakeside path (1276502977) and the way from Chaussée Isabelle-de-Charrière over the tunnel (1125456843, 553052865) and down the steps (553052870) to 334759486. Quai Jeanrenaud runs alongside with no direct link. Repaired the path above the west portal.
 - [ ] Serroue · 2037 Montmollin · 0 mapped · Outside the model. Nothing to check.
 - [ ] Sombacour · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Station de Vauseyon · 2000 Neuchâtel · 0 mapped · In the centre.
