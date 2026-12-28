@@ -131,8 +131,6 @@ body:not(.ui-hidden) #restore-hint{display:none}
  #app .controls{bottom:calc(68px + env(safe-area-inset-bottom))}
  #settings-panel{max-height:calc(100dvh - 136px - env(safe-area-inset-bottom))}
 }
-.settings label:has(#landmark){display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-.settings #landmark{width:100%}
 @media(max-width:360px){
  .credits{left:4px;right:4px}
  .page-dialog h2{font-size:21px}

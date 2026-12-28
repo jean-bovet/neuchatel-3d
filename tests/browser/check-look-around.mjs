@@ -91,6 +91,9 @@ try {
    assert.equal(await page.evaluate(() => neuchatel.camera.fov), 45);
   }
   if (locale === 'en') {
+   // Far above the city there is no street to stand in: no binoculars.
+   await page.evaluate(() => neuchatel.goTo('lake'));
+   await look.waitFor({state: 'hidden'});
    await page.evaluate(() => neuchatel.goTo('marche'));
    await page.waitForTimeout(2500);
    await page.click('#look-around');

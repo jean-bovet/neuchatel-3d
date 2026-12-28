@@ -402,7 +402,7 @@ try {
    await page.keyboard.press('h');
    assert.ok(await page.isHidden('#photo'));
    await page.keyboard.press('h');
-   assert.ok(await page.getByRole('button', {name: 'Photo and sharing'}).isVisible());
+   assert.ok(await page.getByRole('button', {name: 'Share', exact: true}).isVisible());
    assert.ok(await page.isHidden('#capture'));
    await page.click('#photo');
    assert.ok(await page.getByRole('button', {name: 'Save photo'}).isVisible());

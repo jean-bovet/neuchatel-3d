@@ -1084,6 +1084,7 @@ function animate(now: number) {
   request = 0;
   return;
  }
+ forgetLocation?.near(camera.position.distanceTo(controls.target) < 300);
  // Ambient motion needs fewer redraws than orbit, flight or a camera tour.
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
  const running = live.checked && layers.activity.visible;

@@ -38,10 +38,9 @@ try {
    await page.setViewportSize({width, height: width === 320 ? 690 : 800});
    for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({colorScheme, reducedMotion: 'reduce'});
-    for (const [route, ids] of [town, schools].entries()) {
-     await buttons.first().focus();
-     await page.keyboard.press('Enter');
-     await buttons.nth(route).click();
+    for (const ids of [town, schools]) {
+     assert.ok(await panel.isHidden(), 'no card and no button until a story opens');
+     await page.evaluate(id => neuchatel.goTo(id), ids[0]);
      for (const [index, id] of ids.entries()) {
       if (index) await buttons.nth(1).click();
       await check(id);
@@ -104,7 +103,7 @@ try {
    await page.mouse.up();
    await page.waitForTimeout(450);
    assert.equal(await title.count(), 0);
-   await buttons.first().click();
+   await page.evaluate(() => neuchatel.goTo('promenade'));
    await check('promenade');
    await buttons.nth(2).click();
    const session = await page.context().newCDPSession(page);
@@ -125,14 +124,14 @@ try {
    }
    await page.waitForTimeout(450);
    assert.equal(await title.count(), 0);
-   await buttons.first().click();
+   await page.evaluate(() => neuchatel.goTo('promenade'));
    await check('promenade');
    await buttons.nth(2).click();
    await page.touchscreen.tap(600, 400);
    await page.touchscreen.tap(600, 400);
    await page.waitForTimeout(450);
    assert.equal(await title.count(), 0, 'double tap only zooms');
-   await buttons.first().click();
+   await page.evaluate(() => neuchatel.goTo('promenade'));
    await check('promenade');
    for (const tap of [() => page.mouse.click(600, 400), () => page.touchscreen.tap(600, 400)]) {
     await buttons.last().click();
@@ -149,13 +148,13 @@ try {
     start => neuchatel.camera.position.distanceTo(neuchatel.camera.position.clone().fromArray(start)) > 1,
     start
    );
-   await buttons.first().click();
+   await page.evaluate(() => neuchatel.goTo('promenade'));
    await check('promenade');
    assert.equal(await page.isChecked('#tour'), false);
    await page.click('#browse-places');
    await page.click('.place-tile[data-place="lake"]');
    assert.equal(await title.count(), 0);
-   await buttons.first().click();
+   await page.evaluate(() => neuchatel.goTo('promenade'));
    await check('promenade');
    await page.emulateMedia({reducedMotion: 'no-preference'});
    await page.keyboard.press('Tab'); // Source
