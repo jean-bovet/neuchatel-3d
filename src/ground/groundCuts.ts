@@ -109,7 +109,12 @@ export function groundCuts(g: Geography): RoadCut[] {
   // of the fitted approaches. The other inserts were fitted without them.
   ...roadCuts.map(c =>
    c.minX === 1070
-    ? {...c, grade: (x: number, z: number, h: number) => c.grade(x, z, x < 1185 ? h : graded(x, z, h))}
+    ? {
+       ...c,
+       // Chemin de Belleroche keeps its surveyed level where the insert would shape it.
+       grade: (x: number, z: number, h: number) =>
+        x > 1120 && z > -945 ? graded(x, z, c.grade(x, z, h)) : c.grade(x, z, x < 1185 ? h : graded(x, z, h))
+      }
     : c.minX === 2310
       ? {
          ...c,
