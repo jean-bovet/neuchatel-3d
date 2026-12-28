@@ -147,3 +147,33 @@ test('The kerb of Chaussée Isabelle-de-Charrière opens where the path to the h
   await server.close();
  }
 });
+
+test('The kerb of Rue de la Coquemène opens onto the terrace and its footpath', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {network} = await server.ssrLoadModule('/src/roads/network.ts');
+  // The five streets that meet at the end of the path, on flat ground.
+  const roads = [32795606, 35535518, 40703680, 374180949, 374489773].map(road);
+  const batch = {positions: [], colors: [], edges: [], indices: []};
+  const {geometry} = network({...g, roads}, {height: () => 12}, batch).mesh;
+  const [start, end] = ['startPoint', 'endPoint'].map(name => geometry.getAttribute(name));
+  const kerb = [];
+  for (let i = 0; i < geometry.instanceCount; i++)
+   for (const p of [start, end])
+    if (Math.hypot(p.getX(i) + 1861.88, p.getZ(i) - 944.48) < 9) kerb.push([p.getX(i), p.getZ(i)]);
+  // South of the street: nothing across the mouth, and the pavement goes on west of it.
+  const south = kerb.filter(([x, z]) => z > 946.8 && x > -1865);
+  const last = Math.max(...south.map(p => p[0]));
+  assert.ok(Math.abs(last + 1862.8) < 0.1, `The pavement ends at ${last}`);
+  assert.equal(road(553052871).points.at(-1).join(), road(35535518).points.at(-1).join());
+ } finally {
+  await server.close();
+ }
+ // The path dips just enough to stay under the asphalt, and only there.
+ assert.ok(Math.abs(jeanrenaudPath(553052871, -1860.5, 12.17, 946.7) - 12.15) < 0.001);
+ assert.equal(jeanrenaudPath(553052871, -1859.7, 12.1, 948), 12.1);
+});

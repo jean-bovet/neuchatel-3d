@@ -1710,6 +1710,11 @@ From there the survey stays level at 10.1 to 10.5 m above the local origin.
 The model instead descends to its lower ground, 10 m further on, because the
 face over the east A5 portal ends at that ground. This descent, down to 3 m
 below the survey, is an approximation.
+The spur reaches the street over a paved terrace. SWISSIMAGE shows a row of
+bollards and no kerb where the terrace opens, so the drawn kerb of Rue de la
+Coquemène (35535518) stops 4.6 m before the junction. The end of the spur dips
+2 cm to stay under the asphalt. Bollards, walls and the paving of the terrace
+are not drawn.
 Ways 1125456843, 553052865, 464078814 and 553052871 are © OpenStreetMap
 contributors.
 

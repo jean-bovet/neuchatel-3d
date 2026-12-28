@@ -376,6 +376,13 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    breaks.add(5.54);
    w.cuts[0].push([0, 5.54]);
   }
+  // SWISSIMAGE shows no kerb in the last 4.6 m of Rue de la Coquemène, where
+  // the terrace above Serrières harbour opens onto the asphalt (553052871).
+  if (road.id === 35535518) {
+   const mouth = dist.at(-1)! - 4.6;
+   breaks.add(mouth);
+   w.cuts[1].push([mouth, dist.at(-1)!]);
+  }
   const inLane = (d: number) => !!w.lanes?.some(([a, b]) => d > a && d < b);
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
