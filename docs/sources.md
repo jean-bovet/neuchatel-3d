@@ -1065,6 +1065,24 @@ path beside them (39360744), which lies inside the same refined squares. The
 ring keeps its surveyed rim. The western arm (866753924) no longer needs one.
 The banks beside the lanes are approximations.
 
+The Domaine de Champréveyres has two sectors in the official street directory
+(© swisstopo). The farm and its mapped drive (375149478), near local
+(3038, −2020), lie beyond the model edge at x = 2990. Addresses 1.4 and 1.5,
+near (2907, −1967) and (2890, −1961), front Rue de Champréveyres inside it.
+No drive or path is mapped between the vineyard and the street there.
+The 20 m grid leaned that street by up to 20% near the edge and covered its
+asphalt by up to 21 cm around (2970, −1989). Its grade (375149479) now starts
+at 64 m, at 20.4 m above the origin. Below it, Route des Gouttes d’Or
+(1199722832) carries 6.2 m from 44 to 64 m, and the north footway (1396655350)
+6.3 to 6.5 m from 249 to 319 m, where the ground had covered two short
+pieces. Its 1.8 m level strip (`shelf`) is an approximation that keeps its
+reach inside the model. Heights are from the 2021 swissALTI3D 0.5 m tile
+2564-1206 (© swisstopo) along © OpenStreetMap contributors’ lines, rounded to
+10 cm. The grades stop 5 to 10 m before the edge, so the ground still meets the
+distant terrain there without a step. That last stretch keeps the 20 m grid.
+East of local x = 2790 the mapped footway beside the street (1363312386) runs
+inside its asphalt and pavement, so the viewer draws only the pavement.
+
 At Nid-du-Crô, near local (2112, −985), the motorway passes under the
 roundabout of Route des Falaises. The 2021 swissALTI3D 2 m tile 2563-1205
 (© swisstopo) shows a trench 7 m deep with upright walls, its floor at 2.4 to

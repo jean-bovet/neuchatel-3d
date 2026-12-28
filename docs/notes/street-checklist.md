@@ -456,7 +456,7 @@ also extend beyond the extract.
 
 - [ ] Bussy · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
 - [ ] Cudret · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [ ] Domaine de Champréveyres · 2068 Hauterive NE · 0 mapped · No road of its own. Near Rue de Champréveyres and Route de Champréveyres at (2971, -2004).
+- [x] Domaine de Champréveyres · 2068 Hauterive NE · 0 mapped · No road of its own. Addresses 1.4 and 1.5 front Rue de Champréveyres near (2907, -1967) and (2890, -1961). The farm and its drive at (3038, -2020) are outside the model. Cleared the ground from the street at (2970, -1989) and stray paving from its asphalt outside both addresses. Cleared the north footway of Route des Gouttes d'Or and levelled both roads towards the model edge. The last 5 to 10 m at the edge still tilt, and service lane 86722166 is not drawn where it leaves the model there. The two small buildings are not drawn.
 - [ ] En Rueta · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] La Borcarderie · 2042 Valangin · 0 mapped · Outside the model. Nothing to check.
 - [x] La Cernia · 2000 Neuchâtel · 0 mapped · No road of its own. Reached from Route de Fenin, which its two addressed buildings adjoin at (−1772, −1720) and (−1750, −1806). Checked that frontage, the Plaines-Roches junction and the adjoining path and yard road mouths. The buildings and forecourt were not reviewed.
