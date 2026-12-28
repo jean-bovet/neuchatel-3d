@@ -257,7 +257,7 @@ also extend beyond the extract.
 - [x] Rue Louis-d'Orléans · 2000 Neuchâtel · 1 mapped · Cleared the approach between the houses.
 - [x] Rue Léon-Berthoud · 2000 Neuchâtel · 0 mapped · Followed the survey over the whole terrace. Mapped as Rue Léon Berthoud.
 - [x] Rue Marie-de-Nemours · 2000 Neuchâtel · 1 mapped · Checked.
-- [x] Rue Martenet · 2000 Neuchâtel · 3 mapped · Followed the survey on all three sections, within 0.35 m. The steep bank under Chemin-Vieux is now a wall, with no pavement at its foot. A step of 22 cm remains at the edge of the Port-Roulant inset.
+- [x] Rue Martenet · 2000 Neuchâtel · 3 mapped · Followed the survey on all three sections, within 0.35 m on the main approach and at the south end and 0.5 m on the short middle section. The steep bank under Chemin-Vieux is now a wall, with no pavement at its foot. A step of 22 cm remains at the edge of the Port-Roulant inset.
 - [x] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped · Smoothed the longitudinal grade. Some lateral tilt remains.
 - [ ] Rue Nicole · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Rue Paul-Bouvier · 2000 Neuchâtel · 1 mapped · Checked the short cross slope beside the junction.
