@@ -677,9 +677,31 @@ beyond the model, 288 m, is left out for that reason, and so is what footway
 
 The western drive (42098317), passage (1593597796) and woodland path
 (353469965) remain to be checked. The upper lane of Chemin des Prises
-(803029215) and the drives and steps 36288470, 41993855, 193383054,
-1589182574 and 43727509 need surveyed grades because the 20 m grid
-tilts them or misses their heights by up to 2 m.
+(803029215) needs surveyed grades because the 20 m grid tilts it or misses its
+height by up to 2 m.
+
+Four private drives and a garden stair in the strip carry surveyed grades
+(© OpenStreetMap contributors, ODbL, read 2026-12-28, checked against
+SWISSIMAGE, © swisstopo). Heights are medians of the 2021 swissALTI3D 2 m tiles
+2558-1204 and 2558-1205 (© swisstopo) within 2 m along and 1 m across. The
+level strips, 2 to 3 m to either side, and the banks beyond them are
+approximations. The drives have the usual inferred width of 3.4 m.
+
+- 36288470, 71 m north from Rue du Stand, whole.
+- 1589182574, 42 m north from Rue du Stand, whole, and the stair 43727509
+  above it, 62 m. The survey medians differ by 0.4 m where they meet, so both
+  take 167.4 m above 429 m LN02. The lane runs on for 0.8 m and the stair has an
+  extra point 0.5 m from its foot, which close the gap between asphalt and
+  bedding. Flights are fitted to the slope, not counted on site.
+- 41993855, the first 42 m from Rue du Château into a car park. The 20 m ground
+  lies up to 1.9 m too high there. A grade cannot reach the last 6 m
+  before the edge, where the ground climbs back, so the asphalt stops 5 m
+  before x = -2990. The parking bays are not drawn.
+- 193383054, 38 m west from Place de la Fontaine, up to 10 cm inside the edge.
+  Its last 4 m still tilt, up to 10%.
+
+Two surveyed trees whose trunk would stand on the stair or beside the last
+drive moved by 1 and 0.5 m (`scripts/clear-trunks.py`).
 
 Not planned: ways with under 10 m inside the model (934023213, 684943982, 680513417, 43860056, 35536180,
 35536182), a drive under a building (1593637301, `layer=-1`), the parking aisle
