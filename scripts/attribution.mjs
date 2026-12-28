@@ -32,6 +32,8 @@ for (const [root, pattern] of [
    /^app\/(performance|firstDraw|switches|hideControls|sunToggle|settingsTabs|welcome|feedback)\.ts$/.test(name)
   )
    continue;
+  // Generic procedural surface shader, independent of map data.
+  if (root === 'src' && name === 'rendering/patina.ts') continue;
   // Rig angles and GPU instancing contain no mapped coordinates.
   if (root === 'src' && /^moving\/(residentPoses|residentRig|crowdBatch)\.ts$/.test(name)) continue;
   if (/\.(png|bin)$/.test(name)) {

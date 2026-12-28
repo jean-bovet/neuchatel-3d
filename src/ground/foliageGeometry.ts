@@ -140,7 +140,7 @@ export function createLeafTexture(): THREE.CanvasTexture {
    for (const side of [-1, 1]) {
     const x = baseX + dx * t + nx * side * (8 + random() * 8),
      y = baseY + dy * t + ny * side * (8 + random() * 8);
-    const shade = 182 + Math.round(random() * 64),
+    const shade = 151 + Math.round(random() * 102),
      rotation = Math.atan2(dy, dx) + side * (0.54 + 0.45 * t);
     context.save();
     context.translate(x, y);
@@ -152,6 +152,13 @@ export function createLeafTexture(): THREE.CanvasTexture {
     context.moveTo(-l, 0);
     context.bezierCurveTo(-l * 0.41, -w * 1.4, l * 0.34, -w * 0.99, l, 0);
     context.bezierCurveTo(l * 0.27, w * 1.42, -l * 0.67, w, -l, 0);
+    const fold = context.createLinearGradient(0, -w, 0, w);
+    fold.addColorStop(0, 'rgba(45,66,33,.34)');
+    fold.addColorStop(0.49, 'rgba(53,72,42,.22)');
+    fold.addColorStop(0.52, 'rgba(255,248,169,.39)');
+    fold.addColorStop(1, 'rgba(225,238,171,0)');
+    context.fill();
+    context.fillStyle = fold;
     context.fill();
     context.strokeStyle = 'rgba(128,142,119,.45)';
     context.lineWidth = 0.8;

@@ -1,3 +1,4 @@
+import {timber} from '../rendering/patina';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {phone} from '../app/phone';
@@ -256,6 +257,7 @@ export function createVegetation(
  const distant = distantCrown(),
   {stem, branched} = scaffold();
  const bark = new THREE.MeshStandardMaterial({color: 0x6d604e});
+ bark.onBeforeCompile = timber;
  const patches = new Map(
   Array.from(cells, ([key, [deciduous, conifers]]) => {
    // Both types use the same distant cards. Append the conifer transforms

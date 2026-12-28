@@ -1,3 +1,4 @@
+import {patina} from '../rendering/patina';
 import * as THREE from 'three';
 import {collegialeOpening} from '../roads/collegialePass';
 
@@ -118,6 +119,7 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
     totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.47)*wash*uLandmarkNight*1.09;
   }`
   );
+  patina(shader, 'vMonumentPosition');
  };
  return material;
 }

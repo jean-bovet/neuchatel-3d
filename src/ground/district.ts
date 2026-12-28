@@ -1,3 +1,4 @@
+import {timber} from '../rendering/patina';
 import * as THREE from 'three';
 import {randomSequence, treeRandom} from './planting';
 import {createCanopyGeometry, createLeafTexture, leafLight} from './foliageGeometry';
@@ -173,6 +174,7 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
  });
  foliage.onBeforeCompile = leafLight;
  const bark = new THREE.MeshStandardMaterial({roughness: 1});
+ bark.onBeforeCompile = timber;
  const full = createCanopyGeometry(),
   medium = createCanopyGeometry(false, 20),
   far = createCanopyGeometry(false, 12);
@@ -334,6 +336,7 @@ export function dressHouses(data: District, night: {value: number}) {
   box = new THREE.BoxGeometry();
  group.name = 'Old town joinery';
  const paint = new THREE.MeshStandardMaterial({roughness: 0.87});
+ paint.onBeforeCompile = timber;
  const louvers = slats.build('Painted shutter slats', new THREE.PlaneGeometry(), paint);
  louvers.castShadow = false;
  group.add(louvers);

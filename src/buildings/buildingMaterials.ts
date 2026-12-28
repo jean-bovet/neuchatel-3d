@@ -1,3 +1,4 @@
+import {patina} from '../rendering/patina';
 import * as THREE from 'three';
 import {litGround} from '../rendering/cityLight';
 import {glazing} from './glazing';
@@ -76,6 +77,7 @@ vec4 cityMasks(vec2 cell, float seed) {
 
 const wallColor = `
 vec3 glow=vec3(0.);
+float coating=1.;
 float skyAccess=1.;
 float paneAccess=1.;
 vec3 wallN = normalize(vCityNormal);
@@ -262,6 +264,7 @@ if(vBuilding.z< -1.5){
   float cornice = 1. - smoothstep(.015, .015 + aa.y, abs(fract(cell.y) - .985));
   float upperFloors = step(1., cell.y);
   rgb *= 1. - cornice * upperFloors * masks.w * .19;
+  coating=1.-masks.x*masks.w;
   diffuseColor.rgb=rgb;
 }
 `;
@@ -294,7 +297,7 @@ if(vBuilding.z>=0. && fract(vBuilding.z*21.)>.46){
  tail=.14*across*across*clay*(1.-smoothstep(.08,.42,max(aa.x,aa.y)));
 }
 float lip=1.-smoothstep(.014,.035+aa.y,abs(f.y-.096-tail));
-diffuseColor.rgb *= 1. + ((variation - .5) * .238 - min(1., joint) * .234 + overlap*clay+.125*lip) * detail*pitch;
+diffuseColor.rgb *= 1. + ((variation - .5) * .327 - min(1., joint) * .314 + overlap*clay+.125*lip) * detail*pitch;
 if(vBuilding.z>=0.){
  float wash=fract(vBuilding.z*59.7);
  // Flat roofs have broad strips of membrane with overlapping seams.
@@ -429,7 +432,7 @@ if(vBuilding.z<0.&&vBuilding.z> -1.5){
     `
        #include <normal_fragment_maps>
        if(vBuilding.z>=0.){
-        vec3 ripple=.112*rowAxis*sin(f.x*6.283)*clay+.092*slopeAxis*(lip-.14);
+        vec3 ripple=.164*rowAxis*sin(f.x*6.283)*clay+.128*slopeAxis*(lip-.14);
         normal=normalize(normal+mat3(viewMatrix)*ripple*pitch*detail);
        }`
    );
@@ -481,6 +484,7 @@ if(vBuilding.z< -6.5&&vBuilding.z> -7.5){
 totalEmissiveRadiance+=glow;`
    );
   }
+  patina(shader, 'vCityPos', roof ? '1.' : 'coating');
  };
  if (!roof) litGround(material, 'wall');
  return material;

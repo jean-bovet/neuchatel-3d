@@ -1,3 +1,4 @@
+import {patina} from '../../rendering/patina';
 import * as T from 'three';
 import {treeRandom} from '../../ground/planting';
 import {glazing} from '../../buildings/glazing';
@@ -225,7 +226,7 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
  material.shadowSide = T.BackSide;
  // Kinds that differ only by the colour of their dusk light share a shader:
  // the colour is passed in.
- const family = glazed ? 'glazed' : kind === 'asphalt' ? kind : 'plain';
+ const family = glazed ? 'glazed' : kind === 'leaves' || kind === 'asphalt' ? kind : 'plain';
  material.customProgramCacheKey = () => 'place-' + family + paving + limestone;
  const glow = kind === 'lamp' ? [4.65, 2.59, 1.02] : kind === 'pane' ? [0.57, 0.324, 0.169] : undefined;
  material.onBeforeCompile = s => {
@@ -323,6 +324,7 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
     `#include <emissivemap_fragment>
       totalEmissiveRadiance+=windowSky(vPlace,inverseTransformDirection(normal,viewMatrix),uDusk);`
    );
+  if (!glazed && !paving && kind !== 'asphalt') patina(s, 'vPlace', '1.', kind === 'leaves');
  };
  if (kind === 'asphalt') crossingUniform(material);
  if (paving) litGround(material);

@@ -3,7 +3,9 @@
 export const glazing = `
 vec3 windowSky(vec3 positionWS, vec3 n, float night) {
   vec3 incident = normalize(positionWS-cameraPosition);
-  vec3 ray = reflect(incident,n);
+  vec2 pane=vec2(positionWS.x+.63*positionWS.z,positionWS.y);
+  float bow=.013*sin(pane.x*5.3)*sin(pane.y*3.7);
+  vec3 ray = reflect(incident,normalize(n+vec3(.4,1.,.6)*bow));
   float edge = pow(1.-clamp(abs(dot(n,incident)),0.,1.),3.);
   float height = ray.y-.085+.047*sin(12.*ray.x+6.*ray.z);
   height+=.022*sin(ray.x*37.+ray.z*19.);
