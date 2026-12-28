@@ -68,7 +68,7 @@ export const shots = [
  {
   id: 'croix',
   seconds: 8,
-  hours: [17, 17.2],
+  hours: [14.5, 14.7],
   steamer: 20,
   label: 'Croix-du-Marché',
   fov: 60,
