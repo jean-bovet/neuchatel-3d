@@ -31,7 +31,6 @@ const survey = {
   [2425.1, -1600.3, 18],
   [2397.2, -1589.2, 20.67],
   [2370.6, -1575.6, 23.94],
-  [2356.8, -1566.9, 24.9],
   [2255.2, -1467.7, 26.34],
   [2233.2, -1447, 24.95]
  ],
@@ -115,7 +114,7 @@ test('The new grades stay 10 m from every track', () => {
    })
   );
  for (const [id, from, to] of [
-  [47279782, 6, 126],
+  [47279782, 6, 96],
   [47279782, 234, 311],
   [1252325151, 0, 141],
   [43145600, 140, 267],
@@ -128,7 +127,7 @@ test('The new grades stay 10 m from every track', () => {
    assert.ok(clear(x, z) > 10, `${id} at ${d.toFixed(1)} m: ${clear(x, z)}`);
  // Between its two ends Matthias-Hipp runs beside the track and keeps the coarse ground.
  const {grade} = way(47279782);
- for (const [start, , ...steps] of grade) assert.ok(start >= 234 || start + 10 * steps.length <= 126);
+ for (const [start, , ...steps] of grade) assert.ok(start >= 234 || start + 10 * steps.length <= 96);
 });
 
 test('Matthias-Hipp leaves the ground open in its passage and unchanged under Marval', () => {
@@ -139,8 +138,7 @@ test('Matthias-Hipp leaves the ground open in its passage and unchanged under Ma
    assert.ok(!hasGrade(x, z), `${x}, ${z}`);
   }
  for (const [from, to] of [
-  [146, 198.5],
-  [201.5, 224.5],
+  [146, 222.5],
   [232, 251]
  ])
   for (const {d, x, z} of along(way(37300260).points, from, to))
