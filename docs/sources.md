@@ -1088,6 +1088,28 @@ pavement of the bend clear. The values of 100 before them are placeholders
 below the ground and have no effect. The level strips (`shelf`) of 4.2 m at the
 bend, 1.7 m on this lane, 2.4 m on 1594681916 and 2.9 m on 1594681917, the wall
 face and the banks are approximations.
+Rue des Draizes (41993816) is also graded over its first 30 m, west of local
+x = −2283, from the median of the 2021 swissALTI3D 0.5 m tile 2558-1204 (©
+swisstopo) within 2 m of the line. Before, only the footways on both sides were
+levelled, and a ridge of the 20 m grid stood between them, up to 12 cm above
+the asphalt.
+
+The footway 1492210430 climbs beside Chemin des Péreuses along the top of a
+wall. Its grade had sampled the ground below, so it sank up to 0.9 m under the
+pavement. The last run, from 621.9 to 791.9 m along the way, now takes the
+median of tiles 2558-1204 and 2559-1204 within 0.7 m of the line, which stays
+on the pavement. Its level strip of 2.9 m (`shelf`) is an approximation that
+keeps the paving clear of the bank.
+
+Chemin des Carrels (36285603) draws the mapped footway on its west side
+(1133443977) as its own pavement, down to local (−2312.7, 150.2). The footway's
+separate strip lay inside the same carriageway, came through the asphalt in
+patches and is no longer drawn there. One point was added on the line of the
+street at (−2267.31, 0.43), and two on that of the side lane 1588050109. The
+three heights of that lane (`rim`) are not survey values. They follow the drawn
+ground along it, about 5 cm lower, and hold both edges level above the steep
+bank. All three points lie within 1 cm of the mapped lines (© OpenStreetMap
+contributors, ODbL).
 
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the

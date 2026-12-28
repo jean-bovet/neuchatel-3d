@@ -84,7 +84,7 @@ also extend beyond the extract.
 - [ ] Chemin de la Venelle · 2034 Peseux, 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin des Brandards · 2000 Neuchâtel · 3 mapped · Smoothed the hillside bend. Levelled the fork with Rue de Bourgogne, where the asphalt stepped by up to 15 cm, and the mouth on Rue des Draizes.
 - [ ] Chemin des Carles · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [x] Chemin des Carrels · 2000 Neuchâtel, 2034 Peseux · 2 mapped · Levelled both sections through the hairpin.
+- [x] Chemin des Carrels · 2000 Neuchâtel, 2034 Peseux · 2 mapped · Levelled both sections through the hairpin. Removed the second strip of the west footway, which showed through the asphalt, and cleared the ground from the side lane at (−2284, 54). Slivers of ground up to 4 cm remain where it meets Chemin Gabriel, near (−2304, −26) and (−2288, −28).
 - [ ] Chemin des Cent-Pas · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin des Chèvres · 2000 Neuchâtel · 1 mapped
 - [x] Chemin des Cibleries · 2000 Neuchâtel · 3 mapped · Levelled the steep section.
@@ -107,7 +107,7 @@ also extend beyond the extract.
 - [x] Chemin des Petits-Chênes · 2000 Neuchâtel · 1 mapped · Followed the surveyed climb from the steep entrance.
 - [x] Chemin des Prises · 2000 Neuchâtel · 5 mapped · Followed the survey inside the model. Two ways lie beyond it.
 - [ ] Chemin des Prises · 2034 Peseux · 5 mapped · Adjusted the slope near Rouillères. The upper lane from Chemin de Trembley (803029215, 93 m) is not drawn: it needs a surveyed grade and room in the triangle limit.
-- [x] Chemin des Péreuses · 2000 Neuchâtel · 1 mapped · Supported the lane on the downhill side.
+- [x] Chemin des Péreuses · 2000 Neuchâtel · 1 mapped · Supported the lane on the downhill side. Raised the adjacent footway (1492210430) to the surveyed pavement and cleared the ground showing through it.
 - [x] Chemin des Quatre-Ministraux · 2000 Neuchâtel · 1 mapped · Reduced the crossfall along the hillside.
 - [x] Chemin des Ravines · 2000 Neuchâtel · 2 mapped · Same street as the entry in Peseux.
 - [x] Chemin des Ravines · 2034 Peseux · 2 mapped · Followed the survey on both sections.
@@ -341,7 +341,7 @@ also extend beyond the extract.
 - [ ] Rue des Courtils · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Rue des Cèdres · 2000 Neuchâtel · 3 mapped · Followed the survey through the bend, which was 7 m too high.
 - [x] Rue des Deurres · 2000 Neuchâtel, 2034 Peseux · 3 mapped · Followed the survey past the side street.
-- [x] Rue des Draizes · 2000 Neuchâtel · 3 mapped · Cleared both lanes at the Vauseyon approach.
+- [x] Rue des Draizes · 2000 Neuchâtel · 3 mapped · Cleared both lanes at the Vauseyon approach. Levelled the west end, where the ground lay up to 12 cm above the asphalt beside the crossing at (−2300, 173).
 - [ ] Rue des Epancheurs · 2000 Neuchâtel · 2 mapped
 - [x] Rue des Fahys · 2000 Neuchâtel · 2 mapped · Smoothed the eastern section.
 - [ ] Rue des Fausses-Brayes · 2000 Neuchâtel · 4 mapped

@@ -582,6 +582,8 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     if (road.id === 1485281223 && (a[0] < -2925 || a[1] > 443)) continue;
     // The kerbs of Rue de Champréveyres pave this one beside it.
     if (road.id === 1363312386 && a[0] > 2790) continue;
+    // Chemin des Carrels already draws its mapped west footway as a pavement.
+    if (road.id === 1133443977 && b[0] > -2312.7) continue;
     if (finer(a[0], a[1])) continue;
     if (chateauEvolePath(road.id, a[0], b[0])) continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
