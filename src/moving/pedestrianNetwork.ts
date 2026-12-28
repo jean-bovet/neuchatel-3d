@@ -1,5 +1,6 @@
 import {Vector3, MathUtils} from 'three';
 import {sampleHeight, type Geography} from '../data/geography';
+import {croixEdges} from '../places/croixLevels';
 import {seyonPots} from '../places/seyon-place';
 import {prebarreauPathSkip} from '../roads/prebarreauPath';
 
@@ -46,6 +47,7 @@ export function obstacles(g: Geography, walls: Float32Array) {
    dz = -1.84 * Math.sin(yaw);
   edge(x - dx, z - dz, x + dx, z + dz, 1.79);
  }
+ for (const [x, z, u, v, r] of croixEdges) edge(x, z, u, v, r);
  for (const [x, z] of seyonPots) edge(x, z, x, z, 1.18);
  for (const [x, z] of [
   [38.6, -47],

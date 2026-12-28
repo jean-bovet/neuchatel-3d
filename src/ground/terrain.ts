@@ -15,6 +15,7 @@ import {immobiliereCut, immobilierePath} from '../roads/immobiliere';
 import {hallesPassGround} from '../roads/hallesPass';
 import {donjonGround, donjonRim} from '../roads/donjonPass';
 import {amandiersOpening} from '../roads/amandiersPass';
+import {croixPath} from '../places/croixLevels';
 import {puryOpening, puryPath, puryPaths} from '../roads/puryPass';
 import {stationOpening} from '../roads/stationPass';
 import {sablonsCut, sablonsGrade, sablonsJoin, sablonsPath} from '../roads/sablonsPass';
@@ -468,6 +469,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   let chainage = 0;
   for (let i = 1; i < road.points.length; i++) {
    if (i === 1 && (road.id === 363768362 || road.id === 743713292)) continue;
+   if (croixPath(road.id, i)) continue;
    if (puryPath(road.id, i)) continue;
    if (hippPath(road.id, i)) continue;
    if (casseBrasPath(road.id, i)) continue;
