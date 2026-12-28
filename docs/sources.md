@@ -1230,20 +1230,26 @@ contributors' lines:
   south wall (1152401419) holds its level with a `rim`. The parking lane
   (374178816) and Rue des Acacias (1379253526) above now have ground at their level.
 - The terrace north of the street: 1152410851, 1152410852 and the steps 1152410850,
-  which the grid had up to 6 m too high. The footway 1152410849 at their top holds
-  its level with a `rim`.
+  which the grid had up to 6 m too high. The steps drop 2.5 m in their first 6 m and
+  then run level over a hollow 2 m deep in the survey, not drawn. Their first run starts 4 m
+  before the mapped line, on the bank above. The footway 1152410849 at their top holds
+  its level with a `rim`, and 1152410846 above it has its level from 12 to 62 m.
 - The terrace east of the garage, on a wall 3 to 4 m high: 1152401407, 1152401408 and
   1152401415 at 194.2 m, the steps 1152401416 down from it, and 1152401406 at its
   foot. The survey gives the levels and the line of the wall, not its face. The
   ground under the end of 1152401415 slopes away under its walls, an
-  approximation that keeps the footway below clear.
+  approximation that keeps the footway below clear. The two ways share a landing
+  1.6 m long, closed at its outer end (`raisedWalks.ts`). It reaches 0.8 m past the
+  mapped corner and the top of the bank. The footway 1152401422 further down has
+  its level from 154 to 174 m as well.
 - The Puits-Godet roundabout (694341694), now over its whole ring, Avenue des
   Cadolles (59403595) between 204 and 234 m, and Route de Pierre-à-Bot
   (373754459) from 4 m.
 - The path west of La Cernia (145774204) from 145 m to its end.
 - The path 220892596 up to 218 m and from 246 m. In between it crosses Route de
   Neuchâtel on a 50% slope and keeps the ground of the road, up to 2.2 m off on
-  the bank below it. Its paving is sampled every metre, 16 cm above the ground.
+  the bank below it. Its paving is 16 cm above the ground, sampled every metre and
+  every 35 cm on both banks of the road.
 - The end of path 108955405 at Route de Chaumont, from 125 m.
 - Route de Fenin (144833466) from 1401 m, at least 9 m from the edge of the model.
 - Chemin des Prises (307761807) from 83 m to its end. The mapped line runs on the

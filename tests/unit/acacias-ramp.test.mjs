@@ -3,6 +3,8 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
 import {acaciasRamp} from '../../src/roads/acaciasRamp.ts';
+import {roadOffsets} from '../../src/roads/rail.ts';
+import {walkBanks} from '../../src/roads/raisedWalks.ts';
 
 const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
 const road = id => roads.find(r => r.id === id);
@@ -88,4 +90,49 @@ test('The footpath reaches the asphalt at the end of Chemin des Prises', () => {
   ((p[0] - q[0]) * (lane.at(-2)[0] - q[0]) + (p[1] - q[1]) * (lane.at(-2)[1] - q[1])) /
   Math.hypot(lane.at(-2)[0] - q[0], lane.at(-2)[1] - q[1]);
  assert.ok(along(end, last) > 0.3 && along(end, last) < 1, 'It ends just under the asphalt');
+});
+
+test('The walks down from both terraces at Acacias run without a break', () => {
+ // Each way starts at the level where the one before it ends.
+ for (const [from, to] of [
+  [1152401407, 1152401415],
+  [1152401415, 1152401416],
+  [1152410849, 1152410850]
+ ])
+  assert.equal(road(to).rim[0], road(from).rim.at(from === 1152401407 ? -2 : -1), `${from} to ${to}`);
+ // The footway above the upper stair is level across, at the survey.
+ for (const [x, z, height] of [
+  [-609.9, -1148.7, 207.95],
+  [-614.6, -1147, 207.86],
+  [-622.5, -1145.3, 207.77],
+  [-632.2, -1143.2, 207.66]
+ ])
+  for (const side of [-0.6, 0, 0.6]) {
+   const y = graded(x + 0.21 * side, z + 0.98 * side, 207);
+   assert.ok(Math.abs(y - height) < 0.15, `${x}, ${side} m: ${y}`);
+  }
+});
+
+test('The landings at Acacias are open to the stair and closed at the outer end', () => {
+ const banks = [];
+ // Wooded footways are 1.6 m wide (pathStyle).
+ const ways = [1152401415, 1152401416, 1152410849, 1152410850].map(road);
+ walkBanks({roads: ways}, {height: () => 180}, banks, () => ({width: 0.8}), roadOffsets);
+ const crosses = (x, z0, z1) =>
+  banks.some(
+   (a, i) =>
+    i % 2 &&
+    Math.min(a[0], banks[i - 1][0]) < x &&
+    Math.max(a[0], banks[i - 1][0]) > x &&
+    Math.min(a[1], banks[i - 1][1]) > z0 &&
+    Math.max(a[1], banks[i - 1][1]) < z1
+  );
+ // No wall between the deck and the stair, one along the outer side of both.
+ assert.ok(!crosses(-522, -1090.95, -1089), 'A wall crosses the landing');
+ assert.ok(crosses(-522, -1088.95, -1088.75), 'The outer side has its wall');
+ const end = banks.filter(([x, z, , , n]) => Math.abs(x + 522.52) < 0.01 && n === -1 && z > -1090.3);
+ assert.equal(end.length, 2, 'The outer end is closed');
+ assert.ok(end[0][1] < -1090.2 && end[1][1] > -1088.85);
+ // Nor any across the head of the upper stair, which would face west.
+ assert.ok(!banks.some(([x, , , , n]) => x < -590 && n < -0.9), 'A wall crosses the upper stair');
 });
