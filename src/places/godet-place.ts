@@ -260,7 +260,7 @@ function godet(k: Kit) {
   if (centre(x) - half(x) - z < 0.8) continue;
   const y = k.height(x, z);
   k.post([x, y + 0.12, z], 0.82, 0.84, 0.11, 0x514b3e, 12);
-  k.trees.push([x, z, 2.17 + k.random() * 0.41, 1]);
+  k.tree(x, z, 2.17, 0.41, 1);
  }
  for (const x of [-286, -145, -63]) {
   const z = centre(x) - half(x) - 0.51,

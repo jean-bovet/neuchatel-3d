@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {randomSequence, treeRandom} from './planting';
 import {createCanopyGeometry, createLeafTexture, leafLight} from './foliageGeometry';
 import {sampleHeight, type Geography} from '../data/geography';
 import {lanterns, lampsOn} from '../rendering/hillLight';
@@ -17,12 +18,6 @@ export interface District {
  shrubs: number[][];
 }
 const V = THREE.Vector3;
-function randomSequence(seed: number) {
- return () => {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-  return seed / 4294967296;
- };
-}
 
 /** Batch all repeated parts of a material into a single draw. */
 class Parts {
@@ -61,9 +56,8 @@ function borderAngle(x: number, z: number, points: number[][]) {
  return -0.5 * Math.atan2(cross, along);
 }
 
-export function plantDistrict(data: District, g: Geography, group: THREE.Object3D) {
- const flowers = new Parts(),
-  random = randomSequence(4251);
+export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Geography) {
+ const flowers = new Parts();
  // Keep all sprays of one tree together, even when it straddles a cell edge.
  const cells = new Map<string, {wood: Parts; leaves: Parts}>();
  function cell(x: number, z: number) {
@@ -76,7 +70,9 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   const q = new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), v.clone().normalize());
   wood.add(a.clone().lerp(b, 0.5), new V(r, v.length(), r), 0x76604a, q);
  }
- for (const [x, z, radius, form] of data.trees) {
+ for (const tree of data.trees) {
+  const [x, z, radius, form] = tree;
+  const random = treeRandom(...tree);
   const {leaves, wood} = cell(x, z);
   const r = Math.hypot(x + 122.77, z + 168.6) < 0.3 ? 0.93 : radius;
   const broad = form === 1;
@@ -129,6 +125,8 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
    );
   }
  }
+ // Preserve the garden's original sequence after 443 trees × 154 draws.
+ const random = randomSequence(725515073);
  for (const [x, z] of data.shrubs) {
   const {leaves} = cell(x, z);
   const cloister = x < -166 && z < -178;
@@ -162,6 +160,11 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
    }
   }
  }
+ return {cells, flowers};
+}
+
+export function plantDistrict(data: District, g: Geography, group: THREE.Object3D) {
+ const {cells, flowers} = districtPlanting(data, g);
  const foliage = new THREE.MeshStandardMaterial({
   map: createLeafTexture(),
   alphaTest: 0.37,

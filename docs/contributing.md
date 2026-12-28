@@ -320,7 +320,8 @@ Gardens are ordinary places. `jardin-place.ts` reads the mapped lawn, rows, beds
 - After `city-trees.py`, or a change to `roads`, run `python3 scripts/clear-trunks.py`. It moves trunks off the drawn roads, tracks and paths outside the centre.
 - Outside the centre, trees stand on `ground.height`, the drawn triangles. `sampleHeight` can differ by metres on steep slopes and beside levelled streets.
 - The LiDAR tiles are pinned by checksum. Another vintage needs the list updated and the result reviewed.
-- Each measured city tree is shaped from its position, so neighbours stay the same when one tree changes. District and place trees share one sequence instead, so adding one changes the trees after it.
+- Measured trees use position alone. District and place trees use the full planting record. For coincident trees with the same radius and form, give each a permanent variant number: `[x, z, radius, form, variant]` (0 for ordinary form, 1 for broad). Identical records describe the same crown. Never use list position as a variant.
+- For variable radii use `k.tree(x, z, minimum, variation, form)` (form is optional). Keep spacing independent of the trees you omit. Using `k.random()` for sizes or spacing makes later trees depend on earlier edits.
 - `check-packed` requires more than 57,000 trees in the vegetation layer, counting measured, mapped and filler trees together, and checks that crown detail returns at rest.
 - Phones draw fewer leaf sprays on far crowns and use larger patches. Check the look as a phone.
 

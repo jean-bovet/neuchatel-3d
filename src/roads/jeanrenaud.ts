@@ -22,7 +22,17 @@ const axis = [
 ];
 // Approximate grade between the exposed swissALTI3D samples. The first
 // 10.1 m sample of the west approach already includes part of the roof.
-const level = (x: number) => 7.65 - ((x - west) * 3.15) / (east - west);
+const datum = (x: number) => 7.65 - ((x - west) * 3.15) / (east - west);
+// swissTLM3D gallery, © swisstopo, plus the 115 mm asphalt lift.
+// Retain the western slab over the A5 and both approach joins.
+function level(x: number) {
+ const bend = axis[3][0],
+  low = east - 10;
+ if (x <= bend || x >= east) return datum(x);
+ const floor = 4.2 + 0.115;
+ if (x < low) return datum(bend) + ((x - bend) * (floor - datum(bend))) / (low - bend);
+ return floor + ((x - low) * (datum(east) - floor)) / (east - low);
+}
 function centre(x: number) {
  let i = 1;
  while (i < axis.length - 1 && axis[i][0] < x) i++;
@@ -74,7 +84,7 @@ export function gradeJeanrenaud(p: Float32Array) {
    // Keep the landscaped path on top. Restore the smeared south shoulder
    // without moving the motorway grid on the other side of z = 1010.
    if (d < 6.8 || x === east || x === west)
-    p[i + 1] = Math.max(p[i + 1], level(x) + clear + (x === east || x === west ? 0.65 : 0.42));
+    p[i + 1] = Math.max(p[i + 1], datum(x) + clear + (x === east || x === west ? 0.65 : 0.42));
    if (x > east - 9) p[i + 1] = Math.max(p[i + 1], crest + (east - x) * 0.055);
   } else if (x < west && z <= 996) {
    p[i + 1] = Math.max(p[i + 1], 12.82);
@@ -117,7 +127,7 @@ export function jeanrenaudPath(id: number | undefined, x: number, y: number, z =
 export function jeanrenaudCover(x: number, z: number, y: number) {
  if (x >= west - 14 && x < west && z >= 994 && z < 998) return Math.max(y, ledge(x));
  if (x < west || x > east || z < 990 || z > 1010 || Math.abs(z - centre(x)) >= 5) return y;
- return Math.max(y, level(x) + clear + 0.42);
+ return Math.max(y, datum(x) + clear + 0.42);
 }
 
 export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {

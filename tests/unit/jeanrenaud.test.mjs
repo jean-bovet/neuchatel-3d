@@ -22,6 +22,17 @@ const a5 = serrieresTunnel(g, ground, () => {});
 const up = new Vector3(0, 1, 0);
 const down = new Vector3(0, -1, 0);
 
+test('Quai Jeanrenaud dips before the east portal without lowering the path above', () => {
+ for (const [x, z, h] of [
+  [-1952, 1002.11, 7.65],
+  [-1899.76, 995.9, 6.037],
+  [-1860, 1001.85, 4.315],
+  [-1850, 1003.34, 4.5]
+ ])
+  assert.ok(Math.abs(jeanrenaudFloor(x, 8, z) - h) < 0.001);
+ assert.ok(jeanrenaudCover(-1860, 1001.85, 0) > 9.87);
+});
+
 test('Quai Jeanrenaud follows both bends and keeps the floor inside the lining', () => {
  const points = road(317253539).points;
  for (let i = 1; i < points.length; i++) {
@@ -75,6 +86,7 @@ test('Separate camera bands above the A5 and below the crossing path', () => {
    const roof = new Raycaster(new Vector3(x, deck + 2, z), up).intersectObject(a5)[0];
    const floor = new Raycaster(new Vector3(x, 8, z), down).intersectObject(quay)[0];
    assert.ok(floor.point.y - roof.point.y > 0.65);
+   assert.ok(Math.abs(jeanrenaudFloor(x, 8, z) - (7.65 - ((x + 1952) * 3.15) / 102)) < 0.001);
    samples++;
   }
  assert.ok(samples > 100);

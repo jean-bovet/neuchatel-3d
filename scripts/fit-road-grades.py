@@ -1,6 +1,7 @@
 """Print candidate changes without editing files. Use the preceding milestone.
 
 python scripts/fit-road-grades.py /path/to/2m/tiles [--core] [--smooth] WAY_ID ...
+python scripts/fit-road-grades.py --covered /path/to/city.json WAY_ID ...
 Inspect neighbouring streets, entrances and banks before accepting a fit.
 """
 import argparse
@@ -13,6 +14,7 @@ import rasterio
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('tiles', type=Path)
+parser.add_argument('--covered', action='store_true', help='Use reviewed gallery axes from audit-tlm.py')
 parser.add_argument('--smooth', action='store_true')
 parser.add_argument('--core', action='store_true')
 parser.add_argument('--rim', action='store_true', help='Print surveyed centre heights in point order')
@@ -29,6 +31,44 @@ ids = set(args.ways)
 roads = [r for r in city['roads'] if r['id'] in ids]
 assert ids and len(roads) == len(ids)
 tiles = {}
+
+
+if args.covered:
+    from shapely import LineString, Point
+
+    if args.core or args.smooth or args.rim or args.max_rise is not None:
+        parser.error('Covered profiles are independent of the terrain grid')
+    # Only these specific OSM / swissTLM3D pairs have been checked. The
+    # negative layer numbers in the two products do not agree in magnitude.
+    galleries = {
+        317253539: ('{DE1A5C8F-770F-4DF4-B903-2CBC17466C2D}', '8m Strasse', 2),
+        1311531852: ('{797AAFC4-BD62-47C3-9034-130C4835B5D2}', 'Autobahn', 5),
+    }
+    records = {r[1]: r for r in json.loads(args.tiles.read_text())}
+    result = {}
+    for road in roads:
+        if road['id'] not in galleries or road['tunnel'] != 'yes' or road['layer'] != '-1':
+            parser.error(f"No reviewed gallery for {road['id']}")
+        uid, kind, limit = galleries[road['id']]
+        layer, _, feature, structure, level, _, points = records[uid]
+        if (layer, feature, structure, level) != ('STRASSE', kind, 'Galerie', '-2'):
+            parser.error(f'Unexpected structure for {uid}')
+        line = LineString(points)
+        axis = LineString(road['points'])
+        samples = list(road['points'])
+        if road['id'] == 317253539:
+            # East daylight transition in the lining, close to the low point.
+            samples.insert(1, list(axis.interpolate(axis.project(Point(-1860, 1001.85))).coords[0]))
+        profile = []
+        for x, z in samples:
+            p = Point(x, z)
+            q = line.interpolate(line.project(p))
+            if p.distance(q) > limit or not 420 < q.z < 1150:
+                parser.error(f'Check alignment and heights of {uid}')
+            profile.append([round(x, 2), round(z, 2), round(q.z - 429, 2)])
+        result[road['id']] = profile
+    print(json.dumps(result))
+    sys.exit()
 
 
 def survey(x, z):
