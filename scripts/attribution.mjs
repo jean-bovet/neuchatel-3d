@@ -45,7 +45,7 @@ writeFileSync(
  'public/map-source.json',
  JSON.stringify({
   attribution:
-   '© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including swissSURFACE3D 2025 for city trees and the Chaumont funicular. See notices for scope.',
+   '© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including SWISSIMAGE 2023 for roof colours and swissSURFACE3D 2025 for city trees and the Chaumont funicular. See notices for scope.',
   notices: read('public/NOTICES.txt'),
   files: inputs
  })

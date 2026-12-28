@@ -1,5 +1,39 @@
 # What is measured
 
+### Roof colours
+
+The roof triangles come from swissBUILDINGS3D 3.0 Beta, tile 1164-21.
+Their colours are inferred from 14 [SWISSIMAGE DOP10](https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissimage-dop10)
+tiles (2023 edition, © swisstopo). The catalogue dates the imagery to the
+year. The script pins each tile by checksum, checks its LV95 grid and
+averages the 10 cm RGB imagery onto a 25 cm grid, north up.
+
+For each building we join the roof projections, inset the outline by
+60 cm and take the median per channel after excluding dark pixels
+(estimated luma below 48/255). Red, green and blue dominance, brightness
+and the surveyed pitch suggest a finish. The tint follows the measured
+hue by at most six sRGB levels per channel. Only the resulting linear
+RGB bytes ship. One colour covers all slopes. Trees, displaced outlines,
+dark panels and mixed materials can fool this approximation.
+
+Of 3,863 roofs, 3,176 have an inferred finish (1,257 slate, 1,056 aged
+tile, 480 gravel, 234 clay, 61 light membrane, 48 green and 40 solar).
+The original ID colours remain on buildings over 30 m high (51), open
+canopies (54), projections under 80 m² (493), roofs with over 35% dark
+pixels (88) and one with too little inset area (under 16 pixels).
+Landmark overrides and the existing central aerial detail still apply.
+
+With the packages in `scripts/requirements.txt`, run
+`python3 scripts/preprocess-buildings.py --roof-cache "$HOME/.cache/neuchatel-roofs"`
+on the packaged geometry. This also updates the building checksum in
+the landmark data. Run `python3 scripts/validate-roof-materials.py` and
+`python3 scripts/validate-landmarks.py`.
+The cache stays outside the checkout. For a full survey rebuild, first
+run the same preprocessor with `--source` and the external CityGML ZIP
+instead of the cache argument, then run `node scripts/ground-walls.mjs`
+until no buildings change. Apply the roof colours last so height checks
+include the grounded walls.
+
 ### Jeunes-Rives lawn shadows
 
 The centre aerial is SWISSIMAGE © swisstopo. Beside the lawn north of

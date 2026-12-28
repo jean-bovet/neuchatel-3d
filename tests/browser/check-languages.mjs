@@ -159,7 +159,11 @@ try {
     await first.click();
     await page.waitForSelector('#news-dialog', {state: 'hidden'});
     assert.equal(new URL(page.url()).hash, '#' + view);
-    await page.waitForFunction(id => document.querySelector('#landmark').value === id, view);
+    // Built-in views such as Old town use a toolbar button instead of a menu option.
+    await page.waitForFunction(
+     id => (document.querySelector('.views .active')?.dataset.view || document.querySelector('#landmark').value) === id,
+     view
+    );
    } else await page.click('#news-dialog button');
   }
   await page.setViewportSize({width: 1024, height: 768});
