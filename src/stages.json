@@ -304,6 +304,8 @@
  {"id":"ouestcity","area":"town","name":"A5 · Neuchâtel","eye":[-1345.68,7,659.95],"target":[-1332.62,7,638.63],"fov":60,"hour":13},
  {"id":"ouestfork","area":"town","name":"A5 · Port-Roulant","eye":[-1486.03,5.2,777.91],"target":[-1465.73,3.55,763.32],"fov":60,"hour":13},
  {"id":"gorgesseyon","area":"town","name":"Gorges du Seyon","eye":[-2041,193.7,-2000],"target":[-2052,192.9,-1978],"fov":55,"hour":13},
+ {"id":"escargot","area":"town","name":"Place de l’Escargot","eye":[-2120,101,112],"target":[-2138,97,122],"fov":50,"hour":14},
+ {"id":"portserrieres","area":"town","name":"Port de Serrières · Sentier","eye":[-1968,16,1009],"target":[-1958,11.5,996],"fov":55,"hour":13},
  {"id":"ruechampreveyres","area":"town","name":"Rue de Champréveyres","eye":[2986,26.5,-1997.5],"target":[2950,21,-1980],"fov":60,"hour":13},
  {"id":"evolestop","area":"town","name":"Rue de l’Evole · Port-Roulant","eye":[-1030,27.5,390],"target":[-1053,23.8,401],"fov":50,"hour":14},
  {"id":"cernia","area":"town","name":"La Cernia","eye":[-1781.5,311.5,-1708],"target":[-1778,307.5,-1655],"fov":55,"hour":13},

@@ -82,7 +82,7 @@ also extend beyond the extract.
 - [ ] Chemin de la Torrée · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de la Tour · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de la Venelle · 2034 Peseux, 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [x] Chemin des Brandards · 2000 Neuchâtel · 3 mapped · Smoothed the hillside bend.
+- [x] Chemin des Brandards · 2000 Neuchâtel · 3 mapped · Smoothed the hillside bend. Levelled the fork with Rue de Bourgogne, where the asphalt stepped by up to 15 cm, and the mouth on Rue des Draizes.
 - [ ] Chemin des Carles · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin des Carrels · 2000 Neuchâtel, 2034 Peseux · 2 mapped · Levelled both sections through the hairpin.
 - [ ] Chemin des Cent-Pas · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
@@ -269,7 +269,7 @@ also extend beyond the extract.
 - [x] Rue William-Roethlisberger · 2000 Neuchâtel · 1 mapped · Levelled the whole street and its kerbs.
 - [x] Rue de Beauregard · 2000 Neuchâtel · 4 mapped · Levelled both sections and cleared the lane near Vauseyon.
 - [x] Rue de Boubin · 2034 Peseux · 1 mapped · Followed the survey along the street.
-- [x] Rue de Bourgogne · 2000 Neuchâtel · 2 mapped · Joined the two raised sections.
+- [x] Rue de Bourgogne · 2000 Neuchâtel · 2 mapped · Joined the two raised sections. Removed a folded strip of asphalt at the corner (−2140, 119) and joined the kerb beside it. The upper bend near (−2211, −23) still tilts by up to 32%.
 - [x] Rue de Champréveyres · 2000 Neuchâtel · 3 mapped · Levelled the street and cleared the ground from it.
 - [x] Rue de Comba-Borel · 2000 Neuchâtel · 2 mapped · Kept the downhill lane above the bank.
 - [ ] Rue de Corcelles · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
@@ -467,7 +467,7 @@ also extend beyond the extract.
 - [ ] Les Trois-Chênes · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Pierre Gelée · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Place Agota-Kristof · 2000 Neuchâtel · 0 mapped · In the centre.
-- [ ] Place de l'Escargot · 2000 Neuchâtel · 0 mapped · No road of its own. On Rue de Bourgogne near Rue des Draizes at (-2115, 122).
+- [x] Place de l'Escargot · 2000 Neuchâtel · 0 mapped · No road of its own. The official outline covers the first 50 m of Rue de Bourgogne, reached from Chemin des Brandards and Rue des Draizes. Checked both junctions, the west corner and the footway to Rue des Draizes (1333517361), and cleared the ground showing through it. The gravel, benches and parking are not modelled.
 - [x] Port de Serrières · 2000 Neuchâtel · 0 mapped · No road of its own: reached on foot. Checked the lakeside path (1276502977) and the way from Chaussée Isabelle-de-Charrière over the tunnel (1125456843, 553052865) and down the steps (553052870) to 334759486. Quai Jeanrenaud runs alongside with no direct link. Repaired the path above the west portal.
 - [ ] Serroue · 2037 Montmollin · 0 mapped · Outside the model. Nothing to check.
 - [ ] Sombacour · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
