@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
 import {acaciasRamp} from '../../src/roads/acaciasRamp.ts';
+import {cerniaFine, cerniaLift} from '../../src/roads/cerniaPath.ts';
 import {roadOffsets} from '../../src/roads/rail.ts';
 import {walkBanks} from '../../src/roads/raisedWalks.ts';
 
@@ -78,6 +79,34 @@ test('The path across Route de Neuchâtel leaves the road level and clear', () =
   d += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
  assert.ok(grade[0][0] + 10 * (grade[0].length - 2) < d, 'The first run stops before the road');
  assert.ok(grade[1][0] > d + 15, 'The second starts beyond it');
+});
+
+test('The path goes under the asphalt of Route de Neuchâtel and is finely paved on its banks', () => {
+ const path = road(220892596),
+  street = road(375524289).points,
+  k = street.findIndex(([x]) => x === -1868.88);
+ assert.deepEqual(path.points[13], street[k], 'They share a node');
+ // The straight line in cerniaLift is the centre of the road, 12 m either way.
+ for (const j of [k - 1, k + 1]) {
+  const [x, z] = street[k],
+   dx = street[j][0] - x,
+   dz = street[j][1] - z,
+   l = Math.hypot(dx, dz);
+  for (const d of [0, 6, 12])
+   for (const s of [-1, 1]) {
+    const at = w => [x + (d * dx - s * w * dz) / l, z + (d * dz + s * w * dx) / l];
+    assert.equal(cerniaLift(220892596, ...at(3.45)), 0.05, 'Under the asphalt');
+    assert.equal(cerniaLift(220892596, ...at(3.75)), undefined, 'Above the bank beside it');
+   }
+ }
+ // It crosses there only, and no other path is touched.
+ path.points.forEach(([x, z], i) => assert.equal(cerniaLift(220892596, x, z), i === 13 ? 0.05 : undefined));
+ assert.equal(cerniaLift(145774204, ...street[k]), undefined);
+ assert.deepEqual(
+  path.points.map((_, i) => i).filter(i => cerniaFine(220892596, i)),
+  [13, 14, 15]
+ );
+ assert.ok(!cerniaFine(145774204, 14));
 });
 
 test('The footpath reaches the asphalt at the end of Chemin des Prises', () => {
