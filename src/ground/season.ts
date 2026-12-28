@@ -1,24 +1,44 @@
 import * as T from 'three';
 
 export const seasonAppearance = {value: new T.Vector3()};
-export function seasonName(date: string) {
- const month = Number(date.slice(5, 7));
- return month >= 3 && month <= 5
-  ? 'spring'
-  : month >= 6 && month <= 8
-    ? 'summer'
-    : month >= 9 && month <= 11
-      ? 'autumn'
-      : 'winter';
-}
-const original = new WeakMap<T.InstancedMesh, Float32Array>();
-export function setSeason(group: T.Object3D | undefined, date: string) {
- if (!date) return;
- const m = Number(date.slice(5, 7)) + Number(date.slice(8, 10)) / 31;
+// The date of the sun, the scene and the label while the date field is empty.
+export const defaultDate = '2026-06-21';
+// Spring growth, autumn colour and winter cover for a date, each from 0 to 1.
+// The scene and the season label both read these, so they cannot disagree.
+function appearance(date: string) {
+ const day = date || defaultDate;
+ const m = Number(day.slice(5, 7)) + Number(day.slice(8, 10)) / 31;
  const fall = T.MathUtils.smoothstep(m, 9, 10.6);
  const bare = m < 4 ? 1 - T.MathUtils.smoothstep(m, 3, 4) : T.MathUtils.smoothstep(m, 10.7, 12);
  const spring = T.MathUtils.smoothstep(m, 3, 4.15) * (1 - T.MathUtils.smoothstep(m, 4.65, 6.15));
+ return {m, spring, fall, bare};
+}
+// Winter once snow covers more than half and the crowns are going bare, even
+// under the last autumn colour. Otherwise the strongest of the other three.
+export function seasonName(date: string) {
+ const {spring, fall, bare} = appearance(date);
+ if (bare > 0.5) return 'winter';
+ const summer = 1 - Math.max(spring, fall, bare);
+ return spring > Math.max(fall, summer) ? 'spring' : fall > summer ? 'autumn' : 'summer';
+}
+// Flower borders outside the vegetation layer, including those of places and
+// courts that load later. They follow the same rule as 'Garden flowers'.
+const borders = new Set<WeakRef<T.Object3D>>();
+export function winterBare<O extends T.Object3D>(object: O) {
+ borders.add(new WeakRef(object));
+ object.visible = seasonAppearance.value.z < 0.4;
+ return object;
+}
+const original = new WeakMap<T.InstancedMesh, Float32Array>();
+export function setSeason(group: T.Object3D | undefined, date: string) {
+ date ||= defaultDate;
+ const {m, spring, fall, bare} = appearance(date);
  seasonAppearance.value.set(spring, fall, bare);
+ for (const ref of borders) {
+  const border = ref.deref();
+  if (border) border.visible = bare < 0.4;
+  else borders.delete(ref);
+ }
  if (!group || date === group.userData.leafDate) return;
  group.userData.leafDate = date;
  const color = new T.Color(),
@@ -156,6 +176,8 @@ export function snowfall() {
  }
  const attribute = new T.BufferAttribute(positions, 3);
  geometry.setAttribute('position', attribute);
+ const eye = new T.Vector3(NaN);
+ const wrap = (value: number, half: number) => ((((value + half) % (2 * half)) + 2 * half) % (2 * half)) - half;
  const canvas = document.createElement('canvas');
  canvas.width = canvas.height = 32;
  const ctx = canvas.getContext('2d')!;
@@ -176,8 +198,6 @@ export function snowfall() {
    depthWrite: false
   })
  );
- const eye = new T.Vector3(NaN);
- const wrap = (value: number, half: number) => ((((value + half) % (2 * half)) + 2 * half) % (2 * half)) - half;
  mesh.name = 'Winter snowfall';
  mesh.visible = false;
  mesh.frustumCulled = false;
@@ -273,6 +293,7 @@ export function autumnLeaves(vegetation: T.Object3D) {
    'position',
    new T.Float32BufferAttribute([0, 0.065, 0, -0.05, 0, 0.008, 0, -0.07, 0, 0.05, 0, 0.008, 0, 0, 0.018], 3)
   );
+  geo.setAttribute('normal', new T.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
   geo.setIndex([0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4]);
   geo.setAttribute('leafOrigin', new T.InstancedBufferAttribute(new Float32Array(origin), 4));
   geo.setAttribute('leafMotion', new T.InstancedBufferAttribute(new Float32Array(motion), 4));
@@ -293,7 +314,6 @@ export function autumnLeaves(vegetation: T.Object3D) {
   update(camera: T.Camera, dt: number, shown = true) {
    const {y: fall, z: bare} = seasonAppearance.value;
    group.visible = shown && fall > 0.22 && bare < 0.73;
-  geo.setAttribute('normal', new T.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
    if (!group.visible) return;
    clock.value += dt;
    for (const {mesh, base, full, centre} of patches) {

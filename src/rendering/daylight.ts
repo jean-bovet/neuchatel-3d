@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import type {Sky} from 'three/addons/objects/Sky.js';
 import {phone} from '../app/phone';
-import {seasonName, setSeason} from '../ground/season';
+import {defaultDate, seasonName, setSeason} from '../ground/season';
 import {breeze} from '../places/shared/fountain';
 import type {photographicSky} from './atmosphere';
 import {buildingNight} from './evening';
@@ -55,7 +55,7 @@ export function createDaylight({
  sun.shadow.normalBias = 0.6;
  scene.add(sun, sun.target);
  function applySky() {
-  photoSky.update(solarDirection(dateInput.value || '2026-06-21', +timeInput.value), weather.value === 'overcast');
+  photoSky.update(solarDirection(dateInput.value || defaultDate, +timeInput.value), weather.value === 'overcast');
  }
  function softenShadows() {
   // PCF radius is in texels. Avoid metre-wide blur on the overview map.
@@ -66,14 +66,15 @@ export function createDaylight({
   sun.shadow.radius = extent <= 80 ? 2.15 * diffusion : extent <= 208 ? 1.58 * diffusion : extent <= 570 ? 1.08 : 0.85;
  }
  function updateSun() {
-  setSeason(layers.vegetation, dateInput.value);
+  // An empty date field means the default date, for the season as for the sun.
+  setSeason(layers.vegetation, dateInput.value || defaultDate);
   const season = document.querySelector<HTMLSelectElement>('#season')!;
-  season.value = seasonName(dateInput.value);
+  season.value = seasonName(dateInput.value || defaultDate);
   const button = document.querySelector<HTMLButtonElement>('#season-toggle')!;
   button.textContent = ['🌷', '☀️', '🍂', '❄️'][season.selectedIndex];
   button.setAttribute('aria-label', season.options[season.selectedIndex].text);
   const h = +timeInput.value,
-   direction = solarDirection(dateInput.value || '2026-06-21', h);
+   direction = solarDirection(dateInput.value || defaultDate, h);
   const daylight = THREE.MathUtils.smoothstep(direction.y, -0.12, 0.25);
   const overcast = weather.value === 'overcast',
    haze = weather.value === 'haze';
@@ -128,7 +129,7 @@ export function createDaylight({
    hour: '2-digit',
    minute: '2-digit',
    hourCycle: 'h23'
-  }).format(swissInstant(dateInput.value || '2026-06-21', h));
+  }).format(swissInstant(dateInput.value || defaultDate, h));
   document.querySelector('#clock')!.textContent = clockText;
   document.querySelector('#sun-toggle span')!.textContent = clockText;
   timeInput.setAttribute('aria-valuetext', clockText);

@@ -47,7 +47,7 @@ import {CameraGround, tunnelFloor} from './ground/cameraGround';
 import {createFarel} from './places/farel';
 import {createVegetation, foliageTime} from './ground/vegetation';
 import {fountainTime} from './places/shared/fountain';
-import {seasonAppearance, autumnLeaves, seasonalSurface, setSeason, snowfall} from './ground/season';
+import {seasonAppearance, autumnLeaves, defaultDate, seasonalSurface, setSeason, snowfall} from './ground/season';
 import {createActivity} from './moving/activity';
 import {steamer} from './moving/steamer';
 import {funicular, clearFunicular} from './moving/funicular';
@@ -696,7 +696,7 @@ const currentView = () => ({
  position: camera.position.toArray(),
  target: controls.target.toArray(),
  fov: camera.fov,
- date: dateInput.value || '2026-06-21',
+ date: dateInput.value || defaultDate,
  hour: +timeInput.value,
  weather: weather.value
 });
