@@ -1120,7 +1120,7 @@ function animate(now: number) {
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
  const running = live.checked && layers.activity.visible;
  const ambientOnly =
-  (live.checked || snow.visible || fallingLeaves?.visible) &&
+  live.checked &&
   now >= until &&
   !transition &&
   !tourInput.checked &&
@@ -1293,7 +1293,7 @@ function animate(now: number) {
  const moving = transition || tourInput.checked || (fly && (keys.size || velocity.lengthSq() > 0.001));
  // Orbit damping can invalidate the view during controls.update(). After a
  // reduced frame, always draw the settled view once before going to sleep.
- if (moving || live.checked || snow.visible || fallingLeaves?.visible || dirty || movingFrame) {
+ if (moving || live.checked || dirty || movingFrame) {
   if (now - lastStats > 750) {
    const fps = Math.round((frames * 1000) / (now - lastStats));
    diagnostics.sample(fps);
