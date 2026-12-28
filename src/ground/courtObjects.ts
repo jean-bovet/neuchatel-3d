@@ -274,12 +274,15 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
   if (!kit) blocks.set(id, (kit = new Kit(g)));
   return kit;
  }
+ // A mapped bench gives way to a seat that a place has already drawn there,
+ // never to another mapped bench: two stand back to back at (−60, 124).
+ const seated = furniture.filter(([, , , , seat]) => seat);
  for (const [kind, points] of Object.entries(sites))
   for (const [x, z, d, yaw] of points) {
    const k = block(x, z),
     y = ground.height(x, z) + 0.03;
    if (kind === 'bench') {
-    if (furniture.some(([a, b, u, v, seat]) => seat && Math.hypot((a + u) / 2 - x, (b + v) / 2 - z) < 2.5)) continue;
+    if (seated.some(([a, b, u, v]) => Math.hypot((a + u) / 2 - x, (b + v) / 2 - z) < 2.5)) continue;
     k.bench(x, y, z, (d * Math.PI) / 180);
     furniture.push(k.seats.at(-1)!);
     continue;
