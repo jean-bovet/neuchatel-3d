@@ -3,7 +3,17 @@ import * as THREE from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {stripOrder, trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutPositions, cutting, eastCut, hiddenTunnel, prebarreau, railBeds, railCut, roadOffsets} from '../roads/rail';
+import {
+ bellerocheLanding,
+ cutPositions,
+ cutting,
+ eastCut,
+ hiddenTunnel,
+ prebarreau,
+ railBeds,
+ railCut,
+ roadOffsets
+} from '../roads/rail';
 import {hasGrade, refineCell} from './streetGrades';
 import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
@@ -514,9 +524,11 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    const head =
     road.id === 1239579700 || (road.id === 1239579699 && from[0] === -302.96)
      ? 1.3
-     : walking
-       ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0))
-       : 0;
+     : road.id === 386334772 || road.id === 386334776
+       ? -0.6 // Over the outside of the bend at each end of the garden footway.
+       : walking
+         ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0))
+         : 0;
    // At Cadolles the drive ends against the walk at a 25° angle.
    // Tuck the metre-wide half of the walk 0.5 m under the asphalt
    // to cover the triangular gap on the outside of the bend.
@@ -637,7 +649,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
       const known = across === 1 ? sides[row ? next : step]?.[k] : undefined;
       const h =
        road.id === 386334775
-        ? 45.72
+        ? bellerocheLanding(z)
         : path || (walking && road.rim)
           ? (known ?? floor(x, z, row ? next : step))
           : sampleHeight(g, x, z);

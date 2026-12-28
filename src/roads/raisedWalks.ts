@@ -45,12 +45,14 @@ export function walkBanks(
     dx = points[i][0] - x,
     dz = points[i][1] - z,
     length = Math.hypot(dx, dz),
+    // Leave the edge open where the stairs above Belleroche join these two.
+    open = i === 1 && (road.id === 386334772 || road.id === 386334773) ? 1.1 / length : 0,
     n = Math.ceil(length / 4);
    legs.push([x, z, dx, dz, road.rim![i - 1], road.rim![i] - road.rim![i - 1], width]);
    for (const s of [-1, 1]) {
     let last: number[] | undefined;
     for (let j = 0; j <= n; j++) {
-     const t = j / n,
+     const t = open + ((1 - open) * j) / n,
       [u, v] = offsets[i - 1].map((a, k) => s * (a + t * (offsets[i][k] - a))),
       a = x + t * dx + u,
       b = z + t * dz + v,
