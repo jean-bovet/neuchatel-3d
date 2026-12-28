@@ -5,6 +5,8 @@ import type {P} from './kit';
 export const fountainTime = {value: 0};
 export const breeze = {value: 1};
 interface Fountain {
+ /** The pool's edge, for one that is not round. */
+ outline?: [number, number][];
  origin: P;
  radius: number;
  sides: number;
@@ -19,8 +21,24 @@ interface Fountain {
 
 // The path parameter is elapsed flight time divided by the flight duration.
 // Linear horizontal flow and constant downward acceleration give a parabola.
-export function fountainWater({origin, radius, sides, count, yaw, start, reach, height, lift, thickness}: Fountain) {
- const pool = new T.CircleGeometry(radius, sides, Math.PI / 2).rotateX(-Math.PI / 2);
+export function fountainWater({
+ origin,
+ radius,
+ sides,
+ count,
+ yaw,
+ start,
+ reach,
+ height,
+ lift,
+ thickness,
+ outline
+}: Fountain) {
+ const pool = (
+  outline
+   ? new T.ShapeGeometry(new T.Shape(outline.map(([x, z]) => new T.Vector2(x, -z))))
+   : new T.CircleGeometry(radius, sides, Math.PI / 2)
+ ).rotateX(-Math.PI / 2);
  const position = pool.attributes.position;
  for (let i = 0; i < position.count; i++) pool.attributes.uv.setXY(i, position.getX(i), position.getZ(i));
  const parts: T.BufferGeometry[] = [pool];

@@ -45,6 +45,7 @@ import {nidFloor, nidDeck} from '../roads/nidRamp';
 import {falaisesDeck, falaisesFloor as westFloor} from '../roads/falaisesWest';
 import {tertreDeck, tertreFloor, tertreKeep} from '../roads/tertrePass';
 import {vauseyonFloor} from '../roads/vauseyon';
+import {croixStreet} from '../places/croixLevels';
 import {falaisesFloor} from '../roads/falaisesPassage';
 import {hallesPassFloor, hallesPassKeep} from '../roads/hallesPass';
 import {donjonFloor, donjonKeep} from '../roads/donjonPass';
@@ -228,6 +229,7 @@ export class CameraGround {
    // Surface streets and footways follow the lid over the lower carriageway.
    return Math.max(
     ouestLid(x, z, h),
+    croixStreet(x, z) ?? h,
     tertreDeck(x, z) ?? h,
     vauseyonFloor(x, undefined, z) ?? h,
     nidDeck(x, z) ?? h,

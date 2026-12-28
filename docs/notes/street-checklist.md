@@ -156,7 +156,7 @@ also extend beyond the extract.
 - [x] Chemin-Vieux · 2000 Neuchâtel · 1 mapped · Followed the survey, except at the end beside Rue Martenet, where levelling it damaged that street.
 - [x] Cité-Suchard · 2000 Neuchâtel · 1 mapped · Levelled the lane in front of the houses.
 - [x] Cité-de-l'Ouest · 2000 Neuchâtel · 2 mapped · Joined the two mapped spellings on the slope.
-- [ ] Croix-du-Marché · 2000 Neuchâtel · 0 mapped · Inside the model, in the centre at local (24, −149). No road carries the name: it is the crossing of Rue de l'Hôpital and Rue du Seyon, drawn as those two streets.
+- [ ] Croix-du-Marché · 2000 Neuchâtel · 0 mapped · The square around the Banneret fountain, at local (−8, −135). Rebuilt on its two surveyed levels, with the wall, the fountain, the fronts and red setts. Check shop signs and the café layout on site.
 - [ ] Crêt-des-Racines · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Escalier de l'Immobilière · 2000 Neuchâtel · 5 mapped
 - [ ] Escalier des Bercles · 2000 Neuchâtel · 1 mapped
