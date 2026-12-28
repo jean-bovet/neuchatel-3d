@@ -84,7 +84,7 @@ also extend beyond the extract.
 - [ ] Chemin de la Venelle · 2034 Peseux, 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin des Brandards · 2000 Neuchâtel · 3 mapped · Smoothed the hillside bend. Levelled the fork with Rue de Bourgogne, where the asphalt stepped by up to 15 cm, and the mouth on Rue des Draizes.
 - [ ] Chemin des Carles · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [x] Chemin des Carrels · 2000 Neuchâtel, 2034 Peseux · 2 mapped · Levelled both sections through the hairpin. Removed the second strip of the west footway, which showed through the asphalt, and cleared the ground from the side lane at (−2284, 54). Slivers of ground up to 4 cm remain where it meets Chemin Gabriel, near (−2304, −26) and (−2288, −28).
+- [x] Chemin des Carrels · 2000 Neuchâtel, 2034 Peseux · 2 mapped · Levelled both sections through the hairpin. Removed the second strip of the west footway, which showed through the asphalt, and cleared the ground and a kerb corner from the side lane at (−2284, 54). Closed the wedge of grass at the bend where it meets Chemin Gabriel, near (−2290, −26), and cleared the patches of ground there and on the path uphill. The lane ends in a step of up to 10 cm across the street at (−2279, 54), which does not show.
 - [ ] Chemin des Cent-Pas · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin des Chèvres · 2000 Neuchâtel · 1 mapped
 - [x] Chemin des Cibleries · 2000 Neuchâtel · 3 mapped · Levelled the steep section.

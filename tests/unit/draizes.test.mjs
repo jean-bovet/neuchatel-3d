@@ -44,8 +44,42 @@ test('The footway beside Chemin des Péreuses keeps the level of the pavement', 
  assert.equal(shelf.length, grade.length);
 });
 
-test('Points added to Chemin des Carrels and its side lane stay on the mapped lines', () => {
+test('Chemin Gabriel turns the bend and meets Chemin des Carrels in line', () => {
+ // Where two streets met at the bend itself, its outer side stayed grass.
+ const gabriel = way(334752466).points,
+  carrels = way(36285603).points;
+ assert.deepEqual(gabriel.at(-1), carrels[0]);
+ const heading = ([a, b], [c, d]) => Math.atan2(d - b, c - a);
+ assert.ok(Math.abs(heading(...gabriel.slice(-2)) - heading(...carrels)) < 0.01);
+ // The path still starts on the street, at the mapped junction.
+ assert.ok(gabriel.some(p => String(p) === String(way(967355125).points[0])));
+ // Medians within 2 m of the line.
+ follows(
+  [
+   [-2302.4, -23.8, 137.01],
+   [-2294.4, -24.8, 135.72]
+  ],
+  0.2
+ );
+});
+
+test('The side lane of Chemin des Carrels has a height at each point', () => {
+ // Only then does the network lift it clear of the kerb and ground in its mouth.
+ const {points, rim} = way(1588050109);
+ assert.equal(rim.length, points.length);
+});
+
+test('Points added to Chemin des Carrels, its side lane and its upper end stay on the mapped lines', () => {
  for (const [id, [x, z], [a, b], [c, d]] of [
+  [334752466, [-2304.0, -23.49], [-2304.9, -23.3], [-2297.9, -24.78]],
+  [334752466, [-2296.7, -24.78], [-2297.9, -24.78], [-2289.73, -24.76]],
+  [334752466, [-2291.4, -24.76], [-2297.9, -24.78], [-2289.73, -24.76]],
+  [36285603, [-2288.0, -24.39], [-2289.73, -24.76], [-2286.23, -24.01]],
+  [36285603, [-2282.05, -21.5], [-2283.5, -22.66], [-2280.98, -20.64]],
+  [36285603, [-2262.85, 22.3], [-2261.84, 17.92], [-2263.12, 23.48]],
+  [36285603, [-2279.62, 55.7], [-2278.16, 52.24], [-2282.11, 61.63]],
+  [967355125, [-2288.53, -27.83], [-2289.73, -24.76], [-2286.68, -32.59]],
+  [967355125, [-2286.94, -31.93], [-2289.73, -24.76], [-2286.68, -32.59]],
   [36285603, [-2267.31, 0.43], [-2268.13, -1.2], [-2264.28, 6.48]],
   [1588050109, [-2287.31, 52.79], [-2292.3, 53.09], [-2280.77, 52.4]],
   [1588050109, [-2282.32, 52.49], [-2292.3, 53.09], [-2280.77, 52.4]]
