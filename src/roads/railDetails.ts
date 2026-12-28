@@ -85,7 +85,9 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
  // The castle gate twice: its leaves folded back, and shut. They come first and
  // last in the mesh, and the range drawn leaves out one or the other.
  const folded: number[] = [],
-  shut: number[] = [];
+  shut: number[] = [],
+  // Small parts of the lift entrance, drawn within 300 m of it.
+  close: number[] = [];
  function line(a: Point, b: Point) {
   const key = Math.floor(a[0] / 500);
   if (!wires.has(key)) wires.set(key, []);
@@ -304,7 +306,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [falaisesPassage(ground, face), 300],
    // As far as the two openings in the houses can be made out.
    [hallesPass(), 1200],
-   [chateauEvolePass(ground, face), 500],
+   [chateauEvolePass(ground, face, into(close)), 500],
    [donjonPass(ground, face), donjonReach],
    // As far as its two mouths can be made out: the walls stay open in them.
    [perrierPass(ground, face), 1200]
@@ -628,8 +630,16 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
   geo.setAttribute('color', new T.BufferAttribute(packColors(new Float32Array(colors)), 3, true));
-  geo.setIndex(folded.concat(index, shut));
+  // All of them for the normals, then the near parts as a mesh of their own.
+  geo.setIndex(folded.concat(index, shut, close));
   smoothNormals(geo);
+  geo.setIndex(folded.concat(index, shut));
+  const small = new T.BufferGeometry();
+  for (const name of ['position', 'color', 'normal']) small.setAttribute(name, geo.getAttribute(name));
+  small.setIndex(close);
+  small.boundingBox = new T.Box3();
+  for (const i of close) small.boundingBox.expandByPoint(new T.Vector3().fromArray(vertices, i * 3));
+  small.boundingSphere = small.boundingBox.getBoundingSphere(new T.Sphere());
   const masonry = new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide});
   masonry.onBeforeCompile = shader => {
    shader.uniforms.uEvening = buildingNight;
@@ -664,6 +674,9 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   const structures = new T.Mesh(geo, masonry);
   structures.name = 'Railway bridges and portals';
   group.add(structures);
+  const entrance = new T.Mesh(small, masonry);
+  entrance.name = 'Lift entrance';
+  group.add(entrance);
   const material = new T.LineBasicMaterial({color: 0x383a38, transparent: true, opacity: 0.68, depthWrite: false});
   const chunks = Array.from(wires.values(), positions => {
    const geo = new T.BufferGeometry();
@@ -678,6 +691,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    for (const [mesh, distance] of interiors) mesh.visible = mesh.geometry.boundingBox!.distanceToPoint(eye) < distance;
    const away = collegialeShut(eye);
    geo.setDrawRange(away ? folded.length : 0, index.length + (away ? shut : folded).length);
+   entrance.visible = small.boundingBox!.distanceToPoint(eye) < 300;
    for (const mesh of chunks) mesh.visible = mesh.geometry.boundingBox!.distanceToPoint(eye) < 420;
   };
  }
