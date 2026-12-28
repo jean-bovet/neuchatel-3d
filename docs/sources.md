@@ -499,11 +499,19 @@ The street (44680663), the service lane (1159140596) and the woodland path
 (495547369) meet near local (−1405, −261). Heights come from the 2021
 swissALTI3D tile 2559-1204 (© swisstopo) along © OpenStreetMap contributors’
 lines, checked at 0.5 m across each one. The street grade continues from
-38 m to 298 m, past the Spinner junction. From 128 m its level
+38 m to 348 m, past the Spinner junction. From 128 m its level
 strip is 3.9 m (`shelf`), an approximation that leaves the drop to the lane
 at the pavement edge. Refining a 20 m square replaces its two flat triangles
 with a curved surface. Between 255 and 275 m that would lift the street by up
-to 0.4 m, so the grade ends beyond it.
+to 0.4 m. From 298 m a second run with a 2.4 m level strip, also an
+approximation, keeps the bank off the service lane below (1154058125).
+There the 20 m grid held the street up to 1.1 m too high. It ends where
+that grid meets the survey again, near 350 m.
+
+Two woodland paths climb from this stretch. Path 1106323214 is mapped from the
+street centre, so its grade now starts 5 m along it, beyond the pavement.
+Path 1106320644 starts at the top of the short stair 1155599056, and its grade
+1 m along it. Both keep surveyed heights and no longer tilt the street.
 
 The lane falls from 129.0 m above the origin at the street to 127.5 m
 after 20 m, then stays between 127.3 and 127.5 m at the foot of the bank.
@@ -525,6 +533,17 @@ take the surveyed height of that road, so the bank is cut back up to 3.4 m
 follow the same road. The first two are 14 and 24 cm below the survey, so that
 no kerb stands above the ground in the mouth. The woodland path 282511427
 comes down to this level, up to 0.3 m under the survey over its last 3 m.
+
+The Spinner grade continues with the surveyed road to 176 m, just past track
+272460660. The 20 m grid tilted the road by up to 18% there. Its rim at 72,
+125 and 175 m is 5 to 27 cm below the survey, so that no kerb stands beside
+level ground. The track keeps surveyed heights to its end at Spinner. The
+cut and filled banks to either side are approximations.
+
+SWISSIMAGE shows the mouth on Maujobia about 10 m wide along the pavement
+line. The model rounds both pavement corners to about that width and lowers
+the kerb to the asphalt. The corner shape is an approximation. The apron
+beside the concrete island and the unmapped drive opposite are not drawn.
 
 ### La Cernia, Route de Fenin and Route des Plaines-Roches
 
