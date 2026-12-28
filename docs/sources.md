@@ -975,12 +975,30 @@ steps above the crossing (1125452024) take the same median. The heights in
 the last 20 m before the centre margin are unchanged.
 The steps down to the footbridge (740725168) follow the foot of that wall,
 16.8 to 24.05 m above the origin. A 0.36 m insert (`evoleSteps.ts`) lowers
-the ground beside the wall only, 40 m clear of the centre grid. The survey
+the ground beside the wall and under the footbridge, 40 m clear of the
+centre grid. The survey
 gives the levels of the foot, the middle landing and the top. The aerial
 image (© swisstopo) shows two flights with a landing near 6 m. The number of
 treads (17 and 25), the wall face with its coping, the ends of the landings
-and the bank past the foot are approximate. The footbridge (740725167) is not
-drawn, so the steps end at a landing on the bank.
+and the landing at the foot are approximate.
+
+The footbridge (740725167) is a way over a flat roof, not a span over a
+street. swissSURFACE3D 2025 (tile 2560-1204, © swisstopo) gives its shape, and
+SWISSIMAGE (© swisstopo) shows the same outline. A stair goes down the bank
+from 16.8 to 11.76 m above the origin and crosses the gap behind the house,
+1.5 m wide with its floor at 9.2 m. A walkway 2.1 m wide between two rails
+follows the roof to its lake corner, and two steps lead to a landing at
+12.07 m. From there five flights, 1.75 m each, go down to the car park, where
+the mapped steps 740725166 start. The surveyed roof (swissBUILDINGS3D, 11.62 m)
+is unchanged: the paving lies 14 cm above it, at its surveyed level. The mapped
+line lies up to 2.4 m beside this walkway and was not followed. The rail
+lines come from points up to 1.04 m above the walkway. Along the west side no
+point shows a rail for the first 4 m, so none is drawn. The first 3 m of the
+stair start at the drawn landing, up to 0.75 m above the survey. Approximate:
+the numbers of treads, the rail pattern and its height on the outside stair,
+the beams, the slab depths, the colours and the slope of the faces of the bank.
+The 20 m ground used to fill the gap and cover the corner of the roof; the
+insert now follows the survey there.
 
 The Port-Roulant sheet lies 1.8 cm above its ground, the street network
 18 cm. Where the two meet at local (−1213, 504), the asphalt of 40705398 now

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
-import {evoleSteps} from '../../src/roads/evoleSteps.ts';
+import {evolePath, evolePathLevel, evoleRoof, evoleSteps, evoleTerrace} from '../../src/roads/evoleSteps.ts';
 
 test('The Evole steps join their landings and leave the pavement alone', () => {
  const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
@@ -60,4 +60,45 @@ test('Rue de l’Evole keeps both pavements level with the street outside the ce
    .slice(-4),
   [234, 230, 228, 225]
  );
+});
+
+test('The Evole footbridge joins the steps and the roof, and clears the gap behind the house', () => {
+ const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+ const [, , , , foot] = roads.find(r => r.id === evoleSteps.way).flights[0];
+ assert.ok(Math.abs(evolePathLevel(0) - foot) < 0.01);
+ // Surveyed levels (swissSURFACE3D 2025) at a distance down the stair.
+ for (const [d, level] of [
+  [3, 14.93],
+  [4.2, 14.3],
+  [5.4, 13.63],
+  [6.55, 13.04],
+  [7.5, 12.5],
+  [8.4, 12.03]
+ ])
+  assert.ok(Math.abs(evolePathLevel(d) - level) < 0.1, `${d}: ${evolePathLevel(d)}`);
+ const [x0, z0, east, south] = evoleRoof;
+ let walked = 0,
+  gap = 0;
+ for (let i = 1; i < evolePath.length; i++) {
+  const [a, b] = evolePath[i - 1],
+   [c, e] = evolePath[i],
+   l = Math.hypot(c - a, e - b);
+  for (let t = 0; t < l; t += 0.1) {
+   const x = a + ((c - a) * t) / l,
+    z = b + ((e - b) * t) / l,
+    clear = evolePathLevel(walked + t) - evoleSteps.shape(x, z, 24);
+   assert.ok(clear > 0.09, `buried at ${x}, ${z}: ${clear}`);
+   if ((x - x0) * east + (z - z0) * south > -28.6 && z < 414.5) gap = Math.max(gap, clear);
+  }
+  walked += l;
+ }
+ assert.ok(evolePathLevel(walked) - evoleTerrace < 0.02);
+ assert.ok(gap > 3, `gap ${gap}`);
+ // The ground no longer covers the corner of the roof, 11.62 m above the origin.
+ for (const [x, z] of [
+  [-1057, 416],
+  [-1055, 418],
+  [-1053, 424]
+ ])
+  assert.ok(evoleSteps.shape(x, z, 14) < 11.3);
 });
