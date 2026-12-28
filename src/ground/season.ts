@@ -215,7 +215,9 @@ export function autumnLeaves(vegetation: T.Object3D) {
  group.name = 'Citywide autumn falling leaves';
  group.visible = false;
  const clock = {value: 0};
- const material = new T.MeshBasicMaterial({side: T.DoubleSide, vertexColors: true});
+ // Lit by the sun and the sky like the crowns they fall from, so they dim at
+ // dusk and at night. The normal points up: the tumbling is in the shader.
+ const material = new T.MeshLambertMaterial({side: T.DoubleSide, vertexColors: true});
  material.customProgramCacheKey = () => 'citywide-leaf-emitter';
  material.onBeforeCompile = s => {
   s.uniforms.leafClock = clock;
@@ -291,6 +293,7 @@ export function autumnLeaves(vegetation: T.Object3D) {
   update(camera: T.Camera, dt: number, shown = true) {
    const {y: fall, z: bare} = seasonAppearance.value;
    group.visible = shown && fall > 0.22 && bare < 0.73;
+  geo.setAttribute('normal', new T.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
    if (!group.visible) return;
    clock.value += dt;
    for (const {mesh, base, full, centre} of patches) {
