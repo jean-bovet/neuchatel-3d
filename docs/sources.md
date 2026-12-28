@@ -1010,8 +1010,9 @@ Vignolants were checked against swissALTI3D 2021 (0.5 m tiles 2563-1206 and
 (37210695) carried one raised height at each end, so the asphalt crossed its
 dip as a ramp up to 4 m too high. It now has a grade over its whole length and
 a height every 10 m. Its upper part (1250273052) and Rue du Vully (40188661)
-are graded to their ends, Rue des Berthoudes (37139675) from 560 m, and the
-service lane 48753577 over its length, to meet the lowered street. Rue des
+are graded to their ends, Rue des Berthoudes (37139675) from 533 m, and the
+service lanes 48753577 and 1590066074 over their length, to meet the lowered
+streets. Rue des
 Vignolants (51572427) already had surveyed ground; heights every 10 m on its
 first long straight stop the raised profile from lifting the asphalt off it.
 Vy-d'Etra (307763123) needs the same on its first 40 m, where its raised
@@ -1019,15 +1020,25 @@ profile is up to 0.9 m above the survey. It is left as it was: the bank modelled
 under the Chaumont funicular lies up to 1 m above the survey over its eastern
 pavement and footway 1493034947 around local (2417, −2107), and has to be cut
 back there before the street can come down. The added points are on the mapped
-lines to within 1 cm. Footway 1590066071 is graded from 29 m along it. On the
-survey it stays at 70.2 m until a wall 5.4 m from the centre of Rue des
-Berthoudes, 3.8 m above the street, and the imagery shows neither steps nor a
-ramp there. The mapped line crosses that wall; its last 7.5 m are left out, so
-the path ends 1.4 m short of the wall. The wall itself is drawn as a grass bank,
-an approximation. At the edge of the model Rue de la Dîme (375148978) is level across up
-to 70 m, 11 m from the edge. From 30 m it is lowered step by step, by 1.0 m at
-70 m, to meet the ground of the region. That descent and the three points
-added to Rue des Theyers (1058486290) are approximations.
+lines to within 1 cm. Footway 1590066071 (©
+OpenStreetMap contributors) is mapped straight onto Rue des Berthoudes, across a
+wall 3.8 m high. SWISSIMAGE of 2017, 2020 and 2023 shows it turning north-east
+along the top of that wall, then two flights of steps with a landing down to
+the street, and the survey falls from 70.2 to 66.0 m at the same place. The path
+now takes that way, on a raised profile at 70.2 m whose face stands for the
+wall. The steps are not in OpenStreetMap: their record has the number of the
+footway with a minus sign. The 13 and 8 treads are counted on the 2020 image;
+their riser of 0.18 m and the exact outline are approximations. The ground
+below the raised path stays a bank of up to 3 m, where the survey has the wall
+rise straight from the pavement. The run from 600 to 650 m on Rue des
+Berthoudes is listed five times: this weight keeps the strip above from
+lifting the pavement. The end of lane 1590066065 is graded from 50 m.
+
+At the edge of the model Rue de la Dîme (375148978) is level across up to 70 m,
+11 m from the edge. From 30 m it is lowered step by step, by 1.3 m at 70 m, to
+meet the ground of the region, which lies 2 m under the survey there. That
+descent and the three points added to Rue des Theyers (1058486290) are
+approximations.
 
 A run stops at least 9 m from the edge of the model, the reach of its
 level strip and bank, so the edge keeps the heights that the regional
