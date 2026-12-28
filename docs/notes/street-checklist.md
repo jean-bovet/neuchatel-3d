@@ -274,7 +274,7 @@ also extend beyond the extract.
 - [x] Rue de Comba-Borel · 2000 Neuchâtel · 2 mapped · Kept the downhill lane above the bank.
 - [ ] Rue de Corcelles · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue de Flandres · 2000 Neuchâtel · 1 mapped
-- [ ] Rue de Fontaine-André · 2000 Neuchâtel · 5 mapped · Reduced intrusions by the station. The part east of the roundabout and the first 58 m west of it follow the survey. From there to 121 m (35683186, near (836, −1025)) it stands up to 3.4 m too high and leans by up to 52%, too close to the centre to refine.
+- [x] Rue de Fontaine-André · 2000 Neuchâtel · 5 mapped · Reduced intrusions by the station. Both sides of the roundabout and the roundabout itself follow the survey. Beside the centre, near (824, −1013), 35683186 stays up to 1.3 m too high over about 15 m where it meets the old ground.
 - [x] Rue de Gibraltar · 2000 Neuchâtel · 9 mapped · Reopened both crossings and cleared the lane below Belleroche.
 - [x] Rue de Grise-Pierre · 2000 Neuchâtel · 4 mapped · Connected the lower road beneath both decks.
 - [x] Rue de Jolimont · 2000 Neuchâtel · 2 mapped · Levelled the end of the street.

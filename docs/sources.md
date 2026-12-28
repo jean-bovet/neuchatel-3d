@@ -1223,11 +1223,33 @@ approximations: 3.7 m on Rue de l’Orée (4.6 m from 110 m on) and 7 m below it
 hide the drop under the upper street, so that its wall face stands clear, and 7
 to 11 m around the roundabout keep the ring level. The 2.9 m grid still leaves
 an uneven bank at the foot of the wall.
-Way 35683186 follows the survey for its first 58 m only. It then stays level at
-83.1 to 83.2 m, an approximation that meets the 20 m grid at 79 m, up to 2 m
-above the survey. Refining a 20 m square redraws all of it, and the next ones
-reach the detailed centre. Beyond, the street keeps its old ground, up to 3.4 m
-too high and leaning by up to 52%, as far as 121 m along the way.
+Way 35683186 follows the survey for its first 100 m. Refining a 20 m square
+redraws all of it, and the row south of z = −1010 reaches the detailed centre, so
+the strip stops there. Its last level is 0.4 m high, and the street stays up to
+1.3 m above the survey near 115 m, then meets the old ground at 120 m, where that
+ground is right. Two points on the mapped line carry it over the join. Their
+heights, 78.85 and 78.15, are approximations.
+
+The ring (35683188) has a grade from the survey, up to 0.2 m above it on the
+south-east side to meet Rue des Petits-Chênes. Its `rim`, 1.5 m below the survey,
+and that of 1067613111 lie below the ground. They only give both streets the
+clearance of the streets they join. The first level of the stair 49360541 is that
+of the ring. The service road 49360544 follows the survey to about 10 m, then
+comes down to the footway at its end. The footway 1067614957 starts from the
+survey 5 m from Rue Georges-Auguste-Matile.
+
+Two stairs are approximations. 37087372 climbs along a wall in the survey, but
+its mapped line lies on the pavement as drawn, 3.7 to 3.9 m from the middle of
+the street. It stays level with the pavement there and climbs behind it, up to
+5.5 m below the survey, on a strip narrow enough to leave the bank under the
+house above it. 43795550 keeps the old ground in its upper part and comes
+down evenly over its last 23 m, up to 2.5 m above the survey.
+
+The footway 1482503773 runs on the south pavement of Rue de l’Orée. Six points
+on its line carry surveyed heights less 0.2 m, which keep people on the pavement
+and the strip hidden under it. Two points on the footway 1482503771, within 7 cm
+of its line, end the stretch that is sampled again beside the graded street. The
+rest of it, inside the centre, is drawn as before.
 
 The footway 1492210430 climbs beside Chemin des Péreuses along the top of a
 wall. Its grade had sampled the ground below, so it sank up to 0.9 m under the
