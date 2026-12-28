@@ -1207,6 +1207,28 @@ swisstopo) within 2 m of the line. Before, only the footways on both sides were
 levelled, and a ridge of the 20 m grid stood between them, up to 12 cm above
 the asphalt.
 
+East of the station, Rue de Fontaine-André (35683186, 32047846, 1067613128),
+Rue Georges-Auguste-Matile (35683187, 1067613129), Chemin des Liserons
+(32047847, 1067613111) and Rue de l’Orée (1067613137) carry street grades
+around their roundabout (© OpenStreetMap contributors, ODbL). The 20 m grid had
+held them up to 3.1 m too high and leaning by up to 58%. The heights are medians
+of the 2021 swissALTI3D 0.5 m tile 2562-1205 (© swisstopo) within 2 m of the
+line. Rue de l’Orée stands on a retaining wall 7 to 10 m from the two lower
+streets and up to 7 m above them. Eight points were added on the mapped lines,
+within 1 cm of them: four on Rue de l’Orée, three on 32047846 and one on
+32047847. Each has its surveyed height (`rim`), since the street dips 1.2 m
+between mapped points 150 m apart. The first value on both lower streets, 78.5,
+lies below the ground and has no effect. The level strips (`shelf`) are
+approximations: 3.7 m on Rue de l’Orée (4.6 m from 110 m on) and 7 m below it
+hide the drop under the upper street, so that its wall face stands clear, and 7
+to 11 m around the roundabout keep the ring level. The 2.9 m grid still leaves
+an uneven bank at the foot of the wall.
+Way 35683186 follows the survey for its first 58 m only. It then stays level at
+83.1 to 83.2 m, an approximation that meets the 20 m grid at 79 m, up to 2 m
+above the survey. Refining a 20 m square redraws all of it, and the next ones
+reach the detailed centre. Beyond, the street keeps its old ground, up to 3.4 m
+too high and leaning by up to 52%, as far as 121 m along the way.
+
 The footway 1492210430 climbs beside Chemin des Péreuses along the top of a
 wall. Its grade had sampled the ground below, so it sank up to 0.9 m under the
 pavement. The last run, from 621.9 to 791.9 m along the way, now takes the
