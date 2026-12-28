@@ -425,7 +425,7 @@
     "triangles": 4743923,
     "geometries": 144,
     "textures": 35,
-    "programs": 64,
+    "programs": 68,
     "geometryBytes": 220749594,
     "texturePixels": 46973102
    },
@@ -440,10 +440,10 @@
    },
    "pury": {
     "drawCalls": 265,
-    "triangles": 4150000,
+    "triangles": 4300000,
     "geometries": 320,
     "textures": 49,
-    "programs": 74,
+    "programs": 78,
     "geometryBytes": 315000000,
     "texturePixels": 50000000
    }
