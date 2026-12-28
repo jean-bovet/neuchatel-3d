@@ -675,12 +675,25 @@ span and the ground hid its last metres. The mapped line of Avenue Fornachon
 beyond the model, 288 m, is left out for that reason, and so is what footway
 1133443979 would draw beyond the edge.
 
-Not drawn yet: the drive 42098317, the passage 1593597796 and the woodland path
-353469965, for lack of room in the triangle limit of the desktop lake view.
-Others also need surveyed grades, because the 20 m grid tilts or misses them by
-up to 2 m: the yard of Chemin Gabriel (35474168), the upper lane of Chemin des
-Prises (803029215), and the drives and steps 36288470, 41993855, 193383054,
-1589182574 and 43727509.
+Three small ways come from the same extract: the drive north of Avenue Fornachon
+(42098317), the passage to Grand'Rue (1593597796) and a woodland path
+(353469965). The passage and the path end where their full width is still 10 cm
+inside the edge. All have the usual inferred
+widths and lie on the existing 20 m ground, without grades: within 0.4 m of the
+2021 swissALTI3D 2 m tile 2558-1204 on the drive, 0.2 m on the passage and
+0.7 m of tile 2558-1206 on the path (© swisstopo). SWISSIMAGE shows the drive up
+to about 2 m west of its mapped line, which is kept. Trees hide the path there.
+
+Avenue Fornachon has a point 0.6 m on either side of the drive, within 7 mm of
+its mapped line. They make it straight there: on a slight bend the junction
+leaves a slit of a few millimetres across the road. The older path 61294453 has
+points where its two legs beside the new path cross a crease of the ground. It
+had sunk up to 39 cm into it.
+
+Not drawn yet, because the 20 m grid tilts or misses them by up to 2 m and they
+need surveyed grades: the yard of Chemin Gabriel (35474168), the upper lane of
+Chemin des Prises (803029215), and the drives and steps 36288470, 41993855,
+193383054, 1589182574 and 43727509.
 
 Not planned: ways with under 10 m inside the model (934023213, 684943982, 680513417, 43860056, 35536180,
 35536182), a drive under a building (1593637301, `layer=-1`), the parking aisle
