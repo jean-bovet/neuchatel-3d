@@ -5,6 +5,7 @@ import {walk, strip} from './shared/ground';
 import {lawn, paths, trees, rows, benches, beds, pond} from './jardinData';
 import {fountainWater} from './shared/fountain';
 import {gardenFlower} from '../ground/plantDetails';
+import {winterBare} from '../ground/season';
 
 export function surface(
  k: Kit,
@@ -86,7 +87,8 @@ export function surface(
    const mesh = new T.InstancedMesh(blooms[i], mat, matrices.length);
    matrices.forEach((m, j) => mesh.setMatrixAt(j, m));
    mesh.position.copy(centre).negate();
-   detail.add(mesh);
+   // The level of detail switches the group: the season switches each bed.
+   detail.add(winterBare(mesh));
   });
   lod.addLevel(detail, 0);
   lod.addLevel(new T.Group(), 165);
