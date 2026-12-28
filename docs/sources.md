@@ -1344,6 +1344,33 @@ cutting grid follows a straight 8.2% grade there, within 10 cm of the
 surveyed centre, level for 5.5 m on either side. It returns to the
 existing bank over 1.5 m. The bank is an approximation of the walls.
 
+Around Vauseyon ten streets carry further grades from the 2021 swissALTI3D
+0.5 m tiles 2559-1204 and 2560-1204 (© swisstopo), medians within 2 m of
+© OpenStreetMap contributors’ centrelines, rounded to 10 cm: Rue du Suchiez
+(43967213 and the start of 1333517363), Rue des Draizes (41993816), Rue de
+Grise-Pierre (36136021), Rue des Parcs (170086731), Rue des Brévards
+(40760697), Chemin des Valangines (36289641), Rue Emer-de-Vattel (43923812),
+Chemin du Chanet (886354097), Avenue Fornachon (31799621) and the cycle path
+of Rue de Beauregard (39383273). The roads with a `rim` stood up to 1.8 m
+above it: the 20 m ground put their uphill kerb too high, and the asphalt had
+been raised to it. The ways that meet or run beside them are graded with them:
+Chemin de la Caille (36136125) from 561 m, the service lane 36288473, the
+footways 1333517361, 1509731622 and 1594701507, and the steps 272466507 and
+1593960814. The level strips (`shelf`) are approximations fitted to the
+pavements and walls beside each street. The footway 1509731622 keeps its
+surveyed level as `rim` over its last 28 m, where the ground came through it;
+elsewhere its `rim` lies 0.5 m below the survey and has no effect. On Chemin
+de Serroue (334752468) the strip is 7 m, so that the bank of Chemin du Soleil
+starts beyond the asphalt.
+
+Rue des Parcs has six added points on its mapped line, 87 to 195 m along, with
+surveyed heights as `rim`: straight between its last two mapped points the
+street rose 0.6 m too early. Its grade starts at 87.4 m, so that the ground
+square across local x = −1000, the margin of the centre, stays as it was.
+Up to there the road remains up to 1.7 m above the survey. The first 20 m of
+36136021 lie in the Grise-Pierre insert, which ignores street grades. Where
+it ends, at local x = −1430, the lane still tilts by up to 17%.
+
 At the eastern roundabout of Route des Gouttes d’Or, near local (2715, −1722),
 the 20 m grid stood up to 2.5 m above the survey. The ring, its four arms and
 both carriageways west of it carry street grades, as does 40 m of the cycle

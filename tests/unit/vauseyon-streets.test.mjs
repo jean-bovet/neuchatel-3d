@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
+
+const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+const way = id => roads.find(r => r.id === id);
+indexGrades(roads);
+
+// Way, point on its centreline, swissALTI3D height above 429 m LN02 (2021,
+// 0.5 m grid, median within 2 m) and the 20 m ground there.
+const surveyed = [
+ [170086731, -1050.4, -75.3, 57.84, 58.89], // Rue des Parcs
+ [170086731, -1090.9, -61.1, 57.97, 61.18],
+ [43967213, -1777.8, 78.9, 85.93, 84.43], // Rue du Suchiez
+ [43967213, -1813.5, 76.4, 89.36, 87.3],
+ [43967213, -1849.1, 63.3, 92.94, 95.16],
+ [36136021, -1433.6, 443.8, 44.39, 47.48], // Rue de Grise-Pierre
+ [36136021, -1444.2, 449.3, 45.26, 46.3],
+ [41993816, -1829.4, 94.9, 86.91, 87.94], // Rue des Draizes
+ [41993816, -1819.4, 93.9, 86.47, 87.07],
+ [36289641, -1218.6, -205.6, 102.26, 102.74], // Chemin des Valangines
+ [40760697, -1109.4, -96.3, 70.46, 71], // Rue des Brévards
+ [31799621, -2120.2, 432.7, 89.09, 90.33], // Avenue Fornachon
+ [886354097, -1753.8, -211.8, 159.66, 160.09], // Chemin du Chanet
+ [43923812, -1197.4, -281.7, 121.98, 122.6], // Rue Emer-de-Vattel
+ [39383273, -2102.7, 475.4, 84.93, 83.41] // Rue de Beauregard
+];
+
+test('Streets around Vauseyon follow the survey, level across the lane', () => {
+ for (const [id, x, z, height, ground] of surveyed) {
+  const {points} = way(id);
+  let best = Infinity,
+   along = [1, 0];
+  for (let i = 1; i < points.length; i++) {
+   const [a, b] = points[i - 1],
+    dx = points[i][0] - a,
+    dz = points[i][1] - b,
+    l = Math.hypot(dx, dz);
+   const t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / l ** 2)),
+    d = Math.hypot(x - a - t * dx, z - b - t * dz);
+   if (d < best) [best, along] = [d, [dx / l, dz / l]];
+  }
+  assert.ok(best < 0.2, `${id} has moved off ${x}, ${z}`);
+  // Beauregard is a cycleway: 1 m on either side of its centre.
+  const half = id === 39383273 ? 1 : 2.2;
+  for (const s of [-half, 0, half]) {
+   const h = graded(x - s * along[1], z + s * along[0], ground);
+   assert.ok(Math.abs(h - height) < 0.25, `${id} at ${x}, ${z}, ${s} m across: ${h}`);
+  }
+ }
+});
+
+test('The grade of Rue des Parcs stays out of the centre and its margin', () => {
+ const {points, rim, grade} = way(170086731);
+ // The centre and 10 m around it reach local x = -1000. The 20 m square
+ // across that line keeps its ground, and so do the first three points.
+ assert.ok(grade.every(([start]) => start >= 87));
+ for (let x = -1010; x <= -940; x += 0.5)
+  for (let z = -130; z <= -60; z += 0.5) assert.equal(graded(x, z, 58.9), 58.9, `${x}, ${z}`);
+ assert.deepEqual(points.slice(0, 3), [
+  [-939.55, -112.55],
+  [-947.98, -111.13],
+  [-1003.4, -91.64]
+ ]);
+ assert.deepEqual(rim.slice(0, 3), [57.9, 57.96, 57.86]);
+ // The added points lie on the mapped line, so the paving before them keeps
+ // its direction.
+ const [a, b] = points[2],
+  [c, d] = points.at(-1);
+ assert.equal(rim.length, points.length);
+ for (const [x, z] of points.slice(3, -1))
+  assert.ok(Math.abs((x - a) * (d - b) - (z - b) * (c - a)) / Math.hypot(c - a, d - b) < 0.0005, `${x}, ${z}`);
+});
