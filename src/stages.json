@@ -1,4 +1,5 @@
 [
+ {"id":"passagetemple","area":"town","name":"Serrières · Passage du Temple","eye":[-1869,17,950],"target":[-1860.5,12,938.5],"fov":50,"hour":15.5},
  {"id":"spinner","area":"town","name":"Chemin Henri-Spinner","eye":[-1379,138.5,-277.5],"target":[-1345,139.5,-298],"fov":55,"hour":13},
  {"id":"farelterrace","area":"town","name":"Serrières · Terrasse Guillaume-Farel","eye":[-1869,17,938],"target":[-1857,11.5,950],"fov":50,"hour":13},
  {"id":"serrieresmur","area":"town","name":"Port de Serrières · Mur","eye":[-1832,24,1050],"target":[-1857,7,1033],"fov":55,"hour":13},

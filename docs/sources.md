@@ -1562,6 +1562,18 @@ above the origin, is 0.4 m under the survey. Two gentler changes of slope
 keep the 2.9 m grid under the paving, where one sharper change showed
 through it.
 
+At its upper end swissALTI3D (2021, 0.5 m grid, © swisstopo) runs from Rue
+Guillaume-Farel (32795606) into the passage without a step, at 12.9 to 12.3 m
+above the origin along the edge of the street. The first 30 m of that street
+therefore carry a grade too, and the last two heights of the passage are 12.1
+and 12.4 m. Both start up to 0.2 m above the survey, so that the paving meets
+the asphalt, which is drawn 11.5 cm above the ground. The
+[SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559325,1203550,2559355,1203575&WIDTH=1200&HEIGHT=1000&FORMAT=image/jpeg)
+shows paving and no kerb there, so the kerb of Rue Guillaume-Farel starts 6 m from
+the junction. Past the end of the garden wall the drawn paving widens towards
+the street. Its outline is an approximation. The garden wall, up to 4 m high in
+the survey, is not drawn: a grass bank stands in its place.
+
 Escalier du Suchiez (36289633 36769819) carries grades, and its lower way
 lies in the Vauseyon inset. An inset shows its stairs in the aerial image
 only, except a stairway with a grade: the 2 m tile is then level for 3.4 m

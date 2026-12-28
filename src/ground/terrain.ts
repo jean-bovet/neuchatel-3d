@@ -449,7 +449,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
  const railway = railDetails(g, ground);
  railBeds(g, ground, {positions, colors, edges, indices}, roadOffsets, railway.span, hippBridge);
  const showWires = railway.finish();
- for (const road of g.roads || []) {
+ for (let road of g.roads || []) {
   if (passRibbon(road)) continue;
   if (road.id === 31976953) continue; // Rue de la Treille has a full-width surface.
   if (immobilierePath(road.id)) continue;
@@ -468,6 +468,12 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   const width = path?.width ?? (walking ? 1 : 2.1);
   const color = new THREE.Color(path?.color ?? (walking ? 0xa9a39a : 0x646868));
   const offsets = roadOffsets(road.points, width);
+  // Past the garden wall Passage du Temple opens onto Rue Guillaume-Farel.
+  // Its paving ends along the edge of that asphalt, tucked under it.
+  if (road.id === 40703680) {
+   road = {...road, points: [...road.points.slice(0, -1), [-1862.4, 941.2]]};
+   offsets.splice(1, 2, [-3.3, -0.5], [-3.3, -2.4]);
+  }
   let chainage = 0;
   for (let i = 1; i < road.points.length; i++) {
    if (i === 1 && (road.id === 363768362 || road.id === 743713292)) continue;
