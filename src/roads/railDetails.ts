@@ -46,7 +46,7 @@ import {portRoulant} from './portRoulant';
 import {tunnelOuest} from './tunnelOuest';
 import {nidRamp} from './nidRamp';
 import {falaises as falaisesWest} from './falaisesWest';
-import {serrieresTunnel} from './serrieresTunnel';
+import {serrieresTunnel, serrieresWall} from './serrieresTunnel';
 import {seyon} from './seyon';
 import {jeanrenaud} from './jeanrenaud';
 import {perrierPass} from './perrierPass';
@@ -266,6 +266,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   group.add(champCoco(ground, face));
   group.add(vauseyon(ground, face));
   group.add(portRoulant(ground, face));
+  serrieresWall(ground, face);
   corbetsPass(face);
   collegialePass(ground, face, into(folded), into(shut));
   meuronPass(ground, face);

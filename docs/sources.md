@@ -1821,6 +1821,20 @@ bollards and no kerb where the terrace opens, so the drawn kerb of Rue de la
 Coquemène (35535518) stops 4.6 m before the junction. The end of the spur dips
 2 cm to stay under the asphalt. Bollards, walls and the paving of the terrace
 are not drawn.
+([439.1 m LN02](https://api3.geo.admin.ch/rest/services/height?easting=2559353.0&northing=1203450.7))
+and on to local x = −1860. There the survey stays level at 10.1 to 10.4 m above
+the local origin. Over its last 12 m the path descends to 9.5 m, up to 1 m below
+the survey (10.5 m), to meet 553052865 and 1125456843. The latter stays 1.0 to
+2.8 m below the survey as far as the Quai Jeanrenaud portal. From the steps on, the level
+strip is 2.9 m (`shelf`), so the ground over the portal opening keeps its height,
+and 5 m of path are raised by 4 cm to clear a crease.
+North-east of the path the survey falls from 10.3 m to 3.3 m, 4.4 to 5.6 m from
+the centreline as far as 16 m from the steps. The
+[SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559310,1203440,2559370,1203495&WIDTH=1200&HEIGHT=1100&FORMAT=image/jpeg)
+shows a concrete retaining wall with a pale coping along that edge and over the
+portal. The wall is drawn 5.6 m from the path (`serrieresWall`) with level grass
+behind it. Its slope down to the lower modelled cover at the portal, its end
+before the steps, its finish and the bank at its foot are approximations.
 Ways 1125456843, 553052865, 464078814 and 553052871 are © OpenStreetMap
 contributors.
 

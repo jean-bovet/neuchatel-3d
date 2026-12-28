@@ -1,6 +1,7 @@
 [
  {"id":"spinner","area":"town","name":"Chemin Henri-Spinner","eye":[-1379,138.5,-277.5],"target":[-1345,139.5,-298],"fov":55,"hour":13},
  {"id":"farelterrace","area":"town","name":"Serrières · Terrasse Guillaume-Farel","eye":[-1869,17,938],"target":[-1857,11.5,950],"fov":50,"hour":13},
+ {"id":"serrieresmur","area":"town","name":"Port de Serrières · Mur","eye":[-1832,24,1050],"target":[-1857,7,1033],"fov":55,"hour":13},
  {"id":"neuchatelpath","area":"wide","name":"Route de Neuchâtel","eye":[-1864.2,286.3,-1629],"target":[-1874,281,-1651],"fov":60,"hour":13},
  {"id":"carrels","area":"wide","name":"Chemin des Carrels","eye":[-2316,143,-20],"target":[-2292,135.5,-26],"fov":50,"hour":14},
  {"id":"peseuxdrives","area":"wide","name":"Garden steps, Peseux","eye":[-2940,172,-54],"target":[-2946,173,-85],"fov":60,"hour":14},

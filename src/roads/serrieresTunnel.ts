@@ -86,6 +86,43 @@ export function serrieresFloor(x: number, y: number, z: number) {
  }
 }
 
+// swissALTI3D falls 7 m between the path 464078814 and the tracks, 4.4 to
+// 5.6 m from its centreline, and SWISSIMAGE shows a concrete wall with a pale
+// coping there. The ground grid is too coarse for that step. Draw the wall
+// from the corner of the east portal to the bank over the harbour passage,
+// with level grass from the path to its top.
+export function serrieresWall(ground: Pick<CameraGround, 'height'>, face: Face) {
+ const tints = [0x8a9a76, 0xadaea6, 0x80807c].map(c => new T.Color(c));
+ // Metres west of the steps along the path, and north-east of it.
+ const at = (s: number, o: number) => [-1846.97 - 0.6908 * s + 0.7235 * o, 1049.35 - 0.7235 * s - 0.6908 * o];
+ const height = ([x, z]: number[]) => ground.height(x, z);
+ // The edge of the grass, just under the ground so that no gap shows below
+ // it, then both edges of the coping and the foot.
+ const row = ([a, b]: number[], [c, d]: number[], y: number): Point[] => {
+  const f = 1 - 0.3 / Math.hypot(c - a, d - b);
+  return [
+   [a, y - 0.06, b],
+   [a + f * (c - a), y + 0.18, b + f * (d - b)],
+   [c, y + 0.18, d],
+   [c, 1.5, d]
+  ];
+ };
+ const beside = (s: number, outer = at(s, 5.6)) => row(at(s, 1.2), outer, height(at(s, 0)));
+ // From the brow of the portal to its corner, then beside the path.
+ const rows = [
+  row([-1859.6, 1030], [-1858.52, 1030], height([-1859.6, 1030]) - 0.1),
+  beside(19.8, [-1858.52, 1032.8]),
+  ...[17.8, 12.1, 4].map(s => beside(s))
+ ];
+ // Wound to face outwards: contact shading only sees the front.
+ for (let i = 1; i < rows.length; i++)
+  for (let k = 0; k < 3; k++) face(rows[i][k], rows[i][k + 1], rows[i - 1][k + 1], rows[i - 1][k], tints[k]);
+ // A return into the bank before the steps, down to just above the concrete
+ // of the harbour passage (7.65 m) that runs below it.
+ const [grass, , top] = rows[rows.length - 1];
+ face(grass, [grass[0], 8.8, grass[2]], [top[0], 7, top[2]], top, tints[2]);
+}
+
 export function serrieresTunnel(g: Pick<Geography, 'roads'>, ground: Pick<CameraGround, 'height'>, face: Face) {
  const concrete = new T.Color(0x80807c),
   trim = new T.Color(0x858582),

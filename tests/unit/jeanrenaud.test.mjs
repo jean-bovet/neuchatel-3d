@@ -96,6 +96,10 @@ test('Only the approach strips are replaced and the A5 grid remains intact', () 
  assert.equal(jeanrenaudPath(1125456843, -1970, 13.4), 13.4);
  assert.ok(jeanrenaudPath(553052865, -1870.2, 10.05) > 10.15);
  assert.ok(jeanrenaudPath(464078814, -1846.97, 9.6) > 9.94);
+ // West of the steps it clears a crease of the ground, for 5 m only.
+ assert.ok(Math.abs(jeanrenaudPath(464078814, -1850, 10.1, 1046) - 10.14) < 0.001);
+ assert.equal(jeanrenaudPath(464078814, -1856, 10.2, 1039), 10.2);
+ assert.equal(jeanrenaudPath(464078814, -1851, 9.7, 1053), 9.7);
  // The spur to Rue Guillaume-Farel rises over two crests and nowhere else.
  assert.ok(Math.abs(jeanrenaudPath(553052871, -1850.23, 12.35, 971.56) - 12.44) < 0.001);
  assert.ok(Math.abs(jeanrenaudPath(553052871, -1852.91, 11.87, 989.26) - 11.92) < 0.001);
