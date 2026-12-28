@@ -43,6 +43,12 @@ export function easeVauseyon<P extends Section>(
    q.level = start + (ground.height(q.x, q.z) - start) * ease;
    q.rim = q.level - 0.115;
    q.ease = ease;
+   // Tuck the start under the end of Chemin des Ravières, so no light shows.
+   if (id === first && !p.d) {
+    q.level -= 0.01;
+    q.x -= 0.139;
+    q.z += 0.057;
+   }
   }
  }
 }

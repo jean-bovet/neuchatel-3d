@@ -101,6 +101,18 @@ test('The two service lanes leave Chemin des Ravières in one plane', () => {
  }
 });
 
+test('The first lane starts just under the end of Chemin des Ravières', () => {
+ const {samples, flank, surface} = eased(86914149),
+  end = way(43492370);
+ const [x, z] = end.points.at(-1);
+ for (const q of [samples[0], flank(samples[0], 1), flank(samples[0], -1)]) {
+  const along = (q.x - x) * 0.924 - (q.z - z) * 0.382;
+  assert.ok(along < -0.12 && along > -0.18, `${along}`);
+ }
+ const under = end.rim.at(-1) + 0.115 - surface(samples[0]);
+ assert.ok(under > 0 && under < 0.02, `${under}`);
+});
+
 test('The surveyed ground of the lane stays clear of Chemin des Ravières', () => {
  const {grade, shelf} = way(86914149);
  assert.deepEqual(grade, [[4, 1030, -4, -3]]);
