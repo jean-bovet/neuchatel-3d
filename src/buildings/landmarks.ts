@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import {LandmarkDetails, containsFacet, fitsFacet} from './landmarkGeometry';
+import {wallContact} from './buildingMaterials';
+import {castleEvening, collegialeClear} from '../roads/collegialePass';
 import {landmarkMaterial} from './landmarkMaterials';
 import {hochberg} from './hochberg';
 import {glazing} from './glazing';
@@ -300,6 +302,8 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
      continue;
     const normal = new THREE.Vector3(...(face.normal as [number, number, number]));
     const courtyard = position.clone().sub(center).dot(normal) < 0;
+    // A buried window whose lintel would lie across the castle gate.
+    if (bottom < 43 && collegialeClear(position.x, position.z)) continue;
     if (index === 3 && Math.abs(u - middle) < 2.55 && bottom < 47) continue;
     if (bottom < 37) details.archedWindow(face, u, bottom, 0.76, 1.39, {border: 0.15});
     else details.casement(face, u, bottom, 1.18, 1.94, courtyard && fitsFacet(face, u, bottom, 2.86, 2.08));
@@ -401,6 +405,7 @@ export function createLandmarks(
     landmarkMaterial(record.key as 'collegiale' | 'chateau' | 'prisons', key === 'roofs', night)
    );
    mesh.name = `${record.key}-measured-${key}`;
+   if (key === 'walls' && record.key === 'chateau') mesh.userData.contactNormals = wallContact();
    mesh.castShadow = true;
    mesh.receiveShadow = true;
    model.add(mesh);
@@ -446,7 +451,7 @@ export function createLandmarks(
        'uniform float uEvening;\n' +
        s.fragmentShader.replace(
         '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.39,.251,.14)*uEvening;'
+        `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(${castleEvening})*uEvening;`
        );
      };
      continue;

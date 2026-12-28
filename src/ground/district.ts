@@ -3,6 +3,7 @@ import {createCanopyGeometry, createLeafTexture, leafLight} from './foliageGeome
 import {sampleHeight, type Geography} from '../data/geography';
 import {lanterns, lampsOn} from '../rendering/hillLight';
 import {glazing} from '../buildings/glazing';
+import {donjonBare} from '../roads/donjonPass';
 
 interface Chart {
  n: [number, number];
@@ -28,6 +29,7 @@ class Parts {
  matrices: THREE.Matrix4[] = [];
  colors: THREE.Color[] = [];
  add(center: THREE.Vector3, size: THREE.Vector3, color: number | THREE.Color, rotation: number | THREE.Quaternion = 0) {
+  if (donjonBare(center.x, center.y, center.z)) return;
   const q = typeof rotation === 'number' ? new THREE.Quaternion().setFromAxisAngle(new V(0, 1, 0), rotation) : rotation;
   this.matrices.push(new THREE.Matrix4().compose(center, q, size));
   this.colors.push(new THREE.Color(color));

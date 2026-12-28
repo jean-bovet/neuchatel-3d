@@ -14,7 +14,10 @@ import {monruzSlip} from './monruzSlip';
 import {champCocoRamps} from './champCocoRamps';
 import {immobiliere} from './immobiliere';
 import {corbetsPass} from './corbetsPass';
+import {collegialeGlow, collegialePass} from './collegialePass';
+import {buildingNight} from '../buildings/buildings';
 import {hallesPass} from './hallesPass';
+import {donjonPass, donjonReach} from './donjonPass';
 import {amandiersPass, amandiersReach} from './amandiersPass';
 import {meuronPass} from './meuronPass';
 import {poteauxPass, poteauxReach} from './poteauxPass';
@@ -36,6 +39,7 @@ import {martenetPass} from './martenetPass';
 import {sourcePass} from './sourcePass';
 import {usinesPass} from './usinesPass';
 import {chablePass} from './chablePass';
+import {chateauEvolePass} from './chateauEvolePass';
 import {tertrePass} from './tertrePass';
 import {vauseyon} from './vauseyon';
 import {portRoulant} from './portRoulant';
@@ -251,6 +255,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   group.add(vauseyon(ground, face));
   group.add(portRoulant(ground, face));
   corbetsPass(face);
+  collegialePass(ground, face);
   meuronPass(ground, face);
   const interiors = [
    // The long Est box reaches across town. Keep the buried lining
@@ -292,6 +297,8 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
    [falaisesPassage(ground, face), 300],
    // As far as the two openings in the houses can be made out.
    [hallesPass(), 1200],
+   [chateauEvolePass(ground, face), 500],
+   [donjonPass(ground, face), donjonReach],
    // As far as its two mouths can be made out: the walls stay open in them.
    [perrierPass(ground, face), 1200]
   ] as const;
@@ -618,15 +625,19 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   smoothNormals(geo);
   const masonry = new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide});
   masonry.onBeforeCompile = shader => {
+   shader.uniforms.uEvening = buildingNight;
    const varying = 'varying vec3 railStone;\n';
    shader.vertexShader =
     varying + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrailStone=position;');
    shader.fragmentShader =
     groundCover +
     varying +
-    shader.fragmentShader.replace(
-     '#include <color_fragment>',
-     `
+    'uniform float uEvening;\n' +
+    shader.fragmentShader
+     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + collegialeGlow)
+     .replace(
+      '#include <color_fragment>',
+      `
     #include <color_fragment>
     if(vColor.g>vColor.r*1.2 && railStone.x < -2000.){
      diffuseColor.rgb=turf(diffuseColor.rgb,railStone.xz,length(fwidth(railStone.xz)),0.);
@@ -640,7 +651,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
      float grain=fract(52.982*fract(dot(floor(railStone.xz*12.),vec2(.06711,.00584))));
      diffuseColor.rgb*=1.+.46*(grain-.5)*(1.-smoothstep(.05,.3,length(fwidth(railStone))));
     }`
-    );
+     );
   };
   const structures = new T.Mesh(geo, masonry);
   structures.name = 'Railway bridges and portals';

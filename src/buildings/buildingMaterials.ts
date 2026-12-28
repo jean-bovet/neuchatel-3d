@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import {glazing} from './glazing';
 import {centreImagery, cityPhoto} from '../ground/centreImagery';
+import {donjonOpening} from '../roads/donjonPass';
+import {collegialeOpening} from '../roads/collegialePass';
 import {hallesPassOpening} from '../roads/hallesPass';
 import {usinesPassOpening} from '../roads/usinesPass';
 import {marvalDoorways} from '../roads/marvalPass';
@@ -10,7 +12,14 @@ import {poteauxOpening} from '../roads/poteauxPass';
 
 // Bays that are open to the street in a surveyed wall, one per passage.
 const wallOpenings =
- marvalDoorways + meuronOpening + poteauxOpening + hallesPassOpening + usinesPassOpening + perrierOpening;
+ marvalDoorways +
+ meuronOpening +
+ poteauxOpening +
+ hallesPassOpening +
+ usinesPassOpening +
+ perrierOpening +
+ collegialeOpening +
+ donjonOpening;
 
 // Original procedural material study. Geometry remains the measured source mesh.
 // The loader supplies building-level attributes so adjoining triangles agree.

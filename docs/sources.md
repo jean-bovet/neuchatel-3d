@@ -110,6 +110,67 @@ photographs: the 2.0 m and 2.7 m widths, the 2.7 m and 2.8 m crowns, the piers b
 29 m run, its 2.95 m flat ceiling, the lights, the plain walls and the house-number plates. The shops that
 line the real passage are not drawn. The surveyed party wall bows up to 0.25 m into the straight run and is
 left out there, below the ceiling only. One illustrative lamp post on the square moved 3.4 m south, out of the way in.
+
+### Lift tunnel of the Tour des Prisons
+
+Mapped as [114540667](https://www.openstreetmap.org/way/114540667) (footway, `tunnel=yes`, `lit=yes`) © OpenStreetMap contributors,
+39 m long, with a lift marked at either end. It is not a way through the hill on foot: the swisstopo height service (LN02) reads
+[435.5 m](https://api3.geo.admin.ch/rest/services/height?easting=2560995.45&northing=1204549) on the pavement of Rue de l'Évole and
+[460.0 m](https://api3.geo.admin.ch/rest/services/height?easting=2560997&northing=1204588) at Rue Jehanne-de-Hochberg 3.
+Texts describe a tunnel to a very small public lift: a
+[travel report](https://onholidaysagain.com/europe/suisse/visiter-neuchatel-7-incontournables/), the
+[Théâtre du Passage](https://www.theatredupassage.ch/programme/detail/67-grand-conseil), which gives its hours, 6:30 to 19:00 and
+Thursdays to 20:30, and the [Tour du Fantastique](https://tourdufantastique.com/infos-pratiques/). No text mentions a gate; the mouth
+is drawn open, as in those hours.
+
+Measured: the line, the pavement level, and the wall along the pavement, where the height service goes from 435.5 m to
+[441.7 m](https://api3.geo.admin.ch/rest/services/height?easting=2560995.45&northing=1204550) within a metre. The 4 m ground of the
+viewer turns that wall into a bank, so the pavement in front of the mouth is cut back to it over 11 m, between two short
+side walls that only hold the bank and do not exist. The real wall is higher and longer than the one drawn.
+The street's pavement is drawn climbing towards that bank, so the paving slopes up to its back edge by 0.2 to 0.5 m.
+That slope comes from the drawing, not from a survey.
+
+Estimated, because no photograph of the lower entrance could be consulted: the flat-headed opening of 2.4 by 2.5 m, its bare stone
+surround, the plain lit lining, and the closed lift doors 34 m in. The size, shape and colours of the mouth are a few constants at the
+top of `src/roads/chateauEvolePass.ts`.
+
+The upper house front shows two round arches in yellow stone beside the medieval tower. Their sizes and places are read from a photograph
+in [Batimag, 6 June 2023](https://www.batimag.ch/projets/la-tour-des-prisons-de-neuchatel-reconvertie-en-lieu-du-fantastique-5978), whose text puts the main entrance of the tower there, reached from the upper lift
+station. The photograph shows both as open porches. The drawing differs: they are closed, with a dark leaf 5 cm proud of the surveyed
+front, because nothing shows what lies behind them. Which of the two leads to the lift is not known. A
+[2011 photograph](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_tour_des_prisons.jpg) (Federli, CC BY-SA 3.0) shows the
+same street. None of the photographs is reproduced here.
+### Covered footway under the Maison Sandoz-Travers, Rue du Château
+
+The northern pavement of Rue du Château runs under Rue de la Collégiale 1 to 3:
+[1125678761](https://www.openstreetmap.org/way/1125678761) (`footway=sidewalk`, `tunnel=yes`) © OpenStreetMap contributors.
+The [Société neuchâteloise de généalogie](https://www.sngenealogie.ch/wp/bulletins/bulletin-44/salle-des-pasteurs-a-neuchatel/)
+gives the history of the house. Four photographs show it, and none is reproduced here:
+
+- [7 December 2013](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(185).jpg)
+  (Patrick Nouhailler, CC BY-SA 3.0): a round arch in the east wall and a wider one onto the street, no gate, no window
+  above the eastern arch, a flat plastered ceiling and rock at the foot of the northern wall.
+- [22 November 2014](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_24112014_d.jpg)
+  (Gind2005, CC BY-SA 4.0): both arches in the evening, lit from inside.
+- [The arcades](https://www.photos-neuch.net/Neuch/vb_arcades.html) (© D. Pfaff): the text says they lead under the house
+  to what was the western gate of the town. The view goes in by the street arch and out to daylight at the western end.
+- [Rue Jehanne-de-Hochberg](https://www.photos-neuch.net/Neuch/vb_tour-prisons.html) (© D. Pfaff): the round western arch
+  beside the street corner, level with the pavement.
+
+The swisstopo height service (LN02) reads
+[459.6 m](https://api3.geo.admin.ch/rest/services/height?easting=2560979.6&northing=1204592.3) outside the western arch,
+[460.9 m](https://api3.geo.admin.ch/rest/services/height?easting=2561012.2&northing=1204603.6) outside the eastern one and
+[461.0 m](https://api3.geo.admin.ch/rest/services/height?easting=2561000.6&northing=1204596.6) over the house, which it bridges.
+The three arches stand on the swissBUILDINGS3D walls. Their places and sizes were read off the photographs after fitting
+each camera to the surveyed corners, to about 0.3 m: 2.55 m wide with the crown 2.6 m above the sill in the west, 2.05 m and
+2.4 m in the east, 3.2 m and 2.9 m onto the street. The sills follow the paving drawn outside, up to 0.5 m above the readings.
+Interpreted: the line of the two inner walls, the flat ceiling 3.1 m above the floor, the even slope of the floor, walls
+0.85 m thick, the height of the rock and all colours. The lamps inside are not drawn: at night the walls have a dim warm tone, an estimate after the evening photograph. Left out
+because it could not be placed: a small dark opening further west in the street wall, and a cross arch seen faintly inside.
+The door previously drawn in the street wall and the windows drawn over the western and eastern arches were illustrative and
+are gone. Behind the walls stand a second pair of walls and a plastered slope. They are not real: they fill the view where the
+camera's near plane cuts a wall.
+
 ### Arcades du Faubourg de l’Hôpital
 
 The pavement runs under Faubourg de l’Hôpital 1, 3 and 5, from the Hôtel de Ville corner to
@@ -129,6 +190,43 @@ towards the shops. The mapped ways east of the passage,
 [1151956533](https://www.openstreetmap.org/way/1151956533) and
 [1151956549](https://www.openstreetmap.org/way/1151956549), are not opened: no located photograph
 shows an arcade there.
+
+### Château gatehouse
+
+The mapped link [114541530](https://www.openstreetmap.org/way/114541530) (`tunnel=yes`,
+© OpenStreetMap contributors) is the gatehouse of the Château. It joins the forecourt of the Collégiale to
+the castle courtyard, 5.3 m through the building between two towers. It is not part of Escalier du Château.
+
+**Open or closed.** A [photograph from the courtyard](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_castle_courtyard.JPG)
+(Ypsilon from Finland, 16 July 2014, CC0) shows it open right through to the apse of the Collégiale, with
+level setts and a door leaf against the northern wall. From the forecourt,
+[8 April 2007](https://commons.wikimedia.org/wiki/File:Collegiale_Neuchatel_mg_2391.jpg) (Rama, CC BY-SA 2.0 fr) shows
+the large timber doors shut with the small door in them open. They are shut on
+[12 October 2008](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel._Entr%C3%A9e_du_ch%C3%A2teau.jpg) (Espirat, CC BY-SA 4.0),
+[7 December 2013](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(200).jpg) (Patrick Nouhailler, CC BY-SA 3.0) and
+[8 August 2025](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_Ch%C3%A2teau_acc%C3%A8s_1.jpg) (Zieglhar, CC BY-SA 4.0).
+A [local guide](https://evous.ch/neuchatel/15-lieux-incontournables-a-visiter.html) says that the courtyard is freely
+accessible by day. The gate is therefore drawn open, with both leaves folded back. Opening hours were not found.
+It probably closes at night, but the night view shows it open too.
+
+**Measured.** Both arches stand on the swissBUILDINGS3D castle walls. The ground is the graded castle hill: 43.2 m
+at the forecourt and 43.0 to 43.2 m at the court wall. The swisstopo height service gives
+[472.3 m](https://api3.geo.admin.ch/rest/services/height?easting=2561059.4&northing=1204691.1) and
+[472.4 m](https://api3.geo.admin.ch/rest/services/height?easting=2561065.1&northing=1204693.2) LN02 at the two ends, 43.3 and 43.4 m here.
+
+**Scaled from the photographs** against the surveyed wall widths, to about 0.2 m: the pointed doorway 2.55 m wide and
+3.4 m high, its moulded surround, and on the courtyard a low arch 2.33 m wide and 2.85 m high. That arch is the edge of a
+shallow recess. A pointed arch stands at its back, about 2.0 m wide and 2.6 m high, its curve starting 1.6 to 1.7 m up.
+
+**Interpreted.** The portal is simplified to three plain orders, 0.75 m deep, without its bases, hood stops, coat of arms
+or lamp. The recess on the courtyard is drawn 0.18 m deep, without the stone feet of its jambs. The room inside is not visible in any photograph found: its 3.1 m width, flat 3.6 m ceiling and plain masonry
+are assumptions, as is the way the leaves rest against it. The door in the leaf is not drawn. The survey walls around
+the gate keep their earlier pale finish, although the photographs show yellow Hauterive stone.
+After dark the dressed stones of both openings take the same light as the castle's other dressed stones, fading inwards;
+the room between them stays dim. This lighting is interpreted.
+The panels behind the lining are not real: they fill the view where the camera's near plane cuts a wall.
+The kerb of the forecourt, which ran on inside the building, now stops at the wall.
+The photographs are visual references only and are not bundled.
 
 ### Passage Matthias-Hipp
 
@@ -397,6 +495,46 @@ shows a level bench beside it on the downhill side. Three path heights,
 126.0, 124.5 and 125.0 m at 699, 709 and 719 m along the way, follow that
 bench instead of the bank under the line, an approximation. The survey under
 the trees does not show which line people walk.
+
+### Mater-Haut trail under the Chaumont funicular
+
+The path 758367597 (© OpenStreetMap contributors, tunnel=yes, layer=−1,
+foot=yes, mapped in 2019) is 2.95 m long and joins the service road
+45068026 to the woodland trail 758367596 above Rue du Vully. The tag is
+right about the cover and wrong about the ground: nothing is dug. SWISSIMAGE
+shows the funicular from La Coudre to Chaumont on a viaduct over the route,
+and the national map draws a bridge there (© swisstopo, seen on
+2026-12-28). The line has [four viaducts, 570 m in all](https://en.wikipedia.org/wiki/Funiculaire_de_Chaumont).
+The 2025 swissSURFACE3D points (tile 2563-1206, © swisstopo)
+give open ground at 566.7 to 566.9 m LN02 on both sides and under the deck,
+the top of the track near 569.6 m and about 3 m from ground to track. The
+headroom under the beams is not measured. No ground-level photograph of the
+crossing was found, so the piers and the underside are not known.
+
+The viewer draws the funicular on a straight approximate axis
+([its note](places/funicular.md)). At this latitude the axis runs 78 m east
+of the surveyed track, and about 16 m lower. A viaduct at the crossing would be a
+second funicular, so none is drawn. The missing piece is drawn as open trail
+(`materHautPath.ts`). SWISSIMAGE shows the asphalt end about 2 m east of the
+deck and gravel under it and beyond. The model keeps the change of surface at
+the mapped node, and the usual inferred trail width, 1.36 m. The real gravel
+is wider, around 4 m.
+
+The 20 m grid tilted the route by 2 m over 5 m across and held it up to
+1.4 m too high. The road, the first 60 m of the trail and the stairs
+75374991 now carry street grades, described under Hillside streets, from
+medians of the laser ground points within 0.7 m of the mapped lines. The road
+is graded from 92 m to its end, with a level strip of 3 m (`shelf`). The first
+height is 20 cm under the survey, so that the asphalt stays clear where the
+strip begins. Below that point the road keeps the 20 m grid, its raised heights
+and the drawn retaining face: from 50 to 60 m the laser shows a drop of 4 m
+within 3 m of the centre, which a strip on this grid would fill. Four raised
+heights (`rim`) from there to the upper end sit 5 to 20 cm under the survey. The trail has two
+runs, with the head of the stairs 75374992 between them, so that their last
+flight still fits. The second run has a 1.5 m strip, which leaves the ground
+standing beside Chemin de l'Abbaye (45067630) just above it. The stair heights
+are within 20 cm of the points, chosen so that flights fit up to the road.
+The banks beside the strips are approximations.
 
 ### Chemin de la Favarge
 

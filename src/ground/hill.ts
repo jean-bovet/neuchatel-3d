@@ -4,7 +4,9 @@ import {sampleGrid, type Geography, type TerrainGrid} from '../data/geography';
 import {hillGround} from './hillGround';
 import {groundLight} from '../rendering/hillLight';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
+import {donjonGrade} from '../roads/donjonPass';
 import type {District} from './district';
+import {collegialeClear} from '../roads/collegialePass';
 
 type Path = number[][];
 interface Flight {
@@ -88,7 +90,9 @@ function construction(data: Hill) {
  for (const curb of data.curbs) {
   const path = route(curb);
   for (let i = 0; i < path.length - 1; i++)
-   slab(path, i, 0.23, path[i].y + 0.105, path[i + 1].y + 0.105, 0.32, cap, rock);
+   // The survey path runs on under the castle gate. Its kerb stops at the wall.
+   if (!collegialeClear((path[i].x + path[i + 1].x) / 2, (path[i].z + path[i + 1].z) / 2))
+    slab(path, i, 0.23, path[i].y + 0.105, path[i + 1].y + 0.105, 0.32, cap, rock);
  }
  for (const wall of data.walls) {
   const path = route(wall.points);
@@ -204,6 +208,7 @@ export function prepareHill(
 ) {
  if (buffer.byteLength !== data.columns * data.rows * 2) throw Error('Incomplete hill elevations');
  data.heights = Array.from(new Uint16Array(buffer), y => 429 + y / 1000);
+ donjonGrade(data);
  g.hill = data;
  for (const id of data.replaced) g.surfaceAreaIds!.add(id);
  const {terrain, roads, setLayers} = hillGround(data, map, data.retainingEdge, groundLight(data, district));
