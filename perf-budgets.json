@@ -16,7 +16,7 @@
  },
  "build": {
   "bytes": {
-   "NOTICES.txt": 9700,
+   "NOTICES.txt": 10500,
    "assets/README.md": 1857,
    "assets/architecture.pack": 9746000,
    "assets/architectureWorker.js": 2741,
@@ -45,13 +45,13 @@
    "assets/residents.webp": 150000,
    "assets/roulant.json.pack": 26178,
    "assets/serrieres.json.pack": 24356,
-   "assets/shore-distance.bin.pack": 42528,
+   "assets/shore-distance.bin.pack": 106000,
    "assets/terrain-core.json.pack": 157615,
    "assets/terrainWorker.js": 92500,
    "assets/trains.js": 4760,
    "assets/vauseyon.json.pack": 26449,
    "assets/vegetation.json.pack": 310207,
-   "credits.html": 14500,
+   "credits.html": 14900,
    "data/REGIONAL_CREDITS.txt": 1105,
    "data/REGIONAL_IMAGERY.md": 1310,
    "data/addresses.json": 62756,
@@ -80,15 +80,15 @@
    "data/roulant.webp": 918478,
    "data/serrieres.json": 189608,
    "data/serrieres.webp": 887880,
-   "data/shore-distance.bin": 1069548,
-   "data/shore-distance.json": 926,
+   "data/shore-distance.bin": 2120000,
+   "data/shore-distance.json": 670,
    "data/terrain-core.json": 2522779,
    "data/toits.webp": 2431448,
    "data/vauseyon.json": 189621,
    "data/vauseyon.webp": 920489,
-   "data/vegetation.json": 1761835,
+   "data/vegetation.json": 1830000,
    "index.html": 7606,
-   "map-source.json": 14600000,
+   "map-source.json": 16100000,
    "phone/assets/hochberg-gabd.webp": 167444,
    "phone/data/bellevaux.webp": 316819,
    "phone/data/centre.webp": 179372,
@@ -115,8 +115,8 @@
    "places/ville.webp": 28200,
    "share.jpg": 199077,
    "whats-new.html": 4140,
-   "whats-new.json": 25600,
-   "(total)": 103000000
+   "whats-new.json": 26300,
+   "(total)": 107000000
   },
   "gzip": {
    "assets/architectureWorker.js": 1446,
@@ -126,7 +126,7 @@
    "assets/residents.js": 16300,
    "assets/terrainWorker.js": 28200,
    "assets/trains.js": 2580,
-   "credits.html": 6200,
+   "credits.html": 6400,
    "index.html": 3300,
    "whats-new.html": 2120
   },
@@ -378,7 +378,7 @@
  "render": {
   "desktop": {
    "lake": {
-    "drawCalls": 947,
+    "drawCalls": 980,
     "triangles": 12345000,
     "geometries": 363,
     "textures": 76,
@@ -398,9 +398,9 @@
   },
   "phone": {
    "lake": {
-    "drawCalls": 221,
+    "drawCalls": 230,
     "triangles": 4743923,
-    "geometries": 132,
+    "geometries": 138,
     "textures": 33,
     "programs": 46,
     "geometryBytes": 220749594,

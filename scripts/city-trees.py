@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 from map_json import dumps
+from forest_mix import sample
 from tree_tiles import origin, raster, window
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -225,4 +226,5 @@ for name in tiles:
     print(name, len(survey)-start, file=sys.stderr, flush=True)
 
 vegetation['survey'] = survey
+sample(vegetation)
 print(dumps(vegetation), end='')

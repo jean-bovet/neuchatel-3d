@@ -9,6 +9,7 @@ that map-encoding.mjs packs. A second run changes nothing.
 import json
 from pathlib import Path
 from map_json import dumps
+from forest_mix import sample
 
 data = Path(__file__).resolve().parents[1]/'public/data'
 vegetation = json.loads((data/'vegetation.json').read_text())
@@ -91,5 +92,7 @@ for row in vegetation['survey']:
             row[:2] = u, v
             moved.append(d**.5/2)
             break
+if moved or 'conifers' not in vegetation:
+    sample(vegetation)
 (data/'vegetation.json').write_text(dumps(vegetation))
 print(len(moved), 'moved, at most', round(max(moved, default=0), 2), 'm;', len(left), 'without room:', left[:12])
