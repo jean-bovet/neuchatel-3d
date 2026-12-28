@@ -258,7 +258,7 @@ also extend beyond the extract.
 - [x] Rue Léon-Berthoud · 2000 Neuchâtel · 0 mapped · Followed the survey over the whole terrace. Mapped as Rue Léon Berthoud.
 - [x] Rue Marie-de-Nemours · 2000 Neuchâtel · 1 mapped · Checked.
 - [x] Rue Martenet · 2000 Neuchâtel · 3 mapped · Followed the survey on all three sections, within 0.35 m on the main approach and at the south end and 0.5 m on the short middle section. The steep bank under Chemin-Vieux is now a wall, with no pavement at its foot. It meets the Port-Roulant inset without a step.
-- [x] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped · Followed the survey to 96 m and from 234 m (up to 2.2 m off before, buried by up to 11 cm), and eased the cross slope between 96 and 112 m. Left: up to 2.1 m too high between, beside Rue Frédéric-Carl-de-Marval, the railway and the passage under it.
+- [x] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped · Followed the survey to 96 m and from 234 m (up to 2.2 m off before, buried by up to 11 cm), and eased the cross slope between 96 and 112 m. Cleared a hump between 291 and 309 m, by Chemin des Mulets (up to 0.8 m above the survey before, 0.4 m now). Left: up to 2.1 m too high between 96 and 234 m, beside Rue Frédéric-Carl-de-Marval, the railway and the passage under it.
 - [ ] Rue Nicole · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Rue Paul-Bouvier · 2000 Neuchâtel · 1 mapped · Checked the short cross slope beside the junction.
 - [x] Rue Pierre-de-Vingle · 2000 Neuchâtel · 1 mapped · Levelled the whole street. It ends at the model boundary.

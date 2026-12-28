@@ -203,6 +203,26 @@ test('Matthias-Hipp eases back to the coarse ground between its kerbs', () => {
  }
 });
 
+test('Matthias-Hipp comes down to its surveyed ground before Chemin des Mulets', async () => {
+ const {network} = await load('roads/network'),
+  {sampleHeight} = await load('data/geography');
+ const height = (x, z) => graded(x, z, sampleHeight(geography, x, z)),
+  batch = {positions: [], colors: [], edges: [], indices: []},
+  road = way(47279782);
+ network({roads: [road], districts: []}, {height}, batch);
+ let seen = 0;
+ for (const {d, x, z} of along(road.points, 291, 309))
+  for (let i = 0; i < batch.positions.length; i += 3) {
+   const [a, y, b] = batch.positions.slice(i, i + 3);
+   if (Math.hypot(a - x, b - z) > 3) continue;
+   seen++;
+   // The asphalt lies 11.5 cm above its ground. An old rim held it 0.7 m higher.
+   const above = y - height(a, b) - 0.115;
+   assert.ok(Math.abs(above) < 0.1, `${above} m above its ground at ${d.toFixed(1)} m`);
+  }
+ assert.ok(seen > 10, String(seen));
+});
+
 test('Matthias-Hipp leaves the ground open in its passage and unchanged under Marval', () => {
  // A grade redraws every 20 m square it reaches, even one with a hole cut in it.
  for (let x = 2255; x < 2290; x += 10)
