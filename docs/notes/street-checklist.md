@@ -50,7 +50,7 @@ also extend beyond the extract.
 - [x] Chemin Principal · 2000 Neuchâtel · 1 mapped · Followed the survey.
 - [ ] Chemin Vert · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin de Bel-Air · 2000 Neuchâtel · 4 mapped · Levelled the bend and the lower lane. The footpath is now drawn over its whole length, inside the Bellevaux sheet too, and descends evenly to the Gibraltar passage, within 0.7 m (0.14 m on average) of the survey taken 2 m north of the mapped line. The line itself runs along the foot of the retaining wall, so the survey under it still reads up to 4.9 m higher. Street grades now carry on inside the Rue de Gibraltar ground insert east of the station yard, which brings the end of the side lane within 0.2 m. The steps at (1257, −1058) follow the survey on their upper leg; their first 8 m cross the path's level strip, up to 3.4 m under the wall they climb. #80.
-- [x] Chemin de Belleroche · 2000 Neuchâtel · 2 mapped · Restored both terraces, narrowed the ledge and cleared the hairpin. The lower ramp and the upper side of the bend follow the survey, as do the footbridge landing, the garden path and the stairs above.
+- [x] Chemin de Belleroche · 2000 Neuchâtel · 2 mapped · Restored both terraces, narrowed the ledge and cleared the hairpin. The lower ramp and the upper side of the bend follow the survey, as do the footbridge landing, the garden path and the stairs above. Opened the level yard below the garden wall.
 - [ ] Chemin de Biolet · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de Bosseyer · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin de Casse-Bras · 2000 Neuchâtel · 5 mapped · Levelled the lane.
