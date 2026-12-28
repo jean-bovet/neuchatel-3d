@@ -253,8 +253,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  const station = (w: Way, d: number) => {
   const p = sample(w, d),
    t = g.districts?.find(t => joins[t.name]?.includes(w.road.id!));
-  // Rue des Battieux is the network's own again above the Tivoli bridge.
-  if (t && !(w.road.id === 157637741 && p.z > 800)) {
+  // Rue des Battieux is the network's own again above the Tivoli bridge. The
+  // join of Rue des Troncs in Peseux, on the far side of the sheet, stays as it is.
+  if (t && !(w.road.id === 157637741 && p.z > 800) && !(w.road.id === 157637743 && p.x < -2100)) {
    // The drive beside Rue de Tivoli takes 4 m: the ground outside comes closer to it.
    const run = w.road.id === 1593990708 ? 4 : 8;
    p.ease = Math.max(0, Math.min(1, (toEdge(t, p.x, p.z) - 3) / run + 1));

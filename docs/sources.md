@@ -1354,7 +1354,7 @@ starts 3 cm above the ground and climbs to 18 cm over 8 m (`joins` in
 `network.ts`, named streets only). The ground itself is unchanged.
 The same holds at the west edge of that sheet for 30573024, 44680234, 44680235
 and the drive 1593990708 (over 4 m), at its south edge for 374018698, and on the
-Serrières sheet for 157637741, 157637743 and 158080365 by Rue des Troncs and for
+Serrières sheet for 157637741, 157637743 and 158080365 at their junction and for
 35535518. The heights are a drawing choice, not survey values. So that the
 asphalt comes down with them, five `rim` heights beside these joins lie under
 the ground and are not survey values: the second last of 44680234, the one of

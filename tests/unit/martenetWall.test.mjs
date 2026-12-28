@@ -88,7 +88,8 @@ test('The streets of Serrières meet the painted sheets without a step', async (
    const [, joint] = at.sort((a, b) => a[0] - b[0])[0];
    assert.ok(joint > 0.025 && joint < 0.05, `${id} meets the sheet ${joint} m above its ground`);
    if (id !== 35535518) {
-    // The rest of the street keeps the height of the network.
+    // The rest of the street keeps the height of the network, the join in Peseux too.
+    if (id === 157637743) assert.ok(at.filter(([d]) => d > 14).every(([, h]) => h > 0.11));
     const far = at.filter(([d]) => d > 14).map(([, h]) => h);
     assert.ok(Math.max(...far) > 0.11, `${id} stays low`);
    }
