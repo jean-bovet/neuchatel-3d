@@ -257,6 +257,18 @@ function lawn(k: Kit, points: XY[], height: number, colour: number) {
  shape.rotateX(-Math.PI / 2);
  k.pavement.add(shape, [0, height, 0], colour);
 }
+// Flat stone kerb, about 0.45 m wide in photographs.
+function kerb(k: Kit, points: XY[]) {
+ for (let i = 1; i < points.length; i++)
+  front(k, points[i - 1], points[i], L => k.box([L / 2, 5.23, 0], [L + 0.3, 0.13, 0.46], 0xc9c6bb));
+}
+function within(p: XY[], x: number, z: number) {
+ let hit = false;
+ for (let i = 0, j = p.length - 1; i < p.length; j = i++)
+  if (p[i][1] > z !== p[j][1] > z && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0])
+   hit = !hit;
+ return hit;
+}
 function bank(k: Kit, a: XY, b: XY) {
  front(k, a, b, L => {
   k.box([L / 2, 2.14, 0], [L + 0.08, 5.46, 1.21], 0x797971);
@@ -287,11 +299,7 @@ export function esplanade(k: Kit) {
   [-18, 135]
  ];
  lawn(k, [...edge, ...top, ...north], 5.18, 0xb8b2a6);
- for (let i = 1; i < north.length; i++) {
-  const [x, z] = north[i - 1],
-   [u, v] = north[i];
-  k.bar([x, 5.26, z], [u, 5.26, v], 0.106, cream, 6);
- }
+ kerb(k, north);
  for (let i = 1; i < edge.length; i++) bank(k, edge[i], edge[i - 1]);
  // Fill the wedges where successive stretches of riprap change direction.
  for (let i = 1; i < edge.length - 1; i++) {
@@ -314,10 +322,27 @@ export function esplanade(k: Kit) {
  }
  for (const poly of beds) {
   lawn(k, poly, 5.243, 0x6b894a);
-  for (let i = 1; i < poly.length; i++) {
-   const [x, z] = poly[i - 1],
-    [u, v] = poly[i];
-   k.bar([x, 5.26, z], [u, 5.26, v], 0.106, cream, 6);
+  kerb(k, poly);
+ }
+ // Flower bands in arcs with taller plants, placed by eye from the aerial
+ // image and photographs: centre, radius and the lawn that holds each.
+ for (const [x, z, r, bed] of [
+  [-53, 175.7, 5.4, 4],
+  [-30.8, 167.5, 8.6, 1],
+  [-30.8, 167.5, 12.6, 0],
+  [-46.3, 153.3, 9.6, 2],
+  [-46.3, 153.3, 13, 3]
+ ]) {
+  const n = Math.round(r * 14);
+  for (let j = 0; j < n; j++) {
+   const a = (j / n) * Math.PI * 2,
+    d = r + (j % 2 ? 0.22 : -0.22),
+    p = x + Math.sin(a) * d,
+    q = z + Math.cos(a) * d;
+   if (![0, 1, 2, 3, 4].every(s => within(beds[bed], p + (s % 2) * (s - 2), q + ((s + 1) % 2) * (s - 2) * 0.5)))
+    continue;
+   k.add(new T.IcosahedronGeometry(0.38).scale(1, 0.7, 1), [p, 5.4, q], j % 3 ? 0xd9463a : 0xdd6a9c, 'leaves');
+   if (j % 6 === 0) k.post([p, 5.85, q], 0.16, 0.03, 1.1, 0x5f8f45, 5, 'leaves');
   }
  }
  // Flowerbeds at the centroids visible in the aerial image.
@@ -341,7 +366,13 @@ export function esplanade(k: Kit) {
    );
   }
  }
- for (let i = 0; i < 5; i++) k.box([-53 + i * 0.191, 7.86, 175.7], [0.152, 5.12 + Math.sin(i) * 0.75, 0.34], iron);
+ // Column of stacked stone courses. Height and section estimated from photographs.
+ for (let i = 0; i < 20; i++)
+  k.box(
+   [-53 + Math.sin(i * 2.3) * 0.03, 5.43 + i * 0.37, 175.7],
+   [i > 17 ? 0.3 : 0.6, 0.36, 0.5],
+   i % 3 ? 0x7c8479 : 0x6f776d
+  );
  for (let i = 0; i < 12; i++) {
   const x = 1 + i * 8.26,
    z = 181 - i * 0.437;
