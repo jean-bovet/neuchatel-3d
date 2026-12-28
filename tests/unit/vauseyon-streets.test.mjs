@@ -28,6 +28,8 @@ const surveyed = [
  // Beside those streets.
  [48922874, -1128.5, -80, 70.54, 68], // Service lane at Rue des Brévards
  [48922874, -1107.6, -86.7, 70.38, 68],
+ [1333517361, -1855.8, 89, 88.01, 90], // Pavement at Rue des Draizes
+ [1333517361, -1839.9, 87.6, 87.43, 89],
  [1333517361, -1786.6, 85.7, 85.02, 87], // Lower leg of the pavement at Rue du Suchiez
  [1333517361, -1772.6, 84.9, 84.34, 87],
  [1106327392, -1825.7, 82.3, 88.54, 87], // Steps between its two legs
@@ -69,6 +71,22 @@ test('The upper leg of the pavement at Rue du Suchiez keeps its level above the 
   [-1810.87, 81.92, 89.15]
  ])
   assert.equal(rim[points.findIndex(p => p[0] === x && p[1] === z)], height);
+});
+
+test('The pavement at Rue des Draizes leaves the slope of the steps above it whole', () => {
+ // The treads start 0.85 m up and are 2 m wide. Where the ground lies more
+ // than 11 cm off their slope they are left out.
+ const {points, grade} = way(1106327392),
+  [a, b] = points,
+  l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+  dx = (b[0] - a[0]) / l,
+  dz = (b[1] - a[1]) / l,
+  [[, foot, rise]] = grade;
+ for (let d = 0.85; d < l - 0.85; d += 0.5)
+  for (const s of [-1, 0, 1]) {
+   const h = graded(a[0] + dx * d - dz * s, a[1] + dz * d + dx * s, 87);
+   assert.ok(Math.abs(h - (foot + (rise * d) / 10) / 10) < 0.11, `${d} m, ${s} m across: ${h}`);
+  }
 });
 
 test('The treads beside Chemin des Valangines and Avenue Fornachon stand clear of the ground', () => {

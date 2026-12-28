@@ -1367,12 +1367,15 @@ starts beyond the asphalt.
 Next to those streets, from the same tiles: the service lane beside Rue des
 Brévards (48922874) from 187 m, the first 50 m of the path below Chemin des
 Valangines (1534269955), the path 462386101 above Avenue Fornachon and the
-steps 1106327392. The pavement 1333517361 turns back on itself beside Rue du
-Suchiez, its two legs 1.6 to 2.5 m apart and up to 2.5 m apart in height. The
-ground follows the lower leg from 690 to 760 m. The upper leg keeps its
-surveyed level as `rim` on a wall, whose face is an approximation; elsewhere
-its `rim` lies 3 m below the survey, or at 60 m, and has no effect. Rue du
-Suchiez has a `rim` 10 cm below the survey for the same dip.
+steps 1106327392. The pavement 1333517361 carries a grade beside Rue des
+Draizes from 637 to 676 m, on a strip 2 m to each side: it stops short of those
+steps, whose lowest treads need the ground of their own grade. It then turns
+back on itself beside Rue du Suchiez, its two legs 1.6 to 2.5 m apart and up to
+2.5 m apart in height. The ground follows the lower leg from 690 to 760 m. The
+upper leg keeps its surveyed level as `rim` on a wall, whose face is an
+approximation; elsewhere its `rim` lies 3 m below the survey, or at 60 m, and
+has no effect. Rue du Suchiez has a `rim` 10 cm below the survey for the same
+dip.
 
 The foot of the steps 272466507, beside that path, and the steps 92149376 carry
 `flights`. The survey gives the levels of their feet, landings and tops, to
