@@ -57,6 +57,8 @@ test('The lane below upper Maujobia stays level from its mouth to its end', () =
   assert.ok(Math.abs(graded(x, z, 148.2) - height) < 0.2, `${x}, ${z}: ${graded(x, z, 148.2)}`);
  // The lane must not take the ground from under its downhill edge, 2.6 m out.
  for (const [x, z] of [
+  [-1293.5, -334.5],
+  [-1289.1, -336.9],
   [-1274.3, -344.6],
   [-1268, -347.7],
   [-1259.1, -352.2]
