@@ -1268,11 +1268,18 @@ two garages. swissALTI3D 2021 is level there at 62.0 and 63.3 m and drops 7 to
 map show the same edge. The 20 m grid let the lanes sink into that bank. Both now
 hold the level of the roof on a raised profile, and never go below the ground at the
 street. The first also has level ground from 13 m on; the second has none, as finer
-squares there would move Rue des Berthoudes. The short record -1590066078 is not in
-OpenStreetMap: it stands across the end of the second lane, 15 cm under its level,
-so that its face closes that end. The roofs are 15 to 20 m wide in reality; only the
-lanes are drawn at their level, and their side walls are approximations. The footway
-below still follows the 20 m grid, up to 4.4 m above the survey.
+squares there would move Rue des Berthoudes. The roof of the second garage is drawn
+whole, 17.6 by 20.5 m as the survey shows it, by two records that are not in
+OpenStreetMap: -1590066079 is its paving, at 63.35 m, and -1590066078 runs 20 cm lower
+just inside its open edges, so that its faces close them. The lane sinks to 63 m at its
+end, under that paving, which hides its kerbs. The paving is plain asphalt: the
+concrete slabs, bays, parapet and garage doors are not drawn. The walls are
+approximations: they stop at the 20 m ground beside the roof, which differs from the
+survey by up to 4 m to the east. The roof of the first garage, about 16 by 18 m at
+62.0 m, is not drawn; only its lane is.
+Footway 1590066076 below them is graded over its whole length to the same survey, 54.4
+to 54.6 m. The 20 m grid held it up to 4.4 m too high. The bank between it and the
+garages is an approximation.
 
 At the edge of the model Rue de la Dîme (375148978) is level across up to 70 m,
 11 m from the edge. From 30 m it is lowered step by step, by 1.3 m at 70 m, to
