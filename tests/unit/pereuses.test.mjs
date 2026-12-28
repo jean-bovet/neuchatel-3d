@@ -1,21 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import test, {after} from 'node:test';
-import {createServer} from 'vite';
+import test from 'node:test';
+import {roadOffsets} from '../../src/roads/rail.ts';
+import {walkBanks, walkFloor, walkRim} from '../../src/roads/raisedWalks.ts';
 import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
 
 const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
 const way = id => roads.find(r => r.id === id);
 indexGrades(roads);
-const server = await createServer({
- configFile: false,
- logLevel: 'error',
- optimizeDeps: {noDiscovery: true},
- server: {middlewareMode: true, hmr: false, ws: false, watch: null},
- appType: 'custom'
-});
-after(() => server.close());
-const {walkBanks, walkFloor, walkRim} = await server.ssrLoadModule('/src/roads/raisedWalks.ts');
 
 test('The walkway above the car park keeps the level measured on the wall', () => {
  const road = way(86922715);
@@ -41,7 +33,7 @@ test('The walkway above the car park keeps the level measured on the wall', () =
 
 test('Walkers stand on that walkway and faces close both of its sides', () => {
  const banks = [];
- walkBanks({roads: [way(86922715)]}, {height: () => 92}, banks);
+ walkBanks({roads: [way(86922715)]}, {height: () => 92}, banks, () => ({width: 1}), roadOffsets);
  assert.ok(walkFloor(-1968, 196.1, 92) > 95.5);
  assert.equal(walkFloor(-1965, 196.1, 92), 92);
  // Every piece hangs from the edge of the paving, 10 cm above its level, to the ground.
@@ -49,7 +41,7 @@ test('Walkers stand on that walkway and faces close both of its sides', () => {
  for (const [, , top, , , , drop] of banks) assert.ok(top > 94 && Math.abs(top - drop - 92) < 1e-6);
  // A footway without such levels gets none.
  const none = [];
- walkBanks({roads: [way(1492210430)]}, {height: () => 92}, none);
+ walkBanks({roads: [way(1492210430)]}, {height: () => 92}, none, () => ({width: 1}), roadOffsets);
  assert.equal(none.length, 0);
 });
 

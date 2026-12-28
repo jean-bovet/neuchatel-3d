@@ -1,7 +1,7 @@
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
-import {pathStyle} from './paths';
-import {roadOffsets} from './rail';
+import type {pathStyle} from './paths';
+import type {roadOffsets} from './rail';
 
 type Road = Geography['roads'][number];
 
@@ -25,13 +25,19 @@ export function walkFloor(x: number, z: number, ground: number) {
 }
 
 // The faces below both edges of those footways, as for a lane on a bank.
-export function walkBanks(g: Geography, ground: CameraGround, banks: number[][]) {
+export function walkBanks(
+ g: Geography,
+ ground: Pick<CameraGround, 'height'>,
+ banks: number[][],
+ style: typeof pathStyle,
+ offset: typeof roadOffsets
+) {
  legs.length = 0;
  for (const road of g.roads) {
-  const width = road.rim && pathStyle(road)?.width;
+  const width = road.rim && style(road)?.width;
   if (!width) continue;
   const {points} = road,
-   offsets = roadOffsets(points, width);
+   offsets = offset(points, width);
   let start = 0;
   for (let i = 1; i < road.rim!.length; i++) {
    const [x, z] = points[i - 1],
