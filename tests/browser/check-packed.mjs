@@ -413,8 +413,8 @@ try {
    await page.keyboard.press('Escape');
    assert.ok(await page.isHidden('#photo-menu'));
    assert.ok(await page.locator('#photo').evaluate(b => document.activeElement === b));
-   assert.equal(await page.locator('.views [data-view="panorama"]').count(), 0);
-   assert.equal(await page.locator('.views [data-view]:visible').count(), 7);
+   // Places is the one way to a place: no bar of places beside it.
+   assert.equal(await page.locator('.views, [data-view]').count(), 0);
    assert.ok(await page.locator('#time').isHidden());
    await page.click('#sun-toggle');
    assert.ok(await page.locator('#time').isVisible());
@@ -426,9 +426,9 @@ try {
    );
    await page.click('#browse-places');
    const places = page.locator('#options');
-   // Twelve pictures, all in sight, each one tap from its place.
-   assert.equal(await places.locator('button').count(), 12);
-   assert.equal(await places.locator('.place-tile img').count(), 12);
+   // Fourteen pictures, all in sight, each one tap from its place.
+   assert.equal(await places.locator('button').count(), 14);
+   assert.equal(await places.locator('.place-tile img').count(), 14);
    assert.ok(await places.evaluate(list => list.scrollHeight <= list.clientHeight));
    await places.getByText('Château', {exact: true}).click();
    assert.ok(await page.isHidden('#destinations'));
@@ -440,7 +440,9 @@ try {
     [
      ...new Set([
       ...Array.from(document.querySelectorAll('#landmark option'), o => o.value).filter(Boolean),
-      ...Array.from(document.querySelectorAll('.views [data-view]'), b => b.dataset.view)
+      'lake',
+      'roofs',
+      'port'
      ])
     ].sort()
    );
@@ -500,7 +502,9 @@ try {
    assert.equal(await page.getByRole('searchbox').inputValue(), '', 'Places must open on its pictures');
    await page.click('.place-tile[data-place="tourchaumont"]');
    assert.equal(new URL(page.url()).hash, '#tourchaumont');
-   await page.click('[data-view="roofs"]');
+   await page.click('#browse-places');
+   await page.click('.place-tile[data-place="roofs"]');
+   assert.equal(new URL(page.url()).hash, '');
    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
    assert.ok(await page.evaluate(() => neuchatel.camera.position.x > 300 && neuchatel.controls.target.x < 0));
   }
@@ -678,7 +682,6 @@ try {
  for (const colorScheme of ['light', 'dark']) {
   await recovery.emulateMedia({colorScheme});
   await recovery.screenshot({path: `test-results/phone-${colorScheme}.png`});
-  assert.ok(await recovery.locator('.views [data-view]').first().isHidden());
   assert.ok(await recovery.locator('#time').isHidden());
   await recovery.tap('#sun-toggle');
   await recovery.locator('#time').press('ArrowRight');
@@ -740,11 +743,13 @@ try {
  await recovery.getByRole('searchbox').fill('collegiale');
  assert.ok(await recovery.isVisible('.place-row[data-place="collegiale"]'));
  await recovery.getByRole('searchbox').fill('');
- assert.equal(await recovery.locator('.place-tile').count(), 12);
+ assert.equal(await recovery.locator('.place-tile').count(), 14);
  await recovery.getByRole('searchbox').fill('roofs');
  await recovery.tap('[data-place="roofs"]');
  assert.ok(await recovery.locator('#destinations').isHidden());
- assert.ok(await recovery.locator('[data-view="roofs"].active').count());
+ await recovery.tap('#browse-places');
+ assert.equal(await recovery.locator('.place-tile[aria-current]').getAttribute('data-place'), 'roofs');
+ await recovery.tap('#places-close');
  let stone;
  for (const id of ['caves', 'gare', 'caves']) {
   await recovery.evaluate(id => neuchatel.goTo(id), id);

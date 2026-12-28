@@ -4,9 +4,17 @@ import './destinations.css';
 import {addresses, indexStreets, neighbourhoods, normalize, type Streets} from './addressSearch';
 import {findText} from './findLocale';
 import stages from '../stages.json';
-const favourites = ['collegiale', 'chateau', 'halles', 'pury'];
+// The views that are not in the landmark menu.
+const overviews = [
+ ['lake', 'Waterfront'],
+ ['roofs', 'Old town'],
+ ['port', 'Port']
+];
 // The pictures Places opens on: a view and the short name under its picture, public/places/<view>.webp.
+// The first two are wide tiles, with pictures twice as wide.
 const landmarks = [
+ ['lake', 'Waterfront'],
+ ['roofs', 'Old town'],
  ['chateau', 'Château'],
  ['collegiale', 'Collégiale'],
  ['halles', 'Place des Halles'],
@@ -36,12 +44,12 @@ const groups = [
 
 export function destinations(
  menu: HTMLSelectElement,
- locate: (x: number, z: number, wide: boolean, id?: string) => void
+ locate: (x: number, z: number, wide: boolean, id?: string) => void,
+ overview: (id: string) => void,
+ shown: () => string
 ) {
- const bar = document.querySelector<HTMLElement>('.views')!;
- const names = new Map<string, string>();
+ const names = new Map<string, string>(overviews.map(([id, name]) => [id, t(name)]));
  const originals = new Map<string, string>();
- bar.querySelectorAll<HTMLButtonElement>('button').forEach(b => names.set(b.dataset.view!, b.textContent!));
  for (const opt of Array.from(menu.options))
   if (opt.value) {
    originals.set(opt.value, opt.text);
@@ -52,15 +60,7 @@ export function destinations(
   if (Array.from(menu.options).some(o => o.value === id)) {
    menu.value = id;
    menu.dispatchEvent(new Event('change'));
-  } else bar.querySelector<HTMLButtonElement>('[data-view="' + id + '"]')?.click();
- }
- for (const id of favourites) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.dataset.view = id;
-  b.textContent = names.get(id)!;
-  b.onclick = () => choose(id);
-  bar.append(b);
+  } else overview(id);
  }
  const open = document.createElement('button');
  open.id = 'browse-places';
@@ -118,8 +118,8 @@ export function destinations(
  }
  function mark(button: HTMLElement, id: string) {
   button.dataset.place = id;
-  if (id === (bar.querySelector<HTMLButtonElement>('.active')?.dataset.view || menu.value))
-   button.setAttribute('aria-current', 'location');
+  const view = shown();
+  if (id === (overviews.some(o => o[0] === view) ? view : menu.value)) button.setAttribute('aria-current', 'location');
  }
  function visit(p: Place, label = p.name, detail?: string) {
   const button = row(label, () => choose(p.id));
@@ -140,6 +140,7 @@ export function destinations(
    img.alt = '';
    img.src = '/places/' + id + '.webp';
    tile.prepend(img);
+   if (id === 'lake' || id === 'roofs') tile.classList.add('wide');
    mark(tile, id);
   }
  }

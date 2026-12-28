@@ -159,11 +159,14 @@ try {
     await first.click();
     await page.waitForSelector('#news-dialog', {state: 'hidden'});
     assert.equal(new URL(page.url()).hash, '#' + view);
-    // Built-in views such as Old town use a toolbar button instead of a menu option.
-    await page.waitForFunction(
-     id => (document.querySelector('.views .active')?.dataset.view || document.querySelector('#landmark').value) === id,
-     view
-    );
+    // Built-in views such as Old town are not in the menu: Places marks its picture instead.
+    if (await page.locator(`#landmark option[value="${view}"]`).count())
+     await page.waitForFunction(id => document.querySelector('#landmark').value === id, view);
+    else {
+     await page.click('#browse-places');
+     assert.equal(await page.locator('.place-tile[aria-current]').getAttribute('data-place'), view);
+     await page.click('#places-close');
+    }
    } else await page.click('#news-dialog button');
   }
   await page.setViewportSize({width: 1024, height: 768});
@@ -175,7 +178,6 @@ try {
    const places = await page.locator('#browse-places').boundingBox();
    const sun = await page.locator('#sun-toggle').boundingBox();
    assert.equal(places.y, sun.y, 'Keep Places and sunlight together');
-   assert.equal(await page.locator('.views [data-view]:visible').count(), 7);
    assert.ok(await page.locator('.controls').evaluate(el => el.scrollWidth <= el.clientWidth));
   }
   assert.deepEqual(errors, []);

@@ -36,10 +36,7 @@ export function buildPage() {
   ]
    .map(([n, data]) => `<label><span>${t(n)}</span><input type="checkbox" data-${data}" checked></label>`)
    .join('')}</section>
-<section id="performance" role="tabpanel" aria-labelledby="tab-performance" hidden></section></aside><section class="controls"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
-<button data-view="roofs">${t('Old town')}</button>
-<button data-view="port">${t('Port')}</button>
-</div><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
+<section id="performance" role="tabpanel" aria-labelledby="tab-performance" hidden></section></aside><section class="controls"><div class="row"><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
 <input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div></div><div class="divider"></div><div class="row"><span class="hint">${t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide')}</span></div></section><div class="status" id="status">${t('Loading geographic data')}</div>`;
  document
   .querySelector('#app')!
