@@ -1,5 +1,6 @@
 """Validate packaged building buffers and sample source-geometry fidelity."""
 import argparse
+from download.raw_cache import cache_dir
 import array
 import json
 import math
@@ -71,7 +72,7 @@ if args.packaged_only:
 # axis swaps, sign errors, wrong origin, ordering and serialization mistakes.
 ns = {'g': 'http://www.opengis.net/gml', 'b': 'http://www.opengis.net/citygml/building/2.0'}
 samples = {'walls': [], 'roofs': []}
-with zipfile.ZipFile('data/raw/buildings-1164-21.citygml.zip') as archive:
+with zipfile.ZipFile(cache_dir()/'buildings-1164-21.citygml.zip') as archive:
     with archive.open(archive.namelist()[0]) as stream:
         for _, element in ET.iterparse(stream, events=['end']):
             name = {'{%s}WallSurface' % ns['b']: 'walls', '{%s}RoofSurface' % ns['b']: 'roofs'}.get(element.tag)

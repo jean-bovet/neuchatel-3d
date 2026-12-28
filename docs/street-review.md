@@ -26,14 +26,7 @@ When a change should not alter the picture, fix the `Math.random` seed before co
 
 ## Verify changes
 
-Follow the [build instructions](../README.md). Run these commands from the worktree root for the combined changes.
-
-```sh
-npm ci
-npm run build
-npm test
-node scripts/road-coverage.mjs
-```
+Use [combined verification](contributing.md#combined-verification) on the final worktree. It includes the road coverage report. Keep the following street-specific checks.
 
 For a detailed surface check, append an output CSV path outside the checkout and the relevant OpenStreetMap way IDs. For example, these are the two Tivoli approaches.
 

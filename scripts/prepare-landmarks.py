@@ -1,5 +1,6 @@
 """Extract measured landmark facade planes; no new geometry is invented."""
 import json, math, hashlib
+from download.raw_cache import cache_dir
 import urllib.request
 from pathlib import Path
 import numpy as np
@@ -14,7 +15,8 @@ binary=(OUT/'buildings.bin').read_bytes()
 decoded={k:np.frombuffer(binary,dtype='<f4',offset=m['positions']['offset'],count=m['positions']['count']).reshape(-1,3) for k,m in manifest['meshes'].items()}
 project=Transformer.from_crs(4326,2056,always_xy=True)
 def outline(name):
-    path=ROOT/f'data/raw/{name}-osm.json'
+    path=cache_dir()/f'{name}-osm.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         way={'collegiale':31430244,'prisons':43138131}[name]
         urllib.request.urlretrieve(f'https://www.openstreetmap.org/api/0.6/way/{way}/full.json',path)

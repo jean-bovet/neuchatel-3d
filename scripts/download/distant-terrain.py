@@ -1,5 +1,6 @@
 """Cache only the compact regional overview, then export measured far terrain."""
 import json
+from raw_cache import cache_dir
 from pathlib import Path
 import numpy as np
 import rasterio
@@ -9,7 +10,7 @@ from rasterio.windows import from_bounds, transform
 
 ROOT=Path(__file__).resolve().parents[2]
 URL='https://data.geo.admin.ch/ch.swisstopo.swissaltiregio/swissaltiregio/swissaltiregio_2056_5728.tif'
-CACHE=ROOT/'data/raw/distant/swissaltiregio-320m.tif'
+CACHE=cache_dir('distant')/'swissaltiregio-320m.tif'
 OUT=ROOT/'public/data'
 ORIGIN=[2561200,1204500,429]
 

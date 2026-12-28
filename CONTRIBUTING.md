@@ -13,7 +13,7 @@ You do not need to write code to help. Open an [issue](https://github.com/jean-b
 
 1. **Start with an issue.** Find the issue for your change or open one, and say that you are working on it. For anything large, wait for an answer before you start, so that your work is not lost.
 2. **Fork the repository** on GitHub and make a branch from `main` in your copy. You cannot push to this repository directly, and you do not need to.
-3. **Make the change.** Keep it to one subject. Follow the section of [Adding to the city](docs/contributing.md) for the kind of thing you are changing.
+4. **Check it.** Follow [the shared workflow](docs/contributing.md#the-path-of-a-change) and its [checks by change](docs/contributing.md#checks-by-change). If you lack a graphics chip, record what remains for the maintainer to verify before landing.
 4. **Check it.** Run `npm run check`, and `npm test` if your computer has a graphics chip. Look at the result on desktop and as a phone, in light and dark. [Development notes](docs/development.md) explain how to run, build and test.
 5. **Open a pull request** against `main`. The form asks what changed, how you checked it, and for before and after pictures.
 6. **Review.** The automatic checks run on your pull request. A maintainer reads it, may ask for changes, and merges it when it is ready.

@@ -1,5 +1,7 @@
 # What is measured
 
+Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
+
 ### Roof colours
 
 The roof triangles come from swissBUILDINGS3D 3.0 Beta, tile 1164-21.
@@ -42,6 +44,7 @@ It cannot identify species or count stems. The inferred types have no individual
 `scripts/forest_mix.py` reads the [national GeoTIFF](https://data.geo.admin.ch/ch.bafu.landesforstinventar-waldmischungsgrad/landesforstinventar-waldmischungsgrad/landesforstinventar-waldmischungsgrad_2056.tif)
 at the final survey coordinates (LV95 east 2561200 + x, north 1204500 − z), including mapped points.
 Run it after manual changes to the survey, then run `scripts/validate-forest-mix.py` with the packages in scripts/requirements.txt.
+Both accept a local TIFF covering the complete 7 km square from E 2558000 to 2565000 and N 1202000 to 1209000. The sampler verifies the 2023 grid by SHA-256 of the north-first, little-endian signed 16-bit cells with missing cells set to −1. If it changes, check the edition and review the output before updating the pinned checksum.
 Each character of `conifers` corresponds to one survey row. A 1 selects the conifer crown and darker colour.
 The 6,428 trees at up to 25% deciduous cover get conifers, the 28,498 above 75% keep broadleaf crowns.
 For the 15,263 in between, a stable draw based on position uses the deciduous percentage as the chance of a broadleaf crown.
