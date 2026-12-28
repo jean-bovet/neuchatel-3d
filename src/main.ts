@@ -1263,7 +1263,10 @@ function animate(now: number) {
  );
  lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
  treesOn.value = layers.vegetation?.visible ? 1 : 0;
- snow.update(camera, dt);
+ // Snow and leaves fall with Live activity. Without it they hang in the air,
+ // like the lake and the trees, and the viewer comes to rest.
+ const falling = live.checked ? dt : 0;
+ snow.update(camera, falling);
  // Allocate the citywide leaf buffers only when the season first needs them.
  if (
   !fallingLeaves &&

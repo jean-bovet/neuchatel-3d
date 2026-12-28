@@ -176,6 +176,8 @@ export function snowfall() {
    depthWrite: false
   })
  );
+ const eye = new T.Vector3(NaN);
+ const wrap = (value: number, half: number) => ((((value + half) % (2 * half)) + 2 * half) % (2 * half)) - half;
  mesh.name = 'Winter snowfall';
  mesh.visible = false;
  mesh.frustumCulled = false;
@@ -183,16 +185,22 @@ export function snowfall() {
   update(camera: T.Camera, delta: number) {
    mesh.visible = seasonAppearance.value.z > 0.73;
    if (!mesh.visible) return;
-   mesh.position.copy(camera.position);
+   // The volume follows the camera, the flakes do not: each keeps its place
+   // in the air while the view travels and re-enters on the far side. With
+   // no time passing and no travel the flurry holds still and uploads nothing.
+   const first = Number.isNaN(eye.x),
+    dx = first ? 0 : camera.position.x - eye.x,
+    dy = first ? 0 : camera.position.y - eye.y,
+    dz = first ? 0 : camera.position.z - eye.z;
+   eye.copy(camera.position);
+   mesh.position.copy(eye);
+   if (!delta && !dx && !dy && !dz) return;
    for (let i = 0; i < count; i++) {
     const j = i * 3;
-    positions[j] += delta * (1.1 + 0.36 * Math.sin(i + positions[j + 1]));
-    if (positions[j] > 50) positions[j] -= 100;
-    positions[j + 1] -= delta * (1.25 + (i % 5) * 0.38);
-    positions[j + 2] += delta * 0.24 * Math.cos(i + positions[j + 1]);
-    if (positions[j + 2] > 50) positions[j + 2] -= 100;
-    if (positions[j + 2] < -50) positions[j + 2] += 100;
-    if (positions[j + 1] < -35) positions[j + 1] += 70;
+    const y = positions[j + 1];
+    positions[j] = wrap(positions[j] + delta * (1.1 + 0.36 * Math.sin(i + y)) - dx, 50);
+    positions[j + 1] = wrap(y - delta * (1.25 + (i % 5) * 0.38) - dy, 35);
+    positions[j + 2] = wrap(positions[j + 2] + delta * 0.24 * Math.cos(i + positions[j + 1]) - dz, 50);
    }
    attribute.needsUpdate = true;
   }
