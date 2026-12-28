@@ -969,6 +969,27 @@ The Port-Roulant sheet lies 1.8 cm above its ground, the street network
 starts 3 cm above the ground and climbs to 18 cm over 8 m (`network.ts`,
 this road only). The ground itself is unchanged.
 
+Place de l'Escargot is a named area in the official street directory (©
+swisstopo). Its outline runs from local (−2145, 107) to (−2086, 138) and
+covers the first 50 m of Rue de Bourgogne (36288497), which is its road
+access, from Chemin des Brandards (35474177) and Rue des Draizes (41993816).
+The aerial image (© swisstopo) shows the same connections. Four points on
+these two mapped lines (© OpenStreetMap contributors, ODbL) are added or
+respaced, all within 1 cm of the lines. On Rue de Bourgogne the mapped point
+49 cm before the bend at (−2139.14, 118.6) moved 1.8 m back along the
+line, because the inner edge of the asphalt folded over between the two, and
+one was added 4 m after the bend, which keeps the kerbs straight from there.
+On Chemin des Brandards one point was added on each side of the fork, evenly
+spaced about it. The first five heights of this street (`rim`) are not survey
+values. They lift it by up to 11 cm, to the level at which the two
+streets it joins are drawn, 6.5 cm above other streets. The first height of
+Rue de Bourgogne is 9 cm lower, so that its end follows the slope of the
+fork. The footway between the two streets (1333517361) is graded over its
+first 20 m from the median of the 2021 swissALTI3D 0.5 m tile 2559-1204 within
+2 m of the line, with a 2 m `shelf`, an approximation that leaves the corner
+of the street alone. The gravel, benches and parking of the place are not
+modelled.
+
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
 steps 993401086 and 31741503 and the footways 993401085 and 31741504 (©
