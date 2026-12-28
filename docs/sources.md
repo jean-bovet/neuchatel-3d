@@ -1412,6 +1412,13 @@ asphalt comes down with them, five `rim` heights beside these joins lie under
 the ground and are not survey values: the second last of 44680234, the one of
 44680235 at (−1575, 711), those of 157637741 at (−2033, 770) and (−2012, 791),
 and the first of 158080365.
+Inside the Serrières sheet the street network draws 157637741 again from z 825,
+for the bridge over Rue de Tivoli. The sheet follows its ground there, about
+20 cm under the survey, and the network followed the surveyed centre heights: a
+step of 31 cm. The asphalt now starts near the ground and reaches the surveyed
+heights 8 m further south (z 833). Beside the first 5 m of 158080365 the
+support for the uphill kerb fades out sooner, so that its downhill edge no longer
+stands 26 to 32 cm over the ground at the corner.
 
 Place de l'Escargot is a named area in the official street directory (©
 swisstopo). Its outline runs from local (−2145, 107) to (−2086, 138) and
