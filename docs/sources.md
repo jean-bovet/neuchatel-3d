@@ -1467,9 +1467,9 @@ The streets around that lane and at Monruz carry more surveyed 10 m grades,
 medians of swissALTI3D 2021 at 0.5 m (© swisstopo): Rue Matthias-Hipp
 (47279782) to 96 m and from 234 m, Rue de Monruz (1252325151 whole, 43145600
 from 140 m), Route des Falaises (56129657) from its start, the drive at
-Nid-du-Crô (344843975) to its end, Avenue des Portes-Rouges (173935171) over its
-first 90 m, Rue des Fahys (26211760) over its last 53 m, and Chemin des Mulets
-(32479115) over its first 190 m and its last 100 m. The steps up from Rue des
+Nid-du-Crô (344843975) to its end, Rue des Fahys (26211760) from 864 to 904 m, the
+footway beside Avenue des Portes-Rouges (1482503775) over its first 90 m, and
+Chemin des Mulets (32479115) over its first 190 m. The steps up from Rue des
 Fahys (109141993) are graded from 20 m to a level foot 1.3 m before the footway
 they meet, where the bank had covered them by up to 17 cm. The level strips (`shelf`,
 1.5 to 8.4 m) are approximations that carry the kerbs. A grade redraws every
@@ -1481,11 +1481,20 @@ again at 234 m, clear of the squares cut open for its passage under the railway
 survey. A narrower strip from 106 to 116 m spared Marval as well, but let the
 bank through the uphill pavement. Two places on Rue
 des Fahys (380 to 406 m and 596 to 601 m) stay as they are for the same reason,
-up to 0.4 m off. The bridge between Rue des Fahys and the lane (32479120, with
-its footways 1376454350 and 1482485275) starts from the graded street. The survey
-puts the edge of that street at 57.0 to 57.4 m, and the south end of the deck now
-meets it there, up to 2.2 m higher than on the coarse ground, with 7.1 m clear
-over the rails. Its north end is unchanged.
+up to 0.4 m off. From 96 to 112 m, where the grade of Matthias-Hipp ends, its
+existing `rim` has five more points, up to 1.4 m above the survey. They lift the
+downhill edge, so that the street does not lean more than on the coarse ground.
+
+The bridge between Rue des Fahys and the lane (32479120, with its footways
+1376454350 and 1482485275) keeps the height it has on the coarse ground, and the
+new grades stay at least 11 m from its deck. The survey puts the edge of the
+street at 57.0 to 57.4 m, about 2 m above the south end of the deck. With the
+shared deck code, only a grade that touches the deck can raise it. The last 13 m of Rue des Fahys therefore lean
+towards the bridge by up to 18%, and the paths on that side (1314736903 and
+1482453365) come down to the deck on a `rim`. Avenue des Portes-Rouges
+(173935171) has no grade over its first 90 m, 6 to 10 m from the ground lowered for
+the railway. The graded footway, 5 m to the south and 12 m from that ground,
+levels most of the avenue with it, to within 0.3 m of the survey.
 
 North of the Mulets bridge the lane (32479119) and its side road (109141575)
 shared a corner but not a height: the side road floated up to 2.9 m over the
