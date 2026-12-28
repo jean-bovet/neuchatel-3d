@@ -655,9 +655,10 @@ try {
  assert.deepEqual(await recovery.evaluate(lakeDepths), [12, 2097152, 28, 203], 'Fallback retains surveyed depths');
  assert.equal(await recovery.evaluate(() => neuchatel.layers.buildings.userData.count), cases[0][0]);
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
- // Advance one frame to Port, halfway through the four legs by waypoint.
+ // Advance one frame to Port, three of the five legs from the opening view by waypoint.
  const path = new CatmullRomCurve3(
   [
+   [159, 101, 175],
    [80, 20, 400],
    [353, 130, 76],
    [950, 150, 460],
@@ -665,7 +666,7 @@ try {
   ].map(p => new Vector3(...p)),
   true
  );
- const portTime = (120000 * path.getLengths(200)[100]) / path.getLength();
+ const portTime = (120000 * path.getLengths(200)[120]) / path.getLength();
  const port = await recovery.evaluate(async elapsed => {
   const raf = window.requestAnimationFrame;
   const start = performance.now();
@@ -675,7 +676,7 @@ try {
   window.requestAnimationFrame = raf;
   return [neuchatel.camera.position.toArray(), neuchatel.controls.target.toArray()];
  }, portTime);
- assert.ok(new Vector3(...port[0]).distanceTo(path.points[2]) < 1);
+ assert.ok(new Vector3(...port[0]).distanceTo(path.points[3]) < 1);
  assert.ok(new Vector3(...port[1]).distanceTo(new Vector3(300, 15, -40)) < 1);
  await recovery.evaluate(() => document.querySelector('#tour').click());
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));

@@ -1,6 +1,9 @@
 import {places} from '../places';
 
 export type View = {position: number[]; target: number[]; fov?: number};
+// Where the viewer opens: from above the quay east of Place Pury, west across the old town roofs to the Château.
+// Whole metres: the pose at rest then stays bit for bit the same, which check-location compares.
+export const opening: Required<View> = {position: [159, 101, 175], target: [-76, 14, -98], fov: 40};
 // tests/unit/whats-new.test.mjs reads the names of the built-in views from here.
 export const views: Record<string, View> = {
  lake: {position: [80, 20, 400], target: [-150, 44, -170], fov: 40},

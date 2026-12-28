@@ -66,7 +66,8 @@ try {
   if (device === 'phone') {
    assert.ok(names.includes('assets/ground.pack') && !names.includes('assets/ground.bin'));
    assert.ok(names.includes('phone/data/centre.webp') && names.includes('phone/data/serrieres.webp'));
-   assert.ok(!names.some(name => /^(assets|data)\/.*\.(jpg|webp)$/.test(name)));
+   // The opening view shows pedestrians, whose one small atlas has no phone copy.
+   assert.ok(!names.some(name => /^(assets|data)\/.*\.(jpg|webp)$/.test(name) && name !== 'assets/residents.webp'));
   } else {
    assert.ok(!names.some(name => name.startsWith('phone/')));
   }

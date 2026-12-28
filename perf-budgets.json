@@ -8,10 +8,10 @@
   },
   "Render · phone · lake": {
    "triangles": 4743923,
-   "geometryBytes": 220749594
+   "geometryBytes": 224000000
   },
   "Render · phone · panorama": {
-   "geometryBytes": 220749594
+   "geometryBytes": 224000000
   }
  },
  "build": {
@@ -289,6 +289,9 @@
     "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
+    "assets/residents.js",
+    "assets/residents.bin",
+    "assets/residents.webp",
     "assets/roulant.json.pack",
     "assets/serrieres.json.pack",
     "assets/shore-distance.bin.pack",
@@ -299,6 +302,7 @@
     "data/REGIONAL_CREDITS.txt",
     "data/bellevaux.webp",
     "data/centre.jpg",
+    "data/courtyards.png",
     "data/distant-terrain.json",
     "data/evole.webp",
     "data/gare.jpg",
@@ -314,8 +318,8 @@
     "index.html"
    ],
    "limits": {
-    "files": 42,
-    "bytes": 45486783
+    "files": 46,
+    "bytes": 47000000
    }
   },
   "phone": {
@@ -336,6 +340,9 @@
     "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
+    "assets/residents.js",
+    "assets/residents.bin",
+    "assets/residents.webp",
     "assets/roulant.json.pack",
     "assets/serrieres.json.pack",
     "assets/shore-distance.bin.pack",
@@ -344,6 +351,7 @@
     "assets/vauseyon.json.pack",
     "assets/vegetation.json.pack",
     "data/REGIONAL_CREDITS.txt",
+    "data/courtyards.png",
     "data/distant-terrain.json",
     "data/hill-paving.png",
     "data/shore-distance.json",
@@ -362,8 +370,8 @@
     "phone/data/vauseyon.webp"
    ],
    "limits": {
-    "files": 41,
-    "bytes": 22164041
+    "files": 45,
+    "bytes": 23400000
    }
   }
  },
@@ -384,40 +392,40 @@
    "lake": {
     "drawCalls": 980,
     "triangles": 12345000,
-    "geometries": 363,
+    "geometries": 380,
     "textures": 76,
-    "programs": 74,
-    "geometryBytes": 368608448,
-    "texturePixels": 104883548
+    "programs": 78,
+    "geometryBytes": 385000000,
+    "texturePixels": 110000000
    },
    "panorama": {
     "drawCalls": 1461,
     "triangles": 15571695,
     "geometries": 633,
     "textures": 95,
-    "programs": 86,
-    "geometryBytes": 368597906,
-    "texturePixels": 104883548
+    "programs": 90,
+    "geometryBytes": 385000000,
+    "texturePixels": 110000000
    }
   },
   "phone": {
    "lake": {
     "drawCalls": 230,
     "triangles": 4743923,
-    "geometries": 138,
-    "textures": 33,
-    "programs": 46,
-    "geometryBytes": 220749594,
-    "texturePixels": 46973102
+    "geometries": 174,
+    "textures": 40,
+    "programs": 49,
+    "geometryBytes": 224000000,
+    "texturePixels": 51000000
    },
    "panorama": {
     "drawCalls": 404,
     "triangles": 4700000,
     "geometries": 264,
-    "textures": 45,
+    "textures": 48,
     "programs": 55,
-    "geometryBytes": 220739052,
-    "texturePixels": 46973102
+    "geometryBytes": 224000000,
+    "texturePixels": 51000000
    }
   }
  }
