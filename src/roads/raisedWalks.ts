@@ -5,7 +5,7 @@ import type {roadOffsets} from './rail';
 
 type Road = Geography['roads'][number];
 
-// Level a footway keeps between points i - 1 and i, where the outer grid is
+// Level a footway or stair keeps between points i - 1 and i, where the outer grid is
 // too coarse for the wall it runs on. Like the lanes, it never sinks below it.
 export function walkRim({rim}: Road, i: number, t: number) {
  return rim?.[i] === undefined ? -Infinity : rim[i - 1] + t * (rim[i] - rim[i - 1]);
@@ -24,7 +24,38 @@ export function walkFloor(x: number, z: number, ground: number) {
  return floor;
 }
 
+// At Rue des Acacias two footways turn on to a stair on a shared landing: way, leg
+// and side with no wall between them. 1152401416 has one across its outer end.
+const landing: Record<string, number> = {'1152401415/3': -1, '1152401416/1': -1, '1152410849/3': 1};
+
+// The two paths beside the bridge from Rue des Fahys (32479120) open on to the street
+// pavement: way, leg from which the coping on that side lies under the paving, side.
+// The second runs beside Avenue des Portes-Rouges from there.
+const flush: Record<number, number[]> = {1314736903: [25, -1], 1482453365: [46.01, 1]};
+
+// Edges of three lanes that stand 5 to 45 cm over the surface beside them, where no
+// coping belongs: x, z and height of the asphalt, with the drop on the right. Chemin-Vieux
+// from Rue Martenet to 40 cm inside the end of its wall, then the two sides of the point
+// between the service lanes at Vauseyon. Check them against network.ts when a lane moves.
+const edges: Record<number, number[][]> = {
+ 44680234: [
+  [-1586.17, 718.7, 21.211],
+  [-1589.81, 722.38, 21.708]
+ ],
+ 43492372: [
+  [-1769.53, 162.99, 103.089],
+  [-1768.22, 164.39, 102.904],
+  [-1766.43, 166.3, 102.529]
+ ],
+ 86914149: [
+  [-1766.54, 161.76, 102.936],
+  [-1768.29, 162.48, 103.023],
+  [-1769.53, 162.99, 103.089]
+ ]
+};
+
 // The faces below both edges of those footways, as for a lane on a bank.
+// The bedding of a stair is 2 m wide (terrain.ts).
 export function walkBanks(
  g: Geography,
  ground: Pick<CameraGround, 'height'>,
@@ -33,8 +64,23 @@ export function walkBanks(
  offset: typeof roadOffsets
 ) {
  legs.length = 0;
+ // There the street's own coping would lie along the middle of both paths. Past
+ // x 1740 the pavement and the second path part.
+ for (let i = banks.length; (i -= 2) >= 0; )
+  if (banks.slice(i, i + 2).every(([x, z]) => Math.abs(x - 1664.7) < 75.2 && Math.abs(z + 1314) < 33.4))
+   banks.splice(i, 2);
  for (const road of g.roads) {
-  const width = road.rim && style(road)?.width;
+  // Close them with a face that stays 2 cm under the asphalt.
+  edges[road.id!]?.forEach(([x, z], i, run) => {
+   if (!i) return;
+   const [a, b] = run[i - 1],
+    l = Math.hypot(x - a, z - b),
+    n = (z - b) / l,
+    m = (a - x) / l;
+   for (const [u, v, h] of [run[i - 1], run[i]])
+    banks.push([u - n * 0.03, v - m * 0.03, h - 0.1, u === x ? l : 0, n, m, h - ground.height(u, v)]);
+  });
+  const width = road.rim && (road.kind === 'steps' ? 1 : style(road)?.width);
   if (!width) continue;
   const {points} = road,
    offsets = offset(points, width);
@@ -44,12 +90,23 @@ export function walkBanks(
     dx = points[i][0] - x,
     dz = points[i][1] - z,
     length = Math.hypot(dx, dz),
+    // Leave the edge open where the stairs above Belleroche join these two.
+    open = i === 1 && (road.id === 386334772 || road.id === 386334773) ? 1.1 / length : 0,
     n = Math.ceil(length / 4);
    legs.push([x, z, dx, dz, road.rim![i - 1], road.rim![i] - road.rim![i - 1], width]);
    for (const s of [-1, 1]) {
+    if (s === landing[`${road.id}/${i}`]) {
+     if (road.id === 1152401416) {
+      const h = road.rim![0] + 0.1,
+       end = (b: number, d: number) => [x + 0.05, b, h, d, -1, 0, h - ground.height(x, b)];
+      banks.push(end(z - 0.4, 0), end(z + width + 0.04, width + 0.44)); // Both corners overlap.
+     }
+     continue;
+    }
     let last: number[] | undefined;
+    const [from, side] = flush[road.id!] ?? [];
     for (let j = 0; j <= n; j++) {
-     const t = j / n,
+     const t = open + ((1 - open) * j) / n,
       [u, v] = offsets[i - 1].map((a, k) => s * (a + t * (offsets[i][k] - a))),
       a = x + t * dx + u,
       b = z + t * dz + v,
@@ -57,6 +114,20 @@ export function walkBanks(
       h = Math.max(bed, walkRim(road, i, t)) + 0.1,
       wide = Math.hypot(u, v);
      const edge = [a, b, h, start + t * length, u / wide, v / wide, h - bed];
+     // Four centimetres under the path. A drop under 0.5 m keeps a shared corner low.
+     if (s === side && i + j / n >= from) {
+      edge[2] -= 0.12;
+      edge[6] = 0.49;
+      // On these legs it widens to a slab: over the hole behind the rounded pavement, and
+      // over the wedge, up to 0.2 m wide, where the avenue's pavement and the second path part.
+      if (i === 27 || i === 46) {
+       edge[6] = Math.min(0.49, h - bed);
+       for (const k of [4, 5]) {
+        edge[k - 4] += (i === 27 ? 0.12 : 0.2) * edge[k];
+        edge[k] *= i === 27 ? 9 : 2;
+       }
+      }
+     }
      if (last && Math.max(last[6], edge[6]) > 0.3) banks.push(last, edge);
      last = edge;
     }

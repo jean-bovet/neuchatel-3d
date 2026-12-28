@@ -2,7 +2,7 @@ import * as T from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
-import {clearance, hiddenTunnel, muletsBox, openPassage, stationAngle, type Section} from './rail';
+import {bellerocheLanding, clearance, hiddenTunnel, muletsBox, openPassage, stationAngle, type Section} from './rail';
 import {prebarreauTunnel} from './prebarreau';
 import {falaisesPassage} from './falaisesPassage';
 import {lineRailBores} from './railBores';
@@ -489,8 +489,9 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   ];
   for (let i = 1; i < shelf.length; i++) {
    const edge = (n: number, dx: number, y: number): Point => [shelf[n][0] + dx, y, shelf[n][1]];
-   face(edge(i - 1, 0, 32), edge(i, 0, 32), edge(i, 0, 45.72), edge(i - 1, 0, 45.72));
-   face(edge(i - 1, 0, 45.72), edge(i, 0, 45.72), edge(i, 5, 45.72), edge(i - 1, 5, 45.72), cap);
+   const [a, b] = [shelf[i - 1], shelf[i]].map(([, z]) => bellerocheLanding(z));
+   face(edge(i - 1, 0, 32), edge(i, 0, 32), edge(i, 0, b), edge(i - 1, 0, a));
+   face(edge(i - 1, 0, a), edge(i, 0, b), edge(i, 5, b), edge(i - 1, 5, a), cap);
   }
   // Retain both sides of the lower line under the short road span.
   const cut: Frame = (u, h, d) => [

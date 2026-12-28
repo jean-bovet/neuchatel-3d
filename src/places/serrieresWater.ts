@@ -98,6 +98,52 @@ function channel(k: Kit) {
    k.lamp(x, y, z, 3.35);
   }
  }
+ // Between the lane and the façades the street carries on: SWISSIMAGE shows it
+ // paved up to the walls and swissALTI3D about 10 cm higher there. Each row is a
+ // share of the reach, metres from the channel and the level at the wall. The
+ // two yards between the houses run out at the level of the ground.
+ [
+  [
+   [0.4, 15.7, 18.67],
+   [0.456, 15.7, 18.655],
+   [0.56, 15.5, 18.72],
+   [1, 14.75, 18.5]
+  ],
+  [
+   [0, 14.75, 18.5],
+   [0.2, 14.7, 18.36],
+   [0.345, 14.45, 18.26],
+   [0.953, 12.85, 17.74],
+   [0.953, 14, 17.72],
+   [1, 14, 17.68]
+  ],
+  [
+   [0, 14, 17.68],
+   [0.185, 14, 17.5],
+   [0.185, 12.63, 17.5],
+   [0.488, 11.5, 17.09],
+   [0.488, 14, 17.05],
+   [0.71, 13.6, 16.86],
+   [0.725, 10.65, 16.79]
+  ]
+ ].forEach((rows, i) => {
+  const quay = span(paving, banks[i], banks[i + 1]);
+  for (let j = 1; j < rows.length; j++) {
+   const [a, b] = [rows[j - 1], rows[j]];
+   if (a[0] === b[0]) continue;
+   const geo = new T.BoxGeometry(),
+    p = geo.attributes.position;
+   for (let n = 0; n < p.count; n++) {
+    // The inner edge lies just under the edge of the lane.
+    const [t, d, y] = p.getX(n) > 0 ? b : a,
+     inner = p.getZ(n) < 0,
+     [x, h, z] = quay.point(t, inner ? 10.5 : d, -0.004);
+    p.setXYZ(n, x, (inner ? h : y) - (p.getY(n) > 0 ? 0 : 3), z);
+   }
+   geo.computeVertexNormals();
+   paving.add(geo, [0, 0, 0], 0x636765, 'asphalt');
+  }
+ });
  // Dark recesses under the upstream apron and downstream culvert.
  for (const i of [0, 3]) {
   const {x, z, y, nx, nz} = banks[i];
@@ -109,32 +155,48 @@ function channel(k: Kit) {
   });
  }
  // Continue along 158080366 beneath the high road bridge.
- const lane = alignment([
-  [-1950, 819.5, 16.39],
+ const down = [
   [-1933.44, 837.43, 15],
   [-1921.47, 852.73, 13.93],
   [-1917.69, 857.32, 13.71]
- ]);
+ ];
+ // The lane beside the channel ends 10 cm above these estimated levels. The
+ // asphalt starts just under its last metre and comes down to them over 8 m.
+ const lane = alignment([[-1950, 819.5, 16.39], [-1949.138, 820.433, 16.42], [-1943.711, 826.31, 15.86], ...down]);
  for (let i = 1; i < lane.length; i++) {
   const road = span(paving, lane[i - 1], lane[i]);
   road.slab(0, 7.6, 0, 5, 0x636765, 0, 1, paving);
-  road.slab(-3, 1.68, 0.07, 0.22, 0xb6a88f);
-  road.slab(3.96, 0.52, 1.05, 5, 0x968571);
-  road.slab(3.96, 0.68, 1.21, 0.18, cream);
+  if (i > 1) road.slab(-3, 1.68, 0.07, 0.22, 0xb6a88f);
+ }
+ const wall = alignment([[-1950, 819.5, 16.39], ...down]);
+ for (let i = 1; i < wall.length; i++) {
+  const parapet = span(paving, wall[i - 1], wall[i]);
+  parapet.slab(3.96, 0.52, 1.05, 5, 0x968571);
+  parapet.slab(3.96, 0.68, 1.21, 0.18, cream);
  }
  const [x, z] = usinesJoint;
- const upper = alignment([
+ const start = [
   [x, z, k.height(x, z) + 0.115],
-  [-1987.93, 767.94, 18.92],
-  [-1985, 773, 18.71]
- ]);
- for (let i = 1; i < upper.length; i++) {
-  const approach = span(paving, upper[i - 1], upper[i]);
-  approach.slab(0, 8.5, 0, 7, 0x636765, 0, 1, paving);
-  approach.slab(-3.28, 1.85, 0.08, 0.28, 0xb6a88f);
-  approach.slab(4.45, 0.64, 1.18, 6, 0x928574);
-  approach.slab(4.45, 0.8, 1.34, 0.18, cream);
- }
+  [-1987.93, 767.94, 18.92]
+ ];
+ const approach = (end: number[][], draw: (s: ReturnType<typeof span>) => void) => {
+  const at = alignment([...start, ...end]);
+  for (let i = 1; i < at.length; i++) draw(span(paving, at[i - 1], at[i]));
+ };
+ // The asphalt ends level with the lane beside the channel. The pavement stops
+ // there, in the open, and comes down to the asphalt over its last 1.2 m.
+ approach([[-1985, 773, 18.65]], s => s.slab(0, 8.5, 0, 7, 0x636765, 0, 1, paving));
+ approach(
+  [
+   [-1985.601, 771.962, 18.705],
+   [-1985, 773, 18.58]
+  ],
+  s => s.slab(-3.28, 1.85, 0.08, 0.28, 0xb6a88f)
+ );
+ approach([[-1985, 773, 18.71]], s => {
+  s.slab(4.45, 0.64, 1.18, 6, 0x928574);
+  s.slab(4.45, 0.8, 1.34, 0.18, cream);
+ });
  // Fill the yard across the upstream covered reach.
  span(paving, banks[0], banks[1]).slab(0, 14, -0.04, 5, 0x9e9385, -0.87, 0);
 }
@@ -194,6 +256,16 @@ function bridges(k: Kit) {
  abutment.slab(0, 7.5, -0.18, 16, 0xa99579, 0.71, 1);
  abutment.slab(5.66, 0.29, 0.26, 1.1, stone, 0, 0.29);
  abutment.fence(5.66, 0.26, 0, 0.29);
+ // The two pavements of Rue Guillaume-Farel start in the open on the raised
+ // approach, where the lane between the houses ends. Close their first
+ // section with a wall across it, down into the ground. Approximate.
+ for (const [x, z, s, depth] of [
+  [-1945.77, 881.3, -1, 1.3],
+  [-1942.46, 877.21, 1, 4]
+ ])
+  k.pavement.at([x, 25.65, z], Math.atan2(s * 0.777, s * 0.629), () =>
+   k.pavement.box([0.56, -depth / 2, -s * 0.07], [1.12, depth, 0.16], 0x9e998f)
+  );
  // Paved forecourt between Rue des Battieux and the annex of the tower,
  // on the ground that annexBed holds at street level. The aerial image
  // there shows the street itself, a few metres off the mapped one.

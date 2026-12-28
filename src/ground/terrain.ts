@@ -3,7 +3,18 @@ import * as THREE from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {stripOrder, trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutPositions, cutting, eastCut, hiddenTunnel, prebarreau, railBeds, railCut, roadOffsets} from '../roads/rail';
+import {
+ bellerocheLanding,
+ cutPositions,
+ cutting,
+ eastCut,
+ hiddenTunnel,
+ prebarreau,
+ railBeds,
+ railCut,
+ roadOffsets
+} from '../roads/rail';
+import {trackSquare} from './chansonsTrack';
 import {hasGrade, refineCell} from './streetGrades';
 import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
@@ -53,6 +64,7 @@ import {slipBank, slipOpening} from '../roads/monruzSlip';
 import {nidOpening} from '../roads/nidRamp';
 import {falaisesOpening as westOpening} from '../roads/falaisesWest';
 import {network, type Audit} from '../roads/network';
+import {cerniaFine, cerniaLift} from '../roads/cerniaPath';
 import {pathStyle} from '../roads/paths';
 import {materHautGap, materHautPath} from '../roads/materHautPath';
 import {nearbyPavements} from '../roads/pavements';
@@ -273,10 +285,14 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    xyz.set(points, first * 3);
    if (!cut.open)
     gaps.push(
-     ...rimGaps({...cut, heights: Array.from({length: columns * rows}, (_, i) => 429 + points[3 * i + 1])}, ground)
+     ...rimGaps(
+      {...cut, heights: Array.from({length: columns * rows}, (_, i) => 429 + points[3 * i + 1])},
+      ground,
+      cut.shared
+     )
     );
    // Along graded streets, one pair of triangles covers each rectangle that
-   // is flat to within 8 cm, inside a 20 m square.
+   // is flat to within 8 cm, inside a 20 m square, or 3 mm under a railway.
    const flat = (a: number, w: number, h: number) => {
     if (portal(a, w, h)) return;
     if (seyonCut(xyz[3 * a], xyz[3 * a + 2], (w * cut.width) / (columns - 1), (h * cut.depth) / (rows - 1)))
@@ -286,7 +302,8 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
      p = xyz[o],
      q = xyz[o + 3 * w],
      r = xyz[o + h * down],
-     s = xyz[o + 3 * w + h * down];
+     s = xyz[o + 3 * w + h * down],
+     loose = trackSquare(xyz[o - 1] + 1, xyz[o + 1] + 1) ? 0.003 : 0.08;
     // Start with the far side, where a rectangle that grew stops being flat.
     for (let j = h; j >= 0; j--) {
      // The next run merges its side of a shared edge on its own.
@@ -295,7 +312,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
       border = !(((k / columns) | 0) % (rows - 1));
      for (let i = 0; i <= w; i++) {
       const u = i / w,
-       limit = border || !(((k + i) % columns) % (columns - 1)) ? 0.003 : 0.08,
+       limit = border || !(((k + i) % columns) % (columns - 1)) ? 0.003 : loose,
        y = u + v < 1 ? p + u * (q - p) + v * (r - p) : s + (1 - u) * (r - s) + (1 - v) * (q - s);
       if (Math.abs(y - xyz[o + 3 * i + j * down]) > limit) return;
      }
@@ -303,7 +320,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     // Between its points, the ground differs most where the new diagonal
     // crosses the lines of the old squares. Paths lie 10 cm above it.
     const near = (t: number, x: number, z: number, x2: number, z2: number, m: number) =>
-     Math.abs(r + t * (q - r) - xyz[o + 3 * x + z * down] * (1 - m) - xyz[o + 3 * x2 + z2 * down] * m) <= 0.08;
+     Math.abs(r + t * (q - r) - xyz[o + 3 * x + z * down] * (1 - m) - xyz[o + 3 * x2 + z2 * down] * m) <= loose;
     for (let i = 1; i < w; i++) {
      const z = h - (i * h) / w,
       n = Math.min(h - 1, z | 0);
@@ -395,8 +412,12 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    slices[x + z * columns].push(a, faces[i + 1], faces[i + 2]);
   }
   const at = new Uint32Array(count);
-  while (slices.length) {
-   const indices = slices.splice(0, strips).flat();
+  for (let tileIndex = 0; slices.length; tileIndex++) {
+   // The western shore has many more surveyed points than the lake beside it.
+   // Share the first 50 strips of that row unequally so both tiles fit 16-bit
+   // indices, keeping triangle order, normals and the number of draws intact.
+   const width = !core && tileIndex === 8 ? 19 : !core && tileIndex === 9 ? 31 : strips;
+   const indices = slices.splice(0, width).flat();
    if (!indices.length) continue;
    const tile = new THREE.BufferGeometry(),
     own: number[] = [];
@@ -450,7 +471,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
  const railway = railDetails(g, ground);
  railBeds(g, ground, {positions, colors, edges, indices}, roadOffsets, railway.span, hippBridge);
  const showWires = railway.finish();
- for (const road of g.roads || []) {
+ for (let road of g.roads || []) {
   if (passRibbon(road)) continue;
   if (road.id === 31976953) continue; // Rue de la Treille has a full-width surface.
   if (immobilierePath(road.id)) continue;
@@ -469,6 +490,12 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   const width = path?.width ?? (walking ? 1 : 2.1);
   const color = new THREE.Color(path?.color ?? (walking ? 0xa9a39a : 0x646868));
   const offsets = roadOffsets(road.points, width);
+  // Past the garden wall Passage du Temple opens onto Rue Guillaume-Farel.
+  // Its paving ends along the edge of that asphalt, tucked under it.
+  if (road.id === 40703680) {
+   road = {...road, points: [...road.points.slice(0, -1), [-1862.4, 941.2]]};
+   offsets.splice(1, 2, [-3.3, -0.5], [-3.3, -2.4]);
+  }
   let chainage = 0;
   for (let i = 1; i < road.points.length; i++) {
    if (i === 1 && (road.id === 363768362 || road.id === 743713292)) continue;
@@ -506,9 +533,11 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    const head =
     road.id === 1239579700 || (road.id === 1239579699 && from[0] === -302.96)
      ? 1.3
-     : walking
-       ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0))
-       : 0;
+     : road.id === 386334772 || road.id === 386334776
+       ? -0.6 // Over the outside of the bend at each end of the garden footway.
+       : walking
+         ? (radii.get(String(from)) ?? (i === 1 ? (path?.setback ?? 0) : 0))
+         : 0;
    // At Cadolles the drive ends against the walk at a 25° angle.
    // Tuck the metre-wide half of the walk 0.5 m under the asphalt
    // to cover the triangular gap on the outside of the bend.
@@ -524,28 +553,19 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
            ? (radii.get(String(to)) ?? 0)
            : 0);
    if (length <= head + tail) continue;
-   const levelled = hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]);
+   // One leg of the walk south of Rue des Parcs runs on into the centre, where
+   // its spans stay as they are: only its west end lies on levelled ground.
+   const levelled = !(road.id === 1314529701 && i === 16) && (hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]));
    // The switchbacks and the approach to the footbridge cross sharp
    // changes in grade along AND across the path. Sample the actual ground
    // triangles every 35 cm along and ~40 cm across, sharing adjacent edges.
    // Retain the four crossfall samples on widened streets. Their 4 m
    // terrain grid needs fewer rows than a steep switchback.
-   const across = path?.fine ? 4 : 1;
+   const fine = path?.fine || cerniaFine(road.id, i);
+   const across = fine ? 4 : 1;
    const steps = Math.ceil(
     length /
-     (path?.wide
-      ? 1.2
-      : path?.fine
-        ? 0.35
-        : path?.inset
-          ? 1
-          : approach
-            ? 2
-            : local || path?.cycle
-              ? 3.1
-              : levelled
-                ? 2
-                : 10)
+     (path?.wide ? 1.2 : fine ? 0.35 : path?.inset ? 1 : approach ? 2 : local || path?.cycle ? 3.1 : levelled ? 2 : 10)
    );
    let previous = -1;
    const l = (length - head - tail) / steps;
@@ -554,16 +574,18 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     const t = (head + ((length - head - tail) * s) / steps) / length;
     return [THREE.MathUtils.lerp(from[0], to[0], t), THREE.MathUtils.lerp(from[1], to[1], t)];
    };
-   // A footway on a wall keeps its own level above the bank.
+   // A footway or stair on a wall keeps its own level above the bank.
    const floor = (x: number, z: number, s: number) =>
     Math.max(
      ground.height(x, z),
-     path ? walkRim(road, i, (head + ((length - head - tail) * s) / steps) / length) : -Infinity
+     walking ? walkRim(road, i, (head + ((length - head - tail) * s) / steps) / length) : -Infinity
     );
    const edge = (s: number, axis: number) => THREE.MathUtils.lerp(offsets[i - 1][axis], offsets[i][axis], s / steps);
    // Graded stairs keep their bedding in an inset, under the flights of citySteps.
    const bedded = path?.inset || (road.kind === 'steps' && road.grade);
-   const finer = (x: number, z: number) => !bedded && g.districts?.some(tile => inside(tile, x, z, 3));
+   // A finer tile shows its own paths, except where one stands on a wall above it.
+   const finer = (x: number, z: number, s: number) =>
+    !bedded && g.districts?.some(tile => inside(tile, x, z, 3)) && !(road.rim && floor(x, z, s) > ground.height(x, z));
    // On levelled ground, one span covers up to 10 m that are straight to
    // within 3 cm at both edges, and stops where another ground takes over.
    const sides: number[][] = [];
@@ -573,7 +595,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
       const [x, z] = point(s),
        u = edge(s, 0),
        v = edge(s, 1);
-      sides[s] = finer(x, z) ? [] : [floor(x + u, z + v, s), floor(x - u, z - v, s)];
+      sides[s] = finer(x, z, s) ? [] : [floor(x + u, z + v, s), floor(x - u, z - v, s)];
      }
     const a = sides[step],
      b = sides[next];
@@ -584,7 +606,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     return true;
    };
    for (let step = 0, next = 1; step < steps; step = next++) {
-    if (levelled && !path?.fine && road.id !== 1396034731)
+    if (levelled && !fine && road.id !== 1396034731)
      while (next < steps && (next + 1 - step) * l <= 10 && straight(step, next + 1)) next++;
     const a = point(step),
      b = point(next);
@@ -597,7 +619,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     if (road.id === 1363312386 && a[0] > 2790) continue;
     // Chemin des Carrels already draws its mapped west footway as a pavement.
     if (road.id === 1133443977 && b[0] > -2312.7) continue;
-    if (finer(a[0], a[1])) continue;
+    if (finer(a[0], a[1], step)) continue;
     if (chateauEvolePath(road.id, a[0], b[0])) continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.
@@ -624,8 +646,14 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
       // The straightness check has looked up the edges of a levelled path.
       const known = across === 1 ? sides[row ? next : step]?.[k] : undefined;
       const h =
-       road.id === 386334775 ? 45.72 : path ? (known ?? floor(x, z, row ? next : step)) : sampleHeight(g, x, z);
-      const lift = path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18;
+       road.id === 386334775
+        ? bellerocheLanding(z)
+        : path || (walking && road.rim)
+          ? (known ?? floor(x, z, row ? next : step))
+          : sampleHeight(g, x, z);
+      const lift =
+       cerniaLift(road.id, x, z) ??
+       (path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18);
       const bed = road.id === 363766834 ? saarsCycle(x, h) : h;
       positions.push(
        x,

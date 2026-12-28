@@ -35,6 +35,7 @@ export function pathStyle(road: Geography['roads'][number]) {
   id === 967342300 ||
   id === 145774204 ||
   id === 967643587 ||
+  id === 220892596 || // Crosses the road there on a 50% slope.
   setback > 0 ||
   [171768907, 32148542, 389767767, 1150184046, 32890566, 30692325, 31132515, 31133083, 201186838].includes(id!);
  // Crossing links share the asphalt shader so the yellow bars stay visible.
