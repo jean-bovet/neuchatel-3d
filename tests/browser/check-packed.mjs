@@ -372,6 +372,59 @@ try {
    const idle = await capture();
    await page.waitForTimeout(500);
    assert.deepEqual(await capture(), idle, 'renderer and street animation should both sleep after Live activity');
+   // Snow and falling leaves follow Live activity as well. With it off they
+   // hang in the air and the viewer rests, lake reflection included.
+   const calendar = await page.evaluate(() =>
+    ['#date', '#time', '#weather'].map(id => document.querySelector(id).value)
+   );
+   for (const [season, name] of [
+    ['winter', 'Winter snowfall'],
+    ['autumn', 'Citywide autumn falling leaves']
+   ]) {
+    // Settings are closed: drive the controls directly.
+    await page.evaluate(season => {
+     const select = document.querySelector('#season');
+     select.value = season;
+     select.dispatchEvent(new Event('change', {bubbles: true}));
+    }, season);
+    await page.waitForFunction(
+     name =>
+      neuchatel.scene.getObjectByName(name)?.visible &&
+      document.querySelector('#status').textContent.includes('At rest'),
+     name
+    );
+    const flakes = () =>
+     page.evaluate(() => {
+      const snow = neuchatel.scene.getObjectByName('Winter snowfall');
+      return [neuchatel.renderer.info.render.frame, snow.geometry.attributes.position.version];
+     });
+    const resting = await flakes();
+    await page.waitForTimeout(500);
+    assert.deepEqual(await flakes(), resting, season + ' should rest with Live activity off');
+    assert.equal(await page.inputValue('#season'), season);
+   }
+   // Hidden vegetation hides the leaves that fall from it.
+   const leaves = () => page.evaluate(() => neuchatel.scene.getObjectByName('Citywide autumn falling leaves').visible);
+   const toggleVegetation = () => page.evaluate(() => document.querySelector('[data-layer="vegetation"]').click());
+   // The change is drawn on the next frame: wait for that frame, then rest.
+   const redrawn = async change => {
+    const frame = await page.evaluate(() => neuchatel.renderer.info.render.frame);
+    await change();
+    await page.waitForFunction(
+     frame =>
+      neuchatel.renderer.info.render.frame > frame && document.querySelector('#status').textContent.includes('At rest'),
+     frame
+    );
+   };
+   await redrawn(toggleVegetation);
+   assert.equal(await leaves(), false, 'falling leaves stayed without the vegetation layer');
+   await redrawn(toggleVegetation);
+   assert.equal(await leaves(), true);
+   await page.evaluate(values => {
+    for (const [i, id] of ['#date', '#time', '#weather'].entries()) document.querySelector(id).value = values[i];
+    document.querySelector('#date').dispatchEvent(new Event('change', {bubbles: true}));
+   }, calendar);
+   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
    const stopped = await lakeTime();
    for (const view of ['nuit', 'baignade']) {
     await page.evaluate(name => {

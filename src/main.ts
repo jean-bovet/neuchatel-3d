@@ -47,7 +47,7 @@ import {CameraGround, tunnelFloor} from './ground/cameraGround';
 import {createFarel} from './places/farel';
 import {createVegetation, foliageTime} from './ground/vegetation';
 import {fountainTime} from './places/shared/fountain';
-import {seasonAppearance, autumnLeaves, seasonalSurface, setSeason, snowfall} from './ground/season';
+import {seasonAppearance, autumnLeaves, defaultDate, seasonalSurface, setSeason, snowfall} from './ground/season';
 import {createActivity} from './moving/activity';
 import {steamer} from './moving/steamer';
 import {funicular, clearFunicular} from './moving/funicular';
@@ -265,10 +265,12 @@ async function init() {
   // Link water, terrain and street programs while the CPU builds the city.
   // If the sky is still loading, avoid preparing a second lighting variant.
   // Phones hide most street detail in the first view: prepare the ground only.
-  if (scene.environment && !renderer.getContext().isContextLost())
-   pipeline.prewarm(phone ? [landscape] : Object.values(layers));
+  // Mark the seasonal surfaces first: a material changed afterwards would
+  // be compiled a second time.
   seasonalSurface(landscape, true);
   seasonalSurface(layers.roads, true);
+  if (scene.environment && !renderer.getContext().isContextLost())
+   pipeline.prewarm(phone ? [landscape] : Object.values(layers));
   await stage('Preparing buildings and landmarks', 'buildings');
   const buildings = loadBuildings(district, geography, measured, ground);
   layers.buildings = buildings.group;
@@ -694,7 +696,7 @@ const currentView = () => ({
  position: camera.position.toArray(),
  target: controls.target.toArray(),
  fov: camera.fov,
- date: dateInput.value || '2026-06-21',
+ date: dateInput.value || defaultDate,
  hour: +timeInput.value,
  weather: weather.value
 });
@@ -1118,7 +1120,7 @@ function animate(now: number) {
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
  const running = live.checked && layers.activity.visible;
  const ambientOnly =
-  (live.checked || snow.visible || fallingLeaves?.visible) &&
+  live.checked &&
   now >= until &&
   !transition &&
   !tourInput.checked &&
@@ -1261,18 +1263,24 @@ function animate(now: number) {
  );
  lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
  treesOn.value = layers.vegetation?.visible ? 1 : 0;
- snow.update(camera, dt);
+ // Snow and leaves fall with Live activity. Without it they hang in the air,
+ // like the lake and the trees, and the viewer comes to rest.
+ const falling = live.checked ? dt : 0;
+ snow.update(camera, falling);
  // Allocate the citywide leaf buffers only when the season first needs them.
  if (
   !fallingLeaves &&
-  layers.vegetation?.userData.leafEmitters &&
+  layers.vegetation?.visible &&
+  layers.vegetation.userData.leafEmitters &&
   seasonAppearance.value.y > 0.22 &&
   seasonAppearance.value.z < 0.73
  ) {
   fallingLeaves = autumnLeaves(layers.vegetation);
   scene.add(fallingLeaves);
+  // The ambient-occlusion pass caches the list of objects it leaves out.
+  pipeline.sceneChanged();
  }
- fallingLeaves?.update(camera, dt, controls.target);
+ fallingLeaves?.update(camera, falling, layers.vegetation?.visible);
  if (firstFrame) firstDrawFrame();
  const movingFrame = renderCity(now, scripted, requested);
  frames++;
@@ -1288,7 +1296,7 @@ function animate(now: number) {
  const moving = transition || tourInput.checked || (fly && (keys.size || velocity.lengthSq() > 0.001));
  // Orbit damping can invalidate the view during controls.update(). After a
  // reduced frame, always draw the settled view once before going to sleep.
- if (moving || live.checked || snow.visible || fallingLeaves?.visible || dirty || movingFrame) {
+ if (moving || live.checked || dirty || movingFrame) {
   if (now - lastStats > 750) {
    const fps = Math.round((frames * 1000) / (now - lastStats));
    diagnostics.sample(fps);

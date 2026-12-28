@@ -10,6 +10,7 @@ import {puryOpen} from '../roads/puryPass';
 import {tertreOpen} from '../roads/tertrePass';
 import {universityOpen} from '../roads/universityPass';
 import {petalCorolla} from './plantDetails';
+import {winterBare} from './season';
 
 export function rebuild(
  mesh: T.Mesh,
@@ -268,18 +269,23 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
  const blocks = new Map<number, Kit>(),
   pool: PlaceFinishes = new Map();
  const furniture = (g.furniture ??= []);
- function block(x: number, z: number) {
+ // Blossoms are batched apart from their block so that winter can hide them.
+ const blooms = new Map<number, Kit>();
+ function block(x: number, z: number, kits = blocks) {
   const id = Math.floor(x / 64) + 128 * Math.floor(z / 64);
-  let kit = blocks.get(id);
-  if (!kit) blocks.set(id, (kit = new Kit(g)));
+  let kit = kits.get(id);
+  if (!kit) kits.set(id, (kit = new Kit(g)));
   return kit;
  }
+ // A mapped bench gives way to a seat that a place has already drawn there,
+ // never to another mapped bench: two stand back to back at (−60, 124).
+ const seated = furniture.filter(([, , , , seat]) => seat);
  for (const [kind, points] of Object.entries(sites))
   for (const [x, z, d, yaw] of points) {
    const k = block(x, z),
     y = ground.height(x, z) + 0.03;
    if (kind === 'bench') {
-    if (furniture.some(([a, b, u, v, seat]) => seat && Math.hypot((a + u) / 2 - x, (b + v) / 2 - z) < 2.5)) continue;
+    if (seated.some(([a, b, u, v]) => Math.hypot((a + u) / 2 - x, (b + v) / 2 - z) < 2.5)) continue;
     k.bench(x, y, z, (d * Math.PI) / 180);
     furniture.push(k.seats.at(-1)!);
     continue;
@@ -374,8 +380,9 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
     k.add(leaf, [px, top - 0.055, pz], j % 2 ? 0x41692c : 0x608536, 'solid', [0.132, 0.094, 0.128]);
     const shape = blossoms[(i + j) % 3],
      size = 0.068 + 0.018 * Math.sin(angle) ** 2;
-    k.add(shape, [px, top + 0.06, pz], (j + i) % 7 ? petals : 0xffefbd, 'solid', [size, size, size]);
-    k.add(pollen, [px, top + 0.073, pz], 0xe2af45, 'solid', [size * 0.22, size * 0.22, size * 0.22]);
+    const f = block(a, b, blooms);
+    f.add(shape, [px, top + 0.06, pz], (j + i) % 7 ? petals : 0xffefbd, 'solid', [size, size, size]);
+    f.add(pollen, [px, top + 0.073, pz], 0xe2af45, 'solid', [size * 0.22, size * 0.22, size * 0.22]);
    }
   }
  }
@@ -557,8 +564,11 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
    [x, z] = arc[i];
   border(a, b, x, z, i % 2 ? rose : gold);
  }
- const rows = Array.from(blocks.values(), k => {
+ const rows = Array.from(blocks, ([id, k]) => {
   const body = k.build('Court fittings', lampsOn, pool);
+  // The mounds stay and take the snow; the blossoms go, as in the gardens.
+  const flowers = blooms.get(id)?.build('Court border flowers', lampsOn, pool);
+  if (flowers) body.add(winterBare(flowers));
   group.add(body);
   return {body, box: new T.Box3().setFromObject(body)};
  });

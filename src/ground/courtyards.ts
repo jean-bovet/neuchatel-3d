@@ -3,6 +3,7 @@ import type {Geography} from '../data/geography';
 import type {CameraGround} from './cameraGround';
 import {litGround} from '../rendering/cityLight';
 import {phone} from '../app/phone';
+import {seasonalSurface} from './season';
 
 // The terrain itself fills narrow seams and is the distant level of detail.
 // The mask stores surface type, never photographed shadows or parked cars.
@@ -23,6 +24,53 @@ export const courtFinish = `
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,smoothstep(.42,.58,surfaces.r))*(1.+tone),paved);
  }`;
 
+// One load, shared by everyone who asks. After a failure the next attempt
+// waits for a pause, and after the last pause no further attempt is made:
+// the frame loop asks again on every frame near the centre.
+export function patientLoad(
+ load: () => Promise<void>,
+ failed: (error: unknown) => void,
+ pauses = [3000, 20000],
+ now = () => performance.now()
+) {
+ let request: Promise<void> | undefined,
+  retryAt = Infinity,
+  failures = 0;
+ const idle = () => !request || now() >= retryAt;
+ function start() {
+  if (!idle()) return request!;
+  retryAt = Infinity;
+  return (request = load().catch(error => {
+   retryAt = failures < pauses.length ? now() + pauses[failures] : Infinity;
+   failures++;
+   failed(error);
+  }));
+ }
+ return {start, idle};
+}
+
+// All of the fittings or none: a failed attempt leaves no obstacle or body
+// behind for the next one to add again.
+export function placeFittings(
+ fittings: typeof import('./courtObjects').fittings,
+ g: Geography,
+ ground: CameraGround,
+ group: T.Group
+) {
+ const obstacles = (g.furniture ??= []).length,
+  bodies = group.children.length;
+ try {
+  const show = fittings(g, ground, group);
+  // The ground around them was marked at startup: snow settles on both.
+  for (const body of group.children.slice(bodies)) seasonalSurface(body);
+  return show;
+ } catch (error) {
+  g.furniture.length = obstacles;
+  group.remove(...group.children.slice(bodies));
+  throw error;
+ }
+}
+
 export function courtyardDetail(
  ground: CameraGround,
  wake: () => void,
@@ -37,18 +85,16 @@ export function courtyardDetail(
  let props: typeof import('./courtObjects') | undefined, show: ((eye: T.Vector3) => void) | undefined;
  // The same load supplies geometry and walking clearances. Resolve before
  // assigning seats so route identity cannot depend on network timing.
- let request: Promise<void> | undefined;
- g.prepareFurniture = () =>
-  (request ??= import('./courtObjects')
-   .then(mod => {
-    show = mod.fittings(g, ground, group);
+ const fittings = patientLoad(
+  () =>
+   import('./courtObjects').then(mod => {
+    show = placeFittings(mod.fittings, g, ground, group);
     props = mod;
     wake();
-   })
-   .catch(error => {
-    request = undefined;
-    console.warn('Court fittings unavailable', error);
-   }));
+   }),
+  error => console.warn('Court fittings unavailable', error)
+ );
+ g.prepareFurniture = fittings.start;
  // Load the land-cover classification with the city, independently of
  // furniture. Zooming out only removes the close-range geometry.
  new T.ImageLoader().load(
@@ -127,7 +173,7 @@ export function courtyardDetail(
    Math.max(-400 - eye.z, eye.z - 200, 0),
    Math.max(0, eye.y - 95)
   );
-  if (!request && !travelling && range < 190) void g.prepareFurniture?.();
+  if (fittings.idle() && !travelling && range < 190) void g.prepareFurniture?.();
   show?.(eye);
   if (!cells || !props) return;
   const cx = Math.round(eye.x / 4) * 4,
