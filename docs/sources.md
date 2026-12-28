@@ -1627,13 +1627,16 @@ over a few metres, where flat pieces of ground are merged differently.
 South of that railway, Rue des Battieux (157637741) stood on two crests of the 20 m
 ground. Two grades, from 22 to 42 m and from 79 to 99 m, follow the median of
 swissALTI3D (2021, 0.5 m tiles 2558-1203 and 2559-1203, © swisstopo) within 2 m of
-the line. So does Rue Jean-de-la-Grange (157637738) from 136 to 216 m, where the 20
-m ground tilted it by 15%. Their 3.8 m level strips are approximations. The point of
-Rue des Battieux at local (−2133.16, 682.9) has a surveyed height (`rim`). That
+the line. So does Rue Jean-de-la-Grange (157637738) from 136 to 216 m, where the
+20 m ground tilted it by 15%. Their 3.8 m level strips are approximations. The point
+of Rue des Battieux at local (−2133.16, 682.9) has a surveyed height (`rim`). That
 point, and one each on Rue des Noyers (157637742), Rue des Pralaz (85262938) and
 Chemin des Ravines (44115980), lie on the mapped lines and sample the street again
-where ground showed through it. The yard lane 44115979 ends 0.1 m lower than before,
-an approximation that keeps the ground under its asphalt.
+where ground showed through it. West of the second Battieux grade the 20 m ground at
+local (−2190, 650) is now 503.9 m LN02, not 500.65 (surveyed 505.4), an
+approximation that keeps the finer ground at the foot of the house there. The yard
+lane 44115979 ends 0.1 m lower than before, an approximation that keeps the ground
+under its asphalt.
 
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
