@@ -249,7 +249,7 @@ also extend beyond the extract.
 - [x] Rue Jacques-Louis-de-Pourtalès · 2000 Neuchâtel · 1 mapped · Confirmed the join at the crossing on the separate intersection surface.
 - [x] Rue Jaquet-Droz · 2000 Neuchâtel · 2 mapped · Followed the survey. The garden path beside it is broken in places.
 - [x] Rue Jean-Jacques-Lallemand · 2000 Neuchâtel · 2 mapped · Checked the kerbs at the junction.
-- [x] Rue Jean-de-la-Grange · 2000 Neuchâtel · 1 mapped · Checked the uphill bend between buildings.
+- [x] Rue Jean-de-la-Grange · 2000 Neuchâtel · 1 mapped · Checked the uphill bend between buildings. Levelled 80 m that tilted by up to 15%.
 - [x] Rue Jehanne-de-Hochberg · 2000 Neuchâtel · 1 mapped · Restored continuous asphalt along the slope. The public lift below number 3 has its tunnel from Rue de l'Évole, with a stone mouth read from a photograph and glass doors shut after dark, and its closed upper entrances (#140).
 - [x] Rue Jämes-Paris · 2034 Peseux · 3 mapped · Followed the survey from 12 m inside the edge of the model to Rue du Lac and removed a cross slope of up to 9%. Ended the road cleanly at the edge of the model. Drew the delivery lane (1485126892) from its junction down to the car park, level across and above the yard beside it.
 - [x] Rue Louis-Bourguet · 2000 Neuchâtel · 1 mapped · Levelled the whole street.
