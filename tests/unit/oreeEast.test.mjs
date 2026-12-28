@@ -172,7 +172,14 @@ test('The rims of those paths end before the asphalt they meet', () => {
  const {points, rim} = way(1482503773);
  const paved = [];
  for (const {d, i} of along(points, 0, length(points))) if (rim[i - 1] && rim[i]) paved.push(d);
- assert.ok(paved.every(d => (d > 881 && d < 908) || (d > 1365 && d < 1431)));
+ // The same footway also runs on the western wall for its first 150 m.
+ const walls = [
+  [0, 150.35],
+  [881, 908],
+  [1365, 1431]
+ ];
+ for (const [a, b] of walls) assert.ok(paved.some(d => d >= a && d < b));
+ assert.ok(paved.every(d => walls.some(([a, b]) => d >= a && d < b)));
  // The trail ends at the kerb of Orée, 1434 m along it.
  const trail = way(45067958);
  assert.ok(length(trail.points.slice(0, trail.rim.length)) < 1434.5);

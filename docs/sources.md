@@ -1326,6 +1326,69 @@ swisstopo) within 2 m of the line. Before, only the footways on both sides were
 levelled, and a ridge of the 20 m grid stood between them, up to 12 cm above
 the asphalt.
 
+East of the station, Rue de Fontaine-André (35683186, 32047846, 1067613128),
+Rue Georges-Auguste-Matile (35683187, 1067613129), Chemin des Liserons
+(32047847, 1067613111) and Rue de l’Orée (1067613137) carry street grades
+around their roundabout (© OpenStreetMap contributors, ODbL). The 20 m grid had
+held them up to 3.1 m too high and leaning by up to 58%. The heights are medians
+of the 2021 swissALTI3D 0.5 m tile 2562-1205 (© swisstopo) within 2 m of the
+line. Rue de l’Orée stands on a retaining wall 7 to 10 m from the two lower
+streets and up to 7 m above them. Eight points were added on the mapped lines,
+within 1 cm of them: four on Rue de l’Orée, three on 32047846 and one on
+32047847. Each has its surveyed height (`rim`), since the street dips 1.2 m
+between mapped points 150 m apart. The first value on both lower streets, 78.5,
+lies below the ground and has no effect. The level strips (`shelf`) are
+approximations: 3.7 m on Rue de l’Orée (4.6 m from 110 m on) and 7 m below it
+hide the drop under the upper street, so that its wall face stands clear, and 7
+to 11 m around the roundabout keep the ring level. The 2.9 m grid still leaves
+an uneven bank at the foot of the wall.
+Way 35683186 follows the survey for its first 100 m. Refining a 20 m square
+redraws all of it, and the row south of z = −1010 reaches the detailed centre, so
+the strip stops there. Its last level is 0.4 m high, and the street stays up to
+1.3 m above the survey near 115 m, then meets the old ground at 120 m, where that
+ground is right. Two points on the mapped line carry it over the join. Their
+heights, 78.85 and 78.15, are approximations.
+
+The ring (35683188) has a grade from the survey, up to 0.2 m above it on the
+south-east side to meet Rue des Petits-Chênes. Its `rim`, 1.5 m below the survey,
+and that of 1067613111 lie below the ground. They only give both streets the
+clearance of the streets they join. The first level of the stair 49360541 is that
+of the ring. The service road 49360544 follows the survey to about 10 m, then
+comes down to the footway at its end. The footway 1067614957 starts from the
+survey 5 m from Rue Georges-Auguste-Matile.
+
+The stair 37087372 climbs from the street to Rue Georges-Auguste-Matile along the
+top of a wall. SWISSIMAGE shows its treads on the mapped line, and the 2025
+swissSURFACE3D point cloud (tile 2562-1205, © swisstopo) gives their levels: four
+flights from 78.7 to 82.1, 85.7, 89.1 and 92.4 m above the origin, with landings
+near 11, 18, 25 and 32 m. OpenStreetMap counts 77 steps, so a riser is 17 to 18 cm
+and the slope of about 60% in the flights is real. Its `flights` carry those
+levels, within 20 cm of the points. The paving below them is held by a `rim` at
+12 points, eight of them added within 1 cm of the mapped line, and has a stone
+face down to the street. The three lowest steps are left out: the street is
+drawn 0.5 m above its survey there. The pavement drawn on that side of the
+street is a default of the network. OpenStreetMap maps one on the other side only.
+
+The cobbled stair 32736476 has 15 steps in OpenStreetMap. The same points give
+93.9 m behind the pavement, 95.4 m at the bend and 97.2 m at the top. Trees hide
+the treads, so their even spacing, the 22 cm risers and the cheek walls are
+approximations. The land register draws a curved path up to 2 m from the mapped
+line, which was kept.
+
+The stair 43795550 is an approximation. It keeps the old ground in its upper
+part and comes down evenly over its last 23 m, up to 2.5 m above the survey.
+
+One point each was added on 32047846, 1067613111 and 35683187, within 1 cm of the
+line. Their heights lie on the line between their neighbours or below the ground.
+They only sample the street again where the ground had covered a kerb or left a
+step at the fork.
+
+The footway 1482503773 runs on the south pavement of Rue de l’Orée. Six points
+on its line carry surveyed heights less 0.2 m, which keep people on the pavement
+and the strip hidden under it. Two points on the footway 1482503771, within 7 cm
+of its line, end the stretch that is sampled again beside the graded street. The
+rest of it, inside the centre, is drawn as before.
+
 The footway 1492210430 climbs beside Chemin des Péreuses along the top of a
 wall. Its grade had sampled the ground below, so it sank up to 0.9 m under the
 pavement. The last run, from 621.9 to 791.9 m along the way, now takes the

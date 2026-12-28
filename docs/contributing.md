@@ -261,7 +261,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 **Files to touch**
 
 - Paths: any mapped footway, path or cycleway that nothing else owns is drawn automatically. To change how one looks, add its id in `src/roads/paths.ts`.
-- Stairs: `citySteps.ts` fits them to the slope from the mapped axes.
+- Stairs: `citySteps.ts` fits them to the slope from the mapped axes. A stair on top of a wall takes a `rim` like a footway, and measured `flights` ([source notes](sources.md)). With a `rim`, every point counts as a segment end and the flights run in the mapped direction.
 - Retaining walls: the table in `retaining.ts` comes from `python scripts/retaining.py`, fed a map extract kept outside the project.
 - The Chaumont funicular: its route, viaducts and hill come from `scripts/funicular-line.py`, fed survey files kept outside the project ([its note](places/funicular.md)).
 - Rail beds: `src/roads/rail.ts`, from the railways in `geography.json`.

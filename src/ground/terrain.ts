@@ -558,11 +558,11 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     const t = (head + ((length - head - tail) * s) / steps) / length;
     return [THREE.MathUtils.lerp(from[0], to[0], t), THREE.MathUtils.lerp(from[1], to[1], t)];
    };
-   // A footway on a wall keeps its own level above the bank.
+   // A footway or stair on a wall keeps its own level above the bank.
    const floor = (x: number, z: number, s: number) =>
     Math.max(
      ground.height(x, z),
-     path ? walkRim(road, i, (head + ((length - head - tail) * s) / steps) / length) : -Infinity
+     walking ? walkRim(road, i, (head + ((length - head - tail) * s) / steps) / length) : -Infinity
     );
    const edge = (s: number, axis: number) => THREE.MathUtils.lerp(offsets[i - 1][axis], offsets[i][axis], s / steps);
    // Graded stairs keep their bedding in an inset, under the flights of citySteps.
@@ -628,7 +628,11 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
       // The straightness check has looked up the edges of a levelled path.
       const known = across === 1 ? sides[row ? next : step]?.[k] : undefined;
       const h =
-       road.id === 386334775 ? 45.72 : path ? (known ?? floor(x, z, row ? next : step)) : sampleHeight(g, x, z);
+       road.id === 386334775
+        ? 45.72
+        : path || (walking && road.rim)
+          ? (known ?? floor(x, z, row ? next : step))
+          : sampleHeight(g, x, z);
       const lift = path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18;
       const bed = road.id === 363766834 ? saarsCycle(x, h) : h;
       positions.push(
