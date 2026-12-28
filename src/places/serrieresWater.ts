@@ -104,8 +104,8 @@ function channel(k: Kit) {
  // two yards between the houses run out at the level of the ground.
  [
   [
-   [0.4, 15.7, 18.6],
-   [0.456, 15.7, 18.63],
+   [0.4, 15.7, 18.67],
+   [0.456, 15.7, 18.655],
    [0.56, 15.5, 18.72],
    [1, 14.75, 18.5]
   ],
@@ -263,7 +263,7 @@ function bridges(k: Kit) {
   [-1945.77, 881.3, -1, 1.3],
   [-1942.46, 877.21, 1, 4]
  ])
-  k.pavement.at([x, 25.66, z], Math.atan2(s * 0.777, s * 0.629), () =>
+  k.pavement.at([x, 25.65, z], Math.atan2(s * 0.777, s * 0.629), () =>
    k.pavement.box([0.56, -depth / 2, -s * 0.07], [1.12, depth, 0.16], 0x9e998f)
   );
  // Paved forecourt between Rue des Battieux and the annex of the tower,

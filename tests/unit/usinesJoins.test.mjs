@@ -48,6 +48,11 @@ test('Rue des Usines meets the lane beside the channel without a lip at either e
    // At -4.2 m the edge of the pavement itself is crossed.
    if (across !== -4.2) assert.ok(step < 0.025, `${step} m at the upper join, ${across} m across`);
   }
+  // The part between the lane and the parapet, beside the houses.
+  for (const across of [0.9, 1.8, 2.7, 3.5]) {
+   const step = lip([-1985, 773], [0.501, 0.865], across);
+   assert.ok(step < 0.02, `${step} m at the upper join, ${across} m across`);
+  }
   // Across the lane the street runs on to the walls of the houses, at the
   // level of swissALTI3D (2021, 2 m grid), and leaves the lane without a lip.
   for (const [x, z, survey] of [
