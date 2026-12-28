@@ -1916,11 +1916,22 @@ lead down to the street near local (−1857, 57). The footway carries a grade fr
 its centreline, rounded to 10 cm, within 30 cm of the survey. Its 1.2 m `shelf`
 is an approximation that leaves the street's ground alone. Over the last
 10 m it keeps the surveyed level as `rim`; the other `rim` values, 60 m, have
-no effect. The steps carry `flights`: 16 treads from the pavement, at 93.6 m, to
-the end of the footway. Their top and slope follow the survey, and the 2023
+no effect. The steps carry `flights`: 16 treads from their landing, at 93.5 m, to
+the end of the footway, and a `rim` that keeps the landing just below the pavement. Their top and slope follow the survey, and the 2023
 SWISSIMAGE aerial (© swisstopo) shows a stair there. The number and depth of the
 treads and the faces below the lower edge, up to 2 m high where the survey shows
 a steep bank, are approximations.
+
+The aerial image shows grass up to the asphalt on the uphill side of the street
+there, and a paved landing about 5 m long at the foot of the steps. In the survey
+the bank starts about 2 m from the centre. The Swiss cadastral web map, consulted
+only, draws no pavement either. The one the network adds to every residential
+street therefore ends beside the steps (`suchiezSteps.ts`): on 1333517363 it
+narrows to its kerbstone between 5.8 and 3.3 m, and it widens again at the
+landing. Both lengths are approximations. The rest of that pavement, up the
+street and down it, is the network's standard section and not surveyed. At
+(−1852.43, 62.53) both halves of the street now take 93.2 m as `rim`, 3 cm under
+the survey; they had 93.14 and 93.27 m. Both also share one mitred edge there.
 
 The link 1154055833 above Chemin des Valangines descends by 46% beside a wall in
 the survey, parallel to the path 1534269955. It has its own `rim` there, with one
