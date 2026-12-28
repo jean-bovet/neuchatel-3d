@@ -655,8 +655,22 @@ the car park between Rue Jämes-Paris and Avenue Fornachon (35536183 to 35536186
 1485126896), its delivery lane (1485126892), the drive 42098317, the passage
 1593597796 and the woodland path 353469965. Others also need surveyed grades,
 because the 20 m grid tilts or misses them by up to 2 m: the yard of Chemin
-Gabriel (35474168), the upper lane of Chemin des Prises (803029215), and the
-drives and steps 36288470, 41993855, 193383054, 1589182574 and 43727509.
+Gabriel (35474168), and the drives and steps 36288470, 41993855, 193383054,
+1589182574 and 43727509.
+
+The upper lane of Chemin des Prises (803029215, 93 m) is drawn from the same
+extract, as mapped, from Chemin de Trembley to the paved yard in front of the
+garage, where the mapped way ends. SWISSIMAGE (© swisstopo) shows the yard and
+parts of the lane between the trees. The existing ground lay up to 1.2 m below
+the 2021 survey there. The lane is graded over its whole length from the
+swissALTI3D 2 m tiles 2558-1204 and 2558-1206 (© swisstopo), 638.6 m LN02 at the
+top and 628.3 m at the end. Its centre heights (`rim`) sit 14 cm under that grade,
+20 cm at one point of the bend, which keeps the asphalt clear of the 2.9 m grid
+and draws no wall where the survey shows none. The bend passes 5.3 m from the edge
+of the ground. A graded leg whose reach (its level strip plus 3.5 m) crosses
+x = -2990 is not applied, so the level strip is 1.75 m wide there, and 2.9, 3.4 and
+2.2 m on the other runs. These widths, and the usual 3.4 m of asphalt, are
+approximations. The rest of the yard, the garage and its wall are not modelled.
 
 Not planned: ways with under 10 m inside the model (934023213, 684943982, 680513417, 43860056, 35536180,
 35536182), a drive under a building (1593637301, `layer=-1`), the parking aisle
