@@ -14,11 +14,17 @@ type TerraceSource = {groups: Record<string, MeshSource>; surfaces: number[][][]
 // steps, curbs and fountain. No textures or source-project metadata copied.
 let source: TerraceSource | undefined;
 export async function loadHochbergTerraces() {
- const response = await fetch(new URL('./hochberg-terraces.mesh.json', import.meta.url));
- if (!response.ok) throw Error('Hochberg terrace geometry missing');
- source = (await response.json()) as TerraceSource;
- setTerraceSurfaces(source.surfaces);
- prepareSurfaces();
+ // Decoration only: without it the hill keeps its measured ground.
+ try {
+  const response = await fetch(new URL('./hochberg-terraces.mesh.json', import.meta.url));
+  if (!response.ok) throw Error('HTTP ' + response.status);
+  const loaded = (await response.json()) as TerraceSource;
+  setTerraceSurfaces(loaded.surfaces);
+  source = loaded;
+  prepareSurfaces();
+ } catch (error) {
+  console.warn('Hochberg terraces unavailable', error);
+ }
 }
 const world = (x: number, y: number, z: number) => [x + ox, z + datum, oz - y] as const;
 // Limit replacement to the original source outlines, not the nearby street.

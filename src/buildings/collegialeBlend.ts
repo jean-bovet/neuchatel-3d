@@ -6,9 +6,14 @@ import {landmarkMaterial} from './landmarkMaterials';
 // Millimetre coordinates, indexed triangles; no raw Blend data or textures.
 let buffer: ArrayBuffer | undefined;
 export async function loadCollegialeBlend() {
- const response = await fetch(new URL('./collegiale-blend.mesh.bin', import.meta.url));
- if (!response.ok) throw Error('Collegiale source geometry missing');
- buffer = await response.arrayBuffer();
+ // Decoration only: without it the surveyed church keeps its measured caps.
+ try {
+  const response = await fetch(new URL('./collegiale-blend.mesh.bin', import.meta.url));
+  if (!response.ok) throw Error('HTTP ' + response.status);
+  buffer = await response.arrayBuffer();
+ } catch (error) {
+  console.warn('Collégiale tower details unavailable', error);
+ }
 }
 export function blendChurch(roof: T.BufferGeometry, night: {value: number}) {
  const group = new T.Group();
