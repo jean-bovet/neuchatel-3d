@@ -99,7 +99,7 @@ also extend beyond the extract.
 - [x] Chemin des Liserons · 2000 Neuchâtel · 4 mapped · Supported the slope and matched the junction with Rue des Fahys.
 - [ ] Chemin des Malévaux · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin des Meuniers · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
-- [x] Chemin des Mulets · 2000 Neuchâtel · 3 mapped · Supported the deck and cleared the eastern lane below the upper road. Lowered the lane beside the railway to its surveyed grade. Closed the gap where the side road floated over the junction north of the bridge, set both ends of the eastern lane on the survey, cleared the footway beside it and drew the steps down to Monruz on their own slope. Left: the deck and its ramp up to 2.7 m below the survey, tied to the shared railway ground, and the footway still buried by up to 23 cm in short pieces near (2088, −1405).
+- [x] Chemin des Mulets · 2000 Neuchâtel · 3 mapped · Supported the deck and cleared the eastern lane below the upper road. Lowered the lane beside the railway to its surveyed grade. Closed the gap where the side road floated over the junction north of the bridge, set both ends of the eastern lane on the survey, cleared the footway beside it and drew the steps down to Monruz on their own slope. Left: the deck and its ramp up to 2.7 m below the survey, tied to the shared railway ground. The footway near (2088, −1405) is clear of the bank, up to 0.4 m above the survey.
 - [ ] Chemin des Patelles · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin des Pavés · 2000 Neuchâtel · 3 mapped · Improved the steep approach. Review the remaining cross slope.
 - [ ] Chemin des Pavés · 2034 Peseux · 3 mapped · The street is outside the model, about 50 m west of its edge. The last 19 m of a private parking aisle (35474174) lie inside, on a bank at the edge, and are not drawn. The three mapped ways are the street of the same name in Neuchâtel.
@@ -241,7 +241,7 @@ also extend beyond the extract.
 - [x] Rue Erhard-Borel · 2000 Neuchâtel · 1 mapped · Blended the lane into Rue des Usines.
 - [ ] Rue Ernest-Roulet · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue Fleury · 2000 Neuchâtel · 1 mapped · Widened the paved surface. Check the grade along both edges.
-- [x] Rue Frédéric-Carl-de-Marval · 2000 Neuchâtel · 2 mapped · Reduced the tilt on both sections. The east end follows the survey (a 2.9 m bump before). Left: up to 1.7 m off the survey between 129 and 205 m, 5 to 10 m from the railway, and way 1589598870 unchanged because every grade tried buried or tilted one of the two sections.
+- [x] Rue Frédéric-Carl-de-Marval · 2000 Neuchâtel · 2 mapped · Reduced the tilt on both sections. The east end follows the survey (a 2.9 m bump before). Left, all within 10 m of the railway: up to 1.7 m off the survey between 129 and 205 m and up to 1.0 m above it between 206 and 246 m. Also way 1589598870 unchanged because every grade tried buried or tilted one of the two sections.
 - [x] Rue Gabriel-Lory · 2000 Neuchâtel · 1 mapped · Smoothed the grade at the bend.
 - [x] Rue Georges-Auguste-Matile · 2000 Neuchâtel · 6 mapped · Aligned the deck with both approaches and restored the downhill lane.
 - [x] Rue Guillaume-Farel · 2000 Neuchâtel · 2 mapped · Aligned the top of the approach with Tivoli and removed the hump on the lower slope. Tivoli junction (#87): one road surface with open mouths and rounded corners; narrowed to 4.2 m between its houses. Its first 30 m now have surveyed ground, and the kerb opens at Passage du Temple.
@@ -258,7 +258,7 @@ also extend beyond the extract.
 - [x] Rue Léon-Berthoud · 2000 Neuchâtel · 0 mapped · Followed the survey over the whole terrace. Mapped as Rue Léon Berthoud.
 - [x] Rue Marie-de-Nemours · 2000 Neuchâtel · 1 mapped · Checked.
 - [x] Rue Martenet · 2000 Neuchâtel · 3 mapped · Improved the main approach. A steep bank remains.
-- [x] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped · Followed the survey to 146 m and from 228 m (up to 2.2 m off before, buried by up to 11 cm). Left: up to 1.5 m too high between, 8 to 10 m from the railway.
+- [x] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped · Followed the survey to 146 m and from 228 m (up to 2.2 m off before, buried by up to 11 cm). Left: up to 1.5 m too high between, 8 to 10 m from the railway, with a rise at 150 to 165 m.
 - [ ] Rue Nicole · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Rue Paul-Bouvier · 2000 Neuchâtel · 1 mapped · Checked the short cross slope beside the junction.
 - [x] Rue Pierre-de-Vingle · 2000 Neuchâtel · 1 mapped · Levelled the whole street. It ends at the model boundary.
@@ -343,7 +343,7 @@ also extend beyond the extract.
 - [x] Rue des Deurres · 2000 Neuchâtel, 2034 Peseux · 3 mapped · Followed the survey past the side street.
 - [x] Rue des Draizes · 2000 Neuchâtel · 3 mapped · Cleared both lanes at the Vauseyon approach. Levelled the west end, where the ground lay up to 12 cm above the asphalt beside the crossing at (−2300, 173).
 - [ ] Rue des Epancheurs · 2000 Neuchâtel · 2 mapped
-- [x] Rue des Fahys · 2000 Neuchâtel · 2 mapped · Smoothed the eastern section. Cleared the last 53 m by the Mulets bridge (buried by up to 13 cm). Left: two pieces up to 0.4 m off, 8 to 10 m from the railway.
+- [x] Rue des Fahys · 2000 Neuchâtel · 2 mapped · Smoothed the eastern section. Cleared the last 53 m by the Mulets bridge (buried by up to 13 cm), the steps above it (up to 17 cm) and the pale paving on the asphalt at 366 to 416 m. Left: two pieces up to 0.4 m off, 8 to 10 m from the railway.
 - [ ] Rue des Fausses-Brayes · 2000 Neuchâtel · 4 mapped
 - [ ] Rue des Granges · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue des Guches · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.

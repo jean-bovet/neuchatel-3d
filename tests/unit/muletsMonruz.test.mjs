@@ -65,6 +65,11 @@ const survey = {
  'The steps between Monruz and Mulets': [
   [2227.4, -1405.9, 17.73],
   [2229.2, -1410.6, 19.56]
+ ],
+ 'The steps up from Rue des Fahys': [
+  [1583.3, -1299.4, 60.66],
+  [1584.5, -1296.6, 59.61],
+  [1585.6, -1293.9, 58.58]
  ]
 };
 
@@ -112,13 +117,29 @@ test('The new grades stay 10 m from every track', () => {
   [43145600, 140, 267],
   [56129657, 0, 60],
   [344843975, 155, 190],
-  [26211760, 863.9, 917]
+  [26211760, 863.9, 917],
+  [109141993, 18.3, 52]
  ])
   for (const {d, x, z} of along(way(id).points, from, to))
    assert.ok(clear(x, z) > 10, `${id} at ${d.toFixed(1)} m: ${clear(x, z)}`);
  // Between its two ends Matthias-Hipp runs beside the track and keeps the coarse ground.
  const {grade} = way(47279782);
  for (const [start, , ...steps] of grade) assert.ok(start >= 228 || start + 10 * steps.length <= 146);
+});
+
+test('The short footway beside Monruz slopes from the wall top to its steps', () => {
+ const {points, rim} = way(1549646047),
+  wall = way(948721162),
+  steps = way(1549646046);
+ assert.equal(rim.length, points.length);
+ // It starts on the line of the footway, at that footway's height.
+ const near = [...along(wall.points)].sort(
+   (p, q) => Math.hypot(p.x - points[0][0], p.z - points[0][1]) - Math.hypot(q.x - points[0][0], q.z - points[0][1])
+  )[0],
+  level = wall.rim[near.i - 1] + near.t * (wall.rim[near.i] - wall.rim[near.i - 1]);
+ assert.ok(Math.abs(rim[0] - level) < 0.1, `${rim[0]} beside ${level}`);
+ assert.ok(rim.every((h, i) => !i || h <= rim[i - 1]));
+ assert.ok(steps.points.some(p => String(p) === String(points.at(-1))));
 });
 
 test('Chemin des Mulets and its side road share one ramp up from the deck', () => {

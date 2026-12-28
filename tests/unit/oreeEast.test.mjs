@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
 
-const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+const {roads, railFeatures} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
 const way = id => roads.find(r => r.id === id);
 const length = points =>
  points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - points[i][0], p[1] - points[i][1]), 0);
@@ -45,8 +45,10 @@ const survey = {
   [2374, -1886.7, 78.68]
  ],
  'Rue Frédéric-Carl-de-Marval': [
+  [2407.9, -1631.2, 23.43],
   [2413, -1634.9, 23.11],
-  [2425.8, -1642.1, 22.48]
+  [2425.8, -1642.1, 22.48],
+  [2434.5, -1643.4, 22.46]
  ],
  'Service road below the avenue': [
   [2242.3, -1762.2, 68.78],
@@ -100,9 +102,23 @@ test('The avenue leaves its foot tunnel on the old ground', () => {
 
 test('Marval keeps clear of the railway until its last bend', () => {
  const {points, grade} = way(37300260);
+ // One run round the bend. From 130 to 251 m the street lies within 10 m of the
+ // main line and takes no grade.
  assert.equal(grade.length, 1);
- assert.equal(grade[0][0], 296);
- assert.ok(length(points) - grade[0][0] < 40);
+ const [from, , ...steps] = grade[0],
+  to = Math.min(from + 10 * steps.length, length(points));
+ assert.equal(from, 296);
+ assert.ok(length(points) - from < 40);
+ assert.ok(to > 329 && to <= length(points), String(to));
+ const track = railFeatures.flatMap(({points: line}) => line.slice(1).map((b, i) => [line[i], b]));
+ for (const {d, x, z} of along(points, from, to))
+  for (const [a, b] of track) {
+   const dx = b[0] - a[0],
+    dz = b[1] - a[1],
+    t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))),
+    clear = Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz);
+   assert.ok(clear > 10, `${d.toFixed(1)} m along: ${clear} m from the track`);
+  }
 });
 
 // Samples every 25 cm along part of a way: distance, place, direction, segment and share of it.

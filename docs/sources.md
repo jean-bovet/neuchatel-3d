@@ -1469,14 +1469,22 @@ medians of swissALTI3D 2021 at 0.5 m (© swisstopo): Rue Matthias-Hipp
 from 140 m), Route des Falaises (56129657) from its start, the drive at
 Nid-du-Crô (344843975) to its end, Avenue des Portes-Rouges (173935171) over its
 first 90 m, Rue des Fahys (26211760) over its last 53 m, and Chemin des Mulets
-(32479115) over its first 190 m and its last 100 m. The level strips (`shelf`,
+(32479115) over its first 190 m and its last 100 m. The steps up from Rue des
+Fahys (109141993) are graded from 18 m to their foot, where the bank had covered
+them by up to 17 cm. The level strips (`shelf`,
 1.6 to 8.4 m) are approximations that carry the kerbs. Matthias-Hipp shares a
 ground square with Rue Frédéric-Carl-de-Marval (37300260), whose own record is
-unchanged: 20 m of it, from 200 m, now lie up to 0.8 m above the survey instead
-of 0.4 m. Between 146 and 228 m Matthias-Hipp runs 8 to 10 m from the track and
-keeps the coarse ground, up to 1.5 m above the survey. Two places on Rue des
-Fahys (380 to 406 m and 596 to 601 m) stay as they are for the same reason, up
-to 0.4 m off.
+unchanged: from 200 to 220 m it now lies up to 0.8 m above the survey instead of
+0.4 m. Between 146 and 228 m Matthias-Hipp runs 8 to 10 m from the track and
+keeps the coarse ground, up to 1.5 m above the survey. The rise at 150 to 165 m
+comes from there: the asphalt follows the higher, uphill edge of the ground, and
+a `rim` can only raise it. Ending the first run 20 m earlier removes the rise
+but leaves the 40 to 50 m before it up to 0.8 m farther off. Two places on Rue
+des Fahys (380 to 406 m and 596 to 601 m) stay as they are for the same reason,
+up to 0.4 m off. The bridge between Rue des Fahys and the lane (32479120, with
+its footways 1376454350 and 1482485275) starts from the graded street, so its
+south end now stands up to 2.2 m higher over the tracks. Its north end is
+unchanged.
 
 North of the Mulets bridge the lane (32479119) and its side road (109141575)
 shared a corner but not a height: the side road floated up to 2.9 m over the
@@ -1489,7 +1497,14 @@ points added on their mapped lines and a `rim` at the surveyed level, with a
 stone face below. Beside Monruz the survey shows a wall there, 3 to 7 m high.
 Footway 1482507490 takes the level of the lane instead over its first 75 m, by
 the low bridge deck, from 197 to 222 m, where the survey on its line catches the
-garden bank, and from 326 to 350 m, at the top of the steps. The path at the
+garden bank, and from 326 to 350 m, at the top of the steps. From 188 to 206 m,
+near local (2088, −1405), its `rim` is raised over the drawn bank that had
+covered it by up to 23 cm, to at most 0.4 m above the survey. The short footway
+to the steps beside Monruz (1549646047) has a `rim` that slopes from this wall
+top to the steps. The steps themselves (1549646046) stay on the coarse ground,
+up to 3 m above the survey. Rue des Fahys (366 to 416 m) and the footway beside it
+(974405033, 120 to 185 m) have points added every 2 m on their mapped lines, so
+that the paving no longer shows through the asphalt. The path at the
 Falaises roundabout (1042593817) has a low `rim` just over the drawn ground and
 stays up to 2.2 m below the survey, which shows a wall beside the street. The
 lane (32479115) takes no `rim`: the bridge deck would follow it. The steps from
@@ -1553,9 +1568,10 @@ link is 0.4 m above the survey where its grade starts, to meet the old
 ground, and samples its crown like the other littoral ways.
 
 Rue Frédéric-Carl-de-Marval (37300260) is graded from 296 m to its end only.
-Between 129 and 205 m it runs 5 to 10 m from the railway and stays on the coarse
-ground, up to 1.7 m off the survey. Every grade tried on 1589598870 buried or
-tilted one of the two streets.
+Between 130 and 251 m it runs 5 to 10 m from the main line and stays on the
+coarse ground: up to 1.7 m off the survey to 205 m, and up to 1.0 m above it
+between 206 and 246 m (5.8 to 9.4 m from the track, median 0.7 m). Every grade
+tried on 1589598870 buried or tilted one of the two streets.
 
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
