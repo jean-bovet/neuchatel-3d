@@ -1465,26 +1465,26 @@ existing bank over 1.5 m. The bank is an approximation of the walls.
 
 The streets around that lane and at Monruz carry more surveyed 10 m grades,
 medians of swissALTI3D 2021 at 0.5 m (© swisstopo): Rue Matthias-Hipp
-(47279782) to 146 m and from 228 m, Rue de Monruz (1252325151 whole, 43145600
+(47279782) to 126 m and from 234 m, Rue de Monruz (1252325151 whole, 43145600
 from 140 m), Route des Falaises (56129657) from its start, the drive at
 Nid-du-Crô (344843975) to its end, Avenue des Portes-Rouges (173935171) over its
 first 90 m, Rue des Fahys (26211760) over its last 53 m, and Chemin des Mulets
 (32479115) over its first 190 m and its last 100 m. The steps up from Rue des
-Fahys (109141993) are graded from 18 m to their foot, where the bank had covered
-them by up to 17 cm. The level strips (`shelf`,
-1.6 to 8.4 m) are approximations that carry the kerbs. Matthias-Hipp shares a
-ground square with Rue Frédéric-Carl-de-Marval (37300260), whose own record is
-unchanged: from 200 to 220 m it now lies up to 0.8 m above the survey instead of
-0.4 m. Between 146 and 228 m Matthias-Hipp runs 8 to 10 m from the track and
-keeps the coarse ground, up to 1.5 m above the survey. The rise at 150 to 165 m
-comes from there: the asphalt follows the higher, uphill edge of the ground, and
-a `rim` can only raise it. Ending the first run 20 m earlier removes the rise
-but leaves the 40 to 50 m before it up to 0.8 m farther off. Two places on Rue
+Fahys (109141993) are graded from 20 m to a level foot 1.3 m before the footway
+they meet, where the bank had covered them by up to 17 cm. The level strips (`shelf`,
+1.5 to 8.4 m) are approximations that carry the kerbs. A grade redraws every
+20 m square within its reach, for the neighbours too. Matthias-Hipp therefore
+stops at 126 m and is narrower from 106 to 116 m, so that the ground under Rue
+Frédéric-Carl-de-Marval (37300260) stays as it was to 225 m, and starts again at
+234 m, clear of the squares cut open for its passage under the railway
+(`hippCut`). Between them it runs 8 to 11 m from the track on the coarse ground, up
+to 1.4 m above the survey. Two places on Rue
 des Fahys (380 to 406 m and 596 to 601 m) stay as they are for the same reason,
 up to 0.4 m off. The bridge between Rue des Fahys and the lane (32479120, with
-its footways 1376454350 and 1482485275) starts from the graded street, so its
-south end now stands up to 2.2 m higher over the tracks. Its north end is
-unchanged.
+its footways 1376454350 and 1482485275) starts from the graded street. The survey
+puts the edge of that street at 57.0 to 57.4 m, and the south end of the deck now
+meets it there, up to 2.2 m higher than on the coarse ground, with 7.1 m clear
+over the rails. Its north end is unchanged.
 
 North of the Mulets bridge the lane (32479119) and its side road (109141575)
 shared a corner but not a height: the side road floated up to 2.9 m over the
@@ -1570,7 +1570,7 @@ ground, and samples its crown like the other littoral ways.
 Rue Frédéric-Carl-de-Marval (37300260) is graded from 296 m to its end only.
 Between 130 and 251 m it runs 5 to 10 m from the main line and stays on the
 coarse ground: up to 1.7 m off the survey to 205 m, and up to 1.0 m above it
-between 206 and 246 m (5.8 to 9.4 m from the track, median 0.7 m). Every grade
+between 206 and 246 m (5.8 to 9.4 m from the track, median 0.2 m). Every grade
 tried on 1589598870 buried or tilted one of the two streets.
 
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval

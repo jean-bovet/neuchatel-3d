@@ -258,7 +258,7 @@ also extend beyond the extract.
 - [x] Rue Léon-Berthoud · 2000 Neuchâtel · 0 mapped · Followed the survey over the whole terrace. Mapped as Rue Léon Berthoud.
 - [x] Rue Marie-de-Nemours · 2000 Neuchâtel · 1 mapped · Checked.
 - [x] Rue Martenet · 2000 Neuchâtel · 3 mapped · Improved the main approach. A steep bank remains.
-- [x] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped · Followed the survey to 146 m and from 228 m (up to 2.2 m off before, buried by up to 11 cm). Left: up to 1.5 m too high between, 8 to 10 m from the railway, with a rise at 150 to 165 m.
+- [x] Rue Matthias-Hipp · 2000 Neuchâtel · 1 mapped · Followed the survey to 126 m and from 234 m (up to 2.2 m off before, buried by up to 11 cm). Left: up to 1.4 m too high between, beside the railway and its passage under it.
 - [ ] Rue Nicole · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Rue Paul-Bouvier · 2000 Neuchâtel · 1 mapped · Checked the short cross slope beside the junction.
 - [x] Rue Pierre-de-Vingle · 2000 Neuchâtel · 1 mapped · Levelled the whole street. It ends at the model boundary.

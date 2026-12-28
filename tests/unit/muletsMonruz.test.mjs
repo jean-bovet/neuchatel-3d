@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import test from 'node:test';
-import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
+import test, {after} from 'node:test';
+import {createServer} from 'vite';
+import {graded, hasGrade, indexGrades} from '../../src/ground/streetGrades.ts';
+import {hippCut} from '../../src/roads/hippPass.ts';
 
-const {roads, railFeatures} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+const geography = JSON.parse(readFileSync('public/data/geography.json', 'utf8')),
+ {roads, railFeatures} = geography;
 const way = id => roads.find(r => r.id === id);
 indexGrades(roads);
 
@@ -28,6 +31,7 @@ const survey = {
   [2425.1, -1600.3, 18],
   [2397.2, -1589.2, 20.67],
   [2370.6, -1575.6, 23.94],
+  [2356.8, -1566.9, 24.9],
   [2255.2, -1467.7, 26.34],
   [2233.2, -1447, 24.95]
  ],
@@ -69,7 +73,7 @@ const survey = {
  'The steps up from Rue des Fahys': [
   [1583.3, -1299.4, 60.66],
   [1584.5, -1296.6, 59.61],
-  [1585.6, -1293.9, 58.58]
+  [1586.7, -1291.3, 57.03]
  ]
 };
 
@@ -111,20 +115,43 @@ test('The new grades stay 10 m from every track', () => {
    })
   );
  for (const [id, from, to] of [
-  [47279782, 6, 146],
-  [47279782, 228, 311],
+  [47279782, 6, 126],
+  [47279782, 234, 311],
   [1252325151, 0, 141],
   [43145600, 140, 267],
   [56129657, 0, 60],
   [344843975, 155, 190],
   [26211760, 863.9, 917],
-  [109141993, 18.3, 52]
+  [109141993, 20.2, 52]
  ])
   for (const {d, x, z} of along(way(id).points, from, to))
    assert.ok(clear(x, z) > 10, `${id} at ${d.toFixed(1)} m: ${clear(x, z)}`);
  // Between its two ends Matthias-Hipp runs beside the track and keeps the coarse ground.
  const {grade} = way(47279782);
- for (const [start, , ...steps] of grade) assert.ok(start >= 228 || start + 10 * steps.length <= 146);
+ for (const [start, , ...steps] of grade) assert.ok(start >= 234 || start + 10 * steps.length <= 126);
+});
+
+test('Matthias-Hipp leaves the ground open in its passage and unchanged under Marval', () => {
+ // A grade redraws every 20 m square it reaches, even one with a hole cut in it.
+ for (let x = 2255; x < 2290; x += 10)
+  for (let z = -1525; z < -1490; z += 10) {
+   assert.ok(hippCut(x, z));
+   assert.ok(!hasGrade(x, z), `${x}, ${z}`);
+  }
+ for (const [from, to] of [
+  [146, 198.5],
+  [201.5, 224.5],
+  [232, 251]
+ ])
+  for (const {d, x, z} of along(way(37300260).points, from, to))
+   assert.ok(!hasGrade(x, z), `Marval at ${d.toFixed(1)} m`);
+});
+
+test('The footway beside the foot of the Fahys steps is level across', () => {
+ for (const {d, x, z, nx, nz} of along(way(1482503775).points, 0, 6)) {
+  const side = s => graded(x + s * nx, z + s * nz, 57 + 2 * s);
+  assert.ok(Math.abs(side(0.7) - side(-0.7)) < 0.2, `${d} m: ${side(0.7) - side(-0.7)}`);
+ }
 });
 
 test('The short footway beside Monruz slopes from the wall top to its steps', () => {
@@ -187,4 +214,76 @@ test('The footways beside these streets are held without a gap or a jump', () =>
    assert.ok(t < 1 && Math.abs(rim[i] - rim[i - 1]) / run < 0.2, `${id} at ${d.toFixed(1)} m`);
   }
  }
+});
+
+test('The bridge from Rue des Fahys meets both surveyed streets and clears the tracks', async () => {
+ const server = await createServer({
+  configFile: false,
+  appType: 'custom',
+  server: {middlewareMode: true, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ after(() => server.close());
+ const load = name => server.ssrLoadModule('/src/' + name + '.ts');
+ const {westBridges} = await load('roads/westBridges'),
+  {railBeds, roadOffsets} = await load('roads/rail'),
+  {sampleHeight} = await load('data/geography');
+ const height = (x, z) => graded(x, z, sampleHeight(geography, x, z));
+ const {geometry} = westBridges(geography, {height}),
+  points = geometry.attributes.position;
+ const [[ax, az], , [bx, bz]] = way(32479120).points,
+  length = Math.hypot(bx - ax, bz - az),
+  [ux, uz] = [(bx - ax) / length, (bz - az) / length];
+ // Metres from the north end and across.
+ const local = (x, z) => [(x - ax) * ux + (z - az) * uz, (x - ax) * uz - (z - az) * ux];
+ const deck = [];
+ for (let i = 0; i < geometry.index.count; i += 3) {
+  const t = [0, 1, 2].map(k => {
+   const j = geometry.index.getX(i + k);
+   return [points.getX(j), points.getY(j), points.getZ(j)];
+  });
+  if (
+   t.every(([x, , z]) => {
+    const [s, o] = local(x, z);
+    return s > -2 && s < length + 2 && Math.abs(o) < 5;
+   })
+  )
+   deck.push(t);
+ }
+ const levels = (x, z) =>
+  deck
+   .flatMap(([a, b, c]) => {
+    const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+    if (Math.abs(d) < 1e-9) return [];
+    const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d,
+     v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d;
+    return Math.min(u, v, 1 - u - v) < -1e-6 ? [] : [u * a[1] + v * b[1] + (1 - u - v) * c[1]];
+   })
+   .sort((a, b) => a - b);
+ // swissALTI3D 2021 on each street, one metre off the deck.
+ for (const [end, away, survey] of [
+  [0, -1, 58.78],
+  [length, 1, 57.03]
+ ])
+  for (const across of [-2.5, 0, 2.5]) {
+   const at = s => [ax + ux * s + uz * across, az + uz * s - ux * across],
+    [x, z] = at(end - 0.05 * away),
+    [soffit, , top = levels(x, z)[1]] = levels(x, z),
+    ground = height(x, z),
+    street = height(...at(end + 0.5 * away)) + 0.115;
+   assert.ok(Math.abs(top - street) < 0.06, `step of ${top - street} at ${end}`);
+   assert.ok(soffit < ground - 0.4 && ground < top, `${soffit} ${ground} ${top}`);
+   if (!across) assert.ok(Math.abs(top - 0.115 - survey) < 0.35, `${top} for ${survey}`);
+  }
+ let least = Infinity;
+ railBeds(geography, {height}, {positions: [], indices: [], colors: [], edges: []}, roadOffsets, (a, b) => {
+  for (let t = 0; t <= 1; t += 0.1) {
+   const x = a.x + t * (b.x - a.x),
+    z = a.z + t * (b.z - a.z),
+    [s, o] = local(x, z);
+   // The cutting is not part of this ground, so stay off its banks.
+   if (s > 40 && s < 80 && Math.abs(o) < 4.4) least = Math.min(least, levels(x, z)[0] - a.y - t * (b.y - a.y));
+  }
+ });
+ assert.ok(least > 7 && least < 9, String(least));
 });
