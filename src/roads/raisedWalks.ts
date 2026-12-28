@@ -30,7 +30,8 @@ const landing: Record<string, number> = {'1152401415/3': -1, '1152401416/1': -1,
 
 // The two paths beside the bridge from Rue des Fahys (32479120) open on to the street
 // pavement: way, leg from which the coping on that side lies under the paving, side.
-const flush: Record<number, number[]> = {1314736903: [25, -1], 1482453365: [60.75, 1]};
+// The second runs beside Avenue des Portes-Rouges from there.
+const flush: Record<number, number[]> = {1314736903: [25, -1], 1482453365: [49, 1]};
 
 // The faces below both edges of those footways, as for a lane on a bank.
 // The bedding of a stair is 2 m wide (terrain.ts).
@@ -42,9 +43,10 @@ export function walkBanks(
  offset: typeof roadOffsets
 ) {
  legs.length = 0;
- // There the street's own coping would lie along the middle of both paths.
+ // There the street's own coping would lie along the middle of both paths. Past x 1690.7
+ // the second path drops 12 cm and more below the pavement, and the coping guards that edge.
  for (let i = banks.length; (i -= 2) >= 0; )
-  if (banks.slice(i, i + 2).every(([x, z]) => Math.abs(x - 1602) < 12 && Math.abs(z + 1286.5) < 5.5))
+  if (banks.slice(i, i + 2).every(([x, z]) => Math.abs(x - 1641) < 51 && Math.abs(z + 1303.5) < 22.5))
    banks.splice(i, 2);
  for (const road of g.roads) {
   const width = road.rim && (road.kind === 'steps' ? 1 : style(road)?.width);

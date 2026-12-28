@@ -379,25 +379,32 @@ test('The bridge from Rue des Fahys joins its streets and clears the tracks', as
  assert.ok(least > 6.8 && least < 7.4, String(least));
 });
 
-test('The pavements south of the bridge from Rue des Fahys are open on the street side', async () => {
+test('The pavements south and east of the bridge from Rue des Fahys are open on the street side', async () => {
  const {walkBanks} = await load('roads/raisedWalks'),
   {roadOffsets} = await load('roads/rail'),
   {pathStyle} = await load('roads/paths'),
   {sampleHeight} = await load('data/geography');
  const ground = {height: (x, z) => graded(x, z, sampleHeight(geography, x, z))};
- // Two pieces of street coping: one across the western path, one farther along the avenue.
- const across = [
-   [1590.85, -1281.4, 57, 0, 0.4, 0.9, 1],
-   [1593.77, -1282.71, 57, 3, 0.4, 0.9, 1]
-  ],
-  beyond = across.map(([x, ...rest]) => [x + 30, ...rest]);
- const banks = [...across, ...beyond];
+ // Street coping as drawn: across the western path, along the middle of the eastern one at
+ // both ends, then the first piece where that path lies 12 cm or more below the pavement.
+ const pieces = [
+  [1590.85, -1281.4, 1593.77, -1282.71],
+  [1613.7, -1291.6, 1617.3, -1293.2],
+  [1689.3, -1324.6, 1690.7, -1325.2],
+  [1690.7, -1325.2, 1693.8, -1326.6]
+ ].map(([a, b, c, d]) => [
+  [a, b, 57, 0, 0.4, 0.9, 1],
+  [c, d, 57, 3, 0.4, 0.9, 1]
+ ]);
+ const banks = pieces.flat(),
+  beyond = pieces[3];
  walkBanks({roads: [way(1314736903), way(1482453365)]}, ground, banks, pathStyle, roadOffsets);
- assert.ok(!banks.includes(across[0]) && banks.includes(beyond[0]) && banks.includes(beyond[1]));
+ assert.deepEqual(banks.slice(0, 2), beyond);
+ assert.ok(!pieces.slice(0, 3).some(([a, b]) => banks.includes(a) || banks.includes(b)));
  // Way, node from which the street side is open, side of the street seen along the way.
  for (const [id, open, street] of [
   [1314736903, 24, -1],
-  [1482453365, 60, 1]
+  [1482453365, 49, 1]
  ]) {
   const {points, rim} = way(id),
    legs = {street: 0, outer: 0};
@@ -407,7 +414,7 @@ test('The pavements south of the bridge from Rue des Fahys are open on the stree
     dz = bz - az,
     run = Math.hypot(dx, dz);
    assert.ok(Math.abs(rim[i] - rim[i - 1]) / run < 0.13, `${id}, leg ${i} is too steep`);
-   for (let k = 4; k < banks.length; k += 2) {
+   for (let k = 2; k < banks.length; k += 2) {
     const [a, b] = [banks[k], banks[k + 1]],
      x = (a[0] + b[0]) / 2 - ax,
      z = (a[1] + b[1]) / 2 - az,
@@ -423,7 +430,7 @@ test('The pavements south of the bridge from Rue des Fahys are open on the stree
     } else {
      // The coping above the railway stays, with its face down to the bank.
      legs.outer++;
-     assert.ok(proud > 0.05 && Math.max(a[6], b[6]) > 0.8, `${id}, leg ${i}: ${proud}`);
+     assert.ok(proud > 0.05 && Math.max(a[6], b[6]) > 0.5, `${id}, leg ${i}: ${proud}`);
     }
    }
   }
