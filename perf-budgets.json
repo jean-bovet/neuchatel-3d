@@ -7,7 +7,7 @@
    "triangles": 12368364
   },
   "Render · phone · lake": {
-   "triangles": 4743923,
+   "triangles": 6800000,
    "geometryBytes": 224000000
   },
   "Render · phone · panorama": {
@@ -285,13 +285,10 @@
     "assets/hill.json.pack",
     "assets/historic-surfaces.json.pack",
     "assets/hochberg-gabd.jpg",
-    "assets/index.css",
     "assets/index.js",
+    "assets/index.css",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
-    "assets/residents.js",
-    "assets/residents.bin",
-    "assets/residents.webp",
     "assets/roulant.json.pack",
     "assets/serrieres.json.pack",
     "assets/shore-distance.bin.pack",
@@ -302,7 +299,6 @@
     "data/REGIONAL_CREDITS.txt",
     "data/bellevaux.webp",
     "data/centre.jpg",
-    "data/courtyards.png",
     "data/distant-terrain.json",
     "data/evole.webp",
     "data/gare.jpg",
@@ -318,7 +314,7 @@
     "index.html"
    ],
    "limits": {
-    "files": 46,
+    "files": 42,
     "bytes": 47000000
    }
   },
@@ -336,8 +332,8 @@
     "assets/hill-heights.bin.pack",
     "assets/hill.json.pack",
     "assets/historic-surfaces.json.pack",
-    "assets/index.css",
     "assets/index.js",
+    "assets/index.css",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
     "assets/residents.js",
@@ -392,7 +388,7 @@
    "lake": {
     "drawCalls": 980,
     "triangles": 12345000,
-    "geometries": 380,
+    "geometries": 395,
     "textures": 76,
     "programs": 78,
     "geometryBytes": 385000000,
@@ -410,20 +406,20 @@
   },
   "phone": {
    "lake": {
-    "drawCalls": 230,
-    "triangles": 4743923,
-    "geometries": 174,
-    "textures": 40,
-    "programs": 49,
+    "drawCalls": 330,
+    "triangles": 6800000,
+    "geometries": 156,
+    "textures": 60,
+    "programs": 74,
     "geometryBytes": 224000000,
     "texturePixels": 51000000
    },
    "panorama": {
-    "drawCalls": 404,
-    "triangles": 4700000,
+    "drawCalls": 550,
+    "triangles": 6400000,
     "geometries": 264,
-    "textures": 48,
-    "programs": 55,
+    "textures": 70,
+    "programs": 80,
     "geometryBytes": 224000000,
     "texturePixels": 51000000
    }

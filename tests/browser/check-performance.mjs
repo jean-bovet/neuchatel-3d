@@ -56,7 +56,7 @@ try {
   };
   await page.goto(origin + '/');
   await page.waitForSelector('#startup', {state: 'detached'});
-  assert.equal(await page.inputValue('#quality'), device === 'phone' ? 'low' : 'balanced');
+  assert.equal(await page.inputValue('#quality'), 'balanced');
   await settle();
 
   // Every file fetched before the city is complete, at its size on disk.

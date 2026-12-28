@@ -94,10 +94,12 @@ async function open(lang, device, {stub, geolocation, permissions = []} = {}) {
  await page.waitForSelector('#startup', {state: 'detached'});
  return page;
 }
+// To a micrometre: the orbit solver may change the last bits of a pose at rest.
 const pose = page =>
- page.evaluate(() =>
-  JSON.stringify([neuchatel.camera.position.toArray(), neuchatel.controls.target.toArray(), location.href])
- );
+ page.evaluate(() => {
+  const round = v => v.toArray().map(n => +n.toFixed(6));
+  return JSON.stringify([round(neuchatel.camera.position), round(neuchatel.controls.target), location.href]);
+ });
 const status = page => page.locator('#location-status');
 const stored = page => page.evaluate(() => JSON.stringify([{...localStorage}, {...sessionStorage}, document.cookie]));
 // The message fits the screen, above the buttons, in one piece.

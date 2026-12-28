@@ -898,11 +898,8 @@ const diagnostics = performancePanel(
    stop
   )
 );
-if (phone) {
- quality.value = 'low';
- quality.dispatchEvent(new Event('change'));
- window.addEventListener('city-photo', wake);
-}
+// Phones open on Balanced like a desktop; Battery Saver stays a choice in Settings.
+if (phone) window.addEventListener('city-photo', wake);
 const live = document.querySelector<HTMLInputElement>('#live-activity')!;
 let fleet: ReturnType<typeof import('./moving/trains').trains> | undefined,
  loadingTrains = false;

@@ -635,7 +635,7 @@ try {
  );
  await recovery.goto('http://127.0.0.1:4178/');
  await recovery.waitForSelector('#startup', {state: 'detached'});
- assert.equal(await recovery.inputValue('#quality'), 'low');
+ assert.equal(await recovery.inputValue('#quality'), 'balanced');
  assert.ok(phoneAssets.some(path => /\/ground-.*\.pack$/.test(path)));
  assert.ok(phoneAssets.some(path => /\/ground-.*\.bin$/.test(path)));
  await recovery.waitForLoadState('networkidle');
@@ -655,10 +655,10 @@ try {
  assert.deepEqual(await recovery.evaluate(lakeDepths), [12, 2097152, 28, 203], 'Fallback retains surveyed depths');
  assert.equal(await recovery.evaluate(() => neuchatel.layers.buildings.userData.count), cases[0][0]);
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
- // Advance one frame to Port, three of the five legs from the opening view by waypoint.
+ // Advance one frame to Port, three of the five legs from the phone's opening view by waypoint.
  const path = new CatmullRomCurve3(
   [
-   [159, 101, 175],
+   [27, 50, 278],
    [80, 20, 400],
    [353, 130, 76],
    [950, 150, 460],
