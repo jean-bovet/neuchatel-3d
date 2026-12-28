@@ -1075,6 +1075,20 @@ first 20 m from the median of the 2021 swissALTI3D 0.5 m tile 2559-1204 within
 of the street alone. The gravel, benches and parking of the place are not
 modelled.
 
+The upper bend of Rue de Bourgogne (36288498) near local (−2211, −23) carries
+its grade without a gap. Between 140 and 191 m the 20 m grid had held it up to
+2.4 m too high and leaning by up to 32%. The heights are medians of the 2021
+swissALTI3D 0.5 m tiles 2558-1204 and 2559-1204 within 2 m of the line. The
+lane below the bend (1594681917) is graded to its end in the same way.
+The parking lane 983015306 (© OpenStreetMap contributors, ODbL) ends about
+7 m from the bend and 3 m above it, on a retaining wall that a 2.9 m grid
+cannot hold. Its last three points therefore carry the surveyed level as a
+`rim` (116.3 m), and its second run stops 3.5 m before the end, to leave the
+pavement of the bend clear. The values of 100 before them are placeholders
+below the ground and have no effect. The level strips (`shelf`) of 4.2 m at the
+bend, 1.7 m on this lane, 2.4 m on 1594681916 and 2.9 m on 1594681917, the wall
+face and the banks are approximations.
+
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
 steps 993401086 and 31741503 and the footways 993401085 and 31741504 (©
