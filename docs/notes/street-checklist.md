@@ -428,7 +428,7 @@ also extend beyond the extract.
 - [ ] Sous-le-Signal · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
 - [ ] Sur les Rues · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Voie Romaine · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
-- [x] Vy-d'Etra · 2000 Neuchâtel · 3 mapped · Restored the approach from the roundabout. Second pass: the first 40 m follow the survey (0.9 m too high before, 0.3 m after). Left: the bank under the Chaumont funicular covers the eastern pavement and footway 1493034947 around local (2417, −2107), up to 1 m above the survey. It was there before, and the lower street shows more of it.
+- [x] Vy-d'Etra · 2000 Neuchâtel · 3 mapped · Restored the approach from the roundabout. Second pass, not repaired: the first 40 m are up to 0.9 m too high, on a raised profile above surveyed ground. Lowering them uncovers the bank under the Chaumont funicular on the eastern pavement and footway 1493034947 around local (2417, −2107), up to 1 m above the survey, so the change was taken back. First cut that bank back to the survey between 8 and 17 m along the street, then add heights every 10 m.
 
 ## Places
 

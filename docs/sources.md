@@ -1011,11 +1011,15 @@ Vignolants were checked against swissALTI3D 2021 (0.5 m tiles 2563-1206 and
 dip as a ramp up to 4 m too high. It now has a grade over its whole length and
 a height every 10 m. Its upper part (1250273052) and Rue du Vully (40188661)
 are graded to their ends, Rue des Berthoudes (37139675) from 560 m, and the
-service lane 48753577 over its length, to meet the lowered street. Vy-d'Etra
-(307763123) and Rue des Vignolants (51572427) already had surveyed ground;
-heights every 10 m on their first long straight stop the raised profile from
-lifting the asphalt off it. The added points are on the mapped lines to within
-1 cm. At the edge of the model Rue de la Dîme (375148978) is level across up
+service lane 48753577 over its length, to meet the lowered street. Rue des
+Vignolants (51572427) already had surveyed ground; heights every 10 m on its
+first long straight stop the raised profile from lifting the asphalt off it.
+Vy-d'Etra (307763123) needs the same on its first 40 m, where its raised
+profile is up to 0.9 m above the survey. It is left as it was: the bank modelled
+under the Chaumont funicular lies up to 1 m above the survey over its eastern
+pavement and footway 1493034947 around local (2417, −2107), and has to be cut
+back there before the street can come down. The added points are on the mapped
+lines to within 1 cm. At the edge of the model Rue de la Dîme (375148978) is level across up
 to 70 m, 11 m from the edge. From 30 m it is lowered step by step, by 1.0 m at
 70 m, to meet the ground of the region. That descent and the three points
 added to Rue des Theyers (1058486290) are approximations.
