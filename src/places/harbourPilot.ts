@@ -15,6 +15,7 @@ import type {Geography} from '../data/geography';
 import type {PreparedPlace} from './shared/architecture';
 import {Kit, type PlaceFinishes} from './shared/kit';
 import {harbourOverview} from './harbourOverview';
+import {breakwater} from './breakwater';
 
 // Attribute and index storage, including the capacity of the instanced rocks.
 function meshBytes(...groups: Group[]) {
@@ -43,6 +44,9 @@ export function harbourPilot(
 ) {
  const decks = new Kit(g);
  harbourOverview(decks);
+ // The ordinary distant facade is empty in this build. Keep the same
+ // coarse bank with the decks until the detailed rocks take over.
+ breakwater(decks, true);
  const fallback = decks.build('Harbour decks', night, pool);
  // A stable reflection exclusion, even when the fittings come and go.
  const fittings = new Group();
@@ -172,16 +176,23 @@ export function harbourPilot(
    frustum
     .setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     .intersectsBox(bounds);
-  if (!explicit && (scripted || !visible || (changed && !arrived))) {
+  if (!explicit && (scripted || !visible)) {
    failed = false;
    stop();
-   if (visible && !scripted) alarm = window.setTimeout(refresh, pause);
    if (main) {
     release(main);
     main = undefined;
     fallback.visible = true;
     refresh();
    }
+   return;
+  }
+  // A small manual pan is still the same visit. Cancel speculative work
+  // but keep the visible body (and any second stage awaiting settlement).
+  // A failed request stays failed until the camera leaves the basin.
+  if (!scripted && changed && !arrived && !main) {
+   stop();
+   if (!failed) alarm = window.setTimeout(refresh, pause);
    return;
   }
   // Scripted destinations have already settled. The debounce protects manual motion.
