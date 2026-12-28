@@ -55,6 +55,10 @@ The link preview (public/share.jpg), the pictures of places under docs/ and vide
 
 The WebP thumbnails under public/places are renders of this viewer using the same survey, map and lighting sources. The Places dialog displays the credits alongside them.
 
+## Original models
+
+Noam Bovet modelled the Collégiale, Château and Hochberg terrace details in Blender from the contributors' own photographs. The selected geometry (src/buildings/collegiale-blend.mesh.bin, src/ground/hochberg-terraces.mesh.json, src/buildings/milestone33Porch.ts and the leaf shapes in src/ground/foliageGeometry.ts) is original work covered by the MIT license in LICENSE. It contains positions and indices only: no textures, photographs or image data. It is fitted to the surveyed buildings and is not derived from OpenStreetMap, so it is not part of the map source download. See docs/sources.md.
+
 ## Libraries
 
 Three.js (MIT) and SunCalc (BSD-2-Clause) are bundled in the viewer. The build includes their full installed license texts in NOTICES.txt alongside this document and the regional provider credits.

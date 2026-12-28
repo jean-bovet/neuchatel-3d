@@ -2012,6 +2012,28 @@ provides visual context only.
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
 
+## Collégiale, Château and Hochberg model details
+
+Noam Bovet built a Blender model of the Collégiale, the Château and the
+Hochberg terraces from the contributors' own photographs, taken on site.
+Its numbered milestones (M7 to M33 in the notes of `docs/contributing.md`)
+are stages of that one model. The model and the photographs stay outside
+the repository. Only selected geometry is included, as positions and
+indices without textures, images or Blender metadata:
+
+- `src/buildings/collegiale-blend.mesh.bin`: spires, parapet details,
+  turret domes and flashing, quantized to millimetres.
+- `src/ground/hochberg-terraces.mesh.json`: terraces, stairs, beds,
+  kerbs, fountain and café furniture.
+- `src/buildings/milestone33Porch.ts`: the arch of the south porch.
+- The folded leaf and spray outlines in `src/ground/foliageGeometry.ts`.
+
+Each part is registered to the swissBUILDINGS3D shell: heights and
+alignment follow the surveyed tower centres and façade corner. Shapes,
+proportions and finishes are the modeller's interpretation of the
+photographs, not a survey. The geometry is original work under the
+project's MIT license (see LICENSES.md) and is not derived from map data.
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB
