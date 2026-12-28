@@ -1213,6 +1213,35 @@ side road (181659268) drops about 23% beside a level branch (109141568),
 3 to 6 m away. It is graded from the junction with a 2.8 m `shelf`, an
 approximation that keeps its level strip clear of the branch.
 
+At the top of the town several streets had no grade or a gap in it. Their
+heights now come from the 2021 swissALTI3D 0.5 m tiles 2559/2560-1205,
+2559/2560-1206 and 2563-1206 (© swisstopo) along © OpenStreetMap
+contributors' lines:
+
+- Rue des Acacias (33143317, 35780312, 1341062783), the link across its loop
+  (1152401424), the lane 1379253529 and the first 10 m of the lane 1379253530.
+  The 20 m grid was up to 2.2 m off. The bank between the street and its lanes
+  is an approximation: level strips of 5, 1.5 and 2.5 m (`shelf`). The lower
+  ramp of 1379253530 keeps the grid, up to 4 m off, because a grade there
+  buried the footway beside it (1152401419).
+- The Puits-Godet roundabout (694341694), now over its whole ring, Avenue des
+  Cadolles (59403595) between 204 and 234 m, and Route de Pierre-à-Bot
+  (373754459) from 4 m.
+- The path west of La Cernia (145774204) from 145 m to its end.
+- Route de Fenin (144833466) from 1401 m, at least 9 m from the edge of the model.
+- Chemin des Prises (307761807) from 83 m to its end. The mapped line runs on the
+  bank, so the lane takes the level of the track about 2.5 m downhill of it, an
+  approximation. The path that joins it (307761810) comes down to that level.
+  The first 83 m, at the edge of the model, keep the grid.
+
+Where the ground crested through the asphalt, points were added on the mapped
+lines so that both bend together: Route de Chaumont (55684558) at Chemin
+Paul-Etienne, Route de Fenin near local (−1545, −1367), Chemin des Prises near
+(2642, −2483) and lane 1379253530. Three heights are adjusted by hand: the first
+road height (`rim`) of Chemin Paul-Etienne is 27 cm lower and no longer leaves
+a kerb across the junction, path 56213196 is 20 cm higher at 80 m, and the last
+step of 218341066 is left out.
+
 Chemin de la Favarge (37300265) drops a steady 21% from Rue des Berthoudes
 to the railway, 72.9 to 48.0 m above the origin over 123 m, where the 20 m
 grid held it up to 2.1 m high over the first 35 m and up to 1.6 m low
