@@ -124,7 +124,7 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 - **Avenue du Premier-Mars** (Neuchâtel): Checked the central crossing and median. Split the western zebra at Pierre-à-Mazel and painted the splitter outline. Check the full-width refuge and outer junctions.
 - **Chemin des Pavés** (Neuchâtel): Improved the steep approach. Review the remaining cross slope.
 - **Chemin des Pavés** (Peseux): The street is outside the model, about 50 m west of its edge. The last 19 m of a private parking aisle (35474174) lie inside, on a bank at the edge, and are not drawn. The three mapped ways are the street of the same name in Neuchâtel.
-- **Croix-du-Marché** (Neuchâtel): Inside the model, in the centre at local (24, −149). No road carries the name: it is the crossing of Rue de l'Hôpital and Rue du Seyon, drawn as those two streets.
+- **Croix-du-Marché** (Neuchâtel): The square around the Banneret fountain, at local (−8, −135). Rebuilt on its two surveyed levels, with the wall, the fountain, the fronts and red setts. Check shop signs and the café layout on site.
 - **Escalier du Château** (Neuchâtel): Checked part of the lower approach. Verify the upper return and both landings.
 - **Faubourg du Lac** (Neuchâtel): Adjusted the Orangerie crossing and aligned Vaucher with its footway. Verify the Vaucher stripes and remaining junctions.
 - **Grand-Rue** (Neuchâtel): Mapped in the centre as Grand Rue.

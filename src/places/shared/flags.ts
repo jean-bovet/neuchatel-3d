@@ -3,21 +3,16 @@ import {fountainTime, breeze} from './fountain';
 
 const fabric = new T.PlaneGeometry(1, 1, 36, 14).translate(0.5, 0, 0);
 fabric.boundingSphere = new T.Sphere(new T.Vector3(0.5, 0, 0), 1.06);
-const cloth = new Map<boolean, T.MeshStandardMaterial>();
-function textile(swiss: boolean) {
+let cloth: T.MeshStandardMaterial | undefined;
+function textile() {
  const canvas = document.createElement('canvas');
  canvas.width = canvas.height = 256;
  const c = canvas.getContext('2d')!;
- c.fillStyle = swiss ? '#c22625' : '#d6a43d';
+ c.fillStyle = '#c22625';
  c.fillRect(0, 0, 256, 256);
- if (swiss) {
-  c.fillStyle = '#fff8ed';
-  c.fillRect(48, 104, 160, 48);
-  c.fillRect(104, 48, 48, 160);
- } else {
-  c.fillStyle = '#a3261e';
-  for (let i = 0; i < 3; i++) c.fillRect(25 + i * 85, 0, 23, 256);
- }
+ c.fillStyle = '#fff8ed';
+ c.fillRect(48, 104, 160, 48);
+ c.fillRect(104, 48, 48, 160);
  c.strokeStyle = 'rgba(255,240,201,.4)';
  c.lineWidth = 2;
  c.strokeRect(4, 4, 248, 248);
@@ -56,10 +51,9 @@ function textile(swiss: boolean) {
  return mat;
 }
 
-export function banner(width: number, height: number, swiss = true) {
- if (!cloth.has(swiss)) cloth.set(swiss, textile(swiss));
- const mesh = new T.Mesh(fabric, cloth.get(swiss));
- mesh.name = swiss ? 'Swiss flag' : 'Banneret colours';
+export function banner(width: number, height: number) {
+ const mesh = new T.Mesh(fabric, (cloth ??= textile()));
+ mesh.name = 'Swiss flag';
  mesh.scale.set(width, height, width);
  mesh.receiveShadow = true;
  return mesh;

@@ -2077,3 +2077,24 @@ References for the character of local spaces include the
 [Place Agota Kristof](https://www.neuchatelville.ch/medias/actualites/detail/une-place-centrale-de-la-ville-nommee-en-lhonneur-dagota-kristof)
 and [Jardin anglais](https://www.neuchatelville.ch/parcs-et-promenades/jardin-anglais).
 No reference photographs are included.
+
+## Croix-du-Marché
+
+Levels of the square and of Rue du Château come from swissALTI3D (2021, 0.5 m)
+and the 2025 swissSURFACE3D raster. The wall, basin, terraces and steps are
+placed from SWISSIMAGE (2023), and the fronts stand on swissBUILDINGS3D walls.
+© swisstopo. The fountain is entry 4077 of the Swiss inventory of cultural
+property: column and statue of 1581 by Laurent Perroud.
+
+Free photographs on Wikimedia Commons show the fronts, colours, ornaments and
+paving: [square in 2015](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(330).jpg),
+[north side](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(328).jpg),
+[restaurant front](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(220).jpg),
+[from the street above](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(218).jpg),
+[south side](https://commons.wikimedia.org/wiki/File:Neuchatel_fontaine_banneret.jpg),
+[statue](https://commons.wikimedia.org/wiki/File:Fontaine_du_Banneret_2_Neuch%C3%A2tel.jpg) and
+[east side in 2026](https://commons.wikimedia.org/wiki/File:Rue_du_Ch%C3%A2teau_(Neuch%C3%A2tel).jpg).
+Window sizes, ornaments, tables, lantern positions and colours are
+interpreted. The author's own photographs were also checked for the shutters,
+fountain and street approaches. The restaurant and hotel lettering is drawn
+in the viewer. No reference photographs are included.
