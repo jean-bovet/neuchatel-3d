@@ -14,3 +14,13 @@ The [City of Neuchâtel](https://www.neuchatelville.ch/sortir-et-decouvrir/le-la
 - The shore axis runs from (116, 194) to (289, 82). The aerial shows landing strips near 104 and 204 m along it, with irregular low planting inland of the coping. The steps, timber platforms, planter shapes and lamp spacing are illustrative. The 4 m terrain grid (© swisstopo) at ten 20 m intervals starting 10 m along and 16 m inland gives 433.47–434.11 m LN02. Keep the existing pavement near 434 m as the grid falls toward the water.
 - Tree spacing follows rounded projections of the bundled mapped trunks (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL), with gaps filled by eye from the aerial at the east end. The row is regularised to about 18.6 m inland. Crown radii are estimates. The mixed data terms in [LICENSES.md](../../LICENSES.md) apply.
 - Walkers occupy centre lines 9–11.6 m inland and cycles 14.33–15.55 m inland. The lamp row is 12.71 m inland. Seats and shrubs stay within 7 m of the shore axis. The scene retains the existing activity controls and place visibility ranges.
+
+## Esplanade du Mont-Blanc
+
+Checked on 28 December 2026 for the street review ([issue #71](https://github.com/jean-bovet/neuchatel-3d/issues/71)). The six mapped footways are drawn as one paved surface by `esplanade` in `src/places/utopie.ts`.
+
+- The top of the embankment follows the 2021 swissALTI3D 0.5 m tile 2561-1204 (© swisstopo): the line where the ground falls below 433.6 m LN02, with the wall centred 0.6 m inland of it. At 60 samples from the north-west corner to x = 30, the outline is 0.3 m from that line on average and 1.05 m at most. Before, it was 1.9 m off on average and up to 3.8 m too far out, at the corner and on the lake side.
+- East of x = 30 the outline tapers back to the earlier point at (104, 186). There the survey and the aerial show a paved slope about 10 m wide down to a small beach, with its top 2 to 3.5 m inland of the drawn wall. The model still draws a wall and riprap there: an approximation, left for a later change together with the root of the pier.
+- The kerb of the north lawn is traced at 1 m on the bundled SWISSIMAGE centre image (© swisstopo, 3 px/m), where grass meets paving, and checked against the same height grid. The lawn is the terrain itself. Its mound, up to 435.1 m, is kept beyond the first 4 to 7 m inside the kerb.
+- The survey puts the lawns 0.1 to 0.4 m above the paths (434.2 to 434.5 m against 434.0 to 434.1 m). The model draws them flat, 6 cm above the paving, and holds the ground at 433.97 m under the paving and the drawn lawns.
+- Eight seats between the planters are inferred from dark shapes about 2 m long on the aerial image. Their exact form and position are illustrative.

@@ -5,15 +5,36 @@ import type {Geography} from '../data/geography';
 
 const steel = 0x39444a,
  concrete = 0xbdb9ac;
+// Top of the embankment, from the 0.5 m swissALTI3D grid as far as the
+// planted bank ends at x = 30. The paved slope beyond is not modelled.
 const edge: XY[] = [
- [-65, 125],
- [-70, 171],
- [-68, 183],
- [-63, 190],
- [-54, 194],
- [-43, 194],
+ [-63.6, 125],
+ [-66.3, 150],
+ [-69.3, 171],
+ [-68.8, 180],
+ [-66, 185],
+ [-62, 188.6],
+ [-56.5, 191.2],
+ [-48, 191.6],
+ [30, 186.6],
  [104, 186],
  [114, 185]
+];
+// Kerb of the north lawn, traced on the aerial image and the same grid.
+const north: XY[] = [
+ [-20, 132.8],
+ [-22.5, 135.2],
+ [-25.5, 138.3],
+ [-28.4, 141.2],
+ [-30, 139.6],
+ [-32.5, 138.1],
+ [-36, 136.6],
+ [-39.5, 135.1],
+ [-44, 134.1],
+ [-49.5, 133.1],
+ [-55.6, 132.7],
+ [-55.8, 126],
+ [-56.3, 123.3]
 ];
 const beds: XY[][] = [
  [
@@ -134,6 +155,10 @@ export function gradeEsplanade(g: Geography) {
   if (x < -83 || x > 117 || z < 120 || z > 207 || t.waterMask?.[i]) continue;
   const inside = Math.min((x + 74) / 6, (116 - x) / 7, (z - 166) / 9, (198 - 0.055 * x - z) / 5);
   if (inside > 0) t.heights[i] = T.MathUtils.lerp(t.heights[i], 433.97, Math.min(1, inside));
+  // The lawns rise up to 0.4 m above the paths, and the north one into a
+  // mound. Hold the ground under the paving, the drawn lawns and the first
+  // metres of the north lawn, so that none of it comes through.
+  if (x > -67 && x < -1 && z > (x < -53 ? 124 : 128) && z < 176) t.heights[i] = Math.min(t.heights[i], 433.97);
   for (let j = 1; j < edge.length; j++) {
    const [a, b] = edge[j - 1],
     [c, d] = edge[j],
@@ -261,7 +286,12 @@ export function esplanade(k: Kit) {
   [-18.75, 137.7],
   [-18, 135]
  ];
- lawn(k, [...edge, ...top, [-51, 123]], 5.18, 0xb8b2a6);
+ lawn(k, [...edge, ...top, ...north], 5.18, 0xb8b2a6);
+ for (let i = 1; i < north.length; i++) {
+  const [x, z] = north[i - 1],
+   [u, v] = north[i];
+  k.bar([x, 5.26, z], [u, 5.26, v], 0.106, cream, 6);
+ }
  for (let i = 1; i < edge.length; i++) bank(k, edge[i], edge[i - 1]);
  // Fill the wedges where successive stretches of riprap change direction.
  for (let i = 1; i < edge.length - 1; i++) {
@@ -317,6 +347,11 @@ export function esplanade(k: Kit) {
    z = 181 - i * 0.437;
   k.bench(x, 5.2, z, 0.054);
   if (i % 2 === 0) k.lamp(x + 2.73, 5.18, z - 1.26, 4.04);
+ }
+ // Seats between the planters, inferred from the aerial image.
+ for (let i = 0; i < 4; i++) {
+  k.bench(-46.2 + i * 8.67, 5.2, 188.3 - i * 0.67, 0.077);
+  k.bench(-61.5 - i * 1.3, 5.2, 140.4 + i * 9.43, -1.708);
  }
  for (let i = 0; i < 9; i++) k.trees.push([4 + i * 10.3, 179.6 - i * 0.57, (i < 5 ? 2.35 : 3.18) + k.random() * 0.73]);
  for (const [x, z] of [
