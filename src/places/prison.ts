@@ -1,9 +1,8 @@
 import * as T from 'three';
-import {type Kit, cream, iron, stone, glass, oak} from './shared/kit';
-import {front, basin, terraceFront, sash} from './shared/craft';
+import {type Kit, cream, iron, stone, glass} from './shared/kit';
+import {front, basin} from './shared/craft';
 import {fountainWater} from './shared/fountain';
-import {banner} from './shared/flags';
-import {strip} from './shared/ground';
+import {basinAt, basinYaw, waterOutline} from './croixSquare';
 
 export function prison(k: Kit) {
  k.post([-209.1, 62.31, -82.31], 0.079, 0.043, 8.56, iron, 8);
@@ -156,94 +155,26 @@ function ladyJustice(k: Kit) {
 }
 
 export function banneret(k: Kit) {
- // Survey fronts 99AC0B and E0CEBB. The coloured shutters and the stone
- // profile are interpreted from the old town reference across the fountain.
- front(k, [-22, -134.8], [-19.6, -127.8], L => {
-  const middle = L / 2;
-  k.box([middle, 14.53, 0.041], [L, 13.85, 0.108], 0xd9b478);
-  k.box([middle, 8.81, 0.125], [L, 2.34, 0.21], 0xa48d71);
-  for (let row = 0; row < 27; row++) {
-   const y = 9.32 + row * 0.448;
-   for (let x = row % 2 ? -0.52 : 0; x < L; x += 1.07) {
-    const a = Math.max(0, x),
-     b = Math.min(L, x + 1.07);
-    if (b - a > 0.05) k.box([(a + b) / 2, y, 0.105], [b - a - 0.015, 0.438, 0.052], row % 3 ? 0xdfbd83 : 0xdab57b);
-   }
-  }
-  for (const y of [10.08, 13.55, 17.13, 20.98]) {
-   k.box([middle, y, 0.212], [L, 0.128, 0.29], stone);
-   k.box([middle, y + 0.12, 0.193], [L, 0.083, 0.22], cream);
-  }
-  for (const x of [1.09, middle, L - 1.09]) {
-   for (const y of [14.86, 18.56]) {
-    sash(k, x, y, 0.14, 1.38, 2.14);
-    k.box([x, y + 0.29, 0.368], [1.5, 0.126, 0.115], stone);
-    k.box([x, y + 1.17, 0.27], [1.97, 0.166, 0.36], stone);
-    if (y < 16) {
-     for (const d of [-1, 1]) k.bar([x + d, 16.14, 0.41], [x, 16.73, 0.41], 0.081, stone);
-     k.add(new T.CylinderGeometry(0.186, 0.186, 0.065, 12).rotateX(Math.PI / 2), [x, 16.34, 0.29], stone);
-    }
-   }
-   k.arch(x, 11.06, 0.245, 1.68, 2.31, false, x === middle ? oak : glass);
-   for (const dx of [-0.74, 0, 0.74]) k.box([x + dx, 11.8, 0.302], [0.072, 1.48, 0.11], oak);
-   k.box([x, 12.53, 0.315], [1.59, 0.089, 0.16], oak);
-   k.box([x, 11.055, 0.285], [1.91, 0.12, 0.43], cream);
-  }
- });
- // The surveyed lower volume projects two metres into the square.
- front(k, [-20, -135.4], [-18, -130], L => {
-  k.box([L / 2, 10.96, 0.014], [L, 0.18, 0.395], cream);
-  k.box([L / 2, 10.8, 0.04], [L, 0.139, 0.24], stone);
-  for (const y of [11.36, 11.94]) k.box([L / 2, y, 0.014], [L, 0.052, 0.063], iron);
-  for (let x = 0.055; x < L; x += 0.146) k.box([x, 11.49, 0.014], [0.023, 0.91, 0.026], iron);
-  for (let x = 0.13; x < L; x += 1.4) k.post([x, 11.49, 0.014], 0.047, 0.039, 1, iron);
- });
- front(k, [-18, -130], [-20.2, -126.9], L => {
-  k.box([L / 2, 10.96, 0.014], [L, 0.18, 0.395], cream);
-  k.box([L / 2, 11.94, 0.014], [L, 0.052, 0.063], iron);
-  for (let x = 0.06; x < L; x += 0.145) k.box([x, 11.49, 0.014], [0.023, 0.91, 0.026], iron);
- });
- front(k, [-21.2, -122.6], [-11.1, -125.7], L => {
-  k.box([L / 2, 15.31, 0.066], [L, 14.27, 0.159], 0xf0d394);
-  for (const y of [12.43, 22.13]) k.box([L / 2, y, 0.22], [L, 0.23, 0.34], stone);
-  for (let j = 0; j < 4; j++) {
-   const x = ((j + 0.5) * L) / 4;
-   for (const y of [13.97, 17.16, 20.34]) {
-    sash(k, x, y, 0.163, 1.01, 1.83, 0xc28269);
-    k.box([x, y + 1.078, 0.325], [1.52, 0.15, 0.37], stone);
-    k.box([x, y + 1.18, 0.3], [1.69, 0.085, 0.44], stone);
-   }
-   k.box([x, 10.19, 0.193], [L / 4 - 0.21, 4.11, 0.165], oak);
-   k.box([x, 10.71, 0.297], [L / 4 - 0.477, 2.69, 0.091], glass, j % 2 ? 'solid' : 'pane');
-   k.box([x, 10.71, 0.36], [0.069, 2.69, 0.095], cream);
-   k.add(new T.BoxGeometry(L / 4 - 0.04, 0.08, 1.37).rotateX(0.33), [x, 11.97, 0.94], 0x853344);
-   k.box([x, 11.67, 1.56], [L / 4 - 0.044, 0.16, 0.077], 0x80313d);
-  }
- });
- terraceFront(k, [-17, -142.8], [-27.8, -138], 24.98, 0xd5aa7b, 0x375946);
- terraceFront(k, [-31.2, -131.5], [-22.6, -134.6], 22.71, 0xe1ceb2, 0x7e3b34);
- terraceFront(k, [-2.4, -144.7], [-11.3, -143.2], 21.89, 0xe9d3b2, 0x394d55);
- strip(k, [-32, -131], [4, -141], 10, 0xb6a691, 0.29);
- strip(k, [-20, -117], [-10, -143], 11, 0xafa08d, 0.32);
- strip(k, [-18, -129], [-6, -131], 8, 0xb6a691, 0.285);
- for (const x of [-19.62, -17.49]) {
-  const z = -124.66 - (x + 20) * 0.31,
-   h = k.height(x, z) + 0.34;
-  k.post([x, h + 0.37, z], 0.071, 0.052, 0.76, iron);
-  k.post([x, h + 0.77, z], 0.415, 0.415, 0.066, cream, 16);
-  for (const s of [-1, 1]) {
-   k.at([x + s * 0.639, h, z - s * 0.206], 0.3, () => {
-    k.box([0, 0.424, 0], [0.442, 0.049, 0.447], oak);
-    for (const side of [-1, 1]) {
-     k.bar([s * 0.19, 0, 0.178 * side], [s * 0.233, 0.86, 0.178 * side], 0.022, iron);
-     k.bar([-s * 0.19, 0, 0.178 * side], [-s * 0.19, 0.43, 0.178 * side], 0.022, iron);
-    }
-    k.box([s * 0.224, 0.76, 0], [0.05, 0.165, 0.423], oak);
-   });
-  }
- }
+ // The single spout of Croix-du-Marché. croixSquare.ts draws its fountain.
+ k.at(basinAt, basinYaw, () =>
+  k.attach(
+   fountainWater({
+    origin: [0, 0, 0],
+    outline: waterOutline,
+    radius: 2.4,
+    sides: 8,
+    count: 1,
+    yaw: -Math.PI / 2,
+    start: 1.04,
+    reach: 1.16,
+    height: 0.66,
+    lift: 0.1,
+    thickness: 0.022
+   }),
+   [0, 0.94, 0]
+  )
+ );
  for (const [x, z] of [
-  [-14.3, -134.3],
   [45.4, -162.4],
   [95.2, -81.4],
   [-83.6, -136.7]
@@ -251,9 +182,8 @@ export function banneret(k: Kit) {
   const y = k.height(x, z) + 0.29,
    gold = 0xd1a441,
    red = 0x99271e;
-  const flag = x === -14.3;
-  k.post([x, y - 0.42, z], flag ? 2.08 : 1.69, flag ? 2.08 : 1.69, 0.94, stone, 8);
-  const radius = flag ? 1.86 : 1.48;
+  k.post([x, y - 0.42, z], 1.69, 1.69, 0.94, stone, 8);
+  const radius = 1.48;
   basin(k, x, z, y, radius, 8);
   k.details.push(
    fountainWater({
@@ -330,34 +260,6 @@ export function banneret(k: Kit) {
     }
     return;
    }
-   for (const s of [-1, 1]) {
-    k.bar([s * 0.16, 3.55, 0], [s * 0.112, 4.24, 0], 0.095, s < 0 ? red : 0x307565);
-    k.bar([s * 0.19, 4.68, 0], [s * 0.36, 4.32, 0.12], 0.088, gold);
-   }
-   k.post([0, 4.43, 0], 0.2, 0.262, 0.54, flag ? 0x92a4aa : stone);
-   k.add(new T.SphereGeometry(0.158, 12, 8), [0, 4.9, 0], stone);
-   k.post([0, 5.03, 0], 0.21, 0.13, 0.119, gold);
-   if (flag) {
-    // Gilded leaf capital, painted flutes and the small red escutcheon.
-    for (let i = 0; i < 12; i++)
-     k.at([0, 0, 0], (i * Math.PI) / 6, () => {
-      k.bar([0, 1.42, 0.26], [0, 2.94, 0.216], 0.035, i % 2 ? red : gold);
-      k.add(new T.SphereGeometry(0.075, 7, 5).scale(1, 2.25, 1).rotateX(0.38), [0, 3.306, 0.389], gold);
-     });
-    k.post([0, 3.645, 0], 0.417, 0.46, 0.132, red);
-    k.post([0, 4.18, 0], 0.24, 0.2, 0.138, 0x216453);
-    k.post([0, 4.66, 0], 0.277, 0.21, 0.066, gold);
-    k.add(new T.SphereGeometry(0.175, 10, 7).scale(1, 0.772, 1), [0, 5.032, 0], 0x555862);
-    k.add(new T.SphereGeometry(0.146, 10, 7).scale(1, 1.53, 0.79), [-0.25, 3.996, 0.19], gold);
-    k.add(new T.IcosahedronGeometry(0.154, 1), [-0.25, 4.183, 0.22], gold);
-    k.box([-0.22, 3.827, 0.32], [0.331, 0.355, 0.079], red);
-    k.box([-0.22, 3.827, 0.363], [0.228, 0.057, 0.03], cream);
-    k.box([-0.22, 3.827, 0.363], [0.057, 0.235, 0.03], cream);
-    k.bar([0.44, 3.55, 0.14], [0.44, 6.2, 0.14], 0.029, gold);
-    k.add(new T.SphereGeometry(0.058, 10, 7), [0.44, 6.22, 0.14], gold);
-    k.attach(banner(1.06, 0.68, false), [0.44, 5.78, 0.14]);
-   }
   });
  }
- k.lamp(-17, k.height(-17, -141) + 0.27, -141, 3.89);
 }

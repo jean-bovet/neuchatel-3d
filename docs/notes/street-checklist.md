@@ -156,7 +156,7 @@ also extend beyond the extract.
 - [x] Chemin-Vieux · 2000 Neuchâtel · 1 mapped · Followed the survey, except at the end beside Rue Martenet, where levelling it damaged that street.
 - [x] Cité-Suchard · 2000 Neuchâtel · 1 mapped · Levelled the lane in front of the houses.
 - [x] Cité-de-l'Ouest · 2000 Neuchâtel · 2 mapped · Joined the two mapped spellings on the slope.
-- [ ] Croix-du-Marché · 2000 Neuchâtel · 0 mapped · Inside the model, in the centre at local (24, −149). No road carries the name: it is the crossing of Rue de l'Hôpital and Rue du Seyon, drawn as those two streets.
+- [ ] Croix-du-Marché · 2000 Neuchâtel · 0 mapped · The square around the Banneret fountain, at local (−8, −135). Rebuilt on its two surveyed levels, with the wall, the fountain, the fronts and red setts. Check shop signs and the café layout on site.
 - [ ] Crêt-des-Racines · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Escalier de l'Immobilière · 2000 Neuchâtel · 5 mapped
 - [ ] Escalier des Bercles · 2000 Neuchâtel · 1 mapped
@@ -193,7 +193,7 @@ also extend beyond the extract.
 - [x] Promenade de Marthe Robert · 2000 Neuchâtel · 2 mapped · Followed the survey along the lake.
 - [ ] Quai Eugène-Borel · 2000 Neuchâtel · 1 mapped
 - [x] Quai Jeanrenaud · 2000 Neuchâtel · 5 mapped · Levelled the lakeside road and removed the bank from the asphalt.
-- [x] Quai Louis-Perrier · 2000 Neuchâtel · 11 mapped · Matched the bridge and cleared the asphalt on the western approach.
+- [x] Quai Louis-Perrier · 2000 Neuchâtel · 11 mapped · Matched the bridge and cleared the asphalt on the western approach. The way from the Évole steps now runs through the open drive of the old brewery ([note](../places/perrierPass.md), #132).
 - [ ] Quai Léopold-Robert · 2000 Neuchâtel · 3 mapped · Reviewed the asphalt footways between junctions. Check both ends.
 - [x] Quai Max-Petitpierre · 2000 Neuchâtel · 8 mapped · Levelled both carriageways west of the centre.
 - [ ] Quai Ostervald · 2000 Neuchâtel · 1 mapped
@@ -250,7 +250,7 @@ also extend beyond the extract.
 - [x] Rue Jaquet-Droz · 2000 Neuchâtel · 2 mapped · Followed the survey. The garden path beside it is broken in places.
 - [x] Rue Jean-Jacques-Lallemand · 2000 Neuchâtel · 2 mapped · Checked the kerbs at the junction.
 - [x] Rue Jean-de-la-Grange · 2000 Neuchâtel · 1 mapped · Checked the uphill bend between buildings.
-- [x] Rue Jehanne-de-Hochberg · 2000 Neuchâtel · 1 mapped · Restored continuous asphalt along the slope.
+- [x] Rue Jehanne-de-Hochberg · 2000 Neuchâtel · 1 mapped · Restored continuous asphalt along the slope. The public lift below number 3 has its tunnel from Rue de l'Évole, with an estimated mouth, and its closed upper entrances (#140).
 - [x] Rue Jämes-Paris · 2034 Peseux · 3 mapped · Checked.
 - [x] Rue Louis-Bourguet · 2000 Neuchâtel · 1 mapped · Levelled the whole street.
 - [x] Rue Louis-Favre · 2000 Neuchâtel · 2 mapped · Checked the crossing and junction with Boine.
@@ -307,7 +307,7 @@ also extend beyond the extract.
 - [x] Rue de la Chapelle · 2034 Peseux · 3 mapped · Aligned the approach at Rue des Coteaux.
 - [ ] Rue de la Chapelle · 2035 Corcelles NE · 3 mapped · Outside the model. Nothing to check. The mapped street of the same name, 1.7 km away in Peseux, stays within 0.5 m of the survey, level and uncovered over its three ways.
 - [x] Rue de la Cité · 2034 Peseux · 1 mapped · Checked the junction between the buildings.
-- [x] Rue de la Collégiale · 2000 Neuchâtel · 2 mapped · Checked the stone paving along the bend.
+- [x] Rue de la Collégiale · 2000 Neuchâtel · 2 mapped · Checked the stone paving along the bend. The castle gate on the forecourt is open to the courtyard, with its doors folded back (#143).
 - [x] Rue de la Coquemène · 2000 Neuchâtel · 2 mapped · Levelled the bend and the slope to Guillaume-Farel.
 - [ ] Rue de la Croix · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue de la Cure · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
@@ -372,7 +372,7 @@ also extend beyond the extract.
 - [x] Rue du Chasselas · 2000 Neuchâtel · 3 mapped · Adjusted the eastern slope.
 - [ ] Rue du Château · 2036 Cormondrèche · 6 mapped · Outside the model. Nothing to check. The mapped ways are the streets of the same name in Neuchâtel and Peseux.
 - [x] Rue du Château · 2034 Peseux · 6 mapped · Followed the survey and cleared the asphalt.
-- [x] Rue du Château · 2000 Neuchâtel · 6 mapped · Cleared the narrow lane in the old town. Added red setts on the lower climb.
+- [x] Rue du Château · 2000 Neuchâtel · 6 mapped · Cleared the narrow lane in the old town. Added red setts on the lower climb. Opened the covered pavement under the Maison Sandoz-Travers, with its three arches.
 - [x] Rue du Châtelard · 2034 Peseux · 2 mapped · Cleared the approach at the crossing.
 - [x] Rue du Clos · 2034 Peseux · 1 mapped · Reduced the hillside cross slope.
 - [x] Rue du Clos-de-Serrières · 2000 Neuchâtel · 4 mapped · Levelled the western approach and its kerbs. Tivoli junction (#87): the first 19.6 m are drawn with the junction, on ground levelled to it.
@@ -401,7 +401,7 @@ also extend beyond the extract.
 - [x] Rue du Suchiez · 2000 Neuchâtel · 4 mapped · Followed the survey over the whole street.
 - [ ] Rue du Temple · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue du Temple-Neuf · 2000 Neuchâtel · 4 mapped
-- [ ] Rue du Tertre · 2000 Neuchâtel · 3 mapped
+- [x] Rue du Tertre · 2000 Neuchâtel · 3 mapped · Opened the [foot passage](../places/tertrePass.md) under the garden of number 6, with steps at both ends.
 - [x] Rue du Tombet · 2034 Peseux · 5 mapped · Cleared the asphalt at the crossing.
 - [ ] Rue du Trésor · 2000 Neuchâtel · 1 mapped
 - [x] Rue du Vauseyon · 2000 Neuchâtel · 8 mapped · Checked the approach beside the viaduct and the curved junction.

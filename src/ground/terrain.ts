@@ -13,6 +13,9 @@ import {estCells, estCut, gradeEst} from '../roads/tunnelEst';
 import {gradeRamps, rampCut} from '../roads/champCocoRamps';
 import {immobiliereCut, immobilierePath} from '../roads/immobiliere';
 import {hallesPassGround} from '../roads/hallesPass';
+import {donjonGround, donjonRim} from '../roads/donjonPass';
+import {amandiersOpening} from '../roads/amandiersPass';
+import {croixPath} from '../places/croixLevels';
 import {puryOpening, puryPath, puryPaths} from '../roads/puryPass';
 import {stationOpening} from '../roads/stationPass';
 import {sablonsCut, sablonsGrade, sablonsJoin, sablonsPath} from '../roads/sablonsPass';
@@ -27,8 +30,12 @@ import {mailleferCut, mailleferSteps} from '../roads/mailleferPass';
 import {bouvierCells, bouvierCut, bouvierPath} from '../roads/bouvierPass';
 import {hippBridge, hippCut, hippPath} from '../roads/hippPass';
 import {ravinesOpening, ravinesPath} from '../roads/ravinesPass';
+import {martenetOpening, martenetPath} from '../roads/martenetPass';
 import {sourceOpening, sourcePath} from '../roads/sourcePass';
+import {usinesPassGround} from '../roads/usinesPass';
 import {chableCut} from '../roads/chablePass';
+import {chateauEvoleGround, chateauEvolePath} from '../roads/chateauEvolePass';
+import {tertreBank, tertreOpening, tertrePath, tertreTail} from '../roads/tertrePass';
 import {gradeSerrieres, serrieresCut} from '../roads/serrieresTunnel';
 import {seyonBanks, seyonCut} from '../roads/seyon';
 import {gradeJeanrenaud, jeanrenaudCells, jeanrenaudCut, jeanrenaudPath} from '../roads/jeanrenaud';
@@ -37,6 +44,7 @@ import {gibetOpening} from '../roads/gibet';
 import {champOpening} from '../roads/champreveyres';
 import {vauseyonOpening, viaductBank} from '../roads/vauseyon';
 import {roulantOpening} from '../roads/portRoulant';
+import {perrierGround} from '../roads/perrierPass';
 import {ouestOpening} from '../roads/tunnelOuest';
 import {monruzBank, monruzOpening} from '../roads/monruz';
 import {passOpening, passRibbon} from '../roads/monruzPass';
@@ -45,6 +53,7 @@ import {nidOpening} from '../roads/nidRamp';
 import {falaisesOpening as westOpening} from '../roads/falaisesWest';
 import {network, type Audit} from '../roads/network';
 import {pathStyle} from '../roads/paths';
+import {materHautPath} from '../roads/materHautPath';
 import {nearbyPavements} from '../roads/pavements';
 import {streetFurniture} from '../roads/streetFurniture';
 import {litGround} from '../rendering/cityLight';
@@ -83,9 +92,16 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   westOpening +
   stationOpening +
   ravinesOpening +
+  martenetOpening +
   sourceOpening +
+  amandiersOpening +
+  usinesPassGround +
+  tertreOpening +
   puryOpening +
   hallesPassGround +
+  chateauEvoleGround +
+  donjonGround +
+  perrierGround +
   universityOpening;
  // The contact shading pass draws the ground with this material in place of
  // its own, which would close every opening again with a lid.
@@ -190,6 +206,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   }
   if (quay) gradeJeanrenaud(xyz);
   if (t === g.terrain) monruzBank(xyz);
+  if (t === g.coreTerrain) donjonRim(xyz);
   if (t === g.terrain) slipBank(xyz);
   ground.add(t, xyz);
   const insets = core ? [g.hill] : cuts.length ? fineAreas(g) : [];
@@ -412,6 +429,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  grid(g.terrain, false);
  for (const area of [cutting, eastCut]) grid(railCut(g, gradedGround(g, ground), area), false);
  if (g.coreTerrain) grid(g.coreTerrain, true);
+ group.add(tertreBank(material, contact));
  group.add(detail.mesh);
  return {group, districts, detail};
 }
@@ -437,9 +455,10 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   if (sablonsPath(road.id)) continue;
   if (prebarreauPathSkip(road.id)) continue;
   if (universityPath(road.id)) continue;
+  if (tertrePath(road.id)) continue;
   if (road.id === 1093026657) continue;
   if (road.id !== undefined && (ways.has(road.id) || g.surfaceAreaIds?.has(road.id))) continue;
-  if (hiddenTunnel(road) || (road.bridge && road.bridge !== 'no')) continue;
+  if ((hiddenTunnel(road) && !materHautPath(road.id)) || (road.bridge && road.bridge !== 'no')) continue;
   if (road.points.length < 2) continue;
   const path = pathStyle(road);
   const walking = path || road.kind === 'steps';
@@ -450,11 +469,13 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
   let chainage = 0;
   for (let i = 1; i < road.points.length; i++) {
    if (i === 1 && (road.id === 363768362 || road.id === 743713292)) continue;
+   if (croixPath(road.id, i)) continue;
    if (puryPath(road.id, i)) continue;
    if (hippPath(road.id, i)) continue;
    if (casseBrasPath(road.id, i)) continue;
    if (road.id === 32018399 && i > 1) continue;
    if (ravinesPath(road.id, i)) continue;
+   if (martenetPath(road.id, i)) continue;
    if (sourcePath(road.id, i)) continue;
    // The terminal segments meet the mapped Halles polygon at existing nodes.
    if ((road.id === 27654532 && i === road.points.length - 1) || (road.id === 31976948 && i === 1)) continue;
@@ -485,13 +506,14 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    // Tuck the metre-wide half of the walk 0.5 m under the asphalt
    // to cover the triangular gap on the outside of the bend.
    const tail =
-    road.id === 491362016 && i === road.points.length - 1
+    tertreTail(road.id, i === road.points.length - 1) ??
+    (road.id === 491362016 && i === road.points.length - 1
      ? -0.5
      : road.id === 1239579699 && to[0] === -302.96
        ? 1.2
        : walking
          ? (radii.get(String(to)) ?? 0)
-         : 0;
+         : 0);
    if (length <= head + tail) continue;
    const levelled = hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]);
    // The switchbacks and the approach to the footbridge cross sharp
@@ -555,6 +577,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     // road footprint. A second strip would cut across the lower passage.
     if (road.id === 1541238790 && Math.abs(a[0] + 1407) < 31) continue;
     if (finer(a[0], a[1])) continue;
+    if (chateauEvolePath(road.id, a[0], b[0])) continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.
     if (road.id === 1396034731 && Math.hypot((a[0] + b[0]) / 2 + 104.08, (a[1] + b[1]) / 2 + 747) < 3) continue;

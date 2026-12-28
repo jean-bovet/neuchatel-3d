@@ -4,6 +4,8 @@ import {type Kit, type XY, iron, cream} from './shared/kit';
 import {mappedSheet} from '../roads/streets';
 import {tivoliJoint, tivoliSection} from '../roads/westRoads';
 import {front, sash} from './shared/craft';
+import {perrierSheet} from '../roads/perrierPass';
+import {perrierFittings} from './perrierFittings';
 
 type Path = number[][];
 function drawing(x: number, z: number, w: number, h: number, pixels: number) {
@@ -98,7 +100,9 @@ export function westStreets(g: Geography) {
  grade(g, upper.slice(1, 10), [11.95, 11.67, 11.03, 10.56, 10.23, 9.59, 9.14, 8.8, 8.48], 5.1);
  grade(g, lower, [10.56, 10.49, 4.86, 4.29], 4.8);
  // The network draws the first 19 m of Clos, with the Tivoli junction.
- for (const id of [43141412, 27654156, 962056970, 1541266537, 157638320]) g.surfaceAreaIds?.add(id);
+ // The last two are the steps and the covered drive of perrierPass.
+ for (const id of [43141412, 27654156, 962056970, 1541266537, 157638320, 413192329, 413192330])
+  g.surfaceAreaIds?.add(id);
  const {canvas, line, ctx} = drawing(-570, -42, 268, 172, 6);
  // Workshop courtyard below the Régional apartments.
  ctx.fillStyle = '#a7a094';
@@ -131,7 +135,7 @@ export function westStreets(g: Geography) {
   5.7,
   '#66794a'
  );
- const paths = new Set([122061965, 235893012, 1122939758, 1122939761, 1122939764, 413192330, 1236612554]);
+ const paths = new Set([122061965, 235893012, 1122939758, 1122939761, 1122939764, 1236612554]);
  const stairs = new Map([
   [1122939757, 8],
   [1122939759, 5],
@@ -178,6 +182,7 @@ export function westStreets(g: Geography) {
    '#e6b848'
   );
  }
+ perrierSheet(ctx);
  // Reuse the unused west margin for the two OSM 157638320 crossings
  // at the bridge end. Keep the same sampling density.
  const s = drawing(-2244, 850, 300, 140, 5);
@@ -291,8 +296,9 @@ export function regional(k: Kit) {
    }
   });
  }
+ perrierFittings(k);
  rail(k, [
-  [-524, 81],
+  [-523.1, 80],
   [-517, 75],
   [-511, 80]
  ]);
