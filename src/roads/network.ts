@@ -17,6 +17,7 @@ import {passRibbon} from './monruzPass';
 import {slipApproach} from './monruzSlip';
 import {rampApproach} from './champCocoRamps';
 import {vauseyonApproach} from './vauseyon';
+import {easeVauseyon} from './vauseyonJoins';
 import {roulantApproach} from './portRoulant';
 import {ouestApproach} from './tunnelOuest';
 import {nidApproach} from './nidRamp';
@@ -457,6 +458,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
       q.ease = ease;
      }
    }
+  easeVauseyon(road.id!, samples, flank, surface, ground, w.cuts);
   // Across the fork the wider approach meets a straight, raised section
   // without a crown. Extend that same line to both edges of the approach.
   if (road.id === 51870994 && ways.has(36914255)) {
