@@ -114,17 +114,18 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
    // Flights with measured levels: segment, distance from its lower end to
    // the first riser, tread depth, number of treads, foot and riser height.
    // Their cheeks reach down to the ground. A single flat tread is a landing.
-   // A seventh number is the height of the block under a landing on a bank.
+   // A seventh number is the height of the block under a landing on a bank, an
+   // eighth its half width, where it also carries the ends of the cheeks.
    if (road.flights) {
-    for (const [k, start, run, count, foot, rise, base] of road.flights)
+    for (const [k, start, run, count, foot, rise, base, half = 0.78] of road.flights)
      if (k !== i) continue;
      else if (base) {
       // Two crossed slabs close all four sides.
       p.breakPath();
-      for (const s of [-0.78, 0.78]) p.add(x(start, s), foot - base, z(start, s), s, dx * run, dz * run, base, -base);
+      for (const s of [-half, half]) p.add(x(start, s), foot - base, z(start, s), s, dx * run, dz * run, base, -base);
       p.breakPath();
       for (const d of [start, start + run])
-       p.add(x(d, 0.78), foot - base, z(d, 0.78), d, dz * 1.56, -dx * 1.56, base, -base);
+       p.add(x(d, half), foot - base, z(d, half), d, dz * half * 2, -dx * half * 2, base, -base);
      } else draw(start, run, count, j => foot + rise * j, rise, 0, 1.2);
     // Any other segment of the same stair fits its own.
     if (road.flights.some(([k]) => k === i)) continue;

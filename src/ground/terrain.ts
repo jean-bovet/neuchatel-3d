@@ -563,7 +563,9 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    const edge = (s: number, axis: number) => THREE.MathUtils.lerp(offsets[i - 1][axis], offsets[i][axis], s / steps);
    // Graded stairs keep their bedding in an inset, under the flights of citySteps.
    const bedded = path?.inset || (road.kind === 'steps' && road.grade);
-   const finer = (x: number, z: number) => !bedded && g.districts?.some(tile => inside(tile, x, z, 3));
+   // A finer tile shows its own paths, except where one stands on a wall above it.
+   const finer = (x: number, z: number, s: number) =>
+    !bedded && g.districts?.some(tile => inside(tile, x, z, 3)) && !(road.rim && floor(x, z, s) > ground.height(x, z));
    // On levelled ground, one span covers up to 10 m that are straight to
    // within 3 cm at both edges, and stops where another ground takes over.
    const sides: number[][] = [];
@@ -573,7 +575,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
       const [x, z] = point(s),
        u = edge(s, 0),
        v = edge(s, 1);
-      sides[s] = finer(x, z) ? [] : [floor(x + u, z + v, s), floor(x - u, z - v, s)];
+      sides[s] = finer(x, z, s) ? [] : [floor(x + u, z + v, s), floor(x - u, z - v, s)];
      }
     const a = sides[step],
      b = sides[next];
@@ -597,7 +599,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
     if (road.id === 1363312386 && a[0] > 2790) continue;
     // Chemin des Carrels already draws its mapped west footway as a pavement.
     if (road.id === 1133443977 && b[0] > -2312.7) continue;
-    if (finer(a[0], a[1])) continue;
+    if (finer(a[0], a[1], step)) continue;
     if (chateauEvolePath(road.id, a[0], b[0])) continue;
     // The mapped footway beside Rue du Plan crosses Charles-Knapp.
     // Keep its two approaches clear of the new asphalt.

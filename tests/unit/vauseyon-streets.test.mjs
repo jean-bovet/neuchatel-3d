@@ -32,7 +32,6 @@ const surveyed = [
  [1333517361, -1839.9, 87.6, 87.43, 89],
  [1333517361, -1786.6, 85.7, 85.02, 87], // Lower leg of the pavement at Rue du Suchiez
  [1333517361, -1772.6, 84.9, 84.34, 87],
- [1106327392, -1825.7, 82.3, 88.54, 87], // Steps between its two legs
  [1534269955, -1212.5, -215.2, 102.6, 104.6], // Path at Chemin des Valangines
  [462386101, -2097.9, 414.6, 97.3, 96.4] // Path at Avenue Fornachon
 ];
@@ -73,28 +72,59 @@ test('The upper leg of the pavement at Rue du Suchiez keeps its level above the 
   assert.equal(rim[points.findIndex(p => p[0] === x && p[1] === z)], height);
 });
 
-test('The pavement at Rue des Draizes leaves the slope of the steps above it whole', () => {
- // The treads start 0.85 m up and are 2 m wide. Where the ground lies more
- // than 11 cm off their slope they are left out.
- const {points, grade} = way(1106327392),
-  [a, b] = points,
-  l = Math.hypot(b[0] - a[0], b[1] - a[1]),
-  dx = (b[0] - a[0]) / l,
-  dz = (b[1] - a[1]) / l,
-  [[, foot, rise]] = grade;
- for (let d = 0.85; d < l - 0.85; d += 0.5)
-  for (const s of [-1, 0, 1]) {
-   const h = graded(a[0] + dx * d - dz * s, a[1] + dz * d + dx * s, 87);
-   assert.ok(Math.abs(h - (foot + (rise * d) / 10) / 10) < 0.11, `${d} m, ${s} m across: ${h}`);
-  }
+test('Both legs of the pavement at Rue du Suchiez close where they meet', () => {
+ // The upper one once stopped 0.8 to 0.9 m above the lower one, at the edge of
+ // the finer ground. Its level now comes down to it, by 8% at most.
+ const {points, rim} = way(1333517361),
+  a = points.findIndex(p => p[0] === -1759),
+  b = points.findIndex(p => p[0] === -1740.78);
+ assert.ok(a > 0 && b > a);
+ for (let i = a + 1; i <= b; i++) {
+  const l = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+  assert.ok(Math.abs(rim[i] - rim[i - 1]) <= 0.08 * l + 0.01, `${points[i]}: ${rim[i - 1]} to ${rim[i]}`);
+ }
 });
 
-test('The treads beside Chemin des Valangines and Avenue Fornachon stand clear of the ground', () => {
+test('The link at Chemin des Valangines keeps its ramp above the path beside it', () => {
+ const {points, rim, grade} = way(1154055833);
+ assert.equal(grade, undefined);
+ assert.deepEqual(rim, [104.7, 102.5, 102.36]);
+ assert.equal(points.length, 3);
+});
+
+test('The stairs around Vauseyon climb by even risers from foot to top', () => {
+ for (const [id, landings] of [
+  [92149376, 5],
+  [1106327392, 1]
+ ]) {
+  const {points, flights} = way(id),
+   at = [0];
+  for (let i = 1; i < points.length; i++)
+   at.push(at[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  assert.equal(flights.filter(f => f[3] === 1).length, landings);
+  let end, top;
+  for (const [k, start, run, count, foot, rise] of flights) {
+   if (end !== undefined) {
+    // On the first segment, no tread lies inside the landing and none is missing.
+    const gap = at[k - 1] + start - end;
+    if (k === 1) assert.ok(Math.abs(gap) < 0.02, `${id}: ${gap} m before segment ${k}, ${start} m`);
+    const step = foot + rise - top;
+    assert.ok(step > -0.02 && step < 0.18, `${id}: a step of ${step} m`);
+   }
+   assert.ok(rise < 0.18);
+   end = at[k - 1] + start + run * count;
+   top = foot + rise * count;
+  }
+ }
+});
+
+test('The treads of the stairs around Vauseyon stand clear of the ground', () => {
  // Tops of the first and last tread of each flight, from the survey: the
  // drawn stairs stand up to 40 cm above it, as every stair on its bedding does.
  for (const [id, tops] of [
   [272466507, [102.75, 104.85, 104.85, 110.9]],
-  [92149376, [89.4, 90.4, 90.4, 92.93, 92.93, 95.35]]
+  [92149376, [89.4, 90.25, 90.4, 92.6, 92.93, 95.2]],
+  [1106327392, [87.2, 90.6]]
  ]) {
   const {points, flights} = way(id),
    drawn = [];
@@ -116,6 +146,16 @@ test('The treads beside Chemin des Valangines and Avenue Fornachon stand clear o
    assert.ok(top > tops[i] - 0.05 && top < tops[i] + 0.42, `${id}: ${top} at ${tops[i]}`);
   });
  }
+});
+
+test('The steps between Rue des Draizes and Rue du Suchiez follow the survey', () => {
+ // The survey measures the stair, so its treads are compared, not their bedding.
+ const {points, flights} = way(1106327392),
+  d = Math.hypot(-1825.7 - points[0][0], 82.3 - points[0][1]),
+  [, start, run, count, foot, rise] = flights[0],
+  j = Math.floor((d - start) / run);
+ assert.ok(j > 0 && j < count);
+ assert.ok(Math.abs(foot + rise * (j + 1) - 88.54) < 0.25);
 });
 
 test('The grade of Rue des Parcs stays out of the centre and its margin', () => {

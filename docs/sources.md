@@ -1267,7 +1267,8 @@ approximations. The steps ways carry `flights` in `geography.json`: the
 segment, the distance of the first riser from its lower end, the tread
 depth, the number of treads, the foot and the riser height, in metres. A
 single flat tread is a landing. A seventh number gives the height of the block
-under a landing. The flights stand on the drawn 4 m ground, so
+under a landing, an eighth half its width where it is wider than the treads.
+The flights stand on the drawn 4 m ground, so
 they are up to 0.7 m below the survey at the upper end of the footway and
 0.3 m above it at the bend. The network holds the road 1.0 m above its surveyed
 61.76 m here, to clear the uphill bank, so the last flight climbs 1.1 m
@@ -1368,20 +1369,30 @@ Next to those streets, from the same tiles: the service lane beside Rue des
 Brévards (48922874) from 187 m, the first 50 m of the path below Chemin des
 Valangines (1534269955), the path 462386101 above Avenue Fornachon and the
 steps 1106327392. The pavement 1333517361 carries a grade beside Rue des
-Draizes from 637 to 676 m, on a strip 2 m to each side: it stops short of those
-steps, whose lowest treads need the ground of their own grade. It then turns
+Draizes from 637 m, on a strip 3 m to each side past the foot of those steps. It then turns
 back on itself beside Rue du Suchiez, its two legs 1.6 to 2.5 m apart and up to
 2.5 m apart in height. The ground follows the lower leg from 690 to 760 m. The
 upper leg keeps its surveyed level as `rim` on a wall, whose face is an
 approximation; elsewhere its `rim` lies 3 m below the survey, or at 60 m, and
-has no effect. Rue du Suchiez has a `rim` 10 cm below the survey for the same
+has no effect. Near local x = −1759 both legs come together: two points added
+on its line and their `rim` bring the upper leg down by 8% at most, where it
+ended 0.8 to 0.9 m above the lower one. A `rim` above the ground is therefore
+also drawn inside the finer Vauseyon tile, and Rue du Suchiez no longer raises
+the ground there south of local z = 83.
+
+The link 1154055833 above Chemin des Valangines descends by 46% beside a wall in
+the survey, parallel to the path 1534269955. It has its own `rim` there, with one
+point added on its line, and a width of 1.2 m, an approximation. Rue du Suchiez has a `rim` 10 cm below the survey for the same
 dip.
 
-The foot of the steps 272466507, beside that path, and the steps 92149376 carry
-`flights`. The survey gives the levels of their feet, landings and tops, to
+The foot of the steps 272466507, beside that path, and the steps 92149376 and
+1106327392 carry `flights`. The survey gives the levels of their feet, landings and tops, to
 which 20 cm were added so that the treads clear their bedding. The ground under
 them is graded up to 70 cm lower. The number and depth of the treads and the
-blocks under the landings are approximations.
+blocks under the landings are approximations. At Avenue Fornachon the first
+flight has five treads and its landing is as deep as two crossing flights allow;
+the path 1410930700 at its foot is level, and the path 462386101 at its top
+starts at the level of the last tread, on a `rim`.
 
 The grade of Rue des Parcs starts at 87.4 m, so that the ground square across
 local x = −1000, the margin of the centre, stays as it was. The last `rim`
