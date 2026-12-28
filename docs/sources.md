@@ -528,14 +528,14 @@ The path from Route de Neuchâtel down to the fork at (−1882, −1667)
 (967342300) follows a surveyed bench 1 to 3 m below the edge of the road. The
 2.9 m grid cannot hold that bench without pulling down the asphalt, so the
 path keeps the slope of the modelled bank: up to 1.4 m above the survey and
-steeply tilted between 6 and 35 m. Its `width` of 1.36 m is the usual inferred
-width of a woodland path. It is given only so that the paving follows the
-creases of that bank closely and no ground shows through.
+steeply tilted between 6 and 35 m. Its paving is sampled every metre and
+lies 16 cm above the ground instead of 10, so that the creases of that bank do
+not show through.
 
 The first 70 m of Route de Neuchâtel (375524289), where that path ends, carry
-surveyed road heights at their four points (`rim`), from the 0.5 m grid. They
-lift the asphalt by a few centimetres, above the end of the path. The ground
-under it is unchanged.
+road heights at their four points (`rim`) from the 0.5 m grid, the last two
+5 cm above it, an approximation. They lift the asphalt a few centimetres, clear
+of the end of the path. The ground under it is unchanged.
 
 At the bend where path 56213200 meets Route des Plaines-Roches, the ground
 crested through the asphalt. The first seven points carry surveyed road
