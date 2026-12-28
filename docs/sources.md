@@ -1282,12 +1282,27 @@ two garages. swissALTI3D 2021 is level there at 62.0 and 63.3 m and drops 7 to
 9 m to footway 1590066076, 1 to 3 m beyond their ends. SWISSIMAGE and the cadastral
 map show the same edge. The 20 m grid let the lanes sink into that bank. Both now
 hold the level of the roof on a raised profile, and never go below the ground at the
-street. The first also has level ground from 13 m on; the second has none, as finer
-squares there would move Rue des Berthoudes. The short record -1590066078 is not in
-OpenStreetMap: it stands across the end of the second lane, 15 cm under its level,
-so that its face closes that end. The roofs are 15 to 20 m wide in reality; only the
-lanes are drawn at their level, and their side walls are approximations. The footway
-below still follows the 20 m grid, up to 4.4 m above the survey.
+street. The first also has level ground from 10 m on; the second has none, as finer
+squares there would move Rue des Berthoudes. Both roofs are drawn whole, as the survey
+and SWISSIMAGE show them, by four records that are not in OpenStreetMap. The paving of
+the second, 17.6 by 20.5 m, is -1590066079 at 63.3 m; -1590066078 runs 20 cm lower just
+inside its open edges, so that its faces close them. The lane sinks to 63 m at its end,
+under that paving, which hides its kerbs. The paving of the first, 15 by 16.5 m, is
+-1590066077 at 62.0 m, 4 cm higher over the lane for the same reason, and -1590066076
+closes its west side, then passes under the paving to fill the half metre between the
+lane's mapped end and the second roof, where the survey is level at 61.2 to 61.7 m. The
+rounded south-east corner is the lane's own bend. The kerb that crosses the bend is the
+end of the paving, not a surveyed feature. The survey is up to 1.2 m higher in the north-east corner of the first roof, where the images show
+a small flat-roofed building; it is not drawn. The paving is plain asphalt: the concrete
+slabs, bays, parapets and garage doors are not drawn, and the wall faces are inferred.
+East of the second roof a terrace is level at 59.7 m, up to a wall 1 m from footway
+1590066079. A finer patch of ground (`groundCuts.ts`, 0.95 m) holds it there, up to
+9 m from the roof, then fades out before the next square to the north. Farther up that
+side the ground stays 0.5 to 2 m under the survey, whose heights there are interpolated
+under a building that is not in the model.
+Footway 1590066076 below them is graded over its whole length to the same survey, 54.4
+to 54.6 m. The 20 m grid held it up to 4.4 m too high. The bank between it and the
+garages is an approximation.
 
 At the edge of the model Rue de la Dîme (375148978) is level across up to 70 m,
 11 m from the edge. From 30 m it is lowered step by step, by 1.3 m at 70 m, to

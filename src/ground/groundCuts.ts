@@ -72,6 +72,24 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
  acaciasRamp,
  evoleSteps,
  ...berthoudesWall,
+ // East of the second garage by Rue des Berthoudes a terrace stands level at
+ // 59.7 m up to a wall 1 m from the footway below. The 2.9 m grid slopes from
+ // the garage to the footway instead. Metres down from the street and west.
+ {
+  way: 1590066079,
+  minX: 2730,
+  minZ: -2030,
+  width: 40,
+  depth: 20,
+  columns: 43,
+  rows: 22,
+  open: false,
+  shape(x, z, h) {
+   const down = 0.524 * (x - 2725.55) + 0.852 * (z + 2038.35),
+    west = 0.524 * (z + 2038.35) - 0.852 * (x - 2725.55);
+   return h + Math.max(0, 59.7 - h) * unit((27 - down) / 0.9) * unit(-7.3 - west) * unit((z + 2030) / 3);
+  }
+ },
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
  {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
 ];

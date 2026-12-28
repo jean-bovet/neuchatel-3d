@@ -5,7 +5,7 @@
  {"id":"maujobialane","area":"town","name":"Chemin de Maujobia, lane","eye":[-1312,152,-316],"target":[-1285,146,-331],"fov":50,"hour":14},
  {"id":"usinesjoin","area":"town","name":"Serrières · Rue des Usines","eye":[-1973.5,21.5,795],"target":[-1986,18.7,771],"fov":50,"hour":14},
  {"id":"suchiezsteps","area":"town","name":"Rue du Suchiez","eye":[-1845.5,96.4,65],"target":[-1858,95.7,56.2],"fov":50,"hour":14},
- {"id":"dimelanes","area":"wide","name":"Rue des Berthoudes lanes","eye":[2694,112,-2070],"target":[2724,62,-2020],"fov":50,"hour":14},
+ {"id":"dimelanes","area":"wide","name":"Rue des Berthoudes lanes","eye":[2760,78,-1996],"target":[2730,57,-2009],"fov":50,"hour":14},
  {"id":"falaisesroad","area":"town","name":"Route des Falaises","eye":[2138.5,15.5,-1132],"target":[2143,12.3,-1153],"fov":50,"hour":14},
  {"id":"bellevauxjoin","area":"town","name":"Avenue de Bellevaux","eye":[1322,34.5,-931.9],"target":[1312.82,31.3,-925.86],"fov":50,"hour":14},
  {"id":"tunnelsstreet","area":"town","name":"Rue des Tunnels","eye":[-1432,74,183.6],"target":[-1396,71.7,184.3],"fov":50,"hour":14},
