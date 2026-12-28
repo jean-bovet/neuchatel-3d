@@ -32,7 +32,15 @@ export function rebuild(
   for (let x = Math.max(-300, cx - radius); x < Math.min(900, cx + radius); x++) {
    const id = (z + 400) * width + x + 300,
     c = cells[id];
-   if (!c || puryOpen(x+.5,z+.5) || universityOpen(x+.5,z+.5,.75) || tertreOpen(x+.5,z+.5) || chateauEvoleOpen(x+.5,z+.5) || evoleBank(x+.5,z+.5)) continue;
+   if (
+    !c ||
+    puryOpen(x + 0.5, z + 0.5) ||
+    universityOpen(x + 0.5, z + 0.5, 0.75) ||
+    tertreOpen(x + 0.5, z + 0.5) ||
+    chateauEvoleOpen(x + 0.5, z + 0.5) ||
+    evoleBank(x + 0.5, z + 0.5)
+   )
+    continue;
    const edge = cells[id - 1] !== c || cells[id + 1] !== c || cells[id - width] !== c || cells[id + width] !== c;
    let seed = Math.imul(id + 1, 2654435761);
    const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;

@@ -78,7 +78,6 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  const detail = courtyardDetail(ground, wake, cover, g, group);
  // onBeforeCompile uniforms aren't enumerable on MeshStandardMaterial.
  group.userData.groundCover = cover;
- group.userData.courtyards = detail.sampler;
  const openings =
   railOpenings +
   gibetOpening +

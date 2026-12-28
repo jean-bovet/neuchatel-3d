@@ -660,13 +660,7 @@ export function createVegetation(
    pine.visible = !combined;
    pine.geometry = combined ? distant : templates[1][tier];
    trunks.visible = distance < (moving ? 330 : 500);
-   trunks.geometry = !crown.visible
-    ? distance < 260
-     ? winterMiddle
-     : stem
-    : tier === 'full'
-      ? branched
-      : stem;
+   trunks.geometry = !crown.visible ? (distance < 260 ? winterMiddle : stem) : tier === 'full' ? branched : stem;
    if (!crown.visible && crown.name === 'Deciduous trees' && distance < 100 && !moving) {
     for (let i = 0; i < trunks.count && bareTwigs.count < 96; i++) {
      trunks.getMatrixAt(i, closeTransform);
