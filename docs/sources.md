@@ -1274,8 +1274,10 @@ the second, 17.6 by 20.5 m, is -1590066079 at 63.3 m; -1590066078 runs 20 cm low
 inside its open edges, so that its faces close them. The lane sinks to 63 m at its end,
 under that paving, which hides its kerbs. The paving of the first, 15 by 16.5 m, is
 -1590066077 at 62.0 m, 4 cm higher over the lane for the same reason, and -1590066076
-closes its west side. The rounded south-east corner is the lane's own bend. The survey
-is up to 1.2 m higher in the north-east corner of the first roof, where the images show
+closes its west side, then passes under the paving to fill the half metre between the
+lane's mapped end and the second roof, where the survey is level at 61.2 to 61.7 m. The
+rounded south-east corner is the lane's own bend. The kerb that crosses the bend is the
+end of the paving, not a surveyed feature. The survey is up to 1.2 m higher in the north-east corner of the first roof, where the images show
 a small flat-roofed building; it is not drawn. The paving is plain asphalt: the concrete
 slabs, bays, parapets and garage doors are not drawn, and the wall faces are inferred.
 East of the second roof a terrace is level at 59.7 m, up to a wall 1 m from footway

@@ -75,9 +75,19 @@ test('The roof of the first garage covers its lane and is closed to the west', (
  // Over the lane it is 4 cm higher, or the lane's kerb would show.
  assert.deepEqual(roof.rim, [62.04, 62.04, 62]);
  // The record of the west side runs its half width inside that edge.
- for (const p of side.points) assert.ok(Math.abs(length - local(p)[0] - 0.85) < 0.1, `${local(p)}`);
- assert.ok(Math.abs(Math.abs(local(side.points[0])[1] - local(side.points[1])[1]) - roof.width) < 0.3);
+ const [front, corner, , end] = side.points;
+ for (const p of [front, corner]) assert.ok(Math.abs(length - local(p)[0] - 0.85) < 0.1, `${local(p)}`);
+ const run = Math.abs(local(front)[1] - local(corner)[1]);
+ assert.ok(run < roof.width && run > roof.width - 1, `${run}`);
  for (const h of side.rim) assert.ok(h < 62 - 0.15);
+ // Then it passes under the paving and the lane, past the lane's end, and
+ // stops just inside the second roof: no open slit between the two.
+ const second = way(-1590066079),
+  [a, b] = second.points,
+  size = Math.hypot(b[0] - a[0], b[1] - a[1]);
+ const inside = ([x, z]) => second.width / 2 - Math.abs((x - a[0]) * (b[1] - a[1]) - (z - a[1]) * (b[0] - a[0])) / size;
+ assert.ok(inside(lane.points.at(-1)) < 0, 'the lane itself stops short');
+ assert.ok(inside(end) > 0.3 && inside(end) < 1.2, `${inside(end)}`);
 });
 
 test('The terrace east of the second garage is level up to its wall', async () => {
