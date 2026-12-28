@@ -1624,6 +1624,16 @@ stop 3.5 m from the axis (`chansonsTrack.ts`). The ground within 1.25 m of the
 axis is unchanged along the street. Beside the platform it differs by up to 14 cm
 over a few metres, where flat pieces of ground are merged differently.
 
+South of that railway, Rue des Battieux (157637741) stood on two crests of the 20 m
+ground. Two grades, from 22 to 42 m and from 79 to 99 m, follow the median of
+swissALTI3D (2021, 0.5 m tiles 2558-1203 and 2559-1203, © swisstopo) within 2 m of
+the line. Their 3.8 m level strips are approximations. Its point at local
+(−2133.16, 682.9) has a surveyed height (`rim`). That point, and one each on Rue des
+Noyers (157637742), Rue des Pralaz (85262938) and Chemin des Ravines (44115980), lie
+on the mapped lines and sample the street again where ground showed through it. The
+yard lane 44115979 ends 0.1 m lower than before, an approximation that keeps the ground
+under its asphalt.
+
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
 steps 993401086 and 31741503 and the footways 993401085 and 31741504 (©
