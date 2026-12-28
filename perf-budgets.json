@@ -35,7 +35,7 @@
    "assets/hill.json.pack": 6721,
    "assets/historic-surfaces.json.pack": 2559,
    "assets/hochberg-gabd.jpg": 1262489,
-   "assets/index.js": 1740000,
+   "assets/index.js": 1770000,
    "assets/index.css": 22800,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/landmarks.json.pack": 89000,
@@ -117,7 +117,7 @@
    "places/ville.webp": 28200,
    "share.jpg": 199077,
    "whats-new.html": 4140,
-   "whats-new.json": 26200,
+   "whats-new.json": 26600,
    "(total)": 107000000
   },
   "gzip": {
@@ -412,7 +412,7 @@
    },
    "panorama": {
     "drawCalls": 404,
-    "triangles": 5010469,
+    "triangles": 4700000,
     "geometries": 264,
     "textures": 45,
     "programs": 55,
