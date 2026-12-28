@@ -50,3 +50,42 @@ test('Chemin de Pierre Gelée keeps a crown and an extra row where the track dro
  assert.ok(width > 4.2);
  assert.ok(Math.hypot(points[at + 1][0] - points[at][0], points[at + 1][1] - points[at][1]) < 4);
 });
+
+test('The stair below the yard of Chemin des Prises climbs from the landing to the walkway', () => {
+ const stair = way(-983018543),
+  walk = way(983018543);
+ const [[segment, start, tread, count, foot, rise]] = stair.flights;
+ const [a, b] = stair.points;
+ assert.equal(segment, 1);
+ assert.ok(Math.abs(start + tread * count - Math.hypot(b[0] - a[0], b[1] - a[1])) < 0.05);
+ const at = walk.points.map(String).indexOf(String(a));
+ assert.ok(at > 0);
+ // Paving lies 0.1 m above the level that holds it: flush with the foot and the last tread.
+ assert.ok(Math.abs(walk.rim[at] + 0.1 - foot) < 0.02);
+ assert.ok(Math.abs(walk.rim[at + 1] + 0.1 - (foot + rise * count)) < 0.02);
+ // The bed of the steps, 0.18 m above the ground, stays under each tread.
+ for (let j = 0; j < count; j++) {
+  const t = (j + 0.5) / count;
+  const h = graded(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), 198);
+  assert.ok(h + 0.18 < foot + rise * (j + 1), `tread ${j + 1}: ground at ${h}`);
+ }
+});
+
+test('Track 803029217 meets Chemin de Pierre Gelée on the survey, level across', () => {
+ // Distance along the track, swissALTI3D height (2021) above 429 m LN02.
+ const {points} = way(803029217);
+ for (const [d, height] of [
+  [8, 236.13],
+  [12, 235.83],
+  [16, 235.52]
+ ]) {
+  const [a, b] = points.slice(1),
+   l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+   u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
+   s = d - Math.hypot(a[0] - points[0][0], a[1] - points[0][1]);
+  for (const across of [-1.5, 0, 1.5]) {
+   const h = graded(a[0] + s * u[0] - across * u[1], a[1] + s * u[1] + across * u[0], height + 1);
+   assert.ok(Math.abs(h - height) < 0.15, `${d} m, ${across} m across: ${h}, not ${height}`);
+  }
+ }
+});

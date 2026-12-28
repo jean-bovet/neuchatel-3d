@@ -827,17 +827,27 @@ approximations. The rest of the yard, the garage and its wall are not modelled.
 
 The footway below that yard (983018543) stood up to 1 m above the foot of the
 wall and tilted by up to 33%. It is graded over its first 28 m and from 34 to
-64 m, from the 2021 swissALTI3D 0.5 m tile 2558-1204 (© swisstopo). SWISSIMAGE
-shows a short stair between the two, which is drawn as a slope. The level strips
-(`shelf`), 2.7 and 3 m to either side, are approximations, and so are the low
-faces they leave below the lane above.
+64 m, from the 2021 swissALTI3D 0.5 m tile 2558-1204 (© swisstopo). The level
+strips (`shelf`), 2.7 and 3 m to either side, are approximations, and so are the
+low faces they leave below the lane above. Between the two runs SWISSIMAGE
+(10 cm, © swisstopo) shows a short stair, which is not in OpenStreetMap: its
+record has the number of the footway with a minus sign. The five risers, 0.32 m
+apart from local (−2966.9, −173.94), are read on the image, and the survey rises
+0.8 m over them, so each step is taken as 0.16 m high. The stair is drawn 1.56 m
+wide on the mapped line. The image shows about 0.75 m, on the north half. This
+width, the sloping stone cheeks, the ground held low under the treads and the
+short stone edges that carry the paving for 2 m above the top step (`rim`) are
+approximations.
 
 At Chemin de Pierre Gelée (1246272042) the ground showed through the asphalt
 where track 51820065 drops away. The lane has an extra point there, 3.2 m after
 the junction and within 1 cm of its mapped line. Its width of 4.3 m, 10 cm more
 than usual, is an approximation that lets the asphalt follow the ground along
-its middle. The first height of the track is 25 cm above the 2021 survey, to
-keep the join level.
+its middle. Its level strip is 3.4 m to either side instead of 5.6 m from 90 to
+120 m, also an approximation, so that the first metres of the track fall no more
+steeply than they did. Track 803029217 on the other side of the lane now has a
+grade too, from the same survey (tile 2558-1204, © swisstopo), within 10 cm of
+its medians.
 
 Four private drives and a garden stair in the strip carry surveyed grades
 (© OpenStreetMap contributors, ODbL, read 2026-12-28, checked against
