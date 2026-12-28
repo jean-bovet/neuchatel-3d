@@ -94,6 +94,8 @@ test('Only the approach strips are replaced and the A5 grid remains intact', () 
  // Past the west portal it climbs onto the bank, which used to cover it.
  assert.ok(jeanrenaudPath(1125456843, -1964.6, 12.87) + 0.16 > 13.31 + 0.1);
  assert.equal(jeanrenaudPath(1125456843, -1970, 13.4), 13.4);
+ assert.ok(jeanrenaudPath(553052865, -1870.2, 10.05) > 10.15);
+ assert.ok(jeanrenaudPath(464078814, -1846.97, 9.6) > 9.94);
  // It meets the asphalt of Chaussée Isabelle-de-Charrière without a step.
  assert.equal(jeanrenaudPath(1125456843, -1998, 11.24), 11.24);
  assert.ok(Math.abs(jeanrenaudPath(1125456843, -2001.8, 11.14) - 11.02) < 0.001);
@@ -113,7 +115,7 @@ test('A wall closes the drop below the path beside the west portal', () => {
  for (let x = -1965.5; x < -1952; x++) {
   // The south edge of the drawn path, 0.83 m from its centreline.
   const z = b + ((x - a) * (d - b)) / (c - a) + (0.83 * length) / Math.abs(c - a);
-  const wall = faces.find(f => f.every(p => Math.abs(p[0] - x) < 0.51 && Math.abs(p[2] - z) < 0.2));
+  const wall = faces.find(f => f.every(p => Math.abs(p[0] - x) < 1.6 && Math.abs(p[2] - z) < 0.4));
   assert.ok(wall, `No wall at ${x}`);
   const heights = wall.map(p => p[1]);
   assert.ok(Math.max(...heights) > 12.9 && Math.min(...heights) < 13, `Wall height at ${x}`);

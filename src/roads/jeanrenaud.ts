@@ -95,6 +95,10 @@ export function jeanrenaudPath(id: number | undefined, x: number, y: number) {
   if (x >= west - 14 && x <= west + 2) return Math.max(y, ledge(x));
  }
  if (id === 553052867 && x > east - 1.5) return Math.max(y, 9.67);
+ // Two crests stand between the edges of a path, where no point reads them:
+ // on the way to the harbour steps and at the top of the steps above the passage.
+ if (id === 553052865 && x < -1868 && x > -1873) return y + 0.12;
+ if (id === 464078814 && x > -1848.2) return Math.max(y, 9.95);
  return y;
 }
 
@@ -128,7 +132,7 @@ export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
    h = ground.height(x, z);
   return [x, up ? Math.max(h, ledge(x)) + 0.15 : h - 0.4, z];
  };
- for (let x = west - 14; x < west; x++) face(foot(x, true), foot(x + 1, true), foot(x + 1), foot(x), stone);
+ for (let x = west - 14; x < west; x += 2) face(foot(x, true), foot(x + 2, true), foot(x + 2), foot(x), stone);
  for (const [j, x] of [west, east].entries()) {
   const s = j ? 1 : -1,
    dx = j ? step : 2,

@@ -1500,6 +1500,9 @@ x = −1966. This level is an estimate that keeps it on the modelled cover,
 0.4 to 1.3 m below the survey ([442.6 m LN02](https://api3.geo.admin.ch/rest/services/height?easting=2559235.4&northing=1203505.4)
 at x = −1964.6). The steps are drawn as an even flight. The survey suggests
 landings between shorter flights, up to 0.6 m from the drawn line.
+Two short stretches are raised to clear the ground between their edges:
+553052865 by 12 cm near x = −1870, and 464078814 to 9.95 m at the steps
+above the harbour passage.
 Ways 1125456843 and 553052865 are © OpenStreetMap contributors.
 
 The Prébarreau tunnel follows the endpoints of OpenStreetMap way 25648491.
