@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Raycaster, Vector3} from 'three';
+import {createServer} from 'vite';
 import {
  gradeJeanrenaud,
  jeanrenaud,
@@ -90,9 +91,55 @@ test('Only the approach strips are replaced and the A5 grid remains intact', () 
  assert.ok(jeanrenaudPath(553052867, -1848, 5) > 9.6);
  assert.ok(jeanrenaudPath(1125456843, -1954, 8) > 12.8);
  assert.equal(jeanrenaudPath(1125456843, -1862.79, 8.97), 8.97);
+ // Past the west portal it climbs onto the bank, which used to cover it.
+ assert.ok(jeanrenaudPath(1125456843, -1964.6, 12.87) + 0.16 > 13.31 + 0.1);
+ assert.equal(jeanrenaudPath(1125456843, -1970, 13.4), 13.4);
+ assert.ok(jeanrenaudPath(553052865, -1870.2, 10.05) > 10.15);
+ assert.ok(jeanrenaudPath(464078814, -1846.97, 9.6) > 9.94);
+ // It meets the asphalt of Chaussée Isabelle-de-Charrière without a step.
+ assert.equal(jeanrenaudPath(1125456843, -1998, 11.24), 11.24);
+ assert.ok(Math.abs(jeanrenaudPath(1125456843, -2001.8, 11.14) - 11.02) < 0.001);
  assert.ok(jeanrenaudCover(-1951, 999, 10.1) > 12.6);
  assert.equal(jeanrenaudCover(-1862.79, 1014.05, 8.97), 8.97);
+ assert.ok(jeanrenaudCover(-1964.6, 994.6, 12.87) > 13.2);
  assert.equal(jeanrenaudApproach(road(1125456843)), road(1125456843));
  assert.equal(jeanrenaudApproach(road(317253531)).points[0][0], -1959);
  assert.equal(jeanrenaudApproach(road(1312955107)).points.at(-1)[0], -1840);
+});
+
+test('A wall closes the drop below the path beside the west portal', () => {
+ const faces = [];
+ jeanrenaud({height: x => (x < -1964 ? 13.3 : 9)}, (...corners) => faces.push(corners.slice(0, 4)));
+ const [[a, b], [c, d]] = [road(1125456843).points.at(-3), road(1125456843).points.at(-2)];
+ const length = Math.hypot(c - a, d - b);
+ for (let x = -1965.5; x < -1952; x++) {
+  // The south edge of the drawn path, 0.83 m from its centreline.
+  const z = b + ((x - a) * (d - b)) / (c - a) + (0.83 * length) / Math.abs(c - a);
+  const wall = faces.find(f => f.every(p => Math.abs(p[0] - x) < 1.6 && Math.abs(p[2] - z) < 0.4));
+  assert.ok(wall, `No wall at ${x}`);
+  const heights = wall.map(p => p[1]);
+  assert.ok(Math.max(...heights) > 12.9 && Math.min(...heights) < 13, `Wall height at ${x}`);
+ }
+});
+
+test('The kerb of Chaussée Isabelle-de-Charrière opens where the path to the harbour starts', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const json = name => JSON.parse(readFileSync('public/data/' + name + '.json'));
+  const city = json('geography');
+  const {loadDistricts} = await server.ssrLoadModule('/src/data/geography.ts');
+  const {gradePlaces} = await server.ssrLoadModule('/src/places/index.ts');
+  await loadDistricts(city, json);
+  city.coreTerrain = json('terrain-core').terrain;
+  city.surfaceAreaIds = new Set();
+  const {openings} = gradePlaces(city).find(plan => plan.name === 'serrieres');
+  const start = road(1125456843).points.at(-1);
+  assert.ok(openings.some(([x, z]) => x === start[0] && z === start[1]));
+ } finally {
+  await server.close();
+ }
 });

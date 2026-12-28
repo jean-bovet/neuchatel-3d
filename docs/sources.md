@@ -1508,6 +1508,21 @@ the north A5 bore. It restores the landscaped shoulders where the 20 m
 grid mixes levels. The rectangular portals, projecting returns, 4.65 m
 clearance, paint and lights are estimates. No frontal photograph was verified.
 
+The way on foot from the Chaussée Isabelle-de-Charrière to the Serrières
+harbour is 1125456843, 553052865 and the steps 553052870. SWISSIMAGE shows
+the street running into its car park without a kerb, so the drawn kerb opens
+there. The photograph also shows a concrete wall between the path and the west
+portal. Its face is drawn from the path down to the modelled bank. The path
+climbs from 12.82 m above the local origin at the portal to 13.32 m at
+x = −1966. This level is an estimate that keeps it on the modelled cover,
+0.4 to 1.3 m below the survey ([442.6 m LN02](https://api3.geo.admin.ch/rest/services/height?easting=2559235.4&northing=1203505.4)
+at x = −1964.6). The steps are drawn as an even flight. The survey suggests
+landings between shorter flights, up to 0.6 m from the drawn line.
+Two short stretches are raised to clear the ground between their edges:
+553052865 by 12 cm near x = −1870, and 464078814 to 9.95 m at the steps
+above the harbour passage.
+Ways 1125456843 and 553052865 are © OpenStreetMap contributors.
+
 The Prébarreau tunnel follows the endpoints of OpenStreetMap way 25648491.
 The model joins the adjoining swissALTI3D levels (437.1 and 446.4 m LN02
 before the road lift) over 118.6 m. This gives a 7.84% grade. The

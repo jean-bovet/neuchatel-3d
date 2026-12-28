@@ -126,6 +126,8 @@ export function gradeStreets(g: Geography) {
     const service = r.kind === 'service';
     const approach = jeanrenaudApproach(r);
     if (approach !== r) openings.push(approach.points[0]);
+    // Chaussée Isabelle-de-Charrière runs into its car park without a kerb.
+    if (r.id === 35535517) openings.push(r.points.at(-1)!);
     streets.push({
      points: approach.points,
      // Trim only the mask. Keep the survey stations on the full approach.
