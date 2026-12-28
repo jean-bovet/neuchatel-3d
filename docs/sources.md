@@ -1262,6 +1262,18 @@ level of the street up to the wall and rise under the paving of the path and
 its steps. The raised profile goes on under the flights, up to 0.4 m below
 their treads, so that one wall face reaches their foot. The end of lane 1590066065 is graded from 50 m.
 
+Lanes 1590066077 and 1590066078, south of Rue des Berthoudes, cross the roofs of
+two garages. swissALTI3D 2021 is level there at 62.0 and 63.3 m and drops 7 to
+9 m to footway 1590066076, 1 to 3 m beyond their ends. SWISSIMAGE and the cadastral
+map show the same edge. The 20 m grid let the lanes sink into that bank. Both now
+hold the level of the roof on a raised profile, and never go below the ground at the
+street. The first also has level ground from 13 m on; the second has none, as finer
+squares there would move Rue des Berthoudes. The short record -1590066078 is not in
+OpenStreetMap: it stands across the end of the second lane, 15 cm under its level,
+so that its face closes that end. The roofs are 15 to 20 m wide in reality; only the
+lanes are drawn at their level, and their side walls are approximations. The footway
+below still follows the 20 m grid, up to 4.4 m above the survey.
+
 At the edge of the model Rue de la Dîme (375148978) is level across up to 70 m,
 11 m from the edge. From 30 m it is lowered step by step, by 1.3 m at 70 m, to
 meet the ground of the region, which lies 2 m under the survey there. That
