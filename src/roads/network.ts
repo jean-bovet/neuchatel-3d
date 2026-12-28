@@ -258,7 +258,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  const banks: number[][] = [];
  let previous: number[] = [];
  function curb(p: Point, width: number, join?: boolean) {
-  const rise = 0.018 + 0.102 * crossingRamp(p.x, p.z);
+  // Lower the kerb to the asphalt where it narrows to nothing.
+  const rise = 0.018 + 0.102 * Math.min(crossingRamp(p.x, p.z), 4 * width - 0.4);
   // The island on Place de la Fontaine is too small for two pavements.
   if (Math.hypot(p.x + 2969.3, p.z - 354.9) < 5.6) width = 0.4;
   const scale = width / (Math.hypot(p.nx, p.nz) || 1);
@@ -323,6 +324,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    });
    if (arms.length === 2) continue;
   }
+  // Chemin Henri-Spinner has no pavement, but SWISSIMAGE shows its mouth on
+  // Chemin de Maujobia about 10 m wide. Round both corners of the pavement
+  // into it, and leave the one opposite whole.
+  const mouth = key === '-1370.77,-282.69',
+   raised = mouth ? 0.05 : 0;
   arms.sort((a, b) => a.angle - b.angle);
   if (arms.filter(a => a.way.road.kind !== 'service').length > 2) for (const {way, at} of arms) way.gaps.push(at);
   for (let i = 0; i < arms.length; i++) {
@@ -333,8 +339,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    const sin = Math.max(0.15, Math.sin(angle)),
     cos = Math.cos(angle);
    const setback = (u: Arm, v: Arm) => Math.min(10, Math.max(0, (v.way.width + u.way.width * cos) / sin));
-   if (!a.way.walk && !b.way.walk) continue;
-   const run = a.way.walk && b.way.walk ? Math.min(2.8, Math.max(0, (Math.PI - angle) * 1.7)) : 0;
+   if ((!a.way.walk && !b.way.walk) || (mouth && angle > 3.05)) continue;
+   const corner = mouth || (a.way.walk && b.way.walk);
+   const run = corner ? Math.min(2.8, Math.max(0, (Math.PI - angle) * 1.7)) : 0;
    const ta = setback(a, b),
     tb = setback(b, a);
    const start = cut(a, 1, ta + run),
@@ -345,11 +352,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     [a, b].some(arm => arm.way.road.id === 39727171)
    )
     continue;
-   if (!a.way.walk || !b.way.walk || angle < 0.45 || angle > 3.05) continue;
+   if (!corner || angle < 0.45 || angle > 3.05) continue;
    const cx = center.x + Math.cos(a.angle) * ta - Math.sin(a.angle) * a.way.width;
    const cz = center.z + Math.sin(a.angle) * ta + Math.cos(a.angle) * a.way.width;
    if (Math.hypot(start.x - cx, start.z - cz) > 5 || Math.hypot(end.x - cx, end.z - cz) > 5) continue;
-   const origin = vertex(center);
+   const origin = vertex(center, 0, raised);
    paving.breakPath();
    let prev = start,
     along = 0;
@@ -363,9 +370,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     const rim =
      start.rim !== undefined || end.rim !== undefined ? u * surface(start) + t * surface(end) - 0.115 : undefined;
     const p = {x, z, nx: u * start.nx + t * end.nx, nz: u * start.nz + t * end.nz, d: along, rim};
-    const k = vertex(p);
+    const k = vertex(p, 0, raised);
     if (j) indices.push(origin, k, k - 1);
-    curb(p, u * a.way.walk + t * b.way.walk);
+    curb(p, Math.max(0.1, u * a.way.walk + t * b.way.walk));
     prev = p;
    }
   }
@@ -390,6 +397,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    breaks.add(6);
    w.cuts[1].push([0, 6]);
   }
+  // The bank above Maujobia creases between two sections here.
+  if (road.id === 44680663) breaks.add(321);
   const inLane = (d: number) => !!w.lanes?.some(([a, b]) => d > a && d < b);
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
