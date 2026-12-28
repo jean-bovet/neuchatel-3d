@@ -2007,10 +2007,10 @@ that level, on an abutment closed 3 m into the span. The arch of the deck stays
 approximate. It clears the rails by 7.1 m. Rue des Fahys over its last 13 m and the
 paths beside the deck (1314736903 and 1482453365) keep the surveyed level on a
 `rim` too. The bank below them keeps the coarse ground. Their last levels are
-eased, by up to 0.22 m, to meet the dropped kerbs of the crossings and the deck.
-The western path rises to within 7 cm of the pavement of the deck. The eastern
-one overlaps the asphalt of the deck by up to 0.9 m, so it stays under it and
-leaves a kerb of 15 cm. `raisedWalks.ts` sinks the coping of both paths under the
+eased, by up to 0.19 m, to meet the dropped kerbs of the crossings and the deck.
+The western path rises to within 11 cm of the pavement of the deck, but does not
+reach its inner 0.7 m, where a kerb of 17 cm stays. The eastern one overlaps the
+asphalt of the deck by up to 0.9 m, so it stays under it and leaves a kerb of 15 cm. `raisedWalks.ts` sinks the coping of both paths under the
 paving where they open on to the street pavement, and widens it to a slab over a
 hole behind the rounded corner. The shape of this paving is approximate. The
 crossing pieces 1443063593 and 1443063594 lie under the deck and the asphalt. The
