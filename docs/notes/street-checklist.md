@@ -30,7 +30,7 @@ also extend beyond the extract.
 - [ ] Avenue Beauregard · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [x] Avenue DuPeyrou · 2000 Neuchâtel · 1 mapped · Raised the lane beside the garden.
 - [x] Avenue Edouard-Dubois · 2000 Neuchâtel · 3 mapped · Levelled the lower hillside and the upper avenue.
-- [x] Avenue Fornachon · 2034 Peseux · 2 mapped · Matched the approach at the pedestrian crossing. Ended the road cleanly at the edge of the model, where its last 4 m had sunk into the ground. Drew the 12 aisles of the car park up to Rue Jämes-Paris. The corner near (−2983, 562) lies up to 0.9 m too low. Drew the drive to the north (42098317), 60 m, on its mapped line, up to about 2 m east of the real one. It covers part of one centre dash.
+- [x] Avenue Fornachon · 2034 Peseux · 2 mapped · Matched the approach at the pedestrian crossing. Ended the road cleanly at the edge of the model, where its last 4 m had sunk into the ground. Drew the 12 aisles of the car park up to Rue Jämes-Paris. Raised the south-west corner near (−2983, 562) by up to 0.9 m to its surveyed level. The ground between it and the edge of the model stays too low. Drew the drive to the north (42098317), 60 m, on its mapped line, about 1 m east of the real one. It covers part of one centre dash.
 - [x] Avenue Jean-Jacques-Rousseau · 2000 Neuchâtel · 1 mapped · Cleared the approach near the garden.
 - [ ] Avenue Soguel · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Avenue de Bellevaux · 2000 Neuchâtel · 2 mapped · Followed the survey along the whole avenue.
