@@ -1,4 +1,5 @@
 [
+ {"id":"combespeseux","area":"town","name":"Rue des Combes, Peseux","eye":[-2641.3,114.5,201.5],"target":[-2647,111,174.1],"fov":55,"hour":14},
  {"id":"belleroche","area":"town","name":"Chemin de Belleroche","eye":[1162,60,-962],"target":[1138,47,-957],"fov":55,"hour":14},
  {"id":"acacias","area":"town","name":"Rue des Acacias","eye":[-626.4,201.5,-1106],"target":[-650.2,197.5,-1094],"fov":55,"hour":14},
  {"id":"pierreamazel","area":"town","name":"Rue de la Pierre-à-Mazel","eye":[1141.2,8.9,-575.6],"target":[1115.7,5.2,-564],"fov":50,"hour":14},

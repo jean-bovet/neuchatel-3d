@@ -1,5 +1,6 @@
 import {cityJson} from './cityData';
 import {graded, hasWall, indexGrades} from '../ground/streetGrades';
+import {besideTrack, trackFacet, trackSquare} from '../ground/chansonsTrack';
 import {seyonGrades} from '../roads/seyon';
 import {annexBed, channelBed, channelInset} from '../places/serrieresGrade';
 export const ORIGIN = [2561200, 1204500, 429] as const;
@@ -97,7 +98,10 @@ export function outerHeight(g: Geography, x: number, z: number, rendered: boolea
  const at = (d: number) => {
   const u = across ? x + d : x,
    v = across ? z : z + d;
-  return graded(u, v, sampleGrid(g.terrain, u, v, rendered));
+  const h = trackSquare(u, v)
+   ? trackFacet(u, v, (x, z) => sampleGrid(g.terrain, x, z, rendered))
+   : sampleGrid(g.terrain, u, v, rendered);
+  return besideTrack(u, v) ? h : graded(u, v, h);
  };
  if (across && (z - 10) % 20) return at(0);
  const u = across ? 0 : 1,
