@@ -1363,6 +1363,15 @@ apart in height. They carry the survey at their vertices as a `rim`
 level of the lane there; 39752835 over its first two), which holds each
 lane level across the same 1 m offset of the wall between them.
 
+Four surveyed roads meet a painted neighbourhood sheet away from any junction:
+Rue de Pain-Blanc (35536365), Chemin de Chantemerle (35567627), the unnamed
+road east of Bellevaux (35966961) and, twice, Chemin de Bel-Air (33487161).
+The network draws them 18 cm above the ground or their survey, the sheet
+1.7 cm above its ground, which left a step of 16 to 22 cm. `sheetJoins` in
+`network.ts` starts them 3 cm above the drawn ground, 3 m inside the sheet,
+and reaches the full height 5 m outside it. The transition is an
+approximation, not a surveyed profile. Stored survey heights are unchanged.
+
 Rue de l'Evole (40705398) and its two pavements run level along the top of
 a wall, and the ground beside the lake drops up to 7 m within 2 m of the
 edge. The grade of the lake pavement (1541266534) had sampled that drop, so

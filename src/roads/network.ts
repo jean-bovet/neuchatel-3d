@@ -56,6 +56,16 @@ function tunnelApproach(road: Road) {
  return road;
 }
 
+// Surveyed roads that step down 16 to 22 cm onto a painted sheet, clear of any
+// junction, with the southern limit of the easing. The south end of Chemin de
+// Bel-Air (33487161) meets the sheet inside a junction and keeps its height.
+const sheetJoins = new Map([
+ [35536365, Infinity], // Rue de Pain-Blanc
+ [35567627, Infinity], // Chemin de Chantemerle
+ [35966961, Infinity], // East of Bellevaux
+ [33487161, -980]
+]);
+
 type Arm = {angle: number; way: Way; at: number; dir: number};
 type Way = {
  road: Road;
@@ -481,6 +491,18 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   if (road.id === 51870994) for (let d = 1; d <= 15; d++) breaks.add(dist.at(-1)! - d);
   const bank = sampleBridgeBank(road.id!, dist.at(-1)!, breaks);
   const samples = [...breaks].sort((a, b) => a - b).map(d => station(w, d));
+  const south = sheetJoins.get(road.id!);
+  if (south !== undefined && road.rim?.length === road.points.length)
+   for (const p of samples) {
+    if (p.z > south) continue;
+    const ease = Math.min(1, Math.max(...(g.districts ?? []).map(t => (toEdge(t, p.x, p.z) + 5) / 8)));
+    if (ease > 0)
+     for (const q of [p, flank(p, 1), flank(p, -1)]) {
+      q.level = level(q) - 0.115 * ease;
+      q.rim! -= 0.115 * ease;
+      q.ease = ease;
+     }
+   }
   // Across the fork the wider approach meets a straight, raised section
   // without a crown. Extend that same line to both edges of the approach.
   if (road.id === 51870994 && ways.has(36914255)) {
@@ -515,7 +537,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     if (edge <= p.rim + rise) continue;
     const held = Math.min(edge - rise, surface(p) - 0.115 + 0.8, p.rim + 1.5);
     // The centre comes down to the ground again where a painted sheet starts.
-    p.rim = held + (p.rim - held) * (p.ease ?? 0);
+    p.rim = south === undefined ? held + (p.rim - held) * (p.ease ?? 0) : held;
    }
    // Limit the added height from both approaches. Preserve survey
    // grades where the road itself is steeper than this transition.
@@ -527,6 +549,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
       p.rim = Math.max(base[i]!, Math.min(p.rim, q.rim + 0.16 * Math.abs(p.d - q.d)));
     }
    for (const p of samples) if (p.left) p.left.rim = p.right!.rim = p.rim;
+   // The sheet follows its ground, a little below the survey. Let the centre
+   // and both edges come down to that ground with the easing.
+   if (sheetJoins.has(road.id!))
+    for (const p of samples)
+     if (p.ease) for (const q of [p, p.left!, p.right!]) q.rim! -= Math.max(0, surface(q) - level(q)) * p.ease;
   }
   const middle = ridge || (w.width > 2.1 && !(undividedEast.has(road.id!) && noWalkEast.has(road.id!)));
   const usable = (p: Point, q: Point) => q.d - p.d > 0.01 && !excluded(road, (p.x + q.x) / 2, (p.z + q.z) / 2);

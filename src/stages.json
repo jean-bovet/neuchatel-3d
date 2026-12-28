@@ -1,4 +1,5 @@
 [
+ {"id":"belairjoin","area":"town","name":"Chemin de Bel-Air","eye":[1322.1,59.5,-1017.8],"target":[1312.74,56.3,-1012.08],"fov":50,"hour":14},
  {"id":"martenetwall","area":"town","name":"Rue Martenet","eye":[-1586,26.5,727.5],"target":[-1610,20.3,748],"fov":52,"hour":14},
  {"id":"battieux","area":"town","name":"Rue des Battieux","eye":[-2195.72,73.48,624.04],"target":[-2168.79,66.89,653.55],"fov":50,"hour":14},
  {"id":"muletsjunction","area":"wide","name":"Chemin des Mulets","eye":[1899,50,-1338],"target":[1888,46,-1308],"fov":50,"hour":14},
