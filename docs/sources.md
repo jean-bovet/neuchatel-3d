@@ -653,9 +653,18 @@ The car park between Rue Jämes-Paris and Avenue Fornachon (35536183 to 35536186
 1125456534, 1133002235, 1485126886 to 1485126888, 1485126890, 1485126891,
 1485126896) and its delivery lane (1485126892) come from the same extract and
 the same check. They have the usual inferred width of 3.4 m, so the bays between
-the aisles are not paved or marked. All but the lane lie on the existing 20 m
-ground. It is up to 0.9 m too low near (−2983, 562), where three aisles meet,
-and follows the survey elsewhere to within about half a metre.
+the aisles are not paved or marked. Apart from the lane and the south-west
+corner, they lie on the existing 20 m ground, which follows the survey to within
+about half a metre.
+
+That ground is up to 0.95 m too low at the south-west corner, near (−2983, 562),
+where three aisles meet. Aisle 35536184 is graded over its first 14 m and
+1485126896 over its last 12 m, from the same 2021 survey (© swisstopo). Both
+have a 3 m level strip (`shelf`), an approximation that ends 11 cm inside the
+edge of the model. The third aisle (1125456534) runs to the edge and has no
+grade, because its strip would cross it. It climbs 0.3 m from the edge to the
+corner, where the survey climbs 0.1 m. The ground beside it stays up to 1.3 m
+too low against the edge.
 
 The delivery lane runs behind the shop, above the yard of 35536187. The level
 strip of the yard reached under it and lay 1.1 m too low. The lane carries a
@@ -681,8 +690,11 @@ Three small ways come from the same extract: the drive north of Avenue Fornachon
 inside the edge. All have the usual inferred
 widths and lie on the existing 20 m ground, without grades: within 0.4 m of the
 2021 swissALTI3D 2 m tile 2558-1204 on the drive, 0.2 m on the passage and
-0.7 m of tile 2558-1206 on the path (© swisstopo). SWISSIMAGE shows the drive up
-to about 2 m west of its mapped line, which is kept. Trees hide the path there.
+0.7 m of tile 2558-1206 on the path (© swisstopo). Trees hide the path on
+SWISSIMAGE. It shows the asphalt of the drive from about 2.7 m west to 0.7 m
+east of the mapped line, 12 to 30 m from the avenue, where both edges are
+visible. The drive is 3.4 m wide there, as drawn, with its centre about 1 m west
+of the mapped line, which is kept. Trees hide its east edge farther on.
 
 Avenue Fornachon has a point 0.6 m on either side of the drive, within 7 mm of
 its mapped line. They make it straight there: on a slight bend the junction
