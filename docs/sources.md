@@ -1448,7 +1448,9 @@ the steps. The number of steps, their depth and the cheek walls are
 approximations. The steps ways carry `flights` in `geography.json`: the
 segment, the distance of the first riser from its lower end, the tread
 depth, the number of treads, the foot and the riser height, in metres. A
-single flat tread is a landing. The flights stand on the drawn 4 m ground, so
+single flat tread is a landing. A seventh number gives the height of the block
+under a landing, an eighth half its width where it is wider than the treads.
+The flights stand on the drawn 4 m ground, so
 they are up to 0.7 m below the survey at the upper end of the footway and
 0.3 m above it at the bend. The network holds the road 1.0 m above its surveyed
 61.76 m here, to clear the uphill bank, so the last flight climbs 1.1 m
@@ -1525,6 +1527,62 @@ that the 20 m grid blended into the lane, up to 2.7 m too high. The 2.5 m
 cutting grid follows a straight 8.2% grade there, within 10 cm of the
 surveyed centre, level for 5.5 m on either side. It returns to the
 existing bank over 1.5 m. The bank is an approximation of the walls.
+
+Around Vauseyon ten streets carry further grades from the 2021 swissALTI3D
+0.5 m tiles 2559-1204 and 2560-1204 (© swisstopo), medians within 2 m of
+© OpenStreetMap contributors’ centrelines, rounded to 10 cm: Rue du Suchiez
+(43967213 and the start of 1333517363), Rue des Draizes (41993816), Rue de
+Grise-Pierre (36136021), Rue des Parcs (170086731), Rue des Brévards
+(40760697), Chemin des Valangines (36289641), Rue Emer-de-Vattel (43923812),
+Chemin du Chanet (886354097), Avenue Fornachon (31799621) and the cycle path
+of Rue de Beauregard (39383273). The roads with a `rim` stood up to 1.8 m
+above it: the 20 m ground put their uphill kerb too high, and the asphalt had
+been raised to it. The ways that meet or run beside them are graded with them:
+Chemin de la Caille (36136125) from 561 m, the service lane 36288473, the
+footways 1333517361, 1509731622 and 1594701507, and the steps 272466507 and
+1593960814. The level strips (`shelf`) are approximations fitted to the
+pavements and walls beside each street. The footway 1509731622 keeps its
+surveyed level as `rim` over its last 28 m, where the ground came through it;
+elsewhere its `rim` lies 0.5 m below the survey and has no effect. On Chemin
+de Serroue (334752468) the strip is 7 m, so that the bank of Chemin du Soleil
+starts beyond the asphalt.
+
+Next to those streets, from the same tiles: the service lane beside Rue des
+Brévards (48922874) from 187 m, the first 50 m of the path below Chemin des
+Valangines (1534269955), the path 462386101 above Avenue Fornachon and the
+steps 1106327392. The pavement 1333517361 carries a grade beside Rue des
+Draizes from 637 m, on a strip 3 m to each side past the foot of those steps. It then turns
+back on itself beside Rue du Suchiez, its two legs 1.6 to 2.5 m apart and up to
+2.5 m apart in height. The ground follows the lower leg from 690 to 760 m. The
+upper leg keeps its surveyed level as `rim` on a wall, whose face is an
+approximation; elsewhere its `rim` lies 3 m below the survey, or at 60 m, and
+has no effect. Near local x = −1759 both legs come together: two points added
+on its line and their `rim` bring the upper leg down by 8% at most, where it
+ended 0.8 to 0.9 m above the lower one. A `rim` above the ground is therefore
+also drawn inside the finer Vauseyon tile, and Rue du Suchiez no longer raises
+the ground there south of local z = 83.
+
+The link 1154055833 above Chemin des Valangines descends by 46% beside a wall in
+the survey, parallel to the path 1534269955. It has its own `rim` there, with one
+point added on its line, and a width of 1.2 m, an approximation. Rue du Suchiez has a `rim` 10 cm below the survey for the same
+dip.
+
+The foot of the steps 272466507, beside that path, and the steps 92149376 and
+1106327392 carry `flights`. The survey gives the levels of their feet, landings and tops, to
+which 20 cm were added so that the treads clear their bedding. The ground under
+them is graded up to 70 cm lower. The number and depth of the treads and the
+blocks under the landings are approximations. At Avenue Fornachon the first
+flight has five treads and its landing is as deep as two crossing flights allow;
+the path 1410930700 at its foot is level, and the path 462386101 at its top
+starts at the level of the last tread, on a `rim`.
+
+The grade of Rue des Parcs starts at 87.4 m, so that the ground square across
+local x = −1000, the margin of the centre, stays as it was. The last `rim`
+height is 57.9 m instead of 59.4 m: straight between its last two mapped points
+it lifted the street by up to 0.6 m, and the ground now carries it there.
+Up to there the road remains up to 1.7 m above the survey. The first 20 m of
+36136021 lie in the Grise-Pierre insert, which ignores street grades. Where
+it ends, at local x = −1430, the lane still tilts by up to 17%.
 
 At the eastern roundabout of Route des Gouttes d’Or, near local (2715, −1722),
 the 20 m grid stood up to 2.5 m above the survey. The ring, its four arms and
