@@ -1783,8 +1783,8 @@ The 2.9 m ground cannot hold that drop. It keeps the level of Rue Martenet, with
 a strip of 3.2 m (`shelf`), and rises under the lane. The lane keeps its
 surveyed height (`rim`) and the network draws the face of the wall below it.
 The survey shows an open lane 3 to 4.5 m wide and the asphalt of Rue
-Martenet up to the foot of the wall, so the lane is 3.2 m wide from 224 to
-283 m, without pavements, and Rue Martenet has no pavement on that side from
+Martenet up to the foot of the wall, so the lane is 3.2 m wide from 224 m to
+the Port-Roulant sheet, without pavements, and Rue Martenet has no pavement on that side from
 222 m. The first five `rim` heights lie under the ground and change nothing.
 The last two are up to 0.25 m under the survey, to meet the Port-Roulant sheet.
 Above the lane no mapped way carries the level of the gardens. A line 3.6 m

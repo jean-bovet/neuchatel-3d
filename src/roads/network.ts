@@ -567,14 +567,25 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     (road.id === 49508397 && Math.abs(p.x - 557) < 10) ||
     (road.id === 32148543 && Math.abs(p.x + 713) < 8) ||
     (road.id === 1315428528 && Math.abs(p.x + 682) < 9) ||
-    (road.id === 35479273 && Math.abs(p.x - 1070) < 9)
+    (road.id === 35479273 && Math.abs(p.x - 1070) < 9) ||
+    // Rue Martenet beside the end of Chemin-Vieux, which stands 0.4 m higher.
+    (road.id === 44680235 && p.x > -1592)
    ) {
-    const row = (p: Point) => {
+    // The first row on Rue Martenet meets the plain section before it without a gap.
+    const row = (p: Point, plain = false) => {
      const first = positions.length / 3;
-     for (let j = 7; j >= -7; j--) vertex(side(p, j / 7), paint ? -10 + (w.width * j) / 7 : 0, hillside ? lift : 0);
+     for (let j = 7; j >= -7; j--) {
+      const q = side(p, j / 7),
+       t = Math.abs(j) / 7;
+      if (plain) {
+       q.level = surface(p) * (1 - t) + surface(flank(p, j)) * t;
+       q.rim = undefined;
+      }
+      vertex(q, paint ? -10 + (w.width * j) / 7 : 0, hillside ? lift : 0);
+     }
      return first;
     };
-    const a = bankRow < 0 || painted !== paint ? row(p) : bankRow,
+    const a = bankRow < 0 || painted !== paint ? row(p, road.id === 44680235) : bankRow,
      b = row(q);
     for (let j = 0; j < 14; j++) indices.push(a + j, b + j, a + j + 1, b + j, b + j + 1, a + j + 1);
     bankRow = b;
