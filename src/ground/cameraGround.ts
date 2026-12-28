@@ -1,3 +1,4 @@
+import {terraceHeight} from './terraceHeight';
 import type {TerrainGrid} from '../data/geography';
 import {keepArray} from '../rendering/releaseCopies';
 import {stripHeight} from './funicularHill.ts';
@@ -124,7 +125,6 @@ const keeps: Keep[] = [
 ];
 
 const covered = (x: number, y: number, z: number) => tunnelFloor(x, y, z) !== undefined;
-import {terraceHeight} from './hochbergTerraces';
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};

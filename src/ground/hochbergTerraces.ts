@@ -1,3 +1,5 @@
+import {ox, oz, datum, terraceHeight, setTerraceSurfaces} from './terraceHeight';
+export {terraceHeight} from './terraceHeight';
 import * as T from 'three';
 import {sampleGrid, type TerrainGrid} from '../data/geography';
 import type {District} from './district';
@@ -10,39 +12,15 @@ type TerraceSource = {groups: Record<string, MeshSource>; surfaces: number[][][]
 // Actual selected mesh vertices/indices from the supplied Blender milestone,
 // including the original MERGE cafe lawn, M9 and M18 platforms, M7 wall,
 // steps, curbs and fountain. No textures or source-project metadata copied.
-const ox = -173.324,
- oz = -181.286,
- datum = 35;
 let source: TerraceSource | undefined;
 export async function loadHochbergTerraces() {
  const response = await fetch(new URL('./hochberg-terraces.mesh.json', import.meta.url));
  if (!response.ok) throw Error('Hochberg terrace geometry missing');
  source = (await response.json()) as TerraceSource;
+ setTerraceSurfaces(source.surfaces);
  prepareSurfaces();
 }
 const world = (x: number, y: number, z: number) => [x + ox, z + datum, oz - y] as const;
-export function terraceHeight(x: number, z: number) {
- if (!source || x < -136 || x > -80 || z < -184 || z > -157) return;
- const u = x - ox,
-  v = oz - z;
- let height: number | undefined;
- for (const [a, b, c] of source.surfaces) {
-  if (
-   u < Math.min(a[0], b[0], c[0]) - 0.001 ||
-   u > Math.max(a[0], b[0], c[0]) + 0.001 ||
-   v < Math.min(a[1], b[1], c[1]) - 0.001 ||
-   v > Math.max(a[1], b[1], c[1]) + 0.001
-  )
-   continue;
-  const det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
-  if (Math.abs(det) < 1e-7) continue;
-  const s = ((b[1] - c[1]) * (u - c[0]) + (c[0] - b[0]) * (v - c[1])) / det;
-  const t = ((c[1] - a[1]) * (u - c[0]) + (a[0] - c[0]) * (v - c[1])) / det;
-  if (s >= -0.0001 && t >= -0.0001 && s + t <= 1.0001)
-   height = Math.max(height ?? -Infinity, datum + s * a[2] + t * b[2] + (1 - s - t) * c[2]);
- }
- return height;
-}
 // Limit replacement to the original source outlines, not the nearby street.
 export function onHochberg(x: number, z: number) {
  return terraceHeight(x, z) !== undefined;
