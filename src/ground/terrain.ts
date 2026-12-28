@@ -63,6 +63,7 @@ import {slipBank, slipOpening} from '../roads/monruzSlip';
 import {nidOpening} from '../roads/nidRamp';
 import {falaisesOpening as westOpening} from '../roads/falaisesWest';
 import {network, type Audit} from '../roads/network';
+import {cerniaFine, cerniaLift} from '../roads/cerniaPath';
 import {pathStyle} from '../roads/paths';
 import {materHautGap, materHautPath} from '../roads/materHautPath';
 import {nearbyPavements} from '../roads/pavements';
@@ -558,8 +559,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    // triangles every 35 cm along and ~40 cm across, sharing adjacent edges.
    // Retain the four crossfall samples on widened streets. Their 4 m
    // terrain grid needs fewer rows than a steep switchback.
-   // The path west of La Cernia needs them only on the banks of Route de Neuchâtel.
-   const fine = path?.fine || (road.id === 220892596 && (i === 13 || i === 14));
+   const fine = path?.fine || cerniaFine(road.id, i);
    const across = fine ? 4 : 1;
    const steps = Math.ceil(
     length /
@@ -649,7 +649,9 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
         : path || (walking && road.rim)
           ? (known ?? floor(x, z, row ? next : step))
           : sampleHeight(g, x, z);
-      const lift = path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18;
+      const lift =
+       cerniaLift(road.id, x, z) ??
+       (path ? (path.cycle || path.inset ? 0.16 : hasGrade(x, z) ? 0.1 : approach ? 0.04 : 0.08) : 0.18);
       const bed = road.id === 363766834 ? saarsCycle(x, h) : h;
       positions.push(
        x,

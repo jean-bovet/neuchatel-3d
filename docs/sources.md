@@ -1367,7 +1367,9 @@ contributors' lines:
   (374178816) and Rue des Acacias (1379253526) above now have ground at their level.
 - The terrace north of the street: 1152410851, 1152410852 and the steps 1152410850,
   which the grid had up to 6 m too high. The steps drop 2.5 m in their first 6 m and
-  then run level over a hollow 2 m deep in the survey, not drawn. Their first run starts 4 m
+  then run level. On SWISSIMAGE (© swisstopo) the stair opens on to the terrace after
+  about 8 m, and a third flight goes on down between walls, 2.3 m in the survey. The map
+  has no separate way for it and it is not drawn: the level paving covers it. Their first run starts 4 m
   before the mapped line, on the bank above. The footway 1152410849 at their top holds
   its level with a `rim`, and 1152410846 above it has its level from 12 to 62 m.
 - The terrace east of the garage, on a wall 3 to 4 m high: 1152401407, 1152401408 and
@@ -1384,8 +1386,10 @@ contributors' lines:
 - The path west of La Cernia (145774204) from 145 m to its end.
 - The path 220892596 up to 218 m and from 246 m. In between it crosses Route de
   Neuchâtel on a 50% slope and keeps the ground of the road, up to 2.2 m off on
-  the bank below it. Its paving is 16 cm above the ground, sampled every metre and
-  every 35 cm on both banks of the road.
+  the bank below it. That bank drops within 2 m of the asphalt, closer than the 2.9 m
+  ground can follow: each lower profile tried brought the ground through the asphalt
+  or within 1 cm of it. The paving is 16 cm above the ground, sampled every metre and
+  every 35 cm on both banks of the road. Between them it goes under the asphalt.
 - The end of path 108955405 at Route de Chaumont, from 125 m.
 - Route de Fenin (144833466) from 1401 m, at least 9 m from the edge of the model.
 - Chemin des Prises (307761807) from 83 m to its end. The mapped line runs on the
