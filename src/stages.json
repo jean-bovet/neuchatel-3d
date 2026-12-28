@@ -307,6 +307,7 @@
  {"id":"escargot","area":"town","name":"Place de l’Escargot","eye":[-2120,101,112],"target":[-2138,97,122],"fov":50,"hour":14},
  {"id":"portserrieres","area":"town","name":"Port de Serrières · Sentier","eye":[-1968,16,1009],"target":[-1958,11.5,996],"fov":55,"hour":13},
  {"id":"ruechampreveyres","area":"town","name":"Rue de Champréveyres","eye":[2986,26.5,-1997.5],"target":[2950,21,-1980],"fov":60,"hour":13},
+ {"id":"serrierespath","area":"town","name":"Port de Serrières · Sentier haut","eye":[-1838,14,1056],"target":[-1848,9.6,1049],"fov":55,"hour":13},
  {"id":"draizes","area":"wide","name":"Rue des Draizes","eye":[-2318,105.5,180],"target":[-2290,100.5,168],"fov":50,"hour":14},
  {"id":"bourgogne","area":"town","name":"Rue de Bourgogne","eye":[-2181,123,-37],"target":[-2212,112.5,-19],"fov":50,"hour":14},
  {"id":"grandruepeseux","area":"wide","name":"Grand’Rue, Peseux","eye":[-2984,121.3,315],"target":[-2948,112.2,290],"fov":60,"hour":14},

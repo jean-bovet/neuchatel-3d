@@ -188,6 +188,29 @@ test('the park, its paths and the tram keep their own ground', () => {
  }
 });
 
+test('the path above the passage follows the survey and leaves the A5 portal alone', () => {
+ const points = way(464078814),
+  heights = [];
+ let along = 0;
+ for (let i = 1; i < points.length; i++) {
+  const line = frame(points[i - 1], points[i]);
+  for (let s = 0; s < line.l; s += 0.5) heights.push([along + s, ground.height(...line.at(s))]);
+  along += line.l;
+ }
+ const at = d => heights.find(([s]) => s >= d)[1];
+ // swissALTI3D, metres above the local origin, up to the steps.
+ for (const [d, survey] of [
+  [80.5, 9.1],
+  [88.3, 9.6],
+  [97.9, 10.1]
+ ])
+  assert.ok(Math.abs(at(d) - survey) < 0.2, `${at(d)} at ${d} m`);
+ // It dropped at 45% beside the steps.
+ for (let d = 76; d < 114; d++) assert.ok(Math.abs(at(d + 2) - at(d)) / 2 < 0.29, `slope at ${d} m`);
+ // A higher bank here would stretch the green face over the portal.
+ for (let z = 1024; z <= 1031; z++) assert.ok(ground.height(-1858.58, z) < 7.4, `bank at ${z}`);
+});
+
 test('the lining and its second skin face the walker', () => {
  for (const [a, b, c] of lining) {
   const e = b.map((v, i) => v - a[i]),

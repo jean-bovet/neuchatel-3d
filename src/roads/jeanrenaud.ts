@@ -89,16 +89,18 @@ const ledge = (x: number) => 12.82 + 0.5 * Math.max(0, Math.min(1, (west - 8 - x
 // Carry the path and its spur to the steps over the projecting returns,
 // above the terrain lowered for the carriageway. The path comes down to the
 // asphalt over its last 3 m, at the car park of Chaussée Isabelle-de-Charrière.
-export function jeanrenaudPath(id: number | undefined, x: number, y: number) {
+export function jeanrenaudPath(id: number | undefined, x: number, y: number, z = 0) {
  if (id === 1125456843) {
   if (x < -1998.4) return y - 0.12 * Math.min(1, (-1998.4 - x) / 3);
   if (x >= west - 14 && x <= west + 2) return Math.max(y, ledge(x));
  }
  if (id === 553052867 && x > east - 1.5) return Math.max(y, 9.67);
- // Two crests stand between the edges of a path, where no point reads them:
- // on the way to the harbour steps and at the top of the steps above the passage.
+ // Crests stand between the edges of a path, where no point reads them: on the
+ // way to the harbour steps, at the top of the steps above the passage and
+ // twice on the spur to Rue Guillaume-Farel.
  if (id === 553052865 && x < -1868 && x > -1873) return y + 0.12;
  if (id === 464078814 && x > -1848.2) return Math.max(y, 9.95);
+ if (id === 553052871) return y + (z > 971 && z < 978 ? 0.09 : z > 988 && z < 992 ? 0.05 : 0);
  return y;
 }
 
