@@ -9,7 +9,7 @@ test('single leaves and fine forks go to the crowns around the camera, nearest f
   optimizeDeps: {noDiscovery: true}
  });
  try {
-  const {nearCrowns, districtPlanting} = await server.ssrLoadModule('/src/ground/district.ts');
+  const {nearCrowns, sparseCrowns, districtPlanting} = await server.ssrLoadModule('/src/ground/district.ts');
   const eye = {x: 0, y: 10, z: 0};
   // Two patches of crowns, each row [x, y, z, ...rows of leaves and forks].
   const patches = [
@@ -55,6 +55,44 @@ test('single leaves and fine forks go to the crowns around the camera, nearest f
   assert.equal(kept[0][2], 1);
   assert.deepEqual([kept[6][2], kept[7][2]], [1, 0.5]);
   assert.ok(kept.every(([, , share], i) => !i || share <= kept[i - 1][2]));
+
+  // Farther crowns show sparse leaves: none where the complete leaves are
+  // whole, all of them from 80 m to 150 m, none again from 175 m.
+  const row = [10, 59, 70, 80, 120, 150, 162.5, 174, 176].map(z => [0, 10, z]);
+  const sparse = (crowns, nearLimit = 64, limit = 56) => sparseCrowns(crowns, eye, 60, 80, 150, 175, nearLimit, limit);
+  const far = sparse([row]);
+  assert.deepEqual(
+   far.map(([, index]) => index),
+   [2, 3, 4, 5, 6, 7]
+  );
+  assert.deepEqual(
+   far.slice(0, 5).map(([, , share]) => share),
+   [0.5, 1, 1, 1, 0.5]
+  );
+  assert.ok(far[5][2] > 0 && far[5][2] < 0.01);
+  // Hand-over: at every distance the two sets add up to one whole crown.
+  for (let z = 55; z < 85; z += 2.5) {
+   const one = [[[0, 10, z]]];
+   const complete = nearCrowns(one, eye, 60, 80, 64)[0]?.[2] ?? 0,
+    thin = sparse(one)[0]?.[2] ?? 0;
+   assert.ok(Math.abs(complete + thin - 1) < 1e-9, 'at ' + z + ' m');
+  }
+  // It still holds where a dense stand has pulled the complete leaves in.
+  for (const [, index, share] of kept) {
+   const thin = sparseCrowns(stand, eye, 60, 80, 150, 175, 8, 56).find(crown => crown[1] === index)?.[2] ?? 0;
+   assert.ok(Math.abs(share + thin - 1) < 1e-9);
+  }
+  // Above the allowed number the far end comes closer, and the last crown
+  // kept is already small, so none appears at once.
+  const avenue = [Array.from({length: 30}, (_, i) => [0, 10, 85 + 3 * i])];
+  const capped = sparse(avenue, 64, 10);
+  assert.deepEqual(
+   capped.map(([, index]) => index),
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  );
+  assert.equal(capped[0][2], 1);
+  assert.ok(capped[9][2] < 0.1);
+  assert.ok(capped.every(([, , share], i) => !i || share <= capped[i - 1][2]));
 
   // Every planted tree records its centre and its own rows of leaves and forks.
   const g = {hill: {minX: 0, minZ: 0, width: 90, depth: 90, rows: 2, columns: 2, heights: [430, 430, 430, 430]}};

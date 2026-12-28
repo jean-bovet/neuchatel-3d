@@ -8,6 +8,10 @@ import {lanterns, lampsOn} from '../rendering/hillLight';
 import {glazing} from '../buildings/glazing';
 import {FruitPlanting, petalCorolla} from './plantDetails';
 import {terraceHeight, terraceFlowers} from './hochbergTerraces';
+import {phone} from '../app/phone';
+
+// Leaves kept in a cluster of the sparse tier, out of 230.
+const sparseLeaves = 46;
 
 interface Chart {
  n: [number, number];
@@ -291,6 +295,45 @@ export function nearCrowns(
   .map(([patch, row, distance]) => [patch, row, 1 - THREE.MathUtils.smoothstep(distance, inner, reach)]);
 }
 
+/** The crowns beyond those, which show a sparse set of larger leaves, nearest
+ * first, as [patch, row, share]. Their share rises from 0 to 1 exactly where
+ * the complete leaves of `nearCrowns` shrink (`full` to `none`, or the nearer
+ * ranges it uses above `nearLimit` crowns), stays 1 up to `fade` and falls to
+ * 0 at `end`. Above `limit` crowns the far ranges shrink to the nearest ones. */
+export function sparseCrowns(
+ patches: number[][][],
+ eye: {x: number; y: number; z: number},
+ full: number,
+ none: number,
+ fade: number,
+ end: number,
+ nearLimit: number,
+ limit: number
+) {
+ const found: number[][] = [];
+ patches.forEach((crowns, patch) =>
+  crowns.forEach(([x, y, z], row) => {
+   const distance = Math.hypot(x - eye.x, y - eye.y, z - eye.z);
+   if (distance < end) found.push([patch, row, distance]);
+  })
+ );
+ found.sort((a, b) => a[2] - b[2]);
+ const near = found.filter(crown => crown[2] < none).length;
+ const reach = near > nearLimit ? found[nearLimit][2] : none,
+  inner = (full * reach) / none;
+ const beyond = found.filter(crown => crown[2] > inner);
+ const last = beyond.length > limit ? beyond[limit][2] : end,
+  from = (fade * last) / end;
+ const {smoothstep} = THREE.MathUtils;
+ return beyond
+  .slice(0, limit)
+  .map(([patch, row, distance]) => [
+   patch,
+   row,
+   smoothstep(distance, inner, reach) * (1 - smoothstep(distance, from, last))
+  ]);
+}
+
 export function plantDistrict(data: District, g: Geography, group: THREE.Object3D) {
  const {cells, flowers, springBlooms, fruit, emitters} = districtPlanting(data, g);
  (group.userData.leafEmitters ??= []).push(...emitters);
@@ -333,17 +376,26 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
  // them for the crowns around the camera only: complete up to 60 m, then
  // shrinking to nothing at 80 m. Each patch keeps its full set for maximum
  // detail and, for the forks, for the bare season.
+ // Farther out, to 175 m, a crown keeps one leaf in five, each enlarged to
+ // cover the same area: the light speckle of the leaves at a fifth of the
+ // triangles. It grows in exactly where the complete leaves shrink.
  const nearLimit = 64,
   fullRange = 60,
   noRange = 80,
+  sparseLimit = 56,
+  sparseFade = phone ? 110 : 150,
+  sparseEnd = phone ? 130 : 175,
   timberColor = new THREE.Color(0x76604a);
+ const sparseGeometry = createIndividualLeaves(sparseLeaves, 0.061 * Math.sqrt(230 / sparseLeaves));
  const rows = (first: number, last: number) =>
   Math.max(1, ...patches.flatMap(patch => patch.crowns.map(crown => crown[last] - crown[first])));
  const nearBlades = new THREE.InstancedMesh(bladeGeometry, bladeMaterial, nearLimit * rows(3, 4));
+ const sparseBlades = new THREE.InstancedMesh(sparseGeometry, bladeMaterial, sparseLimit * rows(3, 4));
  const nearTwigs = new THREE.InstancedMesh(limbs, bark, nearLimit * rows(5, 6));
  nearBlades.name = 'Near leaf blades';
+ sparseBlades.name = 'Sparse leaf blades';
  nearTwigs.name = 'Near fine forks';
- for (const mesh of [nearBlades, nearTwigs]) {
+ for (const mesh of [nearBlades, sparseBlades, nearTwigs]) {
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   // The forks keep the colour of the limbs. Each leaf cluster copies its own.
   for (let i = 0; i < mesh.count; i++) mesh.setColorAt(i, timberColor);
@@ -354,7 +406,18 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
  }
  nearTwigs.castShadow = true;
  nearBlades.instanceColor!.setUsage(THREE.DynamicDrawUsage);
- group.add(nearBlades, nearTwigs);
+ sparseBlades.instanceColor!.setUsage(THREE.DynamicDrawUsage);
+ group.add(nearBlades, sparseBlades, nearTwigs);
+ // Copy a crown's clusters of leaves, shrunk about their own centres.
+ function copyLeaves(to: THREE.InstancedMesh, at: number, patch: number, row: number, share: number) {
+  const {individual, crowns} = patches[patch];
+  for (let i = crowns[row][3]; i < crowns[row][4]; i++, at++) {
+   for (let k = 0; k < 16; k++)
+    to.instanceMatrix.array[at * 16 + k] = individual.instanceMatrix.array[i * 16 + k] * (k < 12 ? share : 1);
+   for (let k = 0; k < 3; k++) to.instanceColor!.array[at * 3 + k] = individual.instanceColor!.array[i * 3 + k];
+  }
+  return at;
+ }
  const refreshed = new V();
  let shown = '';
  function showNear(camera: THREE.PerspectiveCamera, scale: number, leafy: boolean) {
@@ -364,27 +427,18 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   shown = state;
   refreshed.copy(camera.position);
   let leaves = 0,
+   sparse = 0,
    forks = 0;
-  const near = leafy
-   ? nearCrowns(
-      patches.map(patch => patch.crowns),
-      camera.position,
-      fullRange / scale,
-      noRange / scale,
-      nearLimit
-     )
-   : [];
+  const all = patches.map(patch => patch.crowns),
+   [full, none, fade, end] = [fullRange, noRange, sparseFade, sparseEnd].map(range => range / scale);
+  const near = leafy ? nearCrowns(all, camera.position, full, none, nearLimit) : [];
+  if (leafy)
+   for (const [patch, row, share] of sparseCrowns(all, camera.position, full, none, fade, end, nearLimit, sparseLimit))
+    sparse = copyLeaves(sparseBlades, sparse, patch, row, share);
   for (const [patch, row, share] of near) {
-   const {individual, branches, coarse, crowns} = patches[patch];
-   const [, , , firstBlade, lastBlade, firstTwig, lastTwig] = crowns[row];
-   for (let i = firstBlade; i < lastBlade; i++, leaves++) {
-    const to = nearBlades.instanceMatrix.array,
-     from = individual.instanceMatrix.array;
-    // Shrink each cluster of leaves about its own centre.
-    for (let k = 0; k < 16; k++) to[leaves * 16 + k] = from[i * 16 + k] * (k < 12 ? share : 1);
-    for (let k = 0; k < 3; k++)
-     nearBlades.instanceColor!.array[leaves * 3 + k] = individual.instanceColor!.array[i * 3 + k];
-   }
+   const {branches, coarse, crowns} = patches[patch];
+   const [, , , , , firstTwig, lastTwig] = crowns[row];
+   leaves = copyLeaves(nearBlades, leaves, patch, row, share);
    for (let i = coarse + firstTwig; i < coarse + lastTwig; i++, forks++) {
     const to = nearTwigs.instanceMatrix.array,
      from = branches.instanceMatrix.array;
@@ -394,12 +448,13 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   }
   for (const [mesh, count] of [
    [nearBlades, leaves],
+   [sparseBlades, sparse],
    [nearTwigs, forks]
   ] as const) {
    mesh.count = count;
    mesh.visible = count > 0;
    if (!count) continue;
-   for (const attribute of mesh === nearBlades ? [mesh.instanceMatrix, mesh.instanceColor!] : [mesh.instanceMatrix]) {
+   for (const attribute of mesh === nearTwigs ? [mesh.instanceMatrix] : [mesh.instanceMatrix, mesh.instanceColor!]) {
     attribute.clearUpdateRanges();
     attribute.addUpdateRange(0, count * attribute.itemSize);
     attribute.needsUpdate = true;
