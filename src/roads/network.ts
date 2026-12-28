@@ -5,6 +5,7 @@ import {roadOffsets} from '../ground/terrain';
 import {Pavements} from './pavements';
 import {citySteps} from './citySteps';
 import {retaining} from './retaining';
+import {walkBanks} from './raisedWalks';
 import {crossingRamp} from './crossings';
 import {centreKerbs} from './centreKerbs';
 import {centreGaps, centreApproach, onPourtalesSheet, centreSetbacks} from './centralRoads';
@@ -593,6 +594,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  }
  eastKerbs(g, paving, ways);
  centreKerbs(paving, ground);
+ walkBanks(g, ground, banks);
  for (let i = 0; i < banks.length; i++) {
   if (!(i % 2)) paving.breakPath();
   const [x, z, h, d, n, m, drop] = banks[i];
