@@ -58,7 +58,7 @@ function tunnelApproach(road: Road) {
 
 // Surveyed roads that step down 16 to 22 cm onto a painted sheet, clear of any
 // junction, with the southern limit of the easing. The south end of Chemin de
-// Bel-Air (33487161) meets the sheet inside a junction and keeps its height.
+// Bel-Air (33487161) meets the sheet inside a junction, eased in `joins`.
 const sheetJoins = new Map([
  [35536365, Infinity], // Rue de Pain-Blanc
  [35567627, Infinity], // Chemin de Chantemerle
@@ -132,8 +132,18 @@ function sample(w: Way, d: number): Point {
 // kerbs level with its own, and climb to the height of the network over 8 m.
 const joins: Record<string, number[]> = {
  roulant: [40705398, 30573024, 44680234, 44680235, 1593990708, 374018698],
- serrieres: [157637741, 157637743, 158080365, 35535518]
+ serrieres: [157637741, 157637743, 158080365, 35535518],
+ bellevaux: [33487161, 39727171, 1589223028]
 };
+// Rue des Battieux is the network's own again above the Tivoli bridge. The
+// join of Rue des Troncs in Peseux, on the far side of the sheet, stays as it is.
+// At Bellevaux only the junction of Bel-Air with the west end of the avenue is
+// eased here: the avenue's other joins stay as they are.
+const apart = (id: number, p: Point) =>
+ (id === 157637741 && p.z > 800) ||
+ (id === 157637743 && p.x < -2100) ||
+ (id === 33487161 && p.z <= -980) ||
+ (id === 39727171 && p.x > 1330);
 
 function side(p: Point, s: number): Point {
  return {
@@ -263,9 +273,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  const station = (w: Way, d: number) => {
   const p = sample(w, d),
    t = g.districts?.find(t => joins[t.name]?.includes(w.road.id!));
-  // Rue des Battieux is the network's own again above the Tivoli bridge. The
-  // join of Rue des Troncs in Peseux, on the far side of the sheet, stays as it is.
-  if (t && !(w.road.id === 157637741 && p.z > 800) && !(w.road.id === 157637743 && p.x < -2100)) {
+  if (t && !apart(w.road.id!, p)) {
    // The drive beside Rue de Tivoli takes 4 m: the ground outside comes closer to it.
    const run = w.road.id === 1593990708 ? 4 : 8;
    p.ease = Math.max(0, Math.min(1, (toEdge(t, p.x, p.z) - 3) / run + 1));
@@ -277,6 +285,12 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  const surface = (p: Point) => {
   const h = p.deck ? y(p.x, p.z, p.deck) : level(p);
   return p.rim === undefined ? h : h + Math.max(0, p.rim + 0.115 - h) * (p.taper ?? 1);
+ };
+ // A sheet follows its ground, a little below the survey. Let a surveyed road
+ // come down to that ground with the easing.
+ const settle = (w: Way, p: Point) => {
+  if (p.ease && p.rim !== undefined && sheetJoins.has(w.road.id!)) p.rim -= Math.max(0, surface(p) - level(p)) * p.ease;
+  return p;
  };
  function vertex(p: Point, stripe = 0, lift = 0) {
   const i = positions.length / 3;
@@ -313,14 +327,14 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const end = Math.max(0, Math.min(w.dist.at(-1)!, at + dir * length));
   w.cuts[s * dir > 0 ? 1 : 0].push([Math.min(at, end), Math.max(at, end)]);
   w.breaks.add(end);
-  return side(station(w, end), s * dir);
+  return settle(w, side(station(w, end), s * dir));
  }
  // Sort the arms around a shared node. Each adjacent pair contributes
  // one rounded corner, never a strip of pavement across the junction.
  for (const [key, arms] of nodes) {
   if (!arms.length) continue;
   const first = arms[0],
-   center = station(first.way, first.at);
+   center = settle(first.way, station(first.way, first.at));
   if (excluded(first.way.road, center.x, center.z)) continue;
   // The Stand footpath continues straight from the end of the service
   // lane. A junction setback here leaves 1.7 m of grass between them.
@@ -549,11 +563,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
       p.rim = Math.max(base[i]!, Math.min(p.rim, q.rim + 0.16 * Math.abs(p.d - q.d)));
     }
    for (const p of samples) if (p.left) p.left.rim = p.right!.rim = p.rim;
-   // The sheet follows its ground, a little below the survey. Let the centre
-   // and both edges come down to that ground with the easing.
-   if (sheetJoins.has(road.id!))
-    for (const p of samples)
-     if (p.ease) for (const q of [p, p.left!, p.right!]) q.rim! -= Math.max(0, surface(q) - level(q)) * p.ease;
+   for (const p of samples) if (p.ease) for (const q of [p, flank(p, 1), flank(p, -1)]) settle(w, q);
   }
   const middle = ridge || (w.width > 2.1 && !(undividedEast.has(road.id!) && noWalkEast.has(road.id!)));
   const usable = (p: Point, q: Point) => q.d - p.d > 0.01 && !excluded(road, (p.x + q.x) / 2, (p.z + q.z) / 2);

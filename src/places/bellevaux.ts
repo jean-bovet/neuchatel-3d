@@ -635,6 +635,12 @@ function markings(ctx: CanvasRenderingContext2D, {name, streets, openings, bound
  for (let i = 0; i < 8; i++) ctx.fillRect((i - 3.5) * 1.65 - 0.12, -2.85, 0.24, 5.7);
 }
 
+// The kerbs climb over 3 m from the edge of the sheet. Chemin de Chantemerle and
+// the south end of Chemin de Bel-Air leave at a slant, where the kerb outside
+// stops 1.1 m past the edge on one side: be at full height under its end.
+export const kerbEntry = (x: number, z: number) =>
+ Math.hypot(x - 1562.4, z + 1107.1) < 6 || Math.hypot(x - 1312.8, z + 925.9) < 6 ? 1.1 : 3;
+
 // Trace the union once, including closed blocks. Keep asphalt on the right
 // so the same outward normal works on both sides and around traffic islands.
 function sidewalks({tile, streets, openings, name, bounds}: Plan, ctx: CanvasRenderingContext2D) {
@@ -736,7 +742,7 @@ function sidewalks({tile, streets, openings, name, bounds}: Plan, ctx: CanvasRen
    if (i) along += Math.hypot(x - loop[i - 2][0], z - loop[i - 2][1]);
    const cut = (s: number) =>
     drive[Math.floor((z + nz * s - north) * scale) * w + Math.floor((x + nx * s - left) * scale)];
-   let ramp = Math.min(crossingRamp(x, z), edge / 3);
+   let ramp = Math.min(crossingRamp(x, z), edge / kerbEntry(x, z));
    if (name === 'roulant')
     for (const [cx, cz, a] of ramps) {
      if (Math.hypot(x - cx, z - cz) < 5.5) {
