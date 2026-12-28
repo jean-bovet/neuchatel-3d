@@ -661,10 +661,10 @@ Gabriel (35474168), and the drives and steps 36288470, 41993855, 193383054,
 The upper lane of Chemin des Prises (803029215, 93 m) is drawn from the same
 extract, as mapped, from Chemin de Trembley to the paved yard in front of the
 garage, where the mapped way ends. SWISSIMAGE (© swisstopo) shows the yard and
-parts of the lane between the trees. The existing ground lay up to 1.2 m below
+parts of the lane between the trees. The existing ground lay up to 1 m below
 the 2021 survey there. The lane is graded over its whole length from the
-swissALTI3D 2 m tiles 2558-1204 and 2558-1206 (© swisstopo), 638.6 m LN02 at the
-top and 628.3 m at the end. Its centre heights (`rim`) sit 14 cm under that grade,
+swissALTI3D 2 m tile 2558-1204 (© swisstopo), 638.6 m LN02 at the top and
+628.5 m at the end. Its centre heights (`rim`) sit 14 cm under that grade,
 20 cm at one point of the bend, which keeps the asphalt clear of the 2.9 m grid
 and draws no wall where the survey shows none. The bend passes 5.3 m from the edge
 of the ground. A graded leg whose reach (its level strip plus 3.5 m) crosses
