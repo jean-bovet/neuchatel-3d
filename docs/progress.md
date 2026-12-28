@@ -4,9 +4,9 @@ Written by a script on 28 December 2026 from the street checklist, the GitHub is
 
 | | |
 | --- | --- |
-| Streets, places and areas checked | **241 of 339** in the model · ███████░░░ 71% |
+| Streets, places and areas checked | **242 of 339** in the model · ███████░░░ 71% |
 | Issues | **71 open**, 80 closed |
-| Improvements shipped | **144** on the What's new page |
+| Improvements shipped | **145** on the What's new page |
 
 ## Open work
 
@@ -105,26 +105,25 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 | Locality | Checked | Still to review | Not in the model | Progress |
 | --- | ---: | ---: | ---: | --- |
 | Neuchâtel | 206 | 75 | 9 | ███████░░░ 73% |
-| Peseux | 31 | 2 | 16 | █████████░ 94% |
+| Peseux | 32 | 1 | 16 | ██████████ 97% |
 | Corcelles NE | 0 | 4 | 44 | ░░░░░░░░░░ 0% |
 | Cormondrèche | 0 | 2 | 17 | ░░░░░░░░░░ 0% |
 | Chaumont | 1 | 4 | 12 | ██░░░░░░░░ 20% |
 | Valangin | 2 | 11 | 4 | ██░░░░░░░░ 15% |
 | Hauterive NE | 1 | 0 | 0 | ██████████ 100% |
 | Montmollin | 0 | 0 | 1 | ░░░░░░░░░░ 0% |
-| **All** | 241 | 98 | 103 | ███████░░░ 71% |
+| **All** | 242 | 97 | 103 | ███████░░░ 71% |
 
 “Not in the model” means the viewer has no road of that name: the street lies outside the model or its name needs checking. The progress bar leaves those out.
 
 <details>
-<summary>Started, not finished (50)</summary>
+<summary>Started, not finished (49)</summary>
 
 - **Avenue de la Gare** (Neuchâtel): Checked the crossing and uphill bend. Review side streets at the station. Adjusted the Sablons markings.
 - **Avenue des Alpes** (Neuchâtel): Followed the survey west of the centre. The last 130 m towards it are up to 2.1 m off.
 - **Avenue du Premier-Mars** (Neuchâtel): Checked the central crossing and median. Split the western zebra at Pierre-à-Mazel and painted the splitter outline. Check the full-width refuge and outer junctions.
 - **Chemin des Pavés** (Neuchâtel): Improved the steep approach. Review the remaining cross slope.
 - **Chemin des Pavés** (Peseux): The street is outside the model, about 50 m west of its edge. The last 19 m of a private parking aisle (35474174) lie inside, on a bank at the edge, and are not drawn. The three mapped ways are the street of the same name in Neuchâtel.
-- **Chemin des Prises** (Peseux): Adjusted the slope near Rouillères. The upper lane from Chemin de Trembley (803029215, 93 m) is not drawn: it needs a surveyed grade and room in the triangle limit.
 - **Croix-du-Marché** (Neuchâtel): Inside the model, in the centre at local (24, −149). No road carries the name: it is the crossing of Rue de l'Hôpital and Rue du Seyon, drawn as those two streets.
 - **Escalier du Château** (Neuchâtel): Checked part of the lower approach. Verify the upper return and both landings.
 - **Faubourg du Lac** (Neuchâtel): Adjusted the Orangerie crossing and aligned Vaucher with its footway. Verify the Vaucher stripes and remaining junctions.
@@ -174,12 +173,12 @@ From the [street checklist](notes/street-checklist.md), which also lists every n
 
 ## Recently shipped
 
-- **28 December 2026**: Avenue Fornachon drive, Chemin Gabriel yard, Fornachon car park, Peseux, Serrières upper path, Rue des Draizes, Rue de Bourgogne, Grand’Rue, Peseux, Track above Plaines-Roches, Évole footbridge, Place de l’Escargot, Paths to Serrières harbour, Rue de Champréveyres, Twelve landmarks in one tap, Rue de l’Evole pavement, La Cernia junction and path, Place de la Fontaine, Peseux, Rue du Château arcades.
+- **28 December 2026**: Chemin des Prises, Peseux, Avenue Fornachon drive, Chemin Gabriel yard, Fornachon car park, Peseux, Serrières upper path, Rue des Draizes, Rue de Bourgogne, Grand’Rue, Peseux, Track above Plaines-Roches, Évole footbridge, Place de l’Escargot, Paths to Serrières harbour, Rue de Champréveyres, Twelve landmarks in one tap, Rue de l’Evole pavement, La Cernia junction and path, Place de la Fontaine, Peseux, Rue du Château arcades.
 - **27 December 2026**: Château gatehouse, Mater-Haut trail link, Lift to the Tour des Prisons, Grands-Pins steps, Chemin de Maujobia junction, Amandiers covered drive, Rue du Tertre passage, Serrières harbour foot passage, Rue du Stand junction, Chemin Gabriel junction, Moulin de la Voûte passage, Cadolles junction, Tree shade, Passage des Corbets, Passage Marval gallery, Faubourg de l’Hôpital arcades, Passage at Rue de l’Hôpital 20, Pury underpass, Station subway, Station west subway, Université subway, Évole steps and brewery drive, Chemin de la Favarge slope, Trees at Desor and Pury, Place Pury bus lane, Old town paving, Place des Halles passage, City centre crossings, Centre asphalt footways, Casse-Bras footbridge, Poudrières underpass, Saars underpass, Source underpass, Maillefer steps, Paul-Bouvier underpass, Matthias-Hipp underpass, Ravines-Dessus underpass, Châble steps, A5 carriageways at Vauseyon, Under Falaises roundabout, A5 · Falaises underpass, Monruz A5 underpass, Favarge foot tunnel, Immobilière steps, Prébarreau underpass, Monruz slip road, Tunnel Est at Nid-du-Crô, A5 · Tunnel Ouest, A5 tunnels at Monruz, Champ-Coco A5 ramps, Pierre-à-Bot footpath, Denis-de-Rougemont car park, Chemin de la Chênaie, Peseux side road, Avenue du Mail junction, Nid-du-Crô ramp tunnel, Vauseyon road tunnels, Smooth return to the map, Port-Roulant underpass, Quai Jeanrenaud underpass, Serrières twin tunnels, Shareable street views, Street view on phones, Gibet rail tunnel, Champréveyres tunnel, Vauseyon rail tunnel, Mulets railway tunnel, Seyon Gorge tunnel, Champ-Coco slip road.
 - **26 December 2026**: Prébarreau tunnel, Falaises roundabouts, Pierre-à-Bot roundabouts, Rue du Seyon paving, Old town pedestrians, Courtyards and lawns, Jeunes-Rives swimmers, Tivoli junction, Passage des Deurres underpass, Suchiez steps, Escalier du Soleil steps, Bel-Air footpath, Path below Rue Caselle, Narrow lanes between houses, Feedback button.
 - **25 December 2026**: Gouttes-d’Or roundabout, Ruelle Bonhomme, Chemin de la Caille.
 
-The full list is on the site's What's new page (144 improvements since 16 December 2026).
+The full list is on the site's What's new page (145 improvements since 16 December 2026).
 
 ### Issues closed lately
 

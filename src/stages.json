@@ -1,4 +1,5 @@
 [
+ {"id":"prisespeseux","area":"wide","name":"Chemin des Prises, Peseux","eye":[-2950,209.6,-172],"target":[-2962,201.8,-190],"fov":60,"hour":14},
  {"id":"fornachondrive","area":"wide","name":"Avenue Fornachon, Peseux","eye":[-2951,115,677],"target":[-2967,107,646],"fov":60,"hour":14},
  {"id":"gabrielyard","area":"wide","name":"Chemin Gabriel, Peseux","eye":[-2932,161,66],"target":[-2964,148,55],"fov":60,"hour":14},
  {"id":"fornachon","area":"wide","name":"Fornachon, Peseux","eye":[-2930,116,528],"target":[-2968,106,530],"fov":60,"hour":14},

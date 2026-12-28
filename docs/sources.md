@@ -690,9 +690,23 @@ leaves a slit of a few millimetres across the road. The older path 61294453 has
 points where its two legs beside the new path cross a crease of the ground. It
 had sunk up to 39 cm into it.
 
-The upper lane of Chemin des Prises (803029215) and the drives and steps
-36288470, 41993855, 193383054, 1589182574 and 43727509 need surveyed grades
-because the 20 m grid tilts them or misses their heights by up to 2 m.
+The remaining drives and steps (36288470, 41993855, 193383054, 1589182574
+and 43727509) need surveyed grades because the 20 m grid tilts them or
+misses their heights by up to 2 m.
+
+The upper lane of Chemin des Prises (803029215, 93 m) is drawn from the same
+extract, as mapped, from Chemin de Trembley to the paved yard in front of the
+garage, where the mapped way ends. SWISSIMAGE (© swisstopo) shows the yard and
+parts of the lane between the trees. The existing ground lay up to 1 m below
+the 2021 survey there. The lane is graded over its whole length from the
+swissALTI3D 2 m tile 2558-1204 (© swisstopo), 638.6 m LN02 at the top and
+628.5 m at the end. Its centre heights (`rim`) sit 14 cm under that grade,
+20 cm at one point of the bend, which keeps the asphalt clear of the 2.9 m grid
+and draws no wall where the survey shows none. The bend passes 5.3 m from the edge
+of the ground. A graded leg whose reach (its level strip plus 3.5 m) crosses
+x = -2990 is not applied, so the level strip is 1.75 m wide there, and 2.9, 3.4 and
+2.2 m on the other runs. These widths, and the usual 3.4 m of asphalt, are
+approximations. The rest of the yard, the garage and its wall are not modelled.
 
 Not planned: ways with under 10 m inside the model (934023213, 684943982, 680513417, 43860056, 35536180,
 35536182), a drive under a building (1593637301, `layer=-1`), the parking aisle
