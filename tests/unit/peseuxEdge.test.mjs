@@ -90,6 +90,22 @@ test('The delivery lane keeps its surveyed level above the yard beside it', () =
  assert.ok(rim.length < points.length && rim.slice(1).every(h => h >= 106.3 && h <= 106.4));
 });
 
+test('The south-west corner of the car park follows the survey and leaves the edge alone', () => {
+ indexGrades(roads);
+ // Point and swissALTI3D height (2021), in metres above 429 m LN02. The 20 m
+ // ground here is up to 0.95 m lower.
+ for (const [x, z, height] of [
+  [-2983.39, 562.85, 106.8],
+  [-2981, 567.3, 106.8],
+  [-2978.6, 571.6, 106.9],
+  [-2979.5, 560.8, 106.7],
+  [-2976, 558.9, 106.55]
+ ])
+  assert.ok(Math.abs(graded(x, z, 106) - height) < 0.1, `${x}, ${z}: ${graded(x, z, 106)}`);
+ // The regional ground meets these heights.
+ for (let z = 540; z <= 600; z++) assert.equal(graded(-2989.99, z, 7), 7, `Edge at ${z}`);
+});
+
 test('The drive, the passage and the woodland path are there once and join their streets', () => {
  for (const [id, end, street] of [
   [42098317, 0, 374364465],
