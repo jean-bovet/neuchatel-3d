@@ -1019,7 +1019,12 @@ profile is up to 0.9 m above the survey. It is left as it was: the bank modelled
 under the Chaumont funicular lies up to 1 m above the survey over its eastern
 pavement and footway 1493034947 around local (2417, −2107), and has to be cut
 back there before the street can come down. The added points are on the mapped
-lines to within 1 cm. At the edge of the model Rue de la Dîme (375148978) is level across up
+lines to within 1 cm. Footway 1590066071 is graded from 29 m along it. On the
+survey it stays at 70.2 m until a wall 5.4 m from the centre of Rue des
+Berthoudes, 3.8 m above the street, and the imagery shows neither steps nor a
+ramp there. The mapped line crosses that wall; its last 7.5 m are left out, so
+the path ends 1.4 m short of the wall. The wall itself is drawn as a grass bank,
+an approximation. At the edge of the model Rue de la Dîme (375148978) is level across up
 to 70 m, 11 m from the edge. From 30 m it is lowered step by step, by 1.0 m at
 70 m, to meet the ground of the region. That descent and the three points
 added to Rue des Theyers (1058486290) are approximations.

@@ -329,7 +329,7 @@ also extend beyond the extract.
 - [x] Rue des Battieux · 2000 Neuchâtel · 1 mapped · Restored the approach to Tivoli, removed the humps on the upper slope and levelled the bend by Chemin de la Papeterie. Tivoli junction (#87): open mouth with rounded corners; the annex at the corner is bedded into the slope behind a paved forecourt.
 - [x] Rue des Beaux-Arts · 2000 Neuchâtel · 3 mapped · Checked the straight section toward the church.
 - [ ] Rue des Bercles · 2000 Neuchâtel · 5 mapped
-- [x] Rue des Berthoudes · 2000 Neuchâtel · 1 mapped · Reduced the cross slope along the vineyards. Uncovered 8 m of asphalt at one end. Second pass: the last 120 m follow the survey (up to 1.4 m too high before, 0.5 m after). Left: footway 1590066071 has 50 samples up to 5 cm under the ground, as before, and drops too early to the lowered street, up to 3.7 m under the survey at a wall 7 m from it.
+- [x] Rue des Berthoudes · 2000 Neuchâtel · 1 mapped · Reduced the cross slope along the vineyards. Uncovered 8 m of asphalt at one end. Second pass: the last 120 m follow the survey (up to 1.4 m too high before, 0.5 m after). Footway 1590066071 above it keeps its surveyed height and stops at the top of the wall instead of dropping through it (3.2 m under the survey before, 0.2 m after on that part). Left: that wall is drawn as a grass bank, and the footway has 50 samples up to 5 cm under the ground at its upper end, as before. A site check for steps would settle how the path reaches the street.
 - [x] Rue des Brévards · 2000 Neuchâtel · 6 mapped · Joined the two raised sections.
 - [x] Rue des Cerisiers · 2000 Neuchâtel · 1 mapped · Adjusted the slope along the hillside.
 - [x] Rue des Chansons · 2034 Peseux · 3 mapped · Cleared both approaches.

@@ -31,6 +31,7 @@ const surveyed = {
  'Rue de la Dîme, upper bend': [1250273052, [140, 76.26], [160, 76.47], [170, 76.58]],
  'Rue de la Dîme at the model edge': [375148978, [20, 49.07], [40, 48.97]],
  'Rue des Berthoudes': [37139675, [578, 66.6], [600, 66.62], [655, 65.56]],
+ 'Footway above Rue des Berthoudes': [1590066071, [30, 72.14], [40, 71.37], [50, 70.72], [54, 70.41]],
  'Rue du Vully': [40188661, [20, 108.9], [30, 108.75], [60, 107.81]],
  'Rue des Vignolants': [51572427, [20, 30.19], [30, 30.48], [50, 32.04]],
  'Lane off Rue de la Dîme': [48753577, [20, 78.84], [40, 80.78]]
@@ -46,6 +47,14 @@ for (const [name, [id, ...heights]] of Object.entries(surveyed))
    if (rim !== undefined) assert.ok(rim < height + 0.4, `raised profile at ${d} m: ${rim}`);
   }
  });
+
+test('The footway above Rue des Berthoudes stops before the wall and leaves the street level', () => {
+ const [x, z] = way(1590066071).points.at(-1),
+  street = [2829.69, -2101.15]; // the junction on the original map
+ const left = Math.hypot(x - street[0], z - street[1]);
+ assert.ok(left > 7 && left < 8, `${left} m from the street`);
+ assert.ok(Math.abs(graded(...street, 69) - 66.3) < 0.3);
+});
 
 test('Rue de la Dîme leaves the edge of the model on the ground of the region', () => {
  for (let z = -2140; z <= -2090; z += 2) assert.equal(graded(2990, z, 45), 45);
