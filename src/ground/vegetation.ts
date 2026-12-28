@@ -332,11 +332,18 @@ export function createVegetation(
     if (count) group.add(crown);
     return crown;
    });
+   // Seasonal trunks first, conifers after them: a bare patch draws its
+   // winter boughs on the first range only. Conifers then keep their own
+   // stems in a mesh that is hidden for the rest of the year.
    const trunks = new THREE.InstancedMesh<THREE.BufferGeometry>(stem, bark, total);
-   trunks.count = 0;
-   trunks.castShadow = trunks.receiveShadow = true;
-   group.add(trunks);
-   return [key, {crowns, trunks, deciduous, total, crown: crowns[0], pine: crowns[1]}] as const;
+   const pineTrunks = new THREE.InstancedMesh<THREE.BufferGeometry>(stem, bark, conifers);
+   pineTrunks.name = 'Conifer trunks';
+   pineTrunks.visible = false;
+   for (const mesh of [trunks, pineTrunks]) {
+    mesh.castShadow = mesh.receiveShadow = true;
+    if (mesh.instanceMatrix.count) group.add(mesh);
+   }
+   return [key, {crowns, trunks, pineTrunks, deciduous, total, crown: crowns[0], pine: crowns[1]}] as const;
   })
  );
  const emitters: number[][] = [];
@@ -346,7 +353,7 @@ export function createVegetation(
   seed = (Math.imul(Math.round(x * 10), 73856093) ^ Math.imul(Math.round(z * 10), 19349663)) >>> 0;
   const h = height || (forest ? 11 : 7) + random() * (forest ? 10 : 7);
   const {box, extent} = templates[kind],
-   {crowns, trunks} = patches.get(patchKeys[i])!,
+   {crowns, trunks, pineTrunks, deciduous} = patches.get(patchKeys[i])!,
    crown = crowns[kind],
    index = crown.count++;
   // Illustrative forms, not a botanical inventory. Keep neighbouring
@@ -399,7 +406,8 @@ export function createVegetation(
   dummy.position.y = y;
   dummy.scale.set(girth, h, girth);
   dummy.updateMatrix();
-  trunks.setMatrixAt(trunks.count++, dummy.matrix);
+  trunks.setMatrixAt(kind ? deciduous + index : index, dummy.matrix);
+  if (kind) pineTrunks.setMatrixAt(index, dummy.matrix);
  });
  fruit.build(group);
  // Keep the forest edges irregular without moving any surveyed trees.
@@ -614,7 +622,7 @@ export function createVegetation(
   litter.computeBoundingSphere();
   group.add(litter);
  }
- for (const {crown, pine, trunks, deciduous, total} of patches.values()) {
+ for (const {crown, pine, trunks, pineTrunks, deciduous, total} of patches.values()) {
   if (pine.count) {
    crown.instanceMatrix.array.set(pine.instanceMatrix.array, deciduous * 16);
    if (!deciduous) crown.setColorAt(0, new THREE.Color());
@@ -628,6 +636,7 @@ export function createVegetation(
   crown.computeBoundingSphere();
   crown.count = deciduous;
   trunks.computeBoundingSphere();
+  if (pine.count) pineTrunks.computeBoundingSphere();
  }
  // Shared source-shaped individual geometry for the closest mapped city
  // crowns. Cap the active instance count so it doesn't penalise the panorama.
@@ -653,7 +662,7 @@ export function createVegetation(
   nearbyFlowers(camera, moving);
   const scale = (Math.tan((camera.fov * Math.PI) / 360) / 0.445) * (phone ? 1.9 : 1);
   detailed.count = bareTwigs.count = 0;
-  for (const {crown, pine, trunks, deciduous, total} of patches.values()) {
+  for (const {crown, pine, trunks, pineTrunks, deciduous, total} of patches.values()) {
    const distance = crown.boundingBox!.distanceToPoint(camera.position) * scale;
    const combined = crown.visible && distance > (moving ? 470 : 760);
    const tier = distance > (moving ? 95 : 210) ? 'far' : 'full';
@@ -662,15 +671,16 @@ export function createVegetation(
    pine.visible = !combined;
    pine.geometry = combined ? distant : templates[1][tier];
    trunks.visible = distance < (moving ? 330 : 500);
-   trunks.geometry = !crown.visible
-    ? distance < 160
-     ? winterMiddle
-     : distantStem
-    : distance < 85
-      ? branched
-      : distantStem;
-   if (!crown.visible && crown.name === 'Deciduous trees' && distance < 100 && !moving) {
-    for (let i = 0; i < trunks.count && bareTwigs.count < 96; i++) {
+   // Only the seasonal trees are bare: boughs and twigs never reach the
+   // conifers that share the patch.
+   const bare = !crown.visible && distance < 160;
+   const leafy = distance < 85 ? branched : distantStem;
+   trunks.geometry = bare ? winterMiddle : leafy;
+   trunks.count = bare ? deciduous : total;
+   pineTrunks.visible = bare && trunks.visible;
+   pineTrunks.geometry = leafy;
+   if (!crown.visible && distance < 100 && !moving) {
+    for (let i = 0; i < deciduous && bareTwigs.count < 96; i++) {
      trunks.getMatrixAt(i, closeTransform);
      closePosition.setFromMatrixPosition(closeTransform);
      if (closePosition.distanceToSquared(camera.position) > 105 * 105) continue;
