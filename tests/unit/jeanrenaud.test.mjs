@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Raycaster, Vector3} from 'three';
+import {BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, Raycaster, Vector3} from 'three';
 import {createServer} from 'vite';
 import {
  gradeJeanrenaud,
@@ -88,7 +88,7 @@ test('Only the approach strips are replaced and the A5 grid remains intact', () 
  const p = new Float32Array([-1850, 6, 1001, -1850, 3, 1010, -1936, 14, 998]);
  gradeJeanrenaud(p);
  assert.ok(p[1] > 9.7 && p[4] === 3 && p[7] === 14);
- assert.ok(jeanrenaudPath(553052867, -1848, 5) > 9.6);
+ assert.equal(jeanrenaudPath(553052867, -1848, 5), 11.4);
  assert.ok(jeanrenaudPath(1125456843, -1954, 8) > 12.8);
  assert.equal(jeanrenaudPath(1125456843, -1862.79, 8.97), 8.97);
  // Past the west portal it climbs onto the bank, which used to cover it.
@@ -113,6 +113,39 @@ test('Only the approach strips are replaced and the A5 grid remains intact', () 
  assert.equal(jeanrenaudApproach(road(1125456843)), road(1125456843));
  assert.equal(jeanrenaudApproach(road(317253531)).points[0][0], -1959);
  assert.equal(jeanrenaudApproach(road(1312955107)).points.at(-1)[0], -1840);
+});
+
+test('The cover over the east portal carries both paths on the survey and leaves the road open', () => {
+ // swissALTI3D, metres above the local origin, where the 20 m grid runs down to the road.
+ const survey = [
+  [-1850, 1001.43, 11.4],
+  [-1852.86, 1001.43, 11.6],
+  [-1855.71, 1001.43, 11.7],
+  [-1855.71, 995.71, 11.9],
+  [-1858.57, 1001.43, 11.8]
+ ];
+ const p = new Float32Array(survey.flatMap(([x, z]) => [x, 9.7, z]));
+ gradeJeanrenaud(p);
+ survey.forEach(([x, z, h], i) => assert.ok(Math.abs(p[3 * i + 1] - h) < 0.25, `${p[3 * i + 1]} at ${x},${z}`));
+ // The bank stays low where it would bury the steps 553052868.
+ const bank = new Float32Array([-1841.43, 9.5, 992.86, -1844.29, 9.5, 995.71]);
+ gradeJeanrenaud(bank);
+ assert.ok(bank[1] < 9.7 && bank[4] > 11.2);
+ // Straight through the mouth, over both lanes and up to the lintel.
+ const faces = [];
+ jeanrenaud({height: x => (x > -1849.9 ? 4.2 : 11.4)}, (a, b, c, d) => faces.push(...a, ...b, ...c, ...a, ...c, ...d));
+ const walls = new Mesh(
+  new BufferGeometry().setAttribute('position', new Float32BufferAttribute(faces, 3)),
+  new MeshBasicMaterial({side: DoubleSide})
+ );
+ const through = (offset, h) =>
+  new Raycaster(new Vector3(-1840, h, 1004.83 + offset), new Vector3(-1, 0, -0.149).normalize(), 0, 12).intersectObject(
+   walls
+  ).length;
+ for (const offset of [-3.2, 0, 3.2])
+  for (const h of [5.2, 7, 9]) assert.equal(through(offset, h), 0, `${offset}, ${h}`);
+ // One face closes it from the lintel to the paths.
+ for (const h of [9.4, 10.4, 11.3]) assert.ok(through(0, h) > 0, `open at ${h}`);
 });
 
 test('A wall closes the drop below the path beside the west portal', () => {

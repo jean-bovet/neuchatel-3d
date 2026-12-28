@@ -27,7 +27,7 @@ export function gradeSerrieres(p: Float32Array) {
    const a = Math.min(...e.z.map((c, j) => Math.abs(z - c - (x - e.x) * e.slope[j])));
    if (d < 0.01) {
     if (a < 6.5 || (Math.abs(d) < 0.01 && z >= e.n && z < e.n + step * e.rows + 0.01))
-     p[i + 1] = Math.max(p[i + 1], e.y + clear + 0.55);
+     p[i + 1] = Math.max(p[i + 1], e.s > 0 && d > -0.01 ? 11.65 - (z - e.n) / 20 : e.y + clear + 0.55);
    } else if (a < 5.4 || (d < 4 && z > e.n + 1 && z < e.n + step * e.rows - 1)) {
     const f = Math.min(1, (d - step) / (e.s < 0 ? 36 : 8));
     p[i + 1] = (1 - f) * (e.y - 0.115) + f * p[i + 1];
@@ -86,20 +86,20 @@ export function serrieresFloor(x: number, y: number, z: number) {
  }
 }
 
-// swissALTI3D falls 7 m between the path 464078814 and the tracks, 4.4 to
-// 5.6 m from its centreline, and SWISSIMAGE shows a concrete wall with a pale
-// coping there. The ground grid is too coarse for that step. Draw the wall
-// from the corner of the east portal to the bank over the harbour passage,
-// with level grass from the path to its top.
+// swissALTI3D falls 7 to 9 m from the paths 1125456843 and 464078814 to the
+// road and the tracks, and SWISSIMAGE shows one concrete wall with a pale
+// coping along that edge. The ground grid is too coarse for that step. Draw
+// the wall from the Quai Jeanrenaud portal, over both A5 openings, to the bank
+// over the harbour passage, with level grass from the path to its top.
 export function serrieresWall(ground: Pick<CameraGround, 'height'>, face: Face) {
  const tints = [0x8a9a76, 0xadaea6, 0x80807c].map(c => new T.Color(c));
  // Metres west of the steps along the path, and north-east of it.
  const at = (s: number, o: number) => [-1846.97 - 0.6908 * s + 0.7235 * o, 1049.35 - 0.7235 * s - 0.6908 * o];
- const height = ([x, z]: number[]) => ground.height(x, z);
  // The edge of the grass, just under the ground so that no gap shows below
  // it, then both edges of the coping and the foot.
- const row = ([a, b]: number[], [c, d]: number[], y: number): Point[] => {
-  const f = 1 - 0.3 / Math.hypot(c - a, d - b);
+ const row = ([a, b]: number[], [c, d]: number[], [x, z]: number[] = [a, b]): Point[] => {
+  const f = 1 - 0.3 / Math.hypot(c - a, d - b),
+   y = ground.height(x, z);
   return [
    [a, y - 0.06, b],
    [a + f * (c - a), y + 0.18, b + f * (d - b)],
@@ -107,16 +107,24 @@ export function serrieresWall(ground: Pick<CameraGround, 'height'>, face: Face) 
    [c, 1.5, d]
   ];
  };
- const beside = (s: number, outer = at(s, 5.6)) => row(at(s, 1.2), outer, height(at(s, 0)));
- // From the brow of the portal to its corner, then beside the path.
+ const beside = (s: number, outer = at(s, 5.6)) => row(at(s, 1.2), outer, at(s, 0));
+ // From the Quai Jeanrenaud, along the crest over the A5, then beside the path.
  const rows = [
-  row([-1859.6, 1030], [-1858.52, 1030], height([-1859.6, 1030]) - 0.1),
+  row([-1851, 1006.4], [-1849.7, 1007.48]),
+  row([-1853, 1007.1], [-1853, 1010.04]),
+  row([-1855.8, 1007.1], [-1855.8, 1010.04]),
+  row([-1859.6, 1008.9], [-1858.52, 1010.04]),
   beside(19.8, [-1858.52, 1032.8]),
   ...[17.8, 12.1, 4].map(s => beside(s))
  ];
  // Wound to face outwards: contact shading only sees the front.
  for (let i = 1; i < rows.length; i++)
-  for (let k = 0; k < 3; k++) face(rows[i][k], rows[i][k + 1], rows[i - 1][k + 1], rows[i - 1][k], tints[k]);
+  for (let k = 0; k < 3; k++) {
+   const [a, b, c, d] = [rows[i][k], rows[i][k + 1], rows[i - 1][k + 1], rows[i - 1][k]];
+   // The lintels of the openings carry the wall.
+   const foot = ([x, y, z]: Point): Point => [x, i === 4 && k > 1 ? 7.1 : y, z];
+   face(a, foot(b), foot(c), d, tints[k]);
+  }
  // A return into the bank before the steps, down to just above the concrete
  // of the harbour passage (7.65 m) that runs below it.
  const [grass, , top] = rows[rows.length - 1];
@@ -150,7 +158,7 @@ export function serrieresTunnel(g: Pick<Geography, 'roads'>, ground: Pick<Camera
     for (let i = 0; i < e.rows; i++) {
      const a = e.n + i * step,
       c = a + step;
-     face(lip(a), lip(c), rim(c), rim(a), bank);
+     if (!k) face(lip(a), lip(c), rim(c), rim(a), bank);
      // Keep the diagonal on the low side of the steep slip-road bank.
      // A diagonal from the high corner would cross the northern lane.
      face(rim(c, step), [x, e.y - 0.12, c], [x, e.y - 0.12, a], rim(a, step), bank);
@@ -190,17 +198,6 @@ export function serrieresTunnel(g: Pick<Geography, 'roads'>, ground: Pick<Camera
     face(at(u + s * 0.35, 0), at(u + s * 0.35, top), at(u + s * 0.35, top, d), at(u + s * 0.35, 0, d), concrete);
     face(at(u, 0, d), at(u, top, d), at(u + s * 0.35, top, d), at(u + s * 0.35, 0, d), trim);
     face(at(0, 0), at(u, 0), end(s), end(0), asphalt);
-   }
-   // The northern edge meets a single coarse triangle. Close its side
-   // down to every displaced sample in the carriageway cut.
-   if (k && !j) {
-    const edge = (t: number): Point => [
-     -1870 + 20 * t,
-     ground.height(-1870, e.n) * (1 - t) + ground.height(-1850, e.n) * t,
-     e.n
-    ];
-    for (let i = 4; i < 7; i++)
-     face(edge(i / 7), edge((i + 1) / 7), rim(e.n, (i - 3) * step), rim(e.n, (i - 4) * step), concrete);
    }
    const p = [x, z];
    if (k) axis.push(p);

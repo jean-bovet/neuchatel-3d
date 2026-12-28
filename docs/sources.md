@@ -1810,31 +1810,34 @@ Short stretches are raised to clear the ground between their edges:
 553052865 by 12 cm near x = −1870, 464078814 to 9.95 m at the steps
 above the harbour passage, and the spur 553052871 to Rue Guillaume-Farel by
 9 cm near z = 974 and 5 cm near z = 990.
-The street grade of 464078814 follows swissALTI3D up to those steps
-([439.1 m LN02](https://api3.geo.admin.ch/rest/services/height?easting=2559353.0&northing=1203450.7)).
-From there the survey stays level at 10.1 to 10.5 m above the local origin.
-The model instead descends to its lower ground, 10 m further on, because the
-face over the east A5 portal ends at that ground. This descent, down to 3 m
-below the survey, is an approximation.
 The spur reaches the street over a paved terrace. SWISSIMAGE shows a row of
 bollards and no kerb where the terrace opens, so the drawn kerb of Rue de la
 Coquemène (35535518) stops 4.6 m before the junction. The end of the spur dips
 2 cm to stay under the asphalt. Bollards, walls and the paving of the terrace
 are not drawn.
+The street grade of 464078814 follows swissALTI3D past those steps
 ([439.1 m LN02](https://api3.geo.admin.ch/rest/services/height?easting=2559353.0&northing=1203450.7))
-and on to local x = −1860. There the survey stays level at 10.1 to 10.4 m above
-the local origin. Over its last 12 m the path descends to 9.5 m, up to 1 m below
-the survey (10.5 m), to meet 553052865 and 1125456843. The latter stays 1.0 to
-2.8 m below the survey as far as the Quai Jeanrenaud portal. From the steps on, the level
-strip is 2.9 m (`shelf`), so the ground over the portal opening keeps its height,
-and 5 m of path are raised by 4 cm to clear a crease.
-North-east of the path the survey falls from 10.3 m to 3.3 m, 4.4 to 5.6 m from
-the centreline as far as 16 m from the steps. The
+to its join with 553052865 and 1125456843, where the survey reads 10.5 m above
+the local origin. 1125456843 then climbs with the survey to 11.8 m beside the
+Quai Jeanrenaud and 12.8 m at x = −1878. Along 464078814 the level strip is
+2.9 m (`shelf`), which keeps the ground behind the retaining wall, and 5 m of
+path are raised by 4 cm to clear a crease. Along the first 21 m of 1125456843 it is 5.6 m.
+Over the A5 the ground meets the wall on a straight line from 11.65 m at
+z = 1010 to 10.5 m at z = 1032.9, within 0.2 m of the survey.
+Over the east end of the Quai Jeanrenaud the survey climbs from 11.4 m at the
+portal to 11.9 m at x = −1858.6. The 20 m grid ran up to 2 m lower there. The
+model follows a straight line between the two (`crest`), within 0.3 m, which also carries the
+first metres of 553052871 and the footway 553052867. Beyond the portal the
+survey stays at 11.3 to 11.4 m as far as x = −1844. The model carries the
+footway there on the uphill return of the portal.
+North-east of the paths the survey falls 7 to 9 m to the road and the tracks. The
 [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559310,1203440,2559370,1203495&WIDTH=1200&HEIGHT=1100&FORMAT=image/jpeg)
-shows a concrete retaining wall with a pale coping along that edge and over the
-portal. The wall is drawn 5.6 m from the path (`serrieresWall`) with level grass
-behind it. Its slope down to the lower modelled cover at the portal, its end
-before the steps, its finish and the bank at its foot are approximations.
+shows one concrete retaining wall with a pale coping along that edge, curving
+from the steps over both A5 openings to the Quai Jeanrenaud. The wall is drawn
+in straight lengths (`serrieresWall`), 5.6 m from 464078814, with level grass
+behind it. It stands on the modelled lintels, up to 5 m from the curved edge at the
+corners. Its end before the steps, its finish, the depth of the Quai Jeanrenaud
+lintel and the banks at its foot are approximations.
 Ways 1125456843, 553052865, 464078814 and 553052871 are © OpenStreetMap
 contributors.
 
