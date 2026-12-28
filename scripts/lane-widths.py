@@ -41,8 +41,6 @@ TILES = ('bellevaux',)
 # Ways that are a lane for part of their length: the raised approach to the
 # Tivoli abutment in src/roads/network.ts keeps its standard street.
 RAISED = {32795606}
-# Chemin Gabriel's yard in Peseux, where no wall is surveyed, keeps its mapped width.
-MAPPED = {35474168}
 folder = Path(__file__).resolve().parents[1] / 'public/data'
 manifest = json.loads((folder / 'buildings-manifest.json').read_text())
 # The posts that ground-walls.mjs adds under open roofs are not surveyed.
@@ -99,7 +97,7 @@ def main():
     data = json.loads(text)
     for road in data['roads']:
         # Walking streets keep the width estimated by hand (docs/sources.md).
-        if road['kind'] not in STANDARD or road['id'] in MAPPED:
+        if road['kind'] not in STANDARD:
             continue
         road.pop('width', None)
         if road['bridge'] not in ('', 'no') or road['tunnel'] not in ('', 'no'):

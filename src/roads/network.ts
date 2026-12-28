@@ -298,7 +298,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // Rue du Lac in Peseux is also split, at Rue Jämes-Paris, at a drive
   // and where it becomes Place de la Fontaine. Join its two halves there.
   const lac = arms.some(a => a.way.road.id === 1485281222 || a.way.road.id === 374364468),
-   pair = lac ? arms.filter(a => a.way.walk && a.way.road.id !== 1485281220) : arms,
+   // The square runs straight on into its exit, where its own lane turns back.
+   exit = arms.some(a => a.way.road.id === 39438443),
+   pair = lac ? arms.filter(a => a.way.walk && a.way.road.id !== 1485281220 && !(exit && a.dir === 1 && a.at)) : arms,
    through = lac && pair.length === 2;
   if (
    ledge ||
@@ -308,13 +310,14 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     first.way.width === arms[1].way.width &&
     first.way.walk === arms[1].way.walk)
   ) {
-   const neighbour = (a: Arm) => a.way.road.points.at(a.dir === 1 ? 1 : -2)!;
+   const place = (a: Arm) => a.way.dist.indexOf(a.at),
+    neighbour = (a: Arm) => a.way.road.points[place(a) + a.dir];
    const joint = roadOffsets(
     [neighbour(pair[0]), [center.x, center.z], neighbour(pair[1])],
     ledge ? 1.55 : first.way.width
    )[1];
-   pair.forEach(({way, dir}, i) => {
-    way.offset[dir === 1 ? 0 : way.offset.length - 1] = joint.map(v => v * dir * (i ? 1 : -1));
+   pair.forEach((a, i) => {
+    a.way.offset[place(a)] = joint.map(v => v * a.dir * (i ? 1 : -1));
    });
    if (arms.length === 2) continue;
   }
@@ -491,6 +494,12 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     continue;
    }
    audit?.(road.id!, 'network', q.d - p.d, p.d);
+   // Place de la Fontaine turns back sharply at its exit. The exit and the
+   // rounded corner already pave these two metres, where the strip would fold.
+   if (road.id === 374364468 && p.d >= dist[5] && q.d <= dist[6]) {
+    last = bankRow = -1;
+    continue;
+   }
    const paint =
     w.paint && !onMazelSheet(road.id!, (p.x + q.x) / 2) && !gaps.some(d => Math.abs((p.d + q.d) / 2 - d) < 5);
    // The banks also cut diagonally across the lanes. Sample across

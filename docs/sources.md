@@ -580,8 +580,7 @@ the mapped ones and SWISSIMAGE (© swisstopo) shows the same lane. It has the
 standard street width, 5.26 m, against 5 m on the map. The aerial also shows
 the two crossings at its traffic island. The island's kerb is drawn from the
 corner between both lanes, 0.4 m wide, an approximation. The exit to Grand'Rue
-(39438443) and Grand'Rue itself (321473132) reach the edge of the model
-and are not drawn.
+(39438443) is described under Western edge in Peseux.
 
 Heights come from the 2021 swissALTI3D 2 m tile 2558-1204 (© swisstopo).
 The grades of Rue du Lac (35473273, 1485281222, 39953420) now run on from
@@ -597,6 +596,37 @@ that corner round. They lie on the mapped lines to within 1 cm.
 The mapped footway beside both streets (1485281223) is drawn only around
 their corner, because its two ends overlap the asphalt and the kerbs.
 
+### Western edge in Peseux
+
+The map extract began at longitude 6.89°, 36 to 71 m inside the western edge of the
+ground at x = -2990. An audit on 2026-12-28 found 27 roads (966 m) and 13 paths
+(255 m) that it left out. Two of the roads are now drawn from OpenStreetMap
+(© OpenStreetMap contributors, ODbL, read 2026-12-28), after a check against
+SWISSIMAGE (© swisstopo): Grand'Rue (321473132) and the exit of Place de la
+Fontaine (39438443). They meet 5 m beyond the edge, so each ends at the edge.
+
+Both have the usual inferred widths and lie on the existing ground, within
+0.21 m of the 2021 swissALTI3D 2 m tile 2558-1204 (© swisstopo), including the
+lift of the road. Extra points on the mapped lines, within 1 cm, end the asphalt
+and the kerbs cleanly at the edge. The square runs straight on into its exit and
+turns back sharply into its own lane, so that lane has an extra point 2 m after
+the corner, on the mapped line. The exit and the rounded corner pave those 2 m.
+
+Not drawn yet, because the desktop lake view is within 73 triangles of its limit:
+the car park between Rue Jämes-Paris and Avenue Fornachon (35536183 to 35536186,
+1125456534, 1133002235, 1485126886 to 1485126888, 1485126890, 1485126891,
+1485126896), its delivery lane (1485126892), the drive 42098317, the passage
+1593597796 and the woodland path 353469965. Others also need surveyed grades,
+because the 20 m grid tilts or misses them by up to 2 m: the yard of Chemin
+Gabriel (35474168), the upper lane of Chemin des Prises (803029215), and the
+drives and steps 36288470, 41993855, 193383054, 1589182574 and 43727509.
+
+Not planned: ways with under 10 m inside the model (934023213, 684943982, 680513417, 43860056, 35536180,
+35536182), a drive under a building (1593637301, `layer=-1`), the parking aisle
+35474174, which touches no other drawn way and lies on a bank at the edge, and
+the path 803029214, which weaves across the edge. The pavement 1492243716 and
+the island footways 1361222836 to 1361222840 are already drawn as kerbs and
+crossings.
 
 The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02
 at the west end of 60690652 and 474.6 m at the east. The intermediate
