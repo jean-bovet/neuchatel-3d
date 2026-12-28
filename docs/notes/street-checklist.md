@@ -43,7 +43,7 @@ also extend beyond the extract.
 - [ ] Avenue du Premier-Mars · 2000 Neuchâtel · 19 mapped · Checked the central crossing and median. Split the western zebra at Pierre-à-Mazel and painted the splitter outline. Check the full-width refuge and outer junctions.
 - [x] Avenue du Vignoble · 2000 Neuchâtel · 2 mapped · Matched adjoining roads at the vineyard junction.
 - [x] Chaussée Isabelle-de-Charrière · 2000 Neuchâtel · 1 mapped · Checked the climb on the Serrières surface. Opened the kerb at the car park, where the path to the harbour (1125456843) starts.
-- [x] Chemin Gabriel · 2034 Peseux · 2 mapped · Levelled both sections inside the model. Repaired the service bend at (−2751, −5) and cleared the forest track above the loop. The western end leaves the model.
+- [ ] Chemin Gabriel · 2034 Peseux · 2 mapped · Levelled both sections inside the model. Repaired the service bend at (−2751, −5) and cleared the forest track above the loop. The western end leaves the model. The yard below it (35474168, 53 m inside) is not drawn: it needs a surveyed grade and room in the triangle limit.
 - [x] Chemin Henri-Spinner · 2000 Neuchâtel · 1 mapped · Smoothed the wooded climb.
 - [ ] Chemin Le Merveilleux · 2067 Chaumont · 2 mapped · Outside the model. Nothing to check.
 - [ ] Chemin Maîtreta · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
@@ -102,11 +102,11 @@ also extend beyond the extract.
 - [x] Chemin des Mulets · 2000 Neuchâtel · 3 mapped · Supported the deck and cleared the eastern lane below the upper road. Lowered the lane beside the railway to its surveyed grade.
 - [ ] Chemin des Patelles · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin des Pavés · 2000 Neuchâtel · 3 mapped · Improved the steep approach. Review the remaining cross slope.
-- [ ] Chemin des Pavés · 2034 Peseux · 3 mapped · Outside the model, about 50 m west of its edge. Nothing to check. The three mapped ways are the street of the same name in Neuchâtel.
+- [ ] Chemin des Pavés · 2034 Peseux · 3 mapped · The street is outside the model, about 50 m west of its edge. The last 19 m of a private parking aisle (35474174) lie inside, on a bank at the edge, and are not drawn. The three mapped ways are the street of the same name in Neuchâtel.
 - [x] Chemin des Perrolets-St-Jean · 2000 Neuchâtel · 0 mapped · Cleared both mapped Perrolets-Saint-Jean stretches. Mapped as Chemin des Perrolets-Saint-Jean. The road above Cadolles no longer floats over its ground and the track is level to 11 m from the model edge. Accepted as an approximation: the bank west of Cadolles (34 m tilt up to 26%, up to 1.0 m off; levelling it cut holes in the path beside it), 22 m up to 0.9 m off at the service road near local (750, −1645) (a grade there opened holes in both roads), 12 m at the Cadolles junction where the mapped line runs on the bank, and the last 6 m of the track at the model edge.
 - [x] Chemin des Petits-Chênes · 2000 Neuchâtel · 1 mapped · Followed the surveyed climb from the steep entrance.
 - [x] Chemin des Prises · 2000 Neuchâtel · 5 mapped · Followed the survey inside the model. Two ways lie beyond it.
-- [x] Chemin des Prises · 2034 Peseux · 5 mapped · Adjusted the slope near Rouillères.
+- [ ] Chemin des Prises · 2034 Peseux · 5 mapped · Adjusted the slope near Rouillères. The upper lane from Chemin de Trembley (803029215, 93 m) is not drawn: it needs a surveyed grade and room in the triangle limit.
 - [x] Chemin des Péreuses · 2000 Neuchâtel · 1 mapped · Supported the lane on the downhill side.
 - [x] Chemin des Quatre-Ministraux · 2000 Neuchâtel · 1 mapped · Reduced the crossfall along the hillside.
 - [x] Chemin des Ravines · 2000 Neuchâtel · 2 mapped · Same street as the entry in Peseux.
@@ -116,7 +116,7 @@ also extend beyond the extract.
 - [x] Chemin des Ribaudes · 2000 Neuchâtel · 2 mapped · Reduced intrusions on both sections.
 - [ ] Chemin des Rochats · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin des Rouillères · 2000 Neuchâtel · 3 mapped · Levelled all three sections.
-- [ ] Chemin des Tires · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
+- [ ] Chemin des Tires · 2034 Peseux · 0 mapped · Outside the model, apart from its last 2 m. Nothing to check.
 - [ ] Chemin des Trois-Cheminées · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin des Valangines · 2000 Neuchâtel · 4 mapped · Raised the lane beside the steps. Followed the survey through the upper bend.
 - [ ] Chemin des Vernets · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
@@ -166,7 +166,7 @@ also extend beyond the extract.
 - [x] Faubourg de l'Hôpital · 2000 Neuchâtel · 2 mapped · Confirmed the separately drawn section joins the uphill road. Lowered driveway edges near Ruelle du Port and added an estimated repair and gutters to the west. Check both returns.
 - [x] Faubourg de la Gare · 2000 Neuchâtel · 10 mapped · Restored the underpass and both footways at the station ramp. Kept crossing paint off the railway footway.
 - [ ] Faubourg du Lac · 2000 Neuchâtel · 6 mapped · Adjusted the Orangerie crossing and aligned Vaucher with its footway. Verify the Vaucher stripes and remaining junctions.
-- [x] Grand'Rue · 2034 Peseux · 1 mapped · Checked the curve and centre markings.
+- [x] Grand'Rue · 2034 Peseux · 2 mapped · Checked the curve and centre markings. Drew the missing 47 m to the edge of the model.
 - [ ] Grand'Rue · 2036 Cormondrèche · 1 mapped · Outside the model. Nothing to check. The mapped way of the same name near Corcelles follows the survey.
 - [ ] Grand-Rue · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Grand-Rue · 2000 Neuchâtel · 0 mapped · Mapped in the centre as Grand Rue.
@@ -443,7 +443,7 @@ also extend beyond the extract.
 - [ ] Place Numa-Droz · 2000 Neuchâtel · 8 mapped · Checked the main junction from above. Verify the turning lanes.
 - [ ] Place Pury · 2000 Neuchâtel · 12 mapped · Reviewed asphalt edges, the bus standing area and gutters. Fitted both crossings at the bus exit. Moved the misplaced tree into the nearby bed at an estimated position. Check platform joins and the refuge.
 - [ ] Place de la Collégiale · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
-- [ ] Place de la Fontaine · 2034 Peseux · 1 mapped · Drew the missing lane between Rue du Lac and Rue de la Chapelle, with both crossings at the traffic island. The map extract had left it out. The exit to Grand'Rue (39438443, 21 m) at the edge of the model remains.
+- [x] Place de la Fontaine · 2034 Peseux · 2 mapped · Drew the missing lane between Rue du Lac and Rue de la Chapelle, with both crossings at the traffic island. The map extract had left it out. Drew the exit towards Grand'Rue (39438443) as far as the edge of the model, 5 m before they meet. The parking and paving are not modelled.
 - [ ] Place de la Gare · 2035 Corcelles NE · 4 mapped · Outside the model. Nothing to check.
 - [ ] Place de la Gare · 2000 Neuchâtel · 4 mapped · In the centre.
 - [ ] Place des Halles · 2000 Neuchâtel · 8 mapped · In the centre. Curved grey setts and quay crossing pairs. Check the market threshold and refuge ends.
