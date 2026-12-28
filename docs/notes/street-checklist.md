@@ -49,13 +49,13 @@ also extend beyond the extract.
 - [ ] Chemin Maîtreta · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin Principal · 2000 Neuchâtel · 1 mapped · Followed the survey.
 - [ ] Chemin Vert · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
-- [x] Chemin de Bel-Air · 2000 Neuchâtel · 4 mapped · Levelled the bend and the lower lane. The footpath is now drawn over its whole length, inside the Bellevaux sheet too, and descends evenly to the Gibraltar passage, within 0.7 m (0.14 m on average) of the survey taken 2 m north of the mapped line. The line itself runs along the foot of the retaining wall, so the survey under it still reads up to 4.9 m higher. Street grades now carry on inside the Rue de Gibraltar ground insert east of the station yard, which brings the end of the side lane within 0.2 m. The steps at (1257, −1058) follow the survey on their upper leg; their first 8 m cross the path's level strip, up to 3.4 m under the wall they climb. #80.
+- [x] Chemin de Bel-Air · 2000 Neuchâtel · 4 mapped · Levelled the bend and the lower lane. The footpath is now drawn over its whole length, inside the Bellevaux sheet too, and descends evenly to the Gibraltar passage, within 0.7 m (0.14 m on average) of the survey taken 2 m north of the mapped line. The line itself runs along the foot of the retaining wall, so the survey under it still reads up to 4.9 m higher. Street grades now carry on inside the Rue de Gibraltar ground insert east of the station yard, which brings the end of the side lane within 0.2 m. The steps at (1257, −1058) follow the survey on their upper leg; their first 8 m cross the path's level strip, up to 3.4 m under the wall they climb. #80. Removed the steps of 17 and 21 cm across the road at (1313, −1042) and (1313, −1012), where the street network meets the Bellevaux sheet. The step at (1313, −926), in the junction with Avenue de Bellevaux, remains.
 - [x] Chemin de Belleroche · 2000 Neuchâtel · 2 mapped · Restored both terraces, narrowed the ledge and cleared the hairpin. The lower ramp and the upper side of the bend follow the survey, as do the footbridge landing, the garden path and the stairs above. Opened the level yard below the garden wall.
 - [ ] Chemin de Biolet · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de Bosseyer · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin de Casse-Bras · 2000 Neuchâtel · 5 mapped · Levelled the lane.
 - [ ] Chemin de Chantemerle · 2035 Corcelles NE · 2 mapped · Outside the model. Nothing to check. The two mapped ways are the street of the same name near Bellevaux.
-- [x] Chemin de Chantemerle · 2000 Neuchâtel · 2 mapped · Aligned the approach to Bellevaux.
+- [x] Chemin de Chantemerle · 2000 Neuchâtel · 2 mapped · Aligned the approach to Bellevaux. Removed the 16 cm step across the road at (1562, −1107), at the edge of the Bellevaux sheet.
 - [ ] Chemin de Closel · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de Gratte-Semelle · 2000 Neuchâtel · 3 mapped
 - [x] Chemin de Maujobia · 2000 Neuchâtel · 1 mapped · Reduced the cross slope west of the fine grid. Rechecked the fork at (−1405, −261) from the lower bend to the Spinner junction. Levelled the service lane 1159140596 at the foot of the bank, the street above it and the last bend of path 495547369. The bank and path bench are approximate. Levelled the street above Spinner up to 348 m and closed the narrow break in the downhill pavement at the junction. Left for later: 360–395 m, up to 0.7 m high, the lane below (1154058125, up to 1.7 m high) and the unmapped drive near (−1355, −288).
@@ -281,7 +281,7 @@ also extend beyond the extract.
 - [x] Rue de Maillefer · 2000 Neuchâtel · 8 mapped · Followed the surveyed grade around both bends and beside the bridge.
 - [x] Rue de Monruz · 2000 Neuchâtel · 5 mapped · Restored continuous asphalt on two sections. The western 270 m follow the survey (up to 1.7 m off before), and the footway beside them stands on its wall instead of under the bank.
 - [x] Rue de Neuchâtel · 2034 Peseux · 2 mapped · Cleared the eastern approach to the crossing.
-- [x] Rue de Pain-Blanc · 2000 Neuchâtel · 1 mapped · Reduced the tilt across the lane.
+- [x] Rue de Pain-Blanc · 2000 Neuchâtel · 1 mapped · Reduced the tilt across the lane. Removed the 17 cm step across the road at (−2327, 910), at the edge of the Serrières sheet.
 - [ ] Rue de Porcena · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Rue de Port-Roulant · 2000 Neuchâtel · 1 mapped · Checked the bank beside the long curve.
 - [x] Rue de Prébarreau · 2000 Neuchâtel · 3 mapped · Checked the three mapped sections and the kerbs at the bend.

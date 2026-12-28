@@ -1,5 +1,5 @@
 import type {CameraGround} from '../ground/cameraGround';
-import {inside, type Geography} from '../data/geography';
+import {inside, toEdge, type Geography} from '../data/geography';
 import {hiddenTunnel, rimHeight} from './rail';
 import {roadOffsets} from '../ground/terrain';
 import {Pavements} from './pavements';
@@ -55,6 +55,16 @@ function tunnelApproach(road: Road) {
  for (const trim of approaches) road = trim(road);
  return road;
 }
+
+// Surveyed roads that step down 16 to 22 cm onto a painted sheet, clear of any
+// junction, with the southern limit of the easing. The south end of Chemin de
+// Bel-Air (33487161) meets the sheet inside a junction and keeps its height.
+const sheetJoins = new Map([
+ [35536365, Infinity], // Rue de Pain-Blanc
+ [35567627, Infinity], // Chemin de Chantemerle
+ [35966961, Infinity], // East of Bellevaux
+ [33487161, -980]
+]);
 
 type Arm = {angle: number; way: Way; at: number; dir: number};
 type Way = {
@@ -446,10 +456,19 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const samples = [...breaks].sort((a, b) => a - b).map(d => sample(w, d));
   // Rue de l'Evole leaves the Port-Roulant sheet, which lies 1.8 cm above the
   // ground. Start the asphalt 3 cm above it and the kerbs level with those of
-  // the sheet, and climb to the height of the network over 8 m.
-  if (road.id === 40705398)
+  // the sheet, and climb to the height of the network over 8 m. The roads of
+  // sheetJoins do the same from 3 m inside their sheet, where they start.
+  const eased = road.id === 40705398 || (road.rim?.length === road.points.length && sheetJoins.has(road.id!));
+  if (eased)
    for (const p of samples) {
-    const ease = Math.min(1, (-1205 - p.x) / 8);
+    const ease = Math.min(
+     1,
+     road.id === 40705398
+      ? (-1205 - p.x) / 8
+      : p.z > sheetJoins.get(road.id!)!
+        ? 0
+        : Math.max(...(g.districts ?? []).map(t => (toEdge(t, p.x, p.z) + 5) / 8))
+    );
     if (ease > 0)
      for (const q of [p, flank(p, 1), flank(p, -1)]) {
       q.level = level(q) - 0.115 * ease;
@@ -501,6 +520,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
       p.rim = Math.max(base[i]!, Math.min(p.rim, q.rim + 0.16 * Math.abs(p.d - q.d)));
     }
    for (const p of samples) if (p.left) p.left.rim = p.right!.rim = p.rim;
+   // The sheet follows its ground, a little below the survey. Let the centre
+   // and both edges come down to that ground with the easing.
+   if (sheetJoins.has(road.id!))
+    for (const p of samples)
+     if (p.ease) for (const q of [p, p.left!, p.right!]) q.rim! -= Math.max(0, surface(q) - level(q)) * p.ease;
   }
   const middle = ridge || (w.width > 2.1 && !(undividedEast.has(road.id!) && noWalkEast.has(road.id!)));
   const usable = (p: Point, q: Point) => q.d - p.d > 0.01 && !excluded(road, (p.x + q.x) / 2, (p.z + q.z) / 2);

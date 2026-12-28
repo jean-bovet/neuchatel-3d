@@ -15,7 +15,7 @@ export interface Geography {
 }
 export const districtNames = ['roulant', 'serrieres', 'vauseyon', 'bellevaux'];
 type Area = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth'>;
-const toEdge = (t: Area, x: number, z: number) =>
+export const toEdge = (t: Area, x: number, z: number) =>
  Math.min(x - t.minX, t.minX + t.width - x, z - t.minZ, t.minZ + t.depth - z);
 export function inside(t: Area, x: number, z: number, margin = 0) {
  return toEdge(t, x, z) > margin;
