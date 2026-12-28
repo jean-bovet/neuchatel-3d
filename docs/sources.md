@@ -2261,10 +2261,11 @@ its width. Use only this first sample for 43141412 (441.70 m LN02).
 Match the painted surface at the join. The extension and parapets are
 approximate, not changes to the mapped bridge or street centrelines.
 
-Rue Matthias-Hipp (47279782) stops its surveyed profile one vertex
-short of the end. Taper to Chemin des Mulets to preserve the existing
-grade through the railway crossing.
-Use the same one-vertex taper at the Rue des Usines end of Rue
+Rue Matthias-Hipp (47279782) stops its surveyed profile two vertices
+short of the end, 24 m before Chemin des Mulets. Its graded ground
+carries it from there. One more value (24.12 at 290 m) had faded out
+over the last 20 m and held the asphalt up to 0.8 m above the survey.
+Use a one-vertex taper at the Rue des Usines end of Rue
 Erhard-Borel (32795635) and at Chemin des Prises on Chemin des
 Rouillères (191433001).
 Quai Louis-Perrier (43141409) uses its first ten samples and tapers
