@@ -7,6 +7,14 @@ import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 
+function countConifers() {
+ const trees = neuchatel.layers.vegetation;
+ const crowns = trees.children.filter(o => o.name === 'Deciduous trees' || o.name === 'Conifers');
+ const drawn = crowns.reduce((n, o) => n + (o.visible ? o.count : 0), 0);
+ if (drawn !== trees.userData.count) throw Error('Distant and near batches must draw each tree once');
+ return crowns.filter(o => o.name === 'Conifers').reduce((n, o) => n + o.count, 0);
+}
+
 // The build bakes every place of this list. Read it, so a new place needs no edit here.
 const loader = await createServer({
  configFile: false,
@@ -196,6 +204,7 @@ try {
    ];
   });
   assert.ok(result[3] > 57000, 'City survey should populate the full terrain');
+  assert.ok((await page.evaluate(countConifers)) > 13000, 'Surveyed conifer stands should be visible');
   cases.push(result);
   // Check the complete viewer too. Some generators add extra pieces after
   // construction, outside the build-time geometry verification.
@@ -628,6 +637,7 @@ try {
   '/data/vegetation.json'
  ]);
  assert.equal(await recovery.evaluate(() => neuchatel.layers.vegetation.userData.count), cases[0][3]);
+ assert.ok((await recovery.evaluate(countConifers)) > 13000, 'Fallback retains inferred conifer crowns');
  assert.equal(await recovery.evaluate(() => neuchatel.layers.buildings.userData.count), cases[0][0]);
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
  // Advance one frame to Port, halfway through the four legs by waypoint.

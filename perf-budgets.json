@@ -16,7 +16,7 @@
  },
  "build": {
   "bytes": {
-   "NOTICES.txt": 9700,
+   "NOTICES.txt": 10100,
    "assets/README.md": 1857,
    "assets/architecture.pack": 9746000,
    "assets/architectureWorker.js": 2741,
@@ -51,7 +51,7 @@
    "assets/trains.js": 4760,
    "assets/vauseyon.json.pack": 26449,
    "assets/vegetation.json.pack": 310207,
-   "credits.html": 14500,
+   "credits.html": 14700,
    "data/REGIONAL_CREDITS.txt": 1105,
    "data/REGIONAL_IMAGERY.md": 1310,
    "data/addresses.json": 62756,
@@ -86,7 +86,7 @@
    "data/toits.webp": 2431448,
    "data/vauseyon.json": 189621,
    "data/vauseyon.webp": 920489,
-   "data/vegetation.json": 1761835,
+   "data/vegetation.json": 1830000,
    "index.html": 7606,
    "map-source.json": 14600000,
    "phone/assets/hochberg-gabd.webp": 167444,
@@ -116,7 +116,7 @@
    "share.jpg": 199077,
    "whats-new.html": 4140,
    "whats-new.json": 25400,
-   "(total)": 103000000
+   "(total)": 105000000
   },
   "gzip": {
    "assets/architectureWorker.js": 1446,
@@ -126,7 +126,7 @@
    "assets/residents.js": 16300,
    "assets/terrainWorker.js": 28200,
    "assets/trains.js": 2580,
-   "credits.html": 6200,
+   "credits.html": 6300,
    "index.html": 3300,
    "whats-new.html": 2120
   },
@@ -378,7 +378,7 @@
  "render": {
   "desktop": {
    "lake": {
-    "drawCalls": 947,
+    "drawCalls": 980,
     "triangles": 12345000,
     "geometries": 363,
     "textures": 76,
@@ -398,9 +398,9 @@
   },
   "phone": {
    "lake": {
-    "drawCalls": 221,
+    "drawCalls": 230,
     "triangles": 4743923,
-    "geometries": 132,
+    "geometries": 138,
     "textures": 33,
     "programs": 46,
     "geometryBytes": 220749594,

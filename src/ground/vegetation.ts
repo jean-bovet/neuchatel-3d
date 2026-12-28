@@ -48,6 +48,7 @@ function scaffold() {
 }
 interface Vegetation {
  survey?: number[][];
+ conifers?: string;
  forests: number[][][];
  trees: number[][];
  vineyards: number[][][];
@@ -138,7 +139,7 @@ export function createVegetation(
   measured.insert(x, z, x, z, gap, [x, z, gap * gap]);
  }
  const covered = (x: number, z: number) => measured.at(x, z)?.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r);
- function add(x: number, z: number, forest = false, mapped = false, height = 0, radius = 0) {
+ function add(x: number, z: number, forest = false, mapped = false, height = 0, radius = 0, conifer = false) {
   // Rue du Stand: the crown overhangs the pavement. Stand the trunk on
   // the bank between the pavement and the service lane.
   if (x === -2705.75 && z === -129.75) {
@@ -169,17 +170,19 @@ export function createVegetation(
   const y = centre(x, z) && !roadCuts.some(c => onGrid(c, x, z)) ? sampleHeight(g, x, z, true) : ground.height(x, z);
   if (y < 0.6) return;
   used.add(key);
-  locations.push([x, y, z, forest ? 1 : 0, height, radius]);
+  const kind = conifer || (forest && Math.sin(x * 0.017 + z * 0.031) > 0.2) ? 1 : 0;
+  locations.push([x, y, z, forest ? 1 : 0, height, radius, kind]);
  }
  // Rows contain either a new position and dimensions, a mapped index
  // and dimensions, or just an index reserved for a handcrafted tree.
  const mapped = data.trees.slice();
- for (const row of data.survey || []) {
+ // Inferred NFI types follow survey rows, including reserved indices.
+ for (const [index, row] of (data.survey || []).entries()) {
   const [i, h, r] = row;
   const [x, z, height, radius] = row.length === 4 ? row : [...data.trees[i], h, r];
   if (row.length !== 4) delete mapped[i];
   reserve(x, z, radius || 4);
-  if (height) add(x, z, false, true, height, radius);
+  if (height) add(x, z, false, true, height, radius, data.conifers?.[index] === '1');
  }
  mapped.forEach(([x, z]) => add(x, z, false, true));
  // The laser survey covers the lawns outside the centre: a gap there is open
@@ -224,7 +227,6 @@ export function createVegetation(
    );
   leafLight(s);
  };
- const species = locations.map(([x, , z, forest]) => (forest && Math.sin(x * 0.017 + z * 0.031) > 0.2 ? 1 : 0));
  const templates = [false, true].map(conifer => {
   const full = createCanopyGeometry(conifer);
   const p = full.attributes.position;
@@ -234,18 +236,18 @@ export function createVegetation(
   // Thin the sprays across all heights, keeping the same outline and tint.
   const far = full.clone();
   far.setIndex(Array.from(full.index!.array).filter((_, i) => Math.floor(i / 6) % (phone ? 5 : 2) === 0));
-  return {full, far};
+  const box = full.boundingBox!;
+  return {full, far, box, extent: box.getSize(new THREE.Vector3())};
  });
  // Local batches let the frustum discard entire hillsides behind the camera.
- const cells = new Map<string, {kind: number; count: number}>();
+ const cells = new Map<string, number[]>();
  // Wider batches reduce draw calls on small screens. Switch those batches
  // to the next detail tier earlier to offset the larger visible area.
  const patchSize = phone ? 680 : 480;
- const patchKeys = locations.map(([x, , z], i) => {
-  const kind = species[i],
-   key = kind + '/' + Math.floor(x / patchSize) + '/' + Math.floor(z / patchSize);
-  const cell = cells.get(key) ?? {kind, count: 0};
-  cell.count++;
+ const patchKeys = locations.map(([x, , z, , , , kind]) => {
+  const key = Math.floor(x / patchSize) + '/' + Math.floor(z / patchSize);
+  const cell = cells.get(key) ?? [0, 0];
+  cell[kind]++;
   cells.set(key, cell);
   return key;
  });
@@ -253,27 +255,34 @@ export function createVegetation(
   {stem, branched} = scaffold();
  const bark = new THREE.MeshStandardMaterial({color: 0x6d604e});
  const patches = new Map(
-  Array.from(cells, ([key, {kind, count}]) => {
-   const {full, far} = templates[kind];
-   const crown = new THREE.InstancedMesh(full, material, count);
-   crown.name = kind ? 'Conifers' : 'Deciduous trees';
-   crown.count = 0;
-   crown.castShadow = true;
-   crown.userData.excludeFromAO = true;
-   const trunks = new THREE.InstancedMesh<THREE.BufferGeometry>(stem, bark, count);
+  Array.from(cells, ([key, [deciduous, conifers]]) => {
+   // Both types use the same distant cards. Append the conifer transforms
+   // after the seasonal trees so a distant patch takes one draw call.
+   const total = deciduous + conifers;
+   const crowns = [total, conifers].map((count, kind) => {
+    const crown = new THREE.InstancedMesh(templates[kind].full, material, count);
+    crown.name = kind ? 'Conifers' : 'Deciduous trees';
+    if (!kind) crown.userData.seasonalCount = deciduous;
+    crown.count = 0;
+    crown.castShadow = true;
+    crown.userData.excludeFromAO = true;
+    if (count) group.add(crown);
+    return crown;
+   });
+   const trunks = new THREE.InstancedMesh<THREE.BufferGeometry>(stem, bark, total);
+   trunks.count = 0;
    trunks.castShadow = trunks.receiveShadow = true;
-   group.add(crown, trunks);
-   return [key, {crown, trunks, full, far}] as const;
+   group.add(trunks);
+   return [key, {crowns, trunks, deciduous, total, crown: crowns[0], pine: crowns[1]}] as const;
   })
  );
- const box = templates[0].full.boundingBox!,
-  extent = box.getSize(new THREE.Vector3());
- locations.forEach(([x, y, z, forest, height, radius], i) => {
+ locations.forEach(([x, y, z, forest, height, radius, kind], i) => {
   // A position seed keeps adjacent trees stable when editing a path.
   seed = (Math.imul(Math.round(x * 10), 73856093) ^ Math.imul(Math.round(z * 10), 19349663)) >>> 0;
   const h = height || (forest ? 11 : 7) + random() * (forest ? 10 : 7);
-  const kind = species[i],
-   {crown, trunks} = patches.get(patchKeys[i])!,
+  const {box, extent} = templates[kind],
+   {crowns, trunks} = patches.get(patchKeys[i])!,
+   crown = crowns[kind],
    index = crown.count++;
   // Illustrative forms, not a botanical inventory. Keep neighbouring
   // groups related, with a mix of spreading planes and upright lime trees.
@@ -309,7 +318,7 @@ export function createVegetation(
   dummy.position.y = y;
   dummy.scale.set(girth, h, girth);
   dummy.updateMatrix();
-  trunks.setMatrixAt(index, dummy.matrix);
+  trunks.setMatrixAt(trunks.count++, dummy.matrix);
  });
  // Keep the forest edges irregular without moving any surveyed trees.
  // Small groups reuse the moving-view crown geometry and light model.
@@ -347,20 +356,33 @@ export function createVegetation(
    undergrowth.setColorAt(undergrowth.count++, new THREE.Color().setHSL(0.23, 0.43, 0.18 + 0.035 * (i % 3)));
   }
  if (undergrowth.count) group.add(undergrowth);
- for (const {crown, trunks} of patches.values()) {
+ for (const {crown, pine, trunks, deciduous, total} of patches.values()) {
+  if (pine.count) {
+   crown.instanceMatrix.array.set(pine.instanceMatrix.array, deciduous * 16);
+   if (!deciduous) crown.setColorAt(0, new THREE.Color());
+   crown.instanceColor!.array.set(pine.instanceColor!.array, deciduous * 3);
+   pine.computeBoundingSphere();
+  }
+  crown.count = total;
   // Spheres overlap the next block on rectangular patches. Use the
   // nearest edge of the actual trees for detail, spheres for culling.
   crown.computeBoundingBox();
   crown.computeBoundingSphere();
+  crown.count = deciduous;
   trunks.computeBoundingSphere();
  }
  function updateCrowns(camera: THREE.PerspectiveCamera, moving: boolean) {
   const scale = (Math.tan((camera.fov * Math.PI) / 360) / 0.445) * (phone ? 1.9 : 1);
-  for (const {crown, trunks, full, far} of patches.values()) {
+  for (const {crown, pine, trunks, deciduous, total} of patches.values()) {
    const distance = crown.boundingBox!.distanceToPoint(camera.position) * scale;
-   crown.geometry = distance > (moving ? 470 : 760) ? distant : distance > (moving ? 95 : 210) ? far : full;
+   const combined = distance > (moving ? 470 : 760);
+   const tier = distance > (moving ? 95 : 210) ? 'far' : 'full';
+   crown.geometry = combined ? distant : templates[0][tier];
+   crown.count = combined ? total : deciduous;
+   pine.visible = !combined;
+   pine.geometry = combined ? distant : templates[1][tier];
    trunks.visible = distance < (moving ? 330 : 500);
-   trunks.geometry = crown.geometry === full ? branched : stem;
+   trunks.geometry = tier === 'full' ? branched : stem;
   }
  }
  group.userData.count = locations.length;

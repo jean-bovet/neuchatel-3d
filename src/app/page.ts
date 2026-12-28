@@ -45,7 +45,7 @@ export function buildPage() {
   .querySelector('#app')!
   .insertAdjacentHTML(
    'beforeend',
-   `<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t('Sky: Poly Haven')}</div>`
+   `<div class="credits">© swisstopo · FOEN/BAFU · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t('Sky: Poly Haven')}</div>`
   );
  document
   .querySelector('.credits')!

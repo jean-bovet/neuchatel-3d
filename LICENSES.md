@@ -25,6 +25,8 @@ The scripts directory includes the geographic transformations. Extracts were cli
 
 ## Swiss buildings, terrain, vegetation and imagery
 
+Source: FOEN / BAFU, Forest mix rate NFI. The inferred conifer flags in vegetation.json use the [31 October 2023 forest mixture grid](https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.landesforstinventar-waldmischungsgrad). [Free use with source attribution](https://opendata.swiss/en/terms-of-use/#terms_by).
+
 City trees in vegetation.json use 22 swissSURFACE3D 2025 tiles (© swisstopo) and mapped trunks (ODbL). See scripts/city-trees.py. The rail heights in src/moving/funicularLine.ts use swissSURFACE3D 2025, and the hill in distant-terrain.json swissALTI3D 2021 (© swisstopo). See scripts/funicular-line.py.
 
 Street names, house numbers and entrance points in public/data/addresses.json are from the [Official directory of building addresses](https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses), © swisstopo, 17 December 2026. The local extract uses the same free geodata terms below. Neighbourhood shortcuts are editorial viewpoints, not administrative boundaries.

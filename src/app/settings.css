@@ -128,15 +128,13 @@ body:not(.ui-hidden) #restore-hint{display:none}
 @media(max-width:610px),(pointer:coarse) and (max-height:500px){
  .credits{right:12px;text-align:center;text-wrap:balance;font-size:10px}
  .credits .project-links{display:block;margin:0;font-size:12px;line-height:22px}
- #app .controls{bottom:calc(56px + env(safe-area-inset-bottom))}
- #settings-panel{max-height:calc(100dvh - 122px - env(safe-area-inset-bottom))}
+ #app .controls{bottom:calc(68px + env(safe-area-inset-bottom))}
+ #settings-panel{max-height:calc(100dvh - 136px - env(safe-area-inset-bottom))}
 }
 .settings label:has(#landmark){display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .settings #landmark{width:100%}
 @media(max-width:360px){
  .credits{left:4px;right:4px}
- #settings-panel{max-height:calc(100dvh - 136px - env(safe-area-inset-bottom))}
- #app .controls{bottom:calc(68px + env(safe-area-inset-bottom))}
  .page-dialog h2{font-size:21px}
 }
 @media(max-width:600px){

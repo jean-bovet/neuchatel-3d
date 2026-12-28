@@ -33,6 +33,20 @@ run the same preprocessor with `--source` and the external CityGML ZIP
 instead of the cache argument, then run `node scripts/ground-walls.mjs`
 until no buildings change. Apply the roof colours last so height checks
 include the grounded walls.
+### Conifers on the wooded slopes
+
+Source: FOEN / BAFU, [Forest mix rate NFI](https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.landesforstinventar-waldmischungsgrad), 31 October 2023.
+The Sentinel-1 and Sentinel-2 model estimates deciduous crown cover in 10 m cells across all stands.
+It cannot identify species or count stems. The inferred types have no individual ground verification.
+
+`scripts/forest_mix.py` reads the [national GeoTIFF](https://data.geo.admin.ch/ch.bafu.landesforstinventar-waldmischungsgrad/landesforstinventar-waldmischungsgrad/landesforstinventar-waldmischungsgrad_2056.tif)
+at the final survey coordinates (LV95 east 2561200 + x, north 1204500 − z), including mapped points.
+Run it after manual changes to the survey, then run `scripts/validate-forest-mix.py` with the packages in scripts/requirements.txt.
+Each character of `conifers` corresponds to one survey row. A 1 selects the conifer crown and darker colour.
+The 6,428 trees at up to 25% deciduous cover get conifers, the 28,498 above 75% keep broadleaf crowns.
+For the 15,263 in between, a stable draw based on position uses the deciduous percentage as the chance of a broadleaf crown.
+This gives 13,533 inferred conifers. The 7,934 missing samples stay broadleaf without interpolation.
+The 78 reservations for hand-placed trees use a zero placeholder. Estimated gap planting stays independent.
 
 ### Jeunes-Rives lawn shadows
 
