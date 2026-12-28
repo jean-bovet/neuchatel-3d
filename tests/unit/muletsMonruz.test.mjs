@@ -386,12 +386,12 @@ test('The pavements south and east of the bridge from Rue des Fahys are open on 
   {sampleHeight} = await load('data/geography');
  const ground = {height: (x, z) => graded(x, z, sampleHeight(geography, x, z))};
  // Street coping as drawn: across the western path, along the middle of the eastern one at
- // both ends, then the first piece where that path lies 12 cm or more below the pavement.
+ // both ends and at the crossing, then the first piece where that path lies far below the pavement.
  const pieces = [
   [1590.85, -1281.4, 1593.77, -1282.71],
   [1613.7, -1291.6, 1617.3, -1293.2],
-  [1689.3, -1324.6, 1690.7, -1325.2],
-  [1690.7, -1325.2, 1693.8, -1326.6]
+  [1693.8, -1326.6, 1696.9, -1327.9],
+  [1721.2, -1338.6, 1724.8, -1340.2]
  ].map(([a, b, c, d]) => [
   [a, b, 57, 0, 0.4, 0.9, 1],
   [c, d, 57, 3, 0.4, 0.9, 1]
@@ -404,7 +404,7 @@ test('The pavements south and east of the bridge from Rue des Fahys are open on 
  // Way, node from which the street side is open, side of the street seen along the way.
  for (const [id, open, street] of [
   [1314736903, 24, -1],
-  [1482453365, 49, 1]
+  [1482453365, 47, 1]
  ]) {
   const {points, rim} = way(id),
    legs = {street: 0, outer: 0};
