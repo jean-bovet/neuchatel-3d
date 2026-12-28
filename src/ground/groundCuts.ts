@@ -7,6 +7,7 @@ import {saarsBank} from '../roads/saarsPass';
 import {favargeWall} from '../roads/favargeWall';
 import {cadolles} from '../roads/cadolles';
 import {evoleSteps} from '../roads/evoleSteps';
+import {berthoudesWall} from '../roads/berthoudesWall';
 
 // Squares where a graded cut is narrower than the 2.9 m grid can show, at
 // a third of it instead: the underpass of Passage des Deurres. Every point of
@@ -17,7 +18,7 @@ import {evoleSteps} from '../roads/evoleSteps';
 // the squares at the top of Chemin de la Favarge the wall beside it and the
 // mouth of its service road. Those are drawn one by one, like an insert.
 type Shape = (x: number, z: number, h: number, level: (x: number, z: number) => number) => number;
-const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolean})[] = [
+const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolean; shared?: RoadCut['shared']})[] = [
  // Rue du Stand: the service lane runs above the street. The 2.9 m grid
  // spreads the bank onto the lane. Keep the surveyed centre level across
  // the lane and let the bank start beyond its 1.7 m half-width.
@@ -68,6 +69,7 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
  },
  cadolles,
  evoleSteps,
+ ...berthoudesWall,
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
  {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
 ];
@@ -98,7 +100,7 @@ export function groundCuts(g: Geography): RoadCut[] {
    ...t,
    open: t.open ?? true,
    grade: (x: number, z: number) => {
-    if (!inside(t, x, z)) return outerHeight(g, x, z, true);
+    if (!inside(t, x, z) && !t.shared?.(x, z)) return outerHeight(g, x, z, true);
     const level = (x: number, z: number) => graded(x, z, sampleGrid(g.terrain, x, z, true));
     return t.shape ? t.shape(x, z, level(x, z), level) : level(x, z);
    }
@@ -128,8 +130,9 @@ export function gradedGround(g: Geography, ground: Pick<CameraGround, 'height'>)
 // The edge of an insert and the refined squares beside it have their points at
 // different places, so slits of up to a metre open between them on a slope.
 // Upright pieces close them: four points each, outer edge first. The order
-// around the insert turns each piece towards the lower side.
-export function rimGaps(t: TerrainGrid, ground: Pick<CameraGround, 'height'>) {
+// around the insert turns each piece towards the lower side. An edge shared with
+// another insert has the same points on both sides.
+export function rimGaps(t: TerrainGrid, ground: Pick<CameraGround, 'height'>, shared?: RoadCut['shared']) {
  const {minX, minZ, width, depth, columns} = t,
   gaps: number[] = [],
   step = width / (columns - 1);
@@ -148,8 +151,8 @@ export function rimGaps(t: TerrainGrid, ground: Pick<CameraGround, 'height'>) {
   for (const d of stops) {
    const u = x + d * dx,
     v = z + d * dz,
-    outer = ground.height(u, v),
     inner = sampleGrid(t, u, v),
+    outer = shared?.(u, v) ? inner : ground.height(u, v),
     wide = Math.abs(inner - outer) > 0.003;
    const pair = [u, outer, v, u, inner, v];
    if (open || (last.length && wide)) gaps.push(...last, ...pair);
