@@ -385,6 +385,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    breaks.add(mouth);
    w.cuts[1].push([mouth, dist.at(-1)!]);
   }
+  // Nor across Passage du Temple, over the first 6 m of Rue Guillaume-Farel.
+  if (road.id === 32795606) {
+   breaks.add(6);
+   w.cuts[1].push([0, 6]);
+  }
   const inLane = (d: number) => !!w.lanes?.some(([a, b]) => d > a && d < b);
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
