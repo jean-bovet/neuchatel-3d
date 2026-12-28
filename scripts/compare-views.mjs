@@ -69,7 +69,12 @@ async function capture(url, side) {
   // The same order on both sites: tree detail depends a little on the view before.
   for (const view of views.filter((_, i) => i % 3 === part)) {
    const found = await page.evaluate(async id => {
-    if (!document.querySelector('#landmark option[value="' + id + '"],[data-view="' + id + '"]')) return false;
+    // The waterfront, the old town from above and the port are in no menu: their link opens them.
+    if (
+     !['lake', 'roofs', 'port'].includes(id) &&
+     !document.querySelector('#landmark option[value="' + id + '"],[data-view="' + id + '"]')
+    )
+     return false;
     if (document.querySelector('[data-view="' + id + '"]')) document.querySelector('[data-view="' + id + '"]').click();
     else location.hash = id;
     await new Promise(resolve => setTimeout(resolve, 60));

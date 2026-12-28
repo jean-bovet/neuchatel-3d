@@ -12,11 +12,11 @@ const areas = [...list.matchAll(/\[\s*'[^']+',\s*'(\w+)',\s*'([^']*)'\s*\]/g)].m
 const rows = JSON.parse(readFileSync('src/stages.json', 'utf8'));
 const keys = areas.map(area => area.key);
 
-test('Places opens on twelve views, and each has its picture', () => {
+test('Places opens on fourteen views, and each has its picture', () => {
  const start = source.indexOf('const landmarks = [');
  const block = source.slice(start, source.indexOf('\n];', start));
  const ids = [...block.matchAll(/\['(\w+)', '[^']+'\]/g)].map(match => match[1]);
- assert.equal(ids.length, 12);
+ assert.equal(ids.length, 14);
  const known = [...rows.map(row => row.id), ...areas.flatMap(area => area.ids)];
  for (const id of ids) assert.ok(known.includes(id), 'No view named ' + id);
  assert.deepEqual(readdirSync('public/places').sort(), ids.map(id => id + '.webp').sort());

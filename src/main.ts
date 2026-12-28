@@ -503,6 +503,8 @@ let walks: ReturnType<typeof guidedWalks>,
  forgetLocation: ReturnType<typeof locationControl> | undefined,
  located = false;
 let surface: ReturnType<typeof storyPicker>['surface'] | undefined;
+// The view last flown to; the viewer opens on the waterfront.
+let shown = 'lake';
 function goTo(name: string, v = views[name], fromLocation = false) {
  if (!fromLocation) forgetLocation?.();
  located = fromLocation;
@@ -513,9 +515,7 @@ function goTo(name: string, v = views[name], fromLocation = false) {
  tourInput.checked = false;
  controls.enabled = !fly;
  startFlight(name, v, !!story);
- document
-  .querySelectorAll('[data-view]')
-  .forEach(b => b.classList.toggle('active', (b as HTMLElement).dataset.view === name));
+ shown = name;
 }
 function startFlight(
  name: string,
@@ -538,14 +538,12 @@ function startFlight(
  };
  return transition;
 }
-document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(
- b =>
-  (b.onclick = () => {
-   monumentMenu.value = '';
-   history.replaceState(null, '', location.pathname + location.search);
-   goTo(b.dataset.view!);
-  })
-);
+// A view that is not in the landmark menu: the waterfront, the old town from above, the port.
+function overview(name: string) {
+ monumentMenu.value = '';
+ history.replaceState(null, '', location.pathname + location.search);
+ goTo(name);
+}
 function locate(x: number, z: number, wide: boolean) {
  monumentMenu.value = '';
  goTo(
@@ -553,10 +551,15 @@ function locate(x: number, z: number, wide: boolean) {
   frameLocation(x, z, wide, (e, s) => ground.height(e, s))
  );
 }
-destinations(monumentMenu, (x, z, wide, id) => {
- history.replaceState(null, '', location.pathname + location.search + (id ? '#' + id : ''));
- locate(x, z, wide);
-});
+destinations(
+ monumentMenu,
+ (x, z, wide, id) => {
+  history.replaceState(null, '', location.pathname + location.search + (id ? '#' + id : ''));
+  locate(x, z, wide);
+ },
+ overview,
+ () => shown
+);
 // The position stays in memory just long enough to frame it: nothing in the
 // address bar, nothing kept. A later choice or gesture drops a pending
 // request. Until the next named view, a graphics restart must not write this

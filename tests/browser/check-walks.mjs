@@ -152,7 +152,8 @@ try {
    await buttons.first().click();
    await check('promenade');
    assert.equal(await page.isChecked('#tour'), false);
-   await page.click('[data-view="lake"]');
+   await page.click('#browse-places');
+   await page.click('.place-tile[data-place="lake"]');
    assert.equal(await title.count(), 0);
    await buttons.first().click();
    await check('promenade');
