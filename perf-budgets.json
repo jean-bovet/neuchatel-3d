@@ -16,7 +16,7 @@
  },
  "build": {
   "bytes": {
-   "NOTICES.txt": 10500,
+   "NOTICES.txt": 11200,
    "assets/README.md": 1857,
    "assets/architecture.pack": 9746000,
    "assets/architectureWorker.js": 2741,
@@ -31,15 +31,15 @@
    "assets/distant-water-mask.bin.pack": 728,
    "assets/district.json.pack": 8852,
    "assets/geography.json.pack": 335000,
-   "assets/ground.pack": 2403387,
    "assets/ground.bin": 4308138,
+   "assets/ground.pack": 2403387,
    "assets/hill-heights.bin.pack": 181520,
    "assets/hill.json.pack": 6721,
    "assets/historic-surfaces.json.pack": 2559,
    "assets/hochberg-gabd.jpg": 1262489,
    "assets/hochberg-terraces.mesh.json": 187000,
-   "assets/index.css": 22800,
    "assets/index.js": 1810000,
+   "assets/index.css": 22800,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/landmarks.json.pack": 89000,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
@@ -127,8 +127,8 @@
    "assets/architectureWorker.js": 1446,
    "assets/benchmark.js": 1685,
    "assets/courtObjects.js": 4800,
+   "assets/index.js": 660000,
    "assets/index.css": 5600,
-   "assets/index.js": 650000,
    "assets/residents.js": 16300,
    "assets/terrainWorker.js": 28200,
    "assets/trains.js": 2580,
@@ -291,8 +291,8 @@
     "assets/historic-surfaces.json.pack",
     "assets/hochberg-gabd.jpg",
     "assets/hochberg-terraces.mesh.json",
-    "assets/index.css",
     "assets/index.js",
+    "assets/index.css",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
     "assets/roulant.json.pack",
@@ -341,8 +341,8 @@
     "assets/hill.json.pack",
     "assets/historic-surfaces.json.pack",
     "assets/hochberg-terraces.mesh.json",
-    "assets/index.css",
     "assets/index.js",
+    "assets/index.css",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
     "assets/roulant.json.pack",
@@ -408,6 +408,15 @@
     "programs": 110,
     "geometryBytes": 368597906,
     "texturePixels": 104883548
+   },
+   "pury": {
+    "drawCalls": 840,
+    "triangles": 11400000,
+    "geometries": 700,
+    "textures": 100,
+    "programs": 112,
+    "geometryBytes": 450000000,
+    "texturePixels": 106000000
    }
   },
   "phone": {
@@ -416,7 +425,7 @@
     "triangles": 4743923,
     "geometries": 144,
     "textures": 35,
-    "programs": 68,
+    "programs": 64,
     "geometryBytes": 220749594,
     "texturePixels": 46973102
    },
@@ -428,6 +437,15 @@
     "programs": 74,
     "geometryBytes": 220739052,
     "texturePixels": 46973102
+   },
+   "pury": {
+    "drawCalls": 265,
+    "triangles": 4150000,
+    "geometries": 320,
+    "textures": 49,
+    "programs": 74,
+    "geometryBytes": 315000000,
+    "texturePixels": 50000000
    }
   }
  }
