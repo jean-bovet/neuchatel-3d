@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {createServer} from 'vite';
 import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
 
 test('Maujobia keeps the street above the level service lane and the path on its bench', () => {
@@ -65,5 +66,49 @@ test('The lane below upper Maujobia stays level from its mouth to its end', () =
  ]) {
   const drop = graded(x, z, 148.2) - graded(x + 1.17, z + 2.32, 148.2);
   assert.ok(drop < 0.35, `Street edge at ${x} falls by ${drop}`);
+ }
+});
+
+test('The pavement of Maujobia narrows beside the mouth of the lane below', async () => {
+ const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {network} = await server.ssrLoadModule('/src/roads/network.ts');
+  const pair = [44680663, 1154058125].map(id => ({...roads.find(r => r.id === id), rim: undefined}));
+  const batch = {positions: [], colors: [], edges: [], indices: []};
+  const {geometry} = network({roads: pair}, {height: () => 146}, batch).mesh;
+  const [from, to, first, last] = ['startPoint', 'endPoint', 'startShape', 'endShape'].map(name =>
+   geometry.getAttribute(name)
+  );
+  // Distance to the centre of the lane, whose asphalt is 3.4 m wide. Only the
+  // kerb at the edge of the street may reach over it. A square end came to 1 m.
+  const [, [ax, az], [bx, bz]] = pair[1].points,
+   [ox, oz] = pair[1].points[0];
+  const gap = (x, z, [px, pz], [qx, qz]) => {
+   const dx = qx - px,
+    dz = qz - pz,
+    t = Math.max(0, Math.min(1, ((x - px) * dx + (z - pz) * dz) / (dx * dx + dz * dz)));
+   return Math.hypot(x - px - t * dx, z - pz - t * dz);
+  };
+  let pieces = 0;
+  for (let i = 0; i < geometry.instanceCount; i++) {
+   // Uphill of the mouth, on the side of the lane.
+   if (Math.hypot(from.getX(i) + 1300.8, from.getZ(i) + 324.81) > 6 || from.getX(i) < -1301) continue;
+   pieces++;
+   for (let t = 0; t <= 1; t += 0.1) {
+    const at = (a, b, axis) => a[axis](i) + t * (b[axis](i) - a[axis](i));
+    const x = at(from, to, 'getX') + at(first, last, 'getX') / 1000,
+     z = at(from, to, 'getZ') + at(first, last, 'getY') / 1000;
+    const clear = Math.min(gap(x, z, [ox, oz], [ax, az]), gap(x, z, [ax, az], [bx, bz]));
+    assert.ok(clear > 1.2, `Stone ${clear} m from the centre of the lane at ${x}, ${z}`);
+   }
+  }
+  assert.ok(pieces > 1);
+ } finally {
+  await server.close();
  }
 });

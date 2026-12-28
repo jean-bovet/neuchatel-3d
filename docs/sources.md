@@ -670,7 +670,9 @@ the mouth. From there it is 1.6 m and from 40 m, where the street stands 3 m abo
 1.2 m (`shelf`), so that the street keeps its level ground up to the edge of the
 asphalt. Several heights are 1 to 3 dm under the survey, because the 20 m grid
 still lifts the edges there. The survey drops by 1.7 m on average at the edge of
-the street’s pavement, the model by 1.8 m. The bank, the retaining face above it
+the street’s pavement, the model by 1.8 m. That pavement narrows to its
+24 cm kerb over the last 0.9 m before the mouth, an approximation. Its square end
+stood on the asphalt of the lane. The bank, the retaining face above it
 and the slope towards the houses are approximations.
 
 Two woodland paths climb from this stretch. Path 1106323214 is mapped from the

@@ -717,7 +717,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      connected = false;
      continue;
     }
-    if (!connected) curb(flank(p, s), w.walk, false);
+    // Beside the lane below Chemin de Maujobia (1154058125) the pavement starts
+    // no wider than its kerb: its square end would stand on the asphalt there.
+    const a = flank(p, s),
+     point = Math.abs(a.x + 1300.8) + Math.abs(a.z + 324.81) < 0.1;
+    if (!connected) curb(a, point ? 0.24 : w.walk, false);
     curb(flank(q, s), w.walk, true);
     connected = true;
    }
