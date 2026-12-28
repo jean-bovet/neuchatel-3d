@@ -721,7 +721,13 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      continue;
     }
     const walk = (p: Point) => (steps && s > 0 ? landingWalk(p.d) : w.walk);
-    if (!connected) curb(flank(p, s), walk(p), false);
+    if (!connected) {
+     // The pavement starts at kerb width beside the Maujobia lane (1154058125)
+     // so its square end does not stand on the asphalt.
+     const a = flank(p, s),
+      atLane = Math.abs(a.x + 1300.8) + Math.abs(a.z + 324.81) < 0.1;
+     curb(a, atLane ? 0.24 : walk(p), false);
+    }
     curb(flank(q, s), walk(q), true);
     connected = true;
    }
