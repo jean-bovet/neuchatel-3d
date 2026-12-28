@@ -89,3 +89,30 @@ test('The delivery lane keeps its surveyed level above the yard beside it', () =
  const {rim, points} = way(1485126892);
  assert.ok(rim.length < points.length && rim.slice(1).every(h => h >= 106.3 && h <= 106.4));
 });
+
+test('The drive, the passage and the woodland path are there once and join their streets', () => {
+ for (const [id, end, street] of [
+  [42098317, 0, 374364465],
+  [1593597796, -1, 321473132],
+  [353469965, -1, 61294453]
+ ]) {
+  assert.equal(roads.filter(r => r.id === id).length, 1);
+  const {points} = way(id);
+  assert.ok(
+   way(street)
+    .points.map(String)
+    .includes(String(points.at(end))),
+   `${id} at ${street}`
+  );
+  assert.ok(points.every(p => p[0] > -2989.9));
+ }
+});
+
+test('Avenue Fornachon runs straight past the drive, so no slit opens across it', () => {
+ const {points} = way(374364465),
+  i = points.findIndex(p => String(p) === String(way(42098317).points[0]));
+ const [a, b, c] = points.slice(i - 1, i + 2);
+ const turn = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
+ // The setback that network.ts takes from the far kerb: half width 3 m.
+ assert.ok((3 * (1 - Math.cos(turn))) / 0.15 < 1e-5);
+});
