@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {createServer} from 'vite';
+import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
+
+const g = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+indexGrades(g.roads);
+const road = id => g.roads.find(r => r.id === id);
+
+// swissALTI3D heights above 429 m LN02 (2021, 0.5 m grid).
+const near = (rows, most) => {
+ for (const [x, z, height] of rows) {
+  const h = graded(x, z, 0);
+  assert.ok(Math.abs(h - height) < most, `${x}, ${z}: ${h} instead of ${height}`);
+ }
+};
+
+test('Rue Martenet keeps its level at the foot of the wall under Chemin-Vieux', () => {
+ // The centreline, then the edge of the asphalt towards the wall.
+ near(
+  [
+   [-1614.7, 759.4, 18.75],
+   [-1609.9, 750.7, 19.16],
+   [-1603.9, 742.7, 19.62],
+   [-1597.1, 735.3, 20.03],
+   [-1612.5, 749.2, 19.26],
+   [-1604.9, 739.2, 19.75]
+  ],
+  0.3
+ );
+});
+
+test('The gardens above meet Chemin-Vieux without a trench', () => {
+ near(
+  [
+   [-1620, 748.4, 22.3],
+   [-1613.4, 740.9, 22.5],
+   [-1606.8, 733.4, 22.5]
+  ],
+  0.3
+ );
+});
+
+test('The south end of Rue Martenet and the foot of Rue Guillaume-Farel follow the survey', () => {
+ near(
+  [
+   [-1823.1, 997.9, 4.28],
+   [-1821.8, 990, 4.89],
+   [-1819, 982.5, 5.49],
+   [-1845, 955.3, 10.85],
+   [-1834.9, 961.8, 9.26],
+   [-1826, 969.7, 7.11]
+  ],
+  0.35
+ );
+});
+
+test('Chemin-Vieux stands on its wall and Rue Martenet has no pavement below it', async () => {
+ const lane = road(44680234),
+  street = road(44680235);
+ // The copy that the network draws keeps its surveyed centre heights.
+ assert.equal(lane.rim.length, lane.points.length - 1);
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {network} = await server.ssrLoadModule('/src/roads/network.ts');
+  const batch = {positions: [], colors: [], edges: [], indices: []};
+  const {geometry} = network({...g, roads: [lane, street]}, {height: (x, z) => graded(x, z, 0)}, batch).mesh;
+  const [start, end, shape] = ['startPoint', 'endPoint', 'startShape'].map(name => geometry.getAttribute(name));
+  // Distance along and across the straight leg of the lane beside the wall.
+  const [a, b] = [
+    [-1621.97, 756.15],
+    [-1594.68, 725.03]
+   ],
+   l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const [u, v] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+  let wall = 0;
+  for (let i = 0; i < geometry.instanceCount; i++) {
+   const x = (start.getX(i) + end.getX(i)) / 2 - a[0],
+    z = (start.getZ(i) + end.getZ(i)) / 2 - a[1];
+   const along = x * u + z * v,
+    across = z * u - x * v;
+   // Both ends of the wall run out into the slope.
+   if (along < 8 || along > l - 6) continue;
+   if (across > 1 && across < 2.2) {
+    // The face of the wall reaches the ground, 2 to 3 m down.
+    wall += Math.hypot(start.getX(i) - end.getX(i), start.getZ(i) - end.getZ(i));
+    assert.ok(shape.getW(i) < -1200, `The wall is ${-shape.getW(i)} mm high at ${along} m`);
+    // Its cap is wider than the 0.24 m of its inner row, or it folds over.
+    assert.ok(Math.hypot(shape.getX(i), shape.getY(i)) >= 250);
+   }
+   assert.ok(across < 2.2 || across > 7, `A pavement stands at the foot of the wall, ${along} m along it`);
+  }
+  assert.ok(wall > l - 18, `The wall covers ${wall} m of ${l} m`);
+ } finally {
+  await server.close();
+ }
+});

@@ -400,6 +400,13 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    breaks.add(6);
    w.cuts[1].push([0, 6]);
   }
+  // Rue Martenet has no pavement at the foot of the wall under Chemin-Vieux.
+  if (road.id === 44680235) {
+   breaks.add(222);
+   w.cuts[0].push([222, dist.at(-1)!]);
+  }
+  // Where the wall ends the two streets run together without one.
+  if (road.id === 44680234) w.cuts[1].push([282, dist.at(-1)!]);
   // The yard of Belleroche is open to the lane on the ledge.
   if (road.id === 386334777) {
    breaks.add(2.8);
@@ -606,8 +613,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      const edge = (p: Point) => {
       const a = flank(p, s),
        h = surface(a),
-       drop = falaisesSlab(a.x, a.z) ? 0 : h - ground.height(a.x, a.z);
-      return [a.x, a.z, h, a.d, a.nx / w.width, a.nz / w.width, drop];
+       drop = falaisesSlab(a.x, a.z) ? 0 : h - ground.height(a.x, a.z),
+       // The cap of the wall under Chemin-Vieux keeps its full width where the lane narrows.
+       full = road.id === 44680234 ? Math.hypot(a.nx, a.nz) : w.width;
+      return [a.x, a.z, h, a.d, a.nx / full, a.nz / full, drop];
      };
      const a = edge(p),
       b = edge(q);

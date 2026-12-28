@@ -1766,7 +1766,32 @@ tilted one of the two streets.
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
 (26211760), Rue Martenet (44680235) and Chemin-Vieux (44680234).
-The last two share a bank and should be checked together.
+The last two share a wall and must be changed together, as described next.
+
+From 236 m to 283 m along it Chemin-Vieux runs on top of a wall, 1.5 m from its
+mapped line. swissALTI3D (2021, 0.5 m grid, © swisstopo) gives 22.2 to 22.4 m
+above the origin on the lane and 18.5 to 20.6 m on Rue Martenet, 5 m beside it.
+The 2.9 m ground cannot hold that drop. It keeps the level of Rue Martenet, with
+a strip of 3.2 m (`shelf`), and rises under the lane. The lane keeps its
+surveyed height (`rim`) and the network draws the face of the wall below it.
+The survey shows an open lane 3 to 4.5 m wide and the asphalt of Rue
+Martenet up to the foot of the wall, so the lane is 3.2 m wide from 224 to
+283 m, without pavements, and Rue Martenet has no pavement on that side from
+222 m. The first five `rim` heights lie under the ground and change nothing.
+The last two are up to 0.35 m under the survey, to meet the Port-Roulant sheet.
+Above the lane no mapped way carries the level of the gardens. A line 3.6 m
+from it (`terrace` in `streetGrades.ts`) holds them at 22.4 m, falling to
+21.2 m at the junction. In the survey they stand up to 1.2 m higher
+behind a second, low wall, which is not drawn. The finish of the wall is
+an approximation. The lake-side footway of Rue Martenet (1541238799) carries the
+surveyed grade of the street over its first 48 m, with a strip of 2.6 m.
+
+Rue de Tivoli (30573024) carries one surveyed grade from 20 to 240 m, in place
+of two shorter runs. The south end of Rue Martenet (992506307), the whole
+lower Rue Guillaume-Farel (374489773) and the spur 553052871 from 24 m are
+graded from the same survey. The spur's grade starts 14 m from the Quai
+Jeanrenaud tunnel. Extra points on the straight legs of 374489773, 374180949 and
+1312955107 bring the asphalt closer to the ground. They do not change the mapped line.
 
 On the 4 m terrain use `--core --smooth` for Chemin de Trois-Portes
 (1315428528 31775587), Chemin du Petit-Pontarlier (32148543 155022772
