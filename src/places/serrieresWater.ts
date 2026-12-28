@@ -109,32 +109,48 @@ function channel(k: Kit) {
   });
  }
  // Continue along 158080366 beneath the high road bridge.
- const lane = alignment([
-  [-1950, 819.5, 16.39],
+ const down = [
   [-1933.44, 837.43, 15],
   [-1921.47, 852.73, 13.93],
   [-1917.69, 857.32, 13.71]
- ]);
+ ];
+ // The lane beside the channel ends 10 cm above these estimated levels. The
+ // asphalt starts just under its last metre and comes down to them over 8 m.
+ const lane = alignment([[-1950, 819.5, 16.39], [-1949.138, 820.433, 16.42], [-1943.711, 826.31, 15.86], ...down]);
  for (let i = 1; i < lane.length; i++) {
   const road = span(paving, lane[i - 1], lane[i]);
   road.slab(0, 7.6, 0, 5, 0x636765, 0, 1, paving);
-  road.slab(-3, 1.68, 0.07, 0.22, 0xb6a88f);
-  road.slab(3.96, 0.52, 1.05, 5, 0x968571);
-  road.slab(3.96, 0.68, 1.21, 0.18, cream);
+  if (i > 1) road.slab(-3, 1.68, 0.07, 0.22, 0xb6a88f);
+ }
+ const wall = alignment([[-1950, 819.5, 16.39], ...down]);
+ for (let i = 1; i < wall.length; i++) {
+  const parapet = span(paving, wall[i - 1], wall[i]);
+  parapet.slab(3.96, 0.52, 1.05, 5, 0x968571);
+  parapet.slab(3.96, 0.68, 1.21, 0.18, cream);
  }
  const [x, z] = usinesJoint;
- const upper = alignment([
+ const start = [
   [x, z, k.height(x, z) + 0.115],
-  [-1987.93, 767.94, 18.92],
-  [-1985, 773, 18.71]
- ]);
- for (let i = 1; i < upper.length; i++) {
-  const approach = span(paving, upper[i - 1], upper[i]);
-  approach.slab(0, 8.5, 0, 7, 0x636765, 0, 1, paving);
-  approach.slab(-3.28, 1.85, 0.08, 0.28, 0xb6a88f);
-  approach.slab(4.45, 0.64, 1.18, 6, 0x928574);
-  approach.slab(4.45, 0.8, 1.34, 0.18, cream);
- }
+  [-1987.93, 767.94, 18.92]
+ ];
+ const approach = (end: number[][], draw: (s: ReturnType<typeof span>) => void) => {
+  const at = alignment([...start, ...end]);
+  for (let i = 1; i < at.length; i++) draw(span(paving, at[i - 1], at[i]));
+ };
+ // The asphalt ends level with the lane beside the channel. The pavement stops
+ // there, in the open, and comes down to the asphalt over its last 1.2 m.
+ approach([[-1985, 773, 18.65]], s => s.slab(0, 8.5, 0, 7, 0x636765, 0, 1, paving));
+ approach(
+  [
+   [-1985.601, 771.962, 18.705],
+   [-1985, 773, 18.58]
+  ],
+  s => s.slab(-3.28, 1.85, 0.08, 0.28, 0xb6a88f)
+ );
+ approach([[-1985, 773, 18.71]], s => {
+  s.slab(4.45, 0.64, 1.18, 6, 0x928574);
+  s.slab(4.45, 0.8, 1.34, 0.18, cream);
+ });
  // Fill the yard across the upstream covered reach.
  span(paving, banks[0], banks[1]).slab(0, 14, -0.04, 5, 0x9e9385, -0.87, 0);
 }
