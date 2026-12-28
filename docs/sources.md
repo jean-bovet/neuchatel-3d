@@ -528,9 +528,9 @@ The path from Route de Neuchâtel down to the fork at (−1882, −1667)
 (967342300) follows a surveyed bench 1 to 3 m below the edge of the road. The
 2.9 m grid cannot hold that bench without pulling down the asphalt, so the
 path keeps the slope of the modelled bank: up to 1.4 m above the survey and
-steeply tilted between 6 and 35 m. Its paving is sampled every metre and
-lies 16 cm above the ground instead of 10, so that the creases of that bank do
-not show through.
+steeply tilted between 6 and 35 m. The paving of all three paths at the
+fork (with 145774204 and 967643587) is sampled every metre and lies 16 cm above
+the ground instead of 10, so that the creases of that bank do not show through.
 
 The first 70 m of Route de Neuchâtel (375524289), where that path ends, carry
 road heights at their four points (`rim`) from the 0.5 m grid, the last two

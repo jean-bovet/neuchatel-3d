@@ -31,7 +31,10 @@ export function pathStyle(road: Geography['roads'][number]) {
   fine ||
   id === 1125456843 ||
   id === 553052867 ||
-  id === 967342300 || // Creased bank below Route de Neuchâtel.
+  // The fork on the creased bank below Route de Neuchâtel.
+  id === 967342300 ||
+  id === 145774204 ||
+  id === 967643587 ||
   setback > 0 ||
   [171768907, 32148542, 389767767, 1150184046, 32890566, 30692325, 31132515, 31133083, 201186838].includes(id!);
  // Crossing links share the asphalt shader so the yellow bars stay visible.
