@@ -276,5 +276,5 @@ function palafitte(k: Kit) {
   [2738, -1569],
   [2739, -1583]
  ])
-  k.trees.push([x, z, 2.6 + k.random()]);
+  k.tree(x, z, 2.6, 1);
 }

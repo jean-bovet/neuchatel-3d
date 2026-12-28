@@ -25,6 +25,8 @@ The scripts directory includes the geographic transformations. Extracts were cli
 
 ## Swiss buildings, terrain, vegetation and imagery
 
+Covered road profiles and crossing checks use swissTLM3D 2026-02 (© swisstopo), under the free geodata terms below. See docs/sources.md.
+
 Source: FOEN / BAFU, Forest mix rate NFI. The inferred conifer flags in vegetation.json use the [31 October 2023 forest mixture grid](https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.landesforstinventar-waldmischungsgrad). [Free use with source attribution](https://opendata.swiss/en/terms-of-use/#terms_by).
 
 The green channel of shore-distance.bin uses lake-bed heights from [swissBATHY3D](https://www.swisstopo.admin.ch/en/height-model-swissbathy3d), Lake Neuchâtel 2020, © swisstopo, under the free geodata terms below. The lake mask and distance channel use OpenStreetMap under the ODbL above.

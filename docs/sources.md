@@ -335,6 +335,70 @@ shows a retaining wall and flat lintel on this street. The precise crossing in t
 Neither portal was confirmed from ground level. The 2 m width, 2.65 m headroom, flat soffit,
 continuous slopes, wall heights and finishes are estimates.
 
+### Road and railway heights, December 2026
+
+[swissTLM3D 2026-02](https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swisstlm3d/items/swisstlm3d_2026-02),
+© swisstopo, [free geodata terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices).
+Use the 2056/5728 Shapefile ZIP. Keep the extracted files and reports
+outside the project. Install pyshp 3.2.0 alongside the Python requirements.
+With a new empty output directory, run:
+
+```sh
+node scripts/road-coverage.mjs "$out/roads.csv"
+python scripts/audit-tlm.py "$shp" "$out"
+python scripts/fit-road-grades.py --covered "$out/city.json" 317253539 1311531852
+```
+
+The first audit run selects whole axes intersecting the terrain rectangle
+(E 2558210–2564190, N 1202010–1206990) from all 2,096,632 STRASSE,
+56,026 EISENBAHN and 2,903 UEBRIGE_BAHN records. Subsequent runs reuse
+city.json. Coordinates there are local x, z and LN02 metres. The fitter
+prints local x, z and height above 429 m, before the asphalt lift.
+
+- inventory.csv lists every bridge, tunnel, gallery and underpass, plus
+  other structures and nonzero levels. Sample at intervals up to 5 m,
+  within 6 m of a mapped axis of the same mode and within 20° either way.
+  Compare level signs (including bridge and tunnel tags), keeping even
+  zero-level galleries out of the open sample. OSM layer numbers and
+  STUFE do not share a scale. Coverage follows the compatible way IDs in
+  order. A tag or partial overlap alone cannot prove a rendered opening.
+  Of 180 road and 31 rail records, 132 and 17 have candidates. These
+  include 18 records meeting explicit road decks and 79 meeting tunnel
+  ways. The other 62 need individual identification before use.
+- crossings.csv gives 209 road/rail axis intersections, including paths,
+  multiple tracks and shared endpoints. Interpolate Z separately on each
+  axis. Height differences include the structure, not just clear space.
+- grades.csv compares 13,097 open grade samples on 946 ways including
+  paths (nearest aligned road within 3 m, STUFE 0, KUNSTBAUTE Keine).
+  Median absolute difference 0.05 m, 90th percentile 0.22 m, 334 over
+  0.5 m after rounding. Multiple candidates, lateral offsets and changes
+  of level at portals make these review leads only. On 553052869 the
+  435.6 m grade is above the rendered 432.77 m path (survey 432.65).
+  At 1485336790 the 520.44 m surface differs from 518.61 m near a bend.
+  Check the bank and adjoining path before moving it. At Les Deurres
+  keep the ramp and pit together despite the 1.83 m ramp discrepancy.
+
+**Checks retained without regrading** (metres LN02). Matile, Petit-Catéchisme
+and Évole already have decks. At local (793, −1030), (−97, −670) and
+(−559, 105) the bridge axes give 524.03, 538.13 and 442.08, consistent
+with the approach interpolations below. The Petit-Catéchisme track is
+4.97 m below its road axis. At Nid-du-Crô the motorway checks at 430.46
+and 428.56 against 430.29 and 428.43, and the deck agrees at 437.06.
+At Les Deurres the rail is 509.21 and the road 505.90, against the
+modelled slab top 509.25 and pavement 506.28. The underside is 508.71.
+At Faubourg de la Gare (351, −634) road and rail are 473.36 and 479.36,
+against pavement 473.43 and rail 479.35. At Gibraltar (1182, −1031)
+they are 472.33 and 479.04, against ground 472.64 and rail 479.36.
+Neither rail axis supplies slab thickness or headroom.
+
+At Monruz both Falaises Est gallery axes run several metres off the
+mapped bore. The nearer one gives 427.67 west and 427.53 east at the
+actual ends of 1311531852, against rendered 428.45 and 428.22. The
+service bridge is near 434.96. The eastern merge is already at 430.49
+only 17 m away. Lowering the bore alone would steepen the approach
+from about 13% to 17%. Keep the 4.85 m opening and review the whole
+merge with the adjoining slip before changing that grade.
+
 ### Monruz service road over the A5
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563470,1205760,2563770,1206060&WIDTH=1500&HEIGHT=1500&FORMAT=image/jpeg)
@@ -1860,8 +1924,14 @@ shows both skew ends in plan. Exposed approach heights are
 [436.5 m west](https://api3.geo.admin.ch/rest/services/height?easting=2559245&northing=1203497)
 and [433.4 m east](https://api3.geo.admin.ch/rest/services/height?easting=2559355&northing=1203496)
 LN02. The next samples towards the middle are on the cover.
-The model follows the mapped bends on an inferred straight grade above
-the north A5 bore. It restores the landscaped shoulders where the 20 m
+The west approach grade of 439.10 m samples the cover. At the same
+position the separate road is 436.64 m, near the gallery's 436.48 m.
+Keep the straight grade across the north A5 bore and both portal joins.
+Further east the swissTLM3D gallery (DE1A5C8F, level −2) gives 434.51 m
+at x = −1899.76 and a low point near 433.20 m at −1860. Retain the
+435.04 m pavement at the bend to preserve the whole A5 overlap.
+Interpolate from there through the low point with the 115 mm lift, keeping the
+landscaped cover independent. It restores the shoulders where the 20 m
 grid mixes levels. The rectangular portals, projecting returns, 4.65 m
 clearance, paint and lights are estimates. No frontal photograph was verified.
 
