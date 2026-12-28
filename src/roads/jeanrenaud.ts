@@ -99,6 +99,7 @@ export function jeanrenaudPath(id: number | undefined, x: number, y: number, z =
  // way to the harbour steps, at the top of the steps above the passage and
  // twice on the spur to Rue Guillaume-Farel.
  if (id === 553052865 && x < -1868 && x > -1873) return y + 0.12;
+ if (id === 464078814 && x > -1852 && z < 1049.36) return Math.max(y + 0.04, x > -1848.2 ? 9.95 : 0);
  if (id === 464078814 && x > -1848.2) return Math.max(y, 9.95);
  if (id === 553052871) return y + (z > 971 && z < 978 ? 0.09 : z > 988 && z < 992 ? 0.05 : 0);
  return y;

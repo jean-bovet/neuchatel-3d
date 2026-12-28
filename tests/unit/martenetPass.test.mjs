@@ -202,13 +202,74 @@ test('the path above the passage follows the survey and leaves the A5 portal alo
  for (const [d, survey] of [
   [80.5, 9.1],
   [88.3, 9.6],
-  [97.9, 10.1]
+  [97.9, 10.1],
+  [105.5, 10.3],
+  [109.4, 10.3],
+  [113.2, 10.3]
  ])
   assert.ok(Math.abs(at(d) - survey) < 0.2, `${at(d)} at ${d} m`);
  // It dropped at 45% beside the steps.
- for (let d = 76; d < 114; d++) assert.ok(Math.abs(at(d + 2) - at(d)) / 2 < 0.29, `slope at ${d} m`);
- // A higher bank here would stretch the green face over the portal.
- for (let z = 1024; z <= 1031; z++) assert.ok(ground.height(-1858.58, z) < 7.4, `bank at ${z}`);
+ for (let d = 76; d < 124; d++) assert.ok(Math.abs(at(d + 2) - at(d)) / 2 < 0.12, `slope at ${d} m`);
+ // It dipped 2.8 m below the survey, then climbed at 31% to the join.
+ assert.ok(at(120) > 9.8 && Math.abs(at(126) - 9.5) < 0.15, `join at ${at(126)}`);
+ // A higher bank here would stretch the green face over the portal opening,
+ // which ends at z = 1030.
+ for (let z = 1024; z <= 1030; z++) assert.ok(ground.height(-1858.58, z) < 7.4, `bank at ${z}`);
+});
+
+test('a wall holds the path above the A5 portal, clear of the road, the tram and the passage', async () => {
+ const {serrieresWall, serrieresFloor} = await server.ssrLoadModule('/src/roads/serrieresTunnel.ts');
+ const faces = [];
+ serrieresWall(ground, (...corners) => faces.push(corners.slice(0, 4)));
+ const normal = ([a, b, c]) => {
+  const e = b.map((v, i) => v - a[i]),
+   f = c.map((v, i) => v - a[i]);
+  return [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+ };
+ const wall = faces.filter(f => Math.abs(normal(f)[1]) < 1e-6),
+  triangles = faces.flatMap(([a, b, c, d]) => [
+   [a, b, c],
+   [a, c, d]
+  ]);
+ // Contact shading only sees the front: grass and coping up, wall outwards.
+ for (const f of faces) {
+  const [x, y, z] = normal(f);
+  assert.ok(wall.includes(f) ? x > 2 || (z < -5 && x > -5) : y > 0, `${x},${y},${z}`);
+ }
+ // No ground shows through the grass, nor a gap below it.
+ const [from, to] = way(464078814).slice(-2),
+  line = frame(from, to);
+ for (let s = 5; s < 17; s += 0.5)
+  for (const w of [2.2, 3, 4, 5]) {
+   const [x, z] = line.at(s, w),
+    top = hits(triangles, [x, 30, z], [x, 0, z])[0]?.[1][1];
+   assert.ok(top > ground.height(x, z) - 0.09, `ground through at ${s}, ${w}`);
+  }
+ // The path itself stays bare.
+ for (let s = 0; s < line.l; s += 0.5)
+  for (const w of [-0.9, 0, 0.9]) {
+   const [x, z] = line.at(s, w);
+   assert.equal(hits(triangles, [x, 30, z], [x, 0, z]).length, 0, `path covered at ${s}`);
+  }
+ // Carriageways and tracks in the open. The covered ones lie inside a lining.
+ const open = [
+  ...g.roads.filter(r => /motorway|trunk|primary/.test(r.kind) && !r.tunnel).map(r => [r.points, 4]),
+  ...g.railFeatures.filter(r => !r.tunnel).map(r => [r.points, 2])
+ ];
+ for (const [, p, q] of wall)
+  for (let k = 0; k <= 10; k++) {
+   const [x, y, z] = p.map((v, i) => v + ((q[i] - v) * k) / 10);
+   assert.equal(serrieresFloor(x, 2, z), undefined);
+   // The passage has a second skin 2.72 m from its axis, up to 7.6 m.
+   assert.ok(Math.abs(pass.martenetRun.local(x, z)[1]) > 2.72 || y > 7.6, `wall in the passage at ${x},${y},${z}`);
+   assert.ok(y < ground.height(x, z), `open foot at ${x},${z}`);
+   for (const [points, clear] of open)
+    for (let i = 1; i < points.length; i++) {
+     const [[a, b], [c, d]] = [points[i - 1], points[i]],
+      t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));
+     assert.ok(Math.hypot(x - a - t * (c - a), z - b - t * (d - b)) > clear, `wall at ${x},${z}`);
+    }
+  }
 });
 
 test('the lining and its second skin face the walker', () => {
