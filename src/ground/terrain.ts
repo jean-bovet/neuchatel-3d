@@ -4,6 +4,7 @@ import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {stripOrder, trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
 import {cutPositions, cutting, eastCut, hiddenTunnel, prebarreau, railBeds, railCut, roadOffsets} from '../roads/rail';
+import {trackSquare} from './chansonsTrack';
 import {hasGrade, refineCell} from './streetGrades';
 import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
@@ -275,7 +276,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
      ...rimGaps({...cut, heights: Array.from({length: columns * rows}, (_, i) => 429 + points[3 * i + 1])}, ground)
     );
    // Along graded streets, one pair of triangles covers each rectangle that
-   // is flat to within 8 cm, inside a 20 m square.
+   // is flat to within 8 cm, inside a 20 m square, or 3 mm under a railway.
    const flat = (a: number, w: number, h: number) => {
     if (portal(a, w, h)) return;
     if (seyonCut(xyz[3 * a], xyz[3 * a + 2], (w * cut.width) / (columns - 1), (h * cut.depth) / (rows - 1)))
@@ -285,7 +286,8 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
      p = xyz[o],
      q = xyz[o + 3 * w],
      r = xyz[o + h * down],
-     s = xyz[o + 3 * w + h * down];
+     s = xyz[o + 3 * w + h * down],
+     loose = trackSquare(xyz[o - 1] + 1, xyz[o + 1] + 1) ? 0.003 : 0.08;
     // Start with the far side, where a rectangle that grew stops being flat.
     for (let j = h; j >= 0; j--) {
      // The next run merges its side of a shared edge on its own.
@@ -294,7 +296,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
       border = !(((k / columns) | 0) % (rows - 1));
      for (let i = 0; i <= w; i++) {
       const u = i / w,
-       limit = border || !(((k + i) % columns) % (columns - 1)) ? 0.003 : 0.08,
+       limit = border || !(((k + i) % columns) % (columns - 1)) ? 0.003 : loose,
        y = u + v < 1 ? p + u * (q - p) + v * (r - p) : s + (1 - u) * (r - s) + (1 - v) * (q - s);
       if (Math.abs(y - xyz[o + 3 * i + j * down]) > limit) return;
      }
@@ -302,7 +304,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     // Between its points, the ground differs most where the new diagonal
     // crosses the lines of the old squares. Paths lie 10 cm above it.
     const near = (t: number, x: number, z: number, x2: number, z2: number, m: number) =>
-     Math.abs(r + t * (q - r) - xyz[o + 3 * x + z * down] * (1 - m) - xyz[o + 3 * x2 + z2 * down] * m) <= 0.08;
+     Math.abs(r + t * (q - r) - xyz[o + 3 * x + z * down] * (1 - m) - xyz[o + 3 * x2 + z2 * down] * m) <= loose;
     for (let i = 1; i < w; i++) {
      const z = h - (i * h) / w,
       n = Math.min(h - 1, z | 0);

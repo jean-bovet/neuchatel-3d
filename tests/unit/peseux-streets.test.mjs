@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {createServer} from 'vite';
 import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
 
 const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
@@ -44,6 +45,7 @@ const surveyed = [
  [36914255, -2638.7, -155.8, 193.91, 193.62],
  [36914255, -2625.5, -211, 201.21, 202.2],
  [736304491, -2625.9, -232.1, 203.79, 204.01],
+ [736304491, -2626.7, -238.1, 204.42, 204.26],
  [374364465, -2837, 635.7, 101.83, 102.34], // Avenue Fornachon
  [374364465, -2850.1, 640.6, 102.65, 103.32],
  [32018127, -2010.1, 183.1, 96.61, 98.81], // Chemin des Péreuses
@@ -96,5 +98,73 @@ test('Streets of Peseux do not float over the dips between their mapped points',
   assert.ok(d < 0.2, `${id} has moved off ${x}, ${z}`);
   const h = rim[i - 1] + t * (rim[i] - rim[i - 1]);
   assert.ok(Math.abs(h - height) < 0.15, `${id} at ${x}, ${z}: ${h}, not ${height}`);
+ }
+});
+
+test('The stair at Passage des Deurres climbs from its landing to the platform', () => {
+ // swissALTI3D: 79.5 m on the ramp and the landing, 80.65 m on the platform.
+ const ramp = way(1218245307).points,
+  landing = way(1218245303),
+  stair = way(1218245304);
+ const [x, z] = ramp[1];
+ assert.ok(Math.abs(graded(x, z, 80) - 79.5) < 0.15);
+ for (const [x, z] of landing.points) assert.ok(Math.abs(graded(x, z, 80) - 79.5) < 0.2, `${x}, ${z}`);
+ assert.ok(Math.abs(graded(...stair.points[0], 80) - 80.6) < 0.1);
+ const [[, start, run, count, foot, rise], [, from, length, , top]] = stair.flights;
+ const total = Math.hypot(stair.points[1][0] - stair.points[0][0], stair.points[1][1] - stair.points[0][1]);
+ // The block at the top starts at the last step, at its height, and ends with the way.
+ assert.ok(Math.abs(start + run * count - from) < 0.01 && Math.abs(from + length - total) < 0.1);
+ assert.ok(Math.abs(foot + rise * count - top) < 0.01 && Math.abs(top - 80.65) < 0.15);
+ // The first riser is a step up from the paving of the landing, 0.18 m above its ground.
+ const first = foot + rise - 79.68;
+ assert.ok(first > 0.1 && first < 0.22, `${first}`);
+});
+
+test('The ground under the railway at Rue des Chansons keeps the shape it had', async () => {
+ const server = await createServer({
+  configFile: false,
+  appType: 'custom',
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {outerHeight, sampleGrid} = await server.ssrLoadModule('/src/data/geography.ts');
+  const grades = await server.ssrLoadModule('/src/ground/streetGrades.ts');
+  const {trackSquare} = await server.ssrLoadModule('/src/ground/chansonsTrack.ts');
+  const g = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+  grades.indexGrades(g.roads);
+  const at = (x, z) => sampleGrid(g.terrain, x, z, true);
+  // The coarse square as two triangles, their diagonal from south-west to north-east.
+  const facets = (x, z) => {
+   const u = Math.floor((x + 10) / 20) * 20 - 10,
+    v = Math.floor((z + 10) / 20) * 20 - 10,
+    a = (x - u) / 20,
+    b = (z - v) / 20,
+    [p, q, r, s] = [at(u, v), at(u + 20, v), at(u, v + 20), at(u + 20, v + 20)];
+   return a + b < 1 ? p + a * (q - p) + b * (r - p) : s + (1 - a) * (r - s) + (1 - b) * (q - s);
+  };
+  const track = g.rails.find(r => r.some(([x, z]) => x === -2380.55 && z === 619.42));
+  let points = 0,
+   sag = 0;
+  for (let i = 1; i < track.length; i++) {
+   const [x, z] = track[i - 1],
+    [a, b] = track[i],
+    l = Math.hypot(a - x, b - z);
+   for (let d = 0; d < l; d++)
+    for (const s of [-1.3, 0, 1.3]) {
+     const u = x + (d * (a - x) - s * (b - z)) / l,
+      v = z + (d * (b - z) + s * (a - x)) / l;
+     if (u < -2450 || u > -2262 || !grades.hasGrade(u, v)) continue;
+     // Squares refined before these grades were interpolated between their corners.
+     const before = trackSquare(u, v) ? facets(u, v) : at(u, v);
+     points++;
+     sag = Math.max(sag, Math.abs(at(u, v) - before));
+     assert.ok(Math.abs(outerHeight(g, u, v, true) - before) < 0.011, `${u}, ${v}`);
+    }
+  }
+  assert.ok(points > 400, `${points}`);
+  assert.ok(sag > 0.5, 'Interpolated between corners, the bank would sag');
+ } finally {
+  await server.close();
  }
 });

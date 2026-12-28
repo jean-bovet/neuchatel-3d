@@ -1444,17 +1444,17 @@ of the line, or 1 m on footways. Rue des Combes, Rue du Clos, Rue du Château, R
 de la Chapelle, Rue des Chansons (680511806), Chemin des Péreuses and the Passage de
 l’Ancienne-école-normale (41993853) have surveyed heights (`rim`) at points added
 within 1 cm of the mapped lines (© OpenStreetMap contributors, ODbL). New grades
-cover Rue des Combes from 72 m, Rue de la Chapelle from 54 m, Rue du Châtelard
+cover Rue des Combes from 52 m, Rue de la Chapelle from 54 m, Rue du Châtelard
 (35473263) from 2 to 64 m, Rue des Chansons, Rue du Stand (36914255 and 8 m of
-736304491) and Avenue Fornachon (374364465) from 92 to 142 m. The level
+736304491), Avenue Fornachon (374364465) from 92 to 142 m and 50 m more of the footway
+1133443979, up to 364 m. Two points on the lane 1133432287 only sample the ground again. The level
 strips (`shelf`) are approximations: 5 m on Rue du Châtelard, 4.2 and 2.9 m on Rue
 des Chansons, clear of the railway bank, 3.4 m on the two lanes at Rue des Combes
 (41993832 and 1588772783) and 2 m on the footway 41993835.
 
 Some heights there are fitted, not measured. The drive 41993832 starts 0.4 m below
 its survey to meet the street. The footway 41993835 stands 0.1 m above it, and its
-first two points are held at the street, 111.3 m above the origin. The Passage
-des Deurres (1218245307) climbs evenly from the graded street to its upper end. The
+first two points are held at the street, 111.3 m above the origin. The
 heights of Chemin des Péreuses from 58 to 88 m, that of the pavement beside it
 (1492210430) at 632 m and that of Chemin des Prises (374364469) at 10 m were moved by
 10 to 20 cm, to keep both sides of each join level. Six
@@ -1463,6 +1463,24 @@ where a leaf of ground covered the kerb. The Passage de l’Ancienne-école-norm
 stands on a wall above the lane 41993854. The footway
 41993835 runs along the top of another: 10 m from its start, the survey drops 3 m
 within 2 m, down to Rue du Châtelard. The stone faces of both are approximations.
+
+At the upper end of the Passage des Deurres, SWISSIMAGE (© swisstopo) shows a
+landing beside the street, a stair of about seven steps up to the platform and a
+second ramp the other way. The mapped lines run about 1 m too close to the
+platform, on the edge of its wall, so their heights are read beside them, on the
+floor: 79.8 to 79.5 m above the origin along the ramp (1218245307), 79.5 to 79.6 m
+on the landing (1218245303) and 80.4 m on the second ramp (1218245305), from 20 m
+before the landing. The platform at the top of the stair (1218245304) is at
+80.65 m. The number, depth and height of its steps, the block at its top, 12 cm
+above the platform, and the level strips are approximations. The landing and the
+second ramp have a `rim`, up to 0.1 m above the survey, and one added point.
+
+The railway beside Rue des Chansons lies on the 20 m ground. Refining the squares
+it shares with the street would let its bank sag by up to 0.8 m between their
+corners, so 11 squares keep their two triangles, and the grades at the platform
+stop 3.5 m from the axis (`chansonsTrack.ts`). The ground within 1.25 m of the
+axis is unchanged along the street. Beside the platform it differs by up to 14 cm
+over a few metres, where flat pieces of ground are merged differently.
 
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
@@ -1808,7 +1826,7 @@ Passage des Deurres (58442143) runs under the railway and the level
 ground beside it, near local (−2244, 537). The 2 m swissALTI3D surface
 shows the floor on either side: 77.3 m above the origin at the north
 portal, 77.1 to 77.2 in the pit south of it, then 79.8 after 10 m of the
-ramp (1218245307). The tunnel way, the first 10 m of the ramp and the
+ramp (1218245307). The tunnel way, the ramp and the
 path north of it (58442146) carry those grades with a `shelf` of 1.5 to
 2 m. The floor under the cover is interpolated between the portals, since
 the survey there shows the top. The four 20 m squares around the passage
