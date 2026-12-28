@@ -1,4 +1,5 @@
 [
+ {"id":"usinesjoin","area":"town","name":"Serrières · Rue des Usines","eye":[-1973.5,21.5,795],"target":[-1986,18.7,771],"fov":50,"hour":14},
  {"id":"suchiezsteps","area":"town","name":"Rue du Suchiez","eye":[-1845.5,96.4,65],"target":[-1858,95.7,56.2],"fov":50,"hour":14},
  {"id":"dimelanes","area":"wide","name":"Rue des Berthoudes lanes","eye":[2694,112,-2070],"target":[2724,62,-2020],"fov":50,"hour":14},
  {"id":"falaisesroad","area":"town","name":"Route des Falaises","eye":[2138.5,15.5,-1132],"target":[2143,12.3,-1153],"fov":50,"hour":14},
