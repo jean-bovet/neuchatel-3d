@@ -381,7 +381,12 @@ try {
     ['winter', 'Winter snowfall'],
     ['autumn', 'Citywide autumn falling leaves']
    ]) {
-    await page.selectOption('#season', season);
+    // Settings are closed: drive the controls directly.
+    await page.evaluate(season => {
+     const select = document.querySelector('#season');
+     select.value = season;
+     select.dispatchEvent(new Event('change', {bubbles: true}));
+    }, season);
     await page.waitForFunction(
      name =>
       neuchatel.scene.getObjectByName(name)?.visible &&
@@ -400,11 +405,20 @@ try {
    }
    // Hidden vegetation hides the leaves that fall from it.
    const leaves = () => page.evaluate(() => neuchatel.scene.getObjectByName('Citywide autumn falling leaves').visible);
-   await page.uncheck('[data-layer="vegetation"]');
-   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
+   const toggleVegetation = () => page.evaluate(() => document.querySelector('[data-layer="vegetation"]').click());
+   // The change is drawn on the next frame: wait for that frame, then rest.
+   const redrawn = async change => {
+    const frame = await page.evaluate(() => neuchatel.renderer.info.render.frame);
+    await change();
+    await page.waitForFunction(
+     frame =>
+      neuchatel.renderer.info.render.frame > frame && document.querySelector('#status').textContent.includes('At rest'),
+     frame
+    );
+   };
+   await redrawn(toggleVegetation);
    assert.equal(await leaves(), false, 'falling leaves stayed without the vegetation layer');
-   await page.check('[data-layer="vegetation"]');
-   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
+   await redrawn(toggleVegetation);
    assert.equal(await leaves(), true);
    await page.evaluate(values => {
     for (const [i, id] of ['#date', '#time', '#weather'].entries()) document.querySelector(id).value = values[i];
