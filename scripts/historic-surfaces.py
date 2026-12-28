@@ -1,13 +1,15 @@
 """Export actual mapped pedestrian ground areas, preserving material evidence."""
 import json
+from download.raw_cache import cache_dir
 from pathlib import Path
 import requests
 from pyproj import Transformer
 from shapely.geometry import Polygon
 
 ROOT=Path(__file__).resolve().parents[1]
-RAW=ROOT/'data/raw/osm-historic-surfaces.json'
-CACHED=ROOT/'data/raw/osm-geography.json'
+RAW=cache_dir()/'osm-historic-surfaces.json'
+RAW.parent.mkdir(parents=True, exist_ok=True)
+CACHED=cache_dir()/'osm-geography.json'
 QUERY='[out:json][timeout:60];(way[area=yes][highway](46.987,6.920,46.995,6.940);way["area:highway"](46.987,6.920,46.995,6.940);way[place=square](46.987,6.920,46.995,6.940);relation[type=multipolygon][highway=pedestrian](46.987,6.920,46.995,6.940););out geom;'
 if not RAW.exists() and not CACHED.exists():
     for host in ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']:
