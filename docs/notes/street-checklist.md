@@ -50,7 +50,7 @@ also extend beyond the extract.
 - [x] Chemin Principal · 2000 Neuchâtel · 1 mapped · Followed the survey.
 - [ ] Chemin Vert · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin de Bel-Air · 2000 Neuchâtel · 4 mapped · Levelled the bend and the lower lane. The footpath is now drawn over its whole length, inside the Bellevaux sheet too, and descends evenly to the Gibraltar passage, within 0.7 m (0.14 m on average) of the survey taken 2 m north of the mapped line. The line itself runs along the foot of the retaining wall, so the survey under it still reads up to 4.9 m higher. Street grades now carry on inside the Rue de Gibraltar ground insert east of the station yard, which brings the end of the side lane within 0.2 m. The steps at (1257, −1058) follow the survey on their upper leg; their first 8 m cross the path's level strip, up to 3.4 m under the wall they climb. #80.
-- [x] Chemin de Belleroche · 2000 Neuchâtel · 2 mapped · Restored both terraces, narrowed the ledge and cleared the hairpin. The lower ramp and the upper side of the bend follow the survey.
+- [x] Chemin de Belleroche · 2000 Neuchâtel · 2 mapped · Restored both terraces, narrowed the ledge and cleared the hairpin. The lower ramp and the upper side of the bend follow the survey, as do the footbridge landing, the garden path and the stairs above.
 - [ ] Chemin de Biolet · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de Bosseyer · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin de Casse-Bras · 2000 Neuchâtel · 5 mapped · Levelled the lane.
@@ -317,7 +317,7 @@ also extend beyond the extract.
 - [ ] Rue de la Main · 2000 Neuchâtel · 1 mapped · Supported the approach from Évole. Recheck the tree cover.
 - [x] Rue de la Maladière · 2000 Neuchâtel · 2 mapped · Restored the approach at Nid-du-Crô.
 - [x] Rue de la Perrière · 2000 Neuchâtel · 2 mapped · Levelled the whole street through the bend.
-- [x] Rue de la Pierre-à-Mazel · 2000 Neuchâtel · 11 mapped · Improved both approaches to the divided street. Removed two humps east of the crossing, on the street and both footways.
+- [x] Rue de la Pierre-à-Mazel · 2000 Neuchâtel · 11 mapped · Improved both approaches to the divided street. Removed two humps east of the crossing, on the street and both footways. Laid the lane above it on its ground.
 - [x] Rue de la Place-d'Armes · 2000 Neuchâtel · 1 mapped · Checked the lane markings and narrow kerbs.
 - [x] Rue de la Promenade-Noire · 2000 Neuchâtel · 2 mapped · Checked the pavement along the trees.
 - [x] Rue de la Raffinerie · 2000 Neuchâtel · 1 mapped · Checked the slope between buildings.

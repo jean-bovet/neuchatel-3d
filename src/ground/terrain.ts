@@ -3,7 +3,17 @@ import * as THREE from 'three';
 import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import {stripOrder, trimTerrain} from './terrainRange';
 import type {CameraGround} from './cameraGround';
-import {cutPositions, cutting, eastCut, hiddenTunnel, prebarreau, railBeds, railCut, roadOffsets} from '../roads/rail';
+import {
+ bellerocheLanding,
+ cutPositions,
+ cutting,
+ eastCut,
+ hiddenTunnel,
+ prebarreau,
+ railBeds,
+ railCut,
+ roadOffsets
+} from '../roads/rail';
 import {hasGrade, refineCell} from './streetGrades';
 import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
@@ -629,7 +639,7 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
       const known = across === 1 ? sides[row ? next : step]?.[k] : undefined;
       const h =
        road.id === 386334775
-        ? 45.72
+        ? bellerocheLanding(z)
         : path || (walking && road.rim)
           ? (known ?? floor(x, z, row ? next : step))
           : sampleHeight(g, x, z);

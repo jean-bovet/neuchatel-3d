@@ -39,9 +39,29 @@ test('Chemin de Belleroche keeps its surveyed level inside the Gibraltar insert'
    [1183.7, -935.1, 43.97, 46.21]
   ])
    assert.ok(Math.abs(cut.grade(x, z, before) - height) < 0.15, `${x}, ${z}: ${cut.grade(x, z, before)}`);
-  // Rue de Gibraltar and the upper landing keep the shape of the insert.
-  assert.equal(cut.grade(1125, -950, 40), 45.72);
+  // Rue de Gibraltar keeps the shape of the insert.
   assert.ok(Math.abs(cut.grade(1115, -913, 40) - 30.2) < 0.01);
+  // The upper landing falls towards the lane on the ledge.
+  for (const [z, height] of [
+   [-935, 45.26],
+   [-945, 45.71],
+   [-950, 45.5],
+   [-955, 45.31]
+  ])
+   assert.ok(Math.abs(cut.grade(1125, z, 40) - height) < 0.1, `${z}: ${cut.grade(1125, z, 40)}`);
+  // The garden above it is flat, and the stairs beside it climb the bank.
+  for (const [x, z, height] of [
+   [1135, -960, 48.8],
+   [1140, -960, 48.8],
+   [1145, -960, 48.74],
+   [1150, -955, 48.76],
+   [1165, -935, 43.95],
+   [1160, -945, 46.86]
+  ])
+   assert.ok(Math.abs(cut.grade(x, z, 47) - height) < 0.25, `${x}, ${z}: ${cut.grade(x, z, 47)}`);
+  // The lane on the ledge and the building beside it keep their ground.
+  assert.ok(cut.grade(1130, -965, 47) < 37);
+  assert.equal(cut.grade(1150, -975, 47), 47);
  } finally {
   await server.close();
  }
@@ -98,4 +118,46 @@ test('these levels leave the squares beside the centre alone', () => {
  // Refining a square redraws all of it, and the one that starts at x = 1010
  // reaches the 10 m margin of the centre.
  for (const z of [-920, -900, -880, -360, -340]) assert.ok(!hasGrade(1020, z), `${z}`);
+});
+
+test('the way from Belleroche to Bel-Air is held at its surveyed level', () => {
+ const way = id => roads.find(r => r.id === id),
+  [garden, up, down, steps] = [386334773, 386334772, 386334776, 386334778].map(way);
+ for (const r of [garden, up, down]) assert.equal(r.rim.length, r.points.length, `${r.id}`);
+ // They meet at one place, and at the wall of the garden.
+ assert.deepEqual(garden.points[0], up.points[0]);
+ assert.deepEqual(garden.points[0], steps.points.at(-1));
+ assert.ok(Math.abs(garden.rim[0] - up.rim[0]) < 0.11);
+ assert.deepEqual(garden.points.at(-1), down.points[0]);
+ assert.ok(Math.abs(garden.rim.at(-1) - down.rim[0]) < 0.05);
+ // One flight, 18 cm above the bed as the paving is.
+ const [[, start, run, count, foot, rise]] = up.flights,
+  length = Math.hypot(up.points[1][0] - up.points[0][0], up.points[1][1] - up.points[0][1]);
+ for (let j = 0; j < count; j++) {
+  const bed = up.rim[0] + ((start + run * (j + 0.5)) / length) * (up.rim[1] - up.rim[0]) + 0.18,
+   tread = foot + rise * (j + 1);
+  assert.ok(tread > bed && tread < bed + 0.2, `${j}: ${tread} over ${bed}`);
+ }
+});
+
+test('the lane above Rue de la Pierre-à-Mazel sags as the survey does', () => {
+ const {points, rim} = roads.find(r => r.id === 43860911);
+ assert.equal(rim.length, points.length);
+ const at = d => {
+  for (let i = 1; ; i++) {
+   const l = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+   if (d <= l) return rim[i - 1] + (d / l) * (rim[i] - rim[i - 1]);
+   d -= l;
+  }
+ };
+ for (const [d, height] of [
+  [8, 8.18],
+  [16, 7.33],
+  [24, 6.7],
+  [32, 6.12],
+  [40, 5.6],
+  [48, 5.2],
+  [56, 4.78]
+ ])
+  assert.ok(Math.abs(at(d) - height) < 0.12, `${d} m: ${at(d)}`);
 });

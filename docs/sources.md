@@ -1399,6 +1399,22 @@ lines are from © OpenStreetMap contributors (ODbL).
   Between local x = 1120 and the hairpin the insert now takes the grades of the
   street (`groundCuts.ts`), from 0 to 90 m and from 125 to 175 m. The 4.6 m
   `shelf` is an approximation for a 5 m grid. The walls between are unchanged.
+  The landing of the footbridge was level at 45.72 m. It now falls by 4 cm a
+  metre from z = −945 to the lane on the ledge, and by 9 cm a metre north
+  of −940, within 10 cm of the survey. The footway around it follows.
+- From there to the lane 386334771, a way climbs through a garden. The insert
+  had pulled its footway (386334773) up to 11 m down towards Rue de Gibraltar.
+  East of a line 4.5 m clear of the ledge, the insert now takes the grades of the
+  footway and of the stairs 386334778. The footway, the short steps 386334776 and
+  the steps 386334772 carry heights at their points (`rim`), which hold them over
+  the 5 m grid. The garden ends at a wall about 3.6 m high. How the footway comes
+  down it is not mapped: the last 4.8 m are drawn as a slope, an approximation.
+  The 25 risers of 386334772 are inferred, on an even bed up to 1 m below the
+  survey, which ends at the drawn level of the lane. Its two points are listed
+  from the lower end. The bank above 386334778 is up to 4 m lower than surveyed
+  beside the stairs, because the grid cannot hold a wall there.
+- The lane Pierre à Mazel (43860911) had one straight slope between its ends, up
+  to 0.8 m above the ground. Five points on its line now carry surveyed heights.
 - Rue de la Pierre-à-Mazel (39265654) and both its footways are flat in the
   survey, within 15 cm of 4.45 m above the origin. The 20 m grid had raised two
   humps, up to 1.1 m on the street and 2.1 m on the north footway. One run at
@@ -1408,7 +1424,7 @@ lines are from © OpenStreetMap contributors (ODbL).
   meet. Both now keep the level of the square as far as local x = 1037.
 - The outline of Espace de l'Europe (233137841) runs along the buildings. The
   square is flat in the survey, but the 20 m grid fell up to 2.5 m towards them.
-  Grades hold it level from 118 to 138 m and at 255 to 265 m, then ease to the
+  Grades hold it level, within 0.3 m, from 118 to 138 m and at 255 to 265 m, then ease to the
   old ground. Under the buildings the survey is interpolated. The landing at
   158 m and the top of the steps 36336285, both 48 m, are approximations, up to
   1.6 m above it on the steps. Their 25 risers of 16 cm are inferred. The footway

@@ -177,6 +177,10 @@ export function gradeUnderpasses(t: TerrainGrid) {
  }
 }
 
+// Chemin de Belleroche rises onto the landing of the footbridge, then falls
+// by 4 cm a metre to the lane on the ledge.
+export const bellerocheLanding = (z: number) => 45.72 - 0.04 * Math.max(0, -945 - z) - 0.09 * Math.max(0, z + 940);
+
 // Approximate road profile along Rue de Gibraltar, in local metres.
 // Interpolate between the surveyed approaches beneath the station yard.
 const gibraltar = [
@@ -257,7 +261,7 @@ export const roadCuts = [
    // Keep the building foundation above the inside of the bend.
    if (x >= 1145 && x <= 1155 && z >= -980 && z <= -970) return h;
    if (x <= 1085 && z >= -935 && z <= -920) return 48.1 - 0.045 * (x - 1080);
-   if (x >= 1120 && x <= 1130 && z >= -955 && z <= -935) return 45.72;
+   if (x >= 1120 && x <= 1130 && z >= -955 && z <= -935) return bellerocheLanding(z);
    // Continue the upper lane around the hairpin below the north bank.
    if (x >= 1155 && x <= 1220 && z >= (x >= 1200 ? -945 : -940) && z <= -930)
     return Math.min(h, 41.6 - 0.055 * (x - 1210) - 0.095 * (z + 940));
