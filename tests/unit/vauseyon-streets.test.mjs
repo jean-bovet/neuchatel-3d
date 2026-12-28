@@ -24,7 +24,15 @@ const surveyed = [
  [31799621, -2120.2, 432.7, 89.09, 90.33], // Avenue Fornachon
  [886354097, -1753.8, -211.8, 159.66, 160.09], // Chemin du Chanet
  [43923812, -1197.4, -281.7, 121.98, 122.6], // Rue Emer-de-Vattel
- [39383273, -2102.7, 475.4, 84.93, 83.41] // Rue de Beauregard
+ [39383273, -2102.7, 475.4, 84.93, 83.41], // Rue de Beauregard
+ // Beside those streets.
+ [48922874, -1128.5, -80, 70.54, 68], // Service lane at Rue des Brévards
+ [48922874, -1107.6, -86.7, 70.38, 68],
+ [1333517361, -1786.6, 85.7, 85.02, 87], // Lower leg of the pavement at Rue du Suchiez
+ [1333517361, -1772.6, 84.9, 84.34, 87],
+ [1106327392, -1825.7, 82.3, 88.54, 87], // Steps between its two legs
+ [1534269955, -1212.5, -215.2, 102.6, 104.6], // Path at Chemin des Valangines
+ [462386101, -2097.9, 414.6, 97.3, 96.4] // Path at Avenue Fornachon
 ];
 
 test('Streets around Vauseyon follow the survey, level across the lane', () => {
@@ -42,12 +50,53 @@ test('Streets around Vauseyon follow the survey, level across the lane', () => {
    if (d < best) [best, along] = [d, [dx / l, dz / l]];
   }
   assert.ok(best < 0.2, `${id} has moved off ${x}, ${z}`);
-  // Beauregard is a cycleway: 1 m on either side of its centre.
-  const half = id === 39383273 ? 1 : 2.2;
+  const {kind} = way(id),
+   half = /way|steps/.test(kind) ? (id === 39383273 ? 1 : 0.7) : kind === 'service' ? 1.6 : 2.2;
   for (const s of [-half, 0, half]) {
    const h = graded(x - s * along[1], z + s * along[0], ground);
    assert.ok(Math.abs(h - height) < 0.25, `${id} at ${x}, ${z}, ${s} m across: ${h}`);
   }
+ }
+});
+
+test('The upper leg of the pavement at Rue du Suchiez keeps its level above the lower one', () => {
+ const {points, rim} = way(1333517361);
+ assert.equal(rim.length, points.length);
+ // Both legs lie 1.6 to 2.5 m apart: the ground follows the lower one.
+ for (const [x, z, height] of [
+  [-1787.61, 84.08, 87.0],
+  [-1797.7, 84.01, 87.98],
+  [-1810.87, 81.92, 89.15]
+ ])
+  assert.equal(rim[points.findIndex(p => p[0] === x && p[1] === z)], height);
+});
+
+test('The treads beside Chemin des Valangines and Avenue Fornachon stand clear of the ground', () => {
+ // Tops of the first and last tread of each flight, from the survey: the
+ // drawn stairs stand up to 40 cm above it, as every stair on its bedding does.
+ for (const [id, tops] of [
+  [272466507, [102.75, 104.85, 104.85, 110.9]],
+  [92149376, [89.4, 90.4, 90.4, 92.93, 92.93, 95.35]]
+ ]) {
+  const {points, flights} = way(id),
+   drawn = [];
+  for (const [k, start, run, count, foot, rise] of flights) {
+   const [a, b] = points[k - 1],
+    l = Math.hypot(points[k][0] - a, points[k][1] - b),
+    dx = (points[k][0] - a) / l,
+    dz = (points[k][1] - b) / l;
+   if (count > 1) drawn.push(foot + rise, foot + rise * count);
+   // The ground lies on the strip of the grade there, whatever the base.
+   for (let j = 0; j < count; j++)
+    for (const s of [-0.7, 0, 0.7]) {
+     const d = start + run * (j + 0.5),
+      h = graded(a + dx * d - dz * s, b + dz * d + dx * s, foot - 1);
+     assert.ok(foot + rise * (j + 1) > h - 0.02, `${id}, segment ${k}, tread ${j}: ground ${h}`);
+    }
+  }
+  drawn.forEach((top, i) => {
+   assert.ok(top > tops[i] - 0.05 && top < tops[i] + 0.42, `${id}: ${top} at ${tops[i]}`);
+  });
  }
 });
 
@@ -63,12 +112,8 @@ test('The grade of Rue des Parcs stays out of the centre and its margin', () => 
   [-947.98, -111.13],
   [-1003.4, -91.64]
  ]);
- assert.deepEqual(rim.slice(0, 3), [57.9, 57.96, 57.86]);
- // The added points lie on the mapped line, so the paving before them keeps
- // its direction.
- const [a, b] = points[2],
-  [c, d] = points.at(-1);
- assert.equal(rim.length, points.length);
- for (const [x, z] of points.slice(3, -1))
-  assert.ok(Math.abs((x - a) * (d - b) - (z - b) * (c - a)) / Math.hypot(c - a, d - b) < 0.0005, `${x}, ${z}`);
+ // Any point added to its last segment, even within a centimetre of the
+ // line, moves a corner of the asphalt inside the margin.
+ assert.deepEqual(points.slice(3), [[-1135.73, -45.49]]);
+ assert.deepEqual(rim, [57.9, 57.96, 57.86, 57.9]);
 });

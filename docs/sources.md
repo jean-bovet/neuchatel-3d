@@ -1266,7 +1266,8 @@ the steps. The number of steps, their depth and the cheek walls are
 approximations. The steps ways carry `flights` in `geography.json`: the
 segment, the distance of the first riser from its lower end, the tread
 depth, the number of treads, the foot and the riser height, in metres. A
-single flat tread is a landing. The flights stand on the drawn 4 m ground, so
+single flat tread is a landing. A seventh number gives the height of the block
+under a landing. The flights stand on the drawn 4 m ground, so
 they are up to 0.7 m below the survey at the upper end of the footway and
 0.3 m above it at the bend. The network holds the road 1.0 m above its surveyed
 61.76 m here, to clear the uphill bank, so the last flight climbs 1.1 m
@@ -1363,10 +1364,26 @@ elsewhere its `rim` lies 0.5 m below the survey and has no effect. On Chemin
 de Serroue (334752468) the strip is 7 m, so that the bank of Chemin du Soleil
 starts beyond the asphalt.
 
-Rue des Parcs has six added points on its mapped line, 87 to 195 m along, with
-surveyed heights as `rim`: straight between its last two mapped points the
-street rose 0.6 m too early. Its grade starts at 87.4 m, so that the ground
-square across local x = −1000, the margin of the centre, stays as it was.
+Next to those streets, from the same tiles: the service lane beside Rue des
+Brévards (48922874) from 187 m, the first 50 m of the path below Chemin des
+Valangines (1534269955), the path 462386101 above Avenue Fornachon and the
+steps 1106327392. The pavement 1333517361 turns back on itself beside Rue du
+Suchiez, its two legs 1.6 to 2.5 m apart and up to 2.5 m apart in height. The
+ground follows the lower leg from 690 to 760 m. The upper leg keeps its
+surveyed level as `rim` on a wall, whose face is an approximation; elsewhere
+its `rim` lies 3 m below the survey, or at 60 m, and has no effect. Rue du
+Suchiez has a `rim` 10 cm below the survey for the same dip.
+
+The foot of the steps 272466507, beside that path, and the steps 92149376 carry
+`flights`. The survey gives the levels of their feet, landings and tops, to
+which 20 cm were added so that the treads clear their bedding. The ground under
+them is graded up to 70 cm lower. The number and depth of the treads and the
+blocks under the landings are approximations.
+
+The grade of Rue des Parcs starts at 87.4 m, so that the ground square across
+local x = −1000, the margin of the centre, stays as it was. The last `rim`
+height is 57.9 m instead of 59.4 m: straight between its last two mapped points
+it lifted the street by up to 0.6 m, and the ground now carries it there.
 Up to there the road remains up to 1.7 m above the survey. The first 20 m of
 36136021 lie in the Grise-Pierre insert, which ignores street grades. Where
 it ends, at local x = −1430, the lane still tilts by up to 17%.

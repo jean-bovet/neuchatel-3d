@@ -30,7 +30,7 @@ also extend beyond the extract.
 - [ ] Avenue Beauregard · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [x] Avenue DuPeyrou · 2000 Neuchâtel · 1 mapped · Raised the lane beside the garden.
 - [x] Avenue Edouard-Dubois · 2000 Neuchâtel · 3 mapped · Levelled the lower hillside and the upper avenue.
-- [x] Avenue Fornachon · 2034 Peseux · 2 mapped · Matched the approach at the pedestrian crossing. Ended the road cleanly at the edge of the model, where its last 4 m had sunk into the ground. Drew the 12 aisles of the car park up to Rue Jämes-Paris. Raised the south-west corner near (−2983, 562) by up to 0.9 m to its surveyed level. The ground between it and the edge of the model stays too low. Drew the drive to the north (42098317), 60 m, on its mapped line, about 1 m east of the real one. It covers part of one centre dash. Lowered the 25 m around the crossing near Rue de Beauregard (31799621), up to 1.6 m too high, and the drive that joins it.
+- [x] Avenue Fornachon · 2034 Peseux · 2 mapped · Matched the approach at the pedestrian crossing. Ended the road cleanly at the edge of the model, where its last 4 m had sunk into the ground. Drew the 12 aisles of the car park up to Rue Jämes-Paris. Raised the south-west corner near (−2983, 562) by up to 0.9 m to its surveyed level. The ground between it and the edge of the model stays too low. Drew the drive to the north (42098317), 60 m, on its mapped line, about 1 m east of the real one. It covers part of one centre dash. Lowered the 25 m around the crossing near Rue de Beauregard (31799621), up to 1.6 m too high, and the drive that joins it. The steps (92149376) and the path above it follow the survey, with treads.
 - [x] Avenue Jean-Jacques-Rousseau · 2000 Neuchâtel · 1 mapped · Cleared the approach near the garden.
 - [ ] Avenue Soguel · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Avenue de Bellevaux · 2000 Neuchâtel · 2 mapped · Followed the survey along the whole avenue.
@@ -118,7 +118,7 @@ also extend beyond the extract.
 - [x] Chemin des Rouillères · 2000 Neuchâtel · 3 mapped · Levelled all three sections.
 - [ ] Chemin des Tires · 2034 Peseux · 0 mapped · Outside the model, apart from its last 2 m. Nothing to check.
 - [ ] Chemin des Trois-Cheminées · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
-- [x] Chemin des Valangines · 2000 Neuchâtel · 4 mapped · Raised the lane beside the steps. Followed the survey through the upper bend. Lowered the bend at the steps to its surveyed level, up to 1.3 m.
+- [x] Chemin des Valangines · 2000 Neuchâtel · 4 mapped · Raised the lane beside the steps. Followed the survey through the upper bend. Lowered the bend at the steps to its surveyed level, up to 1.3 m, with the path below it (1534269955). The first flight of the steps (272466507) and its landing are drawn.
 - [ ] Chemin des Vernets · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin des Vignes · 2035 Corcelles NE · 1 mapped · Outside the model. Nothing to check. The mapped way is a street of the same name at the eastern edge, up to 0.6 m off over its last 8 m. A grade there fits the survey but reaches the model edge and opens a visible seam with the distant ground.
 - [ ] Chemin des Villarets · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
@@ -330,7 +330,7 @@ also extend beyond the extract.
 - [x] Rue des Beaux-Arts · 2000 Neuchâtel · 3 mapped · Checked the straight section toward the church.
 - [ ] Rue des Bercles · 2000 Neuchâtel · 5 mapped
 - [x] Rue des Berthoudes · 2000 Neuchâtel · 1 mapped · Reduced the cross slope along the vineyards. Uncovered 8 m of asphalt at one end.
-- [x] Rue des Brévards · 2000 Neuchâtel · 6 mapped · Joined the two raised sections. Lowered 30 m at the service lane by up to 0.6 m to the survey.
+- [x] Rue des Brévards · 2000 Neuchâtel · 6 mapped · Joined the two raised sections. Lowered 30 m at the service lane by up to 0.6 m to the survey. Levelled the last 60 m of that lane (48922874), which tilted by 29%.
 - [x] Rue des Cerisiers · 2000 Neuchâtel · 1 mapped · Adjusted the slope along the hillside.
 - [x] Rue des Chansons · 2034 Peseux · 3 mapped · Cleared both approaches.
 - [x] Rue des Charmettes · 2000 Neuchâtel · 7 mapped · Followed the survey.
@@ -398,7 +398,7 @@ also extend beyond the extract.
 - [ ] Rue du Seyon · 2000 Neuchâtel · 1 mapped · Extended paving and both drains uphill. Crossbands continue through Croix-du-Marché. Check the Écluse end, junction and grades on site.
 - [x] Rue du Stade · 2000 Neuchâtel · 3 mapped · Cleared the approach along the stadium.
 - [x] Rue du Stand · 2034 Peseux · 3 mapped · Rechecked the fork with the lower track through to Chemin de Trembley. Matched the asphalt edges, kept the bank off the service lane and pavement, and closed the 1.7 m footpath gap. Placed the overhanging tree at the fork on the bank at an estimated position. Drew two drives to the north (36288470 and 1589182574) and the garden stair above the second (43727509) on their surveyed level.
-- [x] Rue du Suchiez · 2000 Neuchâtel · 4 mapped · Followed the survey. The lower 113 m (43967213) had no surveyed profile: it dipped 2.3 m, rose 2.3 m and showed ground through the asphalt. It and its south pavement now follow the survey.
+- [x] Rue du Suchiez · 2000 Neuchâtel · 4 mapped · Followed the survey. The lower 113 m (43967213) had no surveyed profile: it dipped 2.3 m, rose 2.3 m and showed ground through the asphalt. It now follows the survey. The pavement on its south side (1333517361) stands on its wall, up to 2.5 m above the lower one.
 - [ ] Rue du Temple · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue du Temple-Neuf · 2000 Neuchâtel · 4 mapped
 - [x] Rue du Tertre · 2000 Neuchâtel · 3 mapped · Opened the [foot passage](../places/tertrePass.md) under the garden of number 6, with steps at both ends.

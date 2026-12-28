@@ -522,9 +522,9 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
            ? (radii.get(String(to)) ?? 0)
            : 0);
    if (length <= head + tail) continue;
-   // The walk south of Rue des Parcs runs on into the centre, where its
-   // spans stay as they are: only its west end lies on levelled ground.
-   const levelled = from[0] !== -1049.97 && (hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]));
+   // One leg of the walk south of Rue des Parcs runs on into the centre, where
+   // its spans stay as they are: only its west end lies on levelled ground.
+   const levelled = !(road.id === 1314529701 && i === 16) && (hasGrade(from[0], from[1]) || hasGrade(to[0], to[1]));
    // The switchbacks and the approach to the footbridge cross sharp
    // changes in grade along AND across the path. Sample the actual ground
    // triangles every 35 cm along and ~40 cm across, sharing adjacent edges.
