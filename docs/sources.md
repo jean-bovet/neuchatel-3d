@@ -1437,6 +1437,33 @@ tile 2559-1204 within 2 m of the line from 10 m on, with a strip of 3 m. Both
 strips are approximations. One point was added on the line of that street at
 (−1962.72, 242.36), within 1 cm of it (© OpenStreetMap contributors, ODbL).
 
+Several streets of Peseux floated over the dips between mapped points far apart,
+and tilted where the 20 m grid is too coarse. They now follow the median of the 2021
+swissALTI3D 0.5 m tiles 2558-1203, 2558-1204 and 2559-1204 (© swisstopo) within 2 m
+of the line, or 1 m on footways. Rue des Combes, Rue du Clos, Rue du Château, Rue
+de la Chapelle, Rue des Chansons (680511806), Chemin des Péreuses and the Passage de
+l’Ancienne-école-normale (41993853) have surveyed heights (`rim`) at points added
+within 1 cm of the mapped lines (© OpenStreetMap contributors, ODbL). New grades
+cover Rue des Combes from 72 m, Rue de la Chapelle from 54 m, Rue du Châtelard
+(35473263) from 2 to 64 m, Rue des Chansons, Rue du Stand (36914255 and 8 m of
+736304491) and Avenue Fornachon (374364465) from 92 to 142 m. The level
+strips (`shelf`) are approximations: 5 m on Rue du Châtelard, 4.2 and 2.9 m on Rue
+des Chansons, clear of the railway bank, 3.4 m on the two lanes at Rue des Combes
+(41993832 and 1588772783) and 2 m on the footway 41993835.
+
+Some heights there are fitted, not measured. The drive 41993832 starts 0.4 m below
+its survey to meet the street. The footway 41993835 stands 0.1 m above it, and its
+first two points are held at the street, 111.3 m above the origin. The Passage
+des Deurres (1218245307) climbs evenly from the graded street to its upper end. The
+heights of Chemin des Péreuses from 58 to 88 m, that of the pavement beside it
+(1492210430) at 632 m and that of Chemin des Prises (374364469) at 10 m were moved by
+10 to 20 cm, to keep both sides of each join level. Six
+points on Chemin de Trembley, near local (−2802, −228), only sample the street again
+where a leaf of ground covered the kerb. The Passage de l’Ancienne-école-normale
+stands on a wall above the lane 41993854. The footway
+41993835 runs along the top of another: 10 m from its start, the survey drops 3 m
+within 2 m, down to Rue du Châtelard. The stone faces of both are approximations.
+
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
 steps 993401086 and 31741503 and the footways 993401085 and 31741504 (©
