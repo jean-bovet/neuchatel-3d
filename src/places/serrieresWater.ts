@@ -98,6 +98,52 @@ function channel(k: Kit) {
    k.lamp(x, y, z, 3.35);
   }
  }
+ // Between the lane and the façades the street carries on: SWISSIMAGE shows it
+ // paved up to the walls and swissALTI3D about 10 cm higher there. Each row is a
+ // share of the reach, metres from the channel and the level at the wall. The
+ // two yards between the houses run out at the level of the ground.
+ [
+  [
+   [0.4, 15.7, 18.6],
+   [0.456, 15.7, 18.63],
+   [0.56, 15.5, 18.72],
+   [1, 14.75, 18.5]
+  ],
+  [
+   [0, 14.75, 18.5],
+   [0.2, 14.7, 18.36],
+   [0.345, 14.45, 18.26],
+   [0.953, 12.85, 17.87],
+   [0.953, 14, 17.72],
+   [1, 14, 17.68]
+  ],
+  [
+   [0, 14, 17.68],
+   [0.185, 14, 17.5],
+   [0.185, 12.63, 17.55],
+   [0.488, 11.5, 17.12],
+   [0.488, 14, 17.05],
+   [0.71, 13.6, 16.86],
+   [0.725, 10.65, 16.79]
+  ]
+ ].forEach((rows, i) => {
+  const quay = span(paving, banks[i], banks[i + 1]);
+  for (let j = 1; j < rows.length; j++) {
+   const [a, b] = [rows[j - 1], rows[j]];
+   if (a[0] === b[0]) continue;
+   const geo = new T.BoxGeometry(),
+    p = geo.attributes.position;
+   for (let n = 0; n < p.count; n++) {
+    // The inner edge lies just under the edge of the lane.
+    const [t, d, y] = p.getX(n) > 0 ? b : a,
+     inner = p.getZ(n) < 0,
+     [x, h, z] = quay.point(t, inner ? 10.5 : d, -0.004);
+    p.setXYZ(n, x, (inner ? h : y) - (p.getY(n) > 0 ? 0 : 3), z);
+   }
+   geo.computeVertexNormals();
+   paving.add(geo, [0, 0, 0], 0x636765, 'asphalt');
+  }
+ });
  // Dark recesses under the upstream apron and downstream culvert.
  for (const i of [0, 3]) {
   const {x, z, y, nx, nz} = banks[i];
@@ -210,6 +256,16 @@ function bridges(k: Kit) {
  abutment.slab(0, 7.5, -0.18, 16, 0xa99579, 0.71, 1);
  abutment.slab(5.66, 0.29, 0.26, 1.1, stone, 0, 0.29);
  abutment.fence(5.66, 0.26, 0, 0.29);
+ // The two pavements of Rue Guillaume-Farel start in the open on the raised
+ // approach, where the lane between the houses ends. Close their first
+ // section with a wall across it, down into the ground. Approximate.
+ for (const [x, z, s, depth] of [
+  [-1945.77, 881.3, -1, 1.3],
+  [-1942.46, 877.21, 1, 4]
+ ])
+  k.pavement.at([x, 25.66, z], Math.atan2(s * 0.777, s * 0.629), () =>
+   k.pavement.box([0.56, -depth / 2, -s * 0.07], [1.12, depth, 0.16], 0x9e998f)
+  );
  // Paved forecourt between Rue des Battieux and the annex of the tower,
  // on the ground that annexBed holds at street level. The aerial image
  // there shows the street itself, a few metres off the mapped one.

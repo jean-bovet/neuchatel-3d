@@ -48,6 +48,56 @@ test('Rue des Usines meets the lane beside the channel without a lip at either e
    // At -4.2 m the edge of the pavement itself is crossed.
    if (across !== -4.2) assert.ok(step < 0.025, `${step} m at the upper join, ${across} m across`);
   }
+  // Across the lane the street runs on to the walls of the houses, at the
+  // level of swissALTI3D (2021, 2 m grid), and leaves the lane without a lip.
+  for (const [x, z, survey] of [
+   [-1987.2, 775.5, 18.82],
+   [-1984.8, 779.3, 18.65],
+   [-1982.7, 783.3, 18.51],
+   [-1981, 788.1, 18.22],
+   [-1978.5, 791.7, 18.13],
+   [-1967.7, 804.7, 17.44],
+   [-1962.8, 809.8, 17.17],
+   [-1961.7, 812.4, 16.97],
+   [-1959.5, 814.9, 16.86]
+  ]) {
+   const h = top(x, z);
+   assert.ok(Math.abs(h - survey) < 0.2, `The street at ${x}, ${z} stands at ${h}, the survey at ${survey}`);
+  }
+  for (const [from, to] of [
+   [
+    [-1983.8, 775.5],
+    [-1.9, 0.85]
+   ],
+   [
+    [-1977.5, 788.5],
+    [-1.78, 0.9]
+   ],
+   [
+    [-1965.4, 807],
+    [-1.52, 1.3]
+   ],
+   [
+    [-1960.4, 812.8],
+    [-1.52, 1.3]
+   ]
+  ]) {
+   let last;
+   for (let d = -0.5; d <= 0.5; d += 0.05) {
+    const y = top(from[0] + (d * to[0]) / 2, from[1] + (d * to[1]) / 2);
+    assert.ok(y !== undefined, `Nothing drawn beside the lane at ${from}`);
+    if (last !== undefined) assert.ok(Math.abs(y - last) < 0.02, `${y - last} m at the edge of the lane, ${from}`);
+    last = y;
+   }
+  }
+  // Both pavements of Rue Guillaume-Farel are closed where they start.
+  for (const [x, z, y] of [
+   [-1946.12, 881.74, 25.3],
+   [-1942.11, 876.78, 23.5]
+  ]) {
+   const look = new Raycaster(new Vector3(x + 0.777, y, z + 0.629), new Vector3(-0.777, 0, -0.629), 0, 1.3);
+   assert.ok(look.intersectObject(paving, true).length, `The pavement at ${x}, ${z} is open`);
+  }
   // Both parapets keep their height.
   for (const [x, z, y] of [
    [-1990.32, 772.8, 20.13],
