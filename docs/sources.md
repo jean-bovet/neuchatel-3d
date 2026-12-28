@@ -1494,7 +1494,8 @@ towards the bridge by up to 18%, and the paths on that side (1314736903 and
 1482453365) come down to the deck on a `rim`. Avenue des Portes-Rouges
 (173935171) has no grade over its first 90 m, 6 to 10 m from the ground lowered for
 the railway. The graded footway, 5 m to the south and 12 m from that ground,
-levels most of the avenue with it, to within 0.3 m of the survey.
+levels most of the avenue with it, to within 0.3 m of the survey. A `rim` at the
+surveyed level holds the avenue's northern edge from 16 to 94 m.
 
 North of the Mulets bridge the lane (32479119) and its side road (109141575)
 shared a corner but not a height: the side road floated up to 2.9 m over the
