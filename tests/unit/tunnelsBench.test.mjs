@@ -72,3 +72,31 @@ test('The bench moves only the ground beside the street', () => {
  tunnelsBench(plain, [{id: 39267344, kind: 'primary', points: [[0, 0]]}]);
  assert.deepEqual(plain.heights, before);
 });
+
+test('The two halves of Rue des Tunnels share their edges where they meet', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {network} = await server.ssrLoadModule('/src/roads/network.ts');
+  const g = read('geography');
+  const roads = [39267344, 1312964410].map(id => g.roads.find(r => r.id === id));
+  const [x, z] = roads[0].points.at(-1);
+  assert.deepEqual(roads[1].points[0], [x, z]);
+  const positions = [];
+  network({...g, roads}, {height: () => 60}, {positions, colors: [], edges: [], indices: []});
+  // Each half ends in a row of its own there. North and south edge of both.
+  for (const side of [-3.5, 3.5]) {
+   const edge = [];
+   for (let i = 0; i < positions.length; i += 3)
+    if (Math.hypot(positions[i] - x, positions[i + 2] - z - side) < 0.2) edge.push(positions.slice(i, i + 3));
+   assert.equal(edge.length, 2);
+   const gap = Math.hypot(...edge[0].map((v, i) => v - edge[1][i]));
+   assert.ok(gap < 0.001, `${gap} m apart ${side} m from the centre`);
+  }
+ } finally {
+  await server.close();
+ }
+});
