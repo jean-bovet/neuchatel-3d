@@ -15,6 +15,7 @@ test('Rue des Usines meets the lane beside the channel without a lip at either e
  try {
   const {loadDistricts} = await server.ssrLoadModule('/src/data/geography.ts');
   const {makePlace} = await server.ssrLoadModule('/src/places/index.ts');
+  const {CameraGround} = await server.ssrLoadModule('/src/ground/cameraGround.ts');
   const g = read('geography');
   await loadDistricts(g, read);
   const paving = makePlace('vallon', g).pavement.build('vallon paving', {value: 0});
@@ -95,6 +96,43 @@ test('Rue des Usines meets the lane beside the channel without a lip at either e
     last = y;
    }
   }
+  // Past the corners of the houses the street meets the yards without a step.
+  for (const [x, z, dx, dz] of [
+   [-1973.9, 799.4, 0.4, 0.92],
+   [-1969.6, 804.4, 0.75, 0.66],
+   [-1962.5, 810.9, 0.75, 0.66]
+  ]) {
+   let last;
+   for (let d = -0.5; d <= 0.5; d += 0.05) {
+    const y = top(x + d * dx, z + d * dz);
+    assert.ok(y !== undefined, `Nothing drawn at the corner ${x}, ${z}`);
+    if (last !== undefined) assert.ok(Math.abs(y - last) < 0.02, `${y - last} m at the corner ${x}, ${z}`);
+    last = y;
+   }
+  }
+  // The ground stays under the street at the south corner of the upper house,
+  // and the yard behind it keeps the level of the survey.
+  const ground = new CameraGround();
+  const serrieres = g.districts.find(d => d.name === 'serrieres');
+  ground.add(serrieres, new Float32Array(serrieres.heights.flatMap(h => [0, h - 429, 0])));
+  for (const [x, z] of [
+   [-1976.6, 795.4],
+   [-1976.1, 796.4],
+   [-1975.6, 796.8],
+   [-1975, 797.8],
+   [-1974, 799],
+   [-1973.4, 800],
+   [-1973, 797]
+  ]) {
+   const over = ground.height(x, z) - top(x, z);
+   assert.ok(over < -0.02 && over > -0.5, `The ground at ${x}, ${z} stands ${over} m over the street`);
+  }
+  for (const [x, z, y] of [
+   [-1976, 802, 17.99],
+   [-1978, 804, 17.91],
+   [-1976, 804, 17.75]
+  ])
+   assert.ok(Math.abs(ground.height(x, z) - y) < 0.03, `The yard at ${x}, ${z} stands at ${ground.height(x, z)}`);
   // Both pavements of Rue Guillaume-Farel are closed where they start.
   for (const [x, z, y] of [
    [-1946.12, 881.74, 25.3],
