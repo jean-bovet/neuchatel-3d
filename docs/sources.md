@@ -1146,10 +1146,23 @@ Chemin des Carrels (36285603) draws the mapped footway on its west side
 separate strip lay inside the same carriageway, came through the asphalt in
 patches and is no longer drawn there. One point was added on the line of the
 street at (−2267.31, 0.43), and two on that of the side lane 1588050109. The
-three heights of that lane (`rim`) are not survey values. They follow the drawn
-ground along it, about 5 cm lower, and hold both edges level above the steep
-bank. All three points lie within 1 cm of the mapped lines (© OpenStreetMap
-contributors, ODbL).
+five heights of that lane (`rim`) are not survey values. The first three follow
+the drawn ground along it, about 5 cm lower, and hold both edges level above
+the steep bank. The last two, in the mouth, lie below the ground and only
+complete the list: a lane with a height at every point is drawn 6.5 cm higher,
+which clears the ground and the corner of the kerb from its mouth. All three
+points lie within 1 cm of the mapped lines (© OpenStreetMap contributors, ODbL).
+
+Chemin Gabriel (334752466) and Chemin des Carrels meet on the map at a bend of
+12°, at local (−2289.73, −24.76). Two streets that meet at such an angle leave
+its outer side open. Chemin Gabriel therefore ends 1.77 m farther along the
+same line, at (−2288, −24.39), and turns the bend alone. The grade of Chemin des
+Carrels still starts at the mapped junction (−1.77 m), and the last height of
+Chemin Gabriel is set to meet it. The change moves the ground by up to 18 cm at
+the bend. Three points on Chemin Gabriel, three on Chemin des Carrels and two on
+the path 967355125, all within 1 cm of the mapped lines, keep the paving above
+the 2.9 m ground mesh. The path passes under the pavement, which now runs on
+without the gap that stood there. That continuity is an approximation.
 
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
