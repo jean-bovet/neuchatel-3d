@@ -2054,6 +2054,11 @@ shared a corner but not a height: the side road floated up to 2.9 m over the
 junction. Both now follow one `rim`, an even 15.6% ramp from the drawn deck.
 The deck and this ramp stay up to 2.7 m below the survey, because the bridge
 keeps its original grade.
+The side road also has no grade from 120 m on. At its bend, from 181 to 197 m,
+it stands up to 1.5 m above the survey and leans by up to 21%. It is 10 to 24 m
+from the track there, but shares a 20 m square of ground with it. Every
+grade tried there moved the bank within 10 m of the track by 2 m or more, so the
+bend keeps its level.
 
 The footway up from the foot of Route des Falaises (355125341) crosses the
 redrawn ground beside that grade. A `rim` at the level of its uphill edge, up to
