@@ -1,4 +1,4 @@
-import {terraceHeight} from './terraceHeight';
+import {terraceHeight} from './terraceHeight.ts';
 import type {TerrainGrid} from '../data/geography';
 import {keepArray} from '../rendering/releaseCopies';
 import {stripHeight} from './funicularHill.ts';
