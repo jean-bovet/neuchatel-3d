@@ -30,7 +30,7 @@ also extend beyond the extract.
 - [ ] Avenue Beauregard · 2036 Cormondrèche · 0 mapped · Outside the model. Nothing to check.
 - [x] Avenue DuPeyrou · 2000 Neuchâtel · 1 mapped · Raised the lane beside the garden.
 - [x] Avenue Edouard-Dubois · 2000 Neuchâtel · 3 mapped · Levelled the lower hillside and the upper avenue.
-- [x] Avenue Fornachon · 2034 Peseux · 2 mapped · Matched the approach at the pedestrian crossing.
+- [x] Avenue Fornachon · 2034 Peseux · 2 mapped · Matched the approach at the pedestrian crossing. Ended the road cleanly at the edge of the model, where its last 4 m had sunk into the ground. Drew the 12 aisles of the car park up to Rue Jämes-Paris. The corner near (−2983, 562) lies up to 0.9 m too low.
 - [x] Avenue Jean-Jacques-Rousseau · 2000 Neuchâtel · 1 mapped · Cleared the approach near the garden.
 - [ ] Avenue Soguel · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Avenue de Bellevaux · 2000 Neuchâtel · 2 mapped · Followed the survey along the whole avenue.
@@ -251,7 +251,7 @@ also extend beyond the extract.
 - [x] Rue Jean-Jacques-Lallemand · 2000 Neuchâtel · 2 mapped · Checked the kerbs at the junction.
 - [x] Rue Jean-de-la-Grange · 2000 Neuchâtel · 1 mapped · Checked the uphill bend between buildings.
 - [x] Rue Jehanne-de-Hochberg · 2000 Neuchâtel · 1 mapped · Restored continuous asphalt along the slope. The public lift below number 3 has its tunnel from Rue de l'Évole, with a stone mouth read from a photograph and glass doors shut after dark, and its closed upper entrances (#140).
-- [x] Rue Jämes-Paris · 2034 Peseux · 3 mapped · Followed the survey from 12 m inside the edge of the model to Rue du Lac and removed a cross slope of up to 9%.
+- [x] Rue Jämes-Paris · 2034 Peseux · 3 mapped · Followed the survey from 12 m inside the edge of the model to Rue du Lac and removed a cross slope of up to 9%. Ended the road cleanly at the edge of the model. Drew the delivery lane (1485126892) from its junction down to the car park, level across and above the yard beside it.
 - [x] Rue Louis-Bourguet · 2000 Neuchâtel · 1 mapped · Levelled the whole street.
 - [x] Rue Louis-Favre · 2000 Neuchâtel · 2 mapped · Checked the crossing and junction with Boine.
 - [x] Rue Louis-d'Orléans · 2000 Neuchâtel · 1 mapped · Cleared the approach between the houses.

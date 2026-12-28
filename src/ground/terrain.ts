@@ -488,6 +488,9 @@ export function createRoads(g: Geography, ground: CameraGround, audit?: Audit) {
    const local = Math.abs(from[0]) < 1100 && Math.abs(from[1]) < 1000;
    const start = chainage;
    chainage += length;
+   // This walk leaves the ground at Grand'Rue and comes back along Rue
+   // Jämes-Paris. Between the two it would lie far below the regional terrain.
+   if (road.id === 1133443979 && from[0] < -2990 && to[0] < -2990) continue;
    // Keep the approach shorter than the three-metre overlap where a
    // road crosses a street sheet, including on steep slopes.
    const approach = g.districts?.some(

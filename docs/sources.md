@@ -637,7 +637,7 @@ their corner, because its two ends overlap the asphalt and the kerbs.
 
 The map extract began at longitude 6.89°, 36 to 71 m inside the western edge of the
 ground at x = -2990. An audit on 2026-12-28 found 27 roads (966 m) and 13 paths
-(255 m) that it left out. Two of the roads are now drawn from OpenStreetMap
+(255 m) that it left out. Two of the streets are drawn from OpenStreetMap
 (© OpenStreetMap contributors, ODbL, read 2026-12-28), after a check against
 SWISSIMAGE (© swisstopo): Grand'Rue (321473132) and the exit of Place de la
 Fontaine (39438443). They meet 5 m beyond the edge, so each ends at the edge.
@@ -649,14 +649,38 @@ and the kerbs cleanly at the edge. The square runs straight on into its exit and
 turns back sharply into its own lane, so that lane has an extra point 2 m after
 the corner, on the mapped line. The exit and the rounded corner pave those 2 m.
 
-Not drawn yet, because the desktop lake view is within 73 triangles of its limit:
-the car park between Rue Jämes-Paris and Avenue Fornachon (35536183 to 35536186,
+The car park between Rue Jämes-Paris and Avenue Fornachon (35536183 to 35536186,
 1125456534, 1133002235, 1485126886 to 1485126888, 1485126890, 1485126891,
-1485126896), its delivery lane (1485126892), the drive 42098317, the passage
-1593597796 and the woodland path 353469965. Others also need surveyed grades,
-because the 20 m grid tilts or misses them by up to 2 m: the yard of Chemin
-Gabriel (35474168), the upper lane of Chemin des Prises (803029215), and the
-drives and steps 36288470, 41993855, 193383054, 1589182574 and 43727509.
+1485126896) and its delivery lane (1485126892) come from the same extract and
+the same check. They have the usual inferred width of 3.4 m, so the bays between
+the aisles are not paved or marked. All but the lane lie on the existing 20 m
+ground. It is up to 0.9 m too low near (−2983, 562), where three aisles meet,
+and follows the survey elsewhere to within about half a metre.
+
+The delivery lane runs behind the shop, above the yard of 35536187. The level
+strip of the yard reached under it and lay 1.1 m too low. The lane carries a
+surveyed grade from 29 to 49 m (swissALTI3D 2021 2 m tile 2558-1204,
+© swisstopo), with a 3 m shelf, inside squares that were already refined. The same heights are repeated as `rim`, which keeps the lane level
+across and draws the low wall towards the yard. The first `rim` value, 105, lies
+below the ground and has no effect. The shape of that wall is inferred.
+
+Three aisles run on for 0.5 m over the next strip (at 35536184, 35536186 and
+1133002235), because two strips that meet at a slight angle leave a gap up to
+10 cm wide. The other extra points lie on the mapped lines to within 1 cm.
+
+Rue Jämes-Paris (35473642), Avenue Fornachon (374364465) and the aisles 35536183
+and 1125456534 now stop where their full width is still 10 cm inside the edge.
+A point beyond the edge has no ground: the asphalt fell over 100 m in its last
+span and the ground hid its last metres. The mapped line of Avenue Fornachon
+beyond the model, 288 m, is left out for that reason, and so is what footway
+1133443979 would draw beyond the edge.
+
+Not drawn yet: the drive 42098317, the passage 1593597796 and the woodland path
+353469965, for lack of room in the triangle limit of the desktop lake view.
+Others also need surveyed grades, because the 20 m grid tilts or misses them by
+up to 2 m: the yard of Chemin Gabriel (35474168), the upper lane of Chemin des
+Prises (803029215), and the drives and steps 36288470, 41993855, 193383054,
+1589182574 and 43727509.
 
 Not planned: ways with under 10 m inside the model (934023213, 684943982, 680513417, 43860056, 35536180,
 35536182), a drive under a building (1593637301, `layer=-1`), the parking aisle
