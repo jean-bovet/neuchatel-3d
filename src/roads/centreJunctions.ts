@@ -1,8 +1,18 @@
-// SWISSIMAGE © swisstopo, LV95 origin (2561200,1204500), read 2026-12-27.
+// SWISSIMAGE © swisstopo, LV95 origin (2561200,1204500), read through 2026-12-29.
 // Endpoints in local metres. Widths and arrowheads are estimates. A
 // negative width denotes yellow. Teeth point to the right of the baseline
 // in east/south coordinates, back towards the vehicle giving way.
 export const centreLines = [
+ // Avenue des Alpes. Opposed short rows at the crossing.
+ [-819.5, -399.2, -818.46, -397.19, 0.58, 3],
+ [-807.97, -399.23, -809.23, -401.21, 0.58, 3],
+ // Balance at Evole. Opposing yield rows and the broken yellow lane edge.
+ [-106.35, -20.3, -110.45, -20.4, 0.48, 6],
+ [-113.8, -12.9, -109.95, -11.2, 0.48, 6],
+ [-112.1, -13.85, -111.18, -13.5, -0.15],
+ [-110.28, -13.16, -109.36, -12.81, -0.15],
+ [-108.46, -12.47, -107.54, -12.12, -0.15],
+ [-106.64, -11.78, -105.72, -11.43, -0.15],
  // Place Pury, paired white lines across the north bus lane.
  [30.15, 32.8, 25.78, 43.55, 0.16],
  [30.55, 32.96, 26.18, 43.71, 0.16],
@@ -27,10 +37,21 @@ export const centreLines = [
  [-47.9, 77.7, -45.9, 83.2, 0.17],
  [-48.8, 82.1, -45.9, 83.2, 0.17],
  [-47.9, 77.7, -48.8, 82.1, 0.17],
+ // Louis-Favre at Avenue de la Gare. Stop line and yellow cycle lane edge.
+ [322.2, -526.65, 321.35, -524.1, 0.43],
+ [321.35, -524.1, 320.1, -522.65, 0.43],
+ [315.4, -526.65, 316.7, -526.45, -0.15],
+ [316.7, -526.45, 318.05, -525.35, -0.15],
+ [318.05, -525.35, 321.78, -525.75, -0.15],
  // Rue des Sablons yields to Avenue de la Gare.
  [406.6, -691.3, 403.2, -688, 0.55, 6],
  // Rue du Roc into Rue du Rocher.
  [658.3, -889.4, 653.7, -888.2, 0.56, 6],
+ // Maladière southbound. Hollow advance triangle and teeth at the roundabout.
+ [882.32, -492.83, 883.25, -492.34, 0.35],
+ [882.32, -492.83, 883.96, -494.81, 0.15],
+ [883.25, -492.34, 883.96, -494.81, 0.15],
+ [880.1, -484.1, 877.45, -484.05, 0.44, 5],
  // Premier-Mars. Fit the splitter nose to the single 7 m ribbon.
  [852, -455.5, 856.2, -458.5, 0.16],
  [852, -455.5, 856.8, -457.5, 0.16],
