@@ -2,6 +2,10 @@
 
 Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
 
+### Centre junctions, 29 December 2026
+
+The latest [SWISSIMAGE](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561640,1204745,2561705,1204810&WIDTH=650&HEIGHT=650&FORMAT=image/jpeg) mosaic available on that date (© swisstopo, flight dates unknown) shows the yellow crossing on [Faubourg du Lac](https://www.openstreetmap.org/way/160034760) southwest of Rue de l’Orangerie, the divided crossing on [Pierre-à-Mazel](https://www.openstreetmap.org/way/240451385) and the splitter outline on [Premier-Mars](https://www.openstreetmap.org/way/471108666). Positions use LV95 east minus 2,561,200 and 1,204,500 minus north, fitted to the existing road axes (© OpenStreetMap contributors, ODbL). Bar counts on Parcs, Rocher, Côte, Fontaine-André and [Fahys](https://www.openstreetmap.org/way/26211758) follow visible paint. Spans, spacing and obscured bars are estimated. The model compresses each divided crossing into a 7 m road. [RTN’s photograph](https://www.rtn.ch/rtn/Actualite/Region/20200206-Six-mois-de-travaux-sur-l-Avenue-du-Premier-Mars.html) (published 6 February 2020, reference only, rights retained by the photographer) shows an avenue crossing before works. It cannot establish the present island section. No height was inferred from the photographs. See also [Place Pury](places/place-pury.md).
+
 ### Roof colours
 
 The roof triangles come from swissBUILDINGS3D 3.0 Beta, tile 1164-21.
