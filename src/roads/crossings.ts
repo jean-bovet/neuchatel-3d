@@ -19,6 +19,14 @@ function index(row: number[], style?: number[]) {
   }
 }
 
+// Split only the paint. Kerb and path queries still use the full crossing.
+function paintGroups(row: number[]) {
+ const [x, z, u, v, count, gap] = row;
+ if (!gap) return [row];
+ const scale = 0.5 - gap / (4 * Math.hypot(u, v));
+ return [scale - 1, 1 - scale].map(t => [x - t * v, z + t * u, scale * u, scale * v, count / 2]);
+}
+
 function lookup() {
  const data = new Float32Array(64 * 64 * 4);
  // Reuse the remaining texels. Store the centre and half-vector of
@@ -26,7 +34,8 @@ function lookup() {
  for (const row of zebras) index(row);
  for (const [x, z, a, b, ...style] of centreLines) index([(x + a) / 2, (z + b) / 2, (a - x) / 2, (b - z) / 2], style);
  let next = bins.length;
- bins.forEach(({bars, lines}, i) => {
+ bins.forEach(({bars: crossings, lines}, i) => {
+  const bars = crossings.flatMap(paintGroups);
   data.set([next, next + bars.length, next + bars.length + lines.length], 4 * i);
   // Half-vectors are shorter than 6 m, so a 16 m offset per bar
   // preserves the signed component to better than a millimetre.

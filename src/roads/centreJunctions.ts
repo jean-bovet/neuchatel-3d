@@ -1,4 +1,4 @@
-// SWISSIMAGE © swisstopo, LV95 origin (2561200,1204500), read 2026-12-27.
+// SWISSIMAGE © swisstopo, LV95 origin (2561200,1204500), read through 2026-12-29.
 // Endpoints in local metres. Widths and arrowheads are estimates. A
 // negative width denotes yellow. Teeth point to the right of the baseline
 // in east/south coordinates, back towards the vehicle giving way.
@@ -38,6 +38,11 @@ export const centreLines = [
  [406.6, -691.3, 403.2, -688, 0.55, 6],
  // Rue du Roc into Rue du Rocher.
  [658.3, -889.4, 653.7, -888.2, 0.56, 6],
+ // Maladière southbound. Hollow advance triangle and teeth at the roundabout.
+ [882.32, -492.83, 883.25, -492.34, 0.35],
+ [882.32, -492.83, 883.96, -494.81, 0.15],
+ [883.25, -492.34, 883.96, -494.81, 0.15],
+ [880.1, -484.1, 877.45, -484.05, 0.44, 5],
  // Premier-Mars. Fit the splitter nose to the single 7 m ribbon.
  [852, -455.5, 856.2, -458.5, 0.16],
  [852, -455.5, 856.8, -457.5, 0.16],

@@ -22,8 +22,8 @@ test('Rocher keeps both mapped junctions while easing into the shared west arm',
 });
 
 test('Centre bar counts survive crossing regeneration and fit the shared lookup', () => {
- const counted = zebras.filter(row => row.length === 5);
- assert.equal(counted.length, 35);
+ const counted = zebras.filter(row => row.length >= 5);
+ assert.equal(counted.length, 37);
  assert.deepEqual(
   counted.filter(([x]) => x === 15.75 || x === 23.5).map(([, , u, , n]) => [Math.sign(u), n]),
   [
@@ -31,7 +31,7 @@ test('Centre bar counts survive crossing regeneration and fit the shared lookup'
    [-1, 6]
   ]
  );
- for (const [x, z, u, v, count = 0] of zebras) {
+ for (const [x, z, u, v, count = 0, gap = 0] of zebras) {
   const radius = Math.hypot(u, v);
   assert.ok(radius > 0 && radius <= 6);
   const packed = Math.fround(16 * count + u);
@@ -39,7 +39,9 @@ test('Centre bar counts survive crossing regeneration and fit the shared lookup'
   assert.ok(Math.abs(packed - count * 16 - u) < 0.001);
   if (!count) continue;
   assert.ok(inside(x, z));
-  assert.ok(Number.isInteger(count) && (2 * radius) / count > 0.85 && (2 * radius) / count < 1.25);
+  if (gap) assert.ok(gap >= 1 && count % 2 === 0);
+  const pitch = (2 * radius - gap) / count;
+  assert.ok(Number.isInteger(count) && pitch > 0.85 && pitch < 1.25);
  }
 });
 
