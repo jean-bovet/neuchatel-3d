@@ -62,6 +62,8 @@ export function cityFlight(city: City) {
   place = add('p', 'flight-place'),
   hint = add('p', 'flight-hint'),
   bar = add('div', 'flight-bar');
+ // Above the other buttons, in the place of the one that starts the flight.
+ document.querySelector('.controls')!.prepend(bar);
  bar.hidden = true;
  hint.textContent = matchMedia('(pointer: coarse)').matches
   ? t('Touch the city to look around')
