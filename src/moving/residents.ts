@@ -187,7 +187,17 @@ function roadTiles(geo: T.BufferGeometry) {
 // Index actual paving triangles once, including raised drains and doorsteps.
 // Heights are evaluated on their planes rather than interpolated across steps.
 export function pavingHeight(g: Geography, roads: T.Object3D, support?: (x: number, z: number) => number) {
- type Plane = {x: number; z: number; y: number; ux: number; uz: number; vx: number; vz: number; dy: number; ey: number};
+ type Plane = {
+  x: number;
+  z: number;
+  y: number;
+  ux: number;
+  uz: number;
+  vx: number;
+  vz: number;
+  dy: number;
+  ey: number;
+ };
  const cell = (x: number, z: number) => Math.floor(x) + 16384 * Math.floor(z);
  const tiles: ReturnType<typeof roadTiles>[] = [],
   recent = new Map<number, Plane[]>();
@@ -263,6 +273,9 @@ function walker(id: number, length: number, track?: Track, curve?: ReturnType<ty
   point: new T.Vector3(),
   heading: new T.Vector3(),
   previous: new T.Vector3(),
+  // Where and when the last metre of headway was made while held up.
+  spot: new T.Vector3(),
+  since: 0,
   side: 0,
   travel: 0,
   blend: 0,
@@ -359,8 +372,9 @@ export function crowd(g: Geography, walls: Float32Array) {
  const visible: Walker[] = [],
   near: Walker[] = [];
  let now = -1;
+ const clock = (p: Walker, time: number) => time - p.late + p.duration * ((0.09 + p.id * 0.618034) % 1);
  function place(p: Walker, time: number, eye: T.Vector3) {
-  const {point, heading, track, id, length, duration} = p;
+  const {point, heading, track, id, length} = p;
   if (
    track &&
    (eye.x < track.minX - 150 || eye.x > track.maxX + 150 || eye.z < track.minZ - 150 || eye.z > track.maxZ + 150)
@@ -375,7 +389,7 @@ export function crowd(g: Geography, walls: Float32Array) {
    p.gesture = -1;
    p.blend = T.MathUtils.smoothstep(event.t, -0.28, 0.04) - T.MathUtils.smoothstep(event.t, 3.87, 5.4);
   } else if (p.group < 0) {
-   const t = time - p.late + duration * ((0.09 + id * 0.618034) % 1);
+   const t = clock(p, time);
    const state = p.at(t);
    if (!state) return;
    const reverse = track && state.cycle % 2;
@@ -478,7 +492,10 @@ export function crowd(g: Geography, walls: Float32Array) {
   const yaw = Math.atan2(heading.x, heading.z);
   // Test the lane ahead in half-stride increments. Keep the chosen side
   // until the entire approach clears, then ease back towards the route.
-  const anticipate = continuous && !p.pivot && p.blend < 0.2 && p.pace > 0;
+  // The aim must not depend on the pace, or someone who stops off the lane
+  // turns one way and the other for ever.
+  const steady = continuous && !p.pivot && p.blend < 0.2,
+   anticipate = steady && p.pace > 0;
   const reach = 1.25 + p.speed * 0.62;
   // First seek a gap ahead. Then turn into it, moving along the new
   // bearing. Brake rather than sliding sideways through a tight turn.
@@ -513,7 +530,8 @@ export function crowd(g: Geography, walls: Float32Array) {
     const dx = a - p.previous.x,
      dz = b - p.previous.z;
     const gap = Math.hypot(dx, dz);
-    const lead = anticipate ? Math.max(0, 1.18 - (dx * heading.x + dz * heading.z)) : 0;
+    const forward = dx * heading.x + dz * heading.z;
+    const lead = steady ? Math.max(0, 1.18 - forward) : 0;
     const aiming =
      p.blend > 0.85 || p.pivot > 0 || gap < 0.002 ? yaw : Math.atan2(dx + heading.x * lead, dz + heading.z * lead);
     const delta = aiming - p.facing;
@@ -521,14 +539,18 @@ export function crowd(g: Geography, walls: Float32Array) {
     const bearing = p.facing + T.MathUtils.clamp(turn, -dt * 3.65, dt * 3.65);
     const ux = Math.sin(bearing),
      uz = Math.cos(bearing);
-    const speed = Math.min(gap / dt, p.speed + 0.27, p.pace + dt * 2.7) * Math.max(0, Math.cos(turn));
+    const speed =
+     Math.min(gap / dt, p.speed * (steady && forward < -0.5 ? 0.5 : 1) + 0.27, p.pace + dt * 2.7) *
+     Math.max(0, Math.cos(turn));
     const stride = speed * dt;
     a = p.previous.x + ux * stride;
     b = p.previous.z + uz * stride;
     if (!clear(a, b, p) || blocked((p.previous.x + a) / 2, (p.previous.z + b) / 2)) continue;
     if (!j && speed > 0.4 && !clear(a + ux * 0.58, b + uz * 0.58, p)) continue;
-    if (gap > slack) p.late += dt;
-    p.wait = 0;
+    // The route waits for someone behind it. Someone ahead slows down instead.
+    if (gap > slack && forward > 0) p.late += dt;
+    // Turning on the spot is still waiting.
+    if (speed > 0.2) p.wait = 0;
     p.facing = bearing;
     p.gait += stride;
     p.pace = speed;
@@ -542,10 +564,30 @@ export function crowd(g: Geography, walls: Float32Array) {
    return true;
   }
   if (continuous) {
-   if (Math.hypot(x - p.previous.x, z - p.previous.z) > slack) p.late += dt;
+   if (
+    Math.hypot(x - p.previous.x, z - p.previous.z) > slack &&
+    (x - p.previous.x) * heading.x + (z - p.previous.z) * heading.z > 0
+   )
+    p.late += dt;
    if (!detour) p.detour = time + 0.6;
+   // Going round counts as headway. Standing or turning within a step does not.
+   if (!p.wait || p.previous.distanceToSquared(p.spot) > 1) p.spot.copy(p.previous), (p.since = time);
    p.wait += dt;
    sidestep(p, dt, goal);
+   // With no way on for long, turn back as at the end of the walk.
+   if (p.track && time - p.since > 6) {
+    const t = clock(p, time),
+     from = p.at(t)!,
+     u = 1 - from.u + (Math.hypot(x - p.previous.x, z - p.previous.z) + 1) / p.length;
+    for (let d = 1; d < 2 * p.duration + 99; d += 0.5) {
+     const to = p.at(t + d)!;
+     if (to.cycle > from.cycle && to.u >= u) {
+      p.late -= d;
+      p.wait = 0;
+      break;
+     }
+    }
+   }
    point.copy(p.previous);
    p.last = time;
    heading.set(Math.sin(p.facing), 0, Math.cos(p.facing));
@@ -579,15 +621,25 @@ export function crowd(g: Geography, walls: Float32Array) {
    }
    p.placed = p.group >= 0 || scripted;
    if (p.placed) visible.push(p);
-   // Out of sight, someone stuck for long starts again on the route.
+   // Out of sight or not yet grown, someone stuck for long starts again on the route.
    p.held =
-    !p.placed && p.last === before && time - before < 0.45 && !(p.wait > 2 && !inView(p.previous) && !inView(p.point));
+    !p.placed &&
+    p.last === before &&
+    time - before < 0.45 &&
+    !(p.wait > 2 && (p.presence < 0.01 || (!inView(p.previous) && !inView(p.point))));
   }
   for (const p of near) {
    if (p.placed) continue;
    // Someone who found no room joins later, at the edge or out of sight.
    if (!p.held && p.refused && p.presence > 0.1 && inView(p.point)) continue;
-   if (!p.held) p.last = -1;
+   if (!p.held) {
+    p.last = -1;
+    // Away for a frame, so the new start is not a step.
+    if (p.wait > 2) {
+     p.wait = 0;
+     continue;
+    }
+   }
    p.placed = align(p, time);
    p.refused = !p.placed;
    if (p.placed) visible.push(p);
