@@ -2,6 +2,7 @@ import {fountainWater} from '../places/shared/fountain';
 import * as T from 'three';
 import type {CameraGround} from './cameraGround';
 import type {Geography} from '../data/geography';
+import {Batch} from '../places/shared/batch';
 import {Kit, iron, type PlaceFinishes} from '../places/shared/kit';
 import {lampsOn} from '../rendering/hillLight';
 import {phone} from '../app/phone';
@@ -269,12 +270,10 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
  const blocks = new Map<number, Kit>(),
   pool: PlaceFinishes = new Map();
  const furniture = (g.furniture ??= []);
- // Blossoms are batched apart from their block so that winter can hide them.
- const blooms = new Map<number, Kit>();
- function block(x: number, z: number, kits = blocks) {
+ function block(x: number, z: number) {
   const id = Math.floor(x / 64) + 128 * Math.floor(z / 64);
-  let kit = kits.get(id);
-  if (!kit) kits.set(id, (kit = new Kit(g)));
+  let kit = blocks.get(id);
+  if (!kit) blocks.set(id, (kit = new Kit(g)));
   return kit;
  }
  // A mapped bench gives way to a seat that a place has already drawn there,
@@ -356,10 +355,40 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
    });
   }
  // Approximate summer planting. Keep the middle of the lawns open.
+ // A border has one mound every 0.56 m, with twelve leaf tufts and twelve
+ // blossoms on it. Each block draws them as instances of four small shapes
+ // rather than as copies: the mound, and the leaves, the petals and the pale
+ // blossoms with the pollen of one mound. Those three are modelled once, as
+ // the fifth mound of a border at its mean height, then turned and lifted.
  const leaf = new T.IcosahedronGeometry(1),
   mound = new T.IcosahedronGeometry(1, 1);
  const blossoms = [petalCorolla(0), petalCorolla(1), petalCorolla(2)];
  const pollen = new T.SphereGeometry(1, 6, 3).scale(1, 0.6, 1);
+ const model = 4,
+  rest = 0.24,
+  // Midway between the centre and the rim of the mound: each blossom then
+  // stands within 11 mm of its height on a taller or a lower mound.
+  lift = 0.936;
+ const units = [new Batch(), new Batch(), new Batch(), new Batch()];
+ const piece = (x: number, y: number, z: number, w: number, h = w, d = w) =>
+  new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z);
+ units[0].add(mound, new T.Matrix4(), 0xffffff);
+ for (let j = 0; j < 12; j++) {
+  const angle = j * 2.4 + model,
+   r = 0.122 * Math.sqrt(j),
+   px = r * Math.cos(angle),
+   pz = r * Math.sin(angle),
+   top = rest * (1.1 - 2 * r * r);
+  units[1].add(leaf, piece(px, top - 0.055, pz, 0.132, 0.094, 0.128), j % 2 ? 0x41692c : 0x608536);
+  const size = 0.068 + 0.018 * Math.sin(angle) ** 2,
+   pale = (j + model) % 7 === 0;
+  // White petals take the colour of their border from the instance.
+  units[pale ? 3 : 2].add(blossoms[(model + j) % 3], piece(px, top + 0.06, pz, size), pale ? 0xffefbd : 0xffffff);
+  units[3].add(pollen, piece(px, top + 0.073, pz, size * 0.22), 0xe2af45);
+ }
+ const shapes = units.map(unit => unit.build()!);
+ type Planting = [T.Matrix4, number][];
+ const beds = new Map<Kit, Planting[]>();
  function border(x: number, z: number, u: number, v: number, petals: number, loop = false) {
   const n = Math.ceil(Math.hypot(u - x, v - z) / 0.56);
   if (!loop) furniture.push([x, z, u, v, 0, 1]);
@@ -368,22 +397,15 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
     b = z + ((v - z) * i) / n,
     y = ground.height(a, b),
     k = block(a, b);
+   let bed = beds.get(k);
+   if (!bed) beds.set(k, (bed = [[], [], [], []]));
    const h = petals ? 0.24 + 0.065 * Math.sin(3 * a + b) : 0.78;
-   k.add(mound, [a, y + h * 0.39, b], i % 3 ? 0x476728 : 0x587937, 'solid', [0.52, h * 0.74, 0.51]);
+   bed[0].push([piece(a, y + h * 0.39, b, 0.52, h * 0.74, 0.51), i % 3 ? 0x476728 : 0x587937]);
    if (!petals) continue;
-   for (let j = 0; j < 12; j++) {
-    const angle = j * 2.4 + i,
-     r = 0.122 * Math.sqrt(j),
-     px = a + r * Math.cos(angle),
-     pz = b + r * Math.sin(angle),
-     top = y + h * (1.1 - 2 * r * r);
-    k.add(leaf, [px, top - 0.055, pz], j % 2 ? 0x41692c : 0x608536, 'solid', [0.132, 0.094, 0.128]);
-    const shape = blossoms[(i + j) % 3],
-     size = 0.068 + 0.018 * Math.sin(angle) ** 2;
-    const f = block(a, b, blooms);
-    f.add(shape, [px, top + 0.06, pz], (j + i) % 7 ? petals : 0xffefbd, 'solid', [size, size, size]);
-    f.add(pollen, [px, top + 0.073, pz], 0xe2af45, 'solid', [size * 0.22, size * 0.22, size * 0.22]);
-   }
+   const tuft = new T.Matrix4().makeRotationY(model - i).setPosition(a, y + (h - rest) * lift, b);
+   bed[1].push([tuft, 0xffffff]);
+   bed[2].push([tuft, petals]);
+   bed[3].push([tuft, 0xffffff]);
   }
  }
  const rose = 0xe35b77,
@@ -564,11 +586,36 @@ export function fittings(g: Geography, ground: CameraGround, group: T.Group) {
    [x, z] = arc[i];
   border(a, b, x, z, i % 2 ? rose : gold);
  }
- const rows = Array.from(blocks, ([id, k]) => {
+ // The finish of the benches and posts, shared by every block.
+ const solid = pool.get('solid')!,
+  tint = new T.Color();
+ function instances(name: string, shape: T.BufferGeometry, planting: Planting) {
+  const mesh = new T.InstancedMesh(shape, solid, planting.length);
+  for (const [i, [matrix, color]] of planting.entries()) {
+   mesh.setMatrixAt(i, matrix);
+   mesh.setColorAt(i, tint.setHex(color));
+  }
+  mesh.name = name;
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+ }
+ const rows = Array.from(blocks.values(), k => {
   const body = k.build('Court fittings', lampsOn, pool);
-  // The mounds stay and take the snow; the blossoms go, as in the gardens.
-  const flowers = blooms.get(id)?.build('Court border flowers', lampsOn, pool);
-  if (flowers) body.add(winterBare(flowers));
+  const bed = beds.get(k);
+  if (bed) {
+   body.add(instances('Court border mounds', shapes[0], bed[0]));
+   if (bed[1].length) {
+    // The mounds and leaves stay and take the snow; the blossoms go, as in
+    // the gardens.
+    const flowers = new T.Group();
+    flowers.name = 'Court border flowers';
+    flowers.add(
+     instances('Court border petals', shapes[2], bed[2]),
+     instances('Court border pollen', shapes[3], bed[3])
+    );
+    body.add(instances('Court border leaves', shapes[1], bed[1]), winterBare(flowers));
+   }
+  }
   group.add(body);
   return {body, box: new T.Box3().setFromObject(body)};
  });
