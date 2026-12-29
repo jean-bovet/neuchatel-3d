@@ -139,9 +139,7 @@ try {
     await title.waitFor({timeout: 3000});
     await check('promenade');
    }
-   // The flight's button waits under an open card. A chosen view stops the flight.
-   assert.ok(await page.isHidden('#fly-city'));
-   await buttons.last().click();
+   // The flight over the city closes the card, and a chosen view stops the flight.
    await page.click('#fly-city');
    await page.waitForSelector('body.flying');
    assert.equal(await title.count(), 0);

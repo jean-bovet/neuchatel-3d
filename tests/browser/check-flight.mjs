@@ -42,7 +42,7 @@ async function flight(phone) {
  await page.waitForSelector('#startup', {state: 'detached'});
  const before = await state(page);
  const stop = () => (phone ? page.touchscreen.tap(180, 300) : page.mouse.click(600, 300));
- assert.equal(await page.textContent('#fly-city'), 'Über die Stadt fliegen');
+ assert.equal(await page.getAttribute('#fly-city', 'aria-label'), 'Über die Stadt fliegen');
  await page.click('#fly-city');
  await airborne(page);
  const spring = await state(page);

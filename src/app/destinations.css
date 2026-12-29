@@ -53,7 +53,7 @@
 @media(max-width:610px),(pointer:coarse) and (max-height:500px){
  header.panel p,#browse-places span{display:none}
  #app header.panel{padding:10px 14px;border-radius:15px}
- .controls{width:350px}
+ .controls{width:366px}
  #browse-places b{display:inline;font-weight:inherit}
  .navigating :is(header,.top-actions,.controls){visibility:hidden}
  .credits{bottom:calc(7px + env(safe-area-inset-bottom))}

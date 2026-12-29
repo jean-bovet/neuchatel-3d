@@ -65,7 +65,7 @@ export function cityFlight(city: City) {
   place = add('p', 'flight-place'),
   hint = add('p', 'flight-hint'),
   bar = add('div', 'flight-bar');
- // Above the other buttons, in the place of the one that starts the flight.
+ // Above the other buttons.
  document.querySelector('.controls')!.prepend(bar);
  bar.hidden = true;
  hint.textContent = matchMedia('(pointer: coarse)').matches
@@ -205,7 +205,7 @@ export function cityFlight(city: City) {
   city.wake();
  }
  function start() {
-  if (phase !== 'idle') return;
+  if (phase !== 'idle') return goOn();
   before = city.scene();
   still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   stop = 0;
@@ -247,7 +247,7 @@ export function cityFlight(city: City) {
   if (untouched && before) city.turn(before, change);
   give();
  }
- resume.onclick = () => {
+ function goOn() {
   if (phase !== 'paused') return;
   const eye = sample(time, 'eye');
   const here = city.scene();
@@ -258,7 +258,8 @@ export function cityFlight(city: City) {
     season(legAt(time));
     take();
    });
- };
+ }
+ resume.onclick = goOn;
  quit.onclick = end;
  // A touch, the wheel or a key takes the camera at once.
  document.addEventListener(
