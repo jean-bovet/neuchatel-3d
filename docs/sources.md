@@ -3165,3 +3165,15 @@ Rack angles follow nearby pavement. The rack near Collège Latin is shifted
 spaces per stand, rounded up. Individual bicycles, fountain profiles,
 finishes, seat headings without a recorded direction, drainage slots and
 flowers are illustrative. No site-by-site photographic survey is implied.
+
+### Asphalt footways above the centre, 29 December 2026
+
+© OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)).
+The sidewalk surface tags on [Rue des Sablons](https://www.openstreetmap.org/way/24960004/history/32)
+and [Avenue de la Gare](https://www.openstreetmap.org/way/32017342/history/27)
+specify asphalt on both sides, then on the [right towards the station](https://www.openstreetmap.org/way/27179607/history/43).
+The model matches these to uninterrupted kerb runs by position, width and direction
+in local metres (LV95 east minus 2561200, 1204500 minus north).
+The author's photographs and SWISSIMAGE (© swisstopo, consulted 29 December, flight date unknown)
+give context only. The grey tone, grain, seal and precise limits are estimates.
+The kerb section and heights are unchanged.
