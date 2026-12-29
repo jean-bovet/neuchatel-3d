@@ -9,10 +9,10 @@ const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu
 mkdirSync('test-results/languages', {recursive: true});
 try {
  for (const [lang, title, places, search, source, settings] of [
-  ['de', 'See und Stein', 'Orte', 'Westportal', 'Quellcode', 'Einstellungen'],
-  ['fr', 'Lac et pierre', 'Lieux', 'Portail ouest', 'Code source', 'Réglages'],
-  ['it', 'Lago e pietra', 'Luoghi', 'Portale ovest', 'Codice sorgente', 'Impostazioni'],
-  ['en', 'Lake & stone', 'Places', 'West portal', 'Source code', 'Settings']
+  ['de', 'die Stadt in 3D im Browser', 'Orte', 'Westportal', 'Quellcode', 'Einstellungen'],
+  ['fr', 'la ville en 3D dans votre navigateur', 'Lieux', 'Portail ouest', 'Code source', 'Réglages'],
+  ['it', 'la città in 3D nel browser', 'Luoghi', 'Portale ovest', 'Codice sorgente', 'Impostazioni'],
+  ['en', 'the city in 3D in your browser', 'Places', 'West portal', 'Source code', 'Settings']
  ]) {
   const page = await browser.newPage({
    viewport: {width: 320, height: 690},
@@ -37,7 +37,7 @@ try {
      )
    );
   await page.goto(origin, {waitUntil: 'domcontentloaded'});
-  assert.equal(await page.title(), 'Neuchâtel · ' + title);
+  assert.equal(await page.title(), 'Neuchâtel 3D · ' + title);
   assert.equal(await page.getAttribute('html', 'lang'), lang);
   await page.waitForSelector('#startup', {state: 'detached'});
   assert.equal(await page.locator('#settings').textContent(), settings);
