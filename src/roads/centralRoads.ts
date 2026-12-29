@@ -102,6 +102,12 @@ export function centreSetbacks(id: number, length: number, cuts: number[][][], b
   for (const side of cuts) side.push([from, to]);
  }
  if (id === 35431604) open(length - 3, length);
+ // East kerb only, at the custom station ramp.
+ if (id === 32017342 || id === 32275867) {
+  const d = id === 32017342 ? 3.05 : length - 6.3;
+  breaks.add(d);
+  cuts[0].push(id === 32017342 ? [0, d] : [d, length]);
+ }
  if (id === 31128857) open(0, 1.4); // Keep the kerb back from the Bercles carriageway.
  if (id === 32795527) open(0, 7); // turn extends past the Godet service lane
  if (id === 706206933) {

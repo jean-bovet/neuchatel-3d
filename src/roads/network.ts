@@ -4,6 +4,7 @@ import {hiddenTunnel, muletsDeck, rimHeight} from './rail';
 import {roadOffsets} from '../ground/terrain';
 import {Pavements} from './pavements';
 import {citySteps} from './citySteps';
+import {centreSteps} from './centreSteps';
 import {retaining} from './retaining';
 import {walkBanks} from './raisedWalks';
 import {pathStyle} from './paths';
@@ -95,7 +96,7 @@ type Point = {
  left?: Point;
  right?: Point;
 };
-type Batch = {positions: number[]; colors: number[]; edges: number[]; indices: number[]};
+export type Batch = {positions: number[]; colors: number[]; edges: number[]; indices: number[]};
 
 // Use distance along the complete way so a short OSM segment at a corner
 // doesn't restart the stripe pattern or shorten a pavement setback.
@@ -386,7 +387,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    through = lac && pair.length === 2;
   // Rue des Tunnels (39267344, 1312964410) bends by a degree between its two
   // halves above the A5, and Rue du Suchiez (43967213, 1333517363) by 14° below its steps.
-  const bend = (key === '-1434.05,184.94' || key === '-1852.43,62.53') && arms.length === 2;
+  // The two lower Gare arms also share a mitre beneath the separate station apron.
+  const bend = (key === '-1434.05,184.94' || key === '-1852.43,62.53' || key === '345.49,-603') && arms.length === 2;
   if (
    ledge ||
    through ||
@@ -509,7 +511,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
   const crease = road.id === 40189254 || road.id === 706206931 || littoral.has(road.id!);
-  const ridge = crease || road.id === 26211758 || road.id === 1589223028 || road.id === 36136021;
+  // Recorbe, Gratte-Semelle and both Tertre lanes cross diagonal terrain creases.
+  const serviceBank = road.id === 33282437 || road.id === 94403168 || road.id === 90926373 || road.id === 117527569;
+  const ridge =
+   road.id === 26699603 || crease || road.id === 26211758 || road.id === 1589223028 || road.id === 36136021;
   const hillside =
    road.rim?.length === road.points.length ||
    road.id === 736304491 || // Rue du Stand over the crest at Trembley.
@@ -518,14 +523,16 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    road.id === 27157858 ||
    road.id === 37884642 ||
    road.id === 49508397;
-  const lift = ridge || hillside ? 0.065 : 0;
+  const lift = road.id !== 26699603 && (ridge || hillside) ? 0.065 : 0;
   // At Mont-Riant and Mail the diagonal edge cuts through a steep bank.
   // Use the same cross-sections as a bridge abutment just around the join.
   const seam = road.id === 374020233 ? -1110 : road.id === 974776889 ? -830 : undefined;
   for (let i = 1; i < dist.length; i++) {
    const span = dist[i] - dist[i - 1];
    const [x, z] = road.points[i];
-   const count = Math.ceil(span / (ridge ? 1.8 : Math.abs(x) < 1100 && Math.abs(z) < 1000 ? 2.6 : 4.6));
+   const count = Math.ceil(
+    span / (serviceBank ? 1.1 : ridge ? 1.8 : Math.abs(x) < 1100 && Math.abs(z) < 1000 ? 2.6 : 4.6)
+   );
    for (let j = 0; j < count; j++) {
     const d = dist[i - 1] + (span * j) / count;
     if (j) breaks.add(d);
@@ -538,6 +545,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    }
   }
   centreSetbacks(road.id!, dist.at(-1)!, w.cuts, breaks);
+  // Sample the crest on the first Grands-Pins bend without changing its rim.
+  if (road.id === 31739258) for (let d = 9; d <= 17; d += 0.5) breaks.add(d);
+  if (road.id === 32017342) gaps.push(1);
+  if (road.id === 32275867) gaps.push(dist.at(-1)!);
   // Follow the toe of the Stand bank as it turns into the service lane.
   if (road.id === 51870994) for (let d = 1; d <= 15; d++) breaks.add(dist.at(-1)! - d);
   const bank = sampleBridgeBank(road.id!, dist.at(-1)!, breaks);
@@ -675,6 +686,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    // The banks also cut diagonally across the lanes. Sample across
    // those few metres at the same spacing as along the road.
    if (
+    serviceBank ||
     (bank !== undefined && Math.abs((p.d + q.d) / 2 - bank) < (road.id === 36136125 ? 60 : 14)) ||
     (seam !== undefined && Math.abs((p.z + q.z) / 2 - seam) < 7) ||
     (road.id === 49508397 && Math.abs(p.x - 557) < 10) ||
@@ -685,25 +697,29 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     (road.id === 44680235 && p.x > -1592) ||
     dip
    ) {
+    // The narrow service lanes need fewer samples than the bridge banks.
+    const half = serviceBank ? 2 : 7;
     // The first row on Rue Martenet meets the plain section before it without a gap.
     const row = (p: Point, plain = false) => {
      const first = positions.length / 3;
-     for (let j = 7; j >= -7; j--) {
-      const q = side(p, j / 7),
-       t = Math.abs(j) / 7;
+     // A 2 cm crest breaks through the last downhill shoulder at Recorbe.
+     const clearance = road.id === 33282437 && p.x < 576 ? 0.04 : hillside ? lift : 0;
+     for (let j = half; j >= -half; j--) {
+      const q = side(p, j / half),
+       t = Math.abs(j) / half;
       if (plain || dip) {
        const chord = surface(p) * (1 - t) + surface(flank(p, j)) * t;
        // Straight across, then along the ground as the avenue comes down to it.
        q.level = plain ? chord : chord + (level(q) - chord) * (p.ease ?? 0);
        q.rim = undefined;
       }
-      vertex(q, paint ? -10 + (w.width * j) / 7 : 0, hillside ? lift : 0);
+      vertex(q, paint ? -10 + (w.width * j) / half : 0, clearance);
      }
      return first;
     };
     const a = bankRow < 0 || painted !== paint ? row(p, road.id === 44680235) : bankRow,
      b = row(q);
-    for (let j = 0; j < 14; j++) indices.push(a + j, b + j, a + j + 1, b + j, b + j + 1, a + j + 1);
+    for (let j = 0; j < 2 * half; j++) indices.push(a + j, b + j, a + j + 1, b + j, b + j + 1, a + j + 1);
     bankRow = b;
     last = -1;
     painted = paint;
@@ -793,6 +809,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const cap = drop >= 0.5 && banks[i + (i % 2 ? 1 : -1)] === banks[i];
   paving.add(x - n * 0.22, h - 0.26, z - m * 0.22, d, n * 0.26, m * 0.26, cap ? 0.5 : 0.34, -Math.max(0.1, drop));
  }
+ // The Charles-Knapp sheet has no network node at the stair head.
+ radii.set('53.75,-848.65', 3.1);
+ centreSteps(g, ground, batch, radii, audit);
  citySteps(g, ground, paving, radii);
  retaining(ground, paving);
  const mesh = paving.mesh();
