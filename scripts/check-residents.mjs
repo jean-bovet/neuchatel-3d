@@ -296,7 +296,9 @@ try {
   stride30 = 0;
  for (const at of [
   [41, 8.4, -47],
-  [-13, 8.6, -12]
+  [-13, 8.6, -12],
+  // Croix-du-Marché, where a mapped footway meets the raised terraces.
+  [-12, 9, -128]
  ]) {
   const street = crowd(g, new Float32Array(bin.buffer, bin.byteOffset + walls.offset, walls.count)),
    waits = new Map();
