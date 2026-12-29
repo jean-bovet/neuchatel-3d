@@ -15,6 +15,10 @@ The [City of Neuchâtel](https://www.neuchatelville.ch/sortir-et-decouvrir/le-la
 - Tree spacing follows rounded projections of the bundled mapped trunks (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL), with gaps filled by eye from the aerial at the east end. The row is regularised to about 18.6 m inland. Crown radii are estimates. The mixed data terms in [LICENSES.md](../../LICENSES.md) apply.
 - Walkers occupy centre lines 9–11.6 m inland and cycles 14.33–15.55 m inland. The lamp row is 12.71 m inland. Seats and shrubs stay within 7 m of the shore axis. The scene retains the existing activity controls and place visibility ranges.
 
+## Across the bay at Quai Eugène-Borel
+
+The western bend of [way 36771201](https://www.openstreetmap.org/way/36771201) and the lake outline come from the bundled map (© OpenStreetMap contributors, ODbL). Local x −338 to −377, z 66 to 145. The 2021 swissALTI3D 0.5 m tile 2560-1204 (© swisstopo, LV95/LN02) puts the lower promenade near 431.1 m and the gravel shelf near 429.8 m at z 104–116. The drawn path sits about 15 cm above the survey to clear the four-metre ground grid. The author's own photographs show the curved bank and gravel. The kerb, individual rocks and the underwater runout are estimates. The water mask and the upper quay are unchanged.
+
 ## Esplanade du Mont-Blanc
 
 Checked on 28 December 2026 for the street review ([issue #71](https://github.com/jean-bovet/neuchatel-3d/issues/71)). The six mapped footways are drawn as one paved surface by `esplanade` in `src/places/utopie.ts`.

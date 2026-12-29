@@ -213,7 +213,7 @@ also extend beyond the extract.
 - [ ] Petit-Chemin · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Pont-de-Rugenet · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Promenade de Marthe Robert · 2000 Neuchâtel · 2 mapped · Followed the survey along the lake.
-- [ ] Quai Eugène-Borel · 2000 Neuchâtel · 1 mapped
+- [ ] Quai Eugène-Borel · 2000 Neuchâtel · 1 mapped · Extended the lower promenade round the beach at Baie de l’Évole towards the tram depot. Check the end towards the Esplanade and the connection to the upper quay.
 - [x] Quai Jeanrenaud · 2000 Neuchâtel · 5 mapped · Levelled the lakeside road and removed the bank from the asphalt. Removed the pale wedge of ground between its east portal and the A5. The bank north of that portal still slopes to the road, where the survey and SWISSIMAGE show a retaining wall.
 - [x] Quai Louis-Perrier · 2000 Neuchâtel · 11 mapped · Matched the bridge and cleared the asphalt on the western approach. The way from the Évole steps now runs through the open drive of the old brewery ([note](../places/perrierPass.md), #132).
 - [ ] Quai Léopold-Robert · 2000 Neuchâtel · 3 mapped · Reviewed the asphalt footways between junctions. Check both ends.

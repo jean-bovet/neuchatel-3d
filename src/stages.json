@@ -327,6 +327,7 @@
  {"id":"pedalier","area":"water","name":"Osterwald · Cyclistes","eye":[221.0413,6.6332,117.22],"target":[214,5.91,113.49],"fov":39,"hour":15,"stage":94},
  {"id":"courses","area":"old","name":"Halles · Entre les étals","eye":[-14.2,7.65,-4.8],"target":[-10.8,7.25,-16],"fov":54,"hour":11,"stage":95},
  {"id":"regate","area":"water","name":"Baie · Sous voile","eye":[-323,4,389],"target":[-324.7,4.2,368.1],"fov":43,"hour":15,"stage":96},
+ {"id":"baieevole","area":"water","name":"Baie de l’Évole · Plage","eye":[-323,18,139],"target":[-366,2,102],"fov":54,"hour":14},
  {"id":"borel","area":"water","name":"Quai Eugène-Borel","eye":[-143,14,100],"target":[-188,3.5,54],"fov":49,"hour":14,"stage":97},
  {"id":"littorail","area":"water","name":"Littorail · Baie de l’Évole","eye":[-182.6,7.5,42.6],"target":[-218,5.6,38.6],"fov":52,"hour":15,"stage":98},
  {"id":"godet","area":"water","name":"Quai Philippe-Godet","eye":[-152,18.7,48],"target":[-225,5,27],"fov":51,"hour":14,"stage":99},
