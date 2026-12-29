@@ -6,6 +6,11 @@
 const originEast = 2561200,
  originNorth = 1204500;
 
+// Editorial starting views on mapped paths. Bearings clockwise from north.
+// Face the passenger boats, or look along the Collégiale from beside Farel.
+export const port = {x: 364.42, z: -72.39, bearing: 123};
+export const chateau = {x: -205.21, z: -144.77, bearing: 63};
+
 // swisstopo's approximate WGS84 to LV95 formulas ("Approximate formulas for
 // the transformation between Swiss projection coordinates and WGS84"). They
 // stay within about a metre of the rigorous transformation across
