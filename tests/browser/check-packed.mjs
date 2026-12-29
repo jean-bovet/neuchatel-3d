@@ -402,6 +402,7 @@ try {
     await page.waitForTimeout(500);
     assert.deepEqual(await flakes(), resting, season + ' should rest with Live activity off');
     assert.equal(await page.inputValue('#season'), season);
+    assert.equal(await page.inputValue('#time'), calendar[1], season + ' should keep the time of day');
    }
    // Hidden vegetation hides the leaves that fall from it.
    const leaves = () => page.evaluate(() => neuchatel.scene.getObjectByName('Citywide autumn falling leaves').visible);
@@ -890,6 +891,16 @@ try {
   );
  }
  await narrow.close();
+ // A visitor's browser opens at the time on the clocks of Neuchâtel:
+ // 08:30 UTC on 29 December is 09:30 there, whatever this machine's zone.
+ const visitor = await browser.newPage({viewport: {width: 1000, height: 650}});
+ await visitor.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', {get: () => false}));
+ await visitor.clock.setFixedTime(new Date('2026-12-29T08:30:00Z'));
+ await visitor.goto(server.resolvedUrls.local[0]);
+ await visitor.waitForFunction(() => window.neuchatel?.ready);
+ assert.equal(await visitor.inputValue('#time'), '9.5');
+ assert.equal(await visitor.textContent('#clock'), '09:30');
+ await visitor.close();
 } finally {
  await browser.close();
  server.httpServer.close();

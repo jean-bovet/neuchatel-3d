@@ -3,9 +3,19 @@
 // clocks on the last Sunday of March and of October.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {solarDirection, swissInstant} from '../../src/rendering/solar.ts';
+import {solarDirection, swissHour, swissInstant} from '../../src/rendering/solar.ts';
 
 const utc = (date, hour) => swissInstant(date, hour).toISOString().slice(0, 16);
+
+test('the opening hour is the time on the clocks of Neuchâtel', () => {
+ // Winter time is one hour ahead of UTC, summer time two.
+ assert.equal(swissHour(new Date('2026-12-29T08:30:00Z')), 9.5);
+ assert.equal(swissHour(new Date('2026-06-21T18:12:00Z')), 20.2);
+ // Rounded to the 0.05 h steps of the slider, within its range.
+ assert.equal(swissHour(new Date('2026-12-29T23:00:00Z')), 0);
+ assert.equal(swissHour(new Date('2026-12-29T22:59:00Z')), 23.95);
+ assert.equal(swissHour(new Date('2026-12-29T11:07:00Z')), 12.1);
+});
 
 test('summer time is two hours ahead of UTC, winter time one', () => {
  assert.equal(utc('2026-06-21', 12), '2026-06-21T10:00');

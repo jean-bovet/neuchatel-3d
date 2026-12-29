@@ -64,6 +64,7 @@ import {newVersion} from './app/newVersion';
 import {welcome} from './app/welcome';
 import {cityTour} from './app/cityTour';
 import {createDaylight} from './rendering/daylight';
+import {swissHour} from './rendering/solar';
 import {lakeReflection} from './rendering/lakeReflection';
 import {createDistantTerrain} from './ground/distantTerrain';
 import {createHistoricSurfaces, type HistoricSurface} from './ground/historicSurfaces';
@@ -151,7 +152,9 @@ const timeInput = document.querySelector<HTMLInputElement>('#time')!;
 const weather = document.querySelector<HTMLSelectElement>('#weather')!;
 timeInput.min = '0';
 timeInput.max = '23.95';
-timeInput.value = '20.2';
+// Open at the time on the clocks of Neuchâtel. Automated browsers keep one
+// fixed hour, so budgets and captures do not depend on when they run.
+timeInput.value = navigator.webdriver ? '20.2' : String(swissHour());
 const postalTime = postalClock();
 const stationTime = stationClock();
 const towerClocks = [...basilicaClocks(), diesseClock(), cellarClock()];
@@ -184,7 +187,6 @@ seasonSelect.onchange = event => {
  const dates: Record<string, string> = {spring: '04-20', summer: '06-21', autumn: '10-23', winter: '01-15'};
  dateInput.value = (dateInput.value.slice(0, 4) || '2026') + '-' + dates[season];
  weather.value = season === 'winter' ? 'overcast' : 'clear';
- timeInput.value = '13';
  updateSun();
  wake();
 };
