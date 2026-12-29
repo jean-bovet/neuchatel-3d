@@ -234,6 +234,7 @@ try {
   const markers = await page.evaluate(() => performance.getEntriesByType('mark').map(e => e.name));
   assert.ok(markers.includes('city-first-frame') && markers.includes('city-visible'));
   if (pack) {
+   await page.click('#more');
    await page.click('#settings');
    assert.ok(await page.isHidden('#hide'));
    assert.ok(await page.isHidden('#performance'));
@@ -275,7 +276,8 @@ try {
   assert.doesNotMatch(report, /Use less memory|Wait for the building pack/);
   assert.match(report, /Graphics lost\s+0/);
   if (pack) assert.match(report, /Building pack\s+Used · \d/);
-  await page.click('#settings');
+  await page.click('#more');
+  assert.ok(await page.isHidden('#settings-panel'), 'the More button closes Settings');
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
   if (pack) {
    const capture = () =>
@@ -291,8 +293,9 @@ try {
    assert.equal(still.actors.length, 5);
    await page.waitForTimeout(400);
    assert.equal((await capture()).frame, still.frame, 'idle renderer should sleep');
+   await page.click('#more');
    await page.click('#settings');
-   await page.click('#settings');
+   await page.click('#more');
    await page.waitForTimeout(120);
    assert.equal((await capture()).frame, still.frame, 'opening Settings woke the scene');
    const lakeTime = () => page.evaluate(() => neuchatel.layers.water.material.uniforms.time.value);
@@ -367,6 +370,21 @@ try {
    );
    assert.ok((await lakeTime()) > paused, 'Live activity advances the water');
    await page.waitForFunction(() => neuchatel.layers.activity.getObjectByName('Passenger trains')?.visible);
+   // A window left in view behind another one rests the moving city, and
+   // carries on when it is the active window again.
+   await page.evaluate(() => {
+    document.hasFocus = () => false;
+    window.dispatchEvent(new Event('blur'));
+   });
+   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
+   const held = await lakeTime();
+   await page.waitForTimeout(300);
+   assert.equal(await lakeTime(), held, 'Live activity ran in an inactive window');
+   await page.evaluate(() => {
+    delete document.hasFocus;
+    window.dispatchEvent(new Event('focus'));
+   });
+   await page.waitForFunction(time => neuchatel.layers.water.material.uniforms.time.value > time, held);
    await page.evaluate(() => document.querySelector('#live-activity').click());
    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
    const idle = await capture();
@@ -441,8 +459,8 @@ try {
     assert.equal(await lakeTime(), stopped, 'sky change restarted ambient motion');
    }
    assert.deepEqual(
-    await page.locator('.top-actions button:visible').evaluateAll(buttons => buttons.map(button => button.id)),
-    ['season-toggle', 'feedback', 'photo', 'settings']
+    await page.locator('.top-actions > :is(button, label):visible').evaluateAll(buttons => buttons.map(b => b.id)),
+    ['season-toggle', 'live-toggle', 'more']
    );
    await page.keyboard.press('h');
    assert.ok(await page.isVisible('#restore-hint'));
@@ -452,24 +470,31 @@ try {
    await page.mouse.move(400, 300, {steps: 5});
    await page.mouse.up();
    await page.mouse.wheel(0, 150);
-   assert.ok(await page.isHidden('#settings'), 'drag and zoom should keep controls hidden');
+   assert.ok(await page.isHidden('#more'), 'drag and zoom should keep controls hidden');
    await page.mouse.click(450, 300);
-   assert.ok(await page.isVisible('#settings'));
+   assert.ok(await page.isVisible('#more'));
    assert.ok(await page.isHidden('#restore-hint'));
    await page.keyboard.press('h');
-   assert.ok(await page.isHidden('#photo'));
+   assert.ok(await page.isHidden('#more'));
    await page.keyboard.press('h');
-   assert.ok(await page.getByRole('button', {name: 'Share', exact: true}).isVisible());
+   assert.ok(await page.getByRole('button', {name: 'More', exact: true}).isVisible());
+   assert.ok(await page.getByRole('switch', {name: 'Live activity'}).isVisible());
    assert.ok(await page.isHidden('#capture'));
-   await page.click('#photo');
+   await page.click('#more');
    assert.ok(await page.getByRole('button', {name: 'Save photo'}).isVisible());
+   assert.ok(await page.getByRole('button', {name: 'Send feedback'}).isVisible());
    await page.click('#settings');
-   assert.ok(await page.isHidden('#photo-menu'));
-   await page.click('#photo');
-   assert.ok(await page.isHidden('#settings-panel'));
+   assert.ok(await page.isHidden('#more-menu'));
+   assert.ok(await page.isVisible('#settings-panel'));
+   // With Settings open the same button is its Close button, not the menu.
+   assert.ok(await page.getByRole('button', {name: 'Close', exact: true}).isVisible());
+   await page.click('#more');
+   assert.ok((await page.isHidden('#settings-panel')) && (await page.isHidden('#more-menu')));
+   await page.click('#more');
+   assert.ok(await page.isVisible('#more-menu'));
    await page.keyboard.press('Escape');
-   assert.ok(await page.isHidden('#photo-menu'));
-   assert.ok(await page.locator('#photo').evaluate(b => document.activeElement === b));
+   assert.ok(await page.isHidden('#more-menu'));
+   assert.ok(await page.locator('#more').evaluate(b => document.activeElement === b));
    // Places is the one way to a place: no bar of places beside it.
    assert.equal(await page.locator('.views, [data-view]').count(), 0);
    assert.ok(await page.locator('#time').isHidden());
@@ -749,10 +774,12 @@ try {
   assert.ok(await recovery.locator('#time').isHidden());
   await recovery.screenshot({path: `test-results/phone-places-${colorScheme}.png`});
   await recovery.tap('[aria-label="Close places"]');
+  await recovery.tap('#more');
+  await recovery.screenshot({path: `test-results/phone-more-${colorScheme}.png`});
   await recovery.tap('#settings');
   await recovery.selectOption('#navigation', 'fly');
   await recovery.screenshot({path: `test-results/phone-settings-${colorScheme}.png`});
-  await recovery.tap('#settings');
+  await recovery.tap('#more');
  }
  const session = await recovery.context().newCDPSession(recovery);
  const gesture = (type, ...points) =>
@@ -781,17 +808,18 @@ try {
   recovery.evaluate(() => [neuchatel.renderer.domElement.width, neuchatel.renderer.domElement.height]);
  const original = await dimensions();
  const download = recovery.waitForEvent('download');
- await recovery.tap('#photo');
+ await recovery.tap('#more');
  await recovery.tap('#capture');
- assert.ok(await recovery.isHidden('#photo-menu'));
+ assert.ok(await recovery.isHidden('#more-menu'));
  await (await download).saveAs('test-results/portrait.png');
  const png = readFileSync('test-results/portrait.png');
  assert.equal(png.readUInt32BE(16), Math.floor((375 * 2560) / 812));
  assert.equal(png.readUInt32BE(20), 2560);
  assert.deepEqual(await dimensions(), original);
+ await recovery.tap('#more');
  await recovery.tap('#settings');
  await recovery.selectOption('#navigation', 'orbit');
- await recovery.tap('#settings');
+ await recovery.tap('#more');
  // Choosing a place moves the camera, so do it after the fixed-distance flight checks.
  await recovery.tap('#browse-places');
  await recovery.locator('.place-tile').getByText('Château').tap();
@@ -894,13 +922,41 @@ try {
  // A visitor's browser opens at the time on the clocks of Neuchâtel:
  // 08:30 UTC on 29 December is 09:30 there, whatever this machine's zone.
  const visitor = await browser.newPage({viewport: {width: 1000, height: 650}});
- await visitor.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', {get: () => false}));
+ const asVisitor = () => {
+  Object.defineProperty(Navigator.prototype, 'webdriver', {get: () => false});
+  localStorage.setItem('city-welcome', '1');
+ };
+ await visitor.addInitScript(asVisitor);
  await visitor.clock.setFixedTime(new Date('2026-12-29T08:30:00Z'));
  await visitor.goto(server.resolvedUrls.local[0]);
  await visitor.waitForFunction(() => window.neuchatel?.ready);
  assert.equal(await visitor.inputValue('#time'), '9.5');
  assert.equal(await visitor.textContent('#clock'), '09:30');
+ // The same visitor finds the city moving, and a choice to rest it is kept.
+ const liveSet = () => visitor.waitForSelector('#live-activity:enabled');
+ await liveSet();
+ assert.ok(await visitor.isChecked('#live-activity'), 'a visitor’s city opens with Live activity on');
+ await visitor.waitForFunction(() => neuchatel.layers.activity.getObjectByName('Passenger trains')?.visible);
+ await visitor.click('#live-activity');
+ await visitor.reload();
+ await liveSet();
+ assert.equal(await visitor.isChecked('#live-activity'), false, 'Live activity turned off is remembered');
+ await visitor.click('#more');
+ await visitor.click('#settings');
+ await visitor.click('#tab-graphics');
+ await visitor.selectOption('#quality', 'low');
+ await visitor.click('#live-activity');
+ assert.ok(await visitor.isChecked('#live-activity'), 'Battery Saver leaves the Live button usable');
+ await visitor.selectOption('#quality', 'balanced');
+ await visitor.selectOption('#quality', 'low');
+ assert.equal(await visitor.isChecked('#live-activity'), false, 'Battery Saver rests the city');
  await visitor.close();
+ const calm = await browser.newPage({viewport: {width: 1000, height: 650}, reducedMotion: 'reduce'});
+ await calm.addInitScript(asVisitor);
+ await calm.goto(server.resolvedUrls.local[0]);
+ await calm.waitForSelector('#live-activity:enabled');
+ assert.equal(await calm.isChecked('#live-activity'), false, 'reduced motion opens the city at rest');
+ await calm.close();
 } finally {
  await browser.close();
  server.httpServer.close();

@@ -202,7 +202,7 @@ try {
    assert.equal(await stored(page), storage);
    await status(page).waitFor({state: 'hidden'});
    // Sharing stays the visitor's choice, and still works.
-   await page.click('#photo');
+   await page.click('#more');
    await page.click('#copy-link');
    const link = await page.evaluate(() => copied);
    assert.match(link, /#v1\//);
