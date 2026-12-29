@@ -89,7 +89,7 @@ also extend beyond the extract.
 - [ ] Chemin de Chantemerle · 2035 Corcelles NE · 2 mapped · Outside the model. Nothing to check. The two mapped ways are the street of the same name near Bellevaux.
 - [x] Chemin de Chantemerle · 2000 Neuchâtel · 2 mapped · Aligned the approach to Bellevaux. Removed the 16 cm step across the road at (1562, −1107), at the edge of the Bellevaux sheet, and the 7 cm notch in its kerb there.
 - [ ] Chemin de Closel · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [ ] Chemin de Gratte-Semelle · 2000 Neuchâtel · 3 mapped
+- [ ] Chemin de Gratte-Semelle · 2000 Neuchâtel · 3 mapped · Fitted the bank and service lane and joined the flights on 272460662 and 1085570843. Confirm the turn, side walls and landing limits.
 - [x] Chemin de Maujobia · 2000 Neuchâtel · 1 mapped · Reduced the cross slope west of the fine grid. Rechecked the fork at (−1405, −261) from the lower bend to the Spinner junction. Levelled the service lane 1159140596 at the foot of the bank, the street above it and the last bend of path 495547369. The bank and path bench are approximate. Levelled the street above Spinner up to 348 m and closed the narrow break in the downhill pavement at the junction. Levelled the service lane below (1154058125) over its full length and cleared the ground from its mouth. Left for later: 360–395 m, up to 0.7 m high, a drop of up to 27 cm between the narrowed end of the pavement and the edge of the lane (7 cm along the driving line) and the unmapped drive near (−1355, −288).
 - [x] Chemin de Mont-Riant · 2000 Neuchâtel · 1 mapped · Levelled the lane.
 - [x] Chemin de Pierre Gelée · 2034 Peseux · 2 mapped · Supported the lane through the woods. Cleared the patch of ground, up to 11 cm deep, that covered it at the track 51820065 near (−2902, −468). Set the track 803029217 beside it on the survey, which cleared a patch of 3 cm and brought its cross slope from 19% to 7% at most. The steepest 2 m of 51820065 is 20%, as in the survey.
@@ -107,9 +107,9 @@ also extend beyond the extract.
 - [x] Chemin de la Favarge · 2000 Neuchâtel · 3 mapped · Joined sloping approaches beneath both tracks. The street follows the survey from Rue des Berthoudes to the railway (tilted length 65 m before, 3 m after) and the service road at local (2293, −1775) is joined to it without the hole in its mouth. Second pass: the service road is level over its whole length (tilt 42.6% before, 14.9% after; no ground through it, 53 samples before), the pavement of Avenue du Vignoble keeps its level on a wall beside the street, the steps and the foot tunnel exit meet the lowered street, and the ground of the junction is drawn point for point, which removed the grass triangle on the service road and the pale triangle below the crossing. Third pass: no ground through the street (124 samples before, up to 7 cm); points added on its mapped line follow the seams of the fine squares. The street itself is a real 21 to 23% and stays flagged. The footpath under the avenue is #126.
 - [x] Chemin de la Justice · 2000 Neuchâtel · 7 mapped · Matched the bank beside the tunnel.
 - [x] Chemin de la Papeterie · 2000 Neuchâtel · 1 mapped · Followed the surveyed grade along the whole lane and levelled the kerbs. Lowered the edge that stood over the corner of Rue des Battieux.
-- [ ] Chemin de la Recorbe · 2000 Neuchâtel · 7 mapped
+- [ ] Chemin de la Recorbe · 2000 Neuchâtel · 7 mapped · Joined three short flights to the two walks and restored the top connection to 33282437. Verify the riser counts and sloping upper landing.
 - [ ] Chemin de la Seigneurie · 2067 Chaumont · 2 mapped · Outside the model. Nothing to check.
-- [ ] Chemin de la Sorcière · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin de la Sorcière · 2000 Neuchâtel · 1 mapped · Restored the stepped strip on 214802701. Check the high bank, retaining edge and uneven spacing beside the upper road.
 - [x] Chemin de la Source · 2000 Neuchâtel · 1 mapped · Reduced the tilt at the forest edge.
 - [ ] Chemin de la Torrée · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de la Tour · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
@@ -118,7 +118,7 @@ also extend beyond the extract.
 - [ ] Chemin des Carles · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Chemin des Carrels · 2000 Neuchâtel, 2034 Peseux · 2 mapped · Levelled both sections through the hairpin. Removed the second strip of the west footway, which showed through the asphalt, and cleared the ground and a kerb corner from the side lane at (−2284, 54). Closed the wedge of grass at the bend where it meets Chemin Gabriel, near (−2290, −26), and cleared the patches of ground there and on the path uphill. The lane ends 4 to 7 cm above the street at (−2279, 54), up to 18 cm beside the pavement corner. It does not show. Checked again on 28 December and left: closing it with map heights brings grass, the kerb corner or a stone edge into view.
 - [ ] Chemin des Cent-Pas · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [ ] Chemin des Chèvres · 2000 Neuchâtel · 1 mapped
+- [ ] Chemin des Chèvres · 2000 Neuchâtel · 1 mapped · Resampled the walk over the terrain folds. Verify the upper edge under the tree.
 - [x] Chemin des Cibleries · 2000 Neuchâtel · 3 mapped · Levelled the steep section.
 - [ ] Chemin des Clos · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin des Cévenols · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
@@ -190,9 +190,9 @@ also extend beyond the extract.
 - [x] Cité-de-l'Ouest · 2000 Neuchâtel · 2 mapped · Joined the two mapped spellings on the slope.
 - [ ] Croix-du-Marché · 2000 Neuchâtel · 0 mapped · The square around the Banneret fountain, at local (−8, −135). Rebuilt on its two surveyed levels, with the wall, the fountain, the fronts and red setts. Check shop signs and the café layout on site.
 - [ ] Crêt-des-Racines · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [ ] Escalier de l'Immobilière · 2000 Neuchâtel · 5 mapped
-- [ ] Escalier des Bercles · 2000 Neuchâtel · 1 mapped · Fitted the lower and upper slopes. Check the ends of the flights and the middle landings on site.
-- [ ] Escalier du Château · 2000 Neuchâtel · 4 mapped · Checked part of the lower approach. Verify the upper return and both landings. Check the small grey landing stones, lighter tread noses, broad upper slabs and pole at flights 498101389, 498101388 and 27358278.
+- [ ] Escalier de l'Immobilière · 2000 Neuchâtel · 5 mapped · Fitted flights 111648397 and 373750006 outside the fixed rail bore. Verify the uneven tread runs and both entrance landings.
+- [ ] Escalier des Bercles · 2000 Neuchâtel · 1 mapped · Fitted the lower and upper slopes. Rechecked both ends. A tree meets the lower edge. Verify the flights and middle landings before adding treads.
+- [ ] Escalier du Château · 2000 Neuchâtel · 4 mapped · Rechecked the custom treads and handrails from both ends. Verify the upper return and both landings. Check the small grey landing stones, lighter tread noses, broad upper slabs and pole at flights 498101389, 498101388 and 27358278.
 - [x] Escalier du Soleil · 2000 Neuchâtel · 1 mapped · Uncovered the steps and closed the ragged landing at the bend: the grade no longer treats a stair's own lower stretch as a lower street (#82). Two short plain landings remain beside the bend.
 - [x] Escalier du Suchiez · 2000 Neuchâtel · 2 mapped · Drew the steps over both ways, 164 m, on the surveyed level: a stairway with a grade is now fitted inside an inset too. At most 1.0 m off, at one point on the wall above the car park; 12 m are more than 0.5 m off. The uphill edge of Rue du Suchiez rises 0.16 m where the upper flight lands. #83.
 - [x] Faubourg de l'Hôpital · 2000 Neuchâtel · 2 mapped · Confirmed the separately drawn section joins the uphill road. Lowered driveway edges near Ruelle du Port and added an estimated repair and gutters to the west. Check both returns.
@@ -207,9 +207,9 @@ also extend beyond the extract.
 - [ ] Les Bastides · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Les Scies · 2042 Valangin · 5 mapped · Outside the model. Nothing to check.
 - [x] Passage Marval · 2000 Neuchâtel · 3 mapped · The covered gallery is open through its three houses, from a mouth on the western court to the stone arch beside Rue Fleury 8. Width, headroom and fittings are estimates; the western mouth rests on a 2010 photograph ([note](../places/marvalPass.md), #134).
-- [ ] Passage Max-Meuron · 2000 Neuchâtel · 1 mapped
-- [ ] Passage Pierre-qui-Roule · 2000 Neuchâtel · 2 mapped
-- [ ] Passage Saint-Jean · 2000 Neuchâtel · 3 mapped
+- [ ] Passage Max-Meuron · 2000 Neuchâtel · 1 mapped · Resampled the garden walk on 32018573. Verify the lawn edge and junction with the upper pavement.
+- [ ] Passage Pierre-qui-Roule · 2000 Neuchâtel · 2 mapped · Restored both stepped runs. Confirm the turn between them, the top landing and the edge near the tree.
+- [ ] Passage Saint-Jean · 2000 Neuchâtel · 3 mapped · Connected the main descent and both branches at the fork. Verify landing limits and tree clearance along the east branch.
 - [x] Passage de l'Ancienne-école-normale · 2034 Peseux · 2 mapped · Raised the upper passage (41993853) by up to 1.4 m to its surveyed level, on a wall above the lower lane. The wall face is an approximation.
 - [ ] Passage des Arbalétriers · 2000 Neuchâtel · 0 mapped · Mapped in the centre as Passages des Arbalétriers.
 - [ ] Passage des Boucheries · 2000 Neuchâtel · 1 mapped
@@ -442,19 +442,19 @@ also extend beyond the extract.
 - [x] Rue du Vully · 2000 Neuchâtel · 2 mapped · Reduced cross slopes on both sections. Second pass: the bend at the lower end follows the survey (1.6 m too high before, 0.5 m after) and no longer stands on a wall. The drive below it (1134524922) follows the survey (up to 3.5 m too high and tilted by 64% before, 0.5 m and 8% now).
 - [ ] Rue à Bon · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue à Jean · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
-- [ ] Ruelle Bellevaux · 2000 Neuchâtel · 1 mapped · Check the sharp change in grade at the bend.
+- [ ] Ruelle Bellevaux · 2000 Neuchâtel · 1 mapped · Checked both ends. The asphalt is continuous. Verify the sharp grade change at the bend.
 - [x] Ruelle Bonhomme · 2000 Neuchâtel · 1 mapped · Followed the survey on the whole path, now at the foot of the Rue de Maillefer wall, and on the steps above it. The first 2 m at the foot of the steps are 1.4 m off a survey cell on the wall.
-- [ ] Ruelle Breton · 2000 Neuchâtel · 3 mapped
-- [ ] Ruelle DuPeyrou · 2000 Neuchâtel · 1 mapped · 106943613 is mapped asphalt without a footway. Both views show an opening on one side. Verify finish and façade clearance.
-- [ ] Ruelle Dublé · 2000 Neuchâtel · 1 mapped
+- [ ] Ruelle Breton · 2000 Neuchâtel · 3 mapped · The paving meets the square. Verify the northern entrance and the turn beside the façade.
+- [ ] Ruelle DuPeyrou · 2000 Neuchâtel · 1 mapped · 106943613 is mapped asphalt without a footway. The narrow strip is continuous between the two aprons. Both views show an opening on one side. Verify finish and façade clearance.
+- [ ] Ruelle Dublé · 2000 Neuchâtel · 1 mapped · Checked the stone strip at both ends. Confirm the transition to the commercial street.
 - [x] Ruelle Vaucher · 2000 Neuchâtel · 5 mapped · Improved all five sections and the bends between them.
-- [ ] Ruelle William-Mayor · 2000 Neuchâtel · 4 mapped
-- [ ] Ruelle de l'Immobilière · 2000 Neuchâtel · 1 mapped
-- [ ] Ruelle des Chaudronniers · 2000 Neuchâtel · 2 mapped · Adjusted paving on way 31133083. The second way still needs review.
-- [ ] Ruelle du Fornel · 2000 Neuchâtel · 1 mapped · Four edge samples barely intersect the ground by the junction.
+- [ ] Ruelle William-Mayor · 2000 Neuchâtel · 4 mapped · Checked the splitter and crossing approaches. Verify the paint and alignment at the skew junction.
+- [ ] Ruelle de l'Immobilière · 2000 Neuchâtel · 1 mapped · Resampled the garden walk at the stair junction. Check the edge beside the houses and the upper landing.
+- [ ] Ruelle des Chaudronniers · 2000 Neuchâtel · 2 mapped · Adjusted paving on 31133083. Furniture and a façade obscure the ends. Confirm the second alignment on 39444479.
+- [ ] Ruelle du Fornel · 2000 Neuchâtel · 1 mapped · Fitted the road to the bank. No buried samples remain in the junction check. Verify the kerb returns.
 - [x] Ruelle du Port · 2000 Neuchâtel · 1 mapped · Checked the narrow gap between buildings.
 - [x] Sentier de Boubin · 2034 Peseux · 1 mapped · Uncovered the path and followed the survey.
-- [ ] Sentier du Donjon · 2000 Neuchâtel · 2 mapped
+- [ ] Sentier du Donjon · 2000 Neuchâtel · 2 mapped · Resampled both paths and the sharp eastern return. Check the hillside edge and the bend above the lower stone walk.
 - [ ] Sentier du Queinet · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Sous la Roche · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [ ] Sous-le-Signal · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
