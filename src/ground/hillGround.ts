@@ -10,7 +10,13 @@ import {terraceSubgrade} from './hochbergTerraces';
 
 // Material IDs are stored in a lossless, south-up mask.
 // The relief and paving share vertices so that no ribbons float at junctions.
-export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[][], light: THREE.Texture) {
+export function hillGround(
+ t: TerrainGrid,
+ paving: THREE.Texture,
+ edge: number[][],
+ light: THREE.Texture,
+ stairCut: (x: number, z: number, height: number) => number
+) {
  let geo = new THREE.PlaneGeometry(t.width, t.depth, t.columns - 1, t.rows - 1);
  geo.rotateX(-Math.PI / 2);
  geo.translate(t.minX + t.width / 2, 0, t.minZ + t.depth / 2);
@@ -65,7 +71,7 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
    fz
   );
   const edge = x === -138 || x === -78 || z === -186 || z === -154;
-  xyz.push(x, edge ? height : terraceSubgrade(x, z, height), z);
+  xyz.push(x, edge ? height : stairCut(x, z, terraceSubgrade(x, z, height)), z);
   tex.push(u / (t.columns - 1), 1 - v / (t.rows - 1));
  }
  const offset = pos.count;
@@ -173,12 +179,20 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
     vec2 shoulder=abs(verge)-vec2(1.60,2.02);
     float lip=length(max(shoulder,0.))+min(max(shoulder.x,shoulder.y),0.);
     float corner=(1.-smoothstep(.63,1.19,lip))*step(36.9,vHill.y)*(id<50.?1.:0.);
+    vec2 bank=vHill.xz-vec2(-122.953,-163.166);
+    // Follow the measured end wall and fade to gravel before the stair landing.
+    vec2 margin=vec2(dot(bank,vec2(.324,.946)),dot(bank,vec2(-.946,.324)));
+    float vergeRun=smoothstep(-.1,.45,margin.x)*(1.-smoothstep(2.8,3.68,margin.x));
+    float vergeWidth=smoothstep(-.10,.22,margin.y)*(1.-smoothstep(1.28,1.82,margin.y));
+    corner=max(corner,vergeRun*vergeWidth*smoothstep(37.1,37.65,vHill.y));
     if(corner>0.){
      float pixel=length(fwidth(vHill.xz));
      float edge=1.-smoothstep(-.16,.22,lip+.20*clumps(vHill.xz*4.));
-     vec3 grassColor=turf(vec3(.082,.138,.045),vHill.xz,pixel,0.);
+     float grassEdge=max(edge,vergeRun*vergeWidth);
+     grassEdge*=smoothstep(.03,.29,margin.y);
+     vec3 grassColor=turf(vec3(.077,.14,.04)+.025*clumps(vHill.xz*3.6),vHill.xz,pixel,0.);
      vec3 gravelColor=looseGround(vec3(.32,.289,.228),vHill.xz,pixel,1.);
-     diffuseColor.rgb=mix(diffuseColor.rgb,mix(gravelColor,grassColor,edge),corner);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(gravelColor,grassColor,grassEdge),corner);
     }
    `
     )

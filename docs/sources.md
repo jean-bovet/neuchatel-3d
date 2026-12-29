@@ -3727,6 +3727,16 @@ annotated view. The café seats share one gravel surface, low mulch sits
 under the larger berry shrubs, and the four terrace trees follow the open
 gravel beside the beds.
 
+Two flights of Escalier du Château retain their mapped tread counts and
+fitted end levels. Cross-sections follow the gap between the
+swissBUILDINGS3D house walls, eaves and the terrace rampart. The positions
+of the stone cheeks and hanging iron lanterns are fitted interpretations.
+The four lanterns take their style from the stair photographs and illuminate
+the route at dusk. The stair-side verge uses the fitted ground rather than
+extending onto the stone treads. [Upper route](https://www.openstreetmap.org/way/27358278)
+· [Lower route](https://www.openstreetmap.org/way/498101388) (© OpenStreetMap contributors)
+· [Stair photograph at night](https://www.photos-neuch.net/Neuch/nocturne_7.html).
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB

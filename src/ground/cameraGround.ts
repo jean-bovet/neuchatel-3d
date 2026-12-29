@@ -112,8 +112,10 @@ export class CameraGround {
   this.add(grid, [], false, false, at);
  }
 
+ stairFloor?: (x: number, z: number) => number | undefined;
+
  height(x: number, z: number) {
-  const terrace = terraceHeight(x, z);
+  const terrace = this.stairFloor?.(x, z) ?? terraceHeight(x, z);
   if (terrace !== undefined) return terrace;
   // Grids that can cover the point, finest first.
   const grids = this.squares[place(x) + place(z) * span] ?? [];
