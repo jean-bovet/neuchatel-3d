@@ -4,6 +4,8 @@ Follow [the shared source and verification rules](contributing.md#choosing-evide
 
 ### Centre junctions, 29 December 2026
 
+The [Louis-Favre approach](https://www.openstreetmap.org/way/113470168) uses the angled white stop line and yellow cycle lane edge visible on SWISSIMAGE, shortened to the narrower model road. The [Gare crossing](https://www.openstreetmap.org/node/417799955) leaves a painted gap. Bar counts on the upper approach, Côte and Fahys are fitted estimates.
+
 On the Premier-Mars approach, the [Maladière](https://www.openstreetmap.org/node/286861877) advance triangle and yield line follow SWISSIMAGE. The blank strips here and at [Pierre-à-Mazel](https://www.openstreetmap.org/node/2481887450) compress visible islands to 1.1 m, with fewer bars to fit. Only paint changes.
 
 The second paint review uses [SWISSIMAGE](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561072,1204503,2561100,1204531&WIDTH=280&HEIGHT=280&FORMAT=image/jpeg) (© swisstopo, latest mosaic viewed 29 December 2026, flight dates unknown) and [OpenStreetMap crossing nodes](https://www.openstreetmap.org/node/8899216402) checked that day via overpass.osm.ch (© OpenStreetMap contributors, ODbL). The author's own photographs provided context. In the same local LV95 frame, two yield rows and a dashed yellow lane edge follow the aerial at Balance and Evole. Counts at Evole, Balance and Oriette fit the model widths. Hidden bars, line widths and spacing are estimates.
