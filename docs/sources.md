@@ -3189,3 +3189,14 @@ Checked 29 December 2026. The author's photographs show transverse slabs and a s
 Compare [Halles and Trésor](https://commons.wikimedia.org/wiki/File:Place_des_Halles_-_Rue_du_Tr%C3%A9sor_-_Neuch%C3%A2tel_-_panoramio.jpg) (apollo13, 2010, CC BY 3.0), [Chavannes](https://www.photos-neuch.net/Neuch/chavannes.html) (2004 mural, © P. Kohler) and [Bassin](https://www.photos-neuch.net/Neuch/rue_bassin.html) (undated, © J.-C. Vuilleumier), and the [city's description of paved Neubourg](https://www.neuchatelville.ch/sortir-et-decouvrir/centre-ville/les-fresques).
 Visual references only. The existing local metre axes of ways 26202606, 31131506 and 31132515 (© OpenStreetMap contributors, ODbL) guide the patterns.
 The 42 cm Trésor drain, 24 × 16 and 14 × 12 cm Neubourg blocks, colours, bond, Chavannes sill and alignment of the Treille border ends with the Bassin drain are estimates. No heights were inferred from photographs.
+### Asphalt footways above the centre, 29 December 2026
+
+© OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)).
+The sidewalk surface tags on [Rue des Sablons](https://www.openstreetmap.org/way/24960004/history/32)
+and [Avenue de la Gare](https://www.openstreetmap.org/way/32017342/history/27)
+specify asphalt on both sides, then on the [right towards the station](https://www.openstreetmap.org/way/27179607/history/43).
+The model matches these to uninterrupted kerb runs by position, width and direction
+in local metres (LV95 east minus 2561200, 1204500 minus north).
+The author's photographs and SWISSIMAGE (© swisstopo, consulted 29 December, flight date unknown)
+give context only. The grey tone, grain, seal and precise limits are estimates.
+The kerb section and heights are unchanged.
