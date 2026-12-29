@@ -5,7 +5,7 @@ import {sampleGrid, type TerrainGrid} from '../data/geography';
 import type {District} from './district';
 import {groundCover} from './green';
 import {hochbergRubble} from '../rendering/hochbergFinishes';
-import {gardenFlower} from './plantDetails';
+import {beddingFlower} from './plantDetails';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 type MeshSource = {p: number[]; i: number[]};
@@ -21,6 +21,7 @@ export async function loadHochbergTerraces() {
   if (!response.ok) throw Error('HTTP ' + response.status);
   const loaded = (await response.json()) as TerraceSource;
   fitTourelleStairs(loaded);
+  addCafeBeds(loaded.groups.soil);
   setTerraceSurfaces(loaded.surfaces);
   source = loaded;
   prepareSurfaces();
@@ -29,6 +30,25 @@ export async function loadHochbergTerraces() {
  }
 }
 const world = (x: number, y: number, z: number) => [x + ox, z + datum, oz - y] as const;
+// Low beds fit between the original cafe seats and circulation. The
+// clipped shrubs occupy the middle island and flowers wrap around them.
+function addCafeBeds(soil: MeshSource) {
+ for (const [x, z, rx, rz, angle] of [
+  [49.1, -10.7, 1.79, 0.91, 0.32],
+  [48.33, -7.05, 4.34, 0.39, 0.18]
+ ]) {
+  const first = soil.p.length / 3;
+  const count = Math.ceil(rx * 12);
+  soil.p.push(x, z, 4.532);
+  for (let i = 0; i < count; i++) {
+   const a = (i * Math.PI * 2) / count;
+   const dx = rx * Math.cos(a),
+    dz = rz * Math.sin(a);
+   soil.p.push(x + dx * Math.cos(angle) - dz * Math.sin(angle), z + dx * Math.sin(angle) + dz * Math.cos(angle), 4.532);
+   soil.i.push(first, first + i + 1, first + ((i + 1) % count) + 1);
+  }
+ }
+}
 // M18 steps descend toward the castle wall along the existing stairwell.
 // Reuse their 31 cm going and width, with an even rise from the lower landing.
 function fitTourelleStairs({groups, surfaces}: TerraceSource) {
@@ -183,8 +203,6 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
  district.shrubs = district.shrubs.filter(([x, z]) => !oldGarden(x, z));
  district.trees = district.trees.filter(([x, z]) => !oldGarden(x, z));
  const trees = [
-  [47.9, -10.0, 0.95],
-  [51.5, -6.9, 0.87],
   [60, -17.2, 1.55],
   [69.1, -15.9, 1.5],
   [76, -8.8, 1.6],
@@ -204,51 +222,13 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
   )
    district.trees.push([x, z, r]);
  }
- // Source edges along retaining walls and the castle. Move inwards 0.64m
- // and place narrow shrub crowns at 1.05m intervals, with no path crossings.
- const clearAccess = (u: number, v: number) =>
-  Math.hypot(u - 44.4, v + 13.55) < 2.05 ||
-  (u > 50.1 && u < 56.3 && v < -14.55 && v > -20.9) ||
-  Math.hypot(u - 67.25, v + 17.47) < 2.1;
- const borders = [
-  [
-   [41.32, -7.23],
-   [47.26, -18.43],
-   [49.8, -12.3]
-  ],
-  [
-   [41.32, -7.23],
-   [52.88, -5.15],
-   [49, -10]
-  ]
- ];
- for (const [a, b, inside] of borders) {
-  const dx = b[0] - a[0],
-   dy = b[1] - a[1],
-   len = Math.hypot(dx, dy),
-   sign = Math.sign(-dy * (inside[0] - a[0]) + dx * (inside[1] - a[1]));
-  for (let s = 0.85; s < len - 0.8; s += 1.15) {
-   const u = a[0] + (dx * s) / len - (dy * sign * 0.88) / len,
-    v = a[1] + (dy * s) / len + (dx * sign * 0.88) / len;
-   const [x, , z] = world(u, v, 0),
-    h = terraceHeight(x, z);
-   if (
-    h === undefined ||
-    district.trees.some(([tx, tz, r]) => Math.hypot(x - tx, z - tz) < Math.min(r, 1.1) + 0.48) ||
-    clearAccess(u, v)
-   )
-    continue;
-   if (
-    [
-     [-0.4, 0],
-     [0.4, 0],
-     [0, -0.4],
-     [0, 0.4]
-    ].some(([a, b]) => Math.abs((terraceHeight(x + a, z + b) ?? 0) - h) > 0.22)
-   )
-    continue;
-   district.shrubs.push([x, z, 0.38]);
-  }
+ for (const [u, v, radius] of [
+  [48.37, -10.94, 0.66],
+  [49.54, -10.47, 0.77],
+  [50.22, -10.62, 0.43]
+ ]) {
+  const [x, , z] = world(u, v, 0);
+  district.shrubs.push([x, z, radius, 2]);
  }
  // Keep the evergreen runs in the wide imported beds. The low crowns
  // overlap between the trees, leaving the gravel circulation open.
@@ -288,12 +268,7 @@ export function terraceFlowers(group: T.Object3D) {
   }
  }
 
- const plants = [
-  gardenFlower(0, 0xe8c35a),
-  gardenFlower(0, 0xeedfc9),
-  gardenFlower(1, 0xa887be),
-  gardenFlower(2, 0xc65c79)
- ];
+ const plants = [0xf7e0a0, 0xfff1df, 0xab77d4, 0xd95a83].map(beddingFlower);
  const sets: T.Matrix4[][] = plants.map(() => []);
  const dummy = new T.Object3D();
  const weights = new T.Vector3();
@@ -306,12 +281,12 @@ export function terraceFlowers(group: T.Object3D) {
  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
  // Sample the whole bed in staggered, jittered rows so coverage is independent
  // of triangulation. Only the outside edges need clearance for flower heads.
- const spacing = 0.28;
+ const spacing = 0.17;
  const box = new T.Box3().setFromPoints(tops.flatMap(triangle => [triangle.a, triangle.b, triangle.c]));
  for (let row = 0; box.min.y + row * spacing < box.max.y; row++) {
   const v = box.min.y + row * spacing;
   for (let u = box.min.x + ((row % 2) * spacing) / 2; u < box.max.x; u += spacing) {
-   point.set(u + (rand() - 0.5) * 0.14, v + (rand() - 0.5) * 0.14, 0);
+   point.set(u + (rand() - 0.5) * 0.071, v + (rand() - 0.5) * 0.071, 0);
    let height = -Infinity;
    for (const [i, triangle] of flatTops.entries()) {
     if (!triangle.getBarycoord(point, weights) || Math.min(weights.x, weights.y, weights.z) < 0) continue;
@@ -320,18 +295,17 @@ export function terraceFlowers(group: T.Object3D) {
    }
    if (
     !Number.isFinite(height) ||
-    verge.some(edge => edge.closestPointToPoint(point, true, near).distanceToSquared(point) < 0.14 ** 2)
+    verge.some(edge => edge.closestPointToPoint(point, true, near).distanceToSquared(point) < 0.094 ** 2)
    )
     continue;
    const [x, y, z] = world(point.x, point.y, height - 0.002);
    if ((terraceHeight(x, z) ?? -Infinity) > y + 0.035) continue;
-   // Low drifts of color with small gaps in the planting.
+   // Overlapping drifts of color follow the bed rather than individual triangles.
    const drift = Math.sin(point.x * 2.4 + Math.cos(point.y * 1.6)) + 0.65 * Math.cos(point.y * 2.8);
-   if (rand() < (Math.abs(drift) < 0.45 ? 0.35 : 0.11)) continue;
    const type = drift > 0 ? (drift > 0.8 ? 3 : 2) : drift < -0.8 ? 0 : 1;
    dummy.position.set(x, y, z);
    dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-   dummy.scale.setScalar(0.52 + rand() * 0.38);
+   dummy.scale.set(1.02 + rand() * 0.31, 0.84 + rand() * 0.68, 1.02 + rand() * 0.31);
    dummy.updateMatrix();
    sets[type].push(dummy.matrix.clone());
   }
@@ -515,6 +489,35 @@ function fountainFittings(group: T.Group) {
  for (const fitting of [collar, spout, handle, ...bars]) fitting.dispose();
 }
 
+const cafeGround = `
+float cafeDistance(vec2 p, vec2 a, vec2 b){
+ vec2 ab=b-a;
+ return distance(p,a+ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.));
+}
+vec3 cafeFinish(vec3 base,vec2 p,float pixel){
+ vec2 s=vec2(p.x+173.324,-181.286-p.y);
+ // Sand wears through around the seats and along the gate-to-stair walk.
+ float path=min(cafeDistance(s,vec2(43.66,-13.91),vec2(47.05,-12.18)),
+                cafeDistance(s,vec2(47.05,-12.18),vec2(52.43,-15.39)));
+ float landing=cafeDistance(s,vec2(47.05,-12.18),vec2(55.37,-10.01));
+ float seats=min(min(distance(s,vec2(44.87,-9.23)),distance(s,vec2(49.17,-14.98))),
+                 min(distance(s,vec2(52.38,-12.71)),distance(s,vec2(53.06,-9.30))));
+ float fade=1.-smoothstep(.1,.5,pixel);
+ float grain=clumps(p*4.4);
+ float edge=min(path,min(landing+.14,seats-.31))+.30*grain;
+ float wear=1.-smoothstep(.59,1.19,edge);
+ wear=max(wear,.56*smoothstep(-.08,.35,clumps(p*.58)));
+ vec3 grass=turf(base*vec3(.81,.69,.69),p,pixel,.04);
+ vec3 gravel=looseGround(vec3(.37,.319,.236),p,pixel,1.);
+ vec2 axis=mat2(.89,-.456,.456,.89)*(s-vec2(43.70,-13.88));
+ vec2 slab=axis/vec2(.58,.39);
+ vec2 f=fract(slab);
+ float joint=1.-smoothstep(.011,.036+pixel,min(min(f.x,1.-f.x),min(f.y,1.-f.y)));
+ float sill=(1.-smoothstep(.47,.55,abs(axis.y)))*smoothstep(-.15,.02,axis.x)*(1.-smoothstep(1.32,1.52,axis.x));
+ vec3 paving=vec3(.43,.372,.283)*(1.+fade*(.16*clumps(p*9.)-.27*joint));
+ return mix(mix(grass,gravel,wear),paving,sill);
+}
+`;
 const terraceGravel = `
  // Two scales of irregular pale limestone chips in a compacted fines bed.
  // Resolve individual stones only when their footprint is visible.
@@ -543,7 +546,7 @@ export function hochbergTerraces() {
   lawn: 0x648743,
   water: 0x647873,
   iron: 0x353735,
-  furniture: 0x655f53,
+  furniture: 0x827a6a,
   stair: 0xb1a28d,
   sidewalk: 0xb1a99b,
   streetJoin: 0xb1a99b
@@ -561,6 +564,20 @@ export function hochbergTerraces() {
    roughness: kind === 'water' ? 0.24 : kind === 'iron' ? 0.65 : 0.94,
    side: T.DoubleSide
   });
+  if (kind === 'furniture') {
+   const flat = geo.attributes.position.array;
+   const colors = new Float32Array(flat.length);
+   const frame = new T.Color(0x77746a),
+    shell = new T.Color(0xc7bfb0),
+    table = new T.Color(0x9a9285);
+   for (let j = 0; j < flat.length; j += 3) {
+    const y = flat[j + 1] - datum;
+    (y > 5.21 && y < 5.275 ? table : y > 4.94 ? shell : frame).toArray(colors, j);
+   }
+   geo.setAttribute('color', new T.BufferAttribute(colors, 3));
+   material.vertexColors = true;
+   material.color.set(0xffffff);
+  }
   if (kind === 'water') {
    material.onBeforeCompile = shader => {
     shader.vertexShader =
@@ -579,7 +596,6 @@ export function hochbergTerraces() {
      );
    };
   }
-  if (kind === 'lawn') material.userData.seasonGrass = '1.';
   if (['stone', 'soil', 'gravel', 'lawn', 'stair', 'sidewalk', 'streetJoin'].includes(kind)) {
    material.customProgramCacheKey = () => 'hochberg-source-' + kind;
    material.onBeforeCompile = s => {
@@ -588,13 +604,13 @@ export function hochbergTerraces() {
      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTerrace=position;');
     s.fragmentShader =
      groundCover +
-     (kind === 'stone' ? hochbergRubble : '') +
+     (kind === 'stone' ? hochbergRubble : kind === 'lawn' ? cafeGround : '') +
      'varying vec3 vTerrace;\n' +
      s.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
      vec3 t=vTerrace;vec3 axis=abs(cross(dFdx(t),dFdy(t)));vec2 uv=axis.y>max(axis.x,axis.z)?t.xz:vec2(axis.x>axis.z?t.z:t.x,t.y);float pixel=length(fwidth(uv));
-     ${kind === 'lawn' ? 'diffuseColor.rgb=turf(diffuseColor.rgb,uv,pixel,1.);' : kind === 'gravel' ? terraceGravel : kind === 'soil' ? 'diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,0.);' : kind === 'stone' ? 'diffuseColor.rgb=hochbergRubble(diffuseColor.rgb,uv,t.xz);' : kind === 'stair' ? 'diffuseColor.rgb*=.87+.31*clumps(uv*6.)+.13*grain(floor(uv*61.))*(1.-smoothstep(.01,.04,pixel));' : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
+     ${kind === 'lawn' ? 'diffuseColor.rgb=t.y>39.48&&axis.y>max(axis.x,axis.z)?cafeFinish(diffuseColor.rgb,uv,pixel):turf(diffuseColor.rgb,uv,pixel,.1);' : kind === 'gravel' ? terraceGravel : kind === 'soil' ? 'diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,0.);' : kind === 'stone' ? 'diffuseColor.rgb=hochbergRubble(diffuseColor.rgb,uv,t.xz);' : kind === 'stair' ? 'diffuseColor.rgb*=.87+.31*clumps(uv*6.)+.13*grain(floor(uv*61.))*(1.-smoothstep(.01,.04,pixel));' : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
     `
      );
    };

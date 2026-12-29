@@ -233,7 +233,7 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
   const r = fittedRadius ?? (cloister ? 0.54 + random() * 0.065 : 0.61 + random() * 0.17);
   const y = terraceHeight(x, z) ?? sampleHeight(g, x, z, true);
   const growth = Math.sin(x * 0.91 + z * 0.63);
-  const height = cloister ? 0.39 : r * ((hedge ? 1.12 : 0.89) + 0.13 * growth);
+  const height = cloister ? 0.39 : r * ((hedge === 2 ? 1.83 : hedge ? 1.12 : 0.89) + 0.13 * growth);
   const angle = borderAngle(x, z, data.shrubs);
   const size = cloister ? new V(0.84, height, 0.52) : new V(r * 1.13, height, r * 0.92);
   const shade = cloister ? 0.155 + 0.013 * growth : 0.17 + 0.024 * growth;

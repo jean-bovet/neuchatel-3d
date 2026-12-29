@@ -317,6 +317,8 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
     const courtyard = position.clone().sub(center).dot(normal) < 0;
     // A buried window whose lintel would lie across the castle gate.
     if (bottom < 43 && collegialeClear(position.x, position.z)) continue;
+    // This low bay sits behind the cafe terrace return.
+    if (index === 12 && u < middle && bottom < 37) continue;
     if (index === 3 && Math.abs(u - middle) < 2.55 && bottom < 47) continue;
     if (bottom < 37) details.archedWindow(face, u, bottom, 0.76, 1.39, {border: 0.15});
     else details.casement(face, u, bottom, 1.18, 1.94, courtyard && fitsFacet(face, u, bottom, 2.86, 2.08));

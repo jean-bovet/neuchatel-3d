@@ -44,8 +44,8 @@ export function southGarden(k: Kit) {
   for (const x of [1.46, 4.47, 7.47, 10.47, 13.32]) {
    windowCross(k, x, 49.67, 1.51, 2.14);
    windowCross(k, x, 46.27, 1.67, 2.08);
-   if (x < 11) windowCross(k, x, 42.09, 1.13, 1.96, false);
   }
+  for (const x of [3.48, 7.2, 11.26]) windowCross(k, x, 41.49, 1.02, 1.86, false);
   for (const x of [2.46, 7.43, 12.45]) {
    k.box([x, 52.78, -1.38], [1.58, 2.018, 2.16], 0xab8751);
    k.box([x, 52.86, -0.259], [1.18, 1.57, 0.113], glass);
@@ -80,8 +80,8 @@ export function southGarden(k: Kit) {
   }
   k.box([L / 2, 44.78, 0.328], [L, 0.21, 0.71], stone);
   k.box([L / 2, 44.94, 0.51], [L, 0.101, 0.53], iron);
-  k.arch(1.52, 38.62, 0.29, 1.98, 3.91, true, 0x71532e);
-  k.arch(1.52, 38.62, 0.41, 1.61, 3.62, true, 0x392d22);
+  k.arch(1.52, 38.62, 0.29, 2.17, 3.79, false, 0xb1935c);
+  k.arch(1.52, 38.62, 0.41, 1.67, 3.48, false, 0x392d22);
   k.box([1.52, 40.48, 0.51], [0.073, 3.28, 0.086], oak);
   for (let j = 0; j < 6; j++) k.box([L - 0.236, 45.53 + j * 1.18, 0.135], [0.31, 0.54, 0.226], stone);
   k.box([L / 2, 53.61, -0.74], [1.21, 1.59, 1.66], oak);

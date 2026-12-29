@@ -3690,6 +3690,13 @@ is approximate. The surveyed churchyard retaining wall
 (`ID_477FA45B-523D-4649-A58A-E745318B7620`) uses a rubble finish from the
 same photographs.
 
+The upper café terrace follows the contributor photographs for the light
+chair shells, clipped shrubs, rounded entrance and worn gravel between
+seats. The beds and flowering borders are an illustrative garden planting.
+Blossoms follow the imported soil outlines on the lower terraces. The
+buried lower window is omitted where the café retaining wall passes in front
+of it.
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB
