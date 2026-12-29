@@ -369,7 +369,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // The steps below the garden wall run along the edge of the yard of
   // Belleroche. A setback of half its width would swallow them.
   if (arms.length === 1 && first.way.road.id === 386334777) continue;
-  radii.set(key, Math.max(...arms.map(a => a.way.width)));
+  // Lower Râteau continues straight across the open side of the
+  // Raffinerie corner. The usual setback leaves 2.1 m unpaved.
+  if (key !== '9.89,-259.21') radii.set(key, Math.max(...arms.map(a => a.way.width)));
   if (arms.length < 2 || (arms.length === 2 && arms[0].way === arms[1].way)) continue;
   // A portal split on a bend is still one street. Use the same mitre on
   // both ways to close the outside pavement as well as the inner kerb.
@@ -620,9 +622,18 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    painted = false,
    previousCrown = false,
    bankRow = -1;
-  for (let i = 1; i < samples.length; i++) {
-   const p = samples[i - 1],
-    q = samples[i];
+  // The Château paving covers Pommier's last bend. Tuck the asphalt
+  // under its edge without moving the pavement or the stair landing.
+  let ribbon = samples;
+  if (road.id === 24959531) {
+   const end = sample(w, dist[6]);
+   end.rim = undefined;
+   end.ease = 0.65;
+   ribbon = [...samples.filter(p => p.d < end.d), end];
+  }
+  for (let i = 1; i < ribbon.length; i++) {
+   const p = ribbon[i - 1],
+    q = ribbon[i];
    // The ground dips between Avenue de Bellevaux and the south end of Bel-Air.
    const dip = road.id === 39727171 && !!(p.ease || q.ease);
    if (!usable(p, q)) {

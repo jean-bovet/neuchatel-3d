@@ -43,6 +43,10 @@ export const centreSurfaces = [
 export function centreApproach(road: Geography['roads'][number]) {
  const {id, points} = road;
  switch (id) {
+  case 31128857:
+   // Stop Oratoire on the Bercles asphalt, before its uphill shoulder
+   // climbs the bank. Interpolate the rim 3.4 m along the first leg.
+   return {...road, points: [[11.42, -305.42], ...points.slice(1)], rim: [14.74, ...road.rim!.slice(1)]};
   case 31799297:
    // Ease the Rocher fork into the westbound tangent. The straight
    // chord creates a kerb across the merge before the refuge starts.
@@ -76,6 +80,7 @@ export function centreSetbacks(id: number, length: number, cuts: number[][][], b
   for (const side of cuts) side.push([from, to]);
  }
  if (id === 35431604) open(length - 3, length);
+ if (id === 31128857) open(0, 1.4); // Keep the kerb back from the Bercles carriageway.
  if (id === 32795527) open(0, 7); // turn extends past the Godet service lane
  if (id === 706206933) {
   cuts[0].push([0, length]); // no pavement between carriageways

@@ -59,8 +59,18 @@ function streetDistrict(
   for (const road of selected)
    if (ids.includes(road.id!)) {
     c.beginPath();
-    for (const [x, z] of road.points) c.lineTo(x, z);
+    // At Bercles the bank starts just north of the mapped axis. Keep
+    // the carriageway on the surveyed shelf, below the separate walk.
+    if (road.id === 31130852 && width < 8) {
+     if (width > 1) c.lineWidth = width - 1.6;
+     for (const [x, z] of road.points.slice(0, 4)) c.lineTo(x, z);
+     c.lineTo(50, -290.6);
+     c.lineTo(9.3, -307);
+     c.lineTo(-25.45, -319.76);
+     c.lineTo(-43.7, -327.74);
+    } else for (const [x, z] of road.points) c.lineTo(x, z);
     c.stroke();
+    c.lineWidth = width;
    }
  }
  stroke(lanes, 11.36, '#afa89b');

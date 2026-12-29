@@ -2661,6 +2661,19 @@ surveyed public boundaries. The paving patterns below use these same widths.
 The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
 for terrain insets, steep approaches and clearance from the road sheets.
 
+### Bercles and the streets above the old town
+
+Heights along Rue and Escalier des Bercles, Râteau, Neubourg and Fausses-Brayes
+use [swissALTI3D, 2021, 2 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1204/swissalti3d_2021_2561-1204_2_2056_5728.tif)
+from swisstopo (LV95, LN02). Samples at most 0.5 m apart along OpenStreetMap
+ways 31130852, 539736729, 31129199, 31132515 and 31137261 constrain a
+least-squares fit of 229 heights on the 4 m grid. The fit limits changes to
+1.25 m and preserves adjoining approaches where the road edges would dip.
+At Bercles the median of the axis and two points 1 and 2 m downslope
+avoids the bank. The narrower asphalt line, its junction with Oratoire
+and the ends of the Râteau and Pommier strips are approximate fits to the
+existing paving. The ground survey does not resolve decks or individual steps.
+
 ### Passage des Corbets
 
 The passage between Rue Fleury and Rue du Trésor is two covered bays with an
