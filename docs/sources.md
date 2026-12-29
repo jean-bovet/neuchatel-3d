@@ -4,6 +4,8 @@ Follow [the shared source and verification rules](contributing.md#choosing-evide
 
 ### Centre junctions, 29 December 2026
 
+At [Charles-Knapp](https://www.openstreetmap.org/node/369027174) the map tags both a zebra and a lowered kerb. [SWISSIMAGE](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561101,1205252,2561129,1205280&WIDTH=280&HEIGHT=280&FORMAT=image/jpeg) shows no bars across the open road, so the model keeps the ramp alone pending a field check. Gaps on Cadolles, Plan and Cassarde are estimated at 1.1 to 1.3 m within the existing 7 m ribbons. The model reduces the visible groups to three bars each and fits the uninterrupted crossings on Cassarde, Parcs and Rocher separately.
+
 The [Louis-Favre approach](https://www.openstreetmap.org/way/113470168) uses the angled white stop line and yellow cycle lane edge visible on SWISSIMAGE, shortened to the narrower model road. The [Gare crossing](https://www.openstreetmap.org/node/417799955) leaves a painted gap. Bar counts on the upper approach, Côte and Fahys are fitted estimates.
 
 On the Premier-Mars approach, the [Maladière](https://www.openstreetmap.org/node/286861877) advance triangle and yield line follow SWISSIMAGE. The blank strips here and at [Pierre-à-Mazel](https://www.openstreetmap.org/node/2481887450) compress visible islands to 1.1 m, with fewer bars to fit. Only paint changes.

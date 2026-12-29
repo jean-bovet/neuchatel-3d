@@ -47,6 +47,9 @@ function lookup() {
  return texture;
 }
 const crossingMap = lookup();
+// Charles-Knapp, OSM 369027174. Keep the lowered kerb in the CPU
+// index only. No yellow bars are visible on SWISSIMAGE.
+index([-85.42, -765.75, 2.12, -1.26]);
 
 export function crossingRamp(x: number, z: number) {
  const i = cell(x),
