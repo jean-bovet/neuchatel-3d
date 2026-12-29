@@ -12,16 +12,30 @@ export const courtFinish = `
  if(courtReady&&all(greaterThanEqual(cell,vec2(0.)))&&all(lessThan(cell,vec2(1200.,600.)))){
   vec2 uvCourt=clamp(cell,vec2(.5),vec2(1199.5,599.5))/vec2(2000.,1340.);
   vec2 surfaces=vec2(texture2D(cover,uvCourt).g,texture2D(cover,uvCourt+vec2(0.,600./1340.)).g);
-  float paved=smoothstep(.15,1.,courtHeight)*smoothstep(.03,.32,surfaces.g);
+  // The mask was made with the buildings and fittings present. Fill gaps
+  // exposed by their simpler silhouettes with flags, retaining mapped grass.
+  float farGround=smoothstep(.08,.26,pixel);
+  float coverage=smoothstep(.03,.32,surfaces.g);
+  float paved=smoothstep(.15,1.,courtHeight)*max(coverage,farGround);
   float tone=.12*clumps(metres*.072);
   vec2 slab=metres*2.;
   vec2 gap=min(fract(slab),1.-fract(slab));
   float joint=1.-smoothstep(.008,.025+pixel,min(gap.x,gap.y));
-  vec3 flags=vec3(.325,.294,.242)*(1.+.14*grain(floor(slab))-.27*joint*(1.-smoothstep(.04,.29,pixel)));
+  vec3 flags=vec3(.325,.294,.242)*(1.+(.14*grain(floor(slab))-.27*joint)*(1.-smoothstep(.04,.29,pixel)));
   surfaces.g=smoothstep(.55,.95,surfaces.g);
   vec3 mineral=looseGround(mix(flags,mix(vec3(.395,.343,.262),vec3(.56,.428,.258),1.-smoothstep(30.,41.,distance(metres,vec2(222.,63.)))),surfaces.g),metres,pixel,surfaces.g);
-  vec3 lawn=turf(vec3(.119,.193,.052),metres,pixel,1.);
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,smoothstep(.42,.58,surfaces.r))*(1.+tone),paved);
+  vec3 grass=vec3(.119,.193,.052);
+  vec3 lawn=mix(turf(grass,metres,pixel,1.),grass,farGround);
+  float garden=mix(max(park,wood),smoothstep(.42,.58,surfaces.r),coverage);
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,garden)*(1.+tone),paved);
+ }
+ // Approximate the exposed bank under the phone's near-only riprap.
+ // Follow the Osterwald frontage and the Esplanade apron to the water.
+ vec2 quay=mat2(.83945,.54346,-.54346,.83945)*(metres-vec2(116.,194.));
+ if((quay.x>=0.&&quay.x<206.&&abs(quay.y+1.)<6.)||
+    (metres.x>=30.&&metres.x<116.&&metres.y>186.6-.065*(metres.x-30.)&&metres.y<204.)){
+  float rock=grain(floor(metres+clumps(metres)));
+  diffuseColor.rgb=vec3(.248,.222,.188)*(.77+.23*smoothstep(0.,3.,courtHeight)+.52*rock*(1.-smoothstep(.5,2.,pixel)));
  }`;
 
 // One load, shared by everyone who asks. After a failure the next attempt
