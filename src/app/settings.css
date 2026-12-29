@@ -10,20 +10,26 @@
 .settings [role=tabpanel]{min-width:0;min-height:0;overflow:auto;margin:0 -16px -16px;padding:0 16px 16px}
 .settings .tag{display:block;margin:16px 0 4px}
 .settings p{margin:10px 0 0}
-.top-actions button{display:grid;place-items:center;height:44px;width:44px;padding:0;background:#13262be6;box-shadow:0 2px 8px #07161922}
+.top-actions button,label#live-toggle{display:grid;place-items:center;height:44px;width:44px;padding:0;background:#13262be6;box-shadow:0 2px 8px #07161922}
+#live-toggle{position:relative;border:1px solid #ffffff26;border-radius:8px}
+#live-activity{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#live-toggle:has(:focus-visible){outline:2px solid #e8cf9f;outline-offset:4px}
+#live-toggle:has(:checked) path:last-child,#live-toggle:not(:has(:checked)) path:first-child,#app:not(:has(#settings[aria-expanded=true])) #more path:last-child,#app:has(#settings[aria-expanded=true]) #more path:first-child{display:none}
+#more path:first-child{stroke-width:3}
 .settings #hide{width:100%;min-height:44px;margin-top:6px;font-size:14px}
 @media (hover:hover) and (pointer:fine){.settings #hide{display:none}}
 .top-actions svg,.controls svg{stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
 .top-actions svg{width:22px;height:22px}
-.top-actions button:hover{background:#264149}
-.top-actions button[aria-expanded=true]{background:#eed4a3;color:#152a31}
-#photo-menu{position:absolute;z-index:3;top:52px;right:0;display:grid;gap:2px;width:max-content;min-width:200px;padding:6px;border:1px solid #ffffff30;border-radius:14px;background:#13262b;box-shadow:0 10px 40px #07161955}
-#photo-menu[hidden]{display:none}
-#photo-menu button{display:flex;align-items:center;gap:12px;width:100%;padding:0 14px 0 10px;border:0;background:none;box-shadow:none;font-size:15px}
-#photo-menu button:hover{background:#ffffff17}
-#photo-menu button:focus-visible{outline-offset:-2px}
-#photo-menu svg{color:#eed4a3}
-#photo-menu textarea{width:240px;height:76px;margin:4px;resize:none;font-size:13px}
+.top-actions button:hover,label#live-toggle:hover{background:#264149}
+.top-actions button[aria-expanded=true],#app:has(#settings[aria-expanded=true]) #more{background:#eed4a3;color:#152a31}
+#more-menu hr{width:100%;margin:4px 0;border:0;border-top:1px solid #ffffff22}
+#more-menu{position:absolute;z-index:3;top:52px;right:0;display:grid;gap:2px;width:max-content;min-width:200px;padding:6px;border:1px solid #ffffff30;border-radius:14px;background:#13262b;box-shadow:0 10px 40px #07161955}
+#more-menu[hidden]{display:none}
+#more-menu button{display:flex;align-items:center;gap:12px;width:100%;padding:0 14px 0 10px;border:0;background:none;box-shadow:none;font-size:15px}
+#more-menu button:hover{background:#ffffff17}
+#more-menu button:focus-visible{outline-offset:-2px}
+#more-menu svg{color:#eed4a3}
+#more-menu textarea{width:240px;height:76px;margin:4px;resize:none;font-size:13px}
 #restore-hint{position:fixed;left:50%;bottom:max(30px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);box-sizing:border-box;padding:12px 18px;border:1px solid #ffffff30;border-radius:24px;pointer-events:none;text-align:center;font-size:14px;line-height:1.4;background:#13262bef;color:#fff}
 body:not(.ui-hidden) #restore-hint{display:none}
 #new-version{position:fixed;z-index:5;left:50%;top:max(76px,env(safe-area-inset-top) + 64px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 8px 8px 18px;border:1px solid #ffffff30;border-radius:24px;font-size:14px;line-height:1.3;white-space:nowrap;background:#13262bef;color:#fff}
@@ -138,5 +144,3 @@ body:not(.ui-hidden) #restore-hint{display:none}
 @media(max-width:600px){
  .time{max-width:330px}
 }
-
-@media(max-width:350px){#season-toggle{display:none}}

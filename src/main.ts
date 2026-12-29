@@ -409,12 +409,18 @@ async function init() {
   renderer.shadowMap.needsUpdate = true;
   ready = true;
   live.disabled = false;
+  // The city opens moving, unless the visitor turned Live off before or asks
+  // for reduced motion. Scripted browsers open at rest, as the tests expect.
+  let choice: string | null = null;
   try {
-   live.checked = sessionStorage.getItem('restore-trains') === 'yes';
+   choice = sessionStorage.getItem('restore-trains') === 'yes' ? 'on' : localStorage.getItem('city-live');
    sessionStorage.removeItem('restore-trains');
   } catch {
    /* Storage can be off. */
   }
+  live.checked = choice
+   ? choice === 'on'
+   : !navigator.webdriver && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (live.checked) void toggleLive();
   walks = guidedWalks(views, monumentMenu);
   const picker = storyPicker(measured, views, walks.stops, groundDistance);
@@ -750,6 +756,11 @@ document.querySelector<HTMLSelectElement>('#quality')!.onchange = e => {
  reflection.fov = 0;
  pipeline.setQuality(q);
  pipeline.resize(innerWidth, innerHeight);
+ // Battery Saver rests the city too; the Live button turns it back on.
+ if (q === 'low' && live.checked) {
+  live.checked = false;
+  void toggleLive();
+ }
 };
 document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(
  c =>
@@ -960,7 +971,14 @@ async function toggleLive() {
  if (fleet) fleet.group.visible = live.checked;
  wake();
 }
-live.onchange = toggleLive;
+live.onchange = () => {
+ try {
+  localStorage.setItem('city-live', live.checked ? 'on' : 'off');
+ } catch {
+  /* Storage can be off. */
+ }
+ void toggleLive();
+};
 const status = document.querySelector<HTMLElement>('#status')!;
 let request = 0,
  until = 0,

@@ -42,7 +42,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Schweiz · 46,99° N / 6,93° O',
   'Svizzera · 46,99° N / 6,93° E'
  ],
- Share: ['Partager', 'Teilen', 'Condividi'],
+ More: ['Plus', 'Mehr', 'Altro'],
  'Save photo': ['Enregistrer la photo', 'Foto speichern', 'Salva foto'],
  Settings: ['Réglages', 'Einstellungen', 'Impostazioni'],
  Scene: ['Scène', 'Szene', 'Scena'],
