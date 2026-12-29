@@ -3701,8 +3701,7 @@ Two garden trees were moved from the imported beds onto the neighbouring
 gravel. The four upper shrub islands follow the annotated garden view and
 leave the gate, stair and seating approaches clear. The lower south
 gallery windows are drawn only where their sills clear the terrace.
-Flower counts follow the viewer date, with peak summer planting and bare
-winter beds.
+Flower counts follow the viewer date.
 
 The upper flight of Escalier du Château (OpenStreetMap way 27358278)
 keeps its mapped step count and existing fitted levels. The treads, rounded
@@ -3720,6 +3719,13 @@ and gravel. Flower counts peak in spring, thin in summer, dry to warm tones
 in autumn, and disappear in winter. The flag, glazing, stone reveals and
 apertures are illustrative architectural details. Window openings are cut
 only in the rendered Château wall; the source survey is retained.
+
+At the western stair return, the render lowers the flat survey cap to meet
+the fitted crenellations and adds a short stone seat under the fence. The
+stair-side grass shoulder and upper lantern relocation are fitted to the
+annotated view. The café seats share one gravel surface, low mulch sits
+under the larger berry shrubs, and the four terrace trees follow the open
+gravel beside the beds.
 
 ## Pedestrians
 

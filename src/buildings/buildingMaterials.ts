@@ -455,7 +455,12 @@ vBuilding = vec3(${roof ? '0.0' : 'aBuildingBase'}, 0.0, aBuildingSeed);`
    `
 ${
  roof
-  ? ''
+  ? `if(vBuilding.z== -1.375){
+ vec2 p=vCityPos.xz;
+ float fleck=cityHash(floor(p*51.))-.5;
+ float mottling=cityHash(floor(p*3.2))-.5;
+ diffuseColor.rgb=vec3(.455,.388,.29)*(1.+.22*mottling+.18*fleck);
+}else`
   : `if(vBuilding.z== -1.375){
  vec3 p=vCityPos,n=normalize(vCityNormal);
  vec2 uv=abs(n.y)>.6?p.xz:vec2(dot(p.xz,normalize(vec2(-n.z,n.x)+.00001)),p.y);

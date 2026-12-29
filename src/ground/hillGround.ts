@@ -87,6 +87,7 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
  paving.magFilter = paving.minFilter = THREE.NearestFilter;
  const ground = new THREE.MeshStandardMaterial({map: paving, roughness: 1});
  ground.userData.seasonGrass = '(pavement&&id<24.?1.:0.)';
+ ground.userData.seasonGrassMask = '1.-corner';
  const showRoads = {value: true},
   showTerrain = {value: true};
  ground.onBeforeCompile = s => {
@@ -166,6 +167,18 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
      float growth=.5+.27*sin(p.x*.72)*sin(p.y*1.25)+.18*sin(p.y*.64+p.x*.32);
      vec3 lawn=mix(vec3(.067,.132,.038),vec3(.162,.208,.054),growth);
      diffuseColor.rgb=turf(lawn,p,length(fwidth(p)),1.);
+    }
+    // The stair-side verge meets the wall as a planted shoulder with a gravel approach.
+    vec2 verge=mat2(.89,.46,-.46,.89)*(vHill.xz-vec2(-124.15,-162.2));
+    vec2 shoulder=abs(verge)-vec2(1.60,2.02);
+    float lip=length(max(shoulder,0.))+min(max(shoulder.x,shoulder.y),0.);
+    float corner=(1.-smoothstep(.63,1.19,lip))*step(36.9,vHill.y)*(id<50.?1.:0.);
+    if(corner>0.){
+     float pixel=length(fwidth(vHill.xz));
+     float edge=1.-smoothstep(-.16,.22,lip+.20*clumps(vHill.xz*4.));
+     vec3 grassColor=turf(vec3(.082,.138,.045),vHill.xz,pixel,0.);
+     vec3 gravelColor=looseGround(vec3(.32,.289,.228),vHill.xz,pixel,1.);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(gravelColor,grassColor,edge),corner);
     }
    `
     )

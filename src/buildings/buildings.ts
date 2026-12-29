@@ -194,8 +194,13 @@ export function loadBuildings(
    if (!roof && building.id.startsWith('ID_728B0A9C')) seed.fill(-3, range.firstVertex, end);
    // The long churchyard wall beside the Collégiale approach has exposed rubble.
    if (!roof && building.id === 'ID_477FA45B-523D-4649-A58A-E745318B7620') seed.fill(-1.25, range.firstVertex, end);
-   // The surveyed outer face of the Hochberg terrace partly covers the fitted wall.
-   if (!roof && building.id === 'ID_92D1257E-3EE9-4239-ADA8-111DAD784CF9') seed.fill(-1.375, range.firstVertex, end);
+   if (building.id === 'ID_92D1257E-3EE9-4239-ADA8-111DAD784CF9') {
+    seed.fill(-1.375, range.firstVertex, end);
+    // The flat survey cap at the west return cuts across the fitted crenels.
+    // Seat its high edge beneath the imported coping, on both the top and faces.
+    for (let i = range.firstVertex; i < end; i++)
+     if (position.getY(i) > 40 && position.getX(i) < -120) position.setY(i, 39.58);
+   }
    // Évole workshops and tram hall share one surveyed envelope.
    if (building.id.startsWith('ID_9519AC9B')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
    if (/^ID_(C7349254|16E933C6|F44E2F2E)/.test(building.id)) seed.fill(roof ? -6 : -3, range.firstVertex, end);

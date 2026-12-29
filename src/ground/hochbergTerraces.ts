@@ -48,12 +48,12 @@ const cafeBeds: {outline: number[]; flowers?: boolean; border?: boolean; shrubs:
  {outline: [...cafePoint(0.03, 0.4), 1.82, 0.88, cafeAngle], flowers: true, shrubs: []},
  {outline: [...cafePoint(-0.74, 5.3), 6.45, 0.43, cafeAngle], flowers: true, border: true, shrubs: []},
  ...[
-  [-6.03, 3.85, 0.91],
-  [-3.65, -4.54, 0.97],
-  [5.6, 2.02, 0.85],
-  [5.73, -2.1, 1.04]
+  [-5.93, 3.58, 1.19],
+  [-3.65, -4.54, 1.24],
+  [5.6, 2.02, 1.13],
+  [5.68, -2.11, 1.31]
  ].map(([u, v, radius]) => ({
-  outline: [...cafePoint(u, v), radius * 1.1, radius * 0.76, cafeAngle],
+  outline: [...cafePoint(u, v), radius * 0.67, radius * 0.53, cafeAngle],
   shrubs: [[...cafePoint(u, v), radius]]
  }))
 ];
@@ -257,13 +257,15 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
    onHochberg(x, z - 1.0));
  district.shrubs = district.shrubs.filter(([x, z]) => !oldGarden(x, z));
  district.trees = district.trees.filter(([x, z]) => !oldGarden(x, z));
+ // Line the trunks up along the open gravel side of the planter row.
  const trees = [
-  [60, -17.2, 1.55],
-  [69.1, -15.9, 1.5],
-  [76.78, -10.26, 1.6],
-  [84.0, -5.2, 1.4]
+  [60, 1.55],
+  [69.1, 1.5],
+  [76.78, 1.6],
+  [84, 1.4]
  ];
- for (const [u, v, r] of trees) {
+ for (const [u, r] of trees) {
+  const v = -19.85 + (u - 60) * 0.56;
   const [x, , z] = world(u, v, 0);
   const h = terraceHeight(x, z);
   if (
@@ -452,16 +454,17 @@ function upperIronwork(group: T.Group) {
  panel([65.0835, -8.9711], [57.6911, -11.1385], 4.52, 5.48);
  // Masonry seat beneath all railing posts along the street-side lawn.
  const coping: T.BufferGeometry[] = [];
- const curb = (a: number[], b: number[]) => {
-  const P = point(a, 4.69),
-   Q = point(b, 4.69),
+ const curb = (a: number[], b: number[], center = 4.69, height = 0.35, width = 0.29) => {
+  const P = point(a, center),
+   Q = point(b, center),
    d = Q.clone().sub(P);
-  const g = new T.BoxGeometry(d.length() + 0.035, 0.35, 0.29);
+  const g = new T.BoxGeometry(d.length() + 0.035, height, width);
   g.rotateY(-Math.atan2(d.z, d.x)).translate(...P.lerp(Q, 0.5).toArray());
   coping.push(g);
  };
  curb([41.3177, -7.2265], [44.2, -12.976]);
  curb([44.856, -14.212], [47.2617, -18.4264]);
+ curb([49.78, -17.09], [51.65, -16.1], 4.476, 0.15, 0.23);
  const cap = mergeGeometries(coping, false);
  if (cap) {
   const m = new T.Mesh(cap, new T.MeshStandardMaterial({color: 0xb8ab91, roughness: 0.92}));
@@ -599,18 +602,12 @@ vec3 cafeFinish(vec3 base,vec2 p,float pixel){
  vec2 court=mat2(.9848,-.17365,.17365,.9848)*(s-vec2(50.05,-11.75));
  float path=min(cafeDistance(s,vec2(44.15,-13.73),vec2(50.8,-13.19)),
                 cafeDistance(s,vec2(50.8,-13.19),vec2(52.43,-15.39)));
- float seats=min(min(${tables
-  .slice(0, 2)
-  .map(({centre}) => `distance(s,vec2(${centre.join(',')}))`)
-  .join(',')}),
-                 min(${tables
-                  .slice(2)
-                  .map(({centre}) => `distance(s,vec2(${centre.join(',')}))`)
-                  .join(',')}));
- float ring=length((court-vec2(.03,.4))*vec2(.65,1.));
+ // A single gravel court under the seats, with grass kept to the margins.
+ vec2 edge=abs(court-vec2(.03,.39))-vec2(4.0,2.82);
+ float apron=length(max(edge,0.))+min(max(edge.x,edge.y),0.)-.42;
  float fade=1.-smoothstep(.1,.5,pixel);
  float moss=clumps(p*2.4)+.34*clumps(p*11.2)*fade;
- float wear=1.-smoothstep(.65,1.06,min(min(path,seats-.61),ring-.94)+.19*moss);
+ float wear=1.-smoothstep(-.19,.35,min(path-.66,apron)+.24*moss);
  vec3 turfBase=mix(vec3(.087,.153,.044),vec3(.118,.20,.060),uCafeSeason.x);
  vec3 grass=turf(turfBase,p,pixel,.12)*(1.+.31*moss);
  grass=mix(grass,vec3(.24,.183,.066)*(1.+.33*moss),.68*uCafeSeason.y);
