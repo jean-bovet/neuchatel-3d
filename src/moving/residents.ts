@@ -187,7 +187,17 @@ function roadTiles(geo: T.BufferGeometry) {
 // Index actual paving triangles once, including raised drains and doorsteps.
 // Heights are evaluated on their planes rather than interpolated across steps.
 export function pavingHeight(g: Geography, roads: T.Object3D, support?: (x: number, z: number) => number) {
- type Plane = {x: number; z: number; y: number; ux: number; uz: number; vx: number; vz: number; dy: number; ey: number};
+ type Plane = {
+  x: number;
+  z: number;
+  y: number;
+  ux: number;
+  uz: number;
+  vx: number;
+  vz: number;
+  dy: number;
+  ey: number;
+ };
  const cell = (x: number, z: number) => Math.floor(x) + 16384 * Math.floor(z);
  const tiles: ReturnType<typeof roadTiles>[] = [],
   recent = new Map<number, Plane[]>();
@@ -263,6 +273,9 @@ function walker(id: number, length: number, track?: Track, curve?: ReturnType<ty
   point: new T.Vector3(),
   heading: new T.Vector3(),
   previous: new T.Vector3(),
+  // Where and when the last metre of headway was made while held up.
+  spot: new T.Vector3(),
+  since: 0,
   side: 0,
   travel: 0,
   blend: 0,
@@ -280,7 +293,17 @@ function walker(id: number, length: number, track?: Track, curve?: ReturnType<ty
   member: 0,
   wave: -10,
   target: -1,
-  last: -1
+  last: -1,
+  late: 0,
+  wait: 0,
+  detour: 0,
+  way: id % 2 ? 1 : -1,
+  held: false,
+  refused: false,
+  placed: false,
+  presence: 1,
+  // Metres to the nearer end of a walk between doors.
+  ends: Infinity
  };
 }
 
@@ -348,8 +371,10 @@ export function crowd(g: Geography, walls: Float32Array) {
   behind = new T.Vector3();
  const visible: Walker[] = [],
   near: Walker[] = [];
+ let now = -1;
+ const clock = (p: Walker, time: number) => time - p.late + p.duration * ((0.09 + p.id * 0.618034) % 1);
  function place(p: Walker, time: number, eye: T.Vector3) {
-  const {point, heading, track, id, length, duration} = p;
+  const {point, heading, track, id, length} = p;
   if (
    track &&
    (eye.x < track.minX - 150 || eye.x > track.maxX + 150 || eye.z < track.minZ - 150 || eye.z > track.maxZ + 150)
@@ -360,10 +385,11 @@ export function crowd(g: Geography, walls: Float32Array) {
    point.set(event.x, 0, event.z);
    heading.set(Math.sin(event.facing), 0, Math.cos(event.facing));
    p.travel = event.travel;
+   p.ends = Math.min(event.t + 20, 94 - event.t);
    p.gesture = -1;
    p.blend = T.MathUtils.smoothstep(event.t, -0.28, 0.04) - T.MathUtils.smoothstep(event.t, 3.87, 5.4);
   } else if (p.group < 0) {
-   const t = time + duration * ((0.09 + id * 0.618034) % 1);
+   const t = clock(p, time);
    const state = p.at(t);
    if (!state) return;
    const reverse = track && state.cycle % 2;
@@ -371,6 +397,7 @@ export function crowd(g: Geography, walls: Float32Array) {
    p.action = state.action;
    p.pivot = state.pivot;
    p.travel = state.u * length;
+   if (!track) p.ends = Math.min(state.u, 1 - state.u) * length;
    p.blend = state.blend;
    p.gesture = state.gesture;
    p.rest = state.rest;
@@ -398,34 +425,89 @@ export function crowd(g: Geography, walls: Float32Array) {
   p.distance = point.distanceToSquared(eye);
   if (p.distance < 145 ** 2) near.push(p);
  }
- function clear(x: number, z: number) {
+ // Inside a taken spot, only a step that leads out of it is allowed.
+ function taken(x: number, z: number, a: number, b: number, r: number, self: Walker) {
+  const d = (x - a) ** 2 + (z - b) ** 2;
+  return d < r * r && !(self.held && d > (self.previous.x - a) ** 2 + (self.previous.z - b) ** 2 + 1e-6);
+ }
+ // The spots of those who have not moved yet this frame are taken as well, so
+ // standing still is always possible and nobody has to vanish from a crowd.
+ function clear(x: number, z: number, self: Walker) {
   if (blocked(x, z)) return false;
-  if (event && event.t > -2 && event.t < 5.6 && (x - 40) ** 2 + (z + 31.45) ** 2 < 2.15 ** 2) return false;
+  if (event && self !== guest) {
+   const {x: a, z: b} = guest.previous;
+   if (event.t > -6 && event.t < 5.6 && taken(x, z, 40, -31.45, 2.15, self)) return false;
+   if (guest.last >= 0 && taken(x, z, a, b, 1.5, self)) return false;
+  }
   for (const [a, b] of circles) if ((x - a) ** 2 + (z - b) ** 2 < 1.86 ** 2) return false;
-  for (const other of visible) if ((x - other.point.x) ** 2 + (z - other.point.z) ** 2 < 0.94 ** 2) return false;
+  for (const p of near) {
+   if (p === self || p.group >= 0 || !(p.held || p.placed)) continue;
+   const spot = p.held ? p.previous : p.point,
+    dx = x - spot.x;
+   if (dx < 0.94 && dx > -0.94 && dx * dx + (z - spot.z) ** 2 < 0.94 ** 2) return false;
+  }
   return true;
+ }
+ // Walk round whoever is in the way: the first open bearing on one side, then
+ // the other. After a long wait any direction will do.
+ function sidestep(p: Walker, dt: number, goal: number) {
+  const {previous} = p,
+   most = p.wait > 3 ? 12 : 7;
+  const step = p.speed * 0.8 * dt,
+   open = (bearing: number, reach: number) =>
+    clear(previous.x + Math.sin(bearing) * reach, previous.z + Math.cos(bearing) * reach, p),
+   walking = p.pace > 0;
+  p.pace = 0;
+  for (let k = 0; k <= 2 * most; k++) {
+   // Keep to one side as long as it is open, or the walker would dither.
+   const bearing = goal + p.way * (k <= most ? k : most - k) * 0.26;
+   if (!open(bearing, step) || !open(bearing, 0.3) || !open(bearing, 0.6)) continue;
+   if (k > most) p.way = -p.way;
+   const turn = Math.atan2(Math.sin(bearing - p.facing), Math.cos(bearing - p.facing));
+   // Hold a course that is nearly right. The openings shift with every step.
+   if (!walking || Math.abs(turn) > 0.35 || !open(p.facing, 0.3))
+    p.facing += T.MathUtils.clamp(turn, -dt * 2.4, dt * 2.4);
+   if (Math.abs(turn) < 0.5 && open(p.facing, step)) {
+    previous.x += Math.sin(p.facing) * step;
+    previous.z += Math.cos(p.facing) * step;
+    p.gait += step;
+    p.pace = p.speed * 0.8;
+   }
+   break;
+  }
  }
  function align(p: Walker, time: number) {
   const {point, heading} = p,
    {x, z} = point;
   const max = p.track && p.track !== seyon ? 1.08 : 3.24;
   const dt = time - p.last,
-   continuous = p.last >= 0 && dt >= 0 && dt < 0.45 && p !== guest;
+   continuous = p.last >= 0 && dt >= 0 && dt < 0.45;
   if (continuous && dt === 0) {
    point.copy(p.previous);
    heading.set(Math.sin(p.facing), 0, Math.cos(p.facing));
-   return clear(point.x, point.z);
+   return true;
   }
   const wanted = continuous ? Math.sign(p.side) * Math.max(0, Math.abs(p.side) - dt * 0.43) : 0;
   const sign = wanted < 0 ? -1 : 1;
   const yaw = Math.atan2(heading.x, heading.z);
   // Test the lane ahead in half-stride increments. Keep the chosen side
   // until the entire approach clears, then ease back towards the route.
-  const anticipate = continuous && !p.pivot && p.blend < 0.2 && p.pace > 0;
+  // The aim must not depend on the pace, or someone who stops off the lane
+  // turns one way and the other for ever.
+  const steady = continuous && !p.pivot && p.blend < 0.2,
+   anticipate = steady && p.pace > 0;
   const reach = 1.25 + p.speed * 0.62;
   // First seek a gap ahead. Then turn into it, moving along the new
   // bearing. Brake rather than sliding sideways through a tight turn.
-  for (let j = 0; j <= Math.ceil(max / 0.22) * 2; j++) {
+  // The route waits for someone held up, and at a door it waits longer.
+  const slack = p.ends < 9 ? 1.2 : 6;
+  const goal = Math.atan2(x - p.previous.x, z - p.previous.z);
+  // Finish going round an obstacle before heading for the route again.
+  const detour =
+   continuous &&
+   p.wait > 0 &&
+   (time < p.detour || !clear(p.previous.x + Math.sin(goal) * 0.6, p.previous.z + Math.cos(goal) * 0.6, p));
+  for (let j = 0; !detour && j <= Math.ceil(max / 0.22) * 2; j++) {
    const d = wanted + sign * Math.ceil(j / 2) * (j % 2 ? 1 : -1) * 0.22;
    if (Math.abs(d) > max) continue;
    let a = x + heading.z * d,
@@ -439,15 +521,17 @@ export function crowd(g: Geography, walls: Float32Array) {
    )
     continue;
    if (!continuous) {
-    if (!clear(a, b) || (Math.abs(d) > 1.35 && blocked(x, z))) continue;
+    if (!clear(a, b, p) || (Math.abs(d) > 1.35 && blocked(x, z))) continue;
     p.facing = yaw;
     p.gait = p.travel;
     p.pace = p.blend ? 0 : p.speed;
+    p.wait = p.detour = 0;
    } else {
     const dx = a - p.previous.x,
      dz = b - p.previous.z;
     const gap = Math.hypot(dx, dz);
-    const lead = anticipate ? Math.max(0, 1.18 - (dx * heading.x + dz * heading.z)) : 0;
+    const forward = dx * heading.x + dz * heading.z;
+    const lead = steady ? Math.max(0, 1.18 - forward) : 0;
     const aiming =
      p.blend > 0.85 || p.pivot > 0 || gap < 0.002 ? yaw : Math.atan2(dx + heading.x * lead, dz + heading.z * lead);
     const delta = aiming - p.facing;
@@ -455,12 +539,18 @@ export function crowd(g: Geography, walls: Float32Array) {
     const bearing = p.facing + T.MathUtils.clamp(turn, -dt * 3.65, dt * 3.65);
     const ux = Math.sin(bearing),
      uz = Math.cos(bearing);
-    const speed = Math.min(gap / dt, p.speed + 0.27, p.pace + dt * 2.7) * Math.max(0, Math.cos(turn));
+    const speed =
+     Math.min(gap / dt, p.speed * (steady && forward < -0.5 ? 0.5 : 1) + 0.27, p.pace + dt * 2.7) *
+     Math.max(0, Math.cos(turn));
     const stride = speed * dt;
     a = p.previous.x + ux * stride;
     b = p.previous.z + uz * stride;
-    if (!clear(a, b) || blocked((p.previous.x + a) / 2, (p.previous.z + b) / 2)) continue;
-    if (!j && speed > 0.4 && !clear(a + ux * 0.58, b + uz * 0.58)) continue;
+    if (!clear(a, b, p) || blocked((p.previous.x + a) / 2, (p.previous.z + b) / 2)) continue;
+    if (!j && speed > 0.4 && !clear(a + ux * 0.58, b + uz * 0.58, p)) continue;
+    // The route waits for someone behind it. Someone ahead slows down instead.
+    if (gap > slack && forward > 0) p.late += dt;
+    // Turning on the spot is still waiting.
+    if (speed > 0.2) p.wait = 0;
     p.facing = bearing;
     p.gait += stride;
     p.pace = speed;
@@ -473,26 +563,87 @@ export function crowd(g: Geography, walls: Float32Array) {
    heading.set(Math.sin(p.facing), 0, Math.cos(p.facing));
    return true;
   }
-  if (continuous && clear(p.previous.x, p.previous.z)) {
+  if (continuous) {
+   if (
+    Math.hypot(x - p.previous.x, z - p.previous.z) > slack &&
+    (x - p.previous.x) * heading.x + (z - p.previous.z) * heading.z > 0
+   )
+    p.late += dt;
+   if (!detour) p.detour = time + 0.6;
+   // Going round counts as headway. Standing or turning within a step does not.
+   if (!p.wait || p.previous.distanceToSquared(p.spot) > 1) p.spot.copy(p.previous), (p.since = time);
+   p.wait += dt;
+   sidestep(p, dt, goal);
+   // With no way on for long, turn back as at the end of the walk.
+   if (p.track && time - p.since > 6) {
+    const t = clock(p, time),
+     from = p.at(t)!,
+     u = 1 - from.u + (Math.hypot(x - p.previous.x, z - p.previous.z) + 1) / p.length;
+    for (let d = 1; d < 2 * p.duration + 99; d += 0.5) {
+     const to = p.at(t + d)!;
+     if (to.cycle > from.cycle && to.u >= u) {
+      p.late -= d;
+      p.wait = 0;
+      break;
+     }
+    }
+   }
    point.copy(p.previous);
-   p.pace = 0;
    p.last = time;
    heading.set(Math.sin(p.facing), 0, Math.cos(p.facing));
    return true;
   }
   return false;
  }
- function update(time: number, eye: T.Vector3) {
+ function update(time: number, eye: T.Vector3, inView = (_: T.Vector3) => true) {
+  if (time < now) for (const p of people) (p.late = p.wait = p.detour = 0), (p.refused = false);
+  const before = now;
+  now = time;
   event = encounter(time);
   near.length = visible.length = 0;
   for (const p of people) place(p, time, eye);
   near.sort((a, b) => a.distance - b.distance);
-  // Reserve the whole conversation circle before routing passers-by.
-  for (const p of near) if (p.group >= 0 || (p === guest && event && event.t >= -2 && event.t < 5.6)) visible.push(p);
+  // The nearest 128 are shown. People grow over the last metres before that
+  // edge, so nobody pops up or blinks out there.
+  const edge = Math.min(145, Math.sqrt(near[128]?.distance ?? Infinity));
+  near.length = Math.min(near.length, 128);
+  // Conversations and the scripted walk come first. Passers-by keep the spot
+  // they had until their turn.
   for (const p of near) {
-   if (visible.length >= 128) break;
-   if (p.group >= 0 || (p === guest && visible.includes(p))) continue;
-   if (align(p, time)) visible.push(p);
+   p.presence = T.MathUtils.smoothstep(edge - Math.sqrt(p.distance), 0, 14) * T.MathUtils.smoothstep(p.ends, 0, 1.6);
+   const scripted = p === guest && !!event && event.t >= -2 && event.t < 5.6;
+   if (scripted) {
+    p.previous.copy(p.point);
+    p.facing = Math.atan2(p.heading.x, p.heading.z);
+    p.pace = p.speed;
+    p.wait = p.side = 0;
+    p.last = time;
+   }
+   p.placed = p.group >= 0 || scripted;
+   if (p.placed) visible.push(p);
+   // Out of sight or not yet grown, someone stuck for long starts again on the route.
+   p.held =
+    !p.placed &&
+    p.last === before &&
+    time - before < 0.45 &&
+    !(p.wait > 2 && (p.presence < 0.01 || (!inView(p.previous) && !inView(p.point))));
+  }
+  for (const p of near) {
+   if (p.placed) continue;
+   // Someone who found no room joins later, at the edge or out of sight.
+   if (!p.held && p.refused && p.presence > 0.1 && inView(p.point)) continue;
+   if (!p.held) {
+    p.last = -1;
+    // Away for a frame, so the new start is not a step.
+    if (p.wait > 2) {
+     p.wait = 0;
+     continue;
+    }
+   }
+   p.placed = align(p, time);
+   p.refused = !p.placed;
+   if (p.placed) visible.push(p);
+   p.held = false;
   }
   for (const p of visible) {
    if (p === guest || p.group >= 0 || p.blend || p.distance > 48 ** 2 || time - p.wave < 22 || time < p.wave) continue;
@@ -556,7 +707,6 @@ export async function residents(
  const hand = new T.Vector3(),
   second = new T.Vector3();
  const shadow = new T.Object3D();
- shadow.scale.set(0.27, 1, 0.38);
  let active: Walker[] = [],
   previous = -1;
  const lastView = new T.Matrix4(),
@@ -576,7 +726,12 @@ export async function residents(
   if (!bathers && Math.hypot(eye.x - 854, eye.z + 95, eye.y) < 185)
    bathers = bathing(group, i => person(library[12 + (i % 2)], i, true));
   bathers?.(time, eye);
-  const visible = city.update(time, eye);
+  // Wide enough for the side of the street someone may step to.
+  const visible = city.update(time, eye, ({x, z}) => {
+   bounds.center.set(x, sampleHeight(g, x, z, true) + 0.92, z);
+   bounds.radius = 5;
+   return frustum.intersectsSphere(bounds);
+  });
   const present = new Set(visible);
   for (const p of active)
    if (!present.has(p)) {
@@ -604,7 +759,7 @@ export async function residents(
    bounds.center.copy(p.point);
    bounds.center.y += 0.92;
    bounds.radius = p.group >= 0 ? 4 : 2.35;
-   if (!frustum.intersectsSphere(bounds)) {
+   if (p.presence < 0.01 || !frustum.intersectsSphere(bounds)) {
     mesh.visible = false;
     continue;
    }
@@ -621,6 +776,7 @@ export async function residents(
     const {x, z} = p.point;
     mesh.userData.last = time;
     mesh.position.set(x, 0, z);
+    mesh.scale.copy(actor.scale).multiplyScalar(p.presence);
     // Steering already limits the turn rate. A group first seen after
     // assignment has no previous frame time to interpolate from.
     mesh.rotation.y = Math.atan2(p.heading.x, p.heading.z);
@@ -702,7 +858,8 @@ export async function residents(
     );
     const fall = p.id === 0 ? encounter(time) : undefined;
     if (fall && fall.t > -0.12 && fall.t < 3.94) stumble(actor, fall.t);
-    actor.updatePose();
+    // Bags grow out of the body on the way in, instead of popping on.
+    actor.updatePose(T.MathUtils.smoothstep(38 - Math.sqrt(p.distance), 0, 5));
     mesh.position.y = plant(
      actor,
      p.seat ? (x, z) => Math.max(p.seat - 0.522, floor(x, z)) : p.group >= 10 ? quay : floor,
@@ -736,6 +893,7 @@ export async function residents(
    shadow.position.copy(mesh.position);
    if (p.seat) shadow.position.copy(p.point).setY(p.seat - 0.522);
    shadow.position.y += 0.004;
+   shadow.scale.set(0.27 * p.presence, 1, 0.38 * p.presence);
    shadow.updateMatrix();
    batch.setMatrixAt(batch.count++, shadow.matrix);
   }
