@@ -25,6 +25,9 @@ let phoneDetail = false;
 // antialiasing never needs another request. Every channel is shader data.
 export default defineConfig({
  build: {minify: 'terser', terserOptions: {ecma: 2022, module: true, compress: {passes: 3}}},
+ // Agent worktrees live inside the checkout. Without this, creating or
+ // removing one reloads every open development page.
+ server: {watch: {ignored: ['**/.claude/**']}},
  plugins: [
   {
    // Keep the editable camera records in stages.json. Ship the column names
