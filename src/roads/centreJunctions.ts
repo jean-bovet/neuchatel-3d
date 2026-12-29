@@ -3,6 +3,9 @@
 // negative width denotes yellow. Teeth point to the right of the baseline
 // in east/south coordinates, back towards the vehicle giving way.
 export const centreLines = [
+ // Avenue des Alpes. Opposed short rows at the crossing.
+ [-819.5, -399.2, -818.46, -397.19, 0.58, 3],
+ [-807.97, -399.23, -809.23, -401.21, 0.58, 3],
  // Balance at Evole. Opposing yield rows and the broken yellow lane edge.
  [-106.35, -20.3, -110.45, -20.4, 0.48, 6],
  [-113.8, -12.9, -109.95, -11.2, 0.48, 6],

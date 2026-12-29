@@ -23,7 +23,7 @@ test('Rocher keeps both mapped junctions while easing into the shared west arm',
 
 test('Centre bar counts survive crossing regeneration and fit the shared lookup', () => {
  const counted = zebras.filter(row => row.length >= 5);
- assert.equal(counted.length, 50);
+ assert.equal(counted.length, 63);
  assert.deepEqual(
   counted.filter(([x]) => x === 15.75 || x === 23.5).map(([, , u, , n]) => [Math.sign(u), n]),
   [
@@ -37,6 +37,9 @@ test('Centre bar counts survive crossing regeneration and fit the shared lookup'
   const packed = Math.fround(16 * count + u);
   assert.equal(Math.round(packed / 16) || 0, count);
   assert.ok(Math.abs(packed - count * 16 - u) < 0.001);
+  const south = Math.fround(160 * gap + v);
+  assert.equal(Math.round(south / 16) || 0, 10 * gap);
+  assert.ok(Math.abs(south - 160 * gap - v) < 0.001);
   if (!count) continue;
   assert.ok(inside(x, z));
   if (gap) assert.ok(gap >= 1 && count % 2 === 0);
@@ -52,6 +55,17 @@ test('Charles-Knapp has no zebra and the Plan refuges keep a clear centre', () =
   assert.equal(row[4], 6);
   assert.ok(row[5] >= 1);
  }
+});
+
+test('Western crossings stay on the sheet or the wider approach', () => {
+ const evole = zebras.find(([x]) => x === -507.6);
+ const [, , u, v, count] = evole;
+ const offset = Math.abs((evole[0] + 513.4) * 12.3 + (evole[1] - 61.8) * 13.8) / Math.hypot(12.3, 13.8);
+ assert.ok(offset + Math.hypot(u, v) < 3.6);
+ assert.equal(count, 7);
+ const [x, z, a, b] = zebras.find(([x]) => x === -886.38);
+ // Even the trailing end of a 3.2 m stripe clears the change in road width.
+ assert.ok(Math.abs((x + 888.02) * a + (z + 132.96) * b) / Math.hypot(a, b) > 1.6);
 });
 
 test('Paint stays in the centre and yield teeth fit between endpoints', () => {
