@@ -5,7 +5,7 @@ import {landing} from './landing';
 import {portStage, quayOffsets} from './portStages';
 import {portQuay} from './portQuay';
 import {breakwater} from './breakwater';
-import {gradePort, portEast} from './portEast';
+import {gradePort, portEast, quayPoplars} from './portEast';
 
 // OSM pier axes in the project's LV95 frame, checked on SWISSIMAGE (2023).
 const axes: XY[][] = [
@@ -264,6 +264,7 @@ export function harbour(k: Kit) {
 }
 export function harbourTrees(k: Kit) {
  k.trees.push([464, 61, 3.4], [625, 29, 3.6], [640, 24, 4.1]);
+ quayPoplars(k);
  const inside = insideLake(k);
  for (const [x, z] of [
   [279.6, 0.6],

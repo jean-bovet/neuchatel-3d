@@ -229,34 +229,14 @@ const cabins = (k: Kit, a: XY, b: XY, n: number, z: number) =>
   }
  });
 
-/** Two rows of young poplars above the wall and the painted cabins below. */
+/** Two rows of young poplars above the wall. Planted with the city's trees, so they follow the seasons. */
+export function quayPoplars(k: Kit) {
+ // The shared trees have no columnar form: the crown width is interpreted, to give about seven metres of height.
+ for (const d of [18.2, 25.3]) for (let i = 0; i < 10; i++) k.trees.push([...at(7.5 + i * 4.62, d), 2.3]);
+}
+
+/** The painted cabins below the wall. */
 export function quayRow(k: Kit) {
- for (const d of [18.2, 25.3])
-  for (let i = 0; i < 10; i++) {
-   const [x, z] = at(7.5 + i * 4.62, d),
-    h = 7.6 + 1.9 * ((i * 7 + d) % 1.7),
-    y = street;
-   k.post([x, y + 0.9, z], 0.16, 0.11, 1.9, timber, 6);
-   for (const [t, r, l] of [
-    [0.36, 1.12, 0.3],
-    [0.6, 0.93, 0.29],
-    [0.82, 0.56, 0.21]
-   ]) {
-    // Uneven sprays instead of a clipped cone.
-    const crown = new T.IcosahedronGeometry(1, 1),
-     p = crown.attributes.position;
-    for (let j = 0; j < p.count; j++) {
-     const spread = 0.86 + 0.32 * Math.abs(Math.sin(p.getX(j) * 9 + p.getY(j) * 13 + p.getZ(j) * 11 + i));
-     p.setXYZ(j, p.getX(j) * spread * r, p.getY(j) * l * h * (0.94 + spread * 0.12), p.getZ(j) * spread * r);
-    }
-    k.add(
-     crown.rotateY(i + t * 7),
-     [x, y + t * h, z],
-     [0x6d8a45, 0x7a964c, 0x5f7c40][(i + Math.round(t * 5)) % 3],
-     'leaves'
-    );
-   }
-  }
  cabins(k, at(48, 0), at(2, 0), 17, -11.7);
  cabins(k, [417.5, -98.1], [402, -87.7], 7, -8.7);
 }
