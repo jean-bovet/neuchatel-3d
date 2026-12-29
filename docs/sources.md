@@ -2945,6 +2945,28 @@ provides visual context only.
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
 
+## Collégiale, Château and Hochberg model details
+
+Noam Bovet built a Blender model of the Collégiale, the Château and the
+Hochberg terraces from the contributors' own photographs, taken on site.
+Its numbered milestones (M7 to M33 in the notes of `docs/contributing.md`)
+are stages of that one model. The model and the photographs stay outside
+the repository. Only selected geometry is included, as positions and
+indices without textures, images or Blender metadata:
+
+- `src/buildings/collegiale-blend.mesh.bin`: spires, parapet details,
+  turret domes and flashing, quantized to millimetres.
+- `src/ground/hochberg-terraces.mesh.json`: terraces, stairs, beds,
+  kerbs, fountain and café furniture.
+- `src/buildings/milestone33Porch.ts`: the arch of the south porch.
+- The folded leaf and spray outlines in `src/ground/foliageGeometry.ts`.
+
+Each part is registered to the swissBUILDINGS3D shell: heights and
+alignment follow the surveyed tower centres and façade corner. Shapes,
+proportions and finishes are the modeller's interpretation of the
+photographs, not a survey. The geometry is original work under the
+project's MIT license (see LICENSES.md) and is not derived from map data.
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB
@@ -3031,3 +3053,54 @@ Window sizes, ornaments, tables, lantern positions and colours are
 interpreted. The author's own photographs were also checked for the shutters,
 fountain and street approaches. The restaurant and hotel lettering is drawn
 in the viewer. No reference photographs are included.
+Bench positions and orientations come from the same local transforms as
+the rendered seats. The seat surface is 0.522 m above the model origin.
+Occupancy, clearance distances and animation timing are illustrative.
+The existing SWISSIMAGE centre crop provides the ground classification.
+The material uses procedural colour variation at all scales. The [city’s guide to permeable surfaces](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/Sortir_et_decouvrir/040500_Neuchatel_Guide_RevetementsPermeab-150704.pdf)
+and [Jeunes-Rives nature description](https://www.neuchatelville.ch/sortir-et-decouvrir/nature/parc-des-jeunes-rives/cote-nature)
+provide regional references. Slab bevels, seed heads and individual stones
+are procedural approximations. No parcel-by-parcel survey was made.
+
+### Central lakefront gardens
+
+Using the OpenStreetMap extract below (© OpenStreetMap contributors, ODbL),
+reviewed parks 43317560 and 50838850, six gardens (104032571, 138989535,
+138989539, 961702703, 979817184 and 1148450941), four lawns (995411456,
+1314241291, 1314241295 and 1314241296), hedge 961883579 and flowerbed
+980824363. The hedge is shortened at the ends and the flowerbed follows
+a simplified centreline. The circular planting on Quai Ostervald follows
+the mapped shape, shifted 4.55 m west and 3 m south to clear the modelled path. Other planting lines, heights and flower colours are
+illustrative summer details on the centre crop, including at Collège Latin.
+The [Mont-Blanc gardens](https://www.neuchatelville.ch/parcs-et-promenades/esplanade-du-mont-blanc)
+have seasonal beds. The [Jeunes-Rives beach](https://www.neuchatelville.ch/sortir-et-decouvrir/nature/parc-des-jeunes-rives/cote-plage)
+has open recreation areas. Photos and municipal descriptions inform the
+character of the planting only. No images were imported.
+
+The basin at Collège Latin follows [OpenStreetMap way 35434400](https://www.openstreetmap.org/way/35434400)
+from that extract (© OpenStreetMap contributors, ODbL). Its long axis is
+16.3 m and the width is 8.3 m. Rounded corners follow the illustration in
+the [municipal competition brief, figure 1](https://espazium.s3.eu-central-1.amazonaws.com/files/2025-09/Cahier_des_charges_College_latin_phase_1_DEF.pdf#page=1).
+For this design the basin is shifted 5.7 m toward the façade along the
+short axis to centre it on the forecourt. The compacted sand, four facing
+benches, rim profile, flowing sprays and symmetrical beds are illustrative.
+Four of nine lawn benches are retained. Twelve illustrative low shrubs
+sit within 4 m square grass patches clear of the formal beds.
+No image data is included.
+
+### Furniture in uncovered centre patches
+
+© OpenStreetMap contributors, ODbL. The 26 December 2026 [map extract](https://api.openstreetmap.org/api/0.6/map?bbox=6.926,46.989,6.944,46.997)
+covers the old town and waterfront. Project node centres with the LV95
+conversion in `src/app/location.ts` and select occupied one-metre cells
+in the courtyard mask before rounding to decimetres. The derived coordinates
+are in `src/ground/courtObjects.ts`. Avoid duplicating existing seats,
+including the custom quay rows. The lookup includes benches, bollards,
+bins, lamps, fountains, drinking water and bicycle parking. Tree nodes
+were omitted because the viewer already has survey vegetation.
+
+Rack angles follow nearby pavement. The rack near Collège Latin is shifted
+0.5 m toward the façade to clear the modelled road. The hoop count uses two bicycle
+spaces per stand, rounded up. Individual bicycles, fountain profiles,
+finishes, seat headings without a recorded direction, drainage slots and
+flowers are illustrative. No site-by-site photographic survey is implied.

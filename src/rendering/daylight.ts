@@ -3,7 +3,7 @@ import type {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import type {Sky} from 'three/addons/objects/Sky.js';
 import {phone} from '../app/phone';
 import {regionalAir} from '../ground/distantTerrain';
-import {setSeason} from '../ground/season';
+import {defaultDate, seasonName, setSeason} from '../ground/season';
 import {breeze} from '../places/shared/fountain';
 import type {photographicSky} from './atmosphere';
 import {buildingNight} from './evening';
@@ -46,7 +46,7 @@ export function createDaylight({
 }: Parts) {
  const skyU = sky.material.uniforms,
   waterMaterial = water.material as THREE.ShaderMaterial;
- const ambient = new THREE.HemisphereLight(0xc6dcf3, 0x81735b, 2);
+ const ambient = new THREE.HemisphereLight(0xc6dcf3, 0xa48b70, 2);
  scene.add(ambient);
  const sun = new THREE.DirectionalLight(0xffe3b0, 3);
  sun.castShadow = true;
@@ -56,62 +56,69 @@ export function createDaylight({
  sun.shadow.normalBias = 0.6;
  scene.add(sun, sun.target);
  function applySky() {
-  photoSky.update(solarDirection(dateInput.value || '2026-06-21', +timeInput.value), weather.value === 'overcast');
+  photoSky.update(solarDirection(dateInput.value || defaultDate, +timeInput.value), weather.value === 'overcast');
  }
  function softenShadows() {
   // PCF radius is in texels. Avoid metre-wide blur on the overview map.
   const extent = sun.shadow.camera.right;
-  const diffusion = weather.value === 'overcast' ? 1.65 : weather.value === 'haze' ? 1.3 : 1;
-  sun.shadow.radius = extent <= 80 ? 2.15 * diffusion : extent <= 208 ? 1.54 * diffusion : extent <= 570 ? 1.08 : 0.85;
+  const diffusion =
+   (weather.value === 'overcast' ? 2 : weather.value === 'haze' ? 1.35 : 1) *
+   (1 + 0.47 * (1 - THREE.MathUtils.smoothstep(sun.position.y - sun.target.position.y, 0, 1900)));
+  sun.shadow.radius = extent <= 80 ? 2.15 * diffusion : extent <= 208 ? 1.58 * diffusion : extent <= 570 ? 1.08 : 0.85;
  }
  function updateSun() {
-  setSeason(layers.vegetation, dateInput.value);
+  // An empty date field means the default date, for the season as for the sun.
+  setSeason(layers.vegetation, dateInput.value || defaultDate);
+  const season = document.querySelector<HTMLSelectElement>('#season')!;
+  season.value = seasonName(dateInput.value || defaultDate);
+  const button = document.querySelector<HTMLButtonElement>('#season-toggle')!;
+  button.textContent = ['🌷', '☀️', '🍂', '❄️'][season.selectedIndex];
+  button.setAttribute('aria-label', season.options[season.selectedIndex].text);
   const h = +timeInput.value,
-   direction = solarDirection(dateInput.value || '2026-06-21', h);
+   direction = solarDirection(dateInput.value || defaultDate, h);
   const daylight = THREE.MathUtils.smoothstep(direction.y, -0.12, 0.25);
   const overcast = weather.value === 'overcast',
    haze = weather.value === 'haze';
   sun.position.copy(direction).multiplyScalar(4000).add(sun.target.position);
-  const sunClarity = THREE.MathUtils.smoothstep(direction.y, 0, 0.65);
-  sun.color.setRGB(1, THREE.MathUtils.lerp(0.58, 0.98, sunClarity), THREE.MathUtils.lerp(0.32, 0.94, sunClarity));
-  // Scatter more of the direct beam into sky light as cloud cover grows.
-  const beam = overcast ? 0.12 : haze ? 0.73 : 1;
-  sun.intensity = 3.12 * THREE.MathUtils.smoothstep(direction.y, 0, 0.12) * (0.65 + 0.35 * sunClarity) * beam;
+  // Longer paths through the atmosphere attenuate blue first. Bound the
+  // optical path at the horizon and fade the solar disc separately.
+  const air = 1 / Math.max(0.085, direction.y + 0.045) - 0.96;
+  const beam = overcast ? 0.045 : haze ? 0.63 : 1;
+  sun.color.setRGB(1, Math.exp(-0.064 * air), Math.exp(-0.151 * air));
+  sun.intensity =
+   3.58 * THREE.MathUtils.smoothstep(direction.y, -0.008, 0.055) * Math.exp(-air * (haze ? 0.145 : 0.075)) * beam;
   // Keep shader variants across sunset. Initialise the shadow map on a
   // direct night visit, then leave it cached until the sun returns.
   sun.shadow.autoUpdate = sun.intensity > 0;
   sun.shadow.needsUpdate = sun.shadow.map === null;
   softenShadows();
-  ambient.intensity = 0.285 + daylight * (0.8 + 0.81 * (1 - beam));
-  buildingNight.value = 1 - daylight;
+  ambient.intensity = 0.32 + daylight * (0.65 + 1.48 * (1 - beam));
+  // Keep the sky bright through civil twilight while street lights come on.
+  buildingNight.value = 1 - THREE.MathUtils.smoothstep(direction.y, -0.085, 0.095);
+  renderer.toneMappingExposure = 0.968 + 0.22 * (1 - daylight) + 0.055 * (1 - beam);
   pipeline.setNight(buildingNight.value);
   skyU.sunPosition.value.copy(direction);
   skyU.turbidity.value = overcast ? 18 : haze ? 8 : 3;
   waterMaterial.uniforms.sunDirection.value.copy(direction);
-  waterMaterial.uniforms.lightLevel.value = 0.105 + 0.895 * daylight;
+  waterMaterial.uniforms.lightLevel.value = 0.105 + 0.895 * daylight * (0.77 + 0.23 * beam);
   waterMaterial.uniforms.wind.value = breeze.value = overcast ? 1.8 : 1;
-  const fog = new THREE.Color().setHSL(
-   0.575 - direction.y * 0.016,
-   overcast ? 0.075 : 0.195,
-   0.54 + direction.y * 0.12
-  );
-  const dusk = overcast ? 0 : daylight * (1 - THREE.MathUtils.smoothstep(direction.y, 0.05, 0.32));
+  const fog = new THREE.Color().setHSL(0.59 - direction.y * 0.012, overcast ? 0.085 : 0.27, 0.56 + direction.y * 0.145);
+  const dusk = overcast ? 0 : daylight * (1 - THREE.MathUtils.smoothstep(direction.y, 0.05, 0.41));
   // Warm grazing light and cool sky fill diverge as the sun reaches the ridge.
   ambient.color
-   .set(0xc6dcf3)
-   .lerp(new THREE.Color(0xb5cbff), dusk)
-   .lerp(new THREE.Color(0x94baff), 1 - daylight);
+   .set(0xbddaff)
+   .lerp(new THREE.Color(0x9ebfff), dusk)
+   .lerp(new THREE.Color(0x849fd5), 1 - daylight);
   ambient.groundColor
-   .set(0x81735b)
-   .lerp(new THREE.Color(0xe69869), dusk * 0.73)
-   .lerp(new THREE.Color(0x635d75), 1 - daylight);
-  ambient.intensity += 0.245 * dusk;
-  sun.color.g *= 1 - 0.174 * dusk;
-  sun.color.b *= 1 - 0.244 * dusk;
+   .set(0xa48b70)
+   .lerp(new THREE.Color(0xf8ac78), dusk * 0.73)
+   .lerp(new THREE.Color(0x756983), 1 - daylight);
+  if (overcast) ambient.color.lerp(new THREE.Color(0xe4e9f0), daylight * 0.78);
+  ambient.intensity += 0.34 * dusk;
   waterMaterial.uniforms.sunTint.value.copy(sun.color).multiplyScalar(sun.intensity);
   // Retain the blue cast of distant ridges as the horizon warms.
-  fog.lerp(new THREE.Color(0xdf9e86), dusk * 0.82);
-  fog.lerp(new THREE.Color(0x111e32), 1 - daylight);
+  fog.lerp(new THREE.Color(0xffb485), dusk * 0.68);
+  fog.lerp(new THREE.Color(0x192943), 1 - daylight);
   fogLayer.color.copy(fog);
   // Clear daylight loses about 2% contrast at 1 km, 8% at 2 km and 18% at
   // 3 km, so the edge of the city stays readable from the centre.
@@ -127,13 +134,13 @@ export function createDaylight({
    4
   );
   photoSky.veil.value.copy(fog);
-  photoSky.mist.value = (haze ? 0.75 : overcast ? 0.53 : 0.35) * (0.42 + 0.58 * daylight);
+  photoSky.mist.value = (haze ? 0.75 : overcast ? 0.55 : 0.42) * (0.42 + 0.58 * daylight);
   const clockText = new Intl.DateTimeFormat('en-GB', {
    timeZone: 'Europe/Zurich',
    hour: '2-digit',
    minute: '2-digit',
    hourCycle: 'h23'
-  }).format(swissInstant(dateInput.value || '2026-06-21', h));
+  }).format(swissInstant(dateInput.value || defaultDate, h));
   document.querySelector('#clock')!.textContent = clockText;
   document.querySelector('#sun-toggle span')!.textContent = clockText;
   timeInput.setAttribute('aria-valuetext', clockText);
@@ -181,7 +188,7 @@ export function createDaylight({
   sun.shadow.camera.updateProjectionMatrix();
   softenShadows();
   sun.shadow.bias = size === 80 ? -0.000008 : size === 208 ? -0.000022 : size === 570 ? -0.000068 : -0.0002;
-  sun.shadow.normalBias = size === 80 ? 0.061 : size === 208 ? 0.13 : size === 570 ? 0.32 : 0.8;
+  sun.shadow.normalBias = size === 80 ? 0.05 : size === 208 ? 0.11 : size === 570 ? 0.32 : 0.8;
   renderer.shadowMap.needsUpdate = true;
  }
  return {updateSun, updateShadowExtent};

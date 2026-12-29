@@ -1,3 +1,4 @@
+import {lampsOn} from '../../rendering/hillLight';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {P} from './kit';
@@ -17,6 +18,7 @@ interface Fountain {
  height: number;
  lift: number;
  thickness: number;
+ surface?: T.Shape;
 }
 
 // The path parameter is elapsed flight time divided by the flight duration.
@@ -32,13 +34,13 @@ export function fountainWater({
  height,
  lift,
  thickness,
- outline
+ outline,
+ surface
 }: Fountain) {
- const pool = (
-  outline
-   ? new T.ShapeGeometry(new T.Shape(outline.map(([x, z]) => new T.Vector2(x, -z))))
-   : new T.CircleGeometry(radius, sides, Math.PI / 2)
- ).rotateX(-Math.PI / 2);
+ const shape = surface ?? (outline && new T.Shape(outline.map(([x, z]) => new T.Vector2(x, -z))));
+ const pool = (shape ? new T.ShapeGeometry(shape) : new T.CircleGeometry(radius, sides, Math.PI / 2)).rotateX(
+  -Math.PI / 2
+ );
  const position = pool.attributes.position;
  for (let i = 0; i < position.count; i++) pool.attributes.uv.setXY(i, position.getX(i), position.getZ(i));
  const parts: T.BufferGeometry[] = [pool];
@@ -73,13 +75,14 @@ export function fountainWater({
  material.customProgramCacheKey = () => 'fountain-water';
  material.onBeforeCompile = shader => {
   shader.uniforms.uFlow = fountainTime;
+  shader.uniforms.uLamp = lampsOn;
   shader.uniforms.uJet = {value: new T.Vector4(count, reach, yaw, flight)};
   shader.uniforms.uRadius = {value: radius};
   shader.vertexShader =
    'varying vec2 vFlow;\n' +
    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlow=uv;');
   shader.fragmentShader =
-   'varying vec2 vFlow;uniform vec4 uJet;uniform float uFlow,uRadius;\n' +
+   'varying vec2 vFlow;uniform vec4 uJet;uniform float uFlow,uRadius,uLamp;\n' +
    shader.fragmentShader.replace(
     '#include <color_fragment>',
     `
@@ -107,6 +110,7 @@ export function fountainWater({
     pool+=.255*pow(max(0.,wave),6.)*fade+.088*pow(max(0.,turbulence),5.);
     diffuseColor.rgb=mix(pool,vec3(.74,.91,.92),foam);
    }
+   totalEmissiveRadiance+=diffuseColor.rgb*vec3(.18,.24,.27)*uLamp*(vFlow.y>8.?.62:.31);
   `
    );
  };

@@ -16,7 +16,7 @@
  },
  "build": {
   "bytes": {
-   "NOTICES.txt": 10500,
+   "NOTICES.txt": 11200,
    "assets/README.md": 1857,
    "assets/architecture.pack": 9746000,
    "assets/architectureWorker.js": 2741,
@@ -25,6 +25,8 @@
    "assets/benchmark.js": 3166,
    "assets/buildings-manifest.json.pack": 242000,
    "assets/buildings.bin.pack": 2107462,
+   "assets/collegiale-blend.mesh.bin": 159000,
+   "assets/courtObjects.js": 10900,
    "assets/distant-heights.bin.pack": 1717329,
    "assets/distant-water-mask.bin.pack": 728,
    "assets/district.json.pack": 8852,
@@ -35,8 +37,9 @@
    "assets/hill.json.pack": 6721,
    "assets/historic-surfaces.json.pack": 2559,
    "assets/hochberg-gabd.jpg": 1262489,
+   "assets/hochberg-terraces.mesh.json": 187000,
+   "assets/index.js": 1840000,
    "assets/index.css": 22800,
-   "assets/index.js": 1770000,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/landmarks.json.pack": 89000,
    "assets/qwantani_night_puresky_2k.hdr": 5570435,
@@ -87,8 +90,8 @@
    "data/vauseyon.json": 189621,
    "data/vauseyon.webp": 920489,
    "data/vegetation.json": 1830000,
-   "index.html": 7606,
-   "map-source.json": 16100000,
+   "index.html": 7250,
+   "map-source.json": 16400000,
    "phone/assets/hochberg-gabd.webp": 167444,
    "phone/data/bellevaux.webp": 316819,
    "phone/data/centre.webp": 179372,
@@ -117,19 +120,20 @@
    "places/ville.webp": 28200,
    "share.jpg": 199077,
    "whats-new.html": 4140,
-   "whats-new.json": 34300,
+   "whats-new.json": 38200,
    "(total)": 107000000
   },
   "gzip": {
    "assets/architectureWorker.js": 1446,
    "assets/benchmark.js": 1685,
+   "assets/courtObjects.js": 5200,
+   "assets/index.js": 660000,
    "assets/index.css": 5600,
-   "assets/index.js": 640000,
    "assets/residents.js": 16300,
    "assets/terrainWorker.js": 28200,
    "assets/trains.js": 2580,
    "credits.html": 6400,
-   "index.html": 3300,
+   "index.html": 3080,
    "whats-new.html": 2120
   },
   "pixels": {
@@ -277,6 +281,7 @@
     "assets/bellevaux.json.pack",
     "assets/buildings-manifest.json.pack",
     "assets/buildings.bin.pack",
+    "assets/collegiale-blend.mesh.bin",
     "assets/distant-heights.bin.pack",
     "assets/distant-water-mask.bin.pack",
     "assets/district.json.pack",
@@ -285,8 +290,9 @@
     "assets/hill.json.pack",
     "assets/historic-surfaces.json.pack",
     "assets/hochberg-gabd.jpg",
-    "assets/index.js",
+    "assets/hochberg-terraces.mesh.json",
     "assets/index.css",
+    "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
     "assets/roulant.json.pack",
@@ -299,6 +305,7 @@
     "data/REGIONAL_CREDITS.txt",
     "data/bellevaux.webp",
     "data/centre.jpg",
+    "data/courtyards.png",
     "data/distant-terrain.json",
     "data/evole.webp",
     "data/gare.jpg",
@@ -314,8 +321,8 @@
     "index.html"
    ],
    "limits": {
-    "files": 42,
-    "bytes": 47000000
+    "files": 45,
+    "bytes": 46200000
    }
   },
   "phone": {
@@ -324,6 +331,8 @@
     "assets/bellevaux.json.pack",
     "assets/buildings-manifest.json.pack",
     "assets/buildings.bin.pack",
+    "assets/collegiale-blend.mesh.bin",
+    "assets/courtObjects.js",
     "assets/distant-heights.bin.pack",
     "assets/distant-water-mask.bin.pack",
     "assets/district.json.pack",
@@ -332,8 +341,9 @@
     "assets/hill-heights.bin.pack",
     "assets/hill.json.pack",
     "assets/historic-surfaces.json.pack",
-    "assets/index.js",
+    "assets/hochberg-terraces.mesh.json",
     "assets/index.css",
+    "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
     "assets/residents.js",
@@ -366,8 +376,8 @@
     "phone/data/vauseyon.webp"
    ],
    "limits": {
-    "files": 45,
-    "bytes": 23400000
+    "files": 48,
+    "bytes": 23800000
    }
   }
  },
@@ -386,42 +396,60 @@
  "render": {
   "desktop": {
    "lake": {
-    "drawCalls": 980,
+    "drawCalls": 1020,
     "triangles": 12345000,
-    "geometries": 395,
+    "geometries": 410,
     "textures": 76,
-    "programs": 78,
-    "geometryBytes": 385000000,
-    "texturePixels": 110000000
+    "programs": 98,
+    "geometryBytes": 368608448,
+    "texturePixels": 104883548
    },
    "panorama": {
     "drawCalls": 1461,
     "triangles": 15571695,
     "geometries": 633,
     "textures": 95,
-    "programs": 90,
+    "programs": 110,
+    "geometryBytes": 368597906,
+    "texturePixels": 104883548
+   },
+   "pury": {
+    "drawCalls": 840,
+    "triangles": 11400000,
+    "geometries": 700,
+    "textures": 100,
+    "programs": 112,
     "geometryBytes": 385000000,
-    "texturePixels": 110000000
+    "texturePixels": 106000000
    }
   },
   "phone": {
    "lake": {
-    "drawCalls": 330,
+    "drawCalls": 370,
     "triangles": 6800000,
-    "geometries": 156,
+    "geometries": 172,
     "textures": 60,
-    "programs": 74,
+    "programs": 92,
     "geometryBytes": 224000000,
-    "texturePixels": 51000000
+    "texturePixels": 49000000
    },
    "panorama": {
-    "drawCalls": 550,
-    "triangles": 6400000,
-    "geometries": 264,
+    "drawCalls": 600,
+    "triangles": 6500000,
+    "geometries": 285,
     "textures": 70,
-    "programs": 80,
+    "programs": 98,
     "geometryBytes": 224000000,
-    "texturePixels": 51000000
+    "texturePixels": 49000000
+   },
+   "pury": {
+    "drawCalls": 380,
+    "triangles": 6000000,
+    "geometries": 320,
+    "textures": 70,
+    "programs": 98,
+    "geometryBytes": 245000000,
+    "texturePixels": 50000000
    }
   }
  }

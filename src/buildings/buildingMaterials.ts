@@ -1,4 +1,6 @@
+import {patina} from '../rendering/patina';
 import * as THREE from 'three';
+import {litGround} from '../rendering/cityLight';
 import {glazing} from './glazing';
 import {centreImagery, cityPhoto} from '../ground/centreImagery';
 import {donjonOpening} from '../roads/donjonPass';
@@ -75,6 +77,7 @@ vec4 cityMasks(vec2 cell, float seed) {
 
 const wallColor = `
 vec3 glow=vec3(0.);
+float coating=1.;
 float skyAccess=1.;
 float paneAccess=1.;
 vec3 wallN = normalize(vCityNormal);
@@ -134,7 +137,8 @@ if(vBuilding.z< -1.5){
    vec2 seam=abs(fract(course+.5)-.5);
    vec2 mortar=1.-smoothstep(vec2(.008),vec2(.028)+fwidth(course)*.58,seam);
    float block=cityHash(floor(course)+id);
-   float relief=1.+(block-.5)*.092-.23*max(mortar.x*.69,mortar.y);
+   float relief=1.+(block-.5)*.147-.28*max(mortar.x*.69,mortar.y);
+   relief+=.062*sin(38.*course.y+block*8.+sin(5.*course.x))*(1.-smoothstep(.03,.1,fwidth(row)));
    float trimBand=1.-smoothstep(.011,.028+fwidth(vFacade.y),abs(vFacade.y-1.));
    float drip=1.-smoothstep(.009,.033+fwidth(vFacade.y),abs(vFacade.y-.957));
    vec3 ashlar=mix(stone,vec3(.525,.461,.369),.38);
@@ -260,6 +264,7 @@ if(vBuilding.z< -1.5){
   float cornice = 1. - smoothstep(.015, .015 + aa.y, abs(fract(cell.y) - .985));
   float upperFloors = step(1., cell.y);
   rgb *= 1. - cornice * upperFloors * masks.w * .19;
+  coating=1.-masks.x*masks.w;
   diffuseColor.rgb=rgb;
 }
 `;
@@ -292,7 +297,7 @@ if(vBuilding.z>=0. && fract(vBuilding.z*21.)>.46){
  tail=.14*across*across*clay*(1.-smoothstep(.08,.42,max(aa.x,aa.y)));
 }
 float lip=1.-smoothstep(.014,.035+aa.y,abs(f.y-.096-tail));
-diffuseColor.rgb *= 1. + ((variation - .5) * .238 - min(1., joint) * .234 + overlap*clay+.125*lip) * detail*pitch;
+diffuseColor.rgb *= 1. + ((variation - .5) * .327 - min(1., joint) * .314 + overlap*clay+.125*lip) * detail*pitch;
 if(vBuilding.z>=0.){
  float wash=fract(vBuilding.z*59.7);
  // Flat roofs have broad strips of membrane with overlapping seams.
@@ -308,7 +313,10 @@ if(vBuilding.z>=0.){
  // Runs follow roof slope.
  float run=dot(vCityPos,rowAxis)*1.26+wash*31.;
  float stain=mix(cityHash(vec2(floor(run),wash)),cityHash(vec2(floor(run)+1.,wash)),smoothstep(0.,1.,fract(run)));
- diffuseColor.rgb*=1.+(stain-.5)*.27*pitch*(1.-smoothstep(.6,2.,aa.x));
+ float weather=pitch*(1.-smoothstep(.6,2.,aa.x));
+ diffuseColor.rgb*=1.+(stain-.5)*.32*weather;
+ float moss=smoothstep(.61,.92,stain+.18*(variation-.5)*detail);
+ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.64,.88,.65),weather*moss*clay);
  diffuseColor.rgb*=mix(vec3(.92,.956,1.04),vec3(1.08,.958,.854),wash);
  diffuseColor.rgb*=mix(vec3(1.),vec3(1.088,.94,.84),clay*pitch);
 }
@@ -424,7 +432,7 @@ if(vBuilding.z<0.&&vBuilding.z> -1.5){
     `
        #include <normal_fragment_maps>
        if(vBuilding.z>=0.){
-        vec3 ripple=.112*rowAxis*sin(f.x*6.283)*clay+.092*slopeAxis*(lip-.14);
+        vec3 ripple=.164*rowAxis*sin(f.x*6.283)*clay+.128*slopeAxis*(lip-.14);
         normal=normalize(normal+mat3(viewMatrix)*ripple*pitch*detail);
        }`
    );
@@ -476,6 +484,8 @@ if(vBuilding.z< -6.5&&vBuilding.z> -7.5){
 totalEmissiveRadiance+=glow;`
    );
   }
+  patina(shader, 'vCityPos', roof ? '1.' : 'coating');
  };
+ if (!roof) litGround(material, 'wall');
  return material;
 }

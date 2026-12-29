@@ -1,3 +1,4 @@
+import {terraceHeight} from './terraceHeight.ts';
 import type {TerrainGrid} from '../data/geography';
 import {keepArray} from '../rendering/releaseCopies';
 import {stripHeight} from './funicularHill.ts';
@@ -200,6 +201,8 @@ export class CameraGround {
  }
 
  height(x: number, z: number) {
+  const terrace = terraceHeight(x, z);
+  if (terrace !== undefined) return terrace;
   // Grids that can cover the point, finest first.
   const grids = this.squares[place(x) + place(z) * span] ?? [];
   for (let i = 0; i < grids.length; i++) {

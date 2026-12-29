@@ -1,3 +1,4 @@
+import {litGround} from '../rendering/cityLight';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from 'three';
 
@@ -139,6 +140,7 @@ function suit(pose: T.Matrix4[], map: T.Texture | null, wet: boolean, mood: T.Ve
      'vec3 local=position;local.y+=dot(mood,expression);vec3 transformed=(bend*vec4(local,1.)).xyz;'
     );
  };
+ if (!wet) litGround(mat, 'person');
  return mat;
 }
 // Garments follow the torso. Bags use the same local frame as the game rig.
@@ -326,4 +328,56 @@ export function person(
   if (bag) bag.matrix.copy(pose[0]);
  }
  return {bag, palette: outfit.palette, mesh, joints, height, variants, pose, updatePose, model, mood, style: i};
+}
+
+const foot = new T.Vector3(),
+ other = new T.Vector3();
+export function plant(actor: ReturnType<typeof person>, floor: (x: number, z: number) => number, falling = false) {
+ const {mesh, pose, model} = actor;
+ const {position, skinWeight, skinIndex} = model.geometry.attributes;
+ // Solve absolute height, even when replanting an already positioned mesh.
+ mesh.updateMatrix();
+ const origin = mesh.matrix.elements[13];
+ let y = -Infinity;
+ const limit = falling ? floor(mesh.position.x, mesh.position.z) + 0.4 : Infinity;
+ const samples = falling ? model.levels[0].ids : model.soles[actor.variants.indexOf(mesh.geometry)];
+ for (const i of samples) {
+  foot.fromBufferAttribute(position, i);
+  other.copy(foot).applyMatrix4(pose[skinIndex.getY(i)]);
+  foot
+   .applyMatrix4(pose[skinIndex.getX(i)])
+   .lerp(other, 1 - skinWeight.getX(i))
+   .applyMatrix4(mesh.matrix);
+  foot.y -= origin;
+  if (y + foot.y < limit) y = Math.max(y, floor(foot.x, foot.z) - foot.y);
+ }
+ return y + 0.009;
+}
+
+// A slot only reserves a draw and a ground contact. The route ID owns
+// the appearance, so recycling a slot cannot give someone a new outfit.
+export function casting(library: ReturnType<typeof models>, group: T.Group) {
+ const slots: ReturnType<typeof person>[] = [];
+ const outfits = new Map<number, ReturnType<typeof wardrobe>>();
+ function assign(slot: number, id: number) {
+  const style = id % 96,
+   body = (style * 5 + Math.floor(style / 12) * 7) % 12;
+  const previous = slots[slot];
+  if (previous?.style === style) return previous;
+  if (previous) {
+   group.remove(previous.mesh);
+   previous.mesh.material.dispose();
+  }
+  const model = library[body];
+  let outfit = outfits.get(style);
+  if (!outfit) {
+   outfit = wardrobe(model, style, false);
+   outfits.set(style, outfit);
+  }
+  const actor = person(model, style, false, outfit);
+  slots[slot] = actor;
+  group.add(actor.mesh);
+  return actor;
+ }
+ return {slots, assign};
 }

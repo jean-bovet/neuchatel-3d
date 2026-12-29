@@ -7,6 +7,7 @@ import type {CameraGround} from '../ground/cameraGround';
 import {RoofMap} from '../ground/roofMap';
 import type {Geography} from '../data/geography';
 import {createLandmarks} from './landmarks';
+import {loadCollegialeBlend} from './collegialeBlend';
 import {dressHouses, type District} from '../ground/district';
 import type {BuildingManifest, LandmarkRecord, MeshRange} from './buildingTypes';
 import {buildingNight} from '../rendering/evening';
@@ -70,7 +71,10 @@ export async function buildingData() {
     if (!r.ok) throw Error('Measured building geometry missing');
     return r.arrayBuffer();
    }),
-   cityJson<{landmarks: LandmarkRecord[]}>('/data/landmarks.json')
+   cityJson<{landmarks: LandmarkRecord[]}>('/data/landmarks.json').then(async data => {
+    await loadCollegialeBlend();
+    return data;
+   })
   ]
  );
  return {data, buffer, landmarkData};

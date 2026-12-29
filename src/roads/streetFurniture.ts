@@ -101,6 +101,7 @@ export function streetFurniture(g: Geography, ground: CameraGround, roads: T.Obj
     k.add(cylinder(3), [0, 2.49, 0.1], 0xfff9ea, 'solid', [0.36, 0.018, 0.36], face);
    });
   }
+  (g.furniture ??= []).push(...k.seats, ...k.lamps, ...(site.posts ?? []));
   const group = k.build('Street furniture · ' + site.name, lampsOn, finishes);
   const bounds = new T.Box3().setFromObject(group);
   roads.add(group);

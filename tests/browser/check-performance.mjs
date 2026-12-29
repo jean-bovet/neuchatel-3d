@@ -21,7 +21,9 @@ const devices = {
  desktop: {viewport: {width: 1440, height: 900}, deviceScaleFactor: 1},
  phone: {hasTouch: true, viewport: {width: 375, height: 812}, deviceScaleFactor: 2}
 };
-const views = ['lake', 'panorama'];
+// Place Pury stands for the centre: the camera is inside a patch of planted
+// street trees and among the landmarks, which the two distant views are not.
+const views = ['lake', 'panorama', 'pury'];
 const origin = 'http://127.0.0.1:4179';
 const server = await preview({preview: {host: '127.0.0.1', port: 4179, strictPort: true}});
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu', '--enable-precise-memory-info']});
@@ -91,9 +93,13 @@ try {
   const pilot = await page.evaluate(() => {
    const {roads, terrain, water} = neuchatel.layers;
    const hill = terrain.getObjectByName('Hill relief').material.map;
+   // At the distant lake view the Collège Latin lawn must already be resident.
+   const {data, width} = terrain.userData.groundCover.image;
+   const lawn = 2 * (481 * width + 497) + 1;
    const junction = roads.getObjectByName('Pierre-à-Mazel').material;
    return [
     water.getRenderTarget().samples,
+    [data[lawn], data[lawn + 2 * 600 * width]],
     ...[terrain.userData.groundCover, hill, junction.map, junction.roadTint].map(t => [
      t.format,
      t.type,
@@ -106,7 +112,8 @@ try {
   const scale = device === 'phone' ? 0.5 : 1;
   assert.deepEqual(pilot, [
    0,
-   [RedFormat, UnsignedByteType, false, 2000, 1340],
+   [255, 128],
+   [RGFormat, UnsignedByteType, false, 2000, 1340],
    [RedFormat, UnsignedByteType, false, 3136, 2176],
    [RGFormat, UnsignedByteType, true, 2400 * scale, 1920 * scale],
    [RGFormat, UnsignedByteType, true, 1200 * scale, 960 * scale]
@@ -177,7 +184,6 @@ try {
     keep(scene.environment);
     keep(scene.background);
     keep(neuchatel.layers.terrain.userData.groundCover);
-    keep(neuchatel.layers.terrain.userData.courtyards.value);
     let geometryBytes = 0,
      texturePixels = 0;
     for (const buffer of buffers)

@@ -30,7 +30,7 @@ export const monumentViews = {
  landing: {position: [-189, 37.4, -117], target: [-199, 38.6, -137], fov: 50},
  bend: {position: [-128, 45, -148], target: [-129, 39, -161], fov: 57},
  cour: {position: [-114, 50, -201], target: [-126, 44, -210], fov: 56},
- hochberg: {position: [-90, 43.25, -154], target: [-98.6, 44.35, -177], fov: 35},
+ hochberg: {position: [-74, 52, -143], target: [-99, 40.2, -175], fov: 48},
  collegiale: {position: [-151, 70, -101], target: [-169, 61, -175], fov: 46},
  portal: {position: [-214, 50, -141], target: [-192, 51, -162], fov: 48},
  chateau: {position: [-65, 69, -126], target: [-122, 48, -198], fov: 39},

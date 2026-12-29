@@ -1,3 +1,4 @@
+import {patina} from '../../rendering/patina';
 import * as T from 'three';
 import {treeRandom} from '../../ground/planting';
 import {glazing} from '../../buildings/glazing';
@@ -48,6 +49,7 @@ export class Kit {
  details: T.Object3D[] = [];
  trees: number[][] = [];
  lamps: XY[] = [];
+ seats: number[][] = [];
  ground?: Kit;
  close?: Kit;
  fine(draw: (local: Kit) => void) {
@@ -77,6 +79,8 @@ export class Kit {
  ) {
   if (!prepared) return;
   this.trees = prepared.trees;
+  this.seats = prepared.seats ?? [];
+  this.lamps = prepared.lamps;
   for (const [x, z] of prepared.lamps) registerLamp(x, z);
   if (prepared.close) this.close = new Kit(g, prepared.close);
   if (prepared.ground) this.ground = new Kit(g, prepared.ground);
@@ -162,7 +166,7 @@ export class Kit {
  lamp(x: number, y: number, z: number, h = 3.5) {
   const point = new V(x, y, z).applyMatrix4(this.basis);
   registerLamp(point.x, point.z);
-  if (import.meta.env.SSR) this.lamps.push([point.x, point.z]);
+  this.lamps.push([point.x, point.z]);
   this.post([x, y + h / 2, z], 0.074, 0.044, h, iron, 7);
   this.post([x, y + 0.26, z], 0.16, 0.105, 0.53, iron, 8);
   this.post([x, y + h + 0.21, z], 0.136, 0.23, 0.48, 0xffe7bb, 6, 'lamp');
@@ -171,6 +175,9 @@ export class Kit {
  }
  bench(x: number, y: number, z: number, yaw: number) {
   this.at([x, y, z], yaw, () => {
+   const a = new V(-0.96, 0, 0).applyMatrix4(this.basis),
+    b = new V(0.96, 0, 0).applyMatrix4(this.basis);
+   this.seats.push([a.x, a.z, b.x, b.z, a.y + 0.522]);
    for (const s of [-0.7, 0.7]) {
     for (const t of [-0.2, 0.2]) this.box([s, 0.21, t], [0.075, 0.55, 0.07], iron);
     this.bar([s, 0.4, -0.21], [s, 0.98, -0.32], 0.034, iron);
@@ -219,9 +226,9 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
  material.shadowSide = T.BackSide;
  // Kinds that differ only by the colour of their dusk light share a shader:
  // the colour is passed in.
- const family = glazed ? 'glazed' : kind === 'asphalt' ? kind : 'plain';
+ const family = glazed ? 'glazed' : kind === 'leaves' || kind === 'asphalt' ? kind : 'plain';
  material.customProgramCacheKey = () => 'place-' + family + paving + limestone;
- const glow = kind === 'lamp' ? [4, 2.14, 0.65] : kind === 'pane' ? [0.63, 0.35, 0.15] : undefined;
+ const glow = kind === 'lamp' ? [4.65, 2.59, 1.02] : kind === 'pane' ? [0.57, 0.324, 0.169] : undefined;
  material.onBeforeCompile = s => {
   s.uniforms.uDusk = night;
   // Light of its own, and light tinted by its surface.
@@ -235,7 +242,11 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
    'varying vec3 vPlace;\n' +
    s.vertexShader.replace(
     '#include <begin_vertex>',
-    '#include <begin_vertex>\nvPlace=' + (glazed ? '(modelMatrix*vec4(position,1.)).xyz' : 'position') + ';'
+    '#include <begin_vertex>\nvPlace=' +
+     (glazed
+      ? '(modelMatrix*vec4(position,1.)).xyz;'
+      : // Instances of a shared shape keep the surface detail of their own spot.
+        'position;\n#ifdef USE_INSTANCING\nvPlace=(instanceMatrix*vec4(position,1.)).xyz;\n#endif')
    );
   if (limestone)
    s.fragmentShader = s.fragmentShader.replace(
@@ -254,7 +265,7 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
      float pores=fract(sin(dot(floor(p*39.),vec3(37.2,93.4,12.6)))*43758.545);
      float stone=smoothstep(.08,.28,diffuseColor.r-diffuseColor.b);
      float visible=1.-smoothstep(.07,.34,length(aa));
-     diffuseColor.rgb*=1.+stone*(visible*((block-.5)*.095-.19*(1.-bed.x*bed.y))
+     diffuseColor.rgb*=1.+stone*(visible*((block-.5)*.135-.24*(1.-bed.x*bed.y)+.036*sin(wall.y*28.+block*3.+sin(wall.x*6.)))
       +.19*(pores-.5)*(1.-smoothstep(.012,.045,length(fwidth(p))))-.035);
     `
    );
@@ -308,7 +319,7 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
    s.fragmentShader.replace(
     '#include <emissivemap_fragment>',
     `#include <emissivemap_fragment>
-      totalEmissiveRadiance+=uDusk*uGlow+uDusk*diffuseColor.rgb*uTint;
+      totalEmissiveRadiance+=uDusk*uGlow+uDusk*diffuseColor.rgb*uTint*(.72+.45*max(0.,inverseTransformDirection(normal,viewMatrix).y));
     `
    );
   if (glazed)
@@ -317,6 +328,7 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
     `#include <emissivemap_fragment>
       totalEmissiveRadiance+=windowSky(vPlace,inverseTransformDirection(normal,viewMatrix),uDusk);`
    );
+  if (!glazed && !paving && kind !== 'asphalt') patina(s, 'vPlace', '1.', kind === 'leaves');
  };
  if (kind === 'asphalt') crossingUniform(material);
  if (paving) litGround(material);

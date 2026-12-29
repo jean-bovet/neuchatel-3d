@@ -47,7 +47,7 @@ import {CameraGround, tunnelFloor} from './ground/cameraGround';
 import {createFarel} from './places/farel';
 import {createVegetation, foliageTime} from './ground/vegetation';
 import {fountainTime} from './places/shared/fountain';
-import {setSeason} from './ground/season';
+import {seasonAppearance, autumnLeaves, defaultDate, seasonalSurface, setSeason, snowfall} from './ground/season';
 import {createActivity} from './moving/activity';
 import {steamer} from './moving/steamer';
 import {funicular, clearFunicular} from './moving/funicular';
@@ -113,6 +113,9 @@ controls.target.fromArray(opening.target);
 const sky = new Sky();
 sky.scale.setScalar(90000);
 scene.add(sky);
+const snow = snowfall();
+let fallingLeaves: ReturnType<typeof autumnLeaves> | undefined;
+scene.add(snow);
 const skyU = sky.material.uniforms;
 skyU.turbidity.value = 3;
 skyU.rayleigh.value = 1.5;
@@ -134,6 +137,8 @@ const pipeline = createRenderPipeline(renderer, scene, camera, {
   water,
   sky,
   photoSky.mesh,
+  snow,
+  ...(fallingLeaves ? [fallingLeaves] : []),
   ...(layers.distant ? [layers.distant] : []),
   ...(layers.vegetation ? layers.vegetation.children.filter(c => c.userData.excludeFromAO) : [])
  ]
@@ -169,6 +174,20 @@ const {updateSun, updateShadowExtent} = createDaylight({
 });
 timeInput.oninput = updateSun;
 dateInput.onchange = updateSun;
+const seasonSelect = document.querySelector<HTMLSelectElement>('#season')!;
+document.querySelector<HTMLButtonElement>('#season-toggle')!.onclick = () => {
+ seasonSelect.selectedIndex = (seasonSelect.selectedIndex + 1) % 4;
+ seasonSelect.dispatchEvent(new Event('change'));
+};
+seasonSelect.onchange = event => {
+ const season = (event.currentTarget as HTMLSelectElement).value;
+ const dates: Record<string, string> = {spring: '04-20', summer: '06-21', autumn: '10-23', winter: '01-15'};
+ dateInput.value = (dateInput.value.slice(0, 4) || '2026') + '-' + dates[season];
+ weather.value = season === 'winter' ? 'overcast' : 'clear';
+ timeInput.value = '13';
+ updateSun();
+ wake();
+};
 weather.onchange = updateSun;
 updateSun();
 const ground = new CameraGround();
@@ -226,6 +245,7 @@ async function init() {
   const stationRoad = terreaux(geography);
   const ecluseRoad = ecluse(geography);
   const bayRoad = godetSurface(geography);
+  geography.furniture = [];
   const roadNetwork = createRoads(pavingPlan(geography), ground);
   keepArray(roadNetwork.geometry.attributes.position.array);
   keepArray(roadNetwork.geometry.index!.array);
@@ -247,11 +267,16 @@ async function init() {
   // Link water, terrain and street programs while the CPU builds the city.
   // If the sky is still loading, avoid preparing a second lighting variant.
   // Phones hide most street detail in the first view: prepare the ground only.
+  // Mark the seasonal surfaces first: a material changed afterwards would
+  // be compiled a second time.
+  seasonalSurface(landscape, true);
+  seasonalSurface(layers.roads, true);
   if (scene.environment && !renderer.getContext().isContextLost())
    pipeline.prewarm(phone ? [landscape] : Object.values(layers));
   await stage('Preparing buildings and landmarks', 'buildings');
   const buildings = loadBuildings(district, geography, measured, ground);
   layers.buildings = buildings.group;
+  seasonalSurface(layers.buildings);
   // Link the measured city's programs while the CPU assembles the places. The
   // sky often arrives too late for the ground's to be queued above.
   camera.lookAt(controls.target);
@@ -268,6 +293,8 @@ async function init() {
    prepared,
    () => {
     // Places come and go near the camera. Mark them before their first frame.
+    seasonalSurface(layers.buildings);
+    seasonalSurface(layers.roads, true);
     releaseArraysAfterUpload(layers.buildings);
     releaseArraysAfterUpload(layers.roads);
     pipeline.sceneChanged();
@@ -321,7 +348,7 @@ async function init() {
   performance.measure('city-finishing', {start: finishingStart});
   await stage('Planting trees and vineyards', 'trees');
   clearFunicular(plants.survey);
-  const vegetation = createVegetation(geography, plants, measured.data, ground);
+  const vegetation = createVegetation(geography, plants, measured.data, ground, district.trees);
   layers.vegetation = vegetation;
   layers.vegetation.add(vineyards(geography, plants.vineyards, buildingNight, ground));
   const crops = fieldRows(geography, plants, measured.data.buildings, ground);
@@ -339,11 +366,14 @@ async function init() {
    }
    fittings(camera, maximum, moving, tourInput.checked ? '' : transition?.name, inMotion);
   };
+  seasonalSurface(layers.roads, true);
+  seasonalSurface(layers.buildings);
+  seasonalSurface(layers.vegetation);
   setSeason(layers.vegetation, dateInput.value);
   await stage('Adding lights and street details', 'lights');
   // Retain only the paving needed by walkers after the first GPU upload.
   layers.roads.traverse(o => {
-   if (o instanceof THREE.Mesh && /^(seyon|moulins|tresor|croix|puryest) paving solid$/.test(o.name)) {
+   if (o instanceof THREE.Mesh && / paving (solid|asphalt)$/.test(o.name)) {
     keepArray(o.geometry.attributes.position.array);
     if (o.geometry.index) keepArray(o.geometry.index.array);
    }
@@ -354,7 +384,8 @@ async function init() {
    layers.roads,
    wake,
    new Float32Array(measured.buffer, walls.offset, walls.count),
-   camera
+   camera,
+   detail.support
   );
   layers.activity = activity.group;
   cableCar = funicular(geography, layers.roads, layers.activity);
@@ -403,6 +434,7 @@ async function init() {
   void regionalTerrain
    .then(terrain => {
     layers.distant = terrain;
+    seasonalSurface(terrain, true);
     terrain.visible = document.querySelector<HTMLInputElement>('[data-layer="terrain"]')!.checked;
     releaseArraysAfterUpload(terrain);
     scene.add(terrain);
@@ -666,7 +698,7 @@ const currentView = () => ({
  position: camera.position.toArray(),
  target: controls.target.toArray(),
  fov: camera.fov,
- date: dateInput.value || '2026-06-21',
+ date: dateInput.value || defaultDate,
  hour: +timeInput.value,
  weather: weather.value
 });
@@ -1131,7 +1163,7 @@ function animate(now: number) {
  const scripted = !!transition || tourInput.checked;
  if (transition) {
   const f = THREE.MathUtils.clamp((now - transition.start) / 2200, 0, 1),
-   s = f * f * (3 - 2 * f);
+   s = transition.returnAngles ? f * f * (3 - 2 * f) : f * f * f * (10 + f * (6 * f - 15));
   camera.position.lerpVectors(transition.from, transition.to, s);
   camera.position.y += 4 * s * (1 - s) * transition.arc;
   if (transition.returnAngles && f < 1) {
@@ -1231,6 +1263,24 @@ function animate(now: number) {
  );
  lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
  treesOn.value = layers.vegetation?.visible ? 1 : 0;
+ // Snow and leaves fall with Live activity. Without it they hang in the air,
+ // like the lake and the trees, and the viewer comes to rest.
+ const falling = live.checked ? dt : 0;
+ snow.update(camera, falling);
+ // Allocate the citywide leaf buffers only when the season first needs them.
+ if (
+  !fallingLeaves &&
+  layers.vegetation?.visible &&
+  layers.vegetation.userData.leafEmitters &&
+  seasonAppearance.value.y > 0.22 &&
+  seasonAppearance.value.z < 0.73
+ ) {
+  fallingLeaves = autumnLeaves(layers.vegetation);
+  scene.add(fallingLeaves);
+  // The ambient-occlusion pass caches the list of objects it leaves out.
+  pipeline.sceneChanged();
+ }
+ fallingLeaves?.update(camera, falling, layers.vegetation?.visible);
  if (firstFrame) firstDrawFrame();
  const movingFrame = renderCity(now, scripted, requested);
  frames++;

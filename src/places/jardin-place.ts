@@ -4,12 +4,24 @@ import {Kit, type Place, type XY, cream} from './shared/kit';
 import {walk, strip} from './shared/ground';
 import {lawn, paths, trees, rows, benches, beds, pond} from './jardinData';
 import {fountainWater} from './shared/fountain';
+import {gardenFlower} from '../ground/plantDetails';
+import {winterBare} from '../ground/season';
 
-export function surface(k: Kit, ring: XY[], lift: number, tone: number, flowers = false, grass = ring === lawn) {
+export function surface(
+ k: Kit,
+ ring: XY[],
+ lift: number,
+ tone: number,
+ flowers = false,
+ grass = ring === lawn,
+ instanced = false
+) {
  const points = ring.map(([x, z]) => new T.Vector2(x, z));
  const coords: number[] = [],
   colors: number[] = [];
  const base = new T.Color(tone);
+ const blooms = flowers ? [gardenFlower(1, tone), gardenFlower(2, tone), gardenFlower(0, 0xffdf9c)] : [];
+ const placements = blooms.map(() => [] as T.Matrix4[]);
  function triangle(a: T.Vector2, b: T.Vector2, c: T.Vector2) {
   const ab = a.distanceToSquared(b),
    bc = b.distanceToSquared(c),
@@ -37,33 +49,64 @@ export function surface(k: Kit, ring: XY[], lift: number, tone: number, flowers 
     .clone()
     .lerp(b, k.random())
     .lerp(c, 1 - Math.sqrt(k.random()));
-   const color = k.random() < 0.7 ? tone : 0xffc46d;
+   const type = k.random() < 0.7 ? Math.floor(k.random() * 2) : 2;
    const y = k.height(p.x, p.y) + lift;
-   k.add(new T.IcosahedronGeometry(0.36).scale(1, 0.68, 1), [p.x, y + 0.1, p.y], 0x526b32, 'leaves');
    for (let n = 0; n < 3; n++) {
     const a = p.x + p.y + n * 2.094;
+    const scale = 0.86 + 0.33 * Math.sin(a * 3.41) ** 2;
+    if (instanced) {
+     placements[type].push(
+      new T.Matrix4()
+       .makeRotationY(a)
+       .scale(new T.Vector3(scale, scale, scale))
+       .setPosition(p.x + 0.16 * Math.cos(a), y, p.y + 0.16 * Math.sin(a))
+     );
+     continue;
+    }
     k.add(
-     new T.IcosahedronGeometry(0.137).scale(1, 0.81, 1),
-     [p.x + 0.16 * Math.cos(a), y + 0.306 + 0.058 * Math.sin(a * 2), p.y + 0.16 * Math.sin(a)],
-     color,
-     'leaves'
+     blooms[type],
+     [p.x + 0.16 * Math.cos(a), y, p.y + 0.16 * Math.sin(a)],
+     0xffffff,
+     'solid',
+     [scale, scale, scale],
+     new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), a)
     );
    }
   }
  }
  for (const [i, j, m] of T.ShapeUtils.triangulateShape(points, [])) triangle(points[i], points[m], points[j]);
+ if (instanced) {
+  const lod = new T.LOD(),
+   detail = new T.Group();
+  const centre = new T.Box3()
+   .setFromPoints(placements.flat().map(m => new T.Vector3().setFromMatrixPosition(m)))
+   .getCenter(new T.Vector3());
+  const mat = new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide});
+  placements.forEach((matrices, i) => {
+   if (!matrices.length) return;
+   const mesh = new T.InstancedMesh(blooms[i], mat, matrices.length);
+   matrices.forEach((m, j) => mesh.setMatrixAt(j, m));
+   mesh.position.copy(centre).negate();
+   // The level of detail switches the group: the season switches each bed.
+   detail.add(winterBare(mesh));
+  });
+  lod.addLevel(detail, 0);
+  lod.addLevel(new T.Group(), 165);
+  k.attach(lod, [centre.x, centre.y, centre.z]);
+ }
  const geo = new T.BufferGeometry();
  geo.setAttribute('position', new T.Float32BufferAttribute(coords, 3));
  geo.computeVertexNormals();
  if (colors.length) geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
- k.pavement.add(geo, [0, 0, 0], flowers ? 0x66573d : tone, 'asphalt');
+ k.pavement.add(geo, [0, 0, 0], flowers && !instanced ? 0x66573d : tone, 'asphalt');
 }
 
 export const place: Place = {draw: jardin, live: true};
 function jardin(k: Kit) {
  surface(k, lawn, 0.144, 0x758f45);
  for (const [i, path] of paths.entries()) walk(k, path, i === 0 ? 4.65 : 3.25, 0xc7bda8, 0.245 + i * 0.003);
- for (const [i, bed] of beds.entries()) surface(k, bed, 0.32, [0xc93b55, 0xea6940, 0xe7b487, 0xb5517a][i % 4], true);
+ for (const [i, bed] of beds.entries())
+  surface(k, bed, 0.32, [0xc93b55, 0xea6940, 0xe7b487, 0xb5517a][i % 4], true, false, true);
  for (const [x, z] of benches) k.bench(x, k.height(x, z) + 0.22, z, 0.72);
  for (const [x, z] of trees) k.tree(x, z, 3.35, 1.4);
  for (const [a, b, seed] of rows) {

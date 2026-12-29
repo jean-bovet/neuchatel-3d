@@ -9,6 +9,7 @@ export function buildPage() {
  document.querySelector('#app')!.innerHTML =
   `<header class="panel"><p>${t('Switzerland · 46.99° N / 6.93° E')}</p><h1>Neuchâtel</h1></header>
 <div class="top-actions">
+ <button id="season-toggle" aria-label="${t('Season')}" title="${t('Season')}">☀️</button>
  <button id="feedback" aria-label="${t('Send feedback')}" title="${t('Send feedback')}" aria-haspopup="dialog">${feedbackIcon}</button>
  <button id="photo" aria-label="${t('Share')}" title="${t('Share')}" aria-controls="photo-menu" aria-expanded="false">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>
@@ -21,7 +22,8 @@ export function buildPage() {
 <div id="restore-hint" role="status" hidden></div>
 <select id="landmark" hidden><option value=""></option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">${t('Railway station')}</option></select>
 <aside class="settings panel hidden" id="settings-panel"><div role="tablist" aria-label="${t('Settings')}">${['Scene', 'Graphics', 'Performance'].map((name, i) => `<button type="button" role="tab" id="tab-${name.toLowerCase()}" aria-controls="${i < 2 ? 'pane-' : ''}${name.toLowerCase()}" aria-selected="${!i}">${t(name)}</button>`).join('')}</div>
-<section id="pane-scene" role="tabpanel" aria-labelledby="tab-scene"><label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label>
+<section id="pane-scene" role="tabpanel" aria-labelledby="tab-scene"><label>${t('Season')}<select id="season"><option value="spring">${t('Spring')}</option><option value="summer" selected>${t('Summer')}</option><option value="autumn">${t('Autumn')}</option><option value="winter">${t('Winter')}</option></select></label>
+<label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label>
 <label>${t('Navigation')}<select id="navigation"><option value="orbit">${t('Map')}</option><option value="fly">${t('Free flight')}</option></select></label>
 <label>${t('Atmosphere')}<select id="weather"><option value="clear">${t('Clear')}</option><option value="haze">${t('Lake haze')}</option><option value="overcast">${t('Overcast')}</option></select></label>
 <label><span>${t('Automatic tour')}</span><input type="checkbox" id="tour"></label>

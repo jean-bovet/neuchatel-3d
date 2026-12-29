@@ -6,6 +6,8 @@ import {tunnelsBench} from '../ground/tunnelsBench';
 import {annexBed, channelBed, channelInset} from '../places/serrieresGrade';
 export const ORIGIN = [2561200, 1204500, 429] as const;
 export interface Geography {
+ furniture?: number[][];
+ prepareFurniture?: () => Promise<void>;
  hill?: TerrainGrid;
 }
 export interface Geography {

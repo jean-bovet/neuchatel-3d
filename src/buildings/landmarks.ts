@@ -3,7 +3,8 @@ import {LandmarkDetails, containsFacet, fitsFacet} from './landmarkGeometry';
 import {wallContact} from './buildingMaterials';
 import {castleEvening, collegialeClear} from '../roads/collegialePass';
 import {landmarkMaterial} from './landmarkMaterials';
-import {hochberg} from './hochberg';
+import {hochberg, hochbergPaint} from './hochberg';
+import {blendChurch} from './collegialeBlend';
 import {glazing} from './glazing';
 import type {Facade, LandmarkRecord} from './buildingTypes';
 
@@ -233,7 +234,7 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
   f => point(f, f.maxU, f.maxY).distanceTo(new THREE.Vector3(-106.644, 48.275, -172.496)) < 0.1
  );
  if (!gallery) throw Error('Missing surveyed Hochberg gallery');
- const frieze = hochberg(gallery, details);
+ hochberg(gallery, details);
  const center = new THREE.Vector3(
   (record.bounds[0] + record.bounds[3]) / 2,
   0,
@@ -348,7 +349,7 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
    edges.set(key, normal);
   }
  }
- return details.build().add(frieze);
+ return details.build();
 }
 
 function prisonDetails(record: LandmarkRecord) {
@@ -416,6 +417,7 @@ export function createLandmarks(
     : record.key === 'chateau'
       ? castleDetails(record, parts.roofs)
       : prisonDetails(record);
+  if (record.key === 'collegiale') model.add(blendChurch(parts.roofs, night));
   detail.name = `${record.key}-architectural-details`;
   model.userData.details = detail.userData.counters;
   // The prison's details take no carving and no evening light. They share
@@ -427,7 +429,8 @@ export function createLandmarks(
     if (plain || child.name !== 'landmark-glass') {
      const material: THREE.MeshStandardMaterial = child.material;
      const stone = !plain && child.name === 'landmark-stone';
-     material.customProgramCacheKey = () => (stone ? 'carved-limestone' : 'landmark-trim');
+     material.customProgramCacheKey = () =>
+      stone ? (record.key === 'chateau' ? 'carved-limestone-hochberg' : 'carved-limestone') : 'landmark-trim';
      material.onBeforeCompile = s => {
       if (stone) {
        s.vertexShader =
@@ -442,10 +445,11 @@ export function createLandmarks(
         vec3 grain=floor(vCarving*55.);
         float fleck=fract(sin(dot(grain,vec3(12.9898,78.233,37.719)))*43758.5453)-.5;
         float wear=sin(4.*vCarving.x+3.*vCarving.z+sin(vCarving.y*12.));
-        diffuseColor.rgb*=vec3(1.13,1.07,1.)*(1.+.077*wear+.32*fleck*(1.-smoothstep(.009,.034,length(fwidth(vCarving)))));
+        diffuseColor.rgb*=vec3(1.13,1.07,1.)*(1.+.034*wear+.13*fleck*(1.-smoothstep(.009,.034,length(fwidth(vCarving)))));
       `
         );
       }
+      if (stone && record.key === 'chateau') hochbergPaint(s);
       s.uniforms.uEvening = plain ? {value: 0} : night;
       s.fragmentShader =
        'uniform float uEvening;\n' +

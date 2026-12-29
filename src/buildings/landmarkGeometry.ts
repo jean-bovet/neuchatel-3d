@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {milestone33Porch} from './milestone33Porch';
 import {packColors, packNormals} from '../rendering/vertexStorage';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -184,11 +185,9 @@ export class LandmarkDetails {
     this.box(face, sign * x, 62.95, 0.29, 0.18, 0.36, 'stone');
    }
    this.box(face, sign * 2.76, 64.35, 0.34, 7.74, 0.25, 'stone');
-   this.box(face, sign * 2.74, 68.97, 0.36, 1.48, 0.38, 'stone');
-   this.box(face, sign * 2.74, 69.76, 0.24, 0.28, 0.25, 'stone');
   }
-  for (const y of [60.4, 67.96, 68.24, 69.14]) this.box(face, 0, y, 6.28, 0.18, 0.37, 'stone');
-  for (let k = -5; k <= 5; k++) this.box(face, k * 0.48, 68.69, 0.14, 0.81, 0.2, 'stone');
+  for (const y of [60.4, 67.96, 68.24]) this.box(face, 0, y, 6.28, 0.18, 0.37, 'stone');
+
   for (let i = -3; i <= 3; i++)
    this.add(new THREE.ShapeGeometry(arch(0.51, 0.48, false)), face, i * 0.68, 66.61, 0.045, 'recess');
   const curve = new THREE.QuadraticBezierCurve3(
@@ -349,25 +348,41 @@ export class LandmarkDetails {
   }
  }
 
+ /** Profile of the M23 corbel from the supplied Blender model, fitted
+  * to the measured gallery width and height. */
+ hochbergCorbel(face: FacadeChart, u: number, y: number, w: number) {
+  const profile = [
+   [0, 0],
+   [0.175, 0],
+   [0.195, 0.09],
+   [0.105, 0.14],
+   [0.105, 0.24],
+   [0.195, 0.31],
+   [0.225, 0.42],
+   [0.295, 0.47],
+   [0.295, 0.54],
+   [0, 0.54]
+  ];
+  const shape = new THREE.Shape(profile.map(([depth, height]) => new THREE.Vector2(depth * 1.8, height * 1.17)));
+  const geo = new THREE.ExtrudeGeometry(shape, {depth: w, bevelEnabled: false});
+  geo.rotateY(-Math.PI / 2).translate(w / 2, 0, 0);
+  this.add(geo, face, u, y, 0.1, 'stone');
+ }
+
  blindArch(face: FacadeChart, u: number, y: number, w: number, h: number) {
-  this.add(new THREE.ShapeGeometry(arch(w, h, false)), face, u, y, 0.12, 'stone');
-  const rim = arch(w + 0.13, h + 0.065, false);
-  rim.holes.push(
-   new THREE.Path(
-    arch(w, h - 0.018, false)
-     .getPoints(12)
-     .map(p => new THREE.Vector2(p.x, p.y + 0.018))
-     .reverse()
-   )
-  );
-  this.add(
-   new THREE.ExtrudeGeometry(rim, {depth: 0.14, bevelEnabled: false, curveSegments: 8}),
-   face,
-   u,
-   y,
-   0.11,
-   'stone'
-  );
+  // The pointed recess is behind the projecting stone piers, not a raised ornament.
+  this.add(new THREE.ShapeGeometry(arch(w, h, true)), face, u, y, 0.17, 'recess');
+  const rim = new THREE.Shape();
+  rim.moveTo(-w * 0.81, 0);
+  rim.lineTo(-w * 0.5, 0);
+  const cut = arch(w, h, true).getPoints(8).slice(1, -1);
+  for (const p of cut.reverse()) rim.lineTo(p.x, p.y);
+  rim.lineTo(w * 0.5, 0);
+  rim.lineTo(w * 0.81, 0);
+  rim.lineTo(w * 0.81, h + 0.1);
+  rim.lineTo(-w * 0.81, h + 0.1);
+  rim.closePath();
+  this.add(new THREE.ExtrudeGeometry(rim, {depth: 0.16, bevelEnabled: false}), face, u, y, 0.12, 'stone');
  }
 
  private roseSurround(face: FacadeChart, u: number, y: number, r: number, count: number) {
@@ -466,6 +481,17 @@ export class LandmarkDetails {
    [1.82, 4.04, 0.23, 'recess']
   ] as const) {
    this.add(new THREE.ExtrudeGeometry(arch(w, h, true), {depth: 0.036, bevelEnabled: false}), face, u, y, z, kind);
+  }
+  // The source Blender stone voussoir band fits the existing surveyed porch.
+  // Keep the original dark inner vestibule and stairs, but use the actual
+  // source band and mortar profiles instead of a flat outer arch.
+  for (const part of milestone33Porch) {
+   const geometry = new THREE.BufferGeometry();
+   geometry.setAttribute('position', new THREE.Float32BufferAttribute(part.p, 3));
+   geometry.setIndex(Array.from(part.i));
+   geometry.scale(2.51, 4.54, 0.19);
+   geometry.computeVertexNormals();
+   this.add(geometry, face, u, y, 0.32, part.kind);
   }
   for (const s of [-1, 1]) {
    this.box(face, u + 1.04 * s, y + 1.3, 0.17, 2.6, 0.33, 'stone');

@@ -15,7 +15,8 @@ export function createActivity(
  roads: THREE.Object3D,
  wake: () => void,
  walls: Float32Array,
- camera: THREE.PerspectiveCamera
+ camera: THREE.PerspectiveCamera,
+ support: (x: number, z: number) => number
 ) {
  const group = new THREE.Group();
  const lake = g.water.reduce((a, b) => (a.length > b.length ? a : b), [] as number[][]);
@@ -181,7 +182,7 @@ export function createActivity(
      })
     ])
      .then(async ([module, data]) => {
-      walk = await module.residents(data, g, roads, group, contacts, walls, camera, crowdBatch);
+      walk = await module.residents(data, g, roads, group, contacts, walls, camera, crowdBatch, support);
       wake();
      })
      .catch(error => {
