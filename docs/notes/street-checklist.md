@@ -213,12 +213,12 @@ also extend beyond the extract.
 - [ ] Petit-Chemin · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Pont-de-Rugenet · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [x] Promenade de Marthe Robert · 2000 Neuchâtel · 2 mapped · Followed the survey along the lake.
-- [ ] Quai Eugène-Borel · 2000 Neuchâtel · 1 mapped
+- [ ] Quai Eugène-Borel · 2000 Neuchâtel · 1 mapped · Extended the lower promenade round the beach at Baie de l’Évole towards the tram depot. Check the end towards the Esplanade and the connection to the upper quay.
 - [x] Quai Jeanrenaud · 2000 Neuchâtel · 5 mapped · Levelled the lakeside road and removed the bank from the asphalt. Removed the pale wedge of ground between its east portal and the A5. The bank north of that portal still slopes to the road, where the survey and SWISSIMAGE show a retaining wall.
 - [x] Quai Louis-Perrier · 2000 Neuchâtel · 11 mapped · Matched the bridge and cleared the asphalt on the western approach. The way from the Évole steps now runs through the open drive of the old brewery ([note](../places/perrierPass.md), #132).
 - [ ] Quai Léopold-Robert · 2000 Neuchâtel · 3 mapped · Reviewed the asphalt footways between junctions. Check both ends.
 - [x] Quai Max-Petitpierre · 2000 Neuchâtel · 8 mapped · Levelled both carriageways west of the centre.
-- [ ] Quai Ostervald · 2000 Neuchâtel · 1 mapped
+- [ ] Quai Ostervald · 2000 Neuchâtel · 1 mapped · Fitted the paved slope and beach from the Beau-Rivage to the Utopie entrance (way 1125608208). Check the connecting walks east of the pier under the spelling Osterwald.
 - [ ] Quai Philippe-Godet · 2000 Neuchâtel · 12 mapped · Checked the lane by the tracks. Follow the waterfront to the far junction.
 - [x] Quai Philippe-Suchard · 2000 Neuchâtel · 2 mapped · Followed the survey on the western end as well, and levelled the hump on the main road beside it. 4 m are still just over 0.5 m off.
 - [x] Quai Robert-Comtesse · 2000 Neuchâtel · 3 mapped · Followed the survey on the eastern street. Looked at the whole quay, within 0.4 m of the survey. The first 40 m lie in the centre and join it without a step.
@@ -371,7 +371,7 @@ also extend beyond the extract.
 - [ ] Rue des Guches · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue des Messeillers · 2000 Neuchâtel · 3 mapped · Followed the survey on most of it. 16 m of the service road are still more than 0.5 m off, up to 0.7 m, near local (−986, −996). They lie within 10 m of the centre grid, where no street grade may go, and nothing shows in the picture: for the centre review (#71) or to accept. The 4 m with no surface is where the footway stops at that road.
 - [x] Rue des Mille-Boilles · 2000 Neuchâtel · 2 mapped · Checked the bend beside the elevated road.
-- [ ] Rue des Moulins · 2000 Neuchâtel · 1 mapped · Trimmed the asphalt approach. Crossbands turn around the upper bend beside the central channel. Verify the upper finish and passage.
+- [ ] Rue des Moulins · 2000 Neuchâtel · 1 mapped · Trimmed the asphalt approach. Crossbands turn around the upper bend beside the central channel. Verify the upper finish and passage. Removed the two extra seams and picked out the joints in the slabs and centre channel.
 - [x] Rue des Noyers · 2000 Neuchâtel · 3 mapped · Checked the sloping branch of the junction. Cleared a speck of ground near (−2480, 680). Beside the railway, way 157637742 stays up to 1.1 m above the survey: a grade there would come within 10 m of the track.
 - [x] Rue des Parcs · 2000 Neuchâtel · 18 mapped · Joined both arms to the shared deck at Vauseyon. Four eastern stretches improved. West of local x = −1022 the road (170086731) follows the survey, where it stood up to 1.8 m too high over 120 m. East of there it stays up to 1.7 m high, in the ground square that crosses into the margin of the centre (#71).
 - [ ] Rue des Placeules · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
@@ -457,18 +457,18 @@ also extend beyond the extract.
 - [ ] Espace Tilo-Frey · 2000 Neuchâtel · 3 mapped · Removed the dip where the paths meet, east of x = 1037. West of it, beside the centre, the ground is still up to 0.94 m below the survey at (1011.5, -359.1), for #71.
 - [x] Espace de l'Europe · 2000 Neuchâtel · 5 mapped · Cleared the station-side lane. Levelled the paving along the curved buildings. The recess near (1035, -918) is still up to 1.7 m low beside the centre, for #71.
 - [x] Esplanade Léopold-Robert · 2000 Neuchâtel · 1 mapped · Checked the harbour crossing from above.
-- [x] Esplanade du Mont-Blanc · 2000 Neuchâtel · 6 mapped · Moved the corner and the lake side of the embankment to the survey, up to 3.8 m inland. Gave the north lawn its kerb and stopped the lawns coming through the paving. Added seats between the planters. Not checked on site. Left for the quay: east of the Beau-Rivage terrace the real bank is a paved slope, drawn as a wall with riprap 2 to 3.5 m too far out.
+- [x] Esplanade du Mont-Blanc · 2000 Neuchâtel · 6 mapped · Moved the corner and the lake side of the embankment to the survey, up to 3.8 m inland. Gave the north lawn its kerb and stopped the lawns coming through the paving. Added seats between the planters. Not checked on site. See Quai Ostervald for the paved slope east of the terrace.
 - [ ] Place Alexis-Marie-Piaget · 2000 Neuchâtel · 1 mapped · In the centre.
 - [ ] Place Blaise-Cendrars · 2000 Neuchâtel · 2 mapped · In the centre.
 - [ ] Place Coquillon · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place Gérard-Bauer · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place Numa-Droz · 2000 Neuchâtel · 8 mapped · Checked the main junction from above. Verify the turning lanes.
-- [ ] Place Pury · 2000 Neuchâtel · 12 mapped · Reviewed asphalt edges, the bus standing area and gutters. Fitted both crossings at the bus exit. Moved the misplaced tree into the nearby bed at an estimated position. Check platform joins and the refuge.
+- [ ] Place Pury · 2000 Neuchâtel · 12 mapped · Reviewed asphalt edges, the bus standing area and gutters. Fitted both crossings at the bus exit. Moved the misplaced tree into the nearby bed at an estimated position. Added the tapered refuge, divider and flared asphalt at the bus exit. Check the platform joins and confirm the refuge height on site.
 - [ ] Place de la Collégiale · 2042 Valangin · 1 mapped · Outside the model. Nothing to check.
 - [x] Place de la Fontaine · 2034 Peseux · 2 mapped · Drew the missing lane between Rue du Lac and Rue de la Chapelle, with both crossings at the traffic island. The map extract had left it out. Drew the exit towards Grand'Rue (39438443) as far as the edge of the model, 5 m before they meet. The parking and paving are not modelled. Drew the drive to the west (193383054) as far as the edge. The exit ends level at full width 10 cm inside the edge of the model.
 - [ ] Place de la Gare · 2035 Corcelles NE · 4 mapped · Outside the model. Nothing to check.
 - [ ] Place de la Gare · 2000 Neuchâtel · 4 mapped · In the centre.
-- [ ] Place des Halles · 2000 Neuchâtel · 8 mapped · In the centre. Curved grey setts and quay crossing pairs. Check the market threshold and refuge ends.
+- [ ] Place des Halles · 2000 Neuchâtel · 8 mapped · In the centre. Curved grey setts and quay crossing pairs. Check the market threshold and refuge ends. Added stone edging on both sides of the market drains.
 - [ ] Place du Douze-Septembre · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place du Grand-Mazel · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place du Port · 2000 Neuchâtel · 1 mapped · In the centre.

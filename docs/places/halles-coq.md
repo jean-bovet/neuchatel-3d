@@ -4,6 +4,8 @@ The west cafés lead around the gable into the first block of Rue du Coq-d’Ind
 
 ## Visual references
 
+For the 29 December 2026 paving pass, the author's own photographs show light edging beside the darker Halles channel. On Rue des Moulins they show one central channel of small grey stones, pale transverse slabs and dark surfacing. Two additional longitudinal seams formerly crossed the bands there. The Halles borders follow the existing drain lines. Slab lengths, joint widths, tones and the number of rows are estimates. The upper passage and the market entrance still need checking.
+
 - [Martouf’s terrace photograph](https://commons.wikimedia.org/wiki/File:Terrase_de_la_maison_des_Halles_%C3%A0_neuch%C3%A2tel.jpg) shows broad overlapping parasols, their supports and the furniture below.
 - [The square seen from the café tables](https://commons.wikimedia.org/wiki/File:Place_des_Halles_-_Neuch%C3%A2tel_-_panoramio_-_apollo13.jpg) shows curved chair arms, dark table bases and shop shades.
 - [The approach to Rue du Trésor](https://commons.wikimedia.org/wiki/File:Place_des_Halles_-_Rue_du_Tr%C3%A9sor_-_Neuch%C3%A2tel_-_panoramio.jpg) shows the contrast between arched openings, projecting cloth and paved walking space on the opposite side of the square.

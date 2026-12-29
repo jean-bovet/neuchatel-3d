@@ -42,7 +42,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Schweiz · 46,99° N / 6,93° O',
   'Svizzera · 46,99° N / 6,93° E'
  ],
- Share: ['Partager', 'Teilen', 'Condividi'],
+ More: ['Plus', 'Mehr', 'Altro'],
  'Save photo': ['Enregistrer la photo', 'Foto speichern', 'Salva foto'],
  Settings: ['Réglages', 'Einstellungen', 'Impostazioni'],
  Scene: ['Scène', 'Szene', 'Scena'],
@@ -437,11 +437,11 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
    'Diese Stadt wird Strasse um Strasse aus Schweizer Vermessungsdaten nachgebaut. Manche Orte sind detailliert, andere noch grob.',
    'Questa città viene ricostruita strada dopo strada a partire dai dati della misurazione svizzera. Alcuni luoghi sono dettagliati, altri ancora approssimativi.'
   ],
- 'Have you spotted a mistake, or do you have an idea? Press # at the top, draw on the picture and send it. No account needed.':
+ 'Have you spotted a mistake, or do you have an idea? Press ⋯ at the top, then # Send feedback, and draw on the picture. No account needed.':
   [
-   'Vous avez repéré une erreur ou vous avez une idée ? Appuyez sur # en haut, dessinez sur l’image et envoyez. Sans compte.',
-   'Haben Sie einen Fehler entdeckt oder eine Idee? Drücken Sie oben auf #, zeichnen Sie auf das Bild und senden Sie es. Ohne Konto.',
-   'Hai notato un errore o hai un’idea? Premi # in alto, disegna sull’immagine e invia. Senza account.'
+   'Vous avez repéré une erreur ou vous avez une idée ? Appuyez sur ⋯ en haut, puis sur # Donner votre avis, et dessinez sur l’image. Sans compte.',
+   'Haben Sie einen Fehler entdeckt oder eine Idee? Drücken Sie oben auf ⋯, dann auf # Feedback senden, und zeichnen Sie auf das Bild. Ohne Konto.',
+   'Hai notato un errore o hai un’idea? Premi ⋯ in alto, poi # Invia un commento, e disegna sull’immagine. Senza account.'
   ],
  'Explore the city': ['Explorer la ville', 'Stadt erkunden', 'Esplora la città'],
  'Send feedback': ['Donner votre avis', 'Feedback senden', 'Invia un commento'],

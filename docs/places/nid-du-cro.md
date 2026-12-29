@@ -33,4 +33,4 @@ Local coordinates use LV95 east minus 2561200 and 1204500 minus north. Positions
 - The restaurant terrace, lighting masts, lifeguard chairs, the small police harbour, port buildings and pontoon piles are not modelled.
 - The ground image is the coarse regional one, so lawns and beaches stay blurred around the new detail.
 - The port is its own place, `portnid` (Port du Nid-du-Crô). Its destination target sits in the south of the basin, so phones load it both from the lake and from the north quay.
-- No bathers or moving boats. Live activity is unchanged and off by default.
+- No bathers or moving boats. Live activity is unchanged.

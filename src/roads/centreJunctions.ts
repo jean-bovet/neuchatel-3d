@@ -6,6 +6,7 @@ export const centreLines = [
  // Place Pury bus exit and opposing stop line.
  [19, 92.5, 15.7, 92.7, 0.58, 5],
  [19.8, 85, 15.7, 83.4, 0.38],
+ [21.7, 80.7, 19.4, 87.5, 0.16],
  // Quay: bus separator, stop line, westbound arrows.
  [36.1, 94.3, 74.6, 92, -0.16],
  [36.7, 94.3, 36.9, 97.8, 0.48],

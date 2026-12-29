@@ -1,4 +1,5 @@
 import {findText} from './findLocale';
+import {t} from './locale';
 
 type Pose = {position: number[]; target: number[]; fov: number};
 type Snapshot = Pose & {date: string; hour: number; weather: string};
@@ -40,8 +41,9 @@ export function shareView(snapshot: () => Snapshot, street: () => string | undef
   const hash = street();
   return hash ? location.origin + location.pathname + hash : viewLink(snapshot());
  }
- const toggle = document.querySelector<HTMLButtonElement>('#photo')!;
- const menu = document.querySelector<HTMLElement>('#photo-menu')!;
+ const toggle = document.querySelector<HTMLButtonElement>('#more')!;
+ const menu = document.querySelector<HTMLElement>('#more-menu')!;
+ const settingsPanel = document.querySelector<HTMLElement>('#settings-panel')!;
  const share = document.createElement('button'),
   copy = document.createElement('button');
  const manual = document.createElement('textarea');
@@ -61,26 +63,37 @@ export function shareView(snapshot: () => Snapshot, street: () => string | undef
  icon(share, 'share');
  icon(copy, 'copy');
  copy.setAttribute('aria-live', 'polite');
- if (navigator.share !== undefined) menu.append(share);
- menu.append(copy, manual);
+ // Sharing first, then the rarer feedback and settings below the line.
+ const line = menu.querySelector('hr')!;
+ if (navigator.share !== undefined) line.before(share);
+ line.before(copy, manual);
  function reset() {
   manual.hidden = true;
   icon(copy, 'copy');
  }
- // The menu under the share button. Copy link leaves it open to show the result.
+ // The menu under the More button. Copy link leaves it open to show the result.
  function show(open: boolean) {
   menu.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
   reset();
  }
+ // While Settings is open the More button shows a cross and closes it.
  toggle.onclick = () => {
-  document.querySelector('#settings-panel')!.classList.add('hidden');
+  const settingsOpen = !settingsPanel.classList.contains('hidden');
+  settingsPanel.classList.add('hidden');
   document.querySelector('#settings')!.setAttribute('aria-expanded', 'false');
-  show(menu.hidden);
+  show(!settingsOpen && menu.hidden);
  };
- document.querySelector('#capture')!.addEventListener('click', () => show(false));
+ // Settings also closes from elsewhere, so the button's name follows the panel.
+ const more = toggle.title;
+ new MutationObserver(() => {
+  toggle.title = toggle.classList.toggle('close', !settingsPanel.classList.contains('hidden')) ? t('Close') : more;
+  toggle.setAttribute('aria-label', toggle.title);
+ }).observe(settingsPanel, {attributeFilter: ['class']});
+ for (const id of ['#capture', '#feedback', '#settings'])
+  document.querySelector(id)!.addEventListener('click', () => show(false));
  document.addEventListener('pointerdown', e => {
-  if (!menu.hidden && !(e.target as Element).closest('#photo,#photo-menu')) show(false);
+  if (!menu.hidden && !(e.target as Element).closest('#more,#more-menu')) show(false);
  });
  document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !menu.hidden) {

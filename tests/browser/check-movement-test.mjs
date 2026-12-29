@@ -22,6 +22,7 @@ try {
  await page.goto(origin);
  await page.waitForSelector('#startup', {state: 'detached'});
  await page.waitForFunction(() => neuchatel.ready);
+ await page.click('#more');
  await page.click('#settings');
  await page.click('#tab-performance');
  const message = () => page.textContent('#performance [role=status]');

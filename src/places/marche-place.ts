@@ -30,8 +30,9 @@ function marche(k: Kit) {
   [-9, 10, 1, -21],
   [1, -21, 5, -62]
  ]) {
-  strip(k, [a, b], [c, d], 0.28, 0x71685b, 0.143);
-  strip(k, [a + 0.21, b], [c + 0.21, d], 0.096, 0xb7a88d, 0.152);
+  // Pale edging on both sides of the narrow, darker channel.
+  strip(k, [a, b], [c, d], 0.52, 0xbcb4a5, 0.143);
+  strip(k, [a, b], [c, d], 0.26, 0x6e6960, 0.155);
  }
  // Carved jambs and raised panels at the base of the Renaissance front.
  front(k, [-5.76, -67.11], [-7.71, -66.45], L => {

@@ -139,9 +139,10 @@ try {
     await title.waitFor({timeout: 3000});
     await check('promenade');
    }
+   await page.click('#more');
    await page.click('#settings');
    await page.check('#tour');
-   await page.click('#settings');
+   await page.click('#more');
    assert.equal(await title.count(), 0);
    const start = await page.evaluate(() => neuchatel.camera.position.toArray());
    await page.waitForFunction(
