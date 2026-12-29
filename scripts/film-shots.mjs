@@ -1,156 +1,133 @@
-// The shots of the landscape film "Quatre saisons" and of its tall Short, in
-// order, for `record-flight.mjs --film`. Poses are in the metres of the flight
-// in that script. `hours` is the Swiss local time at the start and the end of a
-// shot, `steamer` the seconds of live activity before its first frame, `label`
-// the name shown in its corner, `fade` the seconds it dissolves into the next.
+import {birdFlight} from './bird-flight.mjs';
+
+// The landscape film "Quatre saisons", one flight without a cut, and its tall
+// Short, for `record-flight.mjs --film`. Both are recorded once per season, in
+// clips that share the clock of the whole flight, so that a clip dissolves into
+// the next in register. Poses are in the metres of the flight in that script.
+// `steamer` is the seconds of live activity before a clip's first frame, `fade`
+// the seconds it dissolves into the next.
 const seasons = {
  spring: {date: '2026-04-24', weather: 'clear', name: 'Printemps'},
  summer: {date: '2026-07-04', weather: 'clear', name: 'Été'},
  autumn: {date: '2026-10-23', weather: 'clear', name: 'Automne'},
  winter: {date: '2026-01-15', weather: 'overcast', name: 'Hiver'}
 };
-const dress = (season, shot) => {
- const {date, weather, name} = seasons[season];
- return {date, weather, ...shot, label: shot.label ? `${name} · ${shot.label}` : name};
+const chateau = [-138, 64, -180],
+ facade = [-132, 53, -190],
+ steamer = [402, 8, -20],
+ town = [-60, 45, -60];
+// Part of the turn around the Château: the compass bearing of the bird from it.
+const around = (d, bearing, radius, height, more) => {
+ const angle = (bearing * Math.PI) / 180;
+ return {
+  d,
+  at: [chateau[0] + radius * Math.sin(angle), height, chateau[2] - radius * Math.cos(angle)],
+  look: chateau,
+  hold: 1,
+  fov: 34,
+  ...more
+ };
 };
-// One flight recorded once in each season. `part` is where the clip starts and
-// how long the whole flight is, so the four clips dissolve in register.
-function year(id, whole, fade, shot) {
- const step = (whole - fade) / 4;
- return Object.keys(seasons).map((season, i) =>
-  dress(season, {
-   ...shot,
-   id: `${id}-${season}`,
-   seconds: step + fade,
-   part: [i * step, whole],
-   fade,
-   title: i ? '' : shot.title,
-   card: i === 3 && shot.card
-  })
- );
-}
-// A full turn around a point, clockwise seen from above. `from` is the compass
-// bearing of the camera at the start and the end, in degrees.
-function orbit([x, y, z], radius, height, from) {
- return Array.from({length: 25}, (_, i) => {
-  const angle = ((from + i * 15) * Math.PI) / 180;
-  return {
-   eye: [x + radius * Math.sin(angle), height, z - radius * Math.cos(angle)],
-   target: [x, y, z]
-  };
- });
-}
-export const shots = [
- ...year('year', 11.8, 1, {
-  hours: [15, 15.3],
-  steamer: 6,
-  title: 'Neuchâtel, quatre saisons',
-  flight: [
-   {eye: [150, 92, 10], target: [-40, 34, -110]},
-   {eye: [60, 96, -20], target: [-95, 42, -160]},
-   {eye: [0, 92, -70], target: [-128, 48, -198]}
-  ]
- }),
- dress('spring', {
-  id: 'lake',
-  seconds: 7,
-  hours: [10, 10.4],
-  steamer: 10,
-  label: 'Le lac',
-  flight: [
-   {eye: [-60, 30, 380], target: [-40, 18, 100]},
-   {eye: [0, 28, 320], target: [10, 16, 100]},
-   {eye: [70, 26, 272], target: [80, 14, 90]}
-  ]
- }),
- dress('spring', {
-  id: 'quay',
-  seconds: 8,
-  hours: [11, 11.3],
-  steamer: 20,
-  label: 'Quai Ostervald',
-  fov: 48,
-  flight: [
-   {eye: [169, 7.6, 146.4], target: [208, 6.5, 122]},
-   {eye: [182, 7.6, 139.8], target: [221, 6.5, 113]},
-   {eye: [195, 7.6, 132.6], target: [234, 7, 103]}
-  ]
- }),
- dress('summer', {
-  id: 'harbour',
-  seconds: 10,
-  hours: [15, 15.4],
-  steamer: 40,
-  label: 'Le port',
-  flight: [
-   {eye: [435, 22, 130], target: [402, 5, -21]},
-   {eye: [475, 17, 85], target: [408, 5, -25]},
-   {eye: [498, 15, 42], target: [413, 6, -28]}
-  ]
- }),
- dress('summer', {
-  id: 'halles',
-  seconds: 8,
-  hours: [16, 16.2],
-  steamer: 20,
-  label: 'Place des Halles',
-  fov: 52,
-  flight: [
-   {eye: [-17, 9.8, 2], target: [-8, 9, -39]},
-   {eye: [-13, 8.6, -12], target: [-6, 10, -55]},
-   {eye: [-9, 8.6, -27], target: [-4.5, 12, -64]}
-  ]
- }),
- dress('autumn', {
-  id: 'collegiale',
-  seconds: 30,
-  hours: [15.2, 16.5],
-  steamer: 20,
-  label: 'La Collégiale et le Château',
-  // It opens and closes on the Alps, across the lake to the south-east. The
-  // long lens from far back makes them larger behind the towers.
-  fov: 27,
-  flight: orbit([-138, 70, -180], 300, 108, 297)
- }),
- dress('winter', {
-  id: 'croix',
-  seconds: 9,
-  hours: [13, 13.2],
-  steamer: 20,
-  label: 'Croix-du-Marché',
-  fov: 60,
-  flight: [
-   {eye: [5, 9.5, -133.5], target: [-15, 11.4, -135]},
-   {eye: [0.5, 10.6, -136.5], target: [-18, 12.4, -134.8]},
-   {eye: [-5, 12, -139.4], target: [-20, 14.4, -134]}
-  ]
- }),
- dress('winter', {
-  id: 'dusk',
-  seconds: 12,
-  hours: [16.9, 17.75],
-  steamer: 10,
-  label: 'Le soir tombe',
-  card: true,
-  flight: [
-   {eye: [150, 92, 10], target: [-40, 34, -110]},
-   {eye: [25, 104, -45], target: [-122, 48, -198]},
-   {eye: [-70, 112, -330], target: [-128, 50, -196]}
-  ]
- })
+const waypoints = [
+ // Spring: in from the lake, low, then along the quay at head height.
+ {d: 0, at: [-190, 9, 440], hour: 8.6, fov: 52, look: town, hold: 0.8},
+ {d: 4, at: [-55, 6.5, 335], look: town, hold: 0.55},
+ {d: 3.4, at: [52, 7, 240]},
+ {d: 2.4, at: [110, 8.5, 188]},
+ {d: 1.9, at: [142, 7.6, 166.5], hour: 9.2, caption: 'Quai Ostervald'},
+ {d: 2.8, at: [172, 7, 146.2]},
+ {d: 3.4, at: [204, 7, 128.6], hour: 9.6},
+ {d: 2.4, at: [238, 9.5, 108], season: 'summer'},
+ // Summer: around the harbour and over the roofs, down into the market square.
+ {d: 2.8, at: [320, 18, 98], hour: 10.8, look: steamer, hold: 0.35},
+ {d: 2.9, at: [410, 21, 102], look: steamer, hold: 0.65, caption: 'Le port'},
+ {d: 2.7, at: [468, 18, 58], look: steamer, hold: 0.75},
+ {d: 2.8, at: [448, 19, -4], look: [400, 8, -60], hold: 0.4},
+ {d: 2.8, at: [375, 27, -30], hour: 11.6},
+ {d: 3, at: [270, 42, -15]},
+ {d: 3.2, at: [135, 46, 20]},
+ {d: 3, at: [30, 40, 50], hour: 13},
+ {d: 2.8, at: [-14, 20, 29]},
+ {d: 2.8, at: [-14.5, 9.8, -7], caption: 'Place des Halles'},
+ {d: 3.2, at: [-8.5, 8.9, -32]},
+ {d: 2.4, at: [-3.5, 11.5, -49], hour: 14, look: chateau},
+ {d: 2, at: [-1, 24, -66], look: chateau, hold: 0.2, season: 'autumn'},
+ // Autumn: up over the roofs and around the Château, the Alps behind it.
+ {d: 2.6, at: [8, 44, -105], hour: 15, fov: 46, look: chateau, hold: 0.6},
+ around(4.2, 60, 205, 80, {hour: 15.3, fov: 38, hold: 0.95, caption: 'La Collégiale et le Château'}),
+ around(3.8, 20, 240, 98),
+ around(3.4, -24, 250, 102, {hour: 15.6}),
+ around(3.4, -68, 250, 100),
+ around(3.4, -112, 245, 98),
+ around(3.4, -156, 235, 94, {hour: 16.1}),
+ around(3.6, -198, 215, 84, {hour: 15.6, hold: 0.8, fov: 40}),
+ {d: 3.2, at: [45, 64, 15], look: chateau, hold: 0.2, fov: 52, season: 'winter'},
+ // Winter: down into the snowy square, up its street and over the Château.
+ {d: 2.8, at: [102, 49, -66]},
+ {d: 2.4, at: [97, 37, -130]},
+ {d: 2.2, at: [66, 19, -157], hour: 16},
+ {d: 2.2, at: [40, 12.3, -155.5]},
+ {d: 2.2, at: [20, 10.2, -150.5], caption: 'Croix-du-Marché'},
+ {d: 2.4, at: [5, 10.3, -144]},
+ {d: 2.2, at: [-7, 11, -140.5]},
+ {d: 2.4, at: [-22, 13.6, -138.4]},
+ {d: 1.7, at: [-33, 16.5, -133], hour: 16.6},
+ {d: 1.9, at: [-46, 28, -130.5]},
+ {d: 2.8, at: [-74, 56, -124], look: facade, hold: 0.45},
+ {d: 3, at: [-128, 68, -98], hour: 17, look: facade, hold: 0.9},
+ {d: 3.2, at: [-200, 86, -116], look: facade, hold: 1, fov: 46},
+ {d: 3.4, at: [-255, 97, -190], hour: 17.4, look: facade, hold: 1},
+ {d: 4.2, at: [-256, 103, -258], hour: 17.6, look: facade, hold: 1, fov: 42},
+ // Almost still under the closing card.
+ {d: 3, at: [-252, 104, -276], hour: 17.7, look: facade, hold: 1}
 ];
-// The tall Short: the year on its own, slower. Record it with `--reel`.
-export const short = year('short', 19.2, 1.2, {
+const pace = 0.9;
+export const bird = birdFlight(waypoints.map(w => ({...w, d: w.d * pace})));
+const fade = 1.4;
+const starts = [0, ...bird.marks.filter(m => m.season).map(m => Math.round(m.time * 10) / 10)];
+export const shots = Object.entries(seasons).map(([season, {date, weather, name}], i) => {
+ const start = starts[i],
+  end = i < 3 ? starts[i + 1] + fade : bird.seconds;
+ return {
+  id: `bird-${season}`,
+  date,
+  weather,
+  seconds: Math.round((end - start) * 10) / 10,
+  part: [start, bird.seconds],
+  fade,
+  steamer: 18 + start,
+  flight: bird.flight,
+  title: i ? '' : 'Neuchâtel, quatre saisons',
+  card: i === 3,
+  // Seconds into the clip.
+  captions: [
+   {time: i ? 1.2 : 3.2, text: name},
+   ...bird.marks
+    .filter(m => m.caption && m.time >= start && m.time < end)
+    .map(m => ({time: m.time - start, text: m.caption}))
+  ]
+ };
+});
+// The tall Short: one shorter flight through the year. Record it with `--reel`.
+const whole = 19.2,
+ change = 1.2,
+ step = (whole - change) / 4;
+export const short = Object.entries(seasons).map(([season, {date, weather, name}], i) => ({
+ id: `short-${season}`,
+ date,
+ weather,
+ label: name,
  hours: [15, 15.3],
  steamer: 6,
- title: 'Neuchâtel en 3D',
  fov: 46,
- card: true,
+ seconds: step + change,
+ part: [i * step, whole],
+ fade: change,
+ title: i ? '' : 'Neuchâtel en 3D',
+ card: i === 3,
  flight: [
   {eye: [60, 96, -20], target: [-80, 40, -150]},
   {eye: [0, 88, -60], target: [-118, 44, -186]},
   {eye: [-22, 84, -96], target: [-128, 46, -196]}
  ]
-});
-// Seconds two neighbouring shots overlap while one dissolves into the next.
-export const dissolve = 0.7;
+}));

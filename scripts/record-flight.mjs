@@ -34,7 +34,7 @@ import {short, shots} from './film-shots.mjs';
 // 7,10,14 draws the frames of those seconds of the video instead of sixteen
 // spread over the route, to choose the head start before recording.
 //
-// --film lake records one shot of the landscape film in film-shots.mjs as its
+// --film bird-spring records one season of the film in film-shots.mjs as its
 // own clip, so several can be recorded at once, each with its own --port.
 // join-film.mjs then dissolves the clips into one video.
 //
@@ -115,14 +115,23 @@ if (shot) flight.splice(0, flight.length, ...shot.flight);
 const headStart = +option('steamer', shot?.steamer ?? 0),
  moments = option('moments')?.split(',').map(Number);
 // Swiss local time at the start and the end: late afternoon into dusk.
-const hours = [+option('from', shot?.hours[0] ?? 17.4), +option('to', shot?.hours[1] ?? 19.55)];
+const hours = [+option('from', shot?.hours?.[0] ?? 17.4), +option('to', shot?.hours?.[1] ?? 19.55)];
 // A still may pick its own hour instead of the one the flight has reached.
 const stillHour = option('hour');
 // Shown over the opening seconds of a video.
 const title = option('title', shot?.title ?? (reel ? 'Neuchâtel en 3D' : ''));
-// The place name in the lower corner, and the lens, of a shot of the film.
-const label = shot?.label ?? '',
+// The names in the lower corner, each from its second in the clip.
+const captions = shot?.captions ?? [{time: 1, text: shot?.label ?? ''}],
  lens = shot?.fov ?? 40;
+// The name shown at a second of the clip and how visible it is. It stays for
+// four seconds, or less when the next name or the closing card needs its place.
+const caption = second => {
+ const i = captions.findLastIndex(c => c.time <= second);
+ if (i < 0) return {label: '', name: 0};
+ const {time, text} = captions[i],
+  leave = Math.min(time + 4.5, captions[i + 1]?.time ?? Infinity, shot?.card ? seconds - 0.4 : Infinity);
+ return {label: text, name: Math.min(1, Math.max(0, Math.min(second - time, leave - second) / 0.6))};
+};
 // The share of the picture a feed covers at the bottom and on the right.
 const covered = reel ? {bottom: 0.22, right: 0.14} : {bottom: 0, right: 0};
 const credit = '© swisstopo · © OpenStreetMap contributors · Sky: Poly Haven';
@@ -135,6 +144,8 @@ try {
  page.on('pageerror', error => {
   throw error;
  });
+ // The city opens moving, and then never comes to rest.
+ await page.addInitScript(() => localStorage.setItem('city-live', 'off'));
  await page.goto(`http://127.0.0.1:${port}/`);
  const rest = () =>
   page.waitForFunction(
@@ -146,7 +157,7 @@ try {
  await page.waitForLoadState('networkidle', {timeout: 120000});
 
  await page.evaluate(
-  ({flight, hours, date, weather, credit, width, height, watch, seconds, title, covered, reel, label, lens}) => {
+  ({flight, hours, date, weather, credit, width, height, watch, seconds, title, covered, reel, lens}) => {
    const {camera, controls} = neuchatel;
    const set = (selector, change) => {
     const e = document.querySelector(selector);
@@ -206,14 +217,24 @@ try {
        ? 1 - ((1 - u) * (1 - u)) / (2 * e * (1 - e))
        : (u - e / 2) / (1 - e);
    };
+   // A flight from bird-flight.mjs has its own pace, lens, hour and lean.
+   const timed = !!flight[0].air;
    const pose = (progress, fixedHour, view) => {
-    const u = ease(progress);
+    const u = timed ? progress : ease(progress),
+     [lean, fov, hour] = timed && !view ? point('air', u) : [0];
     camera.position.fromArray(view?.eye ?? point('eye', u));
     controls.target.fromArray(view?.target ?? point('target', u));
-    camera.fov = view?.fov ?? lens;
+    camera.fov = view?.fov ?? fov ?? lens;
     camera.updateProjectionMatrix();
+    // Lean to the right by tilting the camera's up towards its right.
+    camera.up.set(0, 1, 0);
+    if (lean) {
+     const angle = (lean * Math.PI) / 180,
+      right = controls.target.clone().sub(camera.position).cross(camera.up).normalize();
+     camera.up.multiplyScalar(Math.cos(angle)).addScaledVector(right, Math.sin(angle));
+    }
     camera.lookAt(controls.target);
-    time.value = String(fixedHour ?? hours[0] + (hours[1] - hours[0]) * progress);
+    time.value = String(fixedHour ?? hour ?? hours[0] + (hours[1] - hours[0]) * progress);
     time.dispatchEvent(new Event('input', {bubbles: true}));
    };
 
@@ -223,7 +244,7 @@ try {
    const ctx = frame.getContext('2d');
    ctx.imageSmoothingQuality = 'high';
    const source = document.querySelector('canvas');
-   const paint = (card, regional, intro = 0, name = 0) => {
+   const paint = (card, regional, intro = 0, name = 0, label = '') => {
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
     ctx.drawImage(source, 0, 0, width, height);
@@ -319,7 +340,7 @@ try {
     requestAnimationFrame(play);
    }
   },
-  {flight, hours, date, weather, credit, width, height, watch, seconds, title, covered, reel, label, lens}
+  {flight, hours, date, weather, credit, width, height, watch, seconds, title, covered, reel, lens}
  );
  if (watch) {
   console.log('Playing the flight. Close the browser window to stop.');
@@ -332,10 +353,10 @@ try {
   // Draw a frame, give streamed detail a moment of real time, and read it.
   const capture = (
    progress,
-   {card = 0, intro = 0, name = 0, type = 'image/jpeg', settle = 0, hour, quality = 0.96, place, view} = {}
+   {card = 0, intro = 0, name = 0, label, type = 'image/jpeg', settle = 0, hour, quality = 0.96, place, view} = {}
   ) =>
    page.evaluate(
-    async ({progress, card, intro, name, type, settle, regional, step, hour, quality, place, view}) => {
+    async ({progress, card, intro, name, label, type, settle, regional, step, hour, quality, place, view}) => {
      const pause = ms => new Promise(done => setTimeout(done, ms));
      if (place) {
       // Let the viewer fly to its own view of the place and come to rest.
@@ -353,10 +374,10 @@ try {
       }
      }
      flight.draw(step);
-     flight.paint(card, regional, intro, name);
+     flight.paint(card, regional, intro, name, label);
      return flight.frame.toDataURL(type, quality).split(',')[1];
     },
-    {progress, card, intro, name, type, settle, regional, step: 1000 / fps, hour, quality, place, view}
+    {progress, card, intro, name, label, type, settle, regional, step: 1000 / fps, hour, quality, place, view}
    );
 
   // Let the viewer's activity run on, in steps short enough for it to count.
@@ -397,7 +418,7 @@ try {
      last = moment;
      writeFileSync(
       `${sheet}/second-${String(moment).padStart(2, '0')}.jpg`,
-      Buffer.from(await capture(Math.min(1, (moment * fps) / (seconds * fps - 1)), {settle: 3}), 'base64')
+      Buffer.from(await capture(along(Math.min(1, moment / seconds)), {settle: 3, ...caption(moment)}), 'base64')
      );
     }
    } else {
@@ -408,7 +429,7 @@ try {
      const card = i === 15 && (!shot || shot.card) ? 1 : 0;
      writeFileSync(
       `${sheet}/flight-${String(i).padStart(2, '0')}.jpg`,
-      Buffer.from(await capture(along(i / 15), {settle: 3, name: 1 - card, card}), 'base64')
+      Buffer.from(await capture(along(i / 15), {settle: 3, ...caption((i / 15) * seconds), card}), 'base64')
      );
     }
    }
@@ -461,11 +482,7 @@ try {
     const card = hold ? Math.min(1, Math.max(0, (i - (total - fade * 0.4)) / fade)) : 0;
     // The title stays for two seconds, then fades.
     const intro = Math.min(1, Math.max(0, (2.7 * fps - i) / (0.7 * fps)));
-    // The place name comes in after the dissolve and leaves four seconds later,
-    // or before the closing card, whose credits need its place.
-    const leave = hold ? Math.min(5.5, seconds - 0.4) : 5.5;
-    const name = Math.min(1, Math.max(0, Math.min(i / fps - 1, leave - i / fps) / 0.6));
-    const data = Buffer.from(await capture(progress, {card, intro, name}), 'base64');
+    const data = Buffer.from(await capture(progress, {card, intro, ...caption(i / fps)}), 'base64');
     if (!encoder.stdin.write(data)) await new Promise(done => encoder.stdin.once('drain', done));
     if (i % fps === 0) process.stdout.write(`\r${Math.round((i / (total + hold)) * 100)}%`);
    }

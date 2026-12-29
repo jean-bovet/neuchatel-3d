@@ -1,10 +1,10 @@
 import {spawnSync} from 'node:child_process';
 import {homedir} from 'node:os';
-import {dissolve, short, shots as film} from './film-shots.mjs';
+import {short, shots as film} from './film-shots.mjs';
 
 // Dissolve the clips of `record-flight.mjs --film` into one video:
 //   node scripts/join-film.mjs ~/Movies/clips ~/Movies/neuchatel-film.mp4
-// The folder holds one clip per shot, named after it (lake.mp4, quay.mp4, …).
+// The folder holds one clip per shot, named after it (bird-spring.mp4, bird-summer.mp4, …).
 // Add --short to join the clips of the tall Short instead.
 const [folder, out] = process.argv
  .slice(2)
@@ -20,7 +20,7 @@ const filters = [];
 let last = '0:v',
  start = 0;
 for (let i = 1; i < shots.length; i++) {
- const fade = shots[i - 1].fade ?? dissolve;
+ const {fade} = shots[i - 1];
  start += shots[i - 1].seconds - fade;
  filters.push(`[${last}][${i}:v]xfade=transition=fade:duration=${fade}:offset=${start.toFixed(3)}[v${i}]`);
  last = 'v' + i;
