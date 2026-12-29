@@ -5,6 +5,7 @@ import type {TerrainGrid} from '../data/geography';
 import {shadeGround} from '../rendering/hillLight';
 import {cityImagery} from './centreImagery';
 import {groundCover} from './green';
+import {hochbergFanSetts} from '../rendering/hochbergFinishes';
 import {terraceSubgrade} from './hochbergTerraces';
 
 // Material IDs are stored in a lossless, south-up mask.
@@ -97,6 +98,7 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHill=position;');
   s.fragmentShader =
    groundCover +
+   hochbergFanSetts +
    s.fragmentShader
     .replace(
      '#include <common>',
@@ -145,6 +147,20 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
     }
     float relief=(.43*hue-.44*(1.-bevel.x*bevel.y)+.14*(f.y-.5))*detail;
     if(pavement)diffuseColor.rgb=color*(.94+relief+.14*fleck+.065*sin(p.x*.72)*sin(p.y*1.25));
+    // Keep the fan pattern on the Rue de la Collégiale approach and bend.
+    vec2 street=min(vHill.xz-vec2(-175.,-184.),vec2(-125.,-144.)-vHill.xz);
+    float fan=smoothstep(0.,3.,min(street.x,street.y));
+    if(pavement&&road&&id>=50.&&fan>0.){
+     diffuseColor.rgb=mix(diffuseColor.rgb,hochbergSetts(p),fan);
+     // Recessed iron drain in the setts near the foot of the bend.
+     vec2 drain=mat2(.529,.849,-.849,.529)*(vHill.xz-vec2(-131.92,-164.98));
+     vec2 q=abs(drain);
+     if(q.x<.235&&q.y<.32){
+      vec2 slot=abs(fract(drain/vec2(.038,.103))-.5);
+      float opening=step(slot.x,.28)*step(slot.y,.36)*step(q.x,.21)*step(q.y,.293);
+      diffuseColor.rgb=mix(vec3(.155,.139,.115),vec3(.048,.041,.036),opening);
+     }
+    }
     if(pavement&&id<24.){
      // Keep mown strips and grass flecks inside the surveyed lawn mask.
      float growth=.5+.27*sin(p.x*.72)*sin(p.y*1.25)+.18*sin(p.y*.64+p.x*.32);

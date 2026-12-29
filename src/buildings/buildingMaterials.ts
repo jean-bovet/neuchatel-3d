@@ -1,3 +1,5 @@
+import {groundCover} from '../ground/green';
+import {hochbergRubble} from '../rendering/hochbergFinishes';
 import {patina} from '../rendering/patina';
 import * as THREE from 'three';
 import {litGround} from '../rendering/cityLight';
@@ -267,6 +269,17 @@ if(vBuilding.z< -1.5){
   coating=1.-masks.x*masks.w;
   diffuseColor.rgb=rgb;
 }
+vec2 turret=vCityPos.xz-vec2(-81.438,-177.983);
+if(dot(turret,turret)<1.40&&vCityPos.y>30.&&vCityPos.y<37.64){
+ vec3 n=normalize(vCityNormal);
+ vec2 ashlar=vec2(dot(turret,vec2(-n.z,n.x))/.48,vCityPos.y/.265);
+ ashlar.x+=mod(floor(ashlar.y),2.)*.5;
+ vec2 f=fract(ashlar), aa=fwidth(ashlar);
+ float seam=1.-min(smoothstep(.012,.036+aa.x,min(f.x,1.-f.x)),smoothstep(.016,.046+aa.y,min(f.y,1.-f.y)));
+ float tone=cityHash(floor(ashlar))-.5;
+ diffuseColor.rgb=vec3(.47,.354,.198)*(1.+(tone*.18-seam*.21)*(1.-smoothstep(.3,1.2,length(aa))));
+}
+
 `;
 
 const roofColor = `
@@ -279,8 +292,10 @@ vec3 rowAxis = cross(vec3(0., 1., 0.), roofN);
 rowAxis = length(rowAxis) < .01 ? vec3(1., 0., 0.) : normalize(rowAxis);
 vec3 slopeAxis = normalize(cross(roofN, rowAxis));
 float clay=smoothstep(.015,.079,diffuseColor.r-diffuseColor.b);
-vec2 tile = vec2(dot(vCityPos, rowAxis),dot(vCityPos, slopeAxis))/
-            mix(vec2(.308,.24),vec2(.217,.312),clay);
+bool hochbergEaves=vCityPos.x> -139.&&vCityPos.x< -73.&&vCityPos.z> -182.&&vCityPos.z< -142.;
+vec2 tileSize=mix(vec2(.308,.24),vec2(.217,.312),clay);
+if(hochbergEaves&&clay>.4)tileSize*=vec2(.79,.78);
+vec2 tile = vec2(dot(vCityPos, rowAxis),dot(vCityPos, slopeAxis))/tileSize;
 vec2 aa = max(fwidth(tile), vec2(.001));
 tile.x += mod(floor(tile.y), 2.) * .5;
 float detail = 1. - smoothstep(.25, 1.4, max(aa.x, aa.y));
@@ -292,7 +307,7 @@ float overlap=(.058*cos(f.x*6.283)-.12*(1.-smoothstep(.0,.18,f.y)))*(1.-smoothst
 float pitch=1.-smoothstep(.95,.995,abs(roofN.y));
 // Round the exposed clay edge on selected roofs, inside each course.
 float tail=0.;
-if(vBuilding.z>=0. && fract(vBuilding.z*21.)>.46){
+if(vBuilding.z>=0. && (hochbergEaves || fract(vBuilding.z*21.)>.46)){
  float across=2.*f.x-1.;
  tail=.14*across*across*clay*(1.-smoothstep(.08,.42,max(aa.x,aa.y)));
 }
@@ -341,6 +356,30 @@ if(vBuilding.z>=0.&&coverage>0.){
  vec3 result=mix(base,dot(base,weights)*clamp(tone,.52,1.54),.48);
  diffuseColor.rgb=mix(base,result*mix(1.,relief,.47+.09*core),coverage);
 }
+// The freestanding Hochberg tourelle has six glazed faces on the measured
+// roof. Fit a chevron to each facet, narrowing the panels towards the apex.
+vec2 turret=vCityPos.xz-vec2(-81.438,-177.983);
+bool hochbergGlaze=dot(turret,turret)<2.15&&vCityPos.y>=37.155&&vCityPos.y<40.59&&abs(roofN.y)<.87;
+if(hochbergGlaze){
+ float h=vCityPos.y-37.727;
+ float span=max(.15,1.-h/2.853);
+ float u=dot(vCityPos.xz-vec2(-81.438,-177.983),rowAxis.xz);
+ float cheek=abs(u)/span;
+ float zig=abs(fract((h+.83*cheek)/.39)-.5)*.39;
+ vec3 green=mix(vec3(.126,.183,.029),vec3(.224,.273,.053),variation);
+ vec3 rust=vec3(.43,.128,.026), ivory=vec3(.67,.55,.31);
+ float weave=(1.-smoothstep(.036,.074,zig))*(1.-smoothstep(.95,1.24,h))*smoothstep(.07,.18,cheek);
+ green=mix(green,rust,(1.-smoothstep(.046,.11,zig))*(1.-smoothstep(.97,1.3,h))*.9);
+ green=mix(green,ivory,max(weave,smoothstep(.469,.52,cheek)*.8));
+ if(h<0.)green=mix(vec3(.085,.12,.029),green,.63);
+ if(h>2.12)green=vec3(.082,.126,.106);
+ vec2 scale=vec2(u/.116,vCityPos.y/.115);
+ scale.x+=mod(floor(scale.y),2.)*.5;
+ vec2 bit=fract(scale), foot=fwidth(scale);
+ float gap=1.-smoothstep(.026,.088+max(foot.x,foot.y),min(min(bit.x,1.-bit.x),bit.y));
+ diffuseColor.rgb=green*(1.+(.28*(cityHash(floor(scale))-.5)-.29*gap+.13*bit.y)*(1.-smoothstep(.42,1.4,length(foot))));
+}
+
 if(vBuilding.z== -3.25){
  vec2 p=stadiumPlane();
  vec2 d=abs(p+vec2(0.,.7));
@@ -410,9 +449,20 @@ vBuilding = vec3(${roof ? '0.0' : 'aBuildingBase'}, 0.0, aBuildingSeed);`
   shader.fragmentShader = shader.fragmentShader
    .replace('#include <common>', `#include <common>\n${fragmentDeclarations}\n${glazing}`)
    .replace('#include <color_fragment>', `#include <color_fragment>\n${roof ? roofColor : wallColor}`);
+  if (!roof) shader.fragmentShader = groundCover + hochbergRubble + shader.fragmentShader;
   shader.fragmentShader = shader.fragmentShader.replace(
    '#include <roughnessmap_fragment>',
    `
+${
+ roof
+  ? ''
+  : `if(vBuilding.z== -1.25){
+ vec3 p=vCityPos,n=normalize(vCityNormal);
+ vec2 uv=vec2(dot(p.xz,normalize(vec2(-n.z,n.x)+.00001)),p.y);
+ float damp=1.-smoothstep(.05,.49,p.y-vBuilding.x);
+ diffuseColor.rgb=hochbergRubble(vec3(.51,.423,.285),uv,p.xz)*(1.-.22*damp);
+}else`
+}
 if(vBuilding.z<0.&&vBuilding.z> -1.5){
  vec3 p=vCityPos,n=normalize(vCityNormal);
  vec2 q=abs(n.y)>.6?p.xz:vec2(dot(p.xz,normalize(vec2(-n.z,n.x)+.00001)),p.y);
@@ -427,6 +477,10 @@ if(vBuilding.z<0.&&vBuilding.z> -1.5){
 #include <roughnessmap_fragment>`
   );
   if (roof) {
+   shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <roughnessmap_fragment>',
+    '#include <roughnessmap_fragment>\nif(hochbergGlaze)roughnessFactor=vCityPos.y<39.85?.36:.57;'
+   );
    shader.fragmentShader = shader.fragmentShader.replace(
     '#include <normal_fragment_maps>',
     `

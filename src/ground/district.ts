@@ -225,7 +225,7 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
  }
  // Preserve the original independent shrub seed.
  const random = randomSequence(725515073);
- for (const [x, z, fittedRadius] of data.shrubs) {
+ for (const [x, z, fittedRadius, hedge] of data.shrubs) {
   const {leaves} = cell(x, z);
   const cloister = x < -166 && z < -178;
   // Overlap neighbouring crowns on the planted border while keeping the
@@ -233,16 +233,17 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
   const r = fittedRadius ?? (cloister ? 0.54 + random() * 0.065 : 0.61 + random() * 0.17);
   const y = terraceHeight(x, z) ?? sampleHeight(g, x, z, true);
   const growth = Math.sin(x * 0.91 + z * 0.63);
-  const height = cloister ? 0.39 : r * (0.89 + 0.13 * growth);
+  const height = cloister ? 0.39 : r * ((hedge ? 1.12 : 0.89) + 0.13 * growth);
   const angle = borderAngle(x, z, data.shrubs);
   const size = cloister ? new V(0.84, height, 0.52) : new V(r * 1.13, height, r * 0.92);
   const shade = cloister ? 0.155 + 0.013 * growth : 0.17 + 0.024 * growth;
   leaves.add(
    new V(x, y + height * 0.48, z),
    size,
-   new THREE.Color().setHSL((cloister ? 0.245 : 0.19) + random() * 0.042, 0.45, shade + random() * 0.035),
+   new THREE.Color().setHSL((cloister || hedge ? 0.235 : 0.19) + random() * 0.042, 0.45, shade + random() * 0.035),
    angle + (random() - 0.5) * (cloister ? 0.14 : 1.1)
   );
+  if (hedge) continue;
   // Spring azalea/rose-like flowering borders: grouped three-dimensional
   // petal clusters on the existing shrubs, not dots painted on the lawn.
   if (!cloister && Math.sin(x * 2.13 + z * 1.31) > 0.15) {

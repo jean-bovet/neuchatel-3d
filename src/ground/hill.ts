@@ -1,3 +1,5 @@
+import {groundCover} from './green';
+import {hochbergRubble} from '../rendering/hochbergFinishes';
 import {cityData, cityJson} from '../data/cityData';
 import * as THREE from 'three';
 import {sampleGrid, type Geography, type TerrainGrid} from '../data/geography';
@@ -193,20 +195,19 @@ function construction(data: Hill) {
   s.vertexShader = s.vertexShader
    .replace('#include <common>', '#include <common>\nvarying vec3 vBlock;')
    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBlock=position;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBlock;').replace(
-   '#include <color_fragment>',
-   `#include <color_fragment>
+  s.fragmentShader =
+   groundCover +
+   hochbergRubble +
+   s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBlock;').replace(
+    '#include <color_fragment>',
+    `#include <color_fragment>
    vec3 n=normalize(cross(dFdx(vBlock),dFdy(vBlock)));
    vec2 uv=abs(n.y)>.7?vBlock.xz:vec2(dot(vBlock.xz,normalize(vec2(-n.z,n.x)+.00001)),vBlock.y);
-   vec2 tile=uv/vec2(.58,.286);
-   vec2 aa=fwidth(tile);
-   tile.x+=floor(tile.y)*.5;
-   vec2 edge=smoothstep(vec2(.012),aa+.025,min(fract(tile),1.-fract(tile)));
-   float tone=fract(sin(dot(floor(tile),vec2(71.1,92.2)))*8732.);
-   float wear=fract(sin(dot(floor(uv*vec2(24.,31.)),vec2(17.1,73.2)))*43758.5)-.5;
-   diffuseColor.rgb*=1.+(.27*(tone-.5)-.29*(1.-edge.x*edge.y))*(1.-smoothstep(.35,1.,max(aa.x,aa.y)))+.10*wear*(1.-smoothstep(.015,.045,length(fwidth(uv))));
+   float masonry=smoothstep(.10,.27,diffuseColor.r);
+   diffuseColor.rgb=mix(diffuseColor.rgb,hochbergRubble(diffuseColor.rgb,uv,vBlock.xz),masonry);
+
    `
-  );
+   );
  };
  const mesh = new THREE.Mesh(geometry, material);
  mesh.name = 'Steps, rails, curbs and walls';

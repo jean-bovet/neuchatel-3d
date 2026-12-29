@@ -535,14 +535,33 @@ export class LandmarkDetails {
 
   // The adjacent hexagonal tourelle keeps the surveyed shaft and tiled roof.
   const turretFace = {...wall, p0: [-82.435, 0, -178], minY: 0, tangent: [0, 0, -1], normal: [-1, 0, 0]};
-  this.archedWindow(turretFace, 0, 35.55, 0.16, 0.68, {border: 0.055, mullions: 0});
+  this.box(turretFace, -0.11, 33.84, 0.43, 0.68, 0.042, 'recess');
+  this.box(turretFace, -0.11, 33.49, 0.54, 0.083, 0.15, 'stone');
+  this.box(turretFace, -0.11, 34.205, 0.55, 0.075, 0.11, 'stone');
   const eaves = {...turretFace, p0: [-81.438, 0, -177.983], tangent: [-1, 0, 0], normal: [0, 0, 1]};
-  for (const [level, lower, upper, h] of [
-   [37.39, 1.17, 1.24, 0.12],
-   [37.52, 1.24, 1.24, 0.14]
-  ]) {
-   this.add(new THREE.CylinderGeometry(upper, lower, h, 6).rotateY(-0.017), eaves, 0, level, 0, 'stone');
-  }
+  // A thin flashing sits beneath the flared tiles.
+  this.add(new THREE.CylinderGeometry(1.31, 1.23, 0.067, 6).rotateY(-0.017), eaves, 0, 37.15, 0, 'metal');
+  const pole = new THREE.Vector3(-81.438, 40.54, -177.983);
+  this.beam(pole, pole.clone().add(new THREE.Vector3(0, 0.67, 0)), 0.016, 'metal');
+  this.add(new THREE.SphereGeometry(0.055, 9, 6), eaves, 0, 40.78, 0, 'metal');
+  const vane = new THREE.Shape()
+   .moveTo(0, 0)
+   .lineTo(0.27, -0.025)
+   .lineTo(0.22, 0.065)
+   .lineTo(0.27, 0.16)
+   .lineTo(0, 0.14)
+   .closePath();
+  vane.holes.push(
+   new THREE.Path().moveTo(0.065, 0.027).lineTo(0.155, 0.038).lineTo(0.16, 0.099).lineTo(0.065, 0.094).closePath()
+  );
+  this.add(
+   new THREE.ExtrudeGeometry(vane, {depth: 0.012, bevelEnabled: false}).rotateY(-0.42),
+   eaves,
+   0,
+   41.02,
+   0,
+   'metal'
+  );
  }
 
  stairTurret(face: FacadeChart, u: number) {

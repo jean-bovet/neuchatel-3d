@@ -4,6 +4,7 @@ import * as T from 'three';
 import {sampleGrid, type TerrainGrid} from '../data/geography';
 import type {District} from './district';
 import {groundCover} from './green';
+import {hochbergRubble} from '../rendering/hochbergFinishes';
 import {gardenFlower} from './plantDetails';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -249,6 +250,24 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
    district.shrubs.push([x, z, 0.38]);
   }
  }
+ // Keep the evergreen runs in the wide imported beds. The low crowns
+ // overlap between the trees, leaving the gravel circulation open.
+ for (const [start, end, radius] of [
+  [[67.95, -12.5], [71.22, -10.76], 0.46],
+  [[74.75, -8.83], [76.45, -7.93], 0.43],
+  [[81.4, -4.47], [83.18, -3.52], 0.46],
+  [[78.5, -3.18], [82.68, -0.95], 0.29]
+ ] as const) {
+  const count = Math.ceil(Math.hypot(end[0] - start[0], end[1] - start[1]) / (radius * 1.62));
+  for (let i = 0; i <= count; i++) {
+   const [x, , z] = world(
+    T.MathUtils.lerp(start[0], end[0], i / count),
+    T.MathUtils.lerp(start[1], end[1], i / count),
+    0
+   );
+   district.shrubs.push([x, z, radius, 1]);
+  }
+ }
 }
 export function terraceFlowers(group: T.Object3D) {
  if (!source) return;
@@ -389,12 +408,52 @@ function upperIronwork(group: T.Group) {
   hinge[1] + dx * Math.sin(angle) + dy * Math.cos(angle)
  ];
  panel(hinge, gate, 4.54, 5.63);
+ // Thin guards sit inside the crenellated edge, with their posts
+ // planted on the terrace even where the parapet changes height.
+ for (const [a, b] of [
+  [
+   [65.18, -20.44],
+   [79.41, -12.45]
+  ],
+  [
+   [82.15, -10.66],
+   [87.54, -6.94]
+  ]
+ ]) {
+  const count = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.55);
+  let previous: T.Vector3 | undefined;
+  for (let i = 0; i <= count; i++) {
+   const [x, , z] = world(T.MathUtils.lerp(a[0], b[0], i / count), T.MathUtils.lerp(a[1], b[1], i / count), 0);
+   const y = terraceHeight(x, z);
+   if (y === undefined) {
+    previous = undefined;
+    continue;
+   }
+   const base = new T.Vector3(x, y, z);
+   const top = base.clone().setY(y + 0.98);
+   bar(base, top, 0.016);
+   if (previous && Math.abs(top.y - previous.y) < 0.23) {
+    bar(previous, top, 0.022);
+    for (const drop of [0.28, 0.55, 0.78])
+     bar(previous.clone().setY(previous.y - drop), top.clone().setY(top.y - drop), 0.006);
+   }
+   previous = top;
+  }
+ }
+ // Scrolled brace at the end of the upper garden's spearhead rail.
+ const scroll = Array.from({length: 17}, (_, i) => {
+  const t = i / 16,
+   a = t * 5.7,
+   r = 0.24 * (1 - 0.72 * t);
+  return point([47.37 + 0.88 * r * Math.cos(a), -18.37 + 0.47 * r * Math.cos(a)], 4.82 + r * Math.sin(a));
+ });
+ for (let i = 1; i < scroll.length; i++) bar(scroll[i - 1], scroll[i], 0.015);
  const nonIndexed = parts.map(g => (g.index ? g.toNonIndexed() : g));
  const geom = mergeGeometries(nonIndexed, false);
  for (const g of new Set([...parts, ...nonIndexed])) g.dispose();
  if (geom) {
   const m = new T.Mesh(geom, new T.MeshStandardMaterial({color: 0x303330, roughness: 0.72, metalness: 0.38}));
-  m.name = 'Upper terrace fence extensions and open gate';
+  m.name = 'Hochberg terrace guards and open gate';
   m.castShadow = m.receiveShadow = true;
   group.add(m);
  }
@@ -438,8 +497,12 @@ function fountainFittings(group: T.Group) {
   .rotateY(angle)
   .translate(...outlet.toArray());
  const spout = new T.TubeGeometry(pipe, 10, 0.021, 8);
+ const handle = new T.BoxGeometry(0.15, 0.023, 0.027).rotateY(angle).translate(...place(0.025, 0.242, 1.565).toArray());
+ const bars = [-0.31, 0.31].map(u =>
+  new T.BoxGeometry(0.023, 0.024, 0.51).rotateY(angle).translate(...place(u, 0, 1.109).toArray())
+ );
  const tap = new T.Mesh(
-  mergeGeometries([collar, spout]),
+  mergeGeometries([collar, spout, handle, ...bars]),
   new T.MeshStandardMaterial({
    color: 0x62634b,
    metalness: 0.67,
@@ -449,35 +512,34 @@ function fountainFittings(group: T.Group) {
  tap.name = 'Fountain metal spout';
  tap.castShadow = true;
  group.add(tap);
- collar.dispose();
- spout.dispose();
+ for (const fitting of [collar, spout, handle, ...bars]) fitting.dispose();
 }
 
 const terraceGravel = `
  // Two scales of irregular pale limestone chips in a compacted fines bed.
  // Resolve individual stones only when their footprint is visible.
  vec2 q=mat2(.8,.6,-.6,.8)*uv;
- vec2 cell=floor(q*34.);
+ vec2 cell=floor(q*43.);
  float seed=grain(cell);
- vec2 local=fract(q*34.)-.5-vec2(seed,grain(cell+vec2(29.,11.)))*.27;
+ vec2 local=fract(q*43.)-.5-vec2(seed,grain(cell+vec2(29.,11.)))*.27;
  local=mat2(.94,.34,-.34,.94)*local;
- float edge=length(local*vec2(1.,1.34))+.055*grain(floor(q*153.));
+ float edge=length(local*vec2(1.,1.22))+.055*grain(floor(q*153.));
  float fine=1.-smoothstep(.011,.051,pixel);
  float chip=1.-smoothstep(.19,.34,edge+seed*.12);
  float rim=1.-smoothstep(.25,.43,edge+seed*.12);
  float scatter=clumps(q*19.)*(1.-smoothstep(.045,.165,pixel));
  float dust=clumps(q*2.7);
  diffuseColor.rgb*=vec3(.95,.97,1.01)*(1.+.17*dust+.41*scatter
-  +fine*(chip*(.29+.46*seed)-.17*rim+.19*grain(floor(q*87.))));
+  +fine*(chip*(.43+.56*seed)-.23*rim+.33*grain(floor(q*87.))));
 `;
 export function hochbergTerraces() {
  const group = new T.Group();
  group.name = 'Hochberg original Blender terrace meshes';
  if (!source) return group;
  const colors: Record<string, number> = {
-  stone: 0xb5a88c,
+  stone: 0xb6a688,
   soil: 0x6d5841,
-  gravel: 0xbeb19b,
+  gravel: 0xa7a090,
   lawn: 0x648743,
   water: 0x647873,
   iron: 0x353735,
@@ -526,12 +588,13 @@ export function hochbergTerraces() {
      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTerrace=position;');
     s.fragmentShader =
      groundCover +
+     (kind === 'stone' ? hochbergRubble : '') +
      'varying vec3 vTerrace;\n' +
      s.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
      vec3 t=vTerrace;vec3 axis=abs(cross(dFdx(t),dFdy(t)));vec2 uv=axis.y>max(axis.x,axis.z)?t.xz:vec2(axis.x>axis.z?t.z:t.x,t.y);float pixel=length(fwidth(uv));
-     ${kind === 'lawn' ? 'diffuseColor.rgb=turf(diffuseColor.rgb,uv,pixel,1.);' : kind === 'gravel' ? terraceGravel : kind === 'soil' ? 'diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,0.);' : kind === 'stair' ? 'diffuseColor.rgb*=1.+clumps(uv*8.)*.17;' : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
+     ${kind === 'lawn' ? 'diffuseColor.rgb=turf(diffuseColor.rgb,uv,pixel,1.);' : kind === 'gravel' ? terraceGravel : kind === 'soil' ? 'diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,0.);' : kind === 'stone' ? 'diffuseColor.rgb=hochbergRubble(diffuseColor.rgb,uv,t.xz);' : kind === 'stair' ? 'diffuseColor.rgb*=.87+.31*clumps(uv*6.)+.13*grain(floor(uv*61.))*(1.-smoothstep(.01,.04,pixel));' : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
     `
      );
    };

@@ -339,7 +339,7 @@ also extend beyond the extract.
 - [x] Rue de la Chapelle · 2034 Peseux · 3 mapped · Aligned the approach at Rue des Coteaux. Lowered the climb above it by up to 0.5 m to the survey.
 - [ ] Rue de la Chapelle · 2035 Corcelles NE · 3 mapped · Outside the model. Nothing to check. The mapped street of the same name, 1.7 km away in Peseux, stays within 0.5 m of the survey, level and uncovered over its three ways.
 - [x] Rue de la Cité · 2034 Peseux · 1 mapped · Checked the junction between the buildings.
-- [x] Rue de la Collégiale · 2000 Neuchâtel · 2 mapped · Checked the stone paving along the bend. The castle gate on the forecourt is open to the courtyard by day, with its doors folded back, and shut after dark (#143).
+- [x] Rue de la Collégiale · 2000 Neuchâtel · 2 mapped · Checked the stone paving along the bend. Added photo-based fan setts, an iron drain and a weathered rubble finish on the uphill churchyard wall. Checked the bend on desktop and touch emulation in daylight and at dusk. The castle gate on the forecourt is open to the courtyard by day, with its doors folded back, and shut after dark (#143).
 - [x] Rue de la Coquemène · 2000 Neuchâtel · 2 mapped · Levelled the bend, the slope to Guillaume-Farel and the join with the Serrières inset.
 - [ ] Rue de la Croix · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue de la Cure · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.

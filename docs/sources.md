@@ -3676,6 +3676,20 @@ skirt end inside the surveyed edge wall (swissBUILDINGS3D
 `ID_57540123-2FE4-4DA8-A3C4-2046D7D47D63`). The terrace mesh and its height
 samples share the same fitted edge.
 
+The glazed green, ochre and cream chevrons, metal vane and dressed shaft on
+the freestanding tourelle follow contributor photographs. The tile pattern
+fits the existing surveyed roof facets. The south gallery glazing bars and
+roof finishes, terrace shrub runs, courtyard ironwork, fountain fittings and
+weathered masonry use the same visual references. Placement and profiles of
+the small details are interpretations. The references are private and remain
+outside the site and source download.
+
+The Rue de la Collégiale bend and uphill approach use fan setts within the
+existing paving mask for OpenStreetMap way 31695806. The iron drain position
+is approximate. The surveyed churchyard retaining wall
+(`ID_477FA45B-523D-4649-A58A-E745318B7620`) uses a rubble finish from the
+same photographs.
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB

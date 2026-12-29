@@ -10,6 +10,12 @@ export function hochberg(face: Facade, d: LandmarkDetails) {
  const width = face.maxU - face.minU;
  const u = (x: number) => face.maxU - x;
  const trim = (x: number, y: number, w: number, h: number, depth: number) => d.box(face, u(x), y, w, h, depth, 'stone');
+ // The tall panes have dark timber glazing bars behind the stone crosses.
+ const leaded = (x: number, y: number, w: number, h: number, outer = false) => {
+  const finish = outer ? 'metal' : 'wood';
+  for (const dx of [-0.26, 0.26]) d.box(face, u(x + dx * w), y, 0.021, h, 0.023, finish, 0.153);
+  for (const level of [-0.34, -0.17, 0.17, 0.34]) d.box(face, u(x), y + level * h, w, 0.019, 0.023, finish, 0.153);
+ };
  // Continuous dressed stone. Fine ashlar joints and the painted register
  // are handled by the material, without gaps or protruding image planes.
  trim(width / 2, 44.64, width, 6.1, 0.093);
@@ -32,6 +38,7 @@ export function hochberg(face: Facade, d: LandmarkDetails) {
    trim(x + dx, 46.18, 0.087, 2.41, 0.34);
    for (const y of [45.08, 47.28]) trim(x + dx, y, 0.21, 0.16, 0.36);
   }
+  leaded(x, 46.18, 1.49, 2.26);
   trim(x, 46.55, 1.8, 0.152, 0.32);
   trim(x, 46.52, 1.8, 0.064, 0.355);
   trim(x, 45.002, 1.84, 0.076, 0.365);
@@ -51,6 +58,7 @@ export function hochberg(face: Facade, d: LandmarkDetails) {
    d.box(face, u(x), y + 1.225, 1.55, 2.45, 0.058, 'recess');
    d.box(face, u(x), y + 1.225, 1.44, 2.34, 0.034, 'glass', 0.062);
    for (const dx of [-0.81, 0, 0.81]) trim(x + dx, y + 1.225, 0.146, 2.55, 0.245);
+   leaded(x, y + 1.225, 1.44, 2.34, y < 35);
    trim(x, y + 1.56, 1.73, 0.124, 0.247);
    trim(x, y + 2.47, 1.82, 0.156, 0.26);
    trim(x, y, 1.96, 0.168, 0.355);

@@ -192,6 +192,8 @@ export function loadBuildings(
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
    // Rue des Sablons 35 to 39. sablons35-place.ts dresses every wall.
    if (!roof && building.id.startsWith('ID_728B0A9C')) seed.fill(-3, range.firstVertex, end);
+   // The long churchyard wall beside the Collégiale approach has exposed rubble.
+   if (!roof && building.id === 'ID_477FA45B-523D-4649-A58A-E745318B7620') seed.fill(-1.25, range.firstVertex, end);
    // Évole workshops and tram hall share one surveyed envelope.
    if (building.id.startsWith('ID_9519AC9B')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
    if (/^ID_(C7349254|16E933C6|F44E2F2E)/.test(building.id)) seed.fill(roof ? -6 : -3, range.firstVertex, end);
