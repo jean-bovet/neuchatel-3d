@@ -968,7 +968,6 @@ async function toggleLive() {
    loadingTrains = false;
   }
  }
- if (fleet) fleet.group.visible = live.checked;
  wake();
 }
 live.onchange = () => {

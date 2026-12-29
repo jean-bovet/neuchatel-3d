@@ -112,7 +112,7 @@ export function createActivity(
  const quay = new THREE.Group(),
   avenue = new THREE.Group();
  group.add(quay, avenue);
- // Keep the landmark poses when live activity is off. Hidden routes catch
+ // Start at the landmark poses. Hidden routes catch
  // up on re-entry without rebuilding their instance matrices every frame.
  const streetNight = {value: 0};
  const cycle = cyclists(quay, g, streetNight);
@@ -190,9 +190,8 @@ export function createActivity(
       newVersion();
      });
    }
-   // Walkers, cyclists and cars share one clock, back at zero when Live
-   // activity is off: everyone returns to the landmark pose together.
-   streetTime = liveDt > 0 ? streetTime + liveDt : 0;
+   // Paused frames still update lighting and routes newly in view.
+   streetTime += liveDt;
    walk?.(streetTime, eye);
    for (const pose of routes) pose(streetTime);
   }
