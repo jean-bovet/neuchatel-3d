@@ -1,3 +1,4 @@
+import {litGround} from '../rendering/cityLight';
 import * as T from 'three';
 import type {person} from './residents';
 
@@ -25,6 +26,7 @@ function packet(geometry: T.BufferGeometry, atlas: T.Texture) {
     )
     .replace('#include <begin_vertex>', 'vec3 transformed=(bend*vec4(position,1.)).xyz;');
  };
+ litGround(material, 'person');
  const mesh = new T.InstancedMesh(geometry, material, 4);
  mesh.name = 'Distant residents';
  mesh.receiveShadow = true;

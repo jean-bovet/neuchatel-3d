@@ -3,9 +3,9 @@ import {type Kit, cream, stone, iron, glass, oak} from './shared/kit';
 import {front, sash, cafe} from './shared/craft';
 import {strip} from './shared/ground';
 
-const ochre = 0xd0a469,
- copper = 0x5b8b79,
- slate = 0x464b4d;
+const ochre = 0xc19872,
+ copper = 0x456c69,
+ slate = 0x37343a;
 
 export function postalClock() {
  const clock = clockHands();
@@ -47,7 +47,7 @@ function cornice(k: Kit, w: number, y: number) {
 function portal(k: Kit, x: number) {
  k.arch(x, 5.2, 0.43, 2.92, 5.16);
  for (const dx of [-0.68, 0.68]) k.box([x + dx, 7.09, 0.52], [0.086, 3.83, 0.12], oak);
- k.box([x, 8.92, 0.54], [2.92, 0.13, 0.14], cream);
+ k.box([x, 8.92, 0.54], [2.92, 0.38, 0.14], 0x695446);
  k.fine(d => {
   for (let i = 1; i < 8; i++) {
    const a = (i * Math.PI) / 8;
@@ -64,7 +64,51 @@ function portal(k: Kit, x: number) {
   );
  }
 }
-function bays(k: Kit, L: number, count: number, high: boolean) {
+// Stroke inscriptions and details estimated from the supplied frontal study.
+// Coordinates are local to each bay. Share the baked stone batch.
+const strokes: Record<string, string> = {
+ A: '618 35',
+ C: '2068',
+ E: '2068 35',
+ F: '602 35',
+ G: '206854',
+ I: '17',
+ L: '068',
+ M: '60428',
+ N: '6082',
+ R: '60253 48',
+ S: '203586',
+ T: '02 17',
+ U: '0682',
+ V: '072',
+ X: '08 26'
+};
+function inscription(k: Kit, word: string, x: number, y: number, z: number, h: number, angle = 0) {
+ const step = h * 0.86;
+ k.at([x, y, z], 0, () => {
+  for (let i = 0; i < word.length; i++) {
+   const u = (i - (word.length - 1) / 2) * step;
+   for (const line of strokes[word[i]].split(' '))
+    for (let j = 1; j < line.length; j++) {
+     const a = Number(line[j - 1]),
+      b = Number(line[j]);
+     const dx = ((b % 3) - (a % 3)) * h * 0.32,
+      dy = (Math.floor(a / 3) - Math.floor(b / 3)) * h * 0.5;
+     const px = u + ((a % 3) - 1) * h * 0.32 + dx / 2,
+      py = (1 - Math.floor(a / 3)) * h * 0.5 + dy / 2;
+     const c = Math.cos(angle),
+      s = Math.sin(angle);
+     k.add(
+      new T.PlaneGeometry(Math.hypot(dx, dy) + h * 0.05, h * 0.132).rotateZ(angle + Math.atan2(dy, dx)),
+      [px * c - py * s, px * s + py * c, 0],
+      0x352820
+     );
+    }
+  }
+ });
+}
+
+function bays(k: Kit, L: number, count: number, high: boolean, wing: number) {
  const step = L / count;
  k.box([L / 2, 13.48, 0.08], [L, 18.22, 0.25], ochre);
  for (let j = 0; j < 35; j++) k.box([L / 2, 5 + j * 0.48, 0.226], [L, 0.028, 0.05], 0xaa8153);
@@ -74,9 +118,26 @@ function bays(k: Kit, L: number, count: number, high: boolean) {
  for (let i = 0; i < count; i++) {
   const x = (i + 0.5) * step;
   portal(k, x);
-  sash(k, x, 14.53, 0.35, 2.38, 3.59);
-  sash(k, x, 18.67, 0.35, 2.33, 1.91);
-  for (const dx of [-0.45, 0.45]) k.box([x + dx, 18.67, 0.58], [0.12, 2, 0.12], cream);
+  if (wing) {
+   const name = ['FRANCE', 'RUSSIE', 'ALLEMAGNE', 'ITALIE'][(wing - 1) * 2 + i];
+   k.box([x, 20.07, 0.58], [4.13, 0.66, 0.19], 0xd1ae89);
+   inscription(k, name, x, 20.07, 0.69, 0.36);
+   for (const dx of [-1.08, 0, 1.08]) {
+    k.box([x + dx, 18.34, 0.37], [1.04, 2.35, 0.25], stone);
+    k.box([x + dx, 18.34, 0.51], [0.83, 2.1, 0.08], glass);
+    k.box([x + dx, 19.05, 0.57], [0.84, 0.069, 0.07], iron);
+   }
+   k.box([x, 14.25, 0.41], [3.37, 4.05, 0.2], 0x574437);
+   k.box([x, 14.25, 0.53], [3.18, 3.87, 0.08], glass);
+   for (const dx of [-0.79, 0.79]) k.box([x + dx, 14.25, 0.61], [0.094, 3.88, 0.12], 0x574437);
+   k.box([x, 15.55, 0.62], [3.25, 0.1, 0.12], 0x574437);
+   k.box([x, 16.95, 0.55], [3.53, 0.23, 0.24], stone);
+   for (const dx of [-1.44, 1.44]) k.box([x + dx, 13.05, 0.98], [0.08, 0.92, 0.08], iron);
+  } else {
+   sash(k, x, 14.53, 0.35, 2.38, 3.59);
+   sash(k, x, 18.67, 0.35, 2.33, 1.91);
+   for (const dx of [-0.45, 0.45]) k.box([x + dx, 18.67, 0.58], [0.12, 2, 0.12], cream);
+  }
   k.box([x, 12.56, 0.65], [2.95, 0.24, 0.76], stone);
   for (let u = -1.2; u <= 1.2; u += 0.2) k.box([x + u, 13.07, 0.99], [0.044, 0.88, 0.05], iron);
   k.box([x, 13.5, 0.99], [2.61, 0.062, 0.061], iron);
@@ -85,14 +146,37 @@ function bays(k: Kit, L: number, count: number, high: boolean) {
    for (let j = -2; j <= 2; j++)
     d.add(new T.TorusGeometry(0.21, 0.021, 4, 10).scale(1, 1.57, 1), [x + j * 0.49, 13.07, 1.03], iron);
   });
-  k.add(new T.IcosahedronGeometry(0.34, 1).scale(1, 1.18, 0.73), [x, 16.76, 0.52], cream);
+  if (wing) {
+   k.add(new T.TorusGeometry(0.296, 0.068, 4, 14), [x, 16.74, 0.77], stone);
+   for (let j = 0; j < 7; j++) {
+    const a = (j * Math.PI) / 3;
+    k.add(
+     new T.IcosahedronGeometry(j === 6 ? 0.11 : 0.084),
+     [x + (j === 6 ? 0 : 0.17 * Math.sin(a)), 16.74 + (j === 6 ? 0 : 0.17 * Math.cos(a)), 0.79],
+     ochre
+    );
+   }
+  } else k.add(new T.IcosahedronGeometry(0.34, 1).scale(1, 1.18, 0.73), [x, 16.76, 0.52], cream);
   const u = i * step + 0.12;
   k.box([u, 16, 0.31], [0.41, 8.92, 0.34], stone);
   k.box([u, 20.36, 0.42], [0.79, 0.42, 0.63], cream);
-  if (high) {
+  if (high && !wing) {
    k.box([x, 23.78, -0.52], [1.67, 2.38, 1.45], slate);
    sash(k, x, 23.61, 0.23, 1.14, 1.46);
    for (const s of [-1, 1]) k.bar([x + s, 24.91, 0.34], [x, 25.33, 0.34], 0.099, stone);
+  }
+ }
+ if (wing) {
+  k.box([L / 2, 22.78, 0.04], [L, 0.84, 0.66], stone);
+  k.box([L / 2, 23.18, 0.07], [L, 0.15, 0.81], ochre);
+  for (let j = 0; j < 3; j++) {
+   const x = wing === 1 ? L - 1.78 - j * 2.84 : 1.78 + j * 2.84;
+   k.box([x, 23.98, -2.36], [1.83, 2.44, 3.26], slate);
+   k.box([x, 24.05, -0.69], [1.36, 1.68, 0.12], glass);
+   k.box([x, 24.02, -0.58], [0.082, 1.72, 0.1], iron);
+   k.box([x, 24.54, -0.57], [1.42, 0.12, 0.12], iron);
+   for (const side of [-1, 1])
+    k.add(new T.BoxGeometry(1.14, 0.14, 1.92).rotateZ(-side * 0.29), [x + 0.51 * side, 25.31, -1.37], iron);
   }
  }
 }
@@ -125,12 +209,16 @@ function tower(k: Kit, L: number) {
  for (let i = 0; i < 3; i++) k.box([m, 4.96 + 0.124 * i, 1.77 - 0.43 * i], [5, 0.19, 1.62], cream);
  for (const y of [11.14, 13.71, 25.43, 26.55, 31.81]) k.box([m, y, 0.44], [L + 0.12, 0.25, 0.65], stone);
  k.arch(m, 14.12, 0.47, 3.13, 10.32, false, glass);
- for (const h of [15.32, 17.41, 19.5, 21.59]) k.box([m, h, 0.565], [3.15, 0.125, 0.12], cream);
- for (const dx of [-0.58, 0.58]) k.box([m + dx, 17.83, 0.55], [0.092, 7.45, 0.123], cream);
+ for (const h of [15.32, 17.41, 19.5, 21.59]) k.box([m, h, 0.565], [3.15, 0.125, 0.12], iron);
+ for (const dx of [-0.58, 0.58]) k.box([m + dx, 17.83, 0.55], [0.092, 7.45, 0.123], iron);
+ k.box([m, 20.58, 0.6], [3.07, 1.84, 0.14], 0x796b60);
+ k.box([m, 14.11, 0.79], [4.34, 0.27, 1.21], stone);
+ for (let i = -10; i <= 10; i++) k.box([m + i * 0.199, 14.65, 1.33], [0.043, 0.92, 0.05], iron);
+ k.box([m, 15.1, 1.33], [4.15, 0.072, 0.074], iron);
  // Hands are separate so the clock follows the time control.
- k.add(new T.CircleGeometry(1.34, 48), [m, 22.86, 0.64], cream, 'pane');
- k.add(new T.TorusGeometry(1.31, 0.115, 8, 48), [m, 22.86, 0.68], iron);
- k.add(new T.TorusGeometry(1.51, 0.094, 6, 48), [m, 22.86, 0.64], stone);
+ k.add(new T.CircleGeometry(1.34, 48), [m, 22.86, 0.69], 0xbac3c5);
+ k.add(new T.TorusGeometry(1.31, 0.089, 6, 40), [m, 22.86, 0.68], iron);
+ k.add(new T.TorusGeometry(1.51, 0.094, 5, 32), [m, 22.86, 0.64], stone);
  for (let i = 0; i < 60; i++) {
   const a = (Math.PI * i) / 30;
   k.add(
@@ -141,27 +229,15 @@ function tower(k: Kit, L: number) {
  }
  for (const s of [-1, 1]) {
   k.box([m + s * 1.78, 19.42, 0.49], [0.32, 10.54, 0.44], stone);
-  for (let j = 0; j < 9; j++) {
-   const a = j * 0.35;
-   k.add(
-    new T.SphereGeometry(0.22, 7, 5).scale(1, 1.72, 0.8).rotateZ(s * a),
-    [m + s * (1.94 + 0.31 * Math.sin(a)), 24.32 - j * 0.244, 0.72],
-    stone
-   );
-  }
  }
- for (let i = 0; i < 12; i++) {
-  const a = (Math.PI * i) / 6;
-  k.add(
-   new T.BoxGeometry(0.066, 0.223, 0.07).rotateZ(-a),
-   [m + 1.11 * Math.sin(a), 22.86 + 1.11 * Math.cos(a), 0.71],
-   iron
-  );
+ for (const [i, n] of ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].entries()) {
+  const a = (i * Math.PI) / 6;
+  inscription(k, n, m + 0.96 * Math.sin(a), 22.86 + 0.96 * Math.cos(a), 0.75, 0.224, -a);
  }
  k.add(new T.SphereGeometry(0.115, 10, 8), [m, 22.86, 0.88], iron);
  for (const x of [m - 1.66, m, m + 1.66]) {
   k.arch(x, 27.46, 0.46, 1.08, 2.7);
-  for (let i = 0; i < 9; i++) k.box([x, 27.62 + i * 0.23, 0.52], [1, 0.064, 0.14], iron);
+  for (const side of [-1, 1]) k.box([x + side * 0.63, 28.5, 0.58], [0.19, 2.17, 0.29], stone);
  }
  for (let i = -3; i <= 3; i++) {
   const x = m + i * 1.09;
@@ -183,7 +259,7 @@ export function poste(k: Kit) {
   [268.63, -74.98, 297.73, -94.37, 7, 1],
   [296.89, -95.64, 309.95, -104.34, 3, 0]
  ])
-  front(k, [a, b], [c, d], L => bays(k, L, n, !!roof));
+  front(k, [a, b], [c, d], L => bays(k, L, n, !!roof, n === 2 ? (a < 270 ? 1 : 2) : 0));
  front(k, [265.8, -48.6], [260.8, -56.2], L => tower(k, L));
  k.at([267.1, 0, -54.6], 0.588, () => {
   k.post([0, 35.52, 0], 3.59, 3.25, 2.47, slate, 8);
@@ -191,13 +267,35 @@ export function poste(k: Kit) {
    k.at([0, 0, 0], ((i + 0.5) * Math.PI) / 4, () => {
     for (const u of [-0.74, 0, 0.74]) k.box([u, 35.77, 3.19], [0.51, 1.15, 0.13], glass, 'pane');
    });
-  k.post([0, 36.91, 0], 3.63, 3.63, 0.32, copper, 8);
-  k.post([0, 37.59, 0], 3.63, 2.71, 1.08, copper, 8);
-  k.post([0, 38.42, 0], 2.71, 0.51, 0.6, copper, 8);
-  k.post([0, 40.65, 0], 0.092, 0.042, 4.5, iron);
-  for (let i = 0; i < 4; i++)
-   k.add(new T.TorusGeometry(0.67, 0.044, 5, 20).rotateY((i * Math.PI) / 4), [0, 39.59, 0], iron);
-  k.box([0.39, 42.06, 0], [0.84, 0.32, 0.05], copper);
+  // Interpreted copper cupola: continuous swept profile rather than stacked cones.
+  const profile = [
+   [3.63, 36.75],
+   [3.61, 37.02],
+   [3.39, 37.31],
+   [2.96, 37.65],
+   [2.36, 38.03],
+   [1.55, 38.39],
+   [0.7, 38.69],
+   [0.28, 38.94]
+  ];
+  k.add(
+   new T.LatheGeometry(
+    profile.map(([r, y]) => new T.Vector2(r, y - 36.75)),
+    24
+   ),
+   [0, 36.75, 0],
+   copper
+  );
+  for (let j = 0; j < 8; j++)
+   k.at([0, 0, 0], (j * Math.PI) / 4, () => {
+    for (let i = 1; i < profile.length; i++) {
+     const [r, y] = profile[i - 1],
+      [s, h] = profile[i];
+     k.bar([0, y, r], [0, h, s], 0.025, copper, 4);
+    }
+   });
+  k.post([0, 39.19, 0], 0.28, 0.11, 0.5, copper, 12);
+  k.post([0, 40.96, 0], 0.085, 0.035, 3.07, iron, 8);
  });
  strip(k, [250, -67], [271, -35], 9.4, 0xb0a58e, 0.16);
  strip(k, [247, -65], [267, -35], 0.31, 0xe0cfab, 0.197);

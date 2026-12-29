@@ -41,7 +41,7 @@ function lunette(c: CanvasRenderingContext2D) {
 const axes = {
  suchard: [-1903.03, 830.28, 10.18, 23.22],
  funichaumont: [2227, -4008.41, 0, -1],
- coudre: [2474, -2010.59, 0, 1],
+ coudre: [2478.47, -2012.71, 0.561, 0.828],
  denis: [897.28, -436.715, 24.87, 54.68],
  funiculaire: [-96.95, -715.48, 0.12, 6.8],
  patinoires: [1218.72, -370.47, 20.7, 48.96],
@@ -78,7 +78,7 @@ export function paintedDetails(id: keyof typeof axes) {
  if (id === 'suchard') {
   panel(10.5, 1.89, 29.11, 0.807, 'S U C H A R D');
  } else if (id === 'funichaumont' || id === 'coudre') {
-  panel(8.21, 0.97, id === 'coudre' ? 94.86 : 688.42, 0.331, id === 'coudre' ? 'LA COUDRE' : 'FUNICULAIRE');
+  panel(8.21, 0.97, id === 'coudre' ? 93.27 : 664.57, 0.331, id === 'coudre' ? 'LA COUDRE' : 'FUNICULAIRE');
  } else if (id === 'funiculaire') {
   panel(2.28, 0.48, 124.13, 0.607, 'P L A N');
  } else if (id === 'denis') {

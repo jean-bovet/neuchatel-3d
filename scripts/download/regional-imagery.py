@@ -1,5 +1,6 @@
 """Cache official SWISSIMAGE for the measured regional terrain context."""
 from pathlib import Path
+from raw_cache import cache_dir
 import urllib.request
 import urllib.parse
 import shutil
@@ -18,7 +19,7 @@ if __name__=='__main__':
         # The single20km WMS render can time out; four matching pixel grids
         # retain the exact desired resolution and extent with smaller requests.
         bounds=[(2550000,1205000,2560000,1215000),(2560000,1205000,2570000,1215000),(2550000,1195000,2560000,1205000),(2560000,1195000,2570000,1205000)]
-        cache=ROOT/'data/raw/regional-imagery';cache.mkdir(parents=True,exist_ok=True)
+        cache=cache_dir('regional-imagery');cache.mkdir(parents=True,exist_ok=True)
         def tile(item):
             index,bbox=item;path=cache/f'{index}.jpg'
             if not path.exists():

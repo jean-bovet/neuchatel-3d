@@ -1,57 +1,122 @@
 import * as T from 'three';
+import type {Geography} from '../data/geography';
 import type {CameraGround} from './cameraGround';
 import {litGround} from '../rendering/cityLight';
 import {phone} from '../app/phone';
-import {puryOpen} from '../roads/puryPass';
-import {universityOpen} from '../roads/universityPass';
+import {seasonalSurface} from './season';
 
 // The terrain itself fills narrow seams and is the distant level of detail.
 // The mask stores surface type, never photographed shadows or parked cars.
 export const courtFinish = `
- float rangeCourt=distance(cameraPosition,vec3(metres.x,courtHeight,metres.y));
- vec2 uvCourt=(metres+vec2(300.,400.))/vec2(1200.,600.);
- if(courtReady&&rangeCourt<165.&&all(greaterThan(uvCourt,vec2(0.)))&&all(lessThan(uvCourt,vec2(1.)))){
-  vec2 surfaces=texture2D(courts,uvCourt).rg;
-  // Roof overhangs hide strips of land from a vertical survey.
-  float paved=smoothstep(.15,1.,courtHeight)*(1.-smoothstep(105.,165.,rangeCourt));
+ vec2 cell=metres+vec2(300.,400.);
+ if(courtReady&&all(greaterThanEqual(cell,vec2(0.)))&&all(lessThan(cell,vec2(1200.,600.)))){
+  vec2 uvCourt=clamp(cell,vec2(.5),vec2(1199.5,599.5))/vec2(2000.,1340.);
+  vec2 surfaces=vec2(texture2D(cover,uvCourt).g,texture2D(cover,uvCourt+vec2(0.,600./1340.)).g);
+  float paved=smoothstep(.15,1.,courtHeight)*smoothstep(.03,.32,surfaces.g);
+  float tone=.12*clumps(metres*.072);
   vec2 slab=metres*2.;
   vec2 gap=min(fract(slab),1.-fract(slab));
   float joint=1.-smoothstep(.008,.025+pixel,min(gap.x,gap.y));
   vec3 flags=vec3(.325,.294,.242)*(1.+.14*grain(floor(slab))-.27*joint*(1.-smoothstep(.04,.29,pixel)));
   surfaces.g=smoothstep(.55,.95,surfaces.g);
-  vec3 mineral=looseGround(mix(flags,vec3(.395,.343,.262),surfaces.g),metres,pixel,surfaces.g);
+  vec3 mineral=looseGround(mix(flags,mix(vec3(.395,.343,.262),vec3(.56,.428,.258),1.-smoothstep(30.,41.,distance(metres,vec2(222.,63.)))),surfaces.g),metres,pixel,surfaces.g);
   vec3 lawn=turf(vec3(.119,.193,.052),metres,pixel,1.);
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,smoothstep(.42,.58,surfaces.r)),paved);
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,smoothstep(.42,.58,surfaces.r))*(1.+tone),paved);
  }`;
 
-export function courtyardDetail(ground: CameraGround, wake: () => void, fallback: T.Texture) {
+// One load, shared by everyone who asks. After a failure the next attempt
+// waits for a pause, and after the last pause no further attempt is made:
+// the frame loop asks again on every frame near the centre.
+export function patientLoad(
+ load: () => Promise<void>,
+ failed: (error: unknown) => void,
+ pauses = [3000, 20000],
+ now = () => performance.now()
+) {
+ let request: Promise<void> | undefined,
+  retryAt = Infinity,
+  failures = 0;
+ const idle = () => !request || now() >= retryAt;
+ function start() {
+  if (!idle()) return request!;
+  retryAt = Infinity;
+  return (request = load().catch(error => {
+   retryAt = failures < pauses.length ? now() + pauses[failures] : Infinity;
+   failures++;
+   failed(error);
+  }));
+ }
+ return {start, idle};
+}
+
+// All of the fittings or none: a failed attempt leaves no obstacle or body
+// behind for the next one to add again.
+export function placeFittings(
+ fittings: typeof import('./courtObjects').fittings,
+ g: Geography,
+ ground: CameraGround,
+ group: T.Group
+) {
+ const obstacles = (g.furniture ??= []).length,
+  bodies = group.children.length;
+ try {
+  const show = fittings(g, ground, group);
+  // The ground around them was marked at startup: snow settles on both.
+  for (const body of group.children.slice(bodies)) seasonalSurface(body);
+  return show;
+ } catch (error) {
+  g.furniture.length = obstacles;
+  group.remove(...group.children.slice(bodies));
+  throw error;
+ }
+}
+
+export function courtyardDetail(
+ ground: CameraGround,
+ wake: () => void,
+ cover: T.DataTexture,
+ g: Geography,
+ group: T.Group
+) {
  const width = 1200,
   height = 600;
- // Share the ground sampler until the camera approaches the centre.
- const sampler = {value: fallback},
-  ready = {value: false};
- let loading = false,
-  field: Uint8Array;
- function load() {
-  loading = true;
-  new T.ImageLoader().load(
-   '/data/courtyards.png',
-   image => {
-    field = new Uint8Array(width * height * 2);
-    const texture = new T.DataTexture(field, width, height, T.RGFormat);
-    texture.minFilter = texture.magFilter = T.LinearFilter;
-    decode(image, field);
-    texture.needsUpdate = true;
-    sampler.value = texture;
-    ready.value = true;
+ const ready = {value: false};
+ const field = new Uint8Array(width * height * 2);
+ let props: typeof import('./courtObjects') | undefined, show: ((eye: T.Vector3) => void) | undefined;
+ // The same load supplies geometry and walking clearances. Resolve before
+ // assigning seats so route identity cannot depend on network timing.
+ const fittings = patientLoad(
+  () =>
+   import('./courtObjects').then(mod => {
+    show = placeFittings(mod.fittings, g, ground, group);
+    props = mod;
     wake();
-   },
-   undefined,
-   () => {
-    console.warn('Courtyard details unavailable');
-   }
-  );
- }
+   }),
+  error => console.warn('Court fittings unavailable', error)
+ );
+ g.prepareFurniture = fittings.start;
+ // Load the land-cover classification with the city, independently of
+ // furniture. Zooming out only removes the close-range geometry.
+ new T.ImageLoader().load(
+  '/data/courtyards.png',
+  image => {
+   decode(image, field);
+   const {width: stride, data} = cover.image;
+   if (!data) return;
+   for (let z = 0; z < height; z++)
+    for (let x = 0; x < width; x++) {
+     const i = 2 * (z * width + x),
+      j = 2 * (z * stride + x) + 1;
+     data[j] = field[i];
+     data[j + 2 * height * stride] = field[i + 1];
+    }
+   cover.needsUpdate = true;
+   ready.value = true;
+   wake();
+  },
+  undefined,
+  () => console.warn('Courtyard details unavailable')
+ );
  function decode(image: HTMLImageElement, field: Uint8Array) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -61,7 +126,15 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
   const data = ctx.getImageData(0, 0, width, height).data;
   cells = new Uint8Array(width * height);
   for (let i = 0; i < cells.length; i++) {
-   const c = (cells[i] = Math.round(data[i * 4] / 85));
+   let c = Math.round(data[i * 4] / 85);
+   const x = (i % width) - 525.5,
+    z = Math.floor(i / width) - 468.4;
+   if (Math.abs(x) < 32 && Math.abs(z) < 32) {
+    const u = Math.abs(0.817 * x - 0.577 * z),
+     v = 0.577 * x + 0.817 * z;
+    if (v > -16.5 && v < 9 && u < 34 && (c === 1 || (u < 12 && v < 4 && c === 2))) c = 3;
+   }
+   cells[i] = c;
    if (c) field[2 * i + 1] = c === 3 ? 255 : 128;
    if (c === 2) field[2 * i] = 255;
   }
@@ -93,17 +166,16 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
   lastZ = NaN;
  // Only rebuild when crossing a four-metre tile. The apron keeps the
  // moving edge of the detail outside the immediate walking view.
- // A flight between two views can cross the centre: wait for the arrival,
- // like the pedestrians, so that a view elsewhere never holds the mask.
+ // Delay fittings until a flight over the centre has landed.
  function update(eye: T.Vector3, travelling: boolean) {
-  if (
-   !loading &&
-   !travelling &&
-   Math.hypot(Math.max(-300 - eye.x, eye.x - 900, 0), Math.max(-400 - eye.z, eye.z - 200, 0), Math.max(0, eye.y - 95)) <
-    190
-  )
-   load();
-  if (!cells) return;
+  const range = Math.hypot(
+   Math.max(-300 - eye.x, eye.x - 900, 0),
+   Math.max(-400 - eye.z, eye.z - 200, 0),
+   Math.max(0, eye.y - 95)
+  );
+  if (fittings.idle() && !travelling && range < 190) void g.prepareFurniture?.();
+  show?.(eye);
+  if (!cells || !props) return;
   const cx = Math.round(eye.x / 4) * 4,
    cz = Math.round(eye.z / 4) * 4,
    radius = phone ? 10 : 16;
@@ -116,75 +188,15 @@ export function courtyardDetail(ground: CameraGround, wake: () => void, fallback
   if (!mesh.visible || (cx === lastX && cz === lastZ)) return;
   lastX = cx;
   lastZ = cz;
-  const positions: number[] = [],
-   colors: number[] = [],
-   indices: number[] = [];
-  function point(x: number, z: number, h: number, r: number, g: number, b: number) {
-   positions.push(x, ground.height(x, z) + h, z);
-   colors.push(r, g, b);
-  }
-  for (let z = Math.max(-400, cz - radius); z < Math.min(200, cz + radius); z++)
-   for (let x = Math.max(-300, cx - radius); x < Math.min(900, cx + radius); x++) {
-    const id = (z + 400) * width + x + 300,
-     c = cells[id];
-    if (!c || puryOpen(x + 0.5, z + 0.5) || universityOpen(x + 0.5, z + 0.5, 0.75)) continue;
-    let seed = id + 1;
-    const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-    if (c === 1) {
-     // Skip edge slabs where the interpolated lawn reaches the stone.
-     if (field[2 * id] > 255 * 0.43) continue;
-     for (let j = 0; j < 4; j++) {
-      const u = x + 0.25 + (j % 2) * 0.5,
-       v = z + 0.25 + Math.floor(j / 2) * 0.5,
-       n = positions.length / 3;
-      const tint = 0.9 + 0.2 * rand(),
-       h = 0.019 + 0.008 * rand();
-      for (const d of [0.249, 0.237])
-       for (const k of [0, 1, 2, 3]) {
-        const t = tint * (d > 0.24 ? 0.68 : 1);
-        point(
-         u + (k < 2 ? -d : d),
-         v + (k === 0 || k === 3 ? -d : d),
-         d > 0.24 ? -0.004 : h,
-         0.325 * t,
-         0.294 * t,
-         0.242 * t
-        );
-       }
-      indices.push(n + 4, n + 5, n + 6, n + 4, n + 6, n + 7);
-      for (let k = 0; k < 4; k++) {
-       const a = n + k,
-        b = n + ((k + 1) % 4);
-       indices.push(a, b, b + 4, a, b + 4, a + 4);
-      }
-     }
-    } else
-     for (let j = 0; j < (phone ? 6 : 14); j++) {
-      const u = x + 0.1 + 0.8 * rand(),
-       v = z + 0.1 + 0.8 * rand(),
-       t = 0.6 + rand() * 0.6;
-      const grass = c === 2,
-       h = grass ? 0.05 + 0.095 * rand() : 0.014 + 0.018 * rand();
-      const r = (grass ? 0.14 : 0.39) * t,
-       g = (grass ? 0.245 : 0.33) * t,
-       b = (grass ? 0.042 : 0.24) * t;
-      const n = positions.length / 3;
-      point(u + 0.045 * rand(), v + 0.03 * rand(), h, r, g, b);
-      for (let k = 0; k < 4; k++) {
-       const a = (k * Math.PI) / 2 + j,
-        d = grass ? 0.016 : 0.048;
-       point(u + d * Math.cos(a), v + d * Math.sin(a), -0.008, r * 0.52, g * 0.52, b * 0.52);
-       indices.push(n, n + 1 + ((k + 1) % 4), n + k + 1);
-      }
-     }
-   }
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  mesh.geometry.dispose();
-  mesh.geometry = geometry;
+  props.rebuild(mesh, ground, cells, field, cx, cz, radius);
  }
- return {sampler, ready, mesh, update};
+ // Ground contact follows the terrain triangles and the top of hard relief.
+ function support(x: number, z: number) {
+  const c =
+   cells && x >= -300 && x < 900 && z >= -400 && z < 200
+    ? cells[(Math.floor(z) + 400) * width + Math.floor(x) + 300]
+    : 0;
+  return ground.height(x, z) + (c === 1 ? 0.027 : c === 3 ? 0.032 : 0);
+ }
+ return {ready, mesh, update, support};
 }

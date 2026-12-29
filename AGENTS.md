@@ -1,6 +1,6 @@
 # Contributing to Neuchâtel 3D
 
-Read README.md and LICENSES.md before making changes. Treat every branch, commit, build artifact and review attachment as public.
+Every agent, including each child session, must follow [the shared workflow](docs/contributing.md#the-path-of-a-change). Read README.md and LICENSES.md before changing anything. Treat every branch, commit, build artifact and review attachment as public.
 
 ## Workflow
 
@@ -23,13 +23,5 @@ Read README.md and LICENSES.md before making changes. Treat every branch, commit
 
 - For the street review, start with [the handoff guide](docs/street-review.md) and [issue #70](https://github.com/jean-bovet/neuchatel-3d/issues/70). Before ending each session, update the [street checklist](docs/notes/street-checklist.md) and the issue with the results and next steps.
 
-- Read [docs/contributing.md](docs/contributing.md) before adding or changing a landmark, road, ground surface, tree, shore feature, view or data file. Follow the section for that kind: its files, helpers, traps and measurements.
-- Measure before and after on the same machine, and post the table from that guide in the issue. Trust counts over timings, and never conclude "no impact" from a fast computer alone.
-- Add each visible improvement to `public/whats-new.json`, the dated list behind the What's new page: a short name in four languages and its view. The guide's What's new section has the rules.
-- Compare matched before and after views on desktop and phone. Check seams, crossings and performance budgets. Count shared buffers once and include texture mipmaps when estimating memory.
-
-## Verification
-
-- Use project-local dependencies. Run `npm ci`, `npm run build` and `npm test` as described in README.md. Review failures before committing.
-- Inspect rendered changes in light and dark modes and at narrow widths. Keep labels legible and unclipped. Check the viewer, credits, asset requests and fallback data loading.
-- Report what was actually tested, any limitations and outstanding checks. Keep test output local.
+- Follow the [checks for your change](docs/contributing.md#checks-by-change) and the relevant technical section. For work in a real place, check the owner's private photo index before relying on aerial imagery alone. Keep photos and metadata private.
+- For authorized parallel work, use [nested child workspaces](docs/orchestration.md) and one integration owner. Before landing code or data, run [combined verification](docs/contributing.md#combined-verification) on the exact candidate. Keep evidence local and report gaps. Prefer a checked pull request when authorized to push and land.

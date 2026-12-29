@@ -4,7 +4,10 @@ import {sampleGrid, type Geography, type TerrainGrid} from '../data/geography';
 import {hillGround} from './hillGround';
 import {groundLight} from '../rendering/hillLight';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
+import {donjonGrade} from '../roads/donjonPass';
 import type {District} from './district';
+import {collegialeClear} from '../roads/collegialePass';
+import {gradeHochberg, hochbergTerraces, loadHochbergTerraces, onHochberg} from './hochbergTerraces';
 
 type Path = number[][];
 interface Flight {
@@ -45,8 +48,8 @@ function section(points: THREE.Vector3[], i: number, offset: number) {
 function construction(data: Hill) {
  const positions: number[] = [],
   colors: number[] = [];
- const rock = new THREE.Color(0xad9875),
-  cap = new THREE.Color(0xd3c2a0);
+ const rock = new THREE.Color(0xb19d7e),
+  cap = new THREE.Color(0xd2c4aa);
  const riser = new THREE.Color(0x877966),
   iron = new THREE.Color(0x353632);
  const tread = new THREE.Color(0xb0a692);
@@ -88,7 +91,9 @@ function construction(data: Hill) {
  for (const curb of data.curbs) {
   const path = route(curb);
   for (let i = 0; i < path.length - 1; i++)
-   slab(path, i, 0.23, path[i].y + 0.105, path[i + 1].y + 0.105, 0.32, cap, rock);
+   // The survey path runs on under the castle gate. Its kerb stops at the wall.
+   if (!collegialeClear((path[i].x + path[i + 1].x) / 2, (path[i].z + path[i + 1].z) / 2))
+    slab(path, i, 0.23, path[i].y + 0.105, path[i + 1].y + 0.105, 0.32, cap, rock);
  }
  for (const wall of data.walls) {
   const path = route(wall.points);
@@ -96,7 +101,9 @@ function construction(data: Hill) {
    const y0 = path[i].y + 0.84,
     y1 = path[i + 1].y + 0.84;
    slab(path, i, 0.44, y0, y1, 3.6, rock);
-   slab(path, i, 0.53, y0 + 0.135, y1 + 0.135, 0.145, cap);
+   // M16-inspired continuous dressed coping with an overhanging shoulder.
+   slab(path, i, 0.57, y0 + 0.12, y1 + 0.12, 0.15, cap);
+   slab(path, i, 0.49, y0 + 0.158, y1 + 0.158, 0.044, cap);
   }
  }
  for (const f of data.flights) {
@@ -111,8 +118,10 @@ function construction(data: Hill) {
   );
   for (let i = 0; i < f.count; i++) {
    const a = path[i],
-    b = path[i + 1],
-    level = Math.max(a.y, b.y) + 0.035;
+    b = path[i + 1];
+   // Imported stair treads take precedence at the direct overlap.
+   if (onHochberg(a.x, a.z) && onHochberg(b.x, b.z)) continue;
+   const level = Math.max(a.y, b.y) + 0.035;
    slab(path, i, f.width, level, level, 0.57, tread, riser);
    const lead = a.y > b.y ? b : a,
     back = lead === a ? b : a;
@@ -121,6 +130,8 @@ function construction(data: Hill) {
    for (const side of [-1, 1]) {
     const offset = side * (f.width / 2 - 0.09);
     slab(path, i, 0.22, a.y + 0.22, b.y + 0.22, 0.85, rock, rock, offset);
+    // M15 coping caps follow the pitch without blocking the measured tread.
+    slab(path, i, 0.24, a.y + 0.265, b.y + 0.265, 0.065, cap, rock, offset);
     if (!f.rail) continue;
     slab(path, i, 0.055, a.y + 1.03, b.y + 1.03, 0.065, iron, iron, offset);
     for (const j of [i, i + 1]) {
@@ -159,7 +170,8 @@ function construction(data: Hill) {
    tile.x+=floor(tile.y)*.5;
    vec2 edge=smoothstep(vec2(.012),aa+.025,min(fract(tile),1.-fract(tile)));
    float tone=fract(sin(dot(floor(tile),vec2(71.1,92.2)))*8732.);
-   diffuseColor.rgb*=1.+(.24*(tone-.5)-.27*(1.-edge.x*edge.y))*(1.-smoothstep(.35,1.,max(aa.x,aa.y)));
+   float wear=fract(sin(dot(floor(uv*vec2(24.,31.)),vec2(17.1,73.2)))*43758.5)-.5;
+   diffuseColor.rgb*=1.+(.27*(tone-.5)-.29*(1.-edge.x*edge.y))*(1.-smoothstep(.35,1.,max(aa.x,aa.y)))+.10*wear*(1.-smoothstep(.015,.045,length(fwidth(uv))));
    `
   );
  };
@@ -194,7 +206,8 @@ export function loadHill() {
  return Promise.all([
   cityJson<Hill>('/data/hill.json'),
   cityData('/data/hill-heights.bin').then(r => r.arrayBuffer()),
-  hillPaving()
+  hillPaving(),
+  loadHochbergTerraces()
  ]);
 }
 export function prepareHill(
@@ -204,12 +217,14 @@ export function prepareHill(
 ) {
  if (buffer.byteLength !== data.columns * data.rows * 2) throw Error('Incomplete hill elevations');
  data.heights = Array.from(new Uint16Array(buffer), y => 429 + y / 1000);
+ donjonGrade(data);
+ gradeHochberg(data, district);
  g.hill = data;
  for (const id of data.replaced) g.surfaceAreaIds!.add(id);
  const {terrain, roads, setLayers} = hillGround(data, map, data.retainingEdge, groundLight(data, district));
  const group = new THREE.Group();
  group.name = 'Castle hill';
- group.add(roads, construction(data));
+ group.add(roads, construction(data), hochbergTerraces());
  group.userData = {steps: data.flights.reduce((sum, f) => sum + f.count, 0), walls: data.walls.length};
  return {terrain, group, setLayers, ids: new Set(data.replaced)};
 }

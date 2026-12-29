@@ -40,9 +40,8 @@ export function shareView(snapshot: () => Snapshot, street: () => string | undef
   const hash = street();
   return hash ? location.origin + location.pathname + hash : viewLink(snapshot());
  }
- const dialog = document.querySelector<HTMLDialogElement>('#destinations')!;
- const row = document.createElement('div');
- row.className = 'share-view';
+ const toggle = document.querySelector<HTMLButtonElement>('#photo')!;
+ const menu = document.querySelector<HTMLElement>('#photo-menu')!;
  const share = document.createElement('button'),
   copy = document.createElement('button');
  const manual = document.createElement('textarea');
@@ -55,21 +54,40 @@ export function shareView(snapshot: () => Snapshot, street: () => string | undef
   copied: 'M4 12l5 5L20 6'
  };
  function icon(button: HTMLButtonElement, key: keyof typeof paths) {
-  button.title = findText(key);
-  button.setAttribute('aria-label', button.title);
-  button.innerHTML = `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+  button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[key]}"/></svg><span>${findText(key)}</span>`;
  }
+ share.id = 'share-view';
+ copy.id = 'copy-link';
  icon(share, 'share');
  icon(copy, 'copy');
  copy.setAttribute('aria-live', 'polite');
- if (navigator.share !== undefined) row.append(share);
- row.append(copy, manual);
- dialog.querySelector('footer')!.before(row);
+ if (navigator.share !== undefined) menu.append(share);
+ menu.append(copy, manual);
  function reset() {
   manual.hidden = true;
   icon(copy, 'copy');
  }
- dialog.addEventListener('close', reset);
+ // The menu under the share button. Copy link leaves it open to show the result.
+ function show(open: boolean) {
+  menu.hidden = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+  reset();
+ }
+ toggle.onclick = () => {
+  document.querySelector('#settings-panel')!.classList.add('hidden');
+  document.querySelector('#settings')!.setAttribute('aria-expanded', 'false');
+  show(menu.hidden);
+ };
+ document.querySelector('#capture')!.addEventListener('click', () => show(false));
+ document.addEventListener('pointerdown', e => {
+  if (!menu.hidden && !(e.target as Element).closest('#photo,#photo-menu')) show(false);
+ });
+ document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !menu.hidden) {
+   show(false);
+   toggle.focus();
+  }
+ });
  async function write(url: string) {
   reset();
   try {
@@ -88,6 +106,7 @@ export function shareView(snapshot: () => Snapshot, street: () => string | undef
   reset();
   try {
    await navigator.share({url});
+   show(false);
   } catch (e) {
    if (!(e instanceof DOMException && e.name === 'AbortError')) copy.focus();
   }

@@ -22,7 +22,17 @@ const axis = [
 ];
 // Approximate grade between the exposed swissALTI3D samples. The first
 // 10.1 m sample of the west approach already includes part of the roof.
-const level = (x: number) => 7.65 - ((x - west) * 3.15) / (east - west);
+const datum = (x: number) => 7.65 - ((x - west) * 3.15) / (east - west);
+// swissTLM3D gallery, © swisstopo, plus the 115 mm asphalt lift.
+// Retain the western slab over the A5 and both approach joins.
+function level(x: number) {
+ const bend = axis[3][0],
+  low = east - 10;
+ if (x <= bend || x >= east) return datum(x);
+ const floor = 4.2 + 0.115;
+ if (x < low) return datum(bend) + ((x - bend) * (floor - datum(bend))) / (low - bend);
+ return floor + ((x - low) * (datum(east) - floor)) / (east - low);
+}
 function centre(x: number) {
  let i = 1;
  while (i < axis.length - 1 && axis[i][0] < x) i++;
@@ -55,10 +65,19 @@ export function jeanrenaudCells(add: (x: number, z: number) => void) {
 
 export function jeanrenaudCut(x: number, z: number, w = 1, h = 1) {
  if (x === west - 2) return z >= 996 && z < 1008;
+ // Up to the wall of the A5 the road takes one more row, and the square behind.
+ const row = z + h * step > 1010 - step + 0.01 ? 1 : 0;
  return (
-  x < east + step - 0.01 && x + w * step > east + 0.01 && z < 1010 - step - 0.01 && z + h * step > 990 + 2 * step + 0.01
+  x < east + step - 0.01 &&
+  x + w * step > east - row * step + 0.01 &&
+  z < 1010 - 0.01 &&
+  z + h * step > 990 + 2 * step + 0.01
  );
 }
+
+// swissALTI3D climbs evenly from the top of the east portal to the path
+// 1125456843. The 20 m grid runs it down to the road, up to 2 m lower.
+const crest = 11.4;
 
 export function gradeJeanrenaud(p: Float32Array) {
  for (let i = 0; i < p.length; i += 3) {
@@ -70,11 +89,12 @@ export function gradeJeanrenaud(p: Float32Array) {
    // Keep the landscaped path on top. Restore the smeared south shoulder
    // without moving the motorway grid on the other side of z = 1010.
    if (d < 6.8 || x === east || x === west)
-    p[i + 1] = Math.max(p[i + 1], level(x) + clear + (x === east || x === west ? 0.65 : 0.42));
+    p[i + 1] = Math.max(p[i + 1], datum(x) + clear + (x === east || x === west ? 0.65 : 0.42));
+   if (x > east - 9) p[i + 1] = Math.max(p[i + 1], crest + (east - x) * 0.055);
   } else if (x < west && z <= 996) {
    p[i + 1] = Math.max(p[i + 1], 12.82);
   } else if (x > east && x < -1841 && z < 996) {
-   p[i + 1] = Math.max(p[i + 1], 9.67);
+   p[i + 1] = Math.max(p[i + 1], crest - (996 - z) / 4);
   } else if (d < 5.9 || (x > east && z >= 998 && x < -1830)) {
    const t = x < west ? (-1960 - x) / 2 : (x + 1838) / 8;
    const f = Math.max(0, Math.min(1, t));
@@ -83,20 +103,36 @@ export function gradeJeanrenaud(p: Float32Array) {
  }
 }
 
+// The path above the west portal climbs half a metre to the bank past it.
+const ledge = (x: number) => 12.82 + 0.5 * Math.max(0, Math.min(1, (west - 8 - x) / 4));
+
 // Carry the path and its spur to the steps over the projecting returns,
-// above the terrain lowered for the carriageway.
-export function jeanrenaudPath(id: number | undefined, x: number, y: number) {
- if (id === 1125456843 && x >= west - 8 && x <= west + 2) return Math.max(y, 12.82);
- if (id === 553052867 && x > east - 1.5) return Math.max(y, 9.67);
+// above the terrain lowered for the carriageway. The path comes down to the
+// asphalt over its last 3 m, at the car park of Chaussée Isabelle-de-Charrière.
+export function jeanrenaudPath(id: number | undefined, x: number, y: number, z = 0) {
+ if (id === 1125456843) {
+  if (x < -1998.4) return y - 0.12 * Math.min(1, (-1998.4 - x) / 3);
+  if (x >= west - 14 && x <= west + 2) return Math.max(y, ledge(x));
+ }
+ if (id === 553052867 && x > east - 1.5) return Math.max(y, crest);
+ // Crests stand between the edges of a path, where no point reads them: on the
+ // way to the harbour steps, at the top of the steps above the passage and
+ // twice on the spur to Rue Guillaume-Farel.
+ if (id === 553052865 && x < -1868 && x > -1873) return y + 0.12;
+ if (id === 464078814 && x > -1852 && z < 1049.36) return Math.max(y + 0.04, x > -1848.2 ? 9.95 : 0);
+ if (id === 464078814 && x > -1848.2) return Math.max(y, 9.95);
+ // The spur dips under the asphalt of that street over its last half metre.
+ if (id === 553052871 && z < 947.5) return y - 0.02 * Math.min(1, (947.5 - z) / 0.3);
+ if (id === 553052871) return y + (z > 971 && z < 978 ? 0.09 : z > 988 && z < 992 ? 0.05 : 0);
  return y;
 }
 
 // Walkers normally use the survey. On this covered stretch it can
 // place their feet below the restored path and inside the lining.
 export function jeanrenaudCover(x: number, z: number, y: number) {
- if (x >= west - 8 && x < west && z >= 994 && z < 998) return Math.max(y, 12.82);
+ if (x >= west - 14 && x < west && z >= 994 && z < 998) return Math.max(y, ledge(x));
  if (x < west || x > east || z < 990 || z > 1010 || Math.abs(z - centre(x)) >= 5) return y;
- return Math.max(y, level(x) + clear + 0.42);
+ return Math.max(y, datum(x) + clear + 0.42);
 }
 
 export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
@@ -114,6 +150,13 @@ export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
   face(seam(last, -1), seam(last, 1), seam(z, 1), seam(z, -1), bank);
   last = z;
  }
+ // SWISSIMAGE shows a concrete wall below the path (1125456843). Close the
+ // drop under its south edge, from the portal to the bank.
+ const foot = (x: number, up?: boolean): Point => {
+  const z = 998.12 + 0.222 * (x - west);
+  return [x, up ? ledge(x) + 0.12 : ground.height(x, z) - 0.4, z];
+ };
+ for (let x = west - 14; x < west; x += 2) face(foot(x, true), foot(x + 2, true), foot(x + 2), foot(x), stone);
  for (const [j, x] of [west, east].entries()) {
   const s = j ? 1 : -1,
    dx = j ? step : 2,
@@ -121,7 +164,7 @@ export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
    rows = j ? 4 : 6,
    z = centre(x),
    y = level(x),
-   top = y + clear + 0.52;
+   top = j ? crest : y + clear + 0.52;
   const rim = (v: number, d = 0): Point => [x + s * d, ground.height(x + s * d, v), v];
   const at = (v: number, h: number, d = 0): Point => [x + s * d, h, v + centre(x + s * d) - z];
   for (let i = 0; i < rows; i++) {
@@ -145,7 +188,18 @@ export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
     v = north + (sign > 0 ? rows * dx : 0),
     d = sign < 0 ? reach : 0.3,
     w = u + sign * 0.36;
-   face(at(v, y - 0.16), rim(v, dx), rim(v), at(v, top), bank);
+   // Between the two east portals the ground stays level to the foot of the
+   // drawn wall. Its own squares climbed 7 m there, in front of that wall.
+   if (j && sign > 0) {
+    const near = at(v, y - 0.16),
+     far = (d: number): Point => [x + d, ground.height(x + d, 1010), 1010];
+    const [a, h] = far(-step);
+    // A strip behind the wall, so that no slit shows at its foot, and a cap
+    // between the lintel and the grass on the wall.
+    face(near, [a, h, 1009.6], far(-step), far(0), edge);
+    face(near, far(0), far(step), rim(v, dx), edge);
+    face(rim(v), rim(v, -0.3), [x - 0.3, top, v + 0.2], [x, top, v + 0.2], bank);
+   } else face(at(v, y - 0.16), rim(v, dx), rim(v), at(v, top), bank);
    face(at(u, y), at(u, top), at(v, top), at(v, y - 0.16), stone);
    face(at(u, y), at(u, top), at(u, top, d), at(u, level(x + s * d) - 0.2, d), stone);
    face(at(u, top), at(w, top), at(w, top, d), at(u, top, d), edge);

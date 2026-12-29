@@ -7,7 +7,15 @@ import {westRoads} from '../roads/westRoads';
 import {jeanrenaudApproach} from '../roads/jeanrenaud';
 import {crossingRamp} from '../roads/crossings';
 
-type Street = {points: number[][]; width: number; walk: number; lane?: number; survey?: number[][]};
+type Street = {
+ points: number[][];
+ width: number;
+ walk: number;
+ lane?: number;
+ survey?: number[][];
+ south?: number;
+ fade?: number;
+};
 type Bounds = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth'>;
 // OSM crossing nodes on Maillefer, Port-Roulant, Martenet and Tivoli.
 // Approximate outward bearings in the east/south plane from SWISSIMAGE.
@@ -34,7 +42,7 @@ function grade(t: TerrainGrid, streets: Street[]) {
  const step = t.width / (t.columns - 1);
  const original = {...t, heights: t.heights.slice()};
  const nearest = new Float32Array(t.heights.length).fill(Infinity);
- for (const {points: line, survey: points = line, width, walk} of streets) {
+ for (const {points: line, survey: points = line, width, walk, south = Infinity, fade = 10} of streets) {
   // Leave room for the terrain triangles straddling the outside edge.
   // Otherwise a steep bank can pierce the new pavement between samples.
   const radius = width / 2 + walk + (walk ? step * 0.85 : 0);
@@ -64,10 +72,10 @@ function grade(t: TerrainGrid, streets: Street[]) {
      const px = a + u * dx,
       pz = b + u * dz,
       dist = Math.hypot(x - px, z - pz);
-     if (dist >= margin || dist >= nearest[k]) continue;
+     if (dist >= margin || dist >= nearest[k] || z > south) continue;
      nearest[k] = dist;
      const edge = step * Math.min(i, j, t.columns - 1 - i, t.rows - 1 - j);
-     const blend = Math.min(1, (margin - dist) / 3, edge / 10);
+     const blend = Math.min(1, (margin - dist) / 3, edge / fade);
      const h = original.heights[k];
      const m = Math.min(count - 1, Math.floor(u * count));
      const level = levels[m] + (levels[m + 1] - levels[m]) * (u * count - m);
@@ -126,13 +134,19 @@ export function gradeStreets(g: Geography) {
     const service = r.kind === 'service';
     const approach = jeanrenaudApproach(r);
     if (approach !== r) openings.push(approach.points[0]);
+    // Chaussée Isabelle-de-Charrière runs into its car park without a kerb.
+    if (r.id === 35535517) openings.push(r.points.at(-1)!);
     streets.push({
      points: approach.points,
      // Trim only the mask. Keep the survey stations on the full approach.
      survey: r.points,
      lane: typeof r.width === 'number' ? r.width : undefined,
      width: service ? 3.4 : r.id === 866038021 ? 7.4 : avenue ? 6 : 5.26,
-     walk: service ? 0 : avenue ? 1.35 : 1.12
+     walk: service ? 0 : avenue ? 1.35 : 1.12,
+     // The pavement of Rue des Draizes runs below the wall of Rue du Suchiez.
+     south: r.id === 43967213 ? 83 : undefined,
+     // Its south side sags towards that pavement. Level it up to the tile edge.
+     fade: r.id === 43967213 ? 2 : undefined
     });
    }
   // Leave a break in the kerb at connections to untreated streets.
@@ -631,6 +645,12 @@ function markings(ctx: CanvasRenderingContext2D, {name, streets, openings, bound
  for (let i = 0; i < 8; i++) ctx.fillRect((i - 3.5) * 1.65 - 0.12, -2.85, 0.24, 5.7);
 }
 
+// The kerbs climb over 3 m from the edge of the sheet. Chemin de Chantemerle and
+// the south end of Chemin de Bel-Air leave at a slant, where the kerb outside
+// stops 1.1 m past the edge on one side: be at full height under its end.
+export const kerbEntry = (x: number, z: number) =>
+ Math.hypot(x - 1562.4, z + 1107.1) < 6 || Math.hypot(x - 1312.8, z + 925.9) < 6 ? 1.1 : 3;
+
 // Trace the union once, including closed blocks. Keep asphalt on the right
 // so the same outward normal works on both sides and around traffic islands.
 function sidewalks({tile, streets, openings, name, bounds}: Plan, ctx: CanvasRenderingContext2D) {
@@ -725,14 +745,16 @@ function sidewalks({tile, streets, openings, name, bounds}: Plan, ctx: CanvasRen
     nx = (d - b) / len,
     nz = (a - c) / len;
    const edge = Math.min(x - minX, z - minZ, minX + width - x, minZ + depth - z);
-   if (edge < 0 || openings.some(([a, b, r = 4.6]) => Math.hypot(x - a, z - b) < r)) {
+   // The kerbs of the street network take over on Rue du Suchiez from here.
+   const over = name === 'vauseyon' && x < -1767.9 && z > 75 && z < 82;
+   if (edge < 0 || over || openings.some(([a, b, r = 4.6]) => Math.hypot(x - a, z - b) < r)) {
     paving.breakPath();
     continue;
    }
    if (i) along += Math.hypot(x - loop[i - 2][0], z - loop[i - 2][1]);
    const cut = (s: number) =>
     drive[Math.floor((z + nz * s - north) * scale) * w + Math.floor((x + nx * s - left) * scale)];
-   let ramp = Math.min(crossingRamp(x, z), edge / 3);
+   let ramp = Math.min(crossingRamp(x, z), edge / kerbEntry(x, z));
    if (name === 'roulant')
     for (const [cx, cz, a] of ramps) {
      if (Math.hypot(x - cx, z - cz) < 5.5) {

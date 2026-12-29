@@ -3,19 +3,10 @@ import {language} from './locale';
 const local = (en: string, fr: string, de: string, it: string) => ({fr, de, it})[language] ?? en;
 export const labels = {
  walks: local('Walks', 'Balades', 'Rundgänge', 'Passeggiate'),
- schools: local('Schools', 'Écoles', 'Schulen', 'Scuole'),
- explore: local('Explore', 'Explorer', 'Erkunden', 'Esplora'),
- resume: local('Resume', 'Reprendre', 'Fortsetzen', 'Riprendi'),
- exit: local('Exit', 'Quitter', 'Beenden', 'Esci'),
+ exit: local('Close', 'Fermer', 'Schliessen', 'Chiudi'),
  previous: local('Previous', 'Précédent', 'Zurück', 'Indietro'),
  next: local('Next', 'Suivant', 'Weiter', 'Avanti'),
- source: local('Source', 'Source', 'Quelle', 'Fonte'),
- tip: local(
-  'Tap a featured façade to read its story.',
-  'Touchez une façade du parcours pour lire son histoire.',
-  'Tippe auf eine Fassade des Rundgangs, um ihre Geschichte zu lesen.',
-  'Tocca una facciata del percorso per leggerne la storia.'
- )
+ source: local('Source', 'Source', 'Quelle', 'Fonte')
 };
 const city = 'https://www.neuchatelville.ch/';
 const oldTown = city + 'sortir-et-decouvrir/centre-ville/la-vieille-ville';

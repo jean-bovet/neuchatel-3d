@@ -104,19 +104,23 @@ export class Pavements {
   const point = [x, y, z, along];
   // Keep survey coordinates in floats. Local dimensions fit signed
   // millimetres, including the skirt down to the hillside.
-  const shape = [dx, dz, rise, back].map(v => Math.round(v * 1000));
+  const shape = [Math.round(dx * 1000), Math.round(dz * 1000), Math.round(rise * 1000), Math.round(back * 1000)];
   if (this.last) {
-   this.points[0].push(...this.last.point);
-   this.points[1].push(...point);
-   this.shapes[0].push(...this.last.shape);
-   this.shapes[1].push(...shape);
+   const {point: p, shape: s} = this.last;
+   this.points[0].push(p[0], p[1], p[2], p[3]);
+   this.points[1].push(x, y, z, along);
+   this.shapes[0].push(s[0], s[1], s[2], s[3]);
+   this.shapes[1].push(shape[0], shape[1], shape[2], shape[3]);
   } else this.first = this.points[0].length;
   if (this.first >= 0 && (along < 0 || rise > 0.12 || dx * dx + dz * dz < 1 || !centreFootway(x, z))) this.first = -1;
   this.last = {point, shape};
-  this.bounds.expandByPoint(new T.Vector3(x, y - 0.05, z));
-  this.bounds.expandByPoint(new T.Vector3(x, y + rise, z));
-  this.bounds.expandByPoint(new T.Vector3(x + dx, y + rise + Math.max(0, back), z + dz));
-  this.bounds.expandByPoint(new T.Vector3(x + dx, y + back, z + dz));
+  const {min, max} = this.bounds;
+  min.x = Math.min(min.x, x, x + dx);
+  max.x = Math.max(max.x, x, x + dx);
+  min.y = Math.min(min.y, y - 0.05, y + rise, y + back);
+  max.y = Math.max(max.y, y - 0.05, y + rise + Math.max(0, back), y + back);
+  min.z = Math.min(min.z, z, z + dz);
+  max.z = Math.max(max.z, z, z + dz);
  }
 
  mesh() {

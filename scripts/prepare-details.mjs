@@ -120,7 +120,7 @@ try {
    }
    batches[kind] = {vertices: batch.vertexCount, indices: batch.indices, commands: store(new Float64Array(commands))};
   }
-  const result = {batches, trees: kit.trees, lamps: kit.lamps};
+  const result = {batches, trees: kit.trees, lamps: kit.lamps, seats: kit.seats};
   for (const detail of kit.details) {
    assert.equal(detail.name, 'Port riprap');
    assert.ok(
@@ -226,7 +226,13 @@ try {
  const base = {};
  for (const [id, kit] of originals) {
   const {trees, lamps, ground} = kit;
-  base[id] = {trees, lamps, batches: {}, ground: ground && encode(ground)};
+  base[id] = {
+   trees,
+   lamps,
+   seats: [...kit.seats, ...(kit.close?.seats ?? [])],
+   batches: {},
+   ground: ground && encode(ground)
+  };
  }
  const mobile = serialize(base);
  const ground = unpackArchitecture(mobile.buffer.slice(mobile.byteOffset, mobile.byteOffset + mobile.length), []);

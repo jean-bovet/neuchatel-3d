@@ -1,8 +1,17 @@
+import {timber} from '../rendering/patina';
 import * as THREE from 'three';
-import {createCanopyGeometry, createLeafTexture, leafLight} from './foliageGeometry';
+import {randomSequence, treeRandom} from './planting';
+import {donjonBare} from '../roads/donjonPass';
+import {createCanopyGeometry, createIndividualLeaves, createLeafTexture, leafLight} from './foliageGeometry';
 import {sampleHeight, type Geography} from '../data/geography';
 import {lanterns, lampsOn} from '../rendering/hillLight';
 import {glazing} from '../buildings/glazing';
+import {FruitPlanting, petalCorolla} from './plantDetails';
+import {terraceHeight, terraceFlowers} from './hochbergTerraces';
+import {phone} from '../app/phone';
+
+// Leaves kept in a cluster of the sparse tier, out of 230.
+const sparseLeaves = 46;
 
 interface Chart {
  n: [number, number];
@@ -16,18 +25,13 @@ export interface District {
  shrubs: number[][];
 }
 const V = THREE.Vector3;
-function randomSequence(seed: number) {
- return () => {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-  return seed / 4294967296;
- };
-}
 
 /** Batch all repeated parts of a material into a single draw. */
 class Parts {
  matrices: THREE.Matrix4[] = [];
  colors: THREE.Color[] = [];
  add(center: THREE.Vector3, size: THREE.Vector3, color: number | THREE.Color, rotation: number | THREE.Quaternion = 0) {
+  if (donjonBare(center.x, center.y, center.z)) return;
   const q = typeof rotation === 'number' ? new THREE.Quaternion().setFromAxisAngle(new V(0, 1, 0), rotation) : rotation;
   this.matrices.push(new THREE.Matrix4().compose(center, q, size));
   this.colors.push(new THREE.Color(color));
@@ -59,30 +63,62 @@ function borderAngle(x: number, z: number, points: number[][]) {
  return -0.5 * Math.atan2(cross, along);
 }
 
-export function plantDistrict(data: District, g: Geography, group: THREE.Object3D) {
+export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Geography) {
  const flowers = new Parts(),
-  random = randomSequence(4251);
+  springBlooms = new Parts(),
+  fruit = new FruitPlanting(),
+  emitters: number[][] = [];
  // Keep all sprays of one tree together, even when it straddles a cell edge.
- const cells = new Map<string, {wood: Parts; leaves: Parts}>();
+ // `crowns` lists each tree's centre and its rows of leaf blades and fine forks.
+ const cells = new Map<string, {twigs: Parts; wood: Parts; leaves: Parts; blades: Parts; crowns: number[][]}>();
  function cell(x: number, z: number) {
   const key = Math.floor((x + 285) / 380) + ',' + Math.floor((z + 290) / 380);
-  if (!cells.has(key)) cells.set(key, {wood: new Parts(), leaves: new Parts()});
+  if (!cells.has(key))
+   cells.set(key, {twigs: new Parts(), wood: new Parts(), leaves: new Parts(), blades: new Parts(), crowns: []});
   return cells.get(key)!;
  }
  function branch(wood: Parts, a: THREE.Vector3, b: THREE.Vector3, r: number) {
   const v = b.clone().sub(a);
   const q = new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), v.clone().normalize());
-  wood.add(a.clone().lerp(b, 0.5), new V(r, v.length(), r), 0x76604a, q);
+  wood.add(a.clone().lerp(b, 0.5), new V(r, v.length() + Math.min(r * 0.7, v.length() * 0.1), r), 0x76604a, q);
  }
- for (const [x, z, radius, form] of data.trees) {
-  const {leaves, wood} = cell(x, z);
+ for (const tree of data.trees) {
+  const [x, z, radius, form] = tree;
+  const random = treeRandom(...tree);
+  const {leaves, wood, blades, twigs, crowns} = cell(x, z);
+  const firstBlade = blades.matrices.length,
+   firstTwig = twigs.matrices.length;
   const r = Math.hypot(x + 122.77, z + 168.6) < 0.3 ? 0.93 : radius;
   const broad = form === 1;
-  const base = new V(x, sampleHeight(g, x, z, true) - 0.18, z);
+  const base = new V(x, (terraceHeight(x, z) ?? sampleHeight(g, x, z, true)) - 0.04, z);
   const h = 2.7 + r * ((broad ? 1.71 : 1.47) + random() * 0.72);
+  emitters.push([x, base.y, z, h, r]);
   const stem = base.clone().add(new V(0.18, h * 0.41, -0.12));
-  branch(wood, base, stem, r * 0.07);
-  const hue = (broad ? 0.189 : 0.216) + random() * 0.054;
+  const knee = base
+   .clone()
+   .lerp(stem, 0.55)
+   .add(new V(0.09, 0.02, -0.05));
+  branch(wood, base, knee, r * 0.076);
+  branch(wood, knee, stem, r * 0.043);
+  const leader = stem.clone().add(new V(-0.15, h * 0.26, 0.12));
+  branch(wood, stem, leader, r * 0.024);
+  branch(wood, leader, leader.clone().add(new V(0.12, h * 0.19, -0.07)), r * 0.011);
+  // Five staggered scaffold limbs support the actual clusters. The visible
+  // bare crown is open, rounded and progressively divided into fine forks.
+  const scaffold = Array.from({length: 6}, (_, j) => {
+   const a = (j * Math.PI) / 3 + x * 0.27;
+   const root = knee.clone().lerp(stem, 0.51 + 0.075 * j);
+   const elbow = root.clone().add(new V(Math.cos(a) * r * 0.25, h * (0.105 + 0.014 * j), Math.sin(a) * r * 0.25));
+   const tip = elbow
+    .clone()
+    .add(new V(Math.cos(a + 0.15) * r * 0.32, h * (0.12 + 0.006 * j), Math.sin(a + 0.15) * r * 0.32));
+   branch(wood, root, elbow, r * (0.03 - 0.002 * j));
+   branch(wood, elbow, tip, r * (0.017 - 0.001 * j));
+   return {a, elbow, tip};
+  });
+  const fruitTree = (x > -133 && x < -99 && z > -182 && z < -148) || (r < 3.3 && Math.sin(x * 0.91 + z * 0.58) > 0.76);
+  const citrus = fruitTree && x > -133 && z > -182 && Math.sin(x * 0.62 + z * 0.26) > 0.18;
+  const hue = (broad ? 0.166 : 0.205) + random() * 0.067;
   const aspect = 1 + 0.21 * Math.sin(x * 0.83 + z);
   const lean = 0.19 * r * Math.sin(x * 0.24 - z * 0.37);
   for (let i = 0; i < 19; i++) {
@@ -99,15 +135,59 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
       (Math.sin(a) * spread) / aspect
      )
     );
-   const fork = base.clone().lerp(stem, 0.72 + random() * 0.28);
-   const joint = fork.clone().lerp(end, 0.56);
-   joint.y += random() * 0.42;
-   branch(wood, fork, joint, r * 0.026);
-   branch(wood, joint, end, r * 0.015);
+   const bough = scaffold.reduce((best, item) => (Math.cos(item.a - a) > Math.cos(best.a - a) ? item : best));
+   const fork =
+    t > 0.78 ? stem.clone().lerp(leader, 0.8) : bough.elbow.clone().lerp(bough.tip, 0.43 + 0.22 * Math.sin(i * 2.4));
+   const joint = fork
+    .clone()
+    .lerp(end, 0.52)
+    .add(new V(Math.cos(a + 0.5) * r * 0.06, r * 0.045, Math.sin(a + 0.5) * r * 0.06));
+   branch(twigs, fork, joint, r * 0.0105);
+   branch(twigs, joint, end, r * 0.0065);
+   // Side twigs leave a secondary limb at shallow angles; split again rather
+   // than ending in a blunt, uniformly thick spike.
+   for (const sign of [-1, 1]) {
+    const start = joint.clone().lerp(end, 0.57 + 0.19 * sign);
+    const mid = start
+     .clone()
+     .add(new V(Math.cos(a + sign * 0.72) * r * 0.1, r * 0.105, Math.sin(a + sign * 0.72) * r * 0.1));
+    const tip = mid
+     .clone()
+     .add(new V(Math.cos(a + sign * 0.43) * r * 0.095, r * 0.105, Math.sin(a + sign * 0.43) * r * 0.095));
+    branch(twigs, start, mid, r * 0.0036);
+    branch(twigs, mid, tip, r * 0.0019);
+    branch(
+     twigs,
+     mid,
+     mid.clone().add(new V(Math.cos(a + sign * 1.27) * r * 0.072, r * 0.09, Math.sin(a + sign * 1.27) * r * 0.072)),
+     r * 0.0015
+    );
+   }
    const size = r * (0.37 + random() * 0.19);
+   if (fruitTree && i % 2 === 0)
+    for (let j = 0; j < 3; j++) {
+     const angle = a + j * 0.8;
+     const attachment = end
+      .clone()
+      .add(
+       new V(
+        Math.cos(angle) * size * (0.35 + 0.08 * j),
+        -size * (0.18 + 0.09 * j),
+        Math.sin(angle) * size * (0.35 + 0.08 * j)
+       )
+      );
+     branch(twigs, end, attachment, r * 0.0016);
+     fruit.add(attachment.clone().add(new V(0, -0.04, 0)), citrus);
+    }
    if (broad) {
     const tip = end.clone().add(new V(Math.cos(a + 0.4) * 0.86, 1.14, Math.sin(a + 0.4) * 0.86));
-    branch(wood, joint, tip, 0.048);
+    branch(twigs, joint, tip, r * 0.0055);
+    branch(
+     twigs,
+     tip,
+     tip.clone().add(new V(Math.cos(a + 0.9) * r * 0.12, r * 0.11, Math.sin(a + 0.9) * r * 0.12)),
+     r * 0.0019
+    );
     leaves.add(
      tip,
      new V(size * 0.83, size * 0.88, size * 0.81),
@@ -115,6 +195,13 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
      a + 0.84
     );
    }
+   // Outer layer of individually folded source leaves, not rounded foliage balls.
+   blades.add(
+    end,
+    new V(size * 1.17, size * 1.03, size * 1.12),
+    new THREE.Color().setHSL(hue + 0.012, 0.48, 0.22 + t * 0.072),
+    a
+   );
    leaves.add(
     end,
     new V(size * 1.13, size * (1.03 + 0.16 * lobe), size),
@@ -126,14 +213,17 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
     a
    );
   }
+  crowns.push([x, base.y + h * 0.69, z, firstBlade, blades.matrices.length, firstTwig, twigs.matrices.length]);
  }
- for (const [x, z] of data.shrubs) {
+ // Preserve the original independent shrub seed.
+ const random = randomSequence(725515073);
+ for (const [x, z, fittedRadius] of data.shrubs) {
   const {leaves} = cell(x, z);
   const cloister = x < -166 && z < -178;
   // Overlap neighbouring crowns on the planted border while keeping the
   // clipped cloister hedge lower than the flower beds outside the walls.
-  const r = cloister ? 0.54 + random() * 0.065 : 0.61 + random() * 0.17;
-  const y = sampleHeight(g, x, z, true);
+  const r = fittedRadius ?? (cloister ? 0.54 + random() * 0.065 : 0.61 + random() * 0.17);
+  const y = terraceHeight(x, z) ?? sampleHeight(g, x, z, true);
   const growth = Math.sin(x * 0.91 + z * 0.63);
   const height = cloister ? 0.39 : r * (0.89 + 0.13 * growth);
   const angle = borderAngle(x, z, data.shrubs);
@@ -145,12 +235,28 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
    new THREE.Color().setHSL((cloister ? 0.245 : 0.19) + random() * 0.042, 0.45, shade + random() * 0.035),
    angle + (random() - 0.5) * (cloister ? 0.14 : 1.1)
   );
+  // Spring azalea/rose-like flowering borders: grouped three-dimensional
+  // petal clusters on the existing shrubs, not dots painted on the lawn.
+  if (!cloister && Math.sin(x * 2.13 + z * 1.31) > 0.15) {
+   const shade = [0xe791b1, 0xf4e4d2, 0xc56cba, 0xe0b531, 0xd8647a][Math.abs(Math.floor(x * 7 + z * 3)) % 5];
+   for (let i = 0; i < 9; i++) {
+    const a = i * 2.39996 + x;
+    const radial = (0.18 + (0.24 * (i % 3)) / 2) * (fittedRadius ? 0.65 : 1);
+    const scale = 0.092 + 0.051 * (0.5 + 0.5 * Math.sin(i * 2.39 + z));
+    springBlooms.add(
+     new V(x + Math.cos(a) * radial, y + height * (0.93 + 0.14 * (1 - radial)), z + Math.sin(a) * radial),
+     new V(scale, scale * 0.83, scale),
+     shade,
+     a
+    );
+   }
+  }
   if (x > -133 && z > -182) {
    const hue = [0xb45160, 0xeee3bb, 0x9577ad][Math.floor(random() * 3)];
    for (let i = 0; i < 8; i++) {
     // Paired florets follow the shrub surface instead of a level ring.
     const a = angle + i * 1.57 + random() * 0.42;
-    const reach = i < 4 ? 0.32 : 0.23;
+    const reach = (i < 4 ? 0.32 : 0.23) * (fittedRadius ? 0.65 : 1);
     const scale = 0.048 + random() * 0.035;
     flowers.add(
      new V(x + reach * Math.cos(a), y + height * (i < 4 ? 0.94 : 1.11), z + reach * Math.sin(a)),
@@ -160,6 +266,77 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
    }
   }
  }
+ return {cells, flowers, springBlooms, fruit, emitters};
+}
+
+/** The crowns close enough for single leaves and fine forks, nearest first,
+ * as [patch, row, share]. The share falls from 1 at `full` to 0 at `none`,
+ * so the detail grows in while the camera approaches. Above `limit` crowns
+ * both ranges shrink to the nearest ones, which keeps that growth gradual. */
+export function nearCrowns(
+ patches: number[][][],
+ eye: {x: number; y: number; z: number},
+ full: number,
+ none: number,
+ limit: number
+) {
+ const found: number[][] = [];
+ patches.forEach((crowns, patch) =>
+  crowns.forEach(([x, y, z], row) => {
+   const distance = Math.hypot(x - eye.x, y - eye.y, z - eye.z);
+   if (distance < none) found.push([patch, row, distance]);
+  })
+ );
+ found.sort((a, b) => a[2] - b[2]);
+ const reach = found.length > limit ? found[limit][2] : none,
+  inner = (full * reach) / none;
+ return found
+  .slice(0, limit)
+  .map(([patch, row, distance]) => [patch, row, 1 - THREE.MathUtils.smoothstep(distance, inner, reach)]);
+}
+
+/** The crowns beyond those, which show a sparse set of larger leaves, nearest
+ * first, as [patch, row, share]. Their share rises from 0 to 1 exactly where
+ * the complete leaves of `nearCrowns` shrink (`full` to `none`, or the nearer
+ * ranges it uses above `nearLimit` crowns), stays 1 up to `fade` and falls to
+ * 0 at `end`. Above `limit` crowns the far ranges shrink to the nearest ones. */
+export function sparseCrowns(
+ patches: number[][][],
+ eye: {x: number; y: number; z: number},
+ full: number,
+ none: number,
+ fade: number,
+ end: number,
+ nearLimit: number,
+ limit: number
+) {
+ const found: number[][] = [];
+ patches.forEach((crowns, patch) =>
+  crowns.forEach(([x, y, z], row) => {
+   const distance = Math.hypot(x - eye.x, y - eye.y, z - eye.z);
+   if (distance < end) found.push([patch, row, distance]);
+  })
+ );
+ found.sort((a, b) => a[2] - b[2]);
+ const near = found.filter(crown => crown[2] < none).length;
+ const reach = near > nearLimit ? found[nearLimit][2] : none,
+  inner = (full * reach) / none;
+ const beyond = found.filter(crown => crown[2] > inner);
+ const last = beyond.length > limit ? beyond[limit][2] : end,
+  from = (fade * last) / end;
+ const {smoothstep} = THREE.MathUtils;
+ return beyond
+  .slice(0, limit)
+  .map(([patch, row, distance]) => [
+   patch,
+   row,
+   smoothstep(distance, inner, reach) * (1 - smoothstep(distance, from, last))
+  ]);
+}
+
+export function plantDistrict(data: District, g: Geography, group: THREE.Object3D) {
+ const {cells, flowers, springBlooms, fruit, emitters} = districtPlanting(data, g);
+ (group.userData.leafEmitters ??= []).push(...emitters);
  const foliage = new THREE.MeshStandardMaterial({
   map: createLeafTexture(),
   alphaTest: 0.37,
@@ -168,25 +345,157 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
  });
  foliage.onBeforeCompile = leafLight;
  const bark = new THREE.MeshStandardMaterial({roughness: 1});
+ bark.onBeforeCompile = timber;
  const full = createCanopyGeometry(),
   medium = createCanopyGeometry(false, 20),
   far = createCanopyGeometry(false, 12);
- const limbs = new THREE.CylinderGeometry(0.54, 1, 1, 7),
+ const limbs = new THREE.CylinderGeometry(0.54, 1, 1, 9, 1, true),
   thin = new THREE.CylinderGeometry(0.54, 1, 1, 4, 1, true);
- const patches = Array.from(cells.values(), ({leaves, wood}) => {
+ const bladeGeometry = createIndividualLeaves(230, 0.061);
+ const bladeMaterial = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.8, side: THREE.DoubleSide});
+ const patches = Array.from(cells.values(), ({leaves, wood, blades, twigs, crowns}) => {
   const canopy = leaves.build('Terrace foliage', full, foliage);
+  // Keep trunks and scaffold limbs first so distant patches skip fine forks.
+  const coarse = wood.matrices.length;
+  wood.matrices = wood.matrices.concat(twigs.matrices);
+  wood.colors = wood.colors.concat(twigs.colors);
   const branches = wood.build('Terrace branches', limbs, bark);
   canopy.userData.excludeFromAO = branches.userData.excludeFromAO = true;
-  group.add(canopy, branches);
+  const individual = blades.build('Terrace leaf blades', bladeGeometry, bladeMaterial);
+  individual.castShadow = false;
+  individual.userData.excludeFromAO = true;
+  group.add(canopy, branches, individual);
   canopy.computeBoundingSphere();
-  return {canopy, branches, bounds: canopy.boundingSphere!};
+  branches.computeBoundingSphere();
+  // The complete leaf blades are for maximum detail only.
+  individual.visible = false;
+  return {canopy, branches, individual, coarse, crowns, bounds: canopy.boundingSphere!};
  });
- group.add(flowers.build('Garden flowers', new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial()));
+ // A whole patch of single leaves is about two million triangles, and the
+ // centre always lies inside one. Draw the leaves and the fine forks under
+ // them for the crowns around the camera only: complete up to 60 m, then
+ // shrinking to nothing at 80 m. Each patch keeps its full set for maximum
+ // detail and, for the forks, for the bare season.
+ // Farther out, to 175 m, a crown keeps one leaf in five, each enlarged to
+ // cover the same area: the light speckle of the leaves at a fifth of the
+ // triangles. It grows in exactly where the complete leaves shrink.
+ const nearLimit = 64,
+  fullRange = 60,
+  noRange = 80,
+  sparseLimit = 56,
+  sparseFade = phone ? 110 : 150,
+  sparseEnd = phone ? 130 : 175,
+  timberColor = new THREE.Color(0x76604a);
+ const sparseGeometry = createIndividualLeaves(sparseLeaves, 0.061 * Math.sqrt(230 / sparseLeaves));
+ const rows = (first: number, last: number) =>
+  Math.max(1, ...patches.flatMap(patch => patch.crowns.map(crown => crown[last] - crown[first])));
+ const nearBlades = new THREE.InstancedMesh(bladeGeometry, bladeMaterial, nearLimit * rows(3, 4));
+ const sparseBlades = new THREE.InstancedMesh(sparseGeometry, bladeMaterial, sparseLimit * rows(3, 4));
+ const nearTwigs = new THREE.InstancedMesh(limbs, bark, nearLimit * rows(5, 6));
+ nearBlades.name = 'Near leaf blades';
+ sparseBlades.name = 'Sparse leaf blades';
+ nearTwigs.name = 'Near fine forks';
+ for (const mesh of [nearBlades, sparseBlades, nearTwigs]) {
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // The forks keep the colour of the limbs. Each leaf cluster copies its own.
+  for (let i = 0; i < mesh.count; i++) mesh.setColorAt(i, timberColor);
+  mesh.count = 0;
+  mesh.visible = false;
+  mesh.receiveShadow = true;
+  mesh.userData.excludeFromAO = true;
+ }
+ nearTwigs.castShadow = true;
+ nearBlades.instanceColor!.setUsage(THREE.DynamicDrawUsage);
+ sparseBlades.instanceColor!.setUsage(THREE.DynamicDrawUsage);
+ group.add(nearBlades, sparseBlades, nearTwigs);
+ // Copy a crown's clusters of leaves, shrunk about their own centres.
+ function copyLeaves(to: THREE.InstancedMesh, at: number, patch: number, row: number, share: number) {
+  const {individual, crowns} = patches[patch];
+  for (let i = crowns[row][3]; i < crowns[row][4]; i++, at++) {
+   for (let k = 0; k < 16; k++)
+    to.instanceMatrix.array[at * 16 + k] = individual.instanceMatrix.array[i * 16 + k] * (k < 12 ? share : 1);
+   for (let k = 0; k < 3; k++) to.instanceColor!.array[at * 3 + k] = individual.instanceColor!.array[i * 3 + k];
+  }
+  return at;
+ }
+ const refreshed = new V();
+ let shown = '';
+ function showNear(camera: THREE.PerspectiveCamera, scale: number, leafy: boolean) {
+  // The same crowns while moving and at rest, refreshed every 1.5 m of travel.
+  const state = [leafy, scale, group.userData.leafDate].join();
+  if (state === shown && (!leafy || refreshed.distanceToSquared(camera.position) < 2.25)) return;
+  shown = state;
+  refreshed.copy(camera.position);
+  let leaves = 0,
+   sparse = 0,
+   forks = 0;
+  const all = patches.map(patch => patch.crowns),
+   [full, none, fade, end] = [fullRange, noRange, sparseFade, sparseEnd].map(range => range / scale);
+  const near = leafy ? nearCrowns(all, camera.position, full, none, nearLimit) : [];
+  if (leafy)
+   for (const [patch, row, share] of sparseCrowns(all, camera.position, full, none, fade, end, nearLimit, sparseLimit))
+    sparse = copyLeaves(sparseBlades, sparse, patch, row, share);
+  for (const [patch, row, share] of near) {
+   const {branches, coarse, crowns} = patches[patch];
+   const [, , , , , firstTwig, lastTwig] = crowns[row];
+   leaves = copyLeaves(nearBlades, leaves, patch, row, share);
+   for (let i = coarse + firstTwig; i < coarse + lastTwig; i++, forks++) {
+    const to = nearTwigs.instanceMatrix.array,
+     from = branches.instanceMatrix.array;
+    // Thin each fork, keeping its length.
+    for (let k = 0; k < 16; k++) to[forks * 16 + k] = from[i * 16 + k] * (k < 4 || (k > 7 && k < 12) ? share : 1);
+   }
+  }
+  for (const [mesh, count] of [
+   [nearBlades, leaves],
+   [sparseBlades, sparse],
+   [nearTwigs, forks]
+  ] as const) {
+   mesh.count = count;
+   mesh.visible = count > 0;
+   if (!count) continue;
+   for (const attribute of mesh === nearTwigs ? [mesh.instanceMatrix] : [mesh.instanceMatrix, mesh.instanceColor!]) {
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(0, count * attribute.itemSize);
+    attribute.needsUpdate = true;
+   }
+   mesh.computeBoundingSphere();
+  }
+ }
+ // Detailed rounded blossoms with separate pollen centres, not faceted balls.
+ const beds = new THREE.Group();
+ group.add(beds);
+ const crownMaterial = new THREE.MeshStandardMaterial({roughness: 0.81, side: THREE.DoubleSide});
+ for (const [parts, name, kind] of [
+  [flowers, 'Garden flowers', 0],
+  [springBlooms, 'Spring shrub blossoms', 2]
+ ] as const) {
+  const flowering = parts.build(name, petalCorolla(kind), crownMaterial);
+  const centres = new Parts();
+  const pos = new V(),
+   scale = new V(),
+   rot = new THREE.Quaternion();
+  for (const matrix of parts.matrices) {
+   matrix.decompose(pos, rot, scale);
+   centres.add(pos.clone().add(new V(0, scale.y * 0.14, 0)), scale.clone().multiplyScalar(0.24), 0xe8b34b, rot);
+  }
+  const pollen = centres.build(name, new THREE.SphereGeometry(1, 6, 4).scale(1, 0.57, 1), crownMaterial);
+  flowering.castShadow = pollen.castShadow = false;
+  flowering.userData.excludeFromAO = pollen.userData.excludeFromAO = true;
+  beds.add(flowering, pollen);
+ }
+ terraceFlowers(beds);
+ const bedBounds = new THREE.Box3().setFromObject(beds);
+ fruit.build(group);
  group.userData.districtTrees = data.trees.length;
  group.userData.broadTrees = data.trees.filter(tree => tree[3] === 1).length;
  return (camera: THREE.PerspectiveCamera, moving: boolean, maximum: boolean) => {
   const scale = Math.tan((camera.fov * Math.PI) / 360) / 0.445;
-  for (const {canopy, branches, bounds} of patches) {
+  beds.visible = maximum || bedBounds.distanceToPoint(camera.position) * scale < 180;
+  const leafy = patches.some(patch => patch.canopy.visible);
+  showNear(camera, scale, leafy && !maximum);
+  nearTwigs.geometry = moving ? thin : limbs;
+  for (const {canopy, branches, individual, coarse, bounds} of patches) {
    // Measure from the near side of the whole patch so foreground trees
    // retain their full detail even in a narrow, zoomed-in view.
    const distance = bounds.distanceToPoint(camera.position) * scale;
@@ -197,7 +506,11 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
       : moving || distance > 175
         ? medium
         : full;
+   // Under leaves the fine forks only show near the camera. A bare patch
+   // keeps all of them.
+   branches.count = maximum || (!leafy && distance < 175) ? branches.instanceMatrix.count : coarse;
    branches.geometry = maximum || (!moving && distance < 140) ? limbs : thin;
+   individual.visible = canopy.visible && maximum;
   }
  };
 }
@@ -329,6 +642,7 @@ export function dressHouses(data: District, night: {value: number}) {
   box = new THREE.BoxGeometry();
  group.name = 'Old town joinery';
  const paint = new THREE.MeshStandardMaterial({roughness: 0.87});
+ paint.onBeforeCompile = timber;
  const louvers = slats.build('Painted shutter slats', new THREE.PlaneGeometry(), paint);
  louvers.castShadow = false;
  group.add(louvers);

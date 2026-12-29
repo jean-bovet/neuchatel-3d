@@ -48,6 +48,27 @@ try {
   const capture = async name => {
    if (gallery) await page.screenshot({path: resolve(gallery, [mode, device, name].join('-') + '.png')});
   };
+  // Move within the basin and reverse. Never substitute the distant boats
+  // for an attached marina or retry a failed transfer on the same visit.
+  const pan = async () => {
+   const continuous = await page.evaluate(async () => {
+    const {camera, controls, scene, renderer} = neuchatel;
+    const solid = () => scene.getObjectByName('harbour solid');
+    const original = solid();
+    const decks = scene.getObjectByName('Harbour decks');
+    const first = renderer.info.render.frame;
+    for (const distance of [1, 1, -1, -1]) {
+     camera.position.x += distance;
+     controls.target.x += distance;
+     controls.update();
+     await new Promise(resolve => setTimeout(resolve, 90));
+     if (solid() !== original || decks.visible === Boolean(original)) return false;
+    }
+    return renderer.info.render.frame > first;
+   });
+   assert.ok(continuous, 'Keep visible harbour level while panning');
+   await rest();
+  };
   async function check(active) {
    const state = await page.evaluate(() => {
     const {scene, layers} = neuchatel;
@@ -90,6 +111,7 @@ try {
   await rest();
   await check(true);
   await capture('return');
+  if (pilot) await pan();
   for (const id of ['pontons', 'portplace', 'gare']) {
    await go(id);
    await page.waitForTimeout(2200);
@@ -101,7 +123,8 @@ try {
    await page.waitForTimeout(2200);
    await rest();
    const cache = await page.evaluate(() => performance.getEntriesByName('harbour-cached').map(e => e.detail));
-   if (cache.length) {
+   assert.ok(cache.length, 'Departure must exercise the bounded cache');
+   {
     assert.ok(cache.every(bytes => bytes <= 21_000_000));
     await page.waitForFunction(
      () =>
@@ -146,6 +169,8 @@ try {
    await rest();
    await check(false);
    await capture('failed');
+   await pan();
+   await check(false);
    assert.equal(attempts, 2);
    await page.unroute('**/harbour-*.pack');
    await go('panorama');

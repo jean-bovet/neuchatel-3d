@@ -4,9 +4,11 @@
 //   npm run compare -- --phone           as a phone
 //   npm run compare -- treilles coteau   only these views
 //   npm run compare -- --with URL        compare with another site
-// The page test-results/views/index.html shows the pairs, most changed first.
+// Each run prints a fresh external gallery path, most changed first.
 // A difference is not a fault. Look at each pair and say why it changed.
-import {mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {chromium} from 'playwright';
 import sharp from 'sharp';
 import {preview} from 'vite';
@@ -25,13 +27,13 @@ if (unknown.length) {
  process.exit(1);
 }
 const views = names.length ? names : known;
-const folder = 'test-results/views';
-rmSync(folder, {recursive: true, force: true});
-mkdirSync(folder, {recursive: true});
+const profile = phone ? 'phone' : 'desktop';
+const folder = mkdtempSync(join(tmpdir(), 'neuchatel-' + profile + '-'));
+console.log('Private gallery:', folder);
 
 const server = await preview({logLevel: 'error', preview: {host: '127.0.0.1', port: 0}});
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
-const missing = new Set();
+const missing = {before: new Set(), after: new Set()};
 async function capture(url, side) {
  async function work(part) {
   const page = await browser.newPage({
@@ -69,7 +71,12 @@ async function capture(url, side) {
   // The same order on both sites: tree detail depends a little on the view before.
   for (const view of views.filter((_, i) => i % 3 === part)) {
    const found = await page.evaluate(async id => {
-    if (!document.querySelector('#landmark option[value="' + id + '"],[data-view="' + id + '"]')) return false;
+    // The waterfront, the old town from above and the port are in no menu: their link opens them.
+    if (
+     !['lake', 'roofs', 'port'].includes(id) &&
+     !document.querySelector('#landmark option[value="' + id + '"],[data-view="' + id + '"]')
+    )
+     return false;
     if (document.querySelector('[data-view="' + id + '"]')) document.querySelector('[data-view="' + id + '"]').click();
     else location.hash = id;
     await new Promise(resolve => setTimeout(resolve, 60));
@@ -77,7 +84,7 @@ async function capture(url, side) {
     return true;
    }, view);
    if (!found) {
-    missing.add(view);
+    missing[side].add(view);
     continue;
    }
    // Nearby detail and shadows arrive in the frames after the landing. A
@@ -105,7 +112,7 @@ try {
 const small = path => sharp(path).resize(180, 120, {fit: 'fill'}).removeAlpha().raw().toBuffer();
 const changed = [];
 for (const view of views) {
- if (missing.has(view)) continue;
+ if (missing.before.has(view) || missing.after.has(view)) continue;
  const [a, b] = await Promise.all(['before', 'after'].map(side => small(folder + '/' + view + '-' + side + '.png')));
  let count = 0;
  for (let i = 0; i < a.length; i += 3)
@@ -116,12 +123,18 @@ for (const view of views) {
 changed.sort(([a], [b]) => b - a);
 const row = ([share, view]) =>
  `<h2>${view} · ${share.toFixed(1)} %</h2><p><img src="${view}-before.png" alt="Before"><img src="${view}-after.png" alt="After"></p>`;
+const compared = views.filter(id => !missing.before.has(id) && !missing.after.has(id)).length;
+const summary = profile + ' · ' + changed.length + ' of ' + compared + ' compared views look different';
+const gaps = Object.entries(missing).map(
+ ([side, ids]) => 'Missing ' + side + ': ' + ([...ids].sort().join(', ') || 'none')
+);
+const escapeHtml = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 writeFileSync(
  folder + '/index.html',
  `<!doctype html><meta charset="utf-8"><title>Changed views</title>
-<style>:root{color-scheme:light dark}body{font:16px system-ui;margin:24px}p{display:flex;gap:8px}img{width:calc(50% - 4px);max-width:720px}</style>
-<h1>${changed.length} of ${views.length} views look different</h1><p>Left: ${site} Right: this build</p>${changed.map(row).join('\n')}`
+<style>:root{color-scheme:light dark}body{font:16px system-ui;margin:24px;overflow-wrap:anywhere}p{display:flex;gap:8px}img{width:calc(50% - 4px);max-width:720px}</style>
+<h1>${summary}</h1><p>Left: ${escapeHtml(site)} Right: this build</p>${gaps.map(line => '<p>' + escapeHtml(line) + '</p>').join('')}${changed.map(row).join('\n')}`
 );
 for (const [share, view] of changed) console.log(share.toFixed(1).padStart(5) + ' %  ' + view);
-if (missing.size) console.log('Not on both sites: ' + [...missing].join(', '));
-console.log(`${changed.length} of ${views.length} views look different. See ${folder}/index.html`);
+console.log(gaps.join('\n'));
+console.log(summary + '. See ' + folder + '/index.html');

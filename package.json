@@ -21,6 +21,7 @@
     "lint": "biome ci",
     "format": "biome format --write",
     "check": "node scripts/check.mjs",
+    "verify": "node scripts/verify.mjs",
     "progress": "node scripts/progress.mjs"
   },
   "dependencies": {

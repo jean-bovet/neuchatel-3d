@@ -9,9 +9,10 @@ from shapely.geometry import Polygon
 from rasterio.merge import merge
 from pyproj import Transformer
 from map_json import dumps
+from download.raw_cache import cache_dir
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-RAW = ROOT/'data/raw'; RAW.mkdir(parents=True, exist_ok=True)
+RAW = cache_dir(); RAW.mkdir(parents=True, exist_ok=True)
 OUT = ROOT/'public/data'; OUT.mkdir(parents=True, exist_ok=True)
 ORIGIN = [2561200,1204500,429]
 session = requests.Session()

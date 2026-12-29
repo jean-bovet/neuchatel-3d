@@ -1,5 +1,6 @@
 import {cityData} from '../data/cityData';
 import * as THREE from 'three';
+import {regionalAir} from '../ground/distantTerrain';
 import {lightWater} from './cityLight';
 import {roulantOpening} from '../roads/portRoulant';
 import {ouestOpening} from '../roads/tunnelOuest';
@@ -24,11 +25,13 @@ export function createWater(onReady: () => void) {
  material.uniforms.sunTint = {value: new THREE.Color()};
  material.uniforms.wind = {value: 1};
  material.uniforms.lightLevel = {value: 1};
- const fallback = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat);
+ material.uniforms.farAir = regionalAir;
+ const fallback = new THREE.DataTexture(new Uint8Array([255, 255]), 1, 1, THREE.RGFormat);
  fallback.needsUpdate = true;
  material.uniforms.shoreMap = {value: fallback};
  material.uniforms.shoreBounds = {value: new THREE.Vector4(-3000, -2500, 6000, 5000)};
  material.uniforms.shoreMax = {value: 150};
+ material.uniforms.depthMax = {value: 12};
  void fetch('/data/shore-distance.json')
   .then(r => {
    if (!r.ok) throw Error('Shore-distance field unavailable');
@@ -39,12 +42,14 @@ export function createWater(onReady: () => void) {
    if (!response.ok) throw Error('Shore field binary unavailable');
    const buffer: ArrayBuffer = await response.arrayBuffer();
    const bytes = new Uint8Array(buffer);
-   if (bytes.length !== data.columns * data.rows) throw Error('Shore field sample count mismatch');
-   const texture = new THREE.DataTexture(bytes, data.columns, data.rows, THREE.RedFormat);
+   if (bytes.length !== 2 * data.columns * data.rows || !Number.isFinite(data.maxDepth) || data.maxDepth <= 0)
+    throw Error('Shore field encoding mismatch');
+   const texture = new THREE.DataTexture(bytes, data.columns, data.rows, THREE.RGFormat);
    texture.minFilter = texture.magFilter = THREE.LinearFilter;
    texture.needsUpdate = true;
    material.uniforms.shoreMap.value = texture;
    material.uniforms.shoreMax.value = data.maxDistance;
+   material.uniforms.depthMax.value = data.maxDepth;
    const b = data.bounds;
    material.uniforms.shoreBounds.value.set(b.minX, b.minZ, b.width, b.depth);
    fallback.dispose();
@@ -54,8 +59,8 @@ export function createWater(onReady: () => void) {
   .catch(error => console.warn(error));
  material.vertexShader = `uniform mat4 textureMatrix; varying vec4 mirrorCoord; varying vec3 worldPosition; void main(){vec4 world=modelMatrix*vec4(position,1.);worldPosition=world.xyz;mirrorCoord=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*world;}`;
  material.fragmentShader = `
-uniform sampler2D tDiffuse;uniform sampler2D shoreMap;uniform vec4 shoreBounds;uniform float shoreMax;
-uniform float time;uniform float wind;uniform float lightLevel;uniform vec3 sunDirection;uniform vec3 sunTint;
+uniform sampler2D tDiffuse;uniform sampler2D shoreMap;uniform vec4 shoreBounds;uniform float shoreMax,depthMax;
+uniform float time;uniform float wind;uniform float lightLevel;uniform float farAir;uniform vec3 sunDirection;uniform vec3 sunTint;
 varying vec4 mirrorCoord;varying vec3 worldPosition;
 #ifdef USE_FOG
  uniform vec3 fogColor;
@@ -101,7 +106,10 @@ void main(){
  // Wind lanes break the reflected skyline into short horizontal bands.
  float roughness=.63+.82*fetch;
  vec2 shoreUV=(p-shoreBounds.xy)/shoreBounds.zw;
- float shore=shoreMax;if(all(greaterThanEqual(shoreUV,vec2(0.)))&&all(lessThanEqual(shoreUV,vec2(1.))))shore=texture2D(shoreMap,shoreUV).r*shoreMax;
+ vec2 edge=min(shoreUV,1.-shoreUV)*shoreBounds.zw;
+ vec2 field=vec2(1.);
+ if(min(edge.x,edge.y)>=0.)field=texture2D(shoreMap,shoreUV).rg;
+ float shore=field.r*shoreMax;
  // Shelter the first few metres so reflected masonry meets its foot.
  roughness*=mix(.22,1.,smoothstep(0.,6.,shore));
  vec2 uv=mirrorCoord.xy/mirrorCoord.w+bend*vec2(.077,.36)*roughness;
@@ -109,15 +117,16 @@ void main(){
  float evening=1.-smoothstep(.12,.68,lightLevel);
  reflected=reflected/(vec3(1.)+reflected*(.52-.22*evening))
   *mix(vec3(.81,.91,.98),vec3(.96,.94,1.),evening);
- // Shore distance approximates optical depth. Looking along the surface
- // lengthens the path through water and hides the lake bed sooner.
- float reach=shore*(1.18-.45*fetch);
- float shallows=1.-smoothstep(.3,23.,reach);
- vec3 base=mix(vec3(.016,.187,.167),vec3(.008,.056,.115),smoothstep(2.,62.,reach));
+ // Approximate optical response: gravel fades over 4.6 m, colour over 12 m.
+ // Blend to open water across the last 500 m of the local survey texture,
+ // so the pale shallows taper off and do not stop at its straight edge.
+ float depth=mix(depthMax,field.g*depthMax,smoothstep(0.,500.,min(edge.x,edge.y)));
+ float shallows=1.-smoothstep(.06,4.6,depth);
+ vec3 base=mix(vec3(.016,.187,.167),vec3(.008,.056,.115),smoothstep(.4,depthMax,depth));
  if(shallows>0.){
   float bed=lakeNoise(p*.79+slope)*.6+lakeNoise(p*2.36+slope*2.)*.4;
-  vec3 gravel=mix(vec3(.106,.159,.073),vec3(.032,.195,.154),smoothstep(.2,7.,reach));
-  float clarity=exp(-reach*.052/max(.23,v.y));
+  vec3 gravel=mix(vec3(.106,.159,.073),vec3(.032,.195,.154),smoothstep(.04,1.4,depth));
+  float clarity=exp(-depth*.26/max(.23,v.y));
   float stones=lakeNoise(p*9.3+3.6*slope);
   gravel*=1.+(stones-.5)*.71*fineWave;
   base=mix(base,gravel*(.55+bed*.88),shallows*clarity);
@@ -128,22 +137,26 @@ void main(){
   float a=sin(sand.x+sin(sand.y+time*.88)*1.3+time*.52);
   float b=sin(dot(sand,vec2(.47,.88))+.93*sin(sand.x-time*.73));
   float glint=pow(max(0.,1.-abs(a+b*.74)),9.);
-  base+=sunTint*vec3(.043,.061,.039)*glint*shallows*nearWave*max(0.,sunDirection.y);
+  base+=sunTint*vec3(.063,.089,.052)*glint*shallows*nearWave*max(0.,sunDirection.y);
  }
- float sparkle=pow(max(dot(reflect(-sunDirection,n),v),0.),max(180.,420./(wind*wind)))*.95;
- float mirror=mix(.21,.126,shallows*max(0.,v.y))+.86*fresnel;
+ float sun=max(dot(reflect(-sunDirection,n),v),0.);
+ float sparkle=pow(sun,max(190.,510./(wind*wind)))*1.24+.115*pow(sun,36.);
+ sparkle+=.83*pow(sun,1024.)*nearWave;
+ float mirror=mix(.265,.102,shallows*max(0.,v.y))+.91*fresnel;
  vec3 col=mix(base,reflected,min(.944,mirror))+sunTint*sparkle;
  if(shore<3.2){
   float chop=lakeNoise(q*1.72+time*.24);
   float rim=shore+.42*chop-.19*sin(time*1.76+q.x*.71+q.y*.92);
   float crest=1.-smoothstep(.035,.18+min(.38,footprint),abs(rim-.57));
   float wash=(1.-smoothstep(.2,3.2,shore))*smoothstep(.45,.81,chop);
-  col=mix(col,vec3(.58,.69,.66)*lightLevel,(wash*.2+crest*chop*.32)*nearWave);
+  col=mix(col,vec3(.58,.69,.66)*lightLevel,(wash*.26+crest*chop*.4)*nearWave);
  }
  float haze=0.;
  #ifdef USE_FOG
-  float path=length(cameraPosition-worldPosition)*fogDensity;
+  float reach=length(cameraPosition-worldPosition),path=reach*fogDensity;
   haze=1.-exp(-path*path*.54);
+  // Open water beyond the city keeps the far shore's thicker air.
+  haze+=(1.-haze)*(1.-exp(-max(0.,reach-3000.)*.00007*farAir));
   col=mix(col,fogColor,haze*.83);
  #endif
  gl_FragColor=vec4(col,1.);

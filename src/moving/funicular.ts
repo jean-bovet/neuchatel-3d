@@ -1,67 +1,182 @@
 import * as T from 'three';
 import type {Geography} from '../data/geography';
 import {Kit, iron, oak} from '../places/shared/kit';
-import {unitBox} from '../places/shared/batch';
-import {carDistance, end, line, location, ratio} from './funicularRoute';
+import {bridges, piers} from './funicularLine';
+import {carDistance, end, line, location, place} from './funicularRoute';
 
-// Keep the crown count and the surveyed heights. Where the interpreted
-// approach crosses a crown, place its centre just outside the track reserve.
+// Keep the crown count and the surveyed heights. Where a crown reaches the
+// track, place its centre just outside the track reserve.
 export function clearFunicular(survey: number[][] = []) {
  for (const row of survey) {
   const [x, z, , radius] = row;
-  if (row.length !== 4 || z > -2029 || z < -2490 || x < 2380 || x > 2500) continue;
-  const axis = 2474 + (z + 2030) * ratio,
-   margin = radius + 2;
-  if (Math.abs(x - axis) < margin) row[0] = axis + (x < axis ? -margin : margin);
+  if (row.length !== 4 || z > -2020 || x < 2310 || x > 2490) continue;
+  const near = line.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
+  const aside = (x - near.x) * Math.cos(near.yaw) - (z - near.z) * Math.sin(near.yaw),
+   move = Math.sign(aside) * (radius + 2) - aside;
+  if (Math.abs(aside) >= radius + 2 || Math.hypot(x - near.x, z - near.z) > radius + 10) continue;
+  row[0] = x + move * Math.cos(near.yaw);
+  row[1] = z - move * Math.sin(near.yaw);
  }
 }
 
+const concrete = 0x969589;
+// Draw a section along the track: a run of points to its right and above the
+// rail head, clockwise as seen from below. Few triangles for a long line.
+function sweep(k: Kit, from: number, to: number, section: number[][], color: number) {
+ const run = line.filter(p => p.d >= from && p.d <= to),
+  position: number[] = [],
+  index: number[] = [];
+ for (let j = 1; j < section.length; j++)
+  run.forEach(({x, y, z, yaw}, i) => {
+   const n = position.length / 3;
+   for (const [u, v] of [section[j - 1], section[j]])
+    position.push(x + u * Math.cos(yaw), y + v, z - u * Math.sin(yaw));
+   if (i) index.push(n - 2, n - 1, n, n - 1, n + 1, n);
+  });
+ const shape = new T.BufferGeometry();
+ shape.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+ shape.setIndex(index);
+ shape.computeVertexNormals();
+ k.add(shape, [0, 0, 0], color);
+}
+
 function formation(k: Kit) {
- const scale = Math.hypot(1, ratio);
- // The old passing place survives here as a widened shoulder only.
- const edge = (d: number) => 1.67 + 3.4 * T.MathUtils.smoothstep(65 - Math.abs(d - 1000), 0, 42);
- for (let i = 1; i < line.length; i++) {
-  const a = line[i - 1],
-   b = line[i],
-   span = (b.d - a.d) * scale,
-   rise = b.y - a.y;
-  const bridge = a.d >= 461 && b.d <= 540;
-  function beam(x: number, y: number, w: number, h: number, color: number) {
-   const m = new T.Matrix4().makeScale(w, h, span);
-   m.elements[9] = -rise;
-   m.setPosition(x, (a.y + b.y) / 2 + y, (-(a.d + b.d) * scale) / 2);
-   k.batches.solid.add(unitBox, m, color);
-  }
-  beam(0, bridge ? -0.63 : -2.35, 3.34, bridge ? 0.74 : 4.18, 0x817e72);
-  if (bridge && i % 2 === 0) k.box([0, a.y - 5, -a.d * scale], [2.6, 9, 1.15], 0x969589);
-  if (edge(a.d) > 1.67 || edge(b.d) > 1.67) {
-   const shoulder = new T.BoxGeometry(1, 1, 1),
-    p = shoulder.attributes.position;
-   for (let j = 0; j < p.count; j++) {
-    const {d, y} = p.getZ(j) > 0 ? a : b;
-    p.setXYZ(j, p.getX(j) > 0 ? edge(d) : 1.64, y + (p.getY(j) > 0 ? -0.37 : -5), -d * scale);
-   }
-   shoulder.computeVertexNormals();
-   k.add(shoulder, [0, 0, 0], 0x85856a);
-  }
-  for (const side of [-1, 1]) beam(0.534 * side, -0.07, 0.08, 0.14, 0x474844);
-  beam(0, -0.13, 0.048, 0.048, 0x282827);
-  if (a.d < 75 || b.d > end - 75) {
-   const platform = a.d < 16 || b.d > end - 16;
-   if (platform) beam(2.33, -1.98, 1.78, 5.15, 0xb7ac94);
-   for (const side of [-1, 1])
-    beam(side * (platform && side > 0 ? 3.1 : 1.58), platform && side > 0 ? 1.5 : 0.91, 0.06, 0.07, iron);
-   for (let d = Math.ceil(a.d / 0.76) * 0.76; d < b.d - 0.00001; d += 0.76) {
-    const y = a.y + (rise * (d - a.d)) / (b.d - a.d);
-    k.box([0, y - 0.2, -d * scale], [2.23, 0.12, 0.25], oak);
-    if (Math.round(d / 0.76) % 3 === 0)
-     for (const side of [-1, 1]) {
-      const outer = platform && side > 0;
-      k.box([side * (outer ? 3.1 : 1.58), y + (outer ? 0.94 : 0.33), -d * scale], [0.07, 1.21, 0.07], iron);
-     }
-   }
-  } else for (const side of [-1, 1]) beam(side * 0.534, -0.205, 0.32, 0.14, 0x594d42);
+ const solid = [0, ...bridges.flat(), end];
+ for (let i = 0; i < solid.length; i += 2)
+  sweep(
+   k,
+   solid[i],
+   solid[i + 1],
+   [
+    [-1.67, -4],
+    [-1.67, -0.26],
+    [1.67, -0.26],
+    [1.67, -4]
+   ],
+   0x817e72
+  );
+ // The laser survey shows the track on the right edge of a deck 2.9 m wide,
+ // and the aerial image a pale grating beside it. The depth and the piers
+ // are approximate: no photograph of them was found.
+ for (const [from, to] of bridges) {
+  sweep(
+   k,
+   from,
+   to,
+   [
+    [-0.85, -0.26],
+    [0.85, -0.26],
+    [0.85, -0.95],
+    [-2.1, -0.95],
+    [-2.1, -0.2]
+   ],
+   concrete
+  );
+  sweep(
+   k,
+   from,
+   to,
+   [
+    [-2.1, -0.2],
+    [-0.85, -0.2]
+   ],
+   0xb9bbb6
+  );
  }
+ // The platforms, along the first 16 metres outside each station.
+ for (const from of [0, end - 16])
+  for (let d = from + 2; d < from + 16; d += 4) {
+   const {x, y, z, yaw} = place(d),
+    rise = (place(d - 2).y - place(d + 2).y) / 4;
+   k.at([x, y, z], yaw, () =>
+    k.add(
+     new T.BoxGeometry(1.78, 5.15, 4.05).applyMatrix4(new T.Matrix4().makeShear(0, 0, 0, 0, 0, rise)),
+     [2.33, -1.98, 0],
+     0xb7ac94
+    )
+   );
+  }
+ for (const d of bridges.flat()) {
+  const {x, y, z, yaw} = place(d);
+  k.at([x, y, z], yaw, () => k.box([0, -2.2, 0], [3.34, 3.8, 0.8], concrete));
+ }
+ for (const [d, ground] of piers) {
+  const {x, y, z, yaw} = place(d),
+   top = y - 0.6,
+   foot = ground - 2.5;
+  k.at([x, 0, z], yaw, () => k.box([-0.62, (top + foot) / 2, 0], [2.2, top - foot, 1.1], concrete));
+ }
+ // The Mater-Haut path crosses above the cutting on a surveyed deck, 6 m
+ // long. Both ends are carried on over the drawn banks, which are wider.
+ k.at([2349.9, 0, -2366.24], 0.201, () => {
+  k.box([-1.5, 173.35, 0], [9.4, 0.5, 3.6], concrete);
+  k.add(
+   new T.BoxGeometry(3.2, 0.5, 3.6).applyMatrix4(new T.Matrix4().makeShear(-0.2, 0, 0, 0, 0, 0)),
+   [4.8, 173.03, 0],
+   concrete
+  );
+ });
+ for (const s of [-1, 1])
+  sweep(
+   k,
+   0,
+   end,
+   [
+    [0.534 * s - 0.04, -0.26],
+    [0.534 * s - 0.04, 0],
+    [0.534 * s + 0.04, 0],
+    [0.534 * s + 0.04, -0.26]
+   ],
+   0x474844
+  );
+ sweep(
+  k,
+  0,
+  end,
+  [
+   [-0.024, -0.106],
+   [0.024, -0.106]
+  ],
+  0x282827
+ );
+}
+
+// Sleepers, platform and fences beside each station, for a close look only.
+function stationTrack(k: Kit, from: number) {
+ const upper = from > 0;
+ const at = (d: number, draw: () => void) => {
+  const {x, y, z, yaw} = place(d);
+  k.at([x, y, z], yaw, draw);
+ };
+ for (let i = 0; i < 97; i++) {
+  const d = from + (i + 0.5) * 0.76;
+  const beside = upper ? end - d < 16 : d < 16;
+  at(d, () => {
+   k.box([0, -0.2, 0], [2.23, 0.12, 0.25], oak);
+   if (i % 3 !== 1) return;
+   for (const s of [-1, 1]) {
+    const outer = beside && s > 0;
+    k.box([s * (outer ? 3.1 : 1.58), outer ? 0.94 : 0.33, 0], [0.07, 1.21, 0.07], iron);
+   }
+  });
+ }
+ const shift = (a: number, b: number, u: number, v: number, r: number) => {
+  for (let d = a; d < b - 0.1; d += (b - a) / Math.ceil((b - a) / 8)) {
+   const p = place(d),
+    q = place(Math.min(b, d + (b - a) / Math.ceil((b - a) / 8)));
+   const [f, g] = [p, q].map(({x, y, z, yaw}): [number, number, number] => [
+    x + u * Math.cos(yaw),
+    y + v,
+    z - u * Math.sin(yaw)
+   ]);
+   k.bar(f, g, r, iron, 5);
+  }
+ };
+ const near = upper ? [end - 16, end] : [0, 16],
+  rest = upper ? [from, end - 16] : [16, from + 74];
+ shift(from, from + 73.7, -1.58, 0.91, 0.035);
+ shift(rest[0], Math.min(end, rest[1]), 1.58, 0.91, 0.035);
+ shift(near[0], near[1], 3.1, 1.5, 0.035);
 }
 
 function cabin(k: Kit) {
@@ -112,9 +227,17 @@ export function funicular(g: Geography, roads: T.Object3D, activity: T.Object3D)
  const track = batch(formation),
   car = batch(cabin);
  track.name = 'La Coudre – Chaumont';
- track.position.set(2474, 0, -2030);
- track.rotation.y = Math.atan(ratio);
  roads.add(track);
+ for (const from of [0, end - 73.72]) {
+  const {x, y, z} = place(from + 37),
+   detail = new T.LOD(),
+   mesh = batch(k => stationTrack(k, from));
+  mesh.position.set(-x, -y, -z);
+  detail.position.set(x, y, z);
+  detail.addLevel(mesh, 0).addLevel(new T.Object3D(), 350);
+  detail.name = 'Station track';
+  roads.add(detail);
+ }
  car.name = 'Chaumont 452';
  activity.add(car);
  let time = 0;
@@ -124,7 +247,7 @@ export function funicular(g: Geography, roads: T.Object3D, activity: T.Object3D)
    a = location(d - 3),
    b = location(d + 3);
   car.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
-  car.rotation.set(Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)), a.yaw, 0, 'YXZ');
+  car.rotation.set(Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)), Math.atan2(a.x - b.x, a.z - b.z), 0, 'YXZ');
  }
  update(0);
  return update;

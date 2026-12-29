@@ -4,21 +4,25 @@ export const touch = matchMedia('(pointer: coarse)').matches;
 export const feedbackIcon =
  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H12l-5 4v-4H4.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M7.5 9.5h9m-9 3.5h5.5"/></svg>';
 // The controls around the city. Everything else finds them by id.
+// The hidden #landmark list holds the named views and the current one; Places shows them.
 export function buildPage() {
  document.querySelector('#app')!.innerHTML =
   `<header class="panel"><p>${t('Switzerland · 46.99° N / 6.93° E')}</p><h1>Neuchâtel</h1></header>
 <div class="top-actions">
+ <button id="season-toggle" aria-label="${t('Season')}" title="${t('Season')}">☀️</button>
  <button id="feedback" aria-label="${t('Send feedback')}" title="${t('Send feedback')}" aria-haspopup="dialog">${feedbackIcon}</button>
- <button id="capture" aria-label="${t('Save a screenshot')}" title="${t('Save a screenshot')}">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.75H7l1.7-3h6.6l1.7 3h2.5a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9.5a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.15"/></svg>
+ <button id="photo" aria-label="${t('Share')}" title="${t('Share')}" aria-controls="photo-menu" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>
  </button>
+ <div id="photo-menu" hidden><button id="capture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>${t('Save photo')}</span></button></div>
  <button id="settings" aria-label="${t('Settings')}" title="${t('Settings')}" aria-controls="settings-panel" aria-expanded="false">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.4-2 .85-2.1-1.3-2.45 2.6L4.2 8.6l-.8 1.85-1.9.4v3.3l2.2.5.85 1.9-1.1 1.85 2.5 2.3 2-1.15 1.85.7.45 2h3.5l.45-2 1.85-.7 2 1.15 2.5-2.3-1.1-1.85.85-1.9 2.2-.5v-3.3l-1.9-.4-.8-1.85 1.25-2.05-2.45-2.6-2.1 1.3-2-.85L14 2Z"/><circle cx="12" cy="12.2" r="3.6"/></svg>
  </button>
 </div>
 <div id="restore-hint" role="status" hidden></div>
+<select id="landmark" hidden><option value=""></option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">${t('Railway station')}</option></select>
 <aside class="settings panel hidden" id="settings-panel"><div role="tablist" aria-label="${t('Settings')}">${['Scene', 'Graphics', 'Performance'].map((name, i) => `<button type="button" role="tab" id="tab-${name.toLowerCase()}" aria-controls="${i < 2 ? 'pane-' : ''}${name.toLowerCase()}" aria-selected="${!i}">${t(name)}</button>`).join('')}</div>
-<section id="pane-scene" role="tabpanel" aria-labelledby="tab-scene"><label>${t('Landmark')}<select id="landmark"><option value="">${t('Choose a place')}</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">${t('Railway station')}</option></select></label>
+<section id="pane-scene" role="tabpanel" aria-labelledby="tab-scene"><label>${t('Season')}<select id="season"><option value="spring">${t('Spring')}</option><option value="summer" selected>${t('Summer')}</option><option value="autumn">${t('Autumn')}</option><option value="winter">${t('Winter')}</option></select></label>
 <label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label>
 <label>${t('Navigation')}<select id="navigation"><option value="orbit">${t('Map')}</option><option value="fly">${t('Free flight')}</option></select></label>
 <label>${t('Atmosphere')}<select id="weather"><option value="clear">${t('Clear')}</option><option value="haze">${t('Lake haze')}</option><option value="overcast">${t('Overcast')}</option></select></label>
@@ -35,16 +39,13 @@ export function buildPage() {
   ]
    .map(([n, data]) => `<label><span>${t(n)}</span><input type="checkbox" data-${data}" checked></label>`)
    .join('')}</section>
-<section id="performance" role="tabpanel" aria-labelledby="tab-performance" hidden></section></aside><section class="controls"><div class="row"><div class="views"><button data-view="lake" class="active">${t('Waterfront')}</button>
-<button data-view="roofs">${t('Old town')}</button>
-<button data-view="port">${t('Port')}</button>
-</div><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
+<section id="performance" role="tabpanel" aria-labelledby="tab-performance" hidden></section></aside><section class="controls"><div class="row"><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
 <input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div></div><div class="divider"></div><div class="row"><span class="hint">${t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide')}</span></div></section><div class="status" id="status">${t('Loading geographic data')}</div>`;
  document
   .querySelector('#app')!
   .insertAdjacentHTML(
    'beforeend',
-   `<div class="credits">© swisstopo · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t('Sky: Poly Haven')}</div>`
+   `<div class="credits">© swisstopo · FOEN/BAFU · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a> · ${t('Sky: Poly Haven')}</div>`
   );
  document
   .querySelector('.credits')!

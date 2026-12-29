@@ -177,6 +177,10 @@ export function gradeUnderpasses(t: TerrainGrid) {
  }
 }
 
+// Chemin de Belleroche rises onto the landing of the footbridge, then falls
+// by 4 cm a metre to the lane on the ledge.
+export const bellerocheLanding = (z: number) => 45.72 - 0.04 * Math.max(0, -945 - z) - 0.09 * Math.max(0, z + 940);
+
 // Approximate road profile along Rue de Gibraltar, in local metres.
 // Interpolate between the surveyed approaches beneath the station yard.
 const gibraltar = [
@@ -257,7 +261,7 @@ export const roadCuts = [
    // Keep the building foundation above the inside of the bend.
    if (x >= 1145 && x <= 1155 && z >= -980 && z <= -970) return h;
    if (x <= 1085 && z >= -935 && z <= -920) return 48.1 - 0.045 * (x - 1080);
-   if (x >= 1120 && x <= 1130 && z >= -955 && z <= -935) return 45.72;
+   if (x >= 1120 && x <= 1130 && z >= -955 && z <= -935) return bellerocheLanding(z);
    // Continue the upper lane around the hairpin below the north bank.
    if (x >= 1155 && x <= 1220 && z >= (x >= 1200 ? -945 : -940) && z <= -930)
     return Math.min(h, 41.6 - 0.055 * (x - 1210) - 0.095 * (z + 940));
@@ -268,7 +272,11 @@ export const roadCuts = [
  }
 ];
 
-export type RoadCut = (typeof roadCuts)[number] & {open?: boolean};
+export type RoadCut = (typeof roadCuts)[number] & {
+ open?: boolean;
+ // On the edge with another insert that has the same points there.
+ shared?: (x: number, z: number) => boolean;
+};
 export function cutPositions(cut: RoadCut, ground: Pick<CameraGround, 'height'>) {
  const {columns, rows, minX, minZ, width, depth} = cut;
  const xyz = new Float32Array(columns * rows * 3);
@@ -277,7 +285,7 @@ export function cutPositions(cut: RoadCut, ground: Pick<CameraGround, 'height'>)
    const x = minX + (width * i) / (columns - 1),
     z = minZ + (depth * j) / (rows - 1),
     h = cut.open ? 0 : ground.height(x, z);
-   const inner = cut.open || (i && j && i < columns - 1 && j < rows - 1);
+   const inner = cut.open || (i && j && i < columns - 1 && j < rows - 1) || cut.shared?.(x, z);
    const at = 3 * (i + j * columns);
    xyz[at] = x;
    xyz[at + 1] = inner ? cut.grade(x, z, h) : h;
@@ -323,6 +331,10 @@ export function rimHeight(x: number, z: number, ground: number) {
  const t = Math.max(0, Math.min(1, (32 - Math.hypot(x - 1895, z + 1331)) / 17));
  return ground + (43.35 + 0.025 * (z + 1331) - ground) * t * t * (3 - 2 * t);
 }
+// The survey puts the street 2.7 m higher at both lips of this short bridge.
+// The deck and its approaches stand there on retaining faces, while the
+// ground above keeps the banks of the cutting. Level of the south lip.
+export const muletsDeck = 46.12;
 // Chemin des Mulets above the Bern line, where the 20 m grid mixes the
 // lane with garden walls up to 3 m higher. A straight fit to the survey
 // (within 10 cm) levels lane and kerbs, short of the footpath uphill.
@@ -497,19 +509,15 @@ export function clearance() {
    l = dx * dx + dz * dz;
   if (!l) return;
   const segment = [a[0], a[1], dx, dz, l, radius * radius];
-  for (
-   let i = Math.floor((Math.min(a[0], b[0]) - radius) / 32);
-   i <= Math.floor((Math.max(a[0], b[0]) + radius) / 32);
-   i++
-  )
-   for (
-    let j = Math.floor((Math.min(a[1], b[1]) - radius) / 32);
-    j <= Math.floor((Math.max(a[1], b[1]) + radius) / 32);
-    j++
-   ) {
-    const k = i * 1024 + j;
-    if (!cells.has(k)) cells.set(k, []);
-    cells.get(k)!.push(segment);
+  const east = Math.floor((Math.max(a[0], b[0]) + radius) / 32),
+   north = Math.floor((Math.min(a[1], b[1]) - radius) / 32),
+   south = Math.floor((Math.max(a[1], b[1]) + radius) / 32);
+  for (let i = Math.floor((Math.min(a[0], b[0]) - radius) / 32); i <= east; i++)
+   for (let j = north; j <= south; j++) {
+    const k = i * 1024 + j,
+     cell = cells.get(k);
+    if (cell) cell.push(segment);
+    else cells.set(k, [segment]);
    }
  }
  function blocked(x: number, z: number) {

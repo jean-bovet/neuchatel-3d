@@ -54,6 +54,21 @@ export function channelInset(t: TerrainGrid) {
    t.heights[i] = Math.min(t.heights[i], 429 + limit);
   }
  }
+ // At the south corner of the house beside the lane, these samples of the
+ // survey take in the building and stood up to 1 m over Rue des Usines. Seat
+ // them just under the street, between its level and that of the yard.
+ for (const [x, z, h] of [
+  [-1978, 796, 17.9],
+  [-1976, 796, 17.82],
+  [-1978, 798, 17.95],
+  [-1976, 798, 17.72],
+  [-1974, 798, 17.72],
+  [-1976, 800, 17.76],
+  [-1974, 800, 17.62]
+ ]) {
+  const i = ((z - t.minZ) / 2) * t.columns + (x - t.minX) / 2;
+  t.heights[i] = Math.min(t.heights[i], 429 + h);
+ }
 }
 
 // The low annex of the tower at the corner of Rue des Battieux and Rue du

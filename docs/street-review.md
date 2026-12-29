@@ -10,6 +10,8 @@ The [first overnight comparison](https://github.com/jean-bovet/neuchatel-3d/issu
 
 - `CameraGround` now indexes its grids by 64 m square, so a new cut costs nothing away from its own area. Add cuts through `ground.add` as before.
 - In `network.ts`, use `level` and `flank` for the centre and edges of a road section. They look each height up once. Settle `rim` before anything else reads the edges, or update both edges with it.
+- In `network.ts`, `station` runs at every point of every street. Look a street's own rules up once for the way, as `eased` does, never by searching a list at each point. Give every point all its fields when it is created: adding one later makes every read of the points slower.
+- In `createRoads`, `finer` asks only the sheets that a leg touches. Keep checks that hold for a whole leg out of its steps.
 - Use `smoothNormals` or `floatNormals` from `vertexStorage.ts` for large indexed surfaces.
 
 The original baseline is `0a6652a`. Budgets do not catch slower startup, so compare it after adding cuts, profiles or per-vertex work. Load each build in turn at least six times on a quiet machine, reversing the order every round, and compare the `city-streets-time` measure as well as the first frame. That stage shows a change of 10 ms that the first frame hides. Compare medians and ranges separately for desktop and emulated phone. Record startup bytes and settled rendering counts as well. Keep the budgets unchanged.
@@ -26,14 +28,7 @@ When a change should not alter the picture, fix the `Math.random` seed before co
 
 ## Verify changes
 
-Follow the [build instructions](../README.md). Run these commands from the worktree root for the combined changes.
-
-```sh
-npm ci
-npm run build
-npm test
-node scripts/road-coverage.mjs
-```
+Use [combined verification](contributing.md#combined-verification) on the final worktree. It includes the road coverage report. Keep the following street-specific checks.
 
 For a detailed surface check, append an output CSV path outside the checkout and the relevant OpenStreetMap way IDs. For example, these are the two Tivoli approaches.
 

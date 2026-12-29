@@ -1,8 +1,9 @@
 """Convert measured swissBUILDINGS3D CityGML triangle surfaces to local metres.
 
 No geographic approximations or procedural replacement geometry is introduced.
-Run: python3 scripts/preprocess-buildings.py
+Run with --source CITYGML.zip, then ground-walls.mjs, then --roof-cache DIR.
 """
+import argparse
 import collections
 import array
 import hashlib
@@ -12,7 +13,6 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ORIGIN = [2561200, 1204500, 429]
-SOURCE = Path('data/raw/buildings-1164-21.citygml.zip')
 DEST = Path('public/data/buildings.json')
 NS = {'g': 'http://www.opengis.net/gml', 'b': 'http://www.opengis.net/citygml/building/2.0'}
 
@@ -27,12 +27,30 @@ def palette(identifier):
     return {'walls': wall, 'roofs': roof}
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--source', type=Path, help='Rebuild geometry from CityGML')
+    mode.add_argument('--roof-cache', type=Path, help='Refresh roof colours on grounded geometry')
+    args = parser.parse_args()
+    if args.roof_cache:
+        from roof_materials import recolor
+        manifest = json.loads(DEST.with_name('buildings-manifest.json').read_text())
+        path = DEST.with_suffix('.bin')
+        binary = bytearray(path.read_bytes())
+        recolor(manifest, binary, args.roof_cache, palette, linear)
+        # Landmark ranges refer to this exact binary, including the colour bytes.
+        landmarks = DEST.with_name('landmarks.json')
+        data = json.loads(landmarks.read_text())
+        data['binarySha256'] = hashlib.sha256(binary).hexdigest()
+        path.write_bytes(binary)
+        landmarks.write_text(json.dumps(data, separators=(',', ':')))
+        return
     positions = {'walls': [], 'roofs': []}
     colors = {'walls': [], 'roofs': []}
     metadata = []
     counts = collections.Counter()
     buildings = 0
-    with zipfile.ZipFile(SOURCE) as archive:
+    with zipfile.ZipFile(args.source) as archive:
         with archive.open(archive.namelist()[0]) as stream:
             for _, element in ET.iterparse(stream, events=['end']):
                 if element.tag != '{%s}Building' % NS['b']:

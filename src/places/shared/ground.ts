@@ -21,7 +21,10 @@ export const stoneFinish = `
  bool centre=abs(x-18.)<123.&&abs(y+156.)<171.;
  bool walk=distance(c,vec3(1.,.871,.681)*c.r)<.016||abs(c.r-.479)<.001;
  bool setts=centre&&(distance(c,vec3(.462,.381,.279))<.003||walk&&x< -16.&&y> -65.&&c.r>.473);
+ // Porphyry setts of Croix-du-Marché, laid in shallow arcs.
+ bool arcs=centre&&distance(c,vec3(.1981,.1144,.0931))<.003;
  if(setts)paver=roadXZ.yx/vec2(.16,.12);
+ if(arcs){vec2 q=mat2(.97,.24,-.24,.97)*roadXZ;float s=fract(q.x/1.7)-.5;paver=vec2(q.x,q.y+.42-1.68*s*s)/vec2(.13,.115);}
  vec2 da=max(fwidth(paver),vec2(.001));
  float row=floor(paver.y);
  paver.x=paver.x*(1.+.045*sin(row*8.))+.5*mod(row,2.);
@@ -29,10 +32,12 @@ export const stoneFinish = `
  hash+=dot(hash,hash.yzx+33.33);
  float noise=fract((hash.x+hash.y)*hash.z);
  vec2 f=fract(paver);
+ f+=.014*sin(f.yx*7.+noise*16.);
  vec2 inset=smoothstep(vec2(.008),vec2(.033+.019*noise)+da*.53,min(f,1.-f));
  vec3 stoneTone=1.+(1.-smoothstep(.28,1.,length(da)))*((noise-.5)*vec3(.18,.21,.26)
   +.36*(inset.x*inset.y-1.)+.105*(1.-inset.y)*sign(.5-f.y));
  float aa=min(.5,length(fwidth(roadXZ))*.48+.001);
+ if(arcs)stoneTone=(1.+(1.-smoothstep(.3,1.1,length(da)))*((noise-.5)*vec3(.62,.42,.5)+.5*(1.-inset.x*inset.y)));
  if(setts)stoneTone*=walk?vec3(.55):vec3(.83,.56,.58);
  if(centre){
  vec2 lane=vec2(0.);

@@ -7,6 +7,20 @@ import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 
+function lakeDepths() {
+ const {shoreMap, depthMax} = neuchatel.layers.water.material.uniforms;
+ const {data} = shoreMap.value.image;
+ return [depthMax.value, data.length, data[2 * (202 * 1024 + 989) + 1], data[2 * (749 * 1024 + 197) + 1]];
+}
+
+function countConifers() {
+ const trees = neuchatel.layers.vegetation;
+ const crowns = trees.children.filter(o => o.name === 'Deciduous trees' || o.name === 'Conifers');
+ const drawn = crowns.reduce((n, o) => n + (o.visible ? o.count : 0), 0);
+ if (drawn !== trees.userData.count) throw Error('Distant and near batches must draw each tree once');
+ return crowns.filter(o => o.name === 'Conifers').reduce((n, o) => n + o.count, 0);
+}
+
 // The build bakes every place of this list. Read it, so a new place needs no edit here.
 const loader = await createServer({
  configFile: false,
@@ -180,6 +194,7 @@ try {
     neuchatel.layers.water.userData.shorelineReady &&
     document.querySelector('#status').textContent.includes('At rest')
   );
+  assert.deepEqual(await page.evaluate(lakeDepths), [12, 2097152, 28, 203], 'Monruz and Serrières lake depths');
   // The worker has its own global scope and may support decoding independently.
   for (const name of paths.filter(s => !s.startsWith('distant-'))) {
    const path = '/data/' + name;
@@ -196,6 +211,7 @@ try {
    ];
   });
   assert.ok(result[3] > 57000, 'City survey should populate the full terrain');
+  assert.ok((await page.evaluate(countConifers)) > 13000, 'Surveyed conifer stands should be visible');
   cases.push(result);
   // Check the complete viewer too. Some generators add extra pieces after
   // construction, outside the build-time geometry verification.
@@ -356,6 +372,60 @@ try {
    const idle = await capture();
    await page.waitForTimeout(500);
    assert.deepEqual(await capture(), idle, 'renderer and street animation should both sleep after Live activity');
+   // Snow and falling leaves follow Live activity as well. With it off they
+   // hang in the air and the viewer rests, lake reflection included.
+   const calendar = await page.evaluate(() =>
+    ['#date', '#time', '#weather'].map(id => document.querySelector(id).value)
+   );
+   for (const [season, name] of [
+    ['winter', 'Winter snowfall'],
+    ['autumn', 'Citywide autumn falling leaves']
+   ]) {
+    // Settings are closed: drive the controls directly.
+    await page.evaluate(season => {
+     const select = document.querySelector('#season');
+     select.value = season;
+     select.dispatchEvent(new Event('change', {bubbles: true}));
+    }, season);
+    await page.waitForFunction(
+     name =>
+      neuchatel.scene.getObjectByName(name)?.visible &&
+      document.querySelector('#status').textContent.includes('At rest'),
+     name
+    );
+    const flakes = () =>
+     page.evaluate(() => {
+      const snow = neuchatel.scene.getObjectByName('Winter snowfall');
+      return [neuchatel.renderer.info.render.frame, snow.geometry.attributes.position.version];
+     });
+    const resting = await flakes();
+    await page.waitForTimeout(500);
+    assert.deepEqual(await flakes(), resting, season + ' should rest with Live activity off');
+    assert.equal(await page.inputValue('#season'), season);
+    assert.equal(await page.inputValue('#time'), calendar[1], season + ' should keep the time of day');
+   }
+   // Hidden vegetation hides the leaves that fall from it.
+   const leaves = () => page.evaluate(() => neuchatel.scene.getObjectByName('Citywide autumn falling leaves').visible);
+   const toggleVegetation = () => page.evaluate(() => document.querySelector('[data-layer="vegetation"]').click());
+   // The change is drawn on the next frame: wait for that frame, then rest.
+   const redrawn = async change => {
+    const frame = await page.evaluate(() => neuchatel.renderer.info.render.frame);
+    await change();
+    await page.waitForFunction(
+     frame =>
+      neuchatel.renderer.info.render.frame > frame && document.querySelector('#status').textContent.includes('At rest'),
+     frame
+    );
+   };
+   await redrawn(toggleVegetation);
+   assert.equal(await leaves(), false, 'falling leaves stayed without the vegetation layer');
+   await redrawn(toggleVegetation);
+   assert.equal(await leaves(), true);
+   await page.evaluate(values => {
+    for (const [i, id] of ['#date', '#time', '#weather'].entries()) document.querySelector(id).value = values[i];
+    document.querySelector('#date').dispatchEvent(new Event('change', {bubbles: true}));
+   }, calendar);
+   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
    const stopped = await lakeTime();
    for (const view of ['nuit', 'baignade']) {
     await page.evaluate(name => {
@@ -370,7 +440,10 @@ try {
     assert.ok(requested.has(nightSky));
     assert.equal(await lakeTime(), stopped, 'sky change restarted ambient motion');
    }
-   assert.equal(await page.locator('.top-actions button').count(), 3);
+   assert.deepEqual(
+    await page.locator('.top-actions button:visible').evaluateAll(buttons => buttons.map(button => button.id)),
+    ['season-toggle', 'feedback', 'photo', 'settings']
+   );
    await page.keyboard.press('h');
    assert.ok(await page.isVisible('#restore-hint'));
    await page.mouse.move(400, 300);
@@ -384,11 +457,21 @@ try {
    assert.ok(await page.isVisible('#settings'));
    assert.ok(await page.isHidden('#restore-hint'));
    await page.keyboard.press('h');
-   assert.ok(await page.isHidden('#capture'));
+   assert.ok(await page.isHidden('#photo'));
    await page.keyboard.press('h');
-   assert.ok(await page.getByRole('button', {name: 'Save a screenshot'}).isVisible());
-   assert.equal(await page.locator('.views [data-view="panorama"]').count(), 0);
-   assert.equal(await page.locator('.views [data-view]:visible').count(), 7);
+   assert.ok(await page.getByRole('button', {name: 'Share', exact: true}).isVisible());
+   assert.ok(await page.isHidden('#capture'));
+   await page.click('#photo');
+   assert.ok(await page.getByRole('button', {name: 'Save photo'}).isVisible());
+   await page.click('#settings');
+   assert.ok(await page.isHidden('#photo-menu'));
+   await page.click('#photo');
+   assert.ok(await page.isHidden('#settings-panel'));
+   await page.keyboard.press('Escape');
+   assert.ok(await page.isHidden('#photo-menu'));
+   assert.ok(await page.locator('#photo').evaluate(b => document.activeElement === b));
+   // Places is the one way to a place: no bar of places beside it.
+   assert.equal(await page.locator('.views, [data-view]').count(), 0);
    assert.ok(await page.locator('#time').isHidden());
    await page.click('#sun-toggle');
    assert.ok(await page.locator('#time').isVisible());
@@ -400,38 +483,40 @@ try {
    );
    await page.click('#browse-places');
    const places = page.locator('#options');
-   assert.equal(await places.locator('.place-tile').count(), 6);
+   // Fourteen pictures, all in sight, each one tap from its place.
+   assert.equal(await places.locator('button').count(), 14);
+   assert.equal(await places.locator('.place-tile img').count(), 14);
+   assert.ok(await places.evaluate(list => list.scrollHeight <= list.clientHeight));
    await places.getByText('Château', {exact: true}).click();
-   assert.equal(await page.textContent('#places-title'), 'Château');
-   const perspectives = await places.locator('[data-place]').allTextContents();
-   assert.ok(perspectives.length >= 9);
-   await page.click('#places-back');
-   await places.getByText('Castle hill', {exact: true}).click();
-   assert.equal(await page.textContent('#places-title'), 'Castle hill');
-   await places.getByText('Château', {exact: true}).click();
-   assert.deepEqual(await places.locator('[data-place]').allTextContents(), perspectives);
-   await places.locator('[data-place="courtyard"]').click();
    assert.ok(await page.isHidden('#destinations'));
-   assert.equal(new URL(page.url()).hash, '#courtyard');
+   assert.equal(new URL(page.url()).hash, '#chateau');
    await page.click('#browse-places');
-   assert.equal(await page.textContent('#places-title'), 'Château');
-   await page.click('#places-back');
-   await page.click('#places-back');
-   assert.ok(await places.locator('.recent [data-place="courtyard"]').isVisible());
-   await places.getByText('All views', {exact: true}).click();
+   assert.equal(await places.locator('[aria-current]').getAttribute('data-place'), 'chateau');
+   // Search reaches every view.
    const registered = await page.evaluate(() =>
     [
      ...new Set([
       ...Array.from(document.querySelectorAll('#landmark option'), o => o.value).filter(Boolean),
-      ...Array.from(document.querySelectorAll('.views [data-view]'), b => b.dataset.view)
+      'lake',
+      'roofs',
+      'port'
      ])
     ].sort()
    );
+   assert.ok(registered.length > 200);
    assert.deepEqual(
-    await places.locator('[data-place]').evaluateAll(rows => rows.map(b => b.dataset.place).sort()),
-    registered
+    await page.evaluate(
+     ids =>
+      ids.filter(id => {
+       const search = document.querySelector('#destinations input');
+       search.value = id;
+       search.dispatchEvent(new Event('input'));
+       return !document.querySelector('#options [data-place="' + id + '"]');
+      }),
+     registered
+    ),
+    []
    );
-   await page.click('#places-back');
    await page.getByRole('searchbox').fill('Banque Cantonale');
    await page.click('[data-place="bcn"]');
    assert.equal(new URL(page.url()).hash, '#bcn');
@@ -471,11 +556,12 @@ try {
     'Tower hands must follow the Sun slider'
    );
    await page.click('#browse-places');
-   assert.equal(await page.getByRole('searchbox').inputValue(), 'Tour de Diesse');
-   await page.click('#places-back');
-   await page.click('.place-tile[data-place="panorama"]');
-   assert.equal(new URL(page.url()).hash, '#panorama');
-   await page.click('[data-view="roofs"]');
+   assert.equal(await page.getByRole('searchbox').inputValue(), '', 'Places must open on its pictures');
+   await page.click('.place-tile[data-place="tourchaumont"]');
+   assert.equal(new URL(page.url()).hash, '#tourchaumont');
+   await page.click('#browse-places');
+   await page.click('.place-tile[data-place="roofs"]');
+   assert.equal(new URL(page.url()).hash, '');
    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
    assert.ok(await page.evaluate(() => neuchatel.camera.position.x > 300 && neuchatel.controls.target.x < 0));
   }
@@ -596,6 +682,7 @@ try {
  await recovery.route('**/phone/data/centre.webp', route => route.fulfill({body: 'invalid image'}));
  await recovery.route('**/ground-*.pack', route => route.fulfill({body: 'invalid gzip'}));
  await recovery.route('**' + packPath('geography.json'), route => route.abort());
+ await recovery.route('**' + packPath('shore-distance.bin'), route => route.abort());
  await recovery.route('**' + packPath('vegetation.json'), route => route.fulfill({body: gzipSync('bad')}));
  await recovery.route('**' + packPath('terrain-core.json'), route => route.fulfill({body: gzipSync('invalid grid')}));
  await recovery.route('**' + packPath('buildings.bin'), route =>
@@ -605,7 +692,7 @@ try {
  );
  await recovery.goto('http://127.0.0.1:4178/');
  await recovery.waitForSelector('#startup', {state: 'detached'});
- assert.equal(await recovery.inputValue('#quality'), 'low');
+ assert.equal(await recovery.inputValue('#quality'), 'balanced');
  assert.ok(phoneAssets.some(path => /\/ground-.*\.pack$/.test(path)));
  assert.ok(phoneAssets.some(path => /\/ground-.*\.bin$/.test(path)));
  await recovery.waitForLoadState('networkidle');
@@ -619,11 +706,16 @@ try {
   '/data/vegetation.json'
  ]);
  assert.equal(await recovery.evaluate(() => neuchatel.layers.vegetation.userData.count), cases[0][3]);
+ assert.ok((await recovery.evaluate(countConifers)) > 13000, 'Fallback retains inferred conifer crowns');
+ assert.ok(phoneAssets.includes('/data/shore-distance.bin'));
+ await recovery.waitForFunction(() => neuchatel.layers.water.userData.shorelineReady);
+ assert.deepEqual(await recovery.evaluate(lakeDepths), [12, 2097152, 28, 203], 'Fallback retains surveyed depths');
  assert.equal(await recovery.evaluate(() => neuchatel.layers.buildings.userData.count), cases[0][0]);
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
- // Advance one frame to Port, halfway through the four legs by waypoint.
+ // Advance one frame to Port, three of the five legs from the phone's opening view by waypoint.
  const path = new CatmullRomCurve3(
   [
+   [27, 50, 278],
    [80, 20, 400],
    [353, 130, 76],
    [950, 150, 460],
@@ -631,7 +723,7 @@ try {
   ].map(p => new Vector3(...p)),
   true
  );
- const portTime = (120000 * path.getLengths(200)[100]) / path.getLength();
+ const portTime = (120000 * path.getLengths(200)[120]) / path.getLength();
  const port = await recovery.evaluate(async elapsed => {
   const raf = window.requestAnimationFrame;
   const start = performance.now();
@@ -641,14 +733,13 @@ try {
   window.requestAnimationFrame = raf;
   return [neuchatel.camera.position.toArray(), neuchatel.controls.target.toArray()];
  }, portTime);
- assert.ok(new Vector3(...port[0]).distanceTo(path.points[2]) < 1);
+ assert.ok(new Vector3(...port[0]).distanceTo(path.points[3]) < 1);
  assert.ok(new Vector3(...port[1]).distanceTo(new Vector3(300, 15, -40)) < 1);
  await recovery.evaluate(() => document.querySelector('#tour').click());
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
  for (const colorScheme of ['light', 'dark']) {
   await recovery.emulateMedia({colorScheme});
   await recovery.screenshot({path: `test-results/phone-${colorScheme}.png`});
-  assert.ok(await recovery.locator('.views [data-view]').first().isHidden());
   assert.ok(await recovery.locator('#time').isHidden());
   await recovery.tap('#sun-toggle');
   await recovery.locator('#time').press('ArrowRight');
@@ -690,7 +781,9 @@ try {
   recovery.evaluate(() => [neuchatel.renderer.domElement.width, neuchatel.renderer.domElement.height]);
  const original = await dimensions();
  const download = recovery.waitForEvent('download');
+ await recovery.tap('#photo');
  await recovery.tap('#capture');
+ assert.ok(await recovery.isHidden('#photo-menu'));
  await (await download).saveAs('test-results/portrait.png');
  const png = readFileSync('test-results/portrait.png');
  assert.equal(png.readUInt32BE(16), Math.floor((375 * 2560) / 812));
@@ -702,18 +795,19 @@ try {
  // Choosing a place moves the camera, so do it after the fixed-distance flight checks.
  await recovery.tap('#browse-places');
  await recovery.locator('.place-tile').getByText('Château').tap();
- assert.equal(
-  await recovery.textContent('.picker-head small'),
-  `Castle hill · ${await recovery.locator('#options [data-place]').count()} views`
- );
+ assert.ok(await recovery.locator('#destinations').isHidden());
+ assert.equal(new URL(recovery.url()).hash, '#chateau');
+ await recovery.tap('#browse-places');
  await recovery.getByRole('searchbox').fill('collegiale');
- assert.ok(await recovery.isVisible('[data-place="collegiale"]'));
- await recovery.tap('#places-back');
- assert.equal(await recovery.textContent('#places-title'), 'Château');
+ assert.ok(await recovery.isVisible('.place-row[data-place="collegiale"]'));
+ await recovery.getByRole('searchbox').fill('');
+ assert.equal(await recovery.locator('.place-tile').count(), 14);
  await recovery.getByRole('searchbox').fill('roofs');
  await recovery.tap('[data-place="roofs"]');
  assert.ok(await recovery.locator('#destinations').isHidden());
- assert.ok(await recovery.locator('[data-view="roofs"].active').count());
+ await recovery.tap('#browse-places');
+ assert.equal(await recovery.locator('.place-tile[aria-current]').getAttribute('data-place'), 'roofs');
+ await recovery.tap('#places-close');
  let stone;
  for (const id of ['caves', 'gare', 'caves']) {
   await recovery.evaluate(id => neuchatel.goTo(id), id);
@@ -797,6 +891,16 @@ try {
   );
  }
  await narrow.close();
+ // A visitor's browser opens at the time on the clocks of Neuchâtel:
+ // 08:30 UTC on 29 December is 09:30 there, whatever this machine's zone.
+ const visitor = await browser.newPage({viewport: {width: 1000, height: 650}});
+ await visitor.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', {get: () => false}));
+ await visitor.clock.setFixedTime(new Date('2026-12-29T08:30:00Z'));
+ await visitor.goto(server.resolvedUrls.local[0]);
+ await visitor.waitForFunction(() => window.neuchatel?.ready);
+ assert.equal(await visitor.inputValue('#time'), '9.5');
+ assert.equal(await visitor.textContent('#clock'), '09:30');
+ await visitor.close();
 } finally {
  await browser.close();
  server.httpServer.close();
