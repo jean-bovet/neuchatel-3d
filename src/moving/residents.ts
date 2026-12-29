@@ -273,6 +273,9 @@ function walker(id: number, length: number, track?: Track, curve?: ReturnType<ty
   point: new T.Vector3(),
   heading: new T.Vector3(),
   previous: new T.Vector3(),
+  // Where and when the last metre of headway was made while held up.
+  spot: new T.Vector3(),
+  since: 0,
   side: 0,
   travel: 0,
   blend: 0,
@@ -567,10 +570,12 @@ export function crowd(g: Geography, walls: Float32Array) {
    )
     p.late += dt;
    if (!detour) p.detour = time + 0.6;
+   // Going round counts as headway. Standing or turning within a step does not.
+   if (!p.wait || p.previous.distanceToSquared(p.spot) > 1) p.spot.copy(p.previous), (p.since = time);
    p.wait += dt;
    sidestep(p, dt, goal);
    // With no way on for long, turn back as at the end of the walk.
-   if (p.track && p.wait > 4 && !p.pace) {
+   if (p.track && time - p.since > 6) {
     const t = clock(p, time),
      from = p.at(t)!,
      u = 1 - from.u + (Math.hypot(x - p.previous.x, z - p.previous.z) + 1) / p.length;
