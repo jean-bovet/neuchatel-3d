@@ -409,12 +409,18 @@ async function init() {
   renderer.shadowMap.needsUpdate = true;
   ready = true;
   live.disabled = false;
+  // The city opens moving, unless the visitor turned Live off before or asks
+  // for reduced motion. Scripted browsers open at rest, as the tests expect.
+  let choice: string | null = null;
   try {
-   live.checked = sessionStorage.getItem('restore-trains') === 'yes';
+   choice = sessionStorage.getItem('restore-trains') === 'yes' ? 'on' : localStorage.getItem('city-live');
    sessionStorage.removeItem('restore-trains');
   } catch {
    /* Storage can be off. */
   }
+  live.checked = choice
+   ? choice === 'on'
+   : !navigator.webdriver && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (live.checked) void toggleLive();
   walks = guidedWalks(views, monumentMenu);
   const picker = storyPicker(measured, views, walks.stops, groundDistance);
@@ -750,6 +756,11 @@ document.querySelector<HTMLSelectElement>('#quality')!.onchange = e => {
  reflection.fov = 0;
  pipeline.setQuality(q);
  pipeline.resize(innerWidth, innerHeight);
+ // Battery Saver rests the city too; the Live button turns it back on.
+ if (q === 'low' && live.checked) {
+  live.checked = false;
+  void toggleLive();
+ }
 };
 document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(
  c =>
@@ -960,7 +971,14 @@ async function toggleLive() {
  if (fleet) fleet.group.visible = live.checked;
  wake();
 }
-live.onchange = toggleLive;
+live.onchange = () => {
+ try {
+  localStorage.setItem('city-live', live.checked ? 'on' : 'off');
+ } catch {
+  /* Storage can be off. */
+ }
+ void toggleLive();
+};
 const status = document.querySelector<HTMLElement>('#status')!;
 let request = 0,
  until = 0,
@@ -1027,6 +1045,16 @@ THREE.DefaultLoadingManager.onLoad = () => {
  performance.mark('city-assets-loaded');
  wake();
 };
+// A hidden page draws nothing (below). A window that stays in view while the
+// visitor works in another one keeps its picture and answers the pointer, but
+// Live activity waits for the window to be the active one again.
+let away = false;
+const lively = () => live.checked && !away;
+for (const type of ['blur', 'focus'] as const)
+ window.addEventListener(type, () => {
+  away = !document.hasFocus();
+  wake();
+ });
 document.addEventListener('visibilitychange', () => {
  if (document.hidden) {
   cancelAnimationFrame(request);
@@ -1078,7 +1106,7 @@ function renderCity(now: number, scripted = false, requested = true) {
  const navigating = moving && quality.value !== 'high';
  updateShadowExtent(now, navigating);
  // Nothing new to show: leave the last moving frame on screen.
- if (holding && !changed && !requested && !live.checked && !renderer.shadowMap.needsUpdate) {
+ if (holding && !changed && !requested && !lively() && !renderer.shadowMap.needsUpdate) {
   pipeline.pause(now);
   return true;
  }
@@ -1097,7 +1125,7 @@ function renderCity(now: number, scripted = false, requested = true) {
   quality.value === 'high' ||
   (navigating
    ? movedFar || (!byHand && (!wasMoving || elapsed >= 40))
-   : wasMoving || changed || !live.checked || now < until || elapsed >= 100);
+   : wasMoving || changed || !lively() || now < until || elapsed >= 100);
  wasMoving = navigating;
  sceneDetail?.(camera, moving && !renderer.shadowMap.needsUpdate, quality.value === 'high', moving);
  if (firstFrame) {
@@ -1120,9 +1148,9 @@ function animate(now: number) {
  forgetLocation?.near(camera.position.distanceTo(controls.target) < 300);
  // Ambient motion needs fewer redraws than orbit, flight or a camera tour.
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
- const running = live.checked && layers.activity.visible;
+ const running = lively() && layers.activity.visible;
  const ambientOnly =
-  live.checked &&
+  lively() &&
   now >= until &&
   !transition &&
   !tourInput.checked &&
@@ -1151,7 +1179,7 @@ function animate(now: number) {
   cableCar(dt);
   cruise(dt);
  }
- if (live.checked) {
+ if (lively()) {
   waterMaterial.uniforms.time.value += dt;
   foliageTime.value += dt;
   if (layers.activity?.visible) fountainTime.value += dt;
@@ -1181,7 +1209,7 @@ function animate(now: number) {
   camera.fov = THREE.MathUtils.lerp(transition.fovFrom, transition.fovTo, s);
   camera.updateProjectionMatrix();
   camera.lookAt(controls.target);
-  if (live.checked) activity?.cue(transition.name, waterMaterial.uniforms.time.value, (1 - f) * 2.2);
+  if (lively()) activity?.cue(transition.name, waterMaterial.uniforms.time.value, (1 - f) * 2.2);
   if (f === 1) {
    transition = undefined;
    settledPivot.copy(controls.target);
@@ -1267,7 +1295,7 @@ function animate(now: number) {
  treesOn.value = layers.vegetation?.visible ? 1 : 0;
  // Snow and leaves fall with Live activity. Without it they hang in the air,
  // like the lake and the trees, and the viewer comes to rest.
- const falling = live.checked ? dt : 0;
+ const falling = lively() ? dt : 0;
  snow.update(camera, falling);
  // Allocate the citywide leaf buffers only when the season first needs them.
  if (
@@ -1298,7 +1326,7 @@ function animate(now: number) {
  const moving = transition || tourInput.checked || (fly && (keys.size || velocity.lengthSq() > 0.001));
  // Orbit damping can invalidate the view during controls.update(). After a
  // reduced frame, always draw the settled view once before going to sleep.
- if (moving || live.checked || dirty || movingFrame) {
+ if (moving || lively() || dirty || movingFrame) {
   if (now - lastStats > 750) {
    const fps = Math.round((frames * 1000) / (now - lastStats));
    diagnostics.sample(fps);

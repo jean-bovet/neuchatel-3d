@@ -40,7 +40,7 @@ try {
   assert.equal(await page.title(), 'Neuchâtel · ' + title);
   assert.equal(await page.getAttribute('html', 'lang'), lang);
   await page.waitForSelector('#startup', {state: 'detached'});
-  assert.equal(await page.getAttribute('#settings', 'title'), settings);
+  assert.equal(await page.locator('#settings').textContent(), settings);
   assert.equal(await page.innerText('#sun-label'), {fr: 'Soleil', de: 'Sonne', it: 'Sole', en: 'Sun'}[lang]);
   assert.equal(await page.locator('#landmark option[value=chateau]').textContent(), 'Château');
   assert.equal(await page.innerText('#browse-places'), places);
@@ -54,6 +54,15 @@ try {
     credits = await page.locator('.credits').boundingBox();
    assert.ok(controls.y + controls.height <= credits.y, lang + ' controls overlap credits');
    await shot(colorScheme + '-map');
+   await page.click('#more');
+   // Each row of the menu keeps its icon and its words on one line.
+   assert.ok(
+    await page
+     .locator('#more-menu button')
+     .evaluateAll(rows => rows.every(b => b.scrollWidth <= b.clientWidth && b.clientHeight <= 44)),
+    lang + ' menu row is clipped or wrapped'
+   );
+   await shot(colorScheme + '-more');
    await page.click('#settings');
    assert.ok(await page.locator('#settings-panel').evaluate(p => p.scrollWidth <= p.clientWidth));
    const panel = await page.locator('#settings-panel').boundingBox();
@@ -117,7 +126,7 @@ try {
    assert.ok(await page.locator('#app').evaluate(app => !app.inert));
    assert.ok(await page.locator('#performance [role=status]').innerText());
    await page.click('#tab-scene');
-   await page.click('#settings');
+   await page.click('#more');
    await page.click('#browse-places');
    await page.locator('#options img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
    await shot(colorScheme + '-places');

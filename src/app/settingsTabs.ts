@@ -4,6 +4,8 @@ export function settingsTabs() {
  settingsButton.onclick = () => {
   const open = !settingsPanel.classList.toggle('hidden');
   settingsButton.setAttribute('aria-expanded', String(open));
+  // The menu that held the button closes, so the keyboard moves into the panel.
+  if (open) settingsPanel.querySelector<HTMLElement>('[aria-selected=true]')!.focus({preventScroll: true});
  };
  // Scene, Graphics and Performance: one tab shows at a time.
  const tabs = Array.from(settingsPanel.querySelectorAll<HTMLElement>('[role=tab]'));

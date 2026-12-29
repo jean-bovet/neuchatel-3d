@@ -78,9 +78,10 @@ try {
  for (const mobile of [true, false]) {
   const [from, to] = mobile ? ['fr', 'en'] : ['de', 'it'];
   const page = await open(from, mobile);
-  await page.click('#photo');
-  const rows = page.locator('#photo-menu button');
-  assert.equal(await rows.count(), 3);
+  await page.click('#more');
+  const rows = page.locator('#more-menu button');
+  // Save photo, Share view, Copy link, then Send feedback and Settings.
+  assert.equal(await rows.count(), 5);
   for (const button of await rows.all()) {
    assert.ok(await button.textContent());
    assert.equal(await button.locator('svg').count(), 1);
@@ -159,11 +160,11 @@ try {
   }, mobile);
   await page.waitForTimeout(500);
   await page.screenshot({path: output + '/view-' + from + '.png'});
-  await page.click('#photo');
+  await page.click('#more');
   const expected = await pose(page);
   await page.click('#share-view');
-  await page.waitForSelector('#photo-menu', {state: 'hidden'});
-  await page.click('#photo');
+  await page.waitForSelector('#more-menu', {state: 'hidden'});
+  await page.click('#more');
   await page.click('#copy-link');
   const [url, copy] = await page.evaluate(() => [window.shared, window.copied]);
   assert.equal(copy, url);
@@ -207,9 +208,9 @@ try {
     })
   );
   await fresh.click('#places-close');
-  await fresh.click('#photo');
+  await fresh.click('#more');
   await fresh.click('#copy-link');
-  assert.match(await fresh.inputValue('#photo-menu textarea'), /#v1\//);
+  assert.match(await fresh.inputValue('#more-menu textarea'), /#v1\//);
   await fresh.close();
   console.log(from, 'to', to, 'verified', actual);
  }
