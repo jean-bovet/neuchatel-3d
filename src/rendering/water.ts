@@ -1,5 +1,6 @@
 import {cityData} from '../data/cityData';
 import * as THREE from 'three';
+import {regionalAir} from '../ground/distantTerrain';
 import {lightWater} from './cityLight';
 import {roulantOpening} from '../roads/portRoulant';
 import {ouestOpening} from '../roads/tunnelOuest';
@@ -24,6 +25,7 @@ export function createWater(onReady: () => void) {
  material.uniforms.sunTint = {value: new THREE.Color()};
  material.uniforms.wind = {value: 1};
  material.uniforms.lightLevel = {value: 1};
+ material.uniforms.farAir = regionalAir;
  const fallback = new THREE.DataTexture(new Uint8Array([255, 255]), 1, 1, THREE.RGFormat);
  fallback.needsUpdate = true;
  material.uniforms.shoreMap = {value: fallback};
@@ -58,7 +60,7 @@ export function createWater(onReady: () => void) {
  material.vertexShader = `uniform mat4 textureMatrix; varying vec4 mirrorCoord; varying vec3 worldPosition; void main(){vec4 world=modelMatrix*vec4(position,1.);worldPosition=world.xyz;mirrorCoord=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*world;}`;
  material.fragmentShader = `
 uniform sampler2D tDiffuse;uniform sampler2D shoreMap;uniform vec4 shoreBounds;uniform float shoreMax,depthMax;
-uniform float time;uniform float wind;uniform float lightLevel;uniform vec3 sunDirection;uniform vec3 sunTint;
+uniform float time;uniform float wind;uniform float lightLevel;uniform float farAir;uniform vec3 sunDirection;uniform vec3 sunTint;
 varying vec4 mirrorCoord;varying vec3 worldPosition;
 #ifdef USE_FOG
  uniform vec3 fogColor;
@@ -116,8 +118,9 @@ void main(){
  reflected=reflected/(vec3(1.)+reflected*(.52-.22*evening))
   *mix(vec3(.81,.91,.98),vec3(.96,.94,1.),evening);
  // Approximate optical response: gravel fades over 4.6 m, colour over 12 m.
- // Blend to open water across the last 60 m of the local survey texture.
- float depth=mix(depthMax,field.g*depthMax,smoothstep(0.,60.,min(edge.x,edge.y)));
+ // Blend to open water across the last 500 m of the local survey texture,
+ // so the pale shallows taper off and do not stop at its straight edge.
+ float depth=mix(depthMax,field.g*depthMax,smoothstep(0.,500.,min(edge.x,edge.y)));
  float shallows=1.-smoothstep(.06,4.6,depth);
  vec3 base=mix(vec3(.016,.187,.167),vec3(.008,.056,.115),smoothstep(.4,depthMax,depth));
  if(shallows>0.){
@@ -148,8 +151,10 @@ void main(){
  }
  float haze=0.;
  #ifdef USE_FOG
-  float path=length(cameraPosition-worldPosition)*fogDensity;
+  float reach=length(cameraPosition-worldPosition),path=reach*fogDensity;
   haze=1.-exp(-path*path*.54);
+  // Open water beyond the city keeps the far shore's thicker air.
+  haze+=(1.-haze)*(1.-exp(-max(0.,reach-3000.)*.00007*farAir));
   col=mix(col,fogColor,haze*.83);
  #endif
  gl_FragColor=vec4(col,1.);

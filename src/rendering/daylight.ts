@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import type {Sky} from 'three/addons/objects/Sky.js';
 import {phone} from '../app/phone';
+import {regionalAir} from '../ground/distantTerrain';
 import {setSeason} from '../ground/season';
 import {breeze} from '../places/shared/fountain';
 import type {photographicSky} from './atmosphere';
@@ -112,9 +113,19 @@ export function createDaylight({
   fog.lerp(new THREE.Color(0xdf9e86), dusk * 0.82);
   fog.lerp(new THREE.Color(0x111e32), 1 - daylight);
   fogLayer.color.copy(fog);
-  // Clear daylight loses about 14% contrast at 1 km, under 0.2% at 100 m.
-  const dayDensity = haze ? 0.00072 : overcast ? 0.00046 : 0.00039;
-  fogLayer.density = THREE.MathUtils.lerp(0.00013, dayDensity, daylight) + dusk * 0.00038;
+  // Clear daylight loses about 2% contrast at 1 km, 8% at 2 km and 18% at
+  // 3 km, so the edge of the city stays readable from the centre.
+  const dayDensity = haze ? 0.00036 : overcast ? 0.00021 : 0.00015;
+  // Density at lake level. The haze formula thins it with height, per pixel
+  // (rendering/haze.ts).
+  fogLayer.density = THREE.MathUtils.lerp(0.00013, dayDensity, daylight) + dusk * 0.00007;
+  // The far shore and the mountains keep the thicker air they had.
+  const farDensity = haze ? 0.00072 : overcast ? 0.00046 : 0.00039;
+  regionalAir.value = THREE.MathUtils.clamp(
+   (THREE.MathUtils.lerp(0.00013, farDensity, daylight) + dusk * 0.00038) / 0.00013,
+   0.4,
+   4
+  );
   photoSky.veil.value.copy(fog);
   photoSky.mist.value = (haze ? 0.75 : overcast ? 0.53 : 0.35) * (0.42 + 0.58 * daylight);
   const clockText = new Intl.DateTimeFormat('en-GB', {
