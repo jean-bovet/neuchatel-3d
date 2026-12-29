@@ -59,7 +59,6 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  Clear: ['Dégagé', 'Klar', 'Sereno'],
  'Lake haze': ['Brume sur le lac', 'Seedunst', 'Foschia sul lago'],
  Overcast: ['Couvert', 'Bedeckt', 'Coperto'],
- 'Automatic tour': ['Visite automatique', 'Automatischer Rundgang', 'Tour automatico'],
  Fullscreen: ['Plein écran', 'Vollbild', 'Schermo intero'],
  Terrain: ['Relief', 'Gelände', 'Terreno'],
  Buildings: ['Bâtiments', 'Gebäude', 'Edifici'],

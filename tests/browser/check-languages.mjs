@@ -168,8 +168,15 @@ try {
     await first.click();
     await page.waitForSelector('#news-dialog', {state: 'hidden'});
     assert.equal(new URL(page.url()).hash, '#' + view);
-    // Built-in views such as Old town are not in the menu: Places marks its picture instead.
-    if (await page.locator(`#landmark option[value="${view}"]`).count())
+    // The flight starts. Built-in views such as Old town are not in the menu: Places
+    // marks its picture instead.
+    if (view === 'flight') {
+     await page.waitForFunction(
+      () =>
+       document.body.classList.contains('flying') && !document.querySelector('#flight-veil').classList.contains('on')
+     );
+     await page.keyboard.press('Escape');
+    } else if (await page.locator(`#landmark option[value="${view}"]`).count())
      await page.waitForFunction(id => document.querySelector('#landmark').value === id, view);
     else {
      await page.click('#browse-places');

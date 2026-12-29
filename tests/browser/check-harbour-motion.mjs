@@ -33,13 +33,13 @@ try {
      document.querySelector('#status').textContent.includes('At rest')
    );
    assert.equal(requests, 0, 'Gare');
-   await page.evaluate(() => document.querySelector('#tour').click());
+   await page.evaluate(() => neuchatel.goTo('chateau'));
    await page.waitForTimeout(900);
    await page.evaluate(() => neuchatel.goTo('', {position: [452, 112, 123], target: [405, 0, -30]}));
    await page.waitForTimeout(1850);
    await page.evaluate(() => neuchatel.goTo('panorama'));
    await page.waitForTimeout(2700);
-   assert.equal(requests, 0, 'Tour or reversed flight');
+   assert.equal(requests, 0, 'Passing or reversed flight');
    const result = await page.evaluate(async () => {
     const {camera, controls, pipeline, renderer, scene} = neuchatel;
     const render = pipeline.render;

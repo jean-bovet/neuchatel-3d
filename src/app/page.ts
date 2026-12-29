@@ -28,7 +28,6 @@ export function buildPage() {
 <label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label>
 <label>${t('Navigation')}<select id="navigation"><option value="orbit">${t('Map')}</option><option value="fly">${t('Free flight')}</option></select></label>
 <label>${t('Atmosphere')}<select id="weather"><option value="clear">${t('Clear')}</option><option value="haze">${t('Lake haze')}</option><option value="overcast">${t('Overcast')}</option></select></label>
-<label><span>${t('Automatic tour')}</span><input type="checkbox" id="tour"></label>
 <label><span>${t('Fullscreen')}</span><input type="checkbox" id="fullscreen"></label><p></p></section>
 <section id="pane-graphics" role="tabpanel" aria-labelledby="tab-graphics" hidden><label>${t('Quality')}<select id="quality"><option value="high">Ultra</option><option value="balanced" selected>${t('Balanced')}</option><option value="low">${t('Battery Saver')}</option></select></label>
 <span class="tag">${t('Layers')}</span>${['Terrain', 'Buildings', 'Roads', 'Water', 'Vegetation', 'Activity'].map(n => `<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}

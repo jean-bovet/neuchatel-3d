@@ -224,7 +224,9 @@ export function cityFlight(city: City) {
   });
  }
  function pause() {
-  if (phase !== 'flying' || held) return;
+  if (phase === 'flying' && !held) stopHere();
+ }
+ function stopHere() {
   turn++;
   phase = 'paused';
   pausedAt = performance.now();
@@ -282,6 +284,14 @@ export function cityFlight(city: City) {
 
  return {
   start,
+  // Another view was asked for. The flight waits, or does not leave at all.
+  yield() {
+   if (phase === 'flying') stopHere();
+   else {
+    turn++;
+    veil.classList.remove('on');
+   }
+  },
   get flying() {
    return phase === 'flying';
   },

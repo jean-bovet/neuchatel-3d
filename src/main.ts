@@ -62,7 +62,6 @@ import {savePhoto} from './app/savePhoto';
 import {openFeedback} from './app/feedback';
 import {newVersion} from './app/newVersion';
 import {welcome} from './app/welcome';
-import {cityTour} from './app/cityTour';
 import {createDaylight} from './rendering/daylight';
 import {swissHour} from './rendering/solar';
 import {lakeReflection} from './rendering/lakeReflection';
@@ -563,7 +562,7 @@ function goTo(name: string, v = views[name], fromLocation = false) {
  const story = walks?.view(name);
  map.reset();
  wake();
- tourInput.checked = false;
+ bird?.yield();
  controls.enabled = !fly;
  startFlight(name, v, !!story);
  shown = name;
@@ -659,7 +658,7 @@ forgetLocation = locationControl(
   street = undefined;
   camera.near = 1;
   camera.updateProjectionMatrix();
-  if (tourInput.checked) return;
+  if (touring()) return;
   // Blend the viewing angles, so looking away from the map's north-facing
   // view cannot send the target through the camera as it pulls back.
   const flight = startFlight('', raised, true);
@@ -668,7 +667,7 @@ forgetLocation = locationControl(
   const turn = to.theta - from.theta;
   to.theta = from.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
   flight.returnAngles = {from, to};
-  controls.enabled = !fly && !tourInput.checked;
+  controls.enabled = !fly;
   wake();
  },
  () => ({x: controls.target.x, z: controls.target.z})
@@ -715,7 +714,7 @@ window.addEventListener('keydown', e => {
  )
   forgetLocation!();
 });
-for (const id of ['#navigation', '#tour']) document.querySelector(id)!.addEventListener('change', forgetLocation);
+document.querySelector('#navigation')!.addEventListener('change', forgetLocation);
 const currentView = () => ({
  position: camera.position.toArray(),
  target: controls.target.toArray(),
@@ -936,22 +935,10 @@ const velocity = new THREE.Vector3();
 const flyDirection = new THREE.Vector3(),
  flyRight = new THREE.Vector3(),
  flyDesired = new THREE.Vector3();
-const tourInput = document.querySelector<HTMLInputElement>('#tour')!;
-const tour = cityTour(camera, controls.target);
-tourInput.onchange = () => {
- map.reset();
- pointers.clear();
- controls.enabled = !fly && !tourInput.checked;
- if (!tourInput.checked) return;
- walks?.pause();
- cancelPick?.();
- tour.start();
- transition = undefined;
-};
 // The film's flight through the seasons, loaded when someone asks for it.
 let bird: ReturnType<typeof import('./app/cityFlight').cityFlight> | undefined;
 function touring() {
- return tourInput.checked || !!bird?.flying;
+ return !!bird?.flying;
 }
 async function flyCity() {
  if (!ready || touring()) return;
@@ -988,7 +975,6 @@ async function flyCity() {
      cancelPick?.();
      map.reset();
      pointers.clear();
-     tourInput.checked = false;
      transition = undefined;
      monumentMenu.value = '';
      history.replaceState(null, '', location.pathname + location.search);
@@ -1215,7 +1201,7 @@ function animate(now: number) {
   return;
  }
  forgetLocation?.near(camera.position.distanceTo(controls.target) < 300);
- // Ambient motion needs fewer redraws than orbit, flight or a camera tour.
+ // Ambient motion needs fewer redraws than orbit or flight.
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
  const running = lively() && layers.activity.visible;
  const ambientOnly =
@@ -1328,7 +1314,6 @@ function animate(now: number) {
    liftPivot();
   pivotLastFrame.copy(controls.target);
  }
- if (tourInput.checked) tour.pose(now);
  bird?.update(dt);
  if (turning(dt)) wake();
  // The map's own moves are constrained as they happen. Flight moves here.
