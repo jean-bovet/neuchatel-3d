@@ -17,7 +17,7 @@ export function welcome() {
  dialog.innerHTML = `<span class="tag">${t('Work in progress')}</span>
 <h2 id="welcome-title">${t('Welcome to Neuchâtel 3D')}</h2>
 <p>${t('This city is being rebuilt street by street from Swiss survey data. Some places are detailed, others are still rough.')}</p>
-<p>${t('Have you spotted a mistake, or do you have an idea? Press # at the top, draw on the picture and send it. No account needed.').replace('#', feedbackIcon)}</p>
+<p>${t('Have you spotted a mistake, or do you have an idea? Press ⋯ at the top, then # Send feedback, and draw on the picture. No account needed.').replace('#', feedbackIcon)}</p>
 <form method="dialog"><button autofocus>${t('Explore the city')}</button></form>`;
  document.body.append(dialog);
  dialog.addEventListener('keydown', e => e.stopPropagation());

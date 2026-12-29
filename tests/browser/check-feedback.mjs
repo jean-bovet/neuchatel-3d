@@ -44,10 +44,10 @@ try {
   });
   await page.goto(origin, {waitUntil: 'domcontentloaded'});
   await page.waitForSelector('#startup', {state: 'detached', timeout: 120000});
-  assert.equal(await page.getAttribute('#feedback', 'title'), title);
+  assert.equal(await page.locator('#feedback').textContent(), title);
   // The three top buttons and the name stay side by side.
   const name = await page.locator('header.panel').boundingBox(),
-   button = await page.locator('#feedback').boundingBox();
+   button = await page.locator('#season-toggle').boundingBox();
   assert.ok(name.x + name.width <= button.x, lang + ' name under the buttons');
   // After "Go to my location" the address bar stays bare, and the feedback
   // still carries the link to the view.
@@ -56,7 +56,9 @@ try {
    await page.waitForFunction(() => Math.abs(neuchatel.controls.target.x + 175.07) < 0.5, null, {timeout: 20000});
    assert.equal(await page.evaluate(() => location.hash), '');
   }
+  await page.click('#more');
   await page.click('#feedback');
+  assert.ok(await page.isHidden('#more-menu'));
   const dialog = page.locator('#feedback-dialog');
   await dialog.waitFor();
   assert.equal(await dialog.locator('h2').innerText(), title);
