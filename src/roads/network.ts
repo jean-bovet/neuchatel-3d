@@ -697,6 +697,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     // The first row on Rue Martenet meets the plain section before it without a gap.
     const row = (p: Point, plain = false) => {
      const first = positions.length / 3;
+     // A 2 cm crest breaks through the last downhill shoulder at Recorbe.
+     const clearance = road.id === 33282437 && p.x < 576 ? 0.04 : hillside ? lift : 0;
      for (let j = half; j >= -half; j--) {
       const q = side(p, j / half),
        t = Math.abs(j) / half;
@@ -706,7 +708,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
        q.level = plain ? chord : chord + (level(q) - chord) * (p.ease ?? 0);
        q.rim = undefined;
       }
-      vertex(q, paint ? -10 + (w.width * j) / half : 0, hillside ? lift : 0);
+      vertex(q, paint ? -10 + (w.width * j) / half : 0, clearance);
      }
      return first;
     };
