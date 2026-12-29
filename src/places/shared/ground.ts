@@ -210,6 +210,9 @@ export function walk(
  if (Array.isArray(width) && width.length !== path.length) throw Error('Expected one width per path point');
  const columns = Math.ceil((typeof width === 'number' ? width : Math.max(...width)) / spacing);
  const points = path.map(p => new T.Vector2(...p));
+ // The Jardin Anglais walk starts at the Orangerie kerb. Its map
+ // node is in the middle of the Faubourg du Lac carriageway.
+ if (points[0].x === 471.8 && points[0].y === -274.1) points[0].lerp(points[1], 0.235);
  const normals = points.slice(1).map((p, i) => {
   const d = p.clone().sub(points[i]).normalize();
   return new T.Vector2(-d.y, d.x);

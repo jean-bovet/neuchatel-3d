@@ -2665,6 +2665,17 @@ surveyed public boundaries. The paving patterns below use these same widths.
 The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
 for terrain insets, steep approaches and clearance from the road sheets.
 
+### Waterfront road joins, 29 December 2026
+
+Quai du Port service ways 37299405 and 113470165 use the project OpenStreetMap
+axes (© OpenStreetMap contributors, ODbL) and [swissALTI3D, 2021, 2 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1204/swissalti3d_2021_2561-1204_2_2056_5728.tif)
+© swisstopo, sampled bilinearly in LV95 with 429 m subtracted from LN02
+heights. The 4.1 m lane width and the handover to the lower quay are estimates.
+The Philippe-Godet join follows the existing sheet over the tram cutting.
+Its taper and the Orangerie path limit are visual fits to the model.
+Léopold-Robert retains the model’s two-metre walk. These fits leave the
+shoreline, quay levels and terrain grid unchanged.
+
 ### Bercles and the streets above the old town
 
 Heights along Rue and Escalier des Bercles, Râteau, Neubourg and Fausses-Brayes

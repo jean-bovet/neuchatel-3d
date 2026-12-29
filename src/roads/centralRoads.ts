@@ -43,6 +43,24 @@ export const centreSurfaces = [
 export function centreApproach(road: Geography['roads'][number]) {
  const {id, points} = road;
  switch (id) {
+  case 51622182:
+   // The Godet sheet ends on a north-south section at x = -353.
+   return {...road, points: [[-352.85, 53.49], ...points.slice(1)]};
+  case 104030497:
+   // The tram-side access ends inside the widened Godet approach.
+   return {...road, points: points.slice(0, -1)};
+  case 37299405:
+   // Keep the service lane above the bank, following swissALTI3D
+   // down the ramp. Retain the existing port ground beneath it.
+   return {...road, width: 4.1, rim: [4.65, 1.85, 2.06, 2.09, 2.01]};
+  case 113470165:
+   // Stop where the permanent lower quay takes over the lane.
+   return {
+    ...road,
+    width: 4.1,
+    points: [...points.slice(0, 3), [380.13, -81.79], points[3], [396.58, -90.65]],
+    rim: [2.01, 2.08, 1.92, 1.78, 1.82, 1.77]
+   };
   case 24959531:
    // Stop both Pommier kerbs with the asphalt before computing the
    // junction arms. The last leg crosses the paved stair landing.

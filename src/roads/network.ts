@@ -258,6 +258,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   };
   // Taper from the 13.6 m painted avenue to the narrower Faubourg du Lac junction.
   if (id === 321474664) way.offset[0] = way.offset[0].map(v => (v * 6.8) / width);
+  if (id === 51622182) way.offset[0] = [0, -6.07];
   // The Tivoli link keeps the section of its bridge past both street mouths.
   if (id === tivoliLink) Object.assign(way, tivoliSection, {offset: roadOffsets(points, tivoliSection.width)});
   ways.set(id, way);
@@ -554,6 +555,27 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      }
    }
   easeVauseyon(road.id!, samples, flank, surface, ground, w.cuts);
+  if (road.id === 51622182) {
+   // Match the existing Godet sheet over the rail cutting. The outer
+   // edge is higher than the approach, especially beside the tram.
+   for (const p of samples) {
+    if (p.d >= 9) break;
+    for (const q of [p, flank(p, -1), flank(p, 1)]) {
+     const t = Math.max(0, Math.min(1, (q.z - 53.49 + 5) / 9));
+     const sheet = 4.52 + 0.525 * t * t * (3 - 2 * t);
+     const h = level(q);
+     q.level = h + Math.max(0, sheet - h) * (1 - p.d / 9);
+    }
+   }
+  }
+  const port = road.id === 37299405 || road.id === 113470165;
+  if (port) {
+   // Ease the asphalt towards the painted approaches on both sides.
+   for (const p of samples) {
+    p.ease = 0.65;
+    p.rim! -= 0.115;
+   }
+  }
   // Across the fork the wider approach meets a straight, raised section
   // without a crown. Extend that same line to both edges of the approach.
   if (road.id === 51870994 && ways.has(36914255)) {
@@ -612,12 +634,15 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // Share each row across both spans so transitions never leave a crack.
   // Keep the centre on Matile where the downhill kerb changes grade.
   const crown = (p: Point) =>
-   middle &&
-   (w.paint ||
-    ridge ||
-    road.id === 374364465 || // Avenue Fornachon has no paint but keeps its centre.
-    (road.id === 32904657 && Math.abs(p.x - 742) < 11) ||
-    Math.abs(level(p) - (level(flank(p, 1)) + level(flank(p, -1))) / 2) > 0.015);
+   // Keep the surveyed centre even where the inland edge rises up
+   // the bank. A chord between the edges would lift it by up to 60 cm.
+   port ||
+   (middle &&
+    (w.paint ||
+     ridge ||
+     road.id === 374364465 || // Avenue Fornachon has no paint but keeps its centre.
+     (road.id === 32904657 && Math.abs(p.x - 742) < 11) ||
+     Math.abs(level(p) - (level(flank(p, 1)) + level(flank(p, -1))) / 2) > 0.015));
   let last = -1,
    painted = false,
    previousCrown = false,
