@@ -43,6 +43,15 @@ export const centreSurfaces = [
 export function centreApproach(road: Geography['roads'][number]) {
  const {id, points} = road;
  switch (id) {
+  case 117527569:
+   // The straight two-node chord crosses the garden wall. Follow the
+   // continuous upper shelf in the 2 m survey back to the mapped steps.
+   return {
+    ...road,
+    width: 2.8,
+    points: [points[0], [170, -424.5], [161, -416.6], [156, -414.1], [141, -404.25], [134, -400], points[1]],
+    rim: [49.65, 48.63, 48.77, 48.52, 48.65, 48.51, 46.99]
+   };
   case 51622182:
    // The Godet sheet ends on a north-south section at x = -353.
    return {...road, points: [[-352.85, 53.49], ...points.slice(1)]};
@@ -102,6 +111,12 @@ export function centreSetbacks(id: number, length: number, cuts: number[][][], b
   for (const side of cuts) side.push([from, to]);
  }
  if (id === 35431604) open(length - 3, length);
+ // East kerb only, at the custom station ramp.
+ if (id === 32017342 || id === 32275867) {
+  const d = id === 32017342 ? 3.05 : length - 6.3;
+  breaks.add(d);
+  cuts[0].push(id === 32017342 ? [0, d] : [d, length]);
+ }
  if (id === 31128857) open(0, 1.4); // Keep the kerb back from the Bercles carriageway.
  if (id === 32795527) open(0, 7); // turn extends past the Godet service lane
  if (id === 706206933) {
