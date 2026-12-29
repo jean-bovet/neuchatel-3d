@@ -85,7 +85,7 @@ const pace = 0.9;
 export const bird = birdFlight(waypoints.map(w => ({...w, d: w.d * pace})));
 const fade = 1.4;
 const starts = [0, ...bird.marks.filter(m => m.season).map(m => Math.round(m.time * 10) / 10)];
-export const shots = Object.entries(seasons).map(([season, {date, weather, name}], i) => {
+export const shots = Object.entries(seasons).map(([season, {date, weather}], i) => {
  const start = starts[i],
   end = i < 3 ? starts[i + 1] + fade : bird.seconds;
  return {
@@ -99,13 +99,10 @@ export const shots = Object.entries(seasons).map(([season, {date, weather, name}
   flight: bird.flight,
   title: i ? '' : 'Neuchâtel, quatre saisons',
   card: i === 3,
-  // Seconds into the clip.
-  captions: [
-   {time: i ? 1.2 : 3.2, text: name},
-   ...bird.marks
-    .filter(m => m.caption && m.time >= start && m.time < end)
-    .map(m => ({time: m.time - start, text: m.caption}))
-  ]
+  // The places only, in seconds into the clip.
+  captions: bird.marks
+   .filter(m => m.caption && m.time >= start && m.time < end)
+   .map(m => ({time: m.time - start, text: m.caption}))
  };
 });
 // The tall Short: one shorter flight through the year. Record it with `--reel`.
