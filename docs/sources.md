@@ -3060,10 +3060,30 @@ The latter verifies the [swisstopo SWISSIMAGE](https://data.geo.admin.ch/api/sta
 10 cm tiles by checksum and downsamples to 25 cm before the final 1 m
 resampling. The eastern 190 m at La Dîme use the bundled lower-resolution
 `orthophoto-4k.jpg` (SWISSIMAGE WMS extent in `scripts/geography.py`).
-These two sources may differ in date. The green-channel test above estimates
-grass, including under tree crowns. It can miss dry grass and confuse canopy
-with planting over paving. OpenStreetMap vineyard rings from `vegetation.json`
-retain a green base. Hidden cells within 3 m inherit the nearest exposed
+These two sources may differ in date. In all six windows, supplement the
+green-channel test with bright straw colours within 8 m of green, then
+smooth the binary estimate with a Gaussian (σ 1.4 m) at half coverage.
+Dry soil, tree crowns over paving and deep shadows remain ambiguous.
+
+For Le Mail and La Dîme, compare the imagery with OpenStreetMap building,
+parking, garden and pitch ways (Overpass, 29 December 2026), the mapped
+paths and the exposure pass. The small corrections in `traces` are estimates
+drawn from SWISSIMAGE in metres east and south from each window's northwest
+corner. No extra map extract is needed to regenerate them. Where roofs
+show through as open ground, estimate the surrounding finish from exposed
+neighbours (12 m Gaussian, excluding roofs and a 2 m margin). This fills
+gaps in the model without claiming the roofs are paving.
+
+At Le Mail keep the drive, clay tennis courts and pale and red school
+sports surfaces on the mineral finish, including beneath overhanging trees.
+Keep the planted strip beside the drive green. At La Dîme retain the parking
+apron, restore the beds east of the building site and the dry lawns by the
+railway. The western mapped garden shows construction in the aerial, so
+leave that area to the colour estimate. The two finishes cannot distinguish
+clay, gravel and asphalt or separate cultivated soil from grass.
+
+OpenStreetMap vineyard rings from `vegetation.json` retain a green base.
+Hidden cells within 3 m inherit the nearest exposed
 finish for distant views. Beyond that distance the estimate uses local colour
 and the viewer retains mapped parks and woods in gaps. Other surfaces receive
 neutral paving, with a 12 m blend back to the surrounding ground at the edges.

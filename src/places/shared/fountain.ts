@@ -1,6 +1,7 @@
 import {lampsOn} from '../../rendering/hillLight';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {winterBare} from '../../ground/season';
 import type {P} from './kit';
 
 export const fountainTime = {value: 0};
@@ -118,5 +119,6 @@ export function fountainWater({
  mesh.name = 'Fountain water';
  mesh.position.set(...origin);
  mesh.receiveShadow = true;
- return mesh;
+ // Garden jets are shut off and drained in winter. Street spouts keep running.
+ return count > 2 ? winterBare(mesh) : mesh;
 }

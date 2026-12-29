@@ -272,16 +272,18 @@ function seyon(k: Kit) {
     }
     if ((i + j) % 3 === 1) continue;
     k.box([x, y - 0.134, 1.045], [1.26, 0.196, 0.296], 0x9e593b);
-    for (let n = 0; n < 9; n++) {
-     const u = x + (n - 4) * 0.136;
-     k.add(new T.IcosahedronGeometry(0.131), [u, y + 0.025, 1.06], n % 2 ? 0x3c6239 : 0x527337, 'leaves');
-     k.add(
-      new T.IcosahedronGeometry(0.079),
-      [u, y + 0.125 + 0.047 * Math.cos(n * 2.2), 1.12],
-      (i + j) % 4 ? 0xbd2942 : cream,
-      'leaves'
-     );
-    }
+    k.summer(b => {
+     for (let n = 0; n < 9; n++) {
+      const u = x + (n - 4) * 0.136;
+      b.add(new T.IcosahedronGeometry(0.131), [u, y + 0.025, 1.06], n % 2 ? 0x3c6239 : 0x527337, 'leaves');
+      b.add(
+       new T.IcosahedronGeometry(0.079),
+       [u, y + 0.125 + 0.047 * Math.cos(n * 2.2), 1.12],
+       (i + j) % 4 ? 0xbd2942 : cream,
+       'leaves'
+      );
+     }
+    });
    }
   });
  for (const [a, b, c, d] of [

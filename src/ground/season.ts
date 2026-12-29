@@ -100,7 +100,8 @@ export function setSeason(group: T.Object3D | undefined, date: string) {
 const covered = new WeakSet<T.Material>();
 export function seasonalSurface(group: T.Object3D, flora = false) {
  group.traverse(object => {
-  if (!(object instanceof T.Mesh)) return;
+  // Snow melts in running water.
+  if (!(object instanceof T.Mesh) || object.name === 'Fountain water') return;
   for (const mat of Array.isArray(object.material) ? object.material : [object.material]) {
    if (!(mat instanceof T.MeshStandardMaterial) || mat.transparent || mat.alphaTest || covered.has(mat)) continue;
    covered.add(mat);
@@ -153,7 +154,9 @@ export function seasonalSurface(group: T.Object3D, flora = false) {
      float litter=(1.-smoothstep(.18,.36,length(uv*vec2(.85,2.))))*step(.76,rnd)*detail;
      c=mix(c,mix(vec3(.37,.096,.017),vec3(.72,.38,.045),rnd),grass*ground*seasonAppearance.y*litter);
      float drift=.85+.15*sin(p.x*.7+p.y*.9)*cos(p.y*.51);
-     float snow=seasonAppearance.z*smoothstep(.38,.83,up)*drift;
+     // Grass fades and holds snow on banks too steep for a roof to keep it.
+     c=mix(c,vec3(1.12,.97,.7)*luma,grass*seasonAppearance.z*.85);
+     float snow=seasonAppearance.z*smoothstep(${flora ? '.12,.55' : '.38,.83'},up)*drift;
      diffuseColor.rgb=mix(c,vec3(.91,.945,.98),snow);
      roughnessFactor=mix(roughnessFactor,.92,snow);
      }`

@@ -214,6 +214,7 @@ The files are read sorted by name. That order decides the position of each landm
 - `strip` and `walk` in `ground.ts` for paving. `k.trees.push([x, z, size])` for trees. `k.lamp` for lamps.
 - `k.height(x, z)` for the ground height.
 - `k.fine(local => …)` for near-only parts.
+- `k.summer(local => …)` for café tables, parasols and flowers that are put away in winter. For near-only parts of them, use `k.fine(near => near.summer(…))`.
 
 **Traps**
 

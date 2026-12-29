@@ -80,7 +80,9 @@ try {
  for (let i = 0; i < 4; i++) {
   assert.equal(root.children[0].instanceMatrix.array[16 * i + 12], i);
   assert.equal(shader.uniforms.rigs.value[192 * i + 13], i);
-  assert.deepEqual(shader.uniforms.outfits.value.slice(21 * i, 21 * i + 21), people[i].palette);
+  // The uniform rounds each palette component to float32 on upload.
+  const uploaded = shader.uniforms.outfits.value.slice(21 * i, 21 * i + 21);
+  assert.deepEqual(Array.from(uploaded), Array.from(people[i].palette, Math.fround));
  }
  batch.begin();
  assert(root.children.every(m => !m.visible && !m.count));

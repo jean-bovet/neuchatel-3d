@@ -32,37 +32,45 @@ export function cafe(
 ) {
  const y = k.height(x, z) + lift;
  k.at([x, y, z], k.random(), () => {
-  k.post([0, 1.37, 0], 0.044, 0.038, 2.86, oak);
-  k.post([0, 2.54, 0], r, 0.13, 0.58, color, 10);
-  k.post([0, 2.19, 0], r, r, 0.135, color, 10);
-  k.post([0, 2.132, 0], r + 0.013, r + 0.013, 0.034, color === cream ? oak : cream, 10);
-  k.post([0, 2.87, 0], 0.105, 0.04, 0.14, oak, 8);
-  if (detail) k.fine(local => detail(local, r, color));
-  for (const s of [-1, 1]) {
-   const X = r * 0.475 * s;
-   k.post([X, 0.381, 0], 0.059, 0.048, 0.765, iron);
-   k.post([X, 0.79, 0], 0.449, 0.449, 0.073, cream, 16);
-   k.fine(table => {
-    // A pair of settings and a small bud vase at the table centre.
-    for (const side of [-1, 1]) {
-     table.post([X + 0.085, 0.838, side * 0.263], 0.106, 0.106, 0.018, 0xe1d8bc, 8);
-     table.post([X + 0.085, 0.89, side * 0.263], 0.052, 0.066, 0.092, 0xf6f1df, 8);
-     table.post([X + 0.085, 0.938, side * 0.263], 0.053, 0.053, 0.006, 0x492f20, 8);
-    }
-    table.post([X - 0.14, 0.918, 0], 0.067, 0.041, 0.18, 0x42645b, 7);
-    table.add(new T.IcosahedronGeometry(0.074), [X - 0.14, 1.055, 0], 0xb33746);
-   });
-   for (const side of [-1, 1]) {
-    const Z = 0.775 * side;
-    k.box([X, 0.444, Z], [0.47, 0.064, 0.49], oak);
-    for (const dx of [-0.194, 0.194]) {
-     k.bar([X + dx, 0, Z + side * 0.21], [X + dx, 0.89, Z + side * 0.242], 0.021, iron);
-     k.bar([X + dx, 0, Z - side * 0.21], [X + dx, 0.45, Z - side * 0.21], 0.021, iron);
-    }
-    for (const h of [0.67, 0.82]) k.box([X, h, Z + side * 0.23], [0.46, 0.089, 0.042], oak);
-   }
-  }
+  k.summer(t => terrace(t, r, color));
+  k.fine(f =>
+   f.summer(local => {
+    detail?.(local, r, color);
+    for (const s of [-1, 1]) settings(local, r * 0.475 * s);
+   })
+  );
  });
+}
+function terrace(k: Kit, r: number, color: number) {
+ k.post([0, 1.37, 0], 0.044, 0.038, 2.86, oak);
+ k.post([0, 2.54, 0], r, 0.13, 0.58, color, 10);
+ k.post([0, 2.19, 0], r, r, 0.135, color, 10);
+ k.post([0, 2.132, 0], r + 0.013, r + 0.013, 0.034, color === cream ? oak : cream, 10);
+ k.post([0, 2.87, 0], 0.105, 0.04, 0.14, oak, 8);
+ for (const s of [-1, 1]) {
+  const X = r * 0.475 * s;
+  k.post([X, 0.381, 0], 0.059, 0.048, 0.765, iron);
+  k.post([X, 0.79, 0], 0.449, 0.449, 0.073, cream, 16);
+  for (const side of [-1, 1]) {
+   const Z = 0.775 * side;
+   k.box([X, 0.444, Z], [0.47, 0.064, 0.49], oak);
+   for (const dx of [-0.194, 0.194]) {
+    k.bar([X + dx, 0, Z + side * 0.21], [X + dx, 0.89, Z + side * 0.242], 0.021, iron);
+    k.bar([X + dx, 0, Z - side * 0.21], [X + dx, 0.45, Z - side * 0.21], 0.021, iron);
+   }
+   for (const h of [0.67, 0.82]) k.box([X, h, Z + side * 0.23], [0.46, 0.089, 0.042], oak);
+  }
+ }
+}
+/** A pair of settings and a small bud vase at the table centre. */
+function settings(table: Kit, X: number) {
+ for (const side of [-1, 1]) {
+  table.post([X + 0.085, 0.838, side * 0.263], 0.106, 0.106, 0.018, 0xe1d8bc, 8);
+  table.post([X + 0.085, 0.89, side * 0.263], 0.052, 0.066, 0.092, 0xf6f1df, 8);
+  table.post([X + 0.085, 0.938, side * 0.263], 0.053, 0.053, 0.006, 0x492f20, 8);
+ }
+ table.post([X - 0.14, 0.918, 0], 0.067, 0.041, 0.18, 0x42645b, 7);
+ table.add(new T.IcosahedronGeometry(0.074), [X - 0.14, 1.055, 0], 0xb33746);
 }
 // `passage` leaves the ground floor of the bay next to `b` open.
 export function terraceFront(k: Kit, a: XY, b: XY, top: number, paint: number, cloth: number, passage = false) {

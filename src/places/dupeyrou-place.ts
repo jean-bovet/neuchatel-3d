@@ -556,7 +556,9 @@ function dupeyrou(k: Kit) {
     k.box([L / 2, 26.51, -3.33], [0.91, 4.54, 1.04], cream);
     k.box([L / 2, 28.79, -3.33], [1.12, 0.23, 1.26], stone);
     for (const s of [-1, 1]) k.post([L / 2 + s * 0.234, 29.09, -3.33], 0.164, 0.155, 0.51, iron, 8);
-    for (const u of [2.4, L - 2.4]) diningTable(k, u);
+    k.summer(terrace => {
+     for (const u of [2.4, L - 2.4]) diningTable(terrace, u);
+    });
     k.add(new T.TorusGeometry(0.69, 0.18, 8, 24), [L / 2, 25.37, -0.37], stone);
     k.add(new T.CircleGeometry(0.63, 20), [L / 2, 25.37, -0.38], iron);
    }
