@@ -29,6 +29,17 @@ function year(id, whole, fade, shot) {
   })
  );
 }
+// A full turn around a point, clockwise seen from above. `from` is the compass
+// bearing of the camera at the start and the end, in degrees.
+function orbit([x, y, z], radius, height, from) {
+ return Array.from({length: 25}, (_, i) => {
+  const angle = ((from + i * 15) * Math.PI) / 180;
+  return {
+   eye: [x + radius * Math.sin(angle), height, z - radius * Math.cos(angle)],
+   target: [x, y, z]
+  };
+ });
+}
 export const shots = [
  ...year('year', 11.8, 1, {
   hours: [15, 15.3],
@@ -92,16 +103,14 @@ export const shots = [
  }),
  dress('autumn', {
   id: 'collegiale',
-  seconds: 15,
-  hours: [15.2, 16.4],
+  seconds: 30,
+  hours: [15.2, 16.5],
   steamer: 20,
   label: 'La Collégiale et le Château',
-  flight: [
-   {eye: [-212, 56, -88], target: [-164, 53, -161]},
-   {eye: [-222, 68, -128], target: [-150, 52, -175]},
-   {eye: [-262, 92, -215], target: [-130, 46, -175]},
-   {eye: [-250, 104, -330], target: [-110, 44, -150]}
-  ]
+  // It opens and closes on the Alps, across the lake to the south-east. The
+  // long lens from far back makes them larger behind the towers.
+  fov: 27,
+  flight: orbit([-138, 70, -180], 300, 108, 297)
  }),
  dress('winter', {
   id: 'croix',
