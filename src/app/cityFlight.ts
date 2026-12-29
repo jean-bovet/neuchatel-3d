@@ -3,8 +3,9 @@ import {bird, seasons} from './birdRoute';
 import {t} from './locale';
 
 // The bird's flight of the film, played live. It keeps the visitor's own date,
-// hour and weather and gives them back at the end. Seasons change behind a
-// pale veil, where the city also prepares the streets of the next part.
+// hour and weather and gives them back at the end. The seasons change in front
+// of the visitor's eyes. A pale veil covers only the jumps of the camera, and
+// the moment before departure when the city draws the whole route once.
 type Scene = {date: string; hour: number; weather: string};
 type City = {
  camera: THREE.PerspectiveCamera;
@@ -12,8 +13,10 @@ type City = {
  scene(): Scene;
  // `settled` leaves the shadows alone: the sun moves behind the clouds.
  show(scene: Scene, settled?: boolean): void;
+ // The same change little by little.
+ turn(scene: Scene, seconds: number): void;
  // The streets around part of the route, and whether they are all drawn.
- prepare(route: THREE.Vector3[] | undefined): void;
+ prepare(route: THREE.Vector3[] | undefined, hurry?: boolean): void;
  prepared(): boolean;
  // The visitor holds the camera again, or the flight takes it.
  release(free: boolean): void;
@@ -99,30 +102,63 @@ export function cityFlight(city: City) {
   city.show(scene, settled);
   given = city.scene();
  };
- function season(i: number) {
+ // The leaves turn and the snow settles while the bird flies on.
+ const change = 3.4;
+ let changing = 0;
+ function season(i: number, slowly = false) {
   leg = i;
   const {date, weather, start, end} = legs[i];
   // Moving shadows would cost a redraw each: only the cloudy evening passes.
-  shownHour = sample(i === 3 ? Math.max(start, time) : (start + end) / 2, 'air')[2];
-  show({date, weather, hour: shownHour});
+  shownHour = sample(i === 3 ? Math.max(start, time) + (slowly ? change : 0) : (start + end) / 2, 'air')[2];
+  const scene = {date, weather, hour: shownHour};
+  changing = slowly ? change + 0.5 : 0;
+  if (slowly) {
+   city.turn(scene, change);
+   given = city.scene();
+  } else show(scene);
+ }
+ // The next fourteen seconds of the route.
+ let second = -1;
+ function lookAhead(hurry = false) {
+  second = Math.floor(time);
   city.prepare(
-   Array.from({length: Math.ceil(end - start) + 1}, (_, s) =>
-    new THREE.Vector3().fromArray(sample(Math.min(end, start + s), 'eye'))
-   )
+   Array.from({length: 16}, (_, s) =>
+    new THREE.Vector3().fromArray(sample(Math.min(bird.seconds, time + s - 1), 'eye'))
+   ),
+   hurry
   );
+ }
+ // Every part drawn once out of sight, in its own season. What the graphics
+ // chip has seen before does not hold up the flight.
+ async function rehearse(mine: number) {
+  const since = performance.now();
+  for (let i = legs.length - 1; i >= 0; i--) {
+   const {start, end} = legs[i];
+   time = start;
+   season(i);
+   for (; time < end; time += 3) {
+    const drawn = frames;
+    city.wake();
+    while (frames < drawn + 2 && !document.hidden) await wait(8);
+    if (mine !== turn) return;
+    if (performance.now() - since > 6000) break;
+   }
+  }
  }
  function name(text?: string) {
   if (text) place.textContent = names[text] ?? text;
   place.classList.toggle('on', !!text);
  }
- async function behindVeil(change: () => void) {
+ async function behindVeil(jump: (mine: number) => void | Promise<void>) {
   const mine = ++turn;
   veil.classList.add('on');
   name();
   await wait(470);
   if (mine !== turn) return;
   held = true;
-  change();
+  await jump(mine);
+  if (mine !== turn) return;
+  lookAhead(true);
   frames = 0;
   const since = performance.now();
   // New streets and first draws are slow frames. Lift the veil once they pass.
@@ -149,6 +185,7 @@ export function cityFlight(city: City) {
  }
  function take() {
   phase = 'flying';
+  second = -1;
   pace = still ? 1 : 0;
   bar.hidden = true;
   document.body.classList.add('flying');
@@ -172,16 +209,22 @@ export function cityFlight(city: City) {
   before = city.scene();
   still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   stop = 0;
-  hint.classList.add('on');
-  setTimeout(() => hint.classList.remove('on'), 5000);
-  void behindVeil(() => {
+  veil.textContent = t('Preparing the flight');
+  void behindVeil(async mine => {
+   take();
+   if (!still) await rehearse(mine);
+   if (mine !== turn) return;
    time = still ? stops[0] : 0;
    season(legAt(time));
-   take();
+  }).then(() => {
+   veil.textContent = '';
+   if (phase !== 'flying') return;
+   hint.classList.add('on');
+   setTimeout(() => hint.classList.remove('on'), 5000);
   });
  }
  function pause() {
-  if (phase !== 'flying') return;
+  if (phase !== 'flying' || held) return;
   turn++;
   phase = 'paused';
   pausedAt = performance.now();
@@ -198,17 +241,15 @@ export function cityFlight(city: City) {
   bar.hidden = true;
   city.prepare(undefined);
   lean = 0;
-  void behindVeil(() => {
-   if (untouched && before) city.show(before);
-   give();
-  });
+  turn++;
+  if (untouched && before) city.turn(before, change);
+  give();
  }
  resume.onclick = () => {
   if (phase !== 'paused') return;
   const eye = sample(time, 'eye');
   const here = city.scene();
   if (camera.position.distanceTo(new THREE.Vector3().fromArray(eye)) < 1 && here.date === given?.date && !still) {
-   season(leg);
    take();
   } else
    void behindVeil(() => {
@@ -255,14 +296,10 @@ export function cityFlight(city: City) {
    if (!held && !still) {
     pace = Math.min(1, pace + dt / 0.9);
     time = Math.min(bird.seconds, time + dt * pace);
-    const next = legs[leg + 1];
-    // The veil closes just before the season's own moment in the film.
-    if (next && time >= next.start - 0.47 && !veil.classList.contains('on'))
-     void behindVeil(() => {
-      time = next.start;
-      season(leg + 1);
-     });
-    if (leg === 3) {
+    changing -= dt;
+    if (legs[leg + 1] && time >= legs[leg + 1].start) season(leg + 1, true);
+    if (Math.floor(time) !== second) lookAhead();
+    if (leg === 3 && changing <= 0) {
      const hour = sample(time, 'air')[2];
      if (hour - shownHour > 0.1) {
       shownHour = hour;

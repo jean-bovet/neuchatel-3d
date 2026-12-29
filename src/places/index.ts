@@ -98,24 +98,26 @@ function nearbyPlaces(
    .slice(0, 6);
  }
  // A guided flight never stops for the streets to arrive. It names the part it
- // flies next and waits, out of sight, for the places along it.
+ // flies next, and the places along it stand before it gets there.
  let along: Route['ahead'],
   cast: {id: string; distance: number}[] = [];
  function routed() {
   if (route && along !== route.ahead) {
    along = route.ahead;
+   // The ones it reaches first come first.
    cast = candidates
     .map(({id, target: [u, h, v]}) => ({
      id,
-     distance: Math.min(...(along ?? []).map(p => Math.hypot(p.x - u, p.y - h, p.z - v)))
+     distance: (along ?? []).findIndex(p => Math.hypot(p.x - u, p.y - h, p.z - v) < 120)
     }))
-    .filter(p => p.distance < 120)
+    .filter(p => p.distance >= 0)
     .sort((a, b) => a.distance - b.distance)
     .slice(0, 6);
   }
   return along && cast;
  }
- let queued = 0;
+ let queued = 0,
+  built = 0;
  let fittings: Group | undefined;
  let cached: {group: Group; fine: Group} | undefined,
   expiry = 0;
@@ -195,6 +197,9 @@ function nearbyPlaces(
    return prepared !== null;
   });
   if (!next) return;
+  // In flight, one at a time: each costs a late frame.
+  if (fixed && !route!.hurry && performance.now() - built < 700) return;
+  built = performance.now();
   // Give the browser a chance to present each frame between generators.
   queued = requestAnimationFrame(() => {
    queued = 0;
@@ -233,7 +238,7 @@ function nearbyPlaces(
 }
 
 // The part of a guided flight that comes next, and whether its places stand.
-export type Route = {ahead?: {x: number; y: number; z: number}[]; ready: boolean};
+export type Route = {ahead?: {x: number; y: number; z: number}[]; ready: boolean; hurry: boolean};
 
 export function createPlaces(
  g: Geography,

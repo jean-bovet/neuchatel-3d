@@ -135,7 +135,7 @@ const layers: Record<string, THREE.Object3D> = {water};
 let geography: Geography;
 let ready = false;
 // The streets the bird's flight passes next (app/cityFlight.ts).
-const route: Route = {ready: true};
+const route: Route = {ready: true, hurry: true};
 const pipeline = createRenderPipeline(renderer, scene, camera, {
  excludeFromAO: () => [
   water,
@@ -162,7 +162,7 @@ const postalTime = postalClock();
 const stationTime = stationClock();
 const towerClocks = [...basilicaClocks(), diesseClock(), cellarClock()];
 const sunButton = sunToggle(timeInput);
-const {updateSun, updateShadowExtent} = createDaylight({
+const {updateSun, updateShadowExtent, turnTo, turning} = createDaylight({
  scene,
  renderer,
  pipeline,
@@ -967,8 +967,17 @@ async function flyCity() {
     weather.value = scene.weather;
     updateSun(settled);
    },
-   prepare(ahead) {
+   turn(scene, seconds) {
+    const from = dateInput.value;
+    dateInput.value = scene.date;
+    timeInput.value = String(scene.hour);
+    weather.value = scene.weather;
+    turnTo(from, seconds);
+    wake();
+   },
+   prepare(ahead, hurry = false) {
     route.ahead = ahead;
+    route.hurry = hurry;
     route.ready = !phone || !ahead;
    },
    prepared: () => route.ready,
@@ -1321,6 +1330,7 @@ function animate(now: number) {
  }
  if (tourInput.checked) tour.pose(now);
  bird?.update(dt);
+ if (turning(dt)) wake();
  // The map's own moves are constrained as they happen. Flight moves here.
  // Ease down to eye height without the orbit camera's extra ground clearance.
  const lift = street

@@ -70,6 +70,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  'Old town': ['Vieille ville', 'Altstadt', 'Città vecchia'],
  Port: ['Port', 'Hafen', 'Porto'],
  'Fly over the city': ['Survoler la ville', 'Über die Stadt fliegen', 'Sorvola la città'],
+ 'Preparing the flight': ['Préparation du vol', 'Flug wird vorbereitet', 'Preparazione del volo'],
  'Continue the flight': ['Reprendre le vol', 'Weiterfliegen', 'Continua il volo'],
  End: ['Terminer', 'Beenden', 'Termina'],
  'Touch the city to look around': [
