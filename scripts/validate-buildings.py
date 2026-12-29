@@ -1,4 +1,6 @@
 """Validate packaged building buffers and sample source-geometry fidelity."""
+import argparse
+from download.raw_cache import cache_dir
 import array
 import json
 import math
@@ -6,6 +8,12 @@ from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
+
+from roof_audit import audit
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--packaged-only', action='store_true', help='skip the private CityGML comparison')
+args = parser.parse_args()
 
 manifest = json.loads(Path('public/data/buildings-manifest.json').read_text())
 binary = Path('public/data/buildings.bin').read_bytes()
@@ -54,12 +62,17 @@ sections.sort()
 assert all(a[1] <= b[0] for a, b in zip(sections, sections[1:]))
 assert sections[-1][1] == len(binary)
 
+audit(manifest, decoded)
+if args.packaged_only:
+    print('Packaged checks complete. Source comparison skipped.')
+    sys.exit(0)
+
 # Independently reconstruct LV95 coordinates from packaged vertices and compare
 # against first 24 source polygons in each measured surface class. This catches
 # axis swaps, sign errors, wrong origin, ordering and serialization mistakes.
 ns = {'g': 'http://www.opengis.net/gml', 'b': 'http://www.opengis.net/citygml/building/2.0'}
 samples = {'walls': [], 'roofs': []}
-with zipfile.ZipFile('data/raw/buildings-1164-21.citygml.zip') as archive:
+with zipfile.ZipFile(cache_dir()/'buildings-1164-21.citygml.zip') as archive:
     with archive.open(archive.namelist()[0]) as stream:
         for _, element in ET.iterparse(stream, events=['end']):
             name = {'{%s}WallSurface' % ns['b']: 'walls', '{%s}RoofSurface' % ns['b']: 'roofs'}.get(element.tag)

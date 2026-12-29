@@ -23,7 +23,7 @@ export function registerLamp(x: number, z: number) {
   for (let i = Math.max(0, Math.floor(u) - 13); i <= Math.min(w - 1, u + 13); i++) {
    const r = (j - v) ** 2 + (i - u) ** 2,
     n = (j * w + i) * 2;
-   const falloff = Math.max(0, 1 - r / 147) ** 2 / (1 + r * 0.072);
+   const falloff = Math.max(0, 1 - r / 167) ** 2 / (1 + r * 0.054);
    bytes[n] = Math.max(bytes[n], Math.round(255 * falloff));
    const streak = Math.exp(-((i - u) ** 2 / 6.25 + (j - v) ** 2 / 275));
    bytes[n + 1] = Math.max(bytes[n + 1], Math.round(streak * 255));
@@ -31,18 +31,20 @@ export function registerLamp(x: number, z: number) {
  }
  field.needsUpdate = true;
 }
-export function litGround(material: T.MeshStandardMaterial) {
+export function litGround(material: T.MeshStandardMaterial, surface: 'wall' | 'person' | 'ground' = 'ground') {
  const original = material.onBeforeCompile.bind(material);
  material.onBeforeCompile = (shader, renderer) => {
   original(shader, renderer);
   Object.assign(shader.uniforms, {streetField: {value: field}, streetNight: lampsOn});
+  // At projection time mvPosition includes the pose and instance matrix.
+  const pos = surface === 'person' ? '(cameraPosition+mvPosition.xyz*mat3(viewMatrix))' : 'transformed';
   shader.vertexShader =
    'varying vec2 streetUV;\n' +
    shader.vertexShader.replace(
-    '#include <begin_vertex>',
+    '#include <project_vertex>',
     `
-    #include <begin_vertex>
-    streetUV=(transformed.xz+${offset})/${uvScale};
+    #include <project_vertex>
+    streetUV=(${pos}.xz+${offset})/${uvScale};
   `
    );
   shader.fragmentShader =
@@ -53,8 +55,8 @@ export function litGround(material: T.MeshStandardMaterial) {
     #include <emissivemap_fragment>
     if(streetNight>0. && all(greaterThan(streetUV,vec2(0.))) && all(lessThan(streetUV,vec2(1.)))){
       float pool=texture2D(streetField,streetUV).r;
-      vec3 lamp=mix(vec3(.94,.445,.146),vec3(1.,.724,.393),pool);
-      totalEmissiveRadiance+=streetNight*pool*lamp*(.145+diffuseColor.rgb);
+      vec3 lamp=mix(vec3(.97,.486,.182),vec3(1.,.71,.405),pool);
+      totalEmissiveRadiance+=streetNight*pool*lamp*${surface === 'person' ? 'diffuseColor.rgb*(.39+.51*max(0.,inverseTransformDirection(normal,viewMatrix).y))' : surface === 'wall' ? 'diffuseColor.rgb*.77*(1.-smoothstep(2.,9.,vCityPos.y-vBuilding.x))' : '(.105+diffuseColor.rgb)'};
     }
   `
    );
@@ -67,11 +69,11 @@ export function lightWater(m: T.ShaderMaterial) {
   m.fragmentShader.replace(
    'float haze=',
    `
-  vec2 lightUV=(p+${offset}+slope*59.)/${uvScale};
+  vec2 lightUV=(p+${offset}+slope*44.)/${uvScale};
   if(streetNight>0. && all(greaterThan(lightUV,vec2(0.))) && all(lessThan(lightUV,vec2(1.)))){
    float streak=texture2D(streetField,lightUV).g;
    float broken=mix(.28,1.28,smoothstep(.008,.062,abs(bend.x)));
-   col+=vec3(1.,.557,.193)*streetNight*streak*broken*(.28+.72*fresnel);
+   col+=vec3(1.,.557,.193)*streetNight*streak*broken*(.36+.79*fresnel);
   }
   float haze=`
   );

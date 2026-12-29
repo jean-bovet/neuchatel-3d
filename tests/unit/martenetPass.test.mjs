@@ -47,18 +47,26 @@ before(async () => {
  });
  const load = name => server.ssrLoadModule('/src/' + name + '.ts');
  pass = await load('roads/martenetPass');
- const {indexGrades} = await load('ground/streetGrades');
+ const {indexGrades, refineCell} = await load('ground/streetGrades');
  const {groundCuts} = await load('ground/groundCuts');
  const {CameraGround} = await load('ground/cameraGround');
  const {cutPositions} = await load('roads/rail');
  const {outerHeight} = await load('data/geography');
+ const {gradeSerrieres, serrieresTunnel} = await load('roads/serrieresTunnel');
+ const {gradeJeanrenaud, jeanrenaudCells} = await load('roads/jeanrenaud');
  indexGrades(g.roads);
+ jeanrenaudCells(refineCell);
  // The drawn ground, graded along the paths as in the city.
  ground = new CameraGround();
  for (const c of groundCuts(g)) {
   if (c.minX > -1780 || c.minX + c.width < -1940 || c.minZ > 1110 || c.minZ + c.depth < 990) continue;
-  ground.add(c, cutPositions(c, {height: (x, z) => outerHeight(g, x, z, true)}));
+  const points = cutPositions(c, {height: (x, z) => outerHeight(g, x, z, true)});
+  if (c.open && c.minZ >= 990 && c.minX < -1850) gradeSerrieres(points);
+  if (c.open && c.minZ === 990 && c.minX <= -1850) gradeJeanrenaud(points);
+  ground.add(c, points);
  }
+ // Its two bores, for the camera rule and the clearance of the wall above.
+ serrieresTunnel(g, ground, () => {});
  // The real roofs too: the camera rule looks for walls among them.
  const {RoofMap} = await load('ground/roofMap');
  const {offset, count} = JSON.parse(readFileSync('public/data/buildings-manifest.json', 'utf8')).meshes.roofs.positions,
@@ -186,6 +194,111 @@ test('the park, its paths and the tram keep their own ground', () => {
   ground.constrain(p, true);
   assert.ok(p.y > 9.2, String(p.y));
  }
+});
+
+// Ground heights every half metre along a way.
+function profile(id) {
+ const points = way(id),
+  heights = [];
+ let along = 0;
+ for (let i = 1; i < points.length; i++) {
+  const line = frame(points[i - 1], points[i]);
+  for (let s = 0; s < line.l; s += 0.5) heights.push([along + s, ground.height(...line.at(s))]);
+  along += line.l;
+ }
+ return d => heights.find(([s]) => s >= d)[1];
+}
+
+test('the paths above the A5 portal follow the survey', () => {
+ const at = profile(464078814);
+ // swissALTI3D, metres above the local origin, up to the steps.
+ for (const [d, survey] of [
+  [80.5, 9.1],
+  [88.3, 9.6],
+  [97.9, 10.1],
+  [105.5, 10.3],
+  [109.4, 10.3],
+  [113.2, 10.3]
+ ])
+  assert.ok(Math.abs(at(d) - survey) < 0.2, `${at(d)} at ${d} m`);
+ // It dropped at 45% beside the steps.
+ for (let d = 76; d < 124; d++) assert.ok(Math.abs(at(d + 2) - at(d)) / 2 < 0.12, `slope at ${d} m`);
+ // Both dipped up to 2.8 m below the survey on either side of their join.
+ assert.ok(at(120) > 10.2 && Math.abs(at(126) - 10.5) < 0.15, `join at ${at(126)}`);
+ const on = profile(1125456843);
+ for (const [d, survey] of [
+  [0, 10.5],
+  [6, 10.8],
+  [12, 11.2],
+  [18.5, 11.6],
+  [25.5, 12],
+  [32, 12.3],
+  [40, 12.7]
+ ])
+  assert.ok(Math.abs(on(d) - survey) < 0.2, `${on(d)} at ${d} m`);
+ for (let d = 0; d < 44; d++) assert.ok(Math.abs(on(d + 2) - on(d)) / 2 < 0.1, `slope at ${d} m`);
+ // The ground meets the top of the wall, level with the path.
+ for (let z = 1010; z <= 1032; z++) {
+  const h = ground.height(-1858.58, z);
+  assert.ok(Math.abs(h - 11.65 + (z - 1010) / 20) < 0.1, `crest of ${h} at ${z}`);
+ }
+});
+
+test('one wall holds the paths above the A5 portal, clear of the road, the tram and the passage', async () => {
+ const {serrieresWall, serrieresFloor} = await server.ssrLoadModule('/src/roads/serrieresTunnel.ts');
+ const faces = [];
+ serrieresWall(ground, (...corners) => faces.push(corners.slice(0, 4)));
+ const normal = ([a, b, c]) => {
+  const e = b.map((v, i) => v - a[i]),
+   f = c.map((v, i) => v - a[i]);
+  return [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+ };
+ const wall = faces.filter(f => Math.abs(normal(f)[1]) < 1e-6),
+  triangles = faces.flatMap(([a, b, c, d]) => [
+   [a, b, c],
+   [a, c, d]
+  ]);
+ // Contact shading only sees the front: grass and coping up, wall outwards.
+ for (const f of faces) {
+  const [x, y, z] = normal(f);
+  assert.ok(wall.includes(f) ? x > 2 || Math.abs(z) > 5 : y > 0, `${x},${y},${z}`);
+ }
+ // No ground shows through the grass, nor a gap below it.
+ const [from, to] = way(464078814).slice(-2),
+  line = frame(from, to);
+ for (let s = 5; s < 17; s += 0.5)
+  for (const w of [2.2, 3, 4, 5]) {
+   const [x, z] = line.at(s, w),
+    top = hits(triangles, [x, 30, z], [x, 0, z])[0]?.[1][1];
+   assert.ok(top > ground.height(x, z) - 0.09, `ground through at ${s}, ${w}`);
+  }
+ // The path itself stays bare.
+ for (let s = 0; s < line.l; s += 0.5)
+  for (const w of [-0.9, 0, 0.9]) {
+   const [x, z] = line.at(s, w);
+   assert.equal(hits(triangles, [x, 30, z], [x, 0, z]).length, 0, `path covered at ${s}`);
+  }
+ // Carriageways and tracks in the open. The covered ones lie inside a lining.
+ const open = [
+  ...g.roads.filter(r => /motorway|trunk|primary/.test(r.kind) && !r.tunnel).map(r => [r.points, 4]),
+  ...g.railFeatures.filter(r => !r.tunnel).map(r => [r.points, 2])
+ ];
+ for (const [, p, q] of wall)
+  for (let k = 0; k <= 10; k++) {
+   const [x, y, z] = p.map((v, i) => v + ((q[i] - v) * k) / 10);
+   assert.equal(serrieresFloor(x, y, z), undefined);
+   // The passage has a second skin 2.72 m from its axis, up to 7.6 m.
+   assert.ok(Math.abs(pass.martenetRun.local(x, z)[1]) > 2.72 || y > 7.6, `wall in the passage at ${x},${y},${z}`);
+   // Its foot stands in the bank, or on the lintels of the two openings.
+   assert.ok(y < ground.height(x, z) || (x < -1858.5 && Math.abs(y - 7.1) < 0.01), `open foot at ${x},${z}`);
+   if (x > -1858.5)
+    for (const [points, clear] of open)
+     for (let i = 1; i < points.length; i++) {
+      const [[a, b], [c, d]] = [points[i - 1], points[i]],
+       t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));
+      assert.ok(Math.hypot(x - a - t * (c - a), z - b - t * (d - b)) > clear, `wall at ${x},${z}`);
+     }
+  }
 });
 
 test('the lining and its second skin face the walker', () => {

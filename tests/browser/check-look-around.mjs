@@ -63,8 +63,8 @@ try {
    assert.equal(await page.evaluate(() => neuchatel.camera.near), 0.1);
   }
   async function copy() {
-   await page.click('#browse-places');
-   await page.click('.share-view button[aria-live]');
+   await page.click('#photo');
+   await page.click('#copy-link');
    await page.keyboard.press('Escape');
    return page.evaluate(() => window.link);
   }
@@ -91,6 +91,9 @@ try {
    assert.equal(await page.evaluate(() => neuchatel.camera.fov), 45);
   }
   if (locale === 'en') {
+   // Far above the city there is no street to stand in: no binoculars.
+   await page.evaluate(() => neuchatel.goTo('lake'));
+   await look.waitFor({state: 'hidden'});
    await page.evaluate(() => neuchatel.goTo('marche'));
    await page.waitForTimeout(2500);
    await page.click('#look-around');

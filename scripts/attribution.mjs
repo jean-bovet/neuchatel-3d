@@ -26,8 +26,14 @@ for (const [root, pattern] of [
   if (!pattern.test(name)) continue;
   const path = root + '/' + name;
   // The diagnostics panel, its timing controls, the welcome note and the
-  // feedback form contain no map inputs.
-  if (root === 'src' && /^app\/(performance|firstDraw|switches|welcome|feedback)\.ts$/.test(name)) continue;
+  // feedback form, visibility and sun controls and settings tabs contain no map inputs.
+  if (
+   root === 'src' &&
+   /^app\/(performance|firstDraw|switches|hideControls|sunToggle|settingsTabs|welcome|feedback)\.ts$/.test(name)
+  )
+   continue;
+  // Generic procedural surface shader, independent of map data.
+  if (root === 'src' && name === 'rendering/patina.ts') continue;
   // Rig angles and GPU instancing contain no mapped coordinates.
   if (root === 'src' && /^moving\/(residentPoses|residentRig|crowdBatch)\.ts$/.test(name)) continue;
   if (/\.(png|bin)$/.test(name)) {
@@ -45,7 +51,7 @@ writeFileSync(
  'public/map-source.json',
  JSON.stringify({
   attribution:
-   '© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including swissSURFACE3D 2025 for city trees. See notices for scope.',
+   '© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including swissTLM3D 2026-02 for covered road heights, SWISSIMAGE 2023 for roof colours, swissBATHY3D 2020 for the lake bed and swissSURFACE3D 2025 for city trees and the Chaumont funicular. Source: FOEN / BAFU, Forest mix rate NFI. See notices for scope.',
   notices: read('public/NOTICES.txt'),
   files: inputs
  })

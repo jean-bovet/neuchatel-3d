@@ -1,4 +1,5 @@
 """Check pedestrian polygons against their original local OSM geometry/tags."""
+from download.raw_cache import cache_dir
 import json
 from pathlib import Path
 from pyproj import Transformer
@@ -6,7 +7,7 @@ from shapely.geometry import Polygon
 
 ROOT=Path(__file__).resolve().parents[1]
 d=json.loads((ROOT/'public/data/historic-surfaces.json').read_text())
-raw=json.loads((ROOT/'data/raw'/d['sourceCache']).read_text())
+raw=json.loads((cache_dir()/d['sourceCache']).read_text())
 source={e['id']:e for e in raw['elements'] if e['type']=='way'}
 project=Transformer.from_crs(4326,2056,always_xy=True)
 assert d['origin']==[2561200,1204500,429] and d['license']=='ODbL-1.0'

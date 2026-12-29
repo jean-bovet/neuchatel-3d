@@ -79,7 +79,7 @@ try {
   await page.locator('#quality').selectOption('high', {force: true});
   await rest();
   await check('Reflection resize');
-  await page.locator('#quality').selectOption(phone ? 'low' : 'balanced', {force: true});
+  await page.locator('#quality').selectOption('balanced', {force: true});
   await rest();
   await check('Default quality');
   // Leaving Gare evicts local details on touch devices.

@@ -100,7 +100,7 @@ function stair(k: Kit, [x, z]: XY, [u, v]: XY) {
 function planting(k: Kit, trees: XY[]) {
  for (const [x, z] of trees) {
   const y = k.height(x, z);
-  k.trees.push([x, z, 1.7 + k.random() * 0.7]);
+  k.tree(x, z, 1.7, 0.7);
   k.post([x, y - 0.15, z], 1.66, 1.66, 0.72, stone, 12);
   k.post([x, y + 0.21, z], 1.48, 1.48, 0.09, 0x77914c, 12);
  }

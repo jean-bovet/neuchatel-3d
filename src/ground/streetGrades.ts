@@ -1,4 +1,5 @@
 import type {Geography, TerrainGrid} from '../data/geography';
+import {trackGrade} from '../moving/funicularRoute.ts';
 
 // The outer 20 m grid tilts streets on a slope and can miss their level by
 // metres. A road with a grade holds surveyed heights in one or more runs: the
@@ -6,6 +7,18 @@ import type {Geography, TerrainGrid} from '../data/geography';
 // decimetres, then the step to each next one, ten metres on.
 type Run = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 const fade = 3.4;
+// The gardens above Chemin-Vieux meet the lane at its level, 3 m over Rue
+// Martenet. No mapped way runs along them. The lane itself stands on the wall.
+const terrace = {
+ kind: 'path',
+ points: [
+  [-1626.6, 755.8],
+  [-1597.6, 722.9],
+  [-1587.4, 712.6]
+ ],
+ shelf: 1.8,
+ grade: [[0, 224, 0, 0, 0, -2, -7, -3]]
+};
 let cells: Record<number, number[]> = {}; // Nine numbers for each leg in reach.
 // Squares that hold a level strip under a metre wide, the top of a wall.
 const walled = new Set<number>();
@@ -19,7 +32,7 @@ export function indexGrades(roads: Geography['roads']) {
  walled.clear();
  // A copy of the map saved by an earlier version holds a single run.
  let chain = 0;
- for (const {points, grade = [], kind, shelf} of roads) {
+ for (const {points, grade = [], kind, shelf} of [...roads, trackGrade, terrace]) {
   let run = 0;
   for (const [start, ...steps] of typeof grade[0] === 'number' ? [grade as unknown as number[]] : grade) {
    let h = 0;
@@ -62,7 +75,7 @@ export function indexGrades(roads: Geography['roads']) {
     // Every square the street can reshape, tested once a metre.
     const [west, north] = corner(gradeCell(Math.min(x, u) - reach, Math.min(z, v) - reach));
     for (let c = west; c < Math.max(x, u) + reach; c += 20)
-     for (let d = north; d < Math.max(z, v) + reach; d += 20) {
+     for (let d = Math.max(north, -2490); d < Math.max(z, v) + reach; d += 20) {
       for (let t = 0; t <= 1; t += 0.1)
        if (
         Math.max(c - x - t * dx, 0, x + t * dx - c - 20) ** 2 + Math.max(d - z - t * dz, 0, z + t * dz - d - 20) ** 2 <

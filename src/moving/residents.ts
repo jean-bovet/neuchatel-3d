@@ -1,13 +1,16 @@
-import {models, person, wardrobe} from './residentRig';
-export {models, person};
+import {models, person, casting, plant} from './residentRig';
+export {models, person, casting, plant};
 import type {crowdBatch} from './crowdBatch';
-import {perform} from './residentPoses';
+export {stride, stumble, sit, itinerary};
+import {perform, stride, stumble, sit, itinerary} from './residentPoses';
 import {bathing} from './lakeSwimmers';
 import {network, obstacles, conversations, seyonPath} from './pedestrianNetwork';
 import * as T from 'three';
 import {sampleHeight, type Geography} from '../data/geography';
 import {jeanrenaudCover} from '../roads/jeanrenaud';
+import {croixStreet} from '../places/croixLevels';
 import {martenetOpen} from '../roads/martenetPass';
+import {walkFloor} from '../roads/raisedWalks';
 import {seyonPots, seyonWalls} from '../places/seyon-place';
 
 type Point = [number, number];
@@ -118,136 +121,16 @@ export function route(i: number) {
  return curve;
 }
 
-// Insert one stop on short walks and several on longer ones. Route time
-// stays continuous across each stop and the hidden interval at the door.
-export function itinerary(duration: number, i: number, returnTrip = false) {
- const stops = Math.max(1, Math.floor(duration / 30)),
-  hold = 3.2 + (i % 5) * 0.34;
- const segment = duration / stops,
-  period = segment + hold,
-  total = period * stops;
- const start = segment * (0.32 + (0.36 * ((i * 17) % 29)) / 28);
- return (time: number) => {
-  const cycle = Math.floor(time / (total + 5 + (i % 9)));
-  const t = time - cycle * (total + 5 + (i % 9));
-  if (t >= total) {
-   if (!returnTrip) return;
-   return {
-    u: 1,
-    blend: 1,
-    gesture: -1,
-    rest: 0,
-    cycle,
-    pivot: T.MathUtils.smoothstep(t - total, 0.35, 2.1),
-    action: -1
-   };
-  }
-  const n = Math.floor(t / period),
-   local = t - n * period - start;
-  const rest = T.MathUtils.clamp(local, 0, hold);
-  const blend = T.MathUtils.smoothstep(Math.min(rest, hold - rest), 0, 0.84);
-  const gesture = (i % 6 === 0 || i % 6 === 4) && (n + cycle) % 2 === 0 ? 0 : [1, 2, 4, 5][(i + n + cycle) % 4];
-  // Ease into each stop without changing the route length or schedule.
-  const ease = 0.61;
-  const before = Math.max(0, ease + Math.min(local, 0));
-  const after = Math.max(0, ease - Math.max(0, local - hold));
-  const correction = local < 0 ? (-before * before) / (2 * ease) : local > hold ? (after * after) / (2 * ease) : 0;
-  const d = t - n * hold - rest + correction;
-  // Familiar habits alternate with occasional incidental gestures.
-  const habits = [29, 45, 23, 43, 44, 31, 18, 32, 19, 42, 30, 24];
-  const action =
-   (i + n + cycle) % 5 === 0 ? -1 : (n + cycle) % 3 === 1 ? habits[i % 12] : (i * 13 + n * 7 + cycle * 11) % 48;
-  return {u: d / duration, blend, gesture, rest, cycle, pivot: 0, action};
- };
-}
-
-export function stride(
- actor: ReturnType<typeof person>,
- distance: number,
- speed: number,
- i: number,
- blend = 0,
- gesture = 1,
- rest = 0,
- look = 0,
- talk = 0,
- pace = 1
-) {
- const {joints: b, height} = actor;
- const phase = (distance / ((1.24 + (0.1 * (i % 7)) / 6) * height)) * Math.PI * 2,
-  walk = pace * (gesture === 3 ? 1 : 1 - blend),
-  step = Math.sin(phase) * walk;
- const sway = Math.cos(phase) * walk,
-  weightShift = Math.sin(i * 17) * blend;
- const search = gesture === 0 ? blend : 0,
-  wave = gesture === 3 ? blend : 0;
- const wrist = gesture === 4 ? blend : 0,
-  stretch = gesture === 5 ? blend : 0;
- const glance = gesture === 2 ? blend : 0,
-  sky = gesture === 1 ? blend : 0;
- b[0].rotation.set(
-  0.042 + 0.13 * search + 0.009 * Math.sin(phase * 2) * walk,
-  0.085 * step + 0.23 * glance,
-  0.031 * sway + 0.041 * weightShift + 0.018 * talk
- );
- b[1].rotation.set(
-  -0.025 + 0.54 * search - 0.49 * sky + 0.4 * wrist + 0.065 * talk,
-  0.17 * Math.sin(distance * 0.49 + i) * walk -
-   0.06 * step +
-   look +
-   0.64 * glance +
-   0.23 * search +
-   0.17 * wave +
-   0.18 * sky * Math.sin(rest),
-  -0.08 * sky - 0.016 * sway - 0.03 * weightShift
- );
- for (const side of [0, 1]) {
-  const hip = 2 + side * 5,
-   sign = side ? -1 : 1;
-  const swing = sign * (step + 0.055 * Math.sin(phase * 2) * walk),
-   knee = (0.085 + 0.74 * Math.max(0, sign * Math.cos(phase)) ** 2) * walk;
-  const angle = 0.305 * speed * swing;
-  b[hip].rotation.set(-angle - knee * 0.52 - 0.13 * search - 0.017, 0, -0.022 * sway - 0.032 * weightShift);
-  b[hip + 1].rotation.x = knee;
-  b[hip + 2].rotation.x = angle - knee * 0.3 + 0.12 * Math.min(0, swing) * walk;
-  const accent = side ? talk : 0;
-  const reach = side ? 0 : search,
-   raise = side ? wave : 0;
-  b[hip + 3].rotation.set(
-   angle * 0.74 + 0.06 * sign * sway - 0.23 * reach - 0.68 * raise - 0.46 * wrist - 0.21 * accent - 0.32 * stretch,
-   0,
-   0.24 * reach -
-    0.94 * raise +
-    sign * (0.74 * stretch + 0.23 * accent + 0.025 * Math.abs(swing)) +
-    (actor.bag?.name === 'Tote' && !side ? 0.22 : 0)
-  );
-  b[hip + 4].rotation.set(
-   -0.14 -
-    0.13 * Math.max(0, -swing) -
-    0.055 * (i % 4) -
-    (0.46 + 0.14 * Math.sin(rest * 5)) * reach -
-    1.73 * raise -
-    1.02 * wrist -
-    0.72 * accent -
-    0.45 * stretch,
-   0,
-   -0.62 * reach - 0.67 * sign * wrist + 0.32 * raise * Math.sin(rest * 5)
-  );
- }
-}
-
 // Keep only triangle offsets for the wider network. Query the containing
 // eight-metre tile when a walker first enters a new metre of pavement.
-function roadTiles(roads: T.Object3D) {
+function roadTiles(geo: T.BufferGeometry) {
  const tiles = new Map<number, number[]>();
- const geo = (roads as T.Mesh).geometry;
- if (!geo?.attributes.edgeMetres || !geo.index) return;
  const p = geo.attributes.position,
   index = geo.index;
- for (let i = 0; i < index.count; i += 3) {
-  const a = index.getX(i),
-   b = index.getX(i + 1),
-   c = index.getX(i + 2);
+ for (let i = 0; i < (index?.count ?? p.count); i += 3) {
+  const a = index?.getX(i) ?? i,
+   b = index?.getX(i + 1) ?? i + 1,
+   c = index?.getX(i + 2) ?? i + 2;
   const x = p.getX(a),
    u = p.getX(b),
    v = p.getX(c),
@@ -263,97 +146,68 @@ function roadTiles(roads: T.Object3D) {
  }
  return (x: number, z: number) => {
   const list = tiles.get(Math.floor(x / 8) + 4096 * Math.floor(z / 8));
+  if (!list) return;
   const faces = [];
-  if (list)
-   for (const j of list) {
-    const a = index.getX(j),
-     b = index.getX(j + 1),
-     c = index.getX(j + 2);
-    const X = p.getX(a),
-     Z = p.getZ(a),
-     y = p.getY(a);
-    const dx = p.getX(b) - X,
-     dz = p.getZ(b) - Z,
-     ex = p.getX(c) - X,
-     ez = p.getZ(c) - Z;
-    if (
-     X + Math.max(0, dx, ex) < x ||
-     X + Math.min(0, dx, ex) > x + 1 ||
-     Z + Math.max(0, dz, ez) < z ||
-     Z + Math.min(0, dz, ez) > z + 1
-    )
-     continue;
-    const det = dx * ez - ex * dz;
-    if (Math.abs(det) > 1e-8)
-     faces.push({
-      x: X,
-      z: Z,
-      y,
-      ux: ez / det,
-      uz: -ex / det,
-      vx: -dz / det,
-      vz: dx / det,
-      dy: p.getY(b) - y,
-      ey: p.getY(c) - y
-     });
-   }
+  for (const j of list) {
+   const a = index?.getX(j) ?? j,
+    b = index?.getX(j + 1) ?? j + 1,
+    c = index?.getX(j + 2) ?? j + 2;
+   const X = p.getX(a),
+    Z = p.getZ(a),
+    y = p.getY(a);
+   const dx = p.getX(b) - X,
+    dz = p.getZ(b) - Z,
+    ex = p.getX(c) - X,
+    ez = p.getZ(c) - Z;
+   if (
+    X + Math.max(0, dx, ex) < x ||
+    X + Math.min(0, dx, ex) > x + 1 ||
+    Z + Math.max(0, dz, ez) < z ||
+    Z + Math.min(0, dz, ez) > z + 1
+   )
+    continue;
+   const det = dx * ez - ex * dz;
+   if (Math.abs(det) > 1e-8)
+    faces.push({
+     x: X,
+     z: Z,
+     y,
+     ux: ez / det,
+     uz: -ex / det,
+     vx: -dz / det,
+     vz: dx / det,
+     dy: p.getY(b) - y,
+     ey: p.getY(c) - y
+    });
+  }
   return faces;
  };
 }
 
 // Index actual paving triangles once, including raised drains and doorsteps.
 // Heights are evaluated on their planes rather than interpolated across steps.
-export function pavingHeight(g: Geography, roads: T.Object3D) {
+export function pavingHeight(g: Geography, roads: T.Object3D, support?: (x: number, z: number) => number) {
  type Plane = {x: number; z: number; y: number; ux: number; uz: number; vx: number; vz: number; dy: number; ey: number};
- const cells = new Map<number, Plane[]>(),
-  cell = (x: number, z: number) => Math.floor(x) + 16384 * Math.floor(z);
- const tiles = roadTiles(roads),
+ const cell = (x: number, z: number) => Math.floor(x) + 16384 * Math.floor(z);
+ const tiles: ReturnType<typeof roadTiles>[] = [],
   recent = new Map<number, Plane[]>();
  roads.traverse(o => {
-  if (!(o instanceof T.Mesh) || !/^(seyon|moulins|tresor|croix|puryest) paving solid$/.test(o.name)) return;
-  const p = o.geometry.attributes.position,
-   index = o.geometry.index;
-  for (let j = 0; j < (index?.count ?? p.count); j += 3) {
-   const a = index ? index.getX(j) : j,
-    b = index ? index.getX(j + 1) : j + 1,
-    c = index ? index.getX(j + 2) : j + 2;
-   const x = p.getX(a),
-    z = p.getZ(a),
-    y = p.getY(a);
-   const dx = p.getX(b) - x,
-    dz = p.getZ(b) - z,
-    ex = p.getX(c) - x,
-    ez = p.getZ(c) - z;
-   const det = dx * ez - ex * dz;
-   if (Math.abs(det) < 1e-8) continue;
-   const plane = {
-    x,
-    z,
-    y,
-    ux: ez / det,
-    uz: -ex / det,
-    vx: -dz / det,
-    vz: dx / det,
-    dy: p.getY(b) - y,
-    ey: p.getY(c) - y
-   };
-   for (let u = Math.floor(x + Math.min(0, dx, ex)); u <= x + Math.max(0, dx, ex); u++)
-    for (let v = Math.floor(z + Math.min(0, dz, ez)); v <= z + Math.max(0, dz, ez); v++) {
-     const key = cell(u, v);
-     if (!cells.has(key)) cells.set(key, []);
-     cells.get(key)!.push(plane);
-    }
-  }
+  if (o instanceof T.Mesh && (o.geometry.attributes.edgeMetres || / paving (solid|asphalt)$/.test(o.name)))
+   tiles.push(roadTiles(o.geometry));
  });
  return (x: number, z: number) => {
-  const base = martenetOpen(x, z) ?? jeanrenaudCover(x, z, sampleHeight(g, x, z, true));
-  let top = base + 0.081;
+  const street = croixStreet(x, z) ?? martenetOpen(x, z);
+  const base = street ?? jeanrenaudCover(x, z, walkFloor(x, z, sampleHeight(g, x, z, true)));
+  let top = support ? (street ?? jeanrenaudCover(x, z, walkFloor(x, z, support(x, z)))) : base + 0.081;
   const key = cell(x, z);
   let list = recent.get(key);
   if (!list) {
    if (recent.size > 4096) recent.clear();
-   list = cells.get(key) ?? [];
-   if (tiles) list = list.concat(tiles(Math.floor(x), Math.floor(z)));
+   list = [];
+   for (const tile of tiles) {
+    const f = tile(Math.floor(x), Math.floor(z));
+    if (f) list.push(...f);
+   }
    recent.set(key, list);
   }
   if (list)
@@ -367,27 +221,6 @@ export function pavingHeight(g: Geography, roads: T.Object3D) {
    }
   return top;
  };
-}
-
-const foot = new T.Vector3(),
- other = new T.Vector3();
-export function plant(actor: ReturnType<typeof person>, floor: (x: number, z: number) => number, falling = false) {
- const {mesh, pose, model} = actor;
- const {position, skinWeight, skinIndex} = model.geometry.attributes;
- mesh.updateMatrix();
- let y = -Infinity;
- const limit = falling ? floor(mesh.position.x, mesh.position.z) + 0.4 : Infinity;
- const samples = falling ? model.levels[0].ids : model.soles[actor.variants.indexOf(mesh.geometry)];
- for (const i of samples) {
-  foot.fromBufferAttribute(position, i);
-  other.copy(foot).applyMatrix4(pose[skinIndex.getY(i)]);
-  foot
-   .applyMatrix4(pose[skinIndex.getX(i)])
-   .lerp(other, 1 - skinWeight.getX(i))
-   .applyMatrix4(mesh.matrix);
-  if (y + foot.y < limit) y = Math.max(y, floor(foot.x, foot.z) - foot.y);
- }
- return y + 0.009;
 }
 
 // One northbound trip per two minutes of simulation time. The walker
@@ -410,32 +243,6 @@ export function encounter(time: number) {
   travel: 24 + approach * 1.2 + north,
   facing: Math.PI + (t < 0 ? 0.13 : 0) - 1.31 * Math.sin(Math.PI * sidestep) + 0.18 * ease(t, 5.5, 11)
  };
-}
-
-// A seated landing, a brief balance check and a two-stage rise. The pelvis
-// pitches independently of the thighs so the knees fold under the body.
-export function stumble(actor: ReturnType<typeof person>, t: number) {
- const b = actor.joints,
-  s = T.MathUtils.smoothstep;
- const seat = s(t, 0.12, 0.86) - s(t, 2.35, 3.8);
- const brace = s(t, -0.09, 0.28) - s(t, 0.52, 1.26);
- const push = s(t, 1.74, 2.65) - s(t, 2.7, 3.93);
- const shock = s(t, -0.12, 0.02) - s(t, 0.02, 0.24);
- const lean = 0.16 * shock - 0.57 * seat + 0.81 * push - 0.18 * brace;
- b[0].rotation.x += lean;
- // The leading toe meets the planter first, then recoils.
- const toe = s(t, -0.12, 0) - s(t, 0, 0.23);
- b[2].rotation.x -= 0.365 * toe;
- b[4].rotation.x += 0.31 * toe;
- b[1].rotation.x += 0.28 * seat + 0.24 * push - 0.16 * shock;
- for (const j of [2, 7]) {
-  const sign = j === 2 ? 1 : -1;
-  b[j].rotation.x += -lean - 1.81 * seat - 0.09 * push;
-  b[j + 1].rotation.x += (0.53 + 0.11 * sign) * seat + 1.23 * push;
-  b[j + 2].rotation.x += 0.67 * seat - 0.53 * push;
-  b[j + 3].rotation.set(-lean - 0.95 * brace + 0.65 * seat - 0.97 * push, 0, sign * (0.79 * brace + 0.23 * seat));
-  b[j + 4].rotation.x = -0.24 - 0.35 * push;
- }
 }
 
 type Track = ReturnType<typeof seyonPath>;
@@ -468,6 +275,7 @@ function walker(id: number, length: number, track?: Track, curve?: ReturnType<ty
   gait: 0,
   distance: 0,
   slot: -1,
+  seat: 0,
   group: -1,
   member: 0,
   wave: -10,
@@ -525,6 +333,25 @@ export function crowd(g: Geography, walls: Float32Array) {
  for (const t of network(g)) {
   const centre = t.minX < 550 && t.maxX > -550 && t.minZ < 250 && t.maxZ > -550;
   add(t, Math.ceil(t.length / (centre ? 28 : 68)));
+ }
+ // Reserve the standing footprint in front of a bench throughout the sit.
+ let index = 0;
+ for (const [x, z, u, v, seat] of g.furniture ?? []) {
+  if (!seat || index++ % 3) continue;
+  const p = walker(people.length, 1);
+  p.heading.set(z - v, 0, u - x).normalize();
+  p.point.set((x + u) / 2, 0, (z + v) / 2).addScaledVector(p.heading, 0.54);
+  if (
+   blocked(p.point.x + p.heading.x * 0.58, p.point.z + p.heading.z * 0.58) ||
+   people.some(q => q.group >= 0 && q.point.distanceToSquared(p.point) < 4)
+  )
+   continue;
+  p.seat = seat;
+  p.group = conversations.length;
+  p.member = 1;
+  p.blend = 1;
+  p.gesture = -1;
+  people.push(p);
  }
  const up = new T.Vector3(0, 1, 0);
  const ahead = new T.Vector3(),
@@ -649,6 +476,10 @@ export function crowd(g: Geography, walls: Float32Array) {
   const wanted = continuous ? Math.sign(p.side) * Math.max(0, Math.abs(p.side) - dt * 0.43) : 0;
   const sign = wanted < 0 ? -1 : 1;
   const yaw = Math.atan2(heading.x, heading.z);
+  // Test the lane ahead in half-stride increments. Keep the chosen side
+  // until the entire approach clears, then ease back towards the route.
+  const anticipate = continuous && !p.pivot && p.blend < 0.2 && p.pace > 0;
+  const reach = 1.25 + p.speed * 0.62;
   // First seek a gap ahead. Then turn into it, moving along the new
   // bearing. Brake rather than sliding sideways through a tight turn.
   // The route waits for someone held up, and at a door it waits longer.
@@ -664,6 +495,14 @@ export function crowd(g: Geography, walls: Float32Array) {
    if (Math.abs(d) > max) continue;
    let a = x + heading.z * d,
     b = z - heading.x * d;
+   if (
+    anticipate &&
+    (blocked(a, b) ||
+     blocked(a + heading.x * reach * 0.33, b + heading.z * reach * 0.33) ||
+     blocked(a + heading.x * reach * 0.66, b + heading.z * reach * 0.66) ||
+     blocked(a + heading.x * reach, b + heading.z * reach))
+   )
+    continue;
    if (!continuous) {
     if (!clear(a, b, p) || (Math.abs(d) > 1.35 && blocked(x, z))) continue;
     p.facing = yaw;
@@ -674,7 +513,9 @@ export function crowd(g: Geography, walls: Float32Array) {
     const dx = a - p.previous.x,
      dz = b - p.previous.z;
     const gap = Math.hypot(dx, dz);
-    const aiming = p.blend > 0.85 || p.pivot > 0 || gap < 0.002 ? yaw : Math.atan2(dx, dz);
+    const lead = anticipate ? Math.max(0, 1.18 - (dx * heading.x + dz * heading.z)) : 0;
+    const aiming =
+     p.blend > 0.85 || p.pivot > 0 || gap < 0.002 ? yaw : Math.atan2(dx + heading.x * lead, dz + heading.z * lead);
     const delta = aiming - p.facing;
     const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
     const bearing = p.facing + T.MathUtils.clamp(turn, -dt * 3.65, dt * 3.65);
@@ -778,34 +619,6 @@ export function crowd(g: Geography, walls: Float32Array) {
  return {people, update, circles, blocked};
 }
 
-// A slot only reserves a draw and a ground contact. The route ID owns
-// the appearance, so recycling a slot cannot give someone a new outfit.
-export function casting(library: ReturnType<typeof models>, group: T.Group) {
- const slots: ReturnType<typeof person>[] = [];
- const outfits = new Map<number, ReturnType<typeof wardrobe>>();
- function assign(slot: number, id: number) {
-  const style = id % 96,
-   body = (style * 5 + Math.floor(style / 12) * 7) % 12;
-  const previous = slots[slot];
-  if (previous?.style === style) return previous;
-  if (previous) {
-   group.remove(previous.mesh);
-   previous.mesh.material.dispose();
-  }
-  const model = library[body];
-  let outfit = outfits.get(style);
-  if (!outfit) {
-   outfit = wardrobe(model, style, false);
-   outfits.set(style, outfit);
-  }
-  const actor = person(model, style, false, outfit);
-  slots[slot] = actor;
-  group.add(actor.mesh);
-  return actor;
- }
- return {slots, assign};
-}
-
 export async function residents(
  data: ArrayBuffer,
  g: Geography,
@@ -814,16 +627,18 @@ export async function residents(
  contacts: T.InstancedMesh[],
  walls: Float32Array,
  camera: T.PerspectiveCamera,
- makeBatch: typeof crowdBatch
+ makeBatch: typeof crowdBatch,
+ support: (x: number, z: number) => number
 ) {
  const [raw, atlas] = await Promise.all([
   new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
-  new T.TextureLoader().loadAsync('/assets/residents.webp')
+  new T.TextureLoader().loadAsync('/assets/residents.webp'),
+  g.prepareFurniture?.()
  ]);
  atlas.colorSpace = T.SRGBColorSpace;
  const crowdDraws = makeBatch(group, atlas);
  const library = models(raw, atlas),
-  floor = pavingHeight(g, roads),
+  floor = pavingHeight(g, roads, support),
   city = crowd(g, walls);
  const {slots, assign} = casting(library, group);
  let bathers: ReturnType<typeof bathing> | undefined;
@@ -834,7 +649,7 @@ export async function residents(
   [new T.BoxGeometry(0.33, 0.212, 0.014), new T.MeshStandardMaterial({color: 0xe4d4a8})],
   [new T.BoxGeometry(0.31, 0.196, 0.218), new T.MeshStandardMaterial({color: 0xaf825d})]
  ] as const;
- const quay = () => 5.015;
+ const quay = (x: number, z: number) => Math.max(5.015, floor(x, z));
  const cardShape = new T.BoxGeometry(0.155, 0.109, 0.009);
  const cardStock = new T.MeshStandardMaterial({color: 0xffe4aa});
  const hand = new T.Vector3(),
@@ -899,7 +714,7 @@ export async function residents(
    const returning = !mesh.visible;
    const prior = fresh ? -1 : actor.variants.indexOf(mesh.geometry);
    const level = p.distance < (prior === 0 ? 26 : 23) ** 2 ? 0 : p.distance < (prior === 1 ? 52 : 47) ** 2 ? 1 : 2;
-   if (actor.bag) actor.bag.visible = p.distance < 38 ** 2 && p.id !== 0;
+   if (actor.bag) actor.bag.visible = p.distance < 38 ** 2 && !p.seat && p.id !== 0;
    const changed = mesh.geometry !== actor.variants[level];
    mesh.geometry = actor.variants[level];
    mesh.visible = true;
@@ -919,7 +734,11 @@ export async function residents(
     if (gesture === 0 && !['Satchel', 'Messenger'].includes(actor.bag?.name ?? '')) gesture = 4;
     let action = -1,
      amount = 0;
-    if (p.group >= 0) {
+    if (p.seat) {
+     const cycle = (time + p.id * 7.13) % 26;
+     amount = T.MathUtils.smoothstep(Math.min(cycle, 21 - cycle), 0, 1.95);
+     look = 0.24 * Math.sin(time * 0.69 + p.id);
+    } else if (p.group >= 0) {
      const phase = time * 1.8 + p.group;
      talk = Math.max(0, Math.sin(phase * 0.61 + p.member * 2.1)) * (0.57 + 0.4 * Math.sin(phase * 2.2));
      look = 0.26 * Math.sin(phase * 0.52 + p.member);
@@ -968,9 +787,11 @@ export async function residents(
      rest,
      look,
      talk,
-     walking ? Math.min(1, p.pace / p.speed) : 1
+     walking ? Math.min(1, p.pace / p.speed) : 1,
+     time
     );
-    if (amount > 0) perform(actor.joints, action, amount, rest);
+    if (p.seat) sit(actor, amount);
+    else if (amount > 0) perform(actor.joints, action, amount, rest);
     if (level === 0) {
      actor.joints[0].rotation.x += 0.007 * Math.sin(time * 1.65 + p.id);
      actor.joints[1].rotation.z += 0.018 * Math.sin(time * 0.93 + p.id);
@@ -989,9 +810,10 @@ export async function residents(
     actor.updatePose(T.MathUtils.smoothstep(38 - Math.sqrt(p.distance), 0, 5));
     mesh.position.y = plant(
      actor,
-     p.group >= 10 ? quay : floor,
+     p.seat ? (x, z) => Math.max(p.seat - 0.522, floor(x, z)) : p.group >= 10 ? quay : floor,
      (!!fall && fall.t > 0 && fall.t < 4) || (action >= 0 && action < 6 && amount > 0.42)
     );
+    if (p.seat) mesh.position.y = Math.max(mesh.position.y, p.seat + 0.105 - actor.height * actor.model.pivots[2].y);
     const item = action === 29 ? 1 : action === 42 ? 2 : action >= 30 && action <= 32 ? 0 : -1;
     const old = props.get(p.slot);
     if (item >= 0 && amount > 0.08 && level < 2) {
@@ -1017,6 +839,7 @@ export async function residents(
    crowdDraws.add(actor, level);
    const batch = contacts[p.slot >> 6];
    shadow.position.copy(mesh.position);
+   if (p.seat) shadow.position.copy(p.point).setY(p.seat - 0.522);
    shadow.position.y += 0.004;
    shadow.scale.set(0.27 * p.presence, 1, 0.38 * p.presence);
    shadow.updateMatrix();

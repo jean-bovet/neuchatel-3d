@@ -1,4 +1,4 @@
-import {DataTexture, LinearFilter, RedFormat} from 'three';
+import {DataTexture, LinearFilter, RGFormat} from 'three';
 import type {Geography} from '../data/geography';
 
 type Ring = number[][];
@@ -146,7 +146,11 @@ export function coverField(g: Geography, plants: Planting) {
 
 export function greenMask(g: Geography, plants: Planting) {
  const pixels = coverField(g, plants);
- const texture = new DataTexture(pixels, 2000, 1340, RedFormat);
+ // Keep the full-resolution park field. The second channel holds two
+ // 1200 by 600 courtyard maps, stacked vertically, with no extra sampler.
+ const data = new Uint8Array(pixels.length * 2);
+ for (let i = 0; i < pixels.length; i++) data[2 * i] = pixels[i];
+ const texture = new DataTexture(data, 2000, 1340, RGFormat);
  texture.minFilter = texture.magFilter = LinearFilter;
  texture.needsUpdate = true;
  return texture;

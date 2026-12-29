@@ -184,7 +184,7 @@ function borel(k: Kit) {
   [-141.9, 63.7]
  ]) {
   k.post([x, top(x) + 0.013, z], 1.32, 1.31, 0.042, 0x685647, 16);
-  k.trees.push([x, z, 3.1 + k.random() * 0.47, 1]);
+  k.tree(x, z, 3.1, 0.47, 1);
  }
  for (const x of [-310, -281, -251, -222, -192, -162, -133]) k.lamp(x, top(x), along(path, x) - 4.75, 3.62);
 }

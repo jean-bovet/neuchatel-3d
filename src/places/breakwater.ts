@@ -184,6 +184,8 @@ export function breakwaterGround(k: Kit) {
   for (let i = 0; i < 3; i++) paving.box([0, 3 + i * 0.08, i * 0.38], [3.1, 0.16 + i * 0.16, 0.4], 0xb6ad9d);
  });
  paving.at([569, 0, 84.4], 0.37, () => paving.box([0, 2.95, 0], [3.6, 0.32, 0.46], 0xb4aa98));
+ // Keep the western jetties in the ground-only recovery path too.
+ return westDecks(k);
 }
 
 export function breakwater(k: Kit, distant = false) {
@@ -211,7 +213,7 @@ export function breakwater(k: Kit, distant = false) {
   rocks.setMatrixAt(n, rock.matrix);
   rocks.setColorAt(n, tint);
  };
- if (!distant) breakwaterGround(k);
+ const paths = distant ? undefined : breakwaterGround(k);
  // Stagger low, flattened stones over the continuous bank. Keep the
  // original fuller stones at the western entrance.
  for (const path of [south, east]) {
@@ -246,7 +248,7 @@ export function breakwater(k: Kit, distant = false) {
  light(k, 465, 66, 2.8, false);
  light(k, 566.9, 77.9, 2.8, true);
  k.attach(rocks, [0, 0, 0]);
- if (distant) return;
+ if (!paths) return;
  // Retain the ladders and mooring hardware along the marina.
  for (let i = 1; i < quay.length; i++)
   front(k, quay[i], quay[i - 1], L => {
@@ -291,13 +293,13 @@ export function breakwater(k: Kit, distant = false) {
  ]) {
   k.lamp(x, 2.8, z, 3.26);
  }
- westEntrance(k, place);
+ westEntrance(k, place, paths);
 }
 
 // Follow the lake outline, including the rounded ends. The four-metre
 // elevation grid slopes into the water on these narrow walls. Use level
 // decks, with heights and fittings estimated from the survey and photos.
-function westEntrance(k: Kit, rock: (x: number, y: number, z: number) => void) {
+function westDecks(k: Kit) {
  const shore = lake(k.g.water);
  const edge = (from: XY, to: XY) => {
   const a = node(shore, from),
@@ -311,17 +313,25 @@ function westEntrance(k: Kit, rock: (x: number, y: number, z: number) => void) {
  // A low wall of rough stone, set apart from the jetty by loose rocks.
  const arm: XY[] = [[405.2, 83.7], ...edge(fork, join).slice(2, -2), [405.6, 80.4]];
  const spur: XY[] = [...edge([472.46, -9.27], [462.29, 18.36]), [467, 11], [470, 4], [475, -5]];
+ deck(k, main, 3.18);
+ // Rough stone throughout, lower than the paved jetties and without their walking surface.
+ const stone = new T.ExtrudeGeometry(outlineOf(arm), {depth: 1.25 + 0.55, bevelEnabled: false});
+ k.pavement.add(stone.rotateX(-Math.PI / 2), [0, -0.55, 0], 0xa8a396);
+ deck(k, spur, 2.47);
+ return {main, arm, spur};
+}
 
+function westEntrance(
+ k: Kit,
+ rock: (x: number, y: number, z: number) => void,
+ {main, arm, spur}: ReturnType<typeof westDecks>
+) {
  function rail(x: number, y: number, z: number, L: number) {
   for (const h of [0.47, 0.96]) k.box([x + L / 2, y + h, z], [L, 0.055, 0.058], 0xa5a9a7);
   const n = ceil(L / 2);
   for (let i = 0; i <= n; i++) k.box([x + (i * L) / n, y + 0.47, z], [0.065, 0.99, 0.065], iron);
  }
  function jetty(path: XY[], level: number, sides: number) {
-  if (path === arm) {
-   const body = new T.ExtrudeGeometry(outlineOf(path), {depth: level + 0.55, bevelEnabled: false});
-   k.pavement.add(body.rotateX(-Math.PI / 2), [0, -0.55, 0], 0xa8a396);
-  } else deck(k, path, level);
   for (let i = 1; i <= sides; i++) {
    const [x, z] = path[i - 1],
     dx = path[i][0] - x,

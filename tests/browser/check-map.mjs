@@ -26,6 +26,10 @@ try {
   await page.goto('http://127.0.0.1:4186/');
   await page.waitForSelector('#startup', {state: 'detached'});
   await rest();
+  // The gestures below are measured over the open water of the waterfront view.
+  await page.evaluate(() => neuchatel.goTo('lake'));
+  await page.waitForFunction(() => Math.abs(neuchatel.camera.position.z - 400) < 0.01);
+  await rest();
   const device = mobile ? 'phone' : 'desktop';
   for (const colorScheme of ['light', 'dark']) {
    await page.emulateMedia({colorScheme});
@@ -561,6 +565,11 @@ try {
    await page.mouse.move(680, 500, {steps: 10});
    await page.mouse.up();
    await page.keyboard.up('Alt');
+   // The gestures above end far out over the Alps, where a move over a
+   // slope changes the range too. Come back above the city first.
+   await page.evaluate(() => neuchatel.goTo('panorama'));
+   await page.waitForTimeout(300);
+   await rest();
    await page.mouse.move(680, 440);
    await wheel(8, 400);
    const beforeWheel = await pose();

@@ -4,11 +4,13 @@ import {trimTerrain} from './terrainRange';
 import type {TerrainGrid} from '../data/geography';
 import {shadeGround} from '../rendering/hillLight';
 import {cityImagery} from './centreImagery';
+import {groundCover} from './green';
+import {terraceSubgrade} from './hochbergTerraces';
 
 // Material IDs are stored in a lossless, south-up mask.
 // The relief and paving share vertices so that no ribbons float at junctions.
 export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[][], light: THREE.Texture) {
- const geo = new THREE.PlaneGeometry(t.width, t.depth, t.columns - 1, t.rows - 1);
+ let geo = new THREE.PlaneGeometry(t.width, t.depth, t.columns - 1, t.rows - 1);
  geo.rotateX(-Math.PI / 2);
  geo.translate(t.minX + t.width / 2, 0, t.minZ + t.depth / 2);
  const pos = geo.attributes.position;
@@ -26,6 +28,54 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
   const delta = z - front;
   if (delta >= -0.67 && delta < 0.33) pos.setZ(i, front + (delta < -0.17 ? -0.26 : -0.08));
  }
+ // Retriangulate the terrace neighborhood at 25 cm rather than cutting
+ // holes into the original 50 cm hill with a texture mask. Fine boundary
+ // vertices are interpolated on the unchanged coarse edges, so the patch
+ // remains watertight even where it meets the original grid.
+ const fine = new THREE.PlaneGeometry(60, 32, 240, 128);
+ fine.rotateX(-Math.PI / 2);
+ fine.translate(-108, 0, -170);
+ const pp = fine.attributes.position;
+ const baseUv = geo.attributes.uv,
+  baseIndex = geo.index!;
+ const xyz = Array.from(pos.array),
+  tex = Array.from(baseUv.array),
+  indices: number[] = [];
+ const inside = (i: number) => pos.getX(i) >= -138 && pos.getX(i) <= -78 && pos.getZ(i) >= -186 && pos.getZ(i) <= -154;
+ for (let i = 0; i < baseIndex.count; i += 3) {
+  const a = baseIndex.getX(i),
+   b = baseIndex.getX(i + 1),
+   c = baseIndex.getX(i + 2);
+  if (!(inside(a) && inside(b) && inside(c))) indices.push(a, b, c);
+ }
+ for (let i = 0; i < pp.count; i++) {
+  const x = pp.getX(i),
+   z = pp.getZ(i);
+  const u = ((x - t.minX) / t.width) * (t.columns - 1),
+   v = ((z - t.minZ) / t.depth) * (t.rows - 1);
+  const a = Math.floor(u),
+   b = Math.floor(v),
+   fx = u - a,
+   fz = v - b;
+  const y = (i: number, j: number) => pos.getY(j * t.columns + i);
+  const height = THREE.MathUtils.lerp(
+   THREE.MathUtils.lerp(y(a, b), y(a + 1, b), fx),
+   THREE.MathUtils.lerp(y(a, b + 1), y(a + 1, b + 1), fx),
+   fz
+  );
+  const edge = x === -138 || x === -78 || z === -186 || z === -154;
+  xyz.push(x, edge ? height : terraceSubgrade(x, z, height), z);
+  tex.push(u / (t.columns - 1), 1 - v / (t.rows - 1));
+ }
+ const offset = pos.count;
+ for (const i of fine.index!.array) indices.push(offset + i);
+ fine.dispose();
+ geo.dispose();
+ geo = new THREE.PlaneGeometry(1, 1);
+ geo.clearGroups();
+ geo.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+ geo.setAttribute('uv', new THREE.Float32BufferAttribute(tex, 2));
+ geo.setIndex(indices);
  smoothNormals(geo);
  const aerial = cityImagery();
  // Paving and ground use the identical half-metre mesh. Select their colour
@@ -35,6 +85,7 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
  paving.generateMipmaps = false;
  paving.magFilter = paving.minFilter = THREE.NearestFilter;
  const ground = new THREE.MeshStandardMaterial({map: paving, roughness: 1});
+ ground.userData.seasonGrass = '(pavement&&id<24.?1.:0.)';
  const showRoads = {value: true},
   showTerrain = {value: true};
  ground.onBeforeCompile = s => {
@@ -44,18 +95,20 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
   s.vertexShader = s.vertexShader
    .replace('#include <common>', '#include <common>\nvarying vec3 vHill;')
    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHill=position;');
-  s.fragmentShader = s.fragmentShader
-   .replace(
-    '#include <common>',
-    `#include <common>
+  s.fragmentShader =
+   groundCover +
+   s.fragmentShader
+    .replace(
+     '#include <common>',
+     `#include <common>
    uniform sampler2D uPhoto;
    uniform bool uShowRoads,uShowTerrain;
    varying vec3 vHill;
    float stoneRand(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`
-   )
-   .replace(
-    '#include <map_fragment>',
-    `
+    )
+    .replace(
+     '#include <map_fragment>',
+     `
     float id=texture2D(map,vMapUv).r*255.;
     bool pavement=uShowRoads&&id>=10.;
     if(!pavement&&!uShowTerrain)discard;
@@ -67,6 +120,7 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
     float grain=fract(sin(dot(floor(p*15.),vec2(41.3,17.1)))*4537.);
     vec3 base=mix(vec3(.224,.204,.158),vec3(.084,.134,.047),green)*(.83+.30*grain);
     diffuseColor.rgb=mix(photo,base,blend*.88);
+    if(!pavement)diffuseColor.rgb=mix(diffuseColor.rgb,turf(diffuseColor.rgb,p,length(fwidth(p)),.4),green*blend);
     p=mat2(.883,.469,-.469,.883)*vHill.xz;
     bool slabs=id>165.&&id<231.;
     bool court=id>131.&&id<165.;
@@ -84,19 +138,22 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
     vec3 color=road?vec3(.221,.208,.179):court?vec3(.38,.349,.283):vec3(.311,.29,.246);
     if(slabs)color=vec3(.47,.422,.322);
     if(id>230.)color=vec3(.135,.132,.12);
-    if(id<50.){color=vec3(.334,.276,.19);detail=0.;}
+    if(id<50.){
+     // Fine pale garden gravel from M18; preserve the surveyed paving mask.
+     color=looseGround(vec3(.365,.324,.246),vHill.xz,length(fwidth(vHill.xz)),1.);
+     detail=0.;
+    }
     float relief=(.43*hue-.44*(1.-bevel.x*bevel.y)+.14*(f.y-.5))*detail;
     if(pavement)diffuseColor.rgb=color*(.94+relief+.14*fleck+.065*sin(p.x*.72)*sin(p.y*1.25));
     if(pavement&&id<24.){
      // Keep mown strips and grass flecks inside the surveyed lawn mask.
      float growth=.5+.27*sin(p.x*.72)*sin(p.y*1.25)+.18*sin(p.y*.64+p.x*.32);
-     float swath=.067*sin(p.x*2.64+.18*sin(p.y*.57));
-     vec3 turf=mix(vec3(.067,.132,.038),vec3(.162,.208,.054),growth);
-     diffuseColor.rgb=turf*(1.+swath+(grain-.5)*.27*detail);
+     vec3 lawn=mix(vec3(.067,.132,.038),vec3(.162,.208,.054),growth);
+     diffuseColor.rgb=turf(lawn,p,length(fwidth(p)),1.);
     }
    `
-   )
-   .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(pavement)roughnessFactor=.86;');
+    )
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(pavement)roughnessFactor=.86;');
   shadeGround(s, light);
  };
  const terrain = new THREE.Mesh(geo, ground);

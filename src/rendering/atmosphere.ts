@@ -44,6 +44,7 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
   blend: {value: 0},
   offsetA: {value: 0},
   offsetB: {value: 0},
+  cloud: {value: 0},
   intensity: {value: 0.8}
  };
  const nightB = {value: false},
@@ -62,7 +63,7 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
  uniform float dusk;
  uniform vec3 sunward;
  uniform vec3 veil;
- uniform float mist;
+ uniform float mist,cloud;
  void main(){vec3 d=normalize(direction);vec2 uv=vec2(atan(d.z,d.x)/6.28318530718+.5,asin(clamp(d.y,-1.,1.))/3.14159265359+.5);vec3 ca=texture2D(a,vec2(fract(uv.x+offsetA),uv.y)).rgb;vec3 cb=texture2D(b,vec2(fract(uv.x+offsetB),uv.y)).rgb;
  // Roll off extreme HDR values before bloom. The sun already lights the scene.
  ca/=max(1.,max(ca.r,max(ca.g,ca.b))/18.);
@@ -73,10 +74,12 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
    cb=cb*vec3(.16,.31,.58)/(1.+peakB*1.9);
  }
  vec3 radiance=mix(ca,cb,blend)*intensity;
- float band=exp(-3.8*abs(d.y));
- float forwardGlow=pow(max(0.,dot(d,sunward)),6.);
+ float grey=dot(radiance,vec3(.213,.715,.072));
+ radiance=mix(radiance,vec3(.89,.94,1.)*grey/(.75+.36*grey),cloud);
+ float band=exp(-3.35*abs(d.y));
+ float forwardGlow=pow(max(0.,dot(d,sunward)),6.)*(1.-cloud);
  vec3 horizon=mix(vec3(.75,.57,.62),vec3(1.38,.58,.21),forwardGlow);
- radiance*=mix(vec3(1.),mix(vec3(.46,.56,.91),horizon,band),dusk);
+ radiance*=mix(vec3(1.),mix(vec3(.41,.52,.89),horizon,band),dusk);
  radiance+=vec3(.37,.105,.035)*forwardGlow*band*dusk;
  float lowSun=exp(-7.*abs(d.y))*dusk;
  radiance=mix(radiance,radiance*vec3(1.12,.715,.448),lowSun);
@@ -84,6 +87,8 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
  // Blend the low sky into the same air colour used for the Jura. Keep
  // the brightest part of the sunset local to the solar azimuth.
  float air=band*band*mist;
+ vec3 scatter=mix(vec3(.062,.115,.21),vec3(.78,.28,.084),dusk);
+ radiance+=scatter*band*pow(max(0.,dot(d,sunward)),18.)*mist*(1.-cloud);
  radiance=mix(radiance,veil,air*(1.-.6*forwardGlow));
  radiance*=mix(vec3(1.),vec3(.78,.92,1.12),(1.-band)*(1.-forwardGlow)*dusk);
  float peak=max(radiance.r,max(radiance.g,radiance.b));
@@ -178,6 +183,7 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
   scene.background = null;
   fallback.visible = false;
   mesh.visible = true;
+  uniforms.cloud.value = overcast ? 1 : 0;
   nightB.value = to === 2;
   sunward.value.copy(direction).normalize();
   dusk.value = sunsetMix * (1 - nightMix) * (overcast ? 0.22 : 1);
@@ -193,7 +199,7 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
   environmentTarget = pmrem.fromScene(lightingScene, 0, 1, 100000, {size: 128});
   scene.environment = environmentTarget.texture;
   scene.environmentRotation.set(0, 0, 0);
-  scene.environmentIntensity = THREE.MathUtils.lerp(0.35, 0.12, nightMix);
+  scene.environmentIntensity = THREE.MathUtils.lerp(overcast ? 0.52 : 0.41, 0.16, nightMix);
   previous?.dispose();
  }
  return {update, mesh, veil, mist};

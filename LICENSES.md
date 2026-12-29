@@ -25,11 +25,17 @@ The scripts directory includes the geographic transformations. Extracts were cli
 
 ## Swiss buildings, terrain, vegetation and imagery
 
-City trees in vegetation.json use 22 swissSURFACE3D 2025 tiles (© swisstopo) and mapped trunks (ODbL). See scripts/city-trees.py.
+Covered road profiles, crossing checks and the lane, walks and steps at Vauseyon use swissTLM3D 2026-02 (© swisstopo), under the free geodata terms below. See docs/sources.md.
+
+Source: FOEN / BAFU, Forest mix rate NFI. The inferred conifer flags in vegetation.json use the [31 October 2023 forest mixture grid](https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.landesforstinventar-waldmischungsgrad). [Free use with source attribution](https://opendata.swiss/en/terms-of-use/#terms_by).
+
+The green channel of shore-distance.bin uses lake-bed heights from [swissBATHY3D](https://www.swisstopo.admin.ch/en/height-model-swissbathy3d), Lake Neuchâtel 2020, © swisstopo, under the free geodata terms below. The lake mask and distance channel use OpenStreetMap under the ODbL above.
+
+City trees in vegetation.json use 22 swissSURFACE3D 2025 tiles (© swisstopo) and mapped trunks (ODbL). See scripts/city-trees.py. The rail heights in src/moving/funicularLine.ts use swissSURFACE3D 2025, and the hill in distant-terrain.json swissALTI3D 2021 (© swisstopo). See scripts/funicular-line.py.
 
 Street names, house numbers and entrance points in public/data/addresses.json are from the [Official directory of building addresses](https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses), © swisstopo, 17 December 2026. The local extract uses the same free geodata terms below. Neighbourhood shortcuts are editorial viewpoints, not administrative boundaries.
 
-© swisstopo. Buildings and local elevation data use swissBUILDINGS3D and swissALTI3D. Aerial imagery uses SWISSIMAGE. Regional heights use swissALTIRegio. Retain the full provider statement in public/data/REGIONAL_CREDITS.txt. See public/data/REGIONAL_IMAGERY.md for the regional mosaic.
+© swisstopo. Buildings and heights use swissBUILDINGS3D and swissALTI3D. SWISSIMAGE supplies aerials and inferred roof colours (2023). Regional heights use swissALTIRegio. Retain the full provider statement in public/data/REGIONAL_CREDITS.txt. See public/data/REGIONAL_IMAGERY.md for the regional mosaic.
 https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
 
 ## Images
@@ -48,6 +54,10 @@ The README preview depicts © swisstopo and © OpenStreetMap contributors, with 
 The link preview (public/share.jpg), the pictures of places under docs/ and videos recorded with scripts/record-flight.mjs are renders of this viewer using the same survey, map and lighting sources. They carry the data credits in the picture. The closing card of a video adds the frieze credit and the regional source statement.
 
 The WebP thumbnails under public/places are renders of this viewer using the same survey, map and lighting sources. The Places dialog displays the credits alongside them.
+
+## Original models
+
+Noam Bovet modelled the Collégiale, Château and Hochberg terrace details in Blender from the contributors' own photographs. The selected geometry (src/buildings/collegiale-blend.mesh.bin, src/ground/hochberg-terraces.mesh.json, src/buildings/milestone33Porch.ts and the leaf shapes in src/ground/foliageGeometry.ts) is original work covered by the MIT license in LICENSE. It contains positions and indices only: no textures, photographs or image data. It is fitted to the surveyed buildings and is not derived from OpenStreetMap, so it is not part of the map source download. See docs/sources.md.
 
 ## Libraries
 

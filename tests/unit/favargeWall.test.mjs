@@ -23,12 +23,19 @@ test('The fine squares are three squares of the outer grid, on the mapped ways',
  assert.deepEqual([(minX + 2990) % 20, (minZ + 2490) % 20, width, depth], [0, 0, 20, 60]);
  assert.equal((rows - 1) / depth, (columns - 1) / width);
  assert.ok(way(1361224771).some(p => String(p) === '2293.76,-1776.75'));
- assert.deepEqual(way(id).slice(0, 4), [
-  [2314.15, -1808.1],
-  [2310.98, -1803.2],
-  [2304, -1792.44],
-  [2293.76, -1776.75]
- ]);
+ // The street has three more points on its second leg, for the paving only.
+ const street = way(id);
+ assert.deepEqual(
+  [0, 1, 5, 6].map(i => street[i]),
+  [
+   [2314.15, -1808.1],
+   [2310.98, -1803.2],
+   [2304, -1792.44],
+   [2293.76, -1776.75]
+  ]
+ );
+ for (const [x, z] of street.slice(2, 5))
+  assert.ok(Math.abs((x - 2310.98) * 10.76 + (z + 1803.2) * 6.98) / 12.83 < 0.02, `${x}, ${z}`);
  assert.ok(way(1482453365).some(p => String(p) === '2311.1,-1810.14'));
 });
 

@@ -1,5 +1,6 @@
 import {Vector3, MathUtils} from 'three';
 import {sampleHeight, type Geography} from '../data/geography';
+import {croixEdges} from '../places/croixLevels';
 import {seyonPots} from '../places/seyon-place';
 import {prebarreauPathSkip} from '../roads/prebarreauPath';
 
@@ -30,6 +31,8 @@ export function obstacles(g: Geography, walls: Float32Array) {
     cells.get(k)!.push(x, z, u - x, v - z, r * r);
    }
  }
+ // Seat half-depth plus a shoulder, bag and stride margin.
+ let indexed = 0;
  // The awning legs and counters occupy the same rotated footprints as marche.ts.
  for (const [x, z, yaw] of [
   [-21.1, -6, 1.15],
@@ -46,6 +49,7 @@ export function obstacles(g: Geography, walls: Float32Array) {
    dz = -1.84 * Math.sin(yaw);
   edge(x - dx, z - dz, x + dx, z + dz, 1.79);
  }
+ for (const [x, z, u, v, r] of croixEdges) edge(x, z, u, v, r);
  for (const [x, z] of seyonPots) edge(x, z, x, z, 1.18);
  for (const [x, z] of [
   [38.6, -47],
@@ -80,6 +84,11 @@ export function obstacles(g: Geography, walls: Float32Array) {
  }
 
  return (x: number, z: number) => {
+  // Nearby courtyard props can arrive after walkers have started.
+  while (g.furniture && indexed < g.furniture.length) {
+   const [a, b, u, v, , radius] = g.furniture[indexed++];
+   edge(a, b, u ?? a, v ?? b, radius ?? (u === undefined ? 0.68 : 0.98));
+  }
   const list = cells.get(key(x, z));
   if (list)
    for (let j = 0; j < list.length; j += 5) {

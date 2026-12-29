@@ -1,5 +1,6 @@
 """Render-only castle hill relief and paving. Run after geography.py."""
 import json
+from download.raw_cache import cache_dir
 from pathlib import Path
 import numpy as np
 import rasterio
@@ -9,7 +10,7 @@ from pyproj import Transformer
 import shapely as sh
 
 root=Path(__file__).resolve().parents[1]
-raw=root/'data/raw'
+raw=cache_dir()
 out=root/'public/data'
 def read(path):
     return json.loads(path.read_text())

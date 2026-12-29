@@ -2,7 +2,7 @@
 
 This page says what you can add to Neuchâtel 3D, which files to touch, and what to measure so the city stays fast. Read the first half once. Then read only the section for the kind of change you are making.
 
-[AGENTS.md](../AGENTS.md) holds the workflow and privacy rules. [Development notes](development.md) explain how to run, build and test. [What is measured](sources.md) records where each place comes from.
+[AGENTS.md](../AGENTS.md) holds authority and privacy rules. [The path of a change](#the-path-of-a-change) is the shared workflow for every agent and contributor. [Development notes](development.md) cover tooling. [What is measured](sources.md) records the evidence for each place.
 
 ## What you can add
 
@@ -43,21 +43,63 @@ Three things stay as they are.
 
 ## The path of a change
 
-1. Find or open a GitHub issue. Say what you will add and which views show it.
-2. Branch from `main`. Run `npm ci`, `npx playwright install chromium`, `npm run build` and `npm test` once before changing anything, on a computer with a graphics chip. Keep the printed numbers and capture the views you will change. They are your "before".
-3. Make the change. The sections below list the files for each kind.
-4. Record where it comes from. Put the measurements, the interpretations and the reference links in [sources.md](sources.md) or in the note of that place in [`places/`](places). Mark an approximation in the code with a one-line comment that uses a word such as "interpreted", "approximate" or "inferred".
-5. Build and test again. Run `npm run compare`, which opens every named view on the published site and in your build and lists those that look different, in about a minute. Look at each pair in `test-results/views/index.html`: every change should be one you meant. Then look at the result on desktop and as a phone, in light and dark.
-6. Fill in the [before and after table](#what-to-measure) and post it in the issue.
-7. Add the change to the [What's new list](#whats-new) when a visitor can see it.
+1. **Agree on the job.** Find or open the issue, check overlapping work and define the observable result, exclusions and checks. Leave deferred issues alone. Agents agree a short plan with Jean before substantial work unless already directed step by step. A read-only audit ends with findings.
+2. **Establish evidence and a baseline.** Record the exact starting commit on main, device, settings and affected views. Branch from that commit. Reproduce the problem and save the before measurements before editing. For code or data, build and run the normal suite on the baseline. Share a baseline across workers only when revision, inputs and setup match. Use the [source guide below](#choosing-evidence) during research.
+3. **Make a focused change.** Use the relevant technical section. Add a regression case when feasible. Record editions, dates, IDs, links, rights, transforms, uncertainty and decisions as you go in [sources.md](sources.md) or the [place notes](places). Label estimates in code. Run focused checks and review failures before local milestone commits. For [parallel work](orchestration.md) assign one owner per shared file and one integrator.
+4. **Compare and decide.** Inspect the most vulnerable view and its neighbours. Keep, revise, accept an explicit approximation, reject the trial or defer for better evidence. Return to research when the evidence conflicts. Combine accepted work locally, resolve overlaps and [verify the combined candidate](#combined-verification). Repeat the affected comparisons if the base or inputs change.
+5. **Record and hand off.** Post the [measurements](#what-to-measure) for city changes in the issue. Add each visible improvement to [What's new](#whats-new) in all four languages. Use the handoff below. Follow [permission rules](../AGENTS.md) for each action. Prefer a checked pull request when pushing and landing are authorized. Verify the landed tree, reconcile checkboxes and distinguish local merge, GitHub merge and deployment. Use `Refs #N` while work remains and `Closes #N` on its own line in both commit and PR body when complete.
 
-New source files anywhere in `src/` and `scripts/*.py` are bundled into the downloadable map source automatically. So are the JSON files in `public/data/`. Keep private or temporary files out of those folders.
+### Choosing evidence
+
+Start with the object, date and surface. For street details first check the owner's private photo index, where available, with `near X Z RADIUS --sheet OUT.png` outside the checkout. Check date and camera direction. Keep private paths, images, metadata and sheets out of public notes. Use dated public photographs and operator plans for additional evidence. Verify layer-specific reuse terms before importing new sources.
+
+| Question | Evidence and limits |
+| --- | --- |
+| Buildings and appearance | swissBUILDINGS3D for volumes, official addresses for identity, SWISSIMAGE for layout and inferred finishes. Check entrance and façade details from ground views. |
+| Terrain and crossings | swissALTI3D for bare ground, swissALTIRegio for regional context. Use OpenStreetMap for connectivity, swissTLM3D for matched road and rail axes, swissSURFACE3D points or as-built sections for decks. |
+| Planting | swissSURFACE3D and mapped trunks for position. FOEN forest mix describes stands. Check individual trees near roads separately. |
+| Shore and depth | Mapped shoreline for the mask, terrain and dated images for edges, swissBATHY3D for the bed relative to the model's 429 m lake. |
+| Historical changes | Compare dated federal aerials, local archives and municipal plans. Distinguish construction, capture and publication dates. |
+
+Check identity, epoch, units and alignment in LV95 and LN02, preserving regional exceptions. Prefer direct measurements of the right surface within their uncertainty. Distinguish measured, mapped, inferred and illustrative details. If identity or level is uncertain, preserve existing geometry and record what evidence would settle it.
+
+### Checks by change
+
+Apply every relevant row. Workers can run focused checks during development. The integrator owns the full combined review.
+
+| Changed area | Required evidence |
+| --- | --- |
+| Prepared buildings, ground, roads, water or trees | Run the [city diagnostic](city-diagnostic.md) before and after in separate external directories. Compare added and removed flags by location and ID. Inspect them in the viewer before correcting anything. Runtime planting and grading can differ. |
+| Surveyed roofs | Run the [packaged audit and fixtures](roof-audit.md) and compare source samples where available. Confirm openings visually. |
+| Planting | Use [stable identities](#trees-and-planting), run `node --test tests/unit/planting.test.mjs` and compare neighbouring crowns, colours and radii. |
+| Crossings and covered roads | Follow the [swissTLM3D audit](sources.md#road-and-railway-heights-december-2026) before fitting. Confirm mode, direction, level, structure and both ends. Use `--covered` only on reviewed matches. Check slopes, deck thickness and clearance through both approaches. For streets also follow the [street handoff](street-review.md). |
+| Visible city or UI | Compare on the same machine, desktop and touch phone, light and dark. Inspect seams, nearby views, motion, narrow widths, clipping and applicable languages. Label emulation. Real phone speed needs real hardware. |
+| Loading, options or packaging | Check requests, warm and cold loads, broken packs, fallback, credits and exports. Run `npm run test:options` for affected options. Inspect clean build outputs and downloads against [the bundling rules](../scripts/attribution.mjs), which can include untracked local files. |
+| Only prose outside shipped files | Check accuracy, links, commands, privacy and diff. No build required. Changes to bundled notices, generated inputs or executable instructions that affect builds follow full verification. |
+
+### Combined verification
+
+In a clean isolated worktree with the final local commits, normal build flags and project-local dependencies, run the following on a GPU machine. Use a separate environment per worktree. Do not run other builds there concurrently.
+
+```sh
+npm ci
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements.txt
+npx playwright install chromium
+npm run verify
+```
+
+The last command runs `npm run check` in strict CI mode including the build, then the full normal `npm test`. It rejects a dirty checkout, missing Python setup and revision drift. Keep its temporary Markdown report private. If a check fails or cannot run, record the failure, any retry, skips and who will finish verification. Hand browser work to a GPU owner before landing. Investigate new costs before changing any budget.
+
+For visible city changes serve the frozen baseline separately. Run `npm run compare -- --with BASE_URL` and repeat with `--phone`. Each run prints its own temporary gallery. The default comparison is against production. Review missing views on each side separately and inspect small changes directly. The comparison hides controls, so check the UI separately.
+
+**Handoff.** Record the issue, decision, baseline and worker commits, combined commit and tree, sources and assumptions, replay settings, measurements, checks and limitations, next owner and remaining work. Share only a sanitized summary. After landing compare `git rev-parse HEAD^{tree}` with the recorded tree. Investigate differences and verify changed content again before claiming a match.
 
 **Seeing the phone version.** Narrowing a desktop window does not switch to the phone renderer. The viewer decides at load, from a touch pointer and a screen whose short side is at most 600 px. Use the browser's device emulation with touch, then reload, or use a real phone.
 
 ## How contributions are checked
 
-Every pull request runs `npm run check` on GitHub. Run the same command first on your computer. It needs neither a browser nor a graphics chip and takes under a minute.
+Every pull request runs `npm run check` on GitHub. It needs neither a browser nor a graphics chip. Local merges and direct pushes do not trigger this workflow. A passing PR check covers only part of combined verification.
 
 - It runs the linter, the type check and build, the unit tests, the size budgets, the licence check, the road coverage report, the Serrières valley check and three data checks.
 - The data checks need Python 3.12 or newer. Without it they are listed as NOT RUN, and GitHub runs them for you. To install it: `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r scripts/requirements.txt`.
@@ -208,6 +250,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - A lane between houses: nothing. After a change to the buildings or to the mapped roads, run `python scripts/lane-widths.py`, which gives each such way its `width` in `geography.json` ([source notes](sources.md)). The network then draws it that wide, with no pavements. A way that is a lane for part of its length gets runs instead, `[[start, end, width]]` in metres along it, and keeps the standard street outside them; list its id in `RAISED` in that script.
 - A street that tilts or misses its surveyed level on the 20 m grid: add a `grade` to its ways in `geography.json` ([source notes](sources.md)), and to joining streets until they meet the old ground. No code is needed. Keep grades at least 10 m away from the centre grid, decks and railway cuttings.
 - A path at the foot of a wall, under 4 m from the pavement above: grade both, and give the upper one a `shelf` under 1 m ([source notes](sources.md)). Each 20 m square in its reach then holds 3,249 ground points instead of 64, so use it only along the wall.
+- A footway on top of a wall or on a deck beside it, where the ground must drop at once: give it a `rim`, one height for each mapped point ([source notes](sources.md)). It is held there, with a face down to the bank on both sides. Keep the ground below it.
 - A new graded sheet: also add its name and mask size to `sizes` in `tests/browser/check-performance.mjs`.
 - A new inset tile: `python scripts/district.py NAME x z w h` (x and z must be 10 more than a multiple of 20, w and h multiples of 20; the western road selection expects 380 × 280 m), the name in `districtNames` in `src/data/geography.ts`, an aerial image `public/data/NAME.webp`, and an entry in `origins` in `westRoads.ts`.
 - Crossings: `scripts/crossings.py` prints `src/roads/crossingData.ts` from a map extract kept outside the project. Its `surveyed` table holds the rows measured on the orthophoto, where the centreline gave the wrong angle or place. A footway mapped as a crossing is not proof of paint: check the bars on the orthophoto before drawing any.
@@ -238,6 +281,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - A crossing changes the kerb as well as the paint, because the kerb drops there.
 - A crossing outside the street grid stops the viewer with an error. A crossing more than 1.5 m from a road node stops `crossings.py`.
 - Surfaces sit at fixed small heights above the ground so they do not flicker. Keep their order when adding a layer.
+- The network is drawn in 250 m strips from west to east, so each view leaves out the strips beside it. `stripOrder` in `terrainRange.ts` sorts the finished triangles and keeps overlapping ribbons in the order they were built. Give each new ribbon its own vertices, as the others do.
 - Phone masks are half size, with wider paint strokes. Look at the paint as a phone.
 - `check-performance` checks each named sheet's mask format, size and mipmaps, that it shares the terrain's positions, and that its pavements are instanced.
 
@@ -259,8 +303,9 @@ Roads are drawn in three ways. Know which one covers your street before changing
 **Files to touch**
 
 - Paths: any mapped footway, path or cycleway that nothing else owns is drawn automatically. To change how one looks, add its id in `src/roads/paths.ts`.
-- Stairs: `citySteps.ts` fits them to the slope from the mapped axes.
+- Stairs: `citySteps.ts` fits them to the slope from the mapped axes. A stair on top of a wall takes a `rim` like a footway, and measured `flights` ([source notes](sources.md)). With a `rim`, every point counts as a segment end and the flights run in the mapped direction.
 - Retaining walls: the table in `retaining.ts` comes from `python scripts/retaining.py`, fed a map extract kept outside the project.
+- The Chaumont funicular: its route, viaducts and hill come from `scripts/funicular-line.py`, fed survey files kept outside the project ([its note](places/funicular.md)).
 - Rail beds: `src/roads/rail.ts`, from the railways in `geography.json`.
 - Vineyards and fields: vineyard outlines come from `vegetation.json`. `vines.ts` draws three detailed parcels. `fieldRows.ts` draws rows on selected outlines and on blocks traced by hand; add a row direction or a traced block there.
 - Park, wood and field colour: one coarse mask in `src/ground/greenMask.ts`, coloured by `src/ground/green.ts`.
@@ -309,6 +354,7 @@ Gardens are ordinary places. `jardin-place.ts` reads the mapped lawn, rows, beds
 
 - `createCanopyGeometry`, `createLeafTexture` and `leafLight` in `src/ground/foliageGeometry.ts`.
 - `k.trees`, rather than new tree geometry in a place.
+- `src/ground/season.ts` shares calendar uniforms with terrain, streets and roofs; the season selector sets a representative date. Deciduous crowns disappear in winter, conifers retain their needle sprays; procedural grass flowers, leaf litter and camera-local snowfall need no downloaded textures. Tree species and snow coverage are illustrative, not survey data. Spring shrubs and flower stems are instanced within mapped parks; meadow flowers are shaded across the grass. A geographically batched GPU leaf emitter is registered for every deciduous tree, with per-tree shedding density and speed; the far tier draws at least three leaves per tree and nearby tiers draw more. Evergreens do not emit. Broadleaf spray outlines and the south vestibule arch triangles in `milestone33Porch.ts` come from the supplied Neuchatel Milestone 33 Blender model; the glaze and castle plaster palette is adapted from its materials; the Collégiale retains its golden Hauterive stone. Terrace coping, worn risers and gravel transition finishes reinterpret M15–M18 on the surveyed walls and step flights. The earlier Collegiale scene supplies the folded five-vertex broadleaf shape and its material variation. Close views also instance actual five-vertex folded leaf meshes adapted from the earlier Blender file; further trees keep alpha-spray LODs. Autumn drifts use instanced leaves beneath selected deciduous crowns, with golden-green turf across vegetation masks. The measured city structure is retained. Curved tapering winter boughs and near-camera twig meshes, cupped plant petals with separate pollen centres and foliage, and small illustrative spring fruit trees reuse indexed geometry. Apple/citrus species and exact placement are illustrative rather than identified by survey; ripe oranges in spring are a requested visual interpretation, not typical local outdoor phenology. Autumn yellowing is applied across vegetation hues, not to neutral stone or roads. The Collégiale limestone retains softer joints and scattered rose/red iron-oxide discoloration based on the supplied description; the individual fire-mark locations are interpreted, not surveyed. The exact M7/M9/M18/M20 terrace, upper MERGE lawn, stair, bed, curbing and fountain mesh vertices and indices are extracted from the supplied milestone (without textures, reference images or raw Blender metadata) and registered to the measured M23 facade corner; a footprint mask removes underlying hill relief. Perimeter planting is newly fitted to the surfaces, with smaller herbs within their original soil beds. M28/M29 octagonal spires, parapet details, turret domes and flashing are imported as millimetre-quantized indexed geometry; their height and alignment are matched to the surveyed tower centres, and overlapping cap triangles removed. Main roof courses remain on measured shells using consistent church axes. These are local interpretations, not new survey. The M23 corbel profile is scaled to the measured gallery, and the credited photo of the escutcheons is projected onto the stone shader rather than an overlaid plane.
 
 **Traps**
 
@@ -317,7 +363,8 @@ Gardens are ordinary places. `jardin-place.ts` reads the mapped lawn, rows, beds
 - After `city-trees.py`, or a change to `roads`, run `python3 scripts/clear-trunks.py`. It moves trunks off the drawn roads, tracks and paths outside the centre.
 - Outside the centre, trees stand on `ground.height`, the drawn triangles. `sampleHeight` can differ by metres on steep slopes and beside levelled streets.
 - The LiDAR tiles are pinned by checksum. Another vintage needs the list updated and the result reviewed.
-- Each measured city tree is shaped from its position, so neighbours stay the same when one tree changes. District and place trees share one sequence instead, so adding one changes the trees after it.
+- Measured trees use position alone. District and place trees use the full planting record. For coincident trees with the same radius and form, give each a permanent variant number: `[x, z, radius, form, variant]` (0 for ordinary form, 1 for broad). Identical records describe the same crown. Never use list position as a variant.
+- For variable radii use `k.tree(x, z, minimum, variation, form)` (form is optional). Keep spacing independent of the trees you omit. Using `k.random()` for sizes or spacing makes later trees depend on earlier edits.
 - `check-packed` requires more than 57,000 trees in the vegetation layer, counting measured, mapped and filler trees together, and checks that crown detail returns at rest.
 - Phones draw fewer leaf sprays on far crowns and use larger patches. Check the look as a phone.
 
@@ -364,7 +411,7 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 **Files to touch**
 
 - A view: one row in `src/stages.json`. Choose `eye`, `target` and `fov` by hand: frame the view in the viewer, use the share link to read the numbers, then round them. `hour` sets the light. Nothing checks a row, so open `#id` and look. A view may sit under a roof or inside a building: views, walks and the tour go where they are told. Only moves made by hand stop at walls and rest on roofs, from the roof map in `src/ground/roofMap.ts`. That map holds the surveyed buildings that have walls, not the places built by hand, and `check-buildings` tests it.
-- The Places page: `"area"` in the view's row of `src/stages.json`, with one of the keys listed in `src/app/destinations.ts` (`castle`, `old`, `water`, `town`, `wide`). A wrong key fails `npm run check`. A view with no area still appears in "All views" and in search, but on no area page. Views whose names share the text before ` · ` are grouped as one landmark. A thumbnail needs `public/places/<id>.webp` and the id in `pictures`.
+- Places: search finds every view. `"area"` in the view's row of `src/stages.json`, with one of the keys listed in `src/app/destinations.ts` (`castle`, `old`, `water`, `town`, `wide`), is shown under its name and can be searched too. A wrong key fails `npm run check`. Places opens on fourteen pictures, chosen by Jean: `landmarks` in the same file, each with `public/places/<id>.webp`, 480 by 360 pixels. The first two, the waterfront and the old town, are wide tiles: 960 by 360 pixels. To change one, replace the entry and its picture.
 - A walk stop: an entry in `src/app/stories.ts` whose key equals a view id, with a name, a source link and text in English, French, German and Italian. The title shown is the part of the view name before ` · `, and the source link must use https. Add the stop to the route there and to the same list in `tests/browser/check-walks.mjs`.
 - A word: `src/app/locale.ts` maps an English key to French, German and Italian. View names are split on ` · ` and each part is translated if it has a key. Official place names stay as they are, on purpose.
 - Other text: `src/app/findLocale.ts` for search, `index.html` for startup, `public/credits.html` for credits.
@@ -402,10 +449,10 @@ Coordinates are processed in LV95 and heights in LN02. A scene position is x = E
 **Files to touch**
 
 - The script that writes the file, in `scripts/` or `scripts/download/`, with a matching `scripts/validate-*.py`. Run Python from `.venv`, with the packages in `scripts/requirements.txt`.
-- The data file in `public/data/`. Raw downloads and caches stay outside the project. Some older scripts still expect a local `data/raw/` or `data/cache/`, which Git ignores; never commit their contents.
+- The prepared data file in `public/data/`. Keep raw inputs outside the project. For scripts that formerly used `data/raw/`, set `NEUCHATEL_CACHE` to an external directory with the same layout. See [source setup](sources.md). Existing files are never moved automatically.
 - `src/data/packed.json`, when the file should be compressed for download. Load it through `cityJson` or `cityData` in `src/data/cityData.ts`, which fall back to the plain file. A direct `fetch` bypasses both.
 - The limits: every built file needs one. An image needs bytes and pixels. An image in `public/data/` also gets a smaller phone copy at build time, which needs the same two. A file loaded at startup must also be in the startup list. Record them with `--update`.
-- The credits, in every place they appear: `LICENSES.md`, `public/credits.html` in four languages, the viewer's credit line in `src/app/page.ts`, the exported image credit in `src/app/savePhoto.ts`, the Places footer in `src/app/destinations.ts`, and the attribution text in `scripts/attribution.mjs`.
+- The credits, in every place they appear: `LICENSES.md`, `public/credits.html` in four languages, the viewer's credit line in `src/app/page.ts`, the exported image credit in `src/app/savePhoto.ts`, and the attribution text in `scripts/attribution.mjs`.
 
 **What is published automatically**
 
@@ -434,3 +481,7 @@ Build releases from a clean checkout, and inspect `dist/` and its downloads.
 - Site total and map source size.
 - `npm run benchmark:loading` when a startup download changes. It compares first and return visits on a simulated phone and desktop connection.
 - The `validate-*` script of the file.
+
+- The upper café terrace uses three spaced sets of selected M21 table/chair geometry, supporting curve meshes, original MERGE curb/gate pier and spearhead geometry. The remaining railing supports and open hinged gate are fitted interpretations. Lower-bed flowers are scattered only across copied soil top triangles, with fewer visible through summer and autumn.
+
+- Hochberg now includes the source M12 sidewalk and curbs. The local 25 cm hill patch replaces the previous fragment mask and follows the low adjacent terrace elevation beneath the copied slabs; a narrow gravel shoulder connects the lower staircase. Continuous fitted railings replace the detached spearhead/curve fragments.

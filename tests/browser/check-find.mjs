@@ -24,6 +24,8 @@ async function open(lang, mobile, url = origin) {
  });
  page.on('request', r => {
   const url = new URL(r.url());
+  // The picture of Place Pury always loads with Places. Nothing typed may leave the page.
+  if (url.pathname === '/places/pury.webp' && !url.search) return;
   if (/parcs|pury|valangines|serrieres/i.test(url.search) || /parcs|pury|valangines/i.test(url.pathname))
    errors.push(r.url());
  });
@@ -76,19 +78,19 @@ try {
  for (const mobile of [true, false]) {
   const [from, to] = mobile ? ['fr', 'en'] : ['de', 'it'];
   const page = await open(from, mobile);
-  await page.click('#browse-places');
-  const icons = page.locator('.share-view button');
-  assert.equal(await icons.count(), 2);
-  for (const button of await icons.all()) {
-   assert.ok(await button.getAttribute('aria-label'));
-   assert.equal(await button.textContent(), '');
+  await page.click('#photo');
+  const rows = page.locator('#photo-menu button');
+  assert.equal(await rows.count(), 3);
+  for (const button of await rows.all()) {
+   assert.ok(await button.textContent());
    assert.equal(await button.locator('svg').count(), 1);
+   assert.ok(await button.evaluate(b => b.scrollWidth <= b.clientWidth));
   }
-  await page.locator('#options button').filter({hasText: 'Les Parcs · Les Valangines'}).click();
-  await page.getByText('Les Parcs', {exact: true}).click();
-  assert.ok(page.url().endsWith('#lesparcs'));
-  await page.waitForFunction(() => neuchatel.controls.target.x < -300);
+  await page.screenshot({path: output + '/menu-' + from + '.png'});
+  await page.keyboard.press('Escape');
   await page.click('#browse-places');
+  await gallery(page, from + '-pictures');
+  await page.setViewportSize(mobile ? phone : desktop);
   const search = page.getByRole('searchbox');
   if (mobile) {
    await page.route('**/data/addresses.json', route => route.abort(), {times: 1});
@@ -128,6 +130,11 @@ try {
   await search.fill('Rue des Parcs');
   await gallery(page, from);
   await page.setViewportSize(mobile ? phone : desktop);
+  await search.fill('les parcs');
+  await page.click('[data-place="lesparcs"]');
+  assert.ok(page.url().endsWith('#lesparcs'));
+  await page.waitForFunction(() => neuchatel.controls.target.x < -300);
+  await page.click('#browse-places');
   await search.fill(mobile ? '49 parcs' : 'parcs 6');
   await page.locator('.address').click();
   const x = mobile ? -423 : -290;
@@ -152,10 +159,12 @@ try {
   }, mobile);
   await page.waitForTimeout(500);
   await page.screenshot({path: output + '/view-' + from + '.png'});
-  await page.click('#browse-places');
+  await page.click('#photo');
   const expected = await pose(page);
-  await page.click('.share-view button:first-child');
-  await page.click('.share-view button:last-of-type');
+  await page.click('#share-view');
+  await page.waitForSelector('#photo-menu', {state: 'hidden'});
+  await page.click('#photo');
+  await page.click('#copy-link');
   const [url, copy] = await page.evaluate(() => [window.shared, window.copied]);
   assert.equal(copy, url);
   await page.evaluate(() => {
@@ -164,7 +173,7 @@ try {
     throw Error();
    };
   });
-  await page.click('.share-view button:first-child');
+  await page.click('#share-view');
   assert.equal(await page.evaluate(() => window.copied), null);
   assert.ok(url.startsWith(origin + '#v1/'));
   assert.doesNotMatch(url, /parcs|search|\?/i);
@@ -197,8 +206,10 @@ try {
      throw Error();
     })
   );
-  await fresh.click('.share-view button:last-of-type');
-  assert.match(await fresh.inputValue('.share-view textarea'), /#v1\//);
+  await fresh.click('#places-close');
+  await fresh.click('#photo');
+  await fresh.click('#copy-link');
+  assert.match(await fresh.inputValue('#photo-menu textarea'), /#v1\//);
   await fresh.close();
   console.log(from, 'to', to, 'verified', actual);
  }

@@ -1,5 +1,79 @@
 # What is measured
 
+Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
+
+### Roof colours
+
+The roof triangles come from swissBUILDINGS3D 3.0 Beta, tile 1164-21.
+Their colours are inferred from 14 [SWISSIMAGE DOP10](https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissimage-dop10)
+tiles (2023 edition, © swisstopo). The catalogue dates the imagery to the
+year. The script pins each tile by checksum, checks its LV95 grid and
+averages the 10 cm RGB imagery onto a 25 cm grid, north up.
+
+For each building we join the roof projections, inset the outline by
+60 cm and take the median per channel after excluding dark pixels
+(estimated luma below 48/255). Red, green and blue dominance, brightness
+and the surveyed pitch suggest a finish. The tint follows the measured
+hue by at most six sRGB levels per channel. Only the resulting linear
+RGB bytes ship. One colour covers all slopes. Trees, displaced outlines,
+dark panels and mixed materials can fool this approximation.
+
+Of 3,863 roofs, 3,176 have an inferred finish (1,257 slate, 1,056 aged
+tile, 480 gravel, 234 clay, 61 light membrane, 48 green and 40 solar).
+The original ID colours remain on buildings over 30 m high (51), open
+canopies (54), projections under 80 m² (493), roofs with over 35% dark
+pixels (88) and one with too little inset area (under 16 pixels).
+Landmark overrides and the existing central aerial detail still apply.
+
+With the packages in `scripts/requirements.txt`, run
+`python3 scripts/preprocess-buildings.py --roof-cache "$HOME/.cache/neuchatel-roofs"`
+on the packaged geometry. This also updates the building checksum in
+the landmark data. Run `python3 scripts/validate-roof-materials.py` and
+`python3 scripts/validate-landmarks.py`.
+The cache stays outside the checkout. For a full survey rebuild, first
+run the same preprocessor with `--source` and the external CityGML ZIP
+instead of the cache argument, then run `node scripts/ground-walls.mjs`
+until no buildings change. Apply the roof colours last so height checks
+include the grounded walls.
+### Conifers on the wooded slopes
+
+Source: FOEN / BAFU, [Forest mix rate NFI](https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.landesforstinventar-waldmischungsgrad), 31 October 2023.
+The Sentinel-1 and Sentinel-2 model estimates deciduous crown cover in 10 m cells across all stands.
+It cannot identify species or count stems. The inferred types have no individual ground verification.
+
+`scripts/forest_mix.py` reads the [national GeoTIFF](https://data.geo.admin.ch/ch.bafu.landesforstinventar-waldmischungsgrad/landesforstinventar-waldmischungsgrad/landesforstinventar-waldmischungsgrad_2056.tif)
+at the final survey coordinates (LV95 east 2561200 + x, north 1204500 − z), including mapped points.
+Run it after manual changes to the survey, then run `scripts/validate-forest-mix.py` with the packages in scripts/requirements.txt.
+Both accept a local TIFF covering the complete 7 km square from E 2558000 to 2565000 and N 1202000 to 1209000. The sampler verifies the 2023 grid by SHA-256 of the north-first, little-endian signed 16-bit cells with missing cells set to −1. If it changes, check the edition and review the output before updating the pinned checksum.
+Each character of `conifers` corresponds to one survey row. A 1 selects the conifer crown and darker colour.
+The 6,428 trees at up to 25% deciduous cover get conifers, the 28,498 above 75% keep broadleaf crowns.
+For the 15,263 in between, a stable draw based on position uses the deciduous percentage as the chance of a broadleaf crown.
+This gives 13,533 inferred conifers. The 7,934 missing samples stay broadleaf without interpolation.
+The 78 reservations for hand-placed trees use a zero placeholder. Estimated gap planting stays independent.
+### Lake depth and shallow water
+
+[swissBATHY3D](https://www.swisstopo.admin.ch/en/height-model-swissbathy3d)
+© swisstopo, Lake Neuchâtel 2020, supplies 1 m lake-bed elevations in LV95 / LN02.
+The product links to the [free geodata terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices).
+The standard swisstopo credit applies. No additional partner credit is specified for this product.
+The [cantonal survey record](https://sitn.ne.ch/geoshop2_api/metadata/re45_zones_releve_sonar_lidar/html/)
+describes sonar in 2012 and 2016 and bathymetric LiDAR in 2020 for water under 5 m.
+These are gridded survey results. Individual cells may be interpolated.
+
+Extract the 25 ASC files listed by the tile loop in `scripts/build-shore-distance.py`
+from the [full ESRI grid archive](https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_lacneuchatel/swissbathy3d_lacneuchatel_2056_5728.esriasciigrid.zip)
+outside the project. Pass that directory to the script, then run
+`python scripts/validate-shore-distance.py`. Each pixel samples the 1 m cell
+containing its centre. The 1024 × 1024 grid spans E 2558200–2564200 and
+N 1202000–1207000. The OSM lake polygon contains 500,298 centres.
+Five lack elevations and use an approximate depth of one fifth of shore distance.
+
+Depth is relative to the scene datum of 429 m, ignoring the 5 cm rendering
+offset. Values below zero and above 12 m clamp to those limits. Green stores
+depth in 255 steps and red retains shore distance for waves and foam.
+The colour response and visibility of gravel are interpretations. The lake
+stays opaque and the water level is fixed.
+
 ### Jeunes-Rives lawn shadows
 
 The centre aerial is SWISSIMAGE © swisstopo. Beside the lawn north of
@@ -110,6 +184,82 @@ photographs: the 2.0 m and 2.7 m widths, the 2.7 m and 2.8 m crowns, the piers b
 29 m run, its 2.95 m flat ceiling, the lights, the plain walls and the house-number plates. The shops that
 line the real passage are not drawn. The surveyed party wall bows up to 0.25 m into the straight run and is
 left out there, below the ceiling only. One illustrative lamp post on the square moved 3.4 m south, out of the way in.
+
+### Lift tunnel of the Tour des Prisons
+
+Mapped as [114540667](https://www.openstreetmap.org/way/114540667) (footway, `tunnel=yes`, `lit=yes`) © OpenStreetMap contributors,
+39 m long, with a lift marked at either end. It is not a way through the hill on foot: the swisstopo height service (LN02) reads
+[435.5 m](https://api3.geo.admin.ch/rest/services/height?easting=2560995.45&northing=1204549) on the pavement of Rue de l'Évole and
+[460.0 m](https://api3.geo.admin.ch/rest/services/height?easting=2560997&northing=1204588) at Rue Jehanne-de-Hochberg 3.
+Texts describe a tunnel to a very small public lift: a
+[travel report](https://onholidaysagain.com/europe/suisse/visiter-neuchatel-7-incontournables/), the
+[Théâtre du Passage](https://www.theatredupassage.ch/programme/detail/67-grand-conseil), which gives its hours, 6:30 to 19:00 and
+Thursdays to 20:30, and the [Tour du Fantastique](https://tourdufantastique.com/infos-pratiques/).
+
+**Open or closed.** The entrance has glass doors, shut in the photograph described below. By day they are drawn shut from the
+street and open once the camera is within 5 m, which is a choice of this viewer, so that the lit tunnel can be reached. After dark
+they stay shut and nobody walks in; a camera already inside can still walk out. "After dark" is the rule of the evening lights,
+from sunset to sunrise on the chosen date, and not the timetable: around 16:45 at the end of December, around 21:30 in June.
+
+**Measured on the map.** The line, the pavement level, and the wall along the pavement, where the height service goes from 435.5 m
+to [441.7 m](https://api3.geo.admin.ch/rest/services/height?easting=2560995.45&northing=1204550) within a metre. The 4 m ground of
+the viewer turns that wall into a bank, so the pavement in front of the mouth is cut back to it over 11 m. The real wall is higher
+and longer than the one drawn, and has no returns: the two short sides of the cut only hold the bank. The street's pavement is
+drawn climbing towards that bank, so the paving slopes up to its back edge by 0.2 to 0.5 m. That slope comes from the drawing, not
+from a survey.
+
+**Read from a photograph** supplied for this review, not reproduced. Its date and author are unknown. The scale comes from the
+usual sizes of the two parked cars, the height of the eye above the pavement and the 1 m door leaf: 59 pixels to the metre on the
+wall, give or take 5. That gives an opening 2.35 m wide and 2.2 m to the crown of a segmental arch that springs at 1.75 m, each to
+about 0.2 m. The steps of the pale ashlar around it are rounded to courses of 0.37 m; those measured are 0.33 to 0.47 m. The arch
+stones, the notice board on the left, the middle door leaf between two panes, its long handle and the notices on it follow the
+same photograph.
+
+**Interpreted.** The doors stand 0.45 m behind the face. How they open is not visible: two halves fold back. The right end of the
+stonework is hidden by a car and is assumed. The yellow layered rock and the ivy are colours and a rough face within 0.32 m of the
+cut, over the measured ground, which is not dug any deeper; their pattern is invented, thicker to the left and further up as in
+the photograph. The same colours cover the bank above for about 10 m, in place of paving that the ground image shows there. The
+nets, the white wall higher up and the bushes that stand out from the rock are left out. The plain lit lining and the closed lift
+doors 34 m in are estimates, as no photograph shows them. The sizes and colours of the mouth are constants in
+`src/roads/chateauEvolePass.ts`.
+
+The upper house front shows two round arches in yellow stone beside the medieval tower. Their sizes and places are read from a photograph
+in [Batimag, 6 June 2023](https://www.batimag.ch/projets/la-tour-des-prisons-de-neuchatel-reconvertie-en-lieu-du-fantastique-5978), whose text puts the main entrance of the tower there, reached from the upper lift
+station. The photograph shows both as open porches. The drawing differs: they are closed, with a dark leaf 5 cm proud of the surveyed
+front, because nothing shows what lies behind them. Which of the two leads to the lift is not known. A
+[2011 photograph](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_tour_des_prisons.jpg) (Federli, CC BY-SA 3.0) shows the
+same street. None of the photographs is reproduced here.
+### Covered footway under the Maison Sandoz-Travers, Rue du Château
+
+The northern pavement of Rue du Château runs under Rue de la Collégiale 1 to 3:
+[1125678761](https://www.openstreetmap.org/way/1125678761) (`footway=sidewalk`, `tunnel=yes`) © OpenStreetMap contributors.
+The [Société neuchâteloise de généalogie](https://www.sngenealogie.ch/wp/bulletins/bulletin-44/salle-des-pasteurs-a-neuchatel/)
+gives the history of the house. Four photographs show it, and none is reproduced here:
+
+- [7 December 2013](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(185).jpg)
+  (Patrick Nouhailler, CC BY-SA 3.0): a round arch in the east wall and a wider one onto the street, no gate, no window
+  above the eastern arch, a flat plastered ceiling and rock at the foot of the northern wall.
+- [22 November 2014](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_24112014_d.jpg)
+  (Gind2005, CC BY-SA 4.0): both arches in the evening, lit from inside.
+- [The arcades](https://www.photos-neuch.net/Neuch/vb_arcades.html) (© D. Pfaff): the text says they lead under the house
+  to what was the western gate of the town. The view goes in by the street arch and out to daylight at the western end.
+- [Rue Jehanne-de-Hochberg](https://www.photos-neuch.net/Neuch/vb_tour-prisons.html) (© D. Pfaff): the round western arch
+  beside the street corner, level with the pavement.
+
+The swisstopo height service (LN02) reads
+[459.6 m](https://api3.geo.admin.ch/rest/services/height?easting=2560979.6&northing=1204592.3) outside the western arch,
+[460.9 m](https://api3.geo.admin.ch/rest/services/height?easting=2561012.2&northing=1204603.6) outside the eastern one and
+[461.0 m](https://api3.geo.admin.ch/rest/services/height?easting=2561000.6&northing=1204596.6) over the house, which it bridges.
+The three arches stand on the swissBUILDINGS3D walls. Their places and sizes were read off the photographs after fitting
+each camera to the surveyed corners, to about 0.3 m: 2.55 m wide with the crown 2.6 m above the sill in the west, 2.05 m and
+2.4 m in the east, 3.2 m and 2.9 m onto the street. The sills follow the paving drawn outside, up to 0.5 m above the readings.
+Interpreted: the line of the two inner walls, the flat ceiling 3.1 m above the floor, the even slope of the floor, walls
+0.85 m thick, the height of the rock and all colours. The lamps inside are not drawn: at night the walls have a dim warm tone, an estimate after the evening photograph. Left out
+because it could not be placed: a small dark opening further west in the street wall, and a cross arch seen faintly inside.
+The door previously drawn in the street wall and the windows drawn over the western and eastern arches were illustrative and
+are gone. Behind the walls stand a second pair of walls and a plastered slope. They are not real: they fill the view where the
+camera's near plane cuts a wall.
+
 ### Arcades du Faubourg de l’Hôpital
 
 The pavement runs under Faubourg de l’Hôpital 1, 3 and 5, from the Hôtel de Ville corner to
@@ -130,6 +280,46 @@ towards the shops. The mapped ways east of the passage,
 [1151956549](https://www.openstreetmap.org/way/1151956549), are not opened: no located photograph
 shows an arcade there.
 
+### Château gatehouse
+
+The mapped link [114541530](https://www.openstreetmap.org/way/114541530) (`tunnel=yes`,
+© OpenStreetMap contributors) is the gatehouse of the Château. It joins the forecourt of the Collégiale to
+the castle courtyard, 5.3 m through the building between two towers. It is not part of Escalier du Château.
+
+**Open or closed.** A [photograph from the courtyard](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_castle_courtyard.JPG)
+(Ypsilon from Finland, 16 July 2014, CC0) shows it open right through to the apse of the Collégiale, with
+level setts and a door leaf against the northern wall. From the forecourt,
+[8 April 2007](https://commons.wikimedia.org/wiki/File:Collegiale_Neuchatel_mg_2391.jpg) (Rama, CC BY-SA 2.0 fr) shows
+the large timber doors shut with the small door in them open. They are shut on
+[12 October 2008](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel._Entr%C3%A9e_du_ch%C3%A2teau.jpg) (Espirat, CC BY-SA 4.0),
+[7 December 2013](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(200).jpg) (Patrick Nouhailler, CC BY-SA 3.0) and
+[8 August 2025](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel_Ch%C3%A2teau_acc%C3%A8s_1.jpg) (Zieglhar, CC BY-SA 4.0).
+A [local guide](https://evous.ch/neuchatel/15-lieux-incontournables-a-visiter.html) says that the courtyard is freely
+accessible by day. The gate is therefore drawn open by day, with both leaves folded back. After dark both are shut, small door
+included, and nobody walks through. Opening hours were not found: closing at night is a choice of this viewer, by the
+rule of its evening lights, from sunset to sunrise on the chosen date.
+
+**Measured.** Both arches stand on the swissBUILDINGS3D castle walls. The ground is the graded castle hill: 43.2 m
+at the forecourt and 43.0 to 43.2 m at the court wall. The swisstopo height service gives
+[472.3 m](https://api3.geo.admin.ch/rest/services/height?easting=2561059.4&northing=1204691.1) and
+[472.4 m](https://api3.geo.admin.ch/rest/services/height?easting=2561065.1&northing=1204693.2) LN02 at the two ends, 43.3 and 43.4 m here.
+
+**Scaled from the photographs** against the surveyed wall widths, to about 0.2 m: the pointed doorway 2.55 m wide and
+3.4 m high, its moulded surround, and on the courtyard a low arch 2.33 m wide and 2.85 m high. That arch is the edge of a
+shallow recess. A pointed arch stands at its back, about 2.0 m wide and 2.6 m high, its curve starting 1.6 to 1.7 m up.
+
+**Interpreted.** The portal is simplified to three plain orders, 0.75 m deep, without its bases, hood stops, coat of arms
+or lamp. The recess on the courtyard is drawn 0.18 m deep, without the stone feet of its jambs. The room inside is not visible in any photograph found: its 3.1 m width, flat 3.6 m ceiling and plain masonry
+are assumptions, as is the way the leaves rest against it. Shut, the leaves show the posts, rails, small door, grille and
+notice box of the 2007 and 2013 photographs, scaled against the doorway to about 0.1 m. Nails and hinges are left out,
+and their inner side is plain. The survey walls around
+the gate keep their earlier pale finish, although the photographs show yellow Hauterive stone.
+After dark the dressed stones of both openings and the shut leaves take the same light as the castle's other dressed stones, fading inwards;
+the room between them stays dim. This lighting is interpreted.
+The panels behind the lining are not real: they fill the view where the camera's near plane cuts a wall.
+The kerb of the forecourt, which ran on inside the building, now stops at the wall.
+The photographs are visual references only and are not bundled.
+
 ### Passage Matthias-Hipp
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563445,1205980,2563490,1206025&WIDTH=450&HEIGHT=450&FORMAT=image/jpeg)
@@ -147,6 +337,70 @@ The [city journal, 1 July 2015, page 12](https://www.neuchatelville.ch/fileadmin
 shows a retaining wall and flat lintel on this street. The precise crossing in that photograph is uncertain.
 Neither portal was confirmed from ground level. The 2 m width, 2.65 m headroom, flat soffit,
 continuous slopes, wall heights and finishes are estimates.
+
+### Road and railway heights, December 2026
+
+[swissTLM3D 2026-02](https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swisstlm3d/items/swisstlm3d_2026-02),
+© swisstopo, [free geodata terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices).
+Use the 2056/5728 Shapefile ZIP. Keep the extracted files and reports
+outside the project. Install pyshp 3.2.0 alongside the Python requirements.
+With a new empty output directory, run:
+
+```sh
+node scripts/road-coverage.mjs "$out/roads.csv"
+python scripts/audit-tlm.py "$shp" "$out"
+python scripts/fit-road-grades.py --covered "$out/city.json" 317253539 1311531852
+```
+
+The first audit run selects whole axes intersecting the terrain rectangle
+(E 2558210–2564190, N 1202010–1206990) from all 2,096,632 STRASSE,
+56,026 EISENBAHN and 2,903 UEBRIGE_BAHN records. Subsequent runs reuse
+city.json. Coordinates there are local x, z and LN02 metres. The fitter
+prints local x, z and height above 429 m, before the asphalt lift.
+
+- inventory.csv lists every bridge, tunnel, gallery and underpass, plus
+  other structures and nonzero levels. Sample at intervals up to 5 m,
+  within 6 m of a mapped axis of the same mode and within 20° either way.
+  Compare level signs (including bridge and tunnel tags), keeping even
+  zero-level galleries out of the open sample. OSM layer numbers and
+  STUFE do not share a scale. Coverage follows the compatible way IDs in
+  order. A tag or partial overlap alone cannot prove a rendered opening.
+  Of 180 road and 31 rail records, 132 and 17 have candidates. These
+  include 18 records meeting explicit road decks and 79 meeting tunnel
+  ways. The other 62 need individual identification before use.
+- crossings.csv gives 209 road/rail axis intersections, including paths,
+  multiple tracks and shared endpoints. Interpolate Z separately on each
+  axis. Height differences include the structure, not just clear space.
+- grades.csv compares 13,097 open grade samples on 946 ways including
+  paths (nearest aligned road within 3 m, STUFE 0, KUNSTBAUTE Keine).
+  Median absolute difference 0.05 m, 90th percentile 0.22 m, 334 over
+  0.5 m after rounding. Multiple candidates, lateral offsets and changes
+  of level at portals make these review leads only. On 553052869 the
+  435.6 m grade is above the rendered 432.77 m path (survey 432.65).
+  At 1485336790 the 520.44 m surface differs from 518.61 m near a bend.
+  Check the bank and adjoining path before moving it. At Les Deurres
+  keep the ramp and pit together despite the 1.83 m ramp discrepancy.
+
+**Checks retained without regrading** (metres LN02). Matile, Petit-Catéchisme
+and Évole already have decks. At local (793, −1030), (−97, −670) and
+(−559, 105) the bridge axes give 524.03, 538.13 and 442.08, consistent
+with the approach interpolations below. The Petit-Catéchisme track is
+4.97 m below its road axis. At Nid-du-Crô the motorway checks at 430.46
+and 428.56 against 430.29 and 428.43, and the deck agrees at 437.06.
+At Les Deurres the rail is 509.21 and the road 505.90, against the
+modelled slab top 509.25 and pavement 506.28. The underside is 508.71.
+At Faubourg de la Gare (351, −634) road and rail are 473.36 and 479.36,
+against pavement 473.43 and rail 479.35. At Gibraltar (1182, −1031)
+they are 472.33 and 479.04, against ground 472.64 and rail 479.36.
+Neither rail axis supplies slab thickness or headroom.
+
+At Monruz both Falaises Est gallery axes run several metres off the
+mapped bore. The nearer one gives 427.67 west and 427.53 east at the
+actual ends of 1311531852, against rendered 428.45 and 428.22. The
+service bridge is near 434.96. The eastern merge is already at 430.49
+only 17 m away. Lowering the bore alone would steepen the approach
+from about 13% to 17%. Keep the 4.85 m opening and review the whole
+merge with the adjoining slip before changing that grade.
 
 ### Monruz service road over the A5
 
@@ -188,6 +442,23 @@ eastward, with local transitions at the ramps and eastern joins. The
 concrete boxes, 4.8 m clearance, lighting and divider tips are
 interpretations. The aerial photograph does not show the portal profiles
 and no ground-level photograph of the faces could be verified.
+
+North of the ramp tunnel, Rue des Tunnels
+([39267344](https://www.openstreetmap.org/way/39267344)) runs level across up
+to a wall about 4 m south of its centre, as the swissALTI3D 2021 2 m tile
+2559-1204 and the SWISSIMAGE picture above show. The 2 m ground of the
+Vauseyon area began the bank up to 3 m too far north and blends into the 20 m
+grid at its eastern edge. From local x = −1434 to −1392, `tunnelsBench.ts`
+holds that ground at the surveyed centre heights already stored with the
+street, and starts the bank at the edge of the asphalt. The bank stands for the
+wall. Its crest, over the tunnel roof, is raised by 0.2 to 0.6 m to cover the
+edge of the roof. Both are approximations. The tunnels keep
+their shape. The parapet of the open ramp follows the ground beside it, so its
+top is 0.73 m lower at the portal, 0.7 m above the asphalt. The street bends by
+about a degree where this way meets
+[1312964410](https://www.openstreetmap.org/way/1312964410). Both share one
+mitred edge there (`network.ts`), so no slit opens on the outside of the bend.
+
 ### A5 · Tunnel Ouest
 
 The two carriageways and the [slip road](https://www.openstreetmap.org/way/37323416)
@@ -383,9 +654,34 @@ The street (44680663), the service lane (1159140596) and the woodland path
 (495547369) meet near local (−1405, −261). Heights come from the 2021
 swissALTI3D tile 2559-1204 (© swisstopo) along © OpenStreetMap contributors’
 lines, checked at 0.5 m across each one. The street grade continues from
-38 m to 198 m, just below the Spinner junction, where the ground keeps the
-20 m grid. From 128 m its level strip is 3.9 m (`shelf`), an approximation
-that leaves the drop to the lane at the pavement edge.
+38 m to 348 m, past the Spinner junction. From 128 m its level
+strip is 3.9 m (`shelf`), an approximation that leaves the drop to the lane
+at the pavement edge. Refining a 20 m square replaces its two flat triangles
+with a curved surface. Between 255 and 275 m that would lift the street by up
+to 0.4 m. From 298 m a second run with a 2.4 m level strip, also an
+approximation, keeps the bank off the service lane below (1154058125).
+There the 20 m grid held the street up to 1.1 m too high. It ends where
+that grid meets the survey again, near 350 m.
+
+The service lane below (1154058125) leaves the street near local (−1304, −325).
+Its heights come from the 2021 swissALTI3D tile 2559-1204 (© swisstopo) over its
+whole 57 m. The survey is nearly level across the lane, where the 20 m grid
+held it up to 2 m too high, tilted by up to 38%. The first 10 m start 0.4 m above the
+survey, an approximation that meets the street, which is drawn higher there.
+Their level strip is 3.4 m, so that the ground does not cover the outer corner of
+the mouth. From there it is 1.6 m and from 40 m, where the street stands 3 m above,
+1.2 m (`shelf`), so that the street keeps its level ground up to the edge of the
+asphalt. Several heights are 1 to 3 dm under the survey, because the 20 m grid
+still lifts the edges there. The survey drops by 1.7 m on average at the edge of
+the street’s pavement, the model by 1.8 m. That pavement narrows to its
+24 cm kerb over the last 0.9 m before the mouth, an approximation. Its square end
+stood on the asphalt of the lane. The bank, the retaining face above it
+and the slope towards the houses are approximations.
+
+Two woodland paths climb from this stretch. Path 1106323214 is mapped from the
+street centre, so its grade now starts 5 m along it, beyond the pavement.
+Path 1106320644 starts at the top of the short stair 1155599056, and its grade
+1 m along it. Both keep surveyed heights and no longer tilt the street.
 
 The lane falls from 129.0 m above the origin at the street to 127.5 m
 after 20 m, then stays between 127.3 and 127.5 m at the foot of the bank.
@@ -398,7 +694,353 @@ shows a level bench beside it on the downhill side. Three path heights,
 bench instead of the bank under the line, an approximation. The survey under
 the trees does not show which line people walk.
 
+Chemin Henri-Spinner (39529525) starts at this street near local
+(−1371, −283). Between 10 and 35 m its mapped line follows the foot of the
+uphill bank. The survey and SWISSIMAGE (© swisstopo) show the road beside it,
+centred about 2 m to the south-west. The line stays as mapped. Its first 76 m
+take the surveyed height of that road, so the bank is cut back up to 3.4 m
+(`shelf`), an approximation. The heights at the first five points (`rim`)
+follow the same road. The first two are 14 and 24 cm below the survey, so that
+no kerb stands above the ground in the mouth. The woodland path 282511427
+comes down to this level, up to 0.3 m under the survey over its last 3 m.
+
+The Spinner grade continues with the surveyed road to 176 m, just past track
+272460660. The 20 m grid tilted the road by up to 18% there. Its rim at 72,
+125 and 175 m is 5 to 27 cm below the survey, so that no kerb stands beside
+level ground. The track keeps surveyed heights to its end at Spinner. The
+cut and filled banks to either side are approximations.
+
+SWISSIMAGE shows the mouth on Maujobia about 10 m wide along the pavement
+line. The model rounds both pavement corners to about that width and lowers
+the kerb to the asphalt. The corner shape is an approximation. The apron
+beside the concrete island and the unmapped drive opposite are not drawn.
+
+### La Cernia, Route de Fenin and Route des Plaines-Roches
+
+La Cernia is a named area in the official street directory (© swisstopo),
+without a road of its own. Its outline follows the east side of Route de
+Fenin (144833466) from local z = −1668 to −1855. Its two addressed buildings
+stand beside that road, so Route de Fenin is its access. Route des
+Plaines-Roches (34234795) passes its south end and yard road 1149182257 its
+east side. Heights come from the 2021 swissALTI3D tile 2559-1206
+(© swisstopo) along © OpenStreetMap contributors’ lines.
+
+The wooded path (1174254693) from Route de Neuchâtel follows a surveyed bench.
+The 20 m grid held it up to 2.8 m higher at its upper bend. It now carries a
+grade over its whole length. From 130 m its level strip is 1.5 m (`shelf`), an
+approximation that keeps the bank clear of Route de Fenin beside it.
+Four heights, at 20, 30, 40 and 150 m, are set within about 30 cm of the survey
+so that creases in the ground stay below the paving.
+
+The first 50 m of the track above Route des Plaines-Roches (913275254) climb
+at up to 30%. With the usual width the track counted its own lower stretch as
+a lower street and sank by up to 40 cm around 32 m. A 3.1 m level strip
+(`shelf`) keeps that stretch out of reach. Its surveyed heights are unchanged.
+
+Between 66 and 75 m the same track runs along the top of the quarry face, 10 m
+from the end of the yard road and 17 m above it. The level strip of the yard
+road reached under the track and pulled its ground down. Over its last 15 m
+that strip is now 3.4 m (`shelf`), an approximation that moves the drop back
+towards the surveyed top of the face.
+
+The path from Route de Neuchâtel down to the fork at (−1882, −1667)
+(967342300) follows a surveyed bench 3.5 to 5 m wide, 1 to 3 m from the edge of
+the road. The 2.9 m grid could not hold it: the path lay up to 1.4 m above the
+survey and tilted by up to 114% with the bank. A 40 × 60 m patch at 0.95 × 1.43 m
+(`narrow` in `groundCuts.ts`) now carries the bench. The ground keeps the level
+of the road to 4.1 m from its centre. From there an even bank, an approximation
+of the surveyed one, falls to 1.45 m from the path. The path carries surveyed heights
+(swissALTI3D 2021, 0.5 m grid), except at 34 and 44 m, set 25 and 20 cm higher.
+This eases the climb on to the shoulder of the road, where the path still
+tilts by up to 31%. The other two paths at the fork (145774204 and 967643587)
+now start their surveyed heights at 5 m instead of 15. The paving of all three
+is sampled every metre and lies 16 cm above the ground instead of 10.
+
+The first 70 m of Route de Neuchâtel (375524289), where that path ends, carry
+road heights at their four points (`rim`) from the 0.5 m grid, the last two
+5 cm above it, an approximation. They lift the asphalt a few centimetres, clear
+of the end of the path. The ground under it is unchanged.
+
+At the bend where path 56213200 meets Route des Plaines-Roches, the ground
+crested through the asphalt. The first seven points carry surveyed road
+heights (`rim`), which keep the surface above that crest. The height at the
+bend is from the 0.5 m grid, the others from the 2 m grid. The last one, at
+the yard road, is set 15 cm under its survey, level with the modelled ground.
+The ground grade at 80 m is 10 cm higher. Both are approximations that avoid
+a kerb face across the path.
+
+The yard road falls from 316.0 to 312.0 m above the origin, and its short branch
+(1149182258) climbs from 313.3 to 315.2 m. The 20 m grid carried the end of
+the yard road 2.2 m up the quarry face. That face remains an approximation.
+### Mater-Haut trail under the Chaumont funicular
+
+The path 758367597 (© OpenStreetMap contributors, tunnel=yes, layer=−1,
+foot=yes, mapped in 2019) is 2.95 m long and joins the service road
+45068026 to the woodland trail 758367596 above Rue du Vully. The tag is
+right about the cover and wrong about the ground: nothing is dug. SWISSIMAGE
+shows the funicular from La Coudre to Chaumont on a viaduct over the route,
+and the national map draws a bridge there (© swisstopo, seen on
+2026-12-28). The line has [four viaducts, 570 m in all](https://en.wikipedia.org/wiki/Funiculaire_de_Chaumont).
+The 2025 swissSURFACE3D points (tile 2563-1206, © swisstopo)
+give open ground at 566.7 to 566.9 m LN02 on both sides and under the deck,
+the top of the track near 569.6 m and about 3 m from ground to track. The
+headroom under the beams is not measured. No ground-level photograph of the
+crossing was found, so the piers and the underside are not known.
+
+The funicular's first viaduct stands over the route
+([its note](places/funicular.md)). The missing piece is drawn as open trail
+(`materHautPath.ts`). SWISSIMAGE shows the asphalt end about 2 m east of the
+deck and gravel under it and beyond. The model keeps the change of surface at
+the mapped node, and the usual inferred trail width, 1.36 m. The real gravel
+is wider, around 4 m.
+
+The 20 m grid tilted the route by 2 m over 5 m across and held it up to
+1.4 m too high. The road, the first 60 m of the trail and the stairs
+75374991 now carry street grades, described under Hillside streets, from
+medians of the laser ground points within 0.7 m of the mapped lines. The road
+is graded from 92 m to its end, with a level strip of 3 m (`shelf`). The first
+height is 20 cm under the survey, so that the asphalt stays clear where the
+strip begins. Below that point the road keeps the 20 m grid, its raised heights
+and the drawn retaining face: from 50 to 60 m the laser shows a drop of 4 m
+within 3 m of the centre, which a strip on this grid would fill. Four raised
+heights (`rim`) from there to the upper end sit 5 to 20 cm under the survey. The trail has two
+runs, with the head of the stairs 75374992 between them, so that their last
+flight still fits. The second run has a 1.5 m strip, which leaves the ground
+standing beside Chemin de l'Abbaye (45067630) just above it. The stair heights
+are within 20 cm of the points, chosen so that flights fit up to the road.
+The banks beside the strips are approximations.
+
 ### Chemin de la Favarge
+### Place de la Fontaine and Rue du Lac in Peseux
+
+The map extract began at longitude 6.89° and left out ways lying wholly in
+the last 50 m or so before the western edge of the model. Place de la Fontaine
+(374364468, © OpenStreetMap contributors, ODbL, read 2026-12-27) joins Rue
+du Lac (39953420) to Rue de la Chapelle (39438444) there. Its coordinates are
+the mapped ones and SWISSIMAGE (© swisstopo) shows the same lane. It has the
+standard street width, 5.26 m, against 5 m on the map. The aerial also shows
+the two crossings at its traffic island. The island's kerb is drawn from the
+corner between both lanes, 0.4 m wide, an approximation. The exit to Grand'Rue
+(39438443) is described under Western edge in Peseux.
+
+Heights come from the 2021 swissALTI3D 2 m tile 2558-1204 (© swisstopo).
+The grades of Rue du Lac (35473273, 1485281222, 39953420) now run on from
+139 m through its junction with Rue Jämes-Paris to the square, and
+Rue Jämes-Paris (1485281220, 35473642) is graded from there to
+12 m from the edge of the model. The map splits it at the bend by the crossing,
+which left the outer corner without asphalt. Way 1485281220 therefore also
+holds the points of 1485281221, unchanged. These grades replace the surveyed rim that
+raised the upper part of Rue du Lac. The drive below (1485128306) and the
+lane of the yard (35536187) follow the same survey. The lane's grade stops
+12 m before Rue du Lac, where the street's own level strip begins. Extra
+points every 2 m on the mapped lines of both let the asphalt follow the
+ground, and one on Rue de la Chapelle, 6 m from the square, keeps the kerb of
+that corner round. They lie on the mapped lines to within 1 cm.
+The mapped footway beside both streets (1485281223) is drawn only around
+their corner, because its two ends overlap the asphalt and the kerbs.
+
+### Western edge in Peseux
+
+The map extract began at longitude 6.89°, 36 to 71 m inside the western edge of the
+ground at x = -2990. An audit on 2026-12-28 found 27 roads (966 m) and 13 paths
+(255 m) that it left out. Two of the streets are drawn from OpenStreetMap
+(© OpenStreetMap contributors, ODbL, read 2026-12-28), after a check against
+SWISSIMAGE (© swisstopo): Grand'Rue (321473132) and the exit of Place de la
+Fontaine (39438443). They meet 5 m beyond the edge, so each ends just inside it.
+
+Both have the usual inferred widths and lie on the existing ground, within
+0.22 m of the 2021 swissALTI3D 2 m tile 2558-1204 (© swisstopo), including the
+lift of the road. Extra points on the mapped lines, within 1 cm, end the asphalt
+and the kerbs at full width 10 cm inside the edge. The square runs straight on
+into its exit and turns back sharply into its own lane, so that lane has an extra
+point 2 m after the corner, on the mapped line. The exit and the rounded corner
+pave those 2 m.
+
+The car park between Rue Jämes-Paris and Avenue Fornachon (35536183 to 35536186,
+1125456534, 1133002235, 1485126886 to 1485126888, 1485126890, 1485126891,
+1485126896) and its delivery lane (1485126892) come from the same extract and
+the same check. They have the usual inferred width of 3.4 m, so the bays between
+the aisles are not paved or marked. Apart from the lane and the south-west
+corner, they lie on the existing 20 m ground, which follows the survey to within
+about half a metre.
+
+That ground is up to 0.95 m too low at the south-west corner, near (−2983, 562),
+where three aisles meet. Aisle 35536184 is graded over its first 14 m and
+1485126896 over its last 12 m, from the same 2021 survey (© swisstopo). Both
+have a 3 m level strip (`shelf`), an approximation that ends 11 cm inside the
+edge of the model. The third aisle (1125456534) runs to the edge and has no
+grade, because its strip would cross it. It climbs 0.3 m from the edge to the
+corner, where the survey climbs 0.1 m. The ground beside it stays up to 1.3 m
+too low against the edge.
+
+The delivery lane runs behind the shop, above the yard of 35536187. The level
+strip of the yard reached under it and lay 1.1 m too low. The lane carries a
+surveyed grade from 29 to 49 m (swissALTI3D 2021 2 m tile 2558-1204,
+© swisstopo), with a 3 m shelf, inside squares that were already refined. The same heights are repeated as `rim`, which keeps the lane level
+across and draws the low wall towards the yard. The first `rim` value, 105, lies
+below the ground and has no effect. The shape of that wall is inferred.
+
+Three aisles run on for 0.5 m over the next strip (at 35536184, 35536186 and
+1133002235), because two strips that meet at a slight angle leave a gap up to
+10 cm wide. The other extra points lie on the mapped lines to within 1 cm.
+
+Rue Jämes-Paris (35473642), Avenue Fornachon (374364465) and the aisles 35536183
+and 1125456534 now stop where their full width is still 10 cm inside the edge.
+A point beyond the edge has no ground: the asphalt fell over 100 m in its last
+span and the ground hid its last metres. The mapped line of Avenue Fornachon
+beyond the model, 288 m, is left out for that reason, and so is what footway
+1133443979 would draw beyond the edge.
+
+Grand'Rue, the Fontaine exit, Rue du Château (35474156), Rue du Stand (51870994),
+Chemin de Trembley (114189353) and footway 1492239575 end the same way, on their
+mapped lines to within 1 cm. Their asphalt fell under the ground over the last 1 to
+3 m. The grades of Rue du Stand and Chemin de Trembley are counted from the new
+end, so every height keeps its place. Footway 1133443979 leaves the model at
+three places. Walkers follow it outside, so its mapped line stays whole and has
+one more row at each place, where its full width is still 10 cm inside. The
+paving beyond that row falls out of sight under the ground. At the last place an
+extra point just outside turns the walk square to the edge, 0.95 m off the
+mapped line, all of it beyond the row.
+
+Three small ways come from the same extract: the drive north of Avenue Fornachon
+(42098317), the passage to Grand'Rue (1593597796) and a woodland path
+(353469965). The passage and the path end where their full width is still 10 cm
+inside the edge. All have the usual inferred
+widths and lie on the existing 20 m ground, without grades: within 0.4 m of the
+2021 swissALTI3D 2 m tile 2558-1204 on the drive, 0.2 m on the passage and
+0.7 m of tile 2558-1206 on the path (© swisstopo). Trees hide the path on
+SWISSIMAGE. It shows the asphalt of the drive from about 2.7 m west to 0.7 m
+east of the mapped line, 12 to 30 m from the avenue, where both edges are
+visible. The drive is 3.4 m wide there, as drawn, with its centre about 1 m west
+of the mapped line, which is kept. Trees hide its east edge farther on. The
+drive starts on the centreline of the avenue, 2 mm above it there. It used to
+hide half the width of one centre dash.
+
+Avenue Fornachon has no centre line from Rue des Chansons to the edge of the
+model (374364465, 264 m). SWISSIMAGE (© swisstopo, viewed on 28 December 2026)
+shows none wherever trees, shadows and cars leave the asphalt visible, at the
+drive or elsewhere. The dashes were the default of a tertiary road. The way is
+listed in `centreGaps`. `network.ts` keeps the row of points along its centre, as
+on a painted road, so its surface has the same heights as before. The yellow zigzag of
+the bus stop and the give-way marks at Rue des Chansons are not drawn. The
+eastern part of the avenue (31799621) is a separate way and was not reviewed.
+
+Avenue Fornachon has a point 0.6 m on either side of the drive, within 7 mm of
+its mapped line. They make it straight there: on a slight bend the junction
+leaves a slit of a few millimetres across the road. The older path 61294453 has
+points where its two legs beside the new path cross a crease of the ground. It
+had sunk up to 39 cm into it.
+
+The upper lane of Chemin des Prises (803029215, 93 m) is drawn from the same
+extract, as mapped, from Chemin de Trembley to the paved yard in front of the
+garage, where the mapped way ends. SWISSIMAGE (© swisstopo) shows the yard and
+parts of the lane between the trees. The existing ground lay up to 1 m below
+the 2021 survey there. The lane is graded over its whole length from the
+swissALTI3D 2 m tile 2558-1204 (© swisstopo), 638.6 m LN02 at the top and
+628.5 m at the end. Its centre heights (`rim`) sit 14 cm under that grade,
+20 cm at one point of the bend, which keeps the asphalt clear of the 2.9 m grid
+and draws no wall where the survey shows none. The bend passes 5.3 m from the edge
+of the ground. A graded leg whose reach (its level strip plus 3.5 m) crosses
+x = -2990 is not applied, so the level strip is 1.75 m wide there, and 2.9, 3.4 and
+2.2 m on the other runs. These widths, and the usual 3.4 m of asphalt, are
+approximations. The rest of the yard, the garage and its wall are not modelled.
+
+Near (−2965, −180), swissBUILDINGS3D 3.0 (sheet 1164-12, 2023) gives a
+6.7 by 9.9 m garage with a flat roof at 630.97 m LN02. The 2025 swissSURFACE3D
+points agree within 3 cm in height, but the footprint is uncertain by about
+0.5 m. A trial volume overlapped the drawn footway by up to that distance.
+The wall between the lane and yard drops 1.9 m beside the garage and 0.2 m
+at x = −2955. Its thickness is unknown. The 2.9 m ground grid cannot carry
+that drop while keeping the yard and footway separate. Model these together
+once the wall and footway alignment can be confirmed. © swisstopo.
+
+The footway below that yard (983018543) stood up to 1 m above the foot of the
+wall and tilted by up to 33%. It is graded over its first 28 m and from 34 to
+64 m, from the 2021 swissALTI3D 0.5 m tile 2558-1204 (© swisstopo). The level
+strips (`shelf`), 2.7 and 3 m to either side, are approximations, and so are the
+low faces they leave below the lane above. Between the two runs SWISSIMAGE
+(10 cm, © swisstopo) shows a short stair, which is not in OpenStreetMap: its
+record has the number of the footway with a minus sign. The five risers, 0.32 m
+apart from local (−2966.9, −173.94), are read on the image, and the survey rises
+0.8 m over them, so each step is taken as 0.16 m high. The stair is drawn 1.56 m
+wide on the mapped line. The image shows about 0.75 m, on the north half. This
+width, the sloping stone cheeks, the ground held low under the treads and the
+short stone edges that carry the paving for 2 m above the top step (`rim`) are
+approximations.
+
+At Chemin de Pierre Gelée (1246272042) the ground showed through the asphalt
+where track 51820065 drops away. The lane has an extra point there, 3.2 m after
+the junction and within 1 cm of its mapped line. Its width of 4.3 m, 10 cm more
+than usual, is an approximation that lets the asphalt follow the ground along
+its middle. Its level strip is 3.4 m to either side instead of 5.6 m from 90 to
+120 m, also an approximation, so that the first metres of the track fall no more
+steeply than they did. Track 803029217 on the other side of the lane now has a
+grade too, from the same survey (tile 2558-1204, © swisstopo), within 10 cm of
+its medians.
+
+Three roads meet at (−2951.39, 292.03): the two parts of Grand'Rue (321473132 and
+1485281218) and the lane south of them (1485281217), which stood up to 0.94 m
+above the survey. Their grades are fitted together, because a grade on one of
+them refines the ground under the others. They follow medians of the 2021
+swissALTI3D 2 m tile 2558-1204 (© swisstopo) to within 20 cm. On 321473132 the
+asphalt also has its own heights (`rim`), within 3 cm of the medians down to
+(−2969.64, 304.77). The width of the level strips (`shelf`) is an approximation, and
+so is the last of those heights, 15 cm below the medians at an extra point on the
+mapped line. Wider strips and these heights keep the mapped footways, 10 cm above
+graded ground, below the asphalt. The first 6.9 m from the edge of the model
+have no grade, so the ground there still meets the regional terrain. Footway
+1290641401 (© OpenStreetMap contributors, ODbL) has an extra point at
+(−2877.32, 255.7), on its mapped line. Without it one straight span bridged the dip
+beside the kerb and rose 2 cm through the asphalt.
+
+The drive below Chemin de la Caille (36769861) follows a level bench at the foot of a
+wall, which the 20 m grid replaced by a slope: up to 3.8 m too high, leaning by up to
+28% and covered by up to 38 cm. It is graded from 6 to 76 m to medians of the 2021
+swissALTI3D 2 m tile 2559-1204 (© swisstopo) within 2 m of its line. At 45 to 52 m that
+line touches the foot of the wall, so the heights there follow the paved side. The last
+27 m have no grade, because the railway is close. The level strip reaches 85 m, where
+it meets the old ground, about 1 m above the survey. The 20 m square under that end is
+now drawn on the finer grid, which lowers the drive between 85 and 99 m by up to 0.35 m,
+towards the survey. The bank beside the drive stands for the wall.
+
+The drive behind Rue des Fahys (73909155) ends in a yard that is level at 52.3 m in the
+2021 tile 2562-1205, where the model climbed a bank by up to 4.3 m. It is graded from
+32 m to its end. From x = 1070 it lies in the ground insert east of the station, which
+sets its own heights: `groundCuts.ts` lets the grade of the drive through there, on its
+own strip only. The row of garages north of the yard, buried until now, shows at the
+foot of the bank. The bank still covers part of their fronts, and its shape is an
+approximation. The first 32 m of the drive are unchanged in the map and stay up to
+0.7 m above the survey.
+
+Four private drives and a garden stair in the strip carry surveyed grades
+(© OpenStreetMap contributors, ODbL, read 2026-12-28, checked against
+SWISSIMAGE, © swisstopo). Heights are medians of the 2021 swissALTI3D 2 m tiles
+2558-1204 and 2558-1205 (© swisstopo) within 2 m along and 1 m across. The
+level strips, 2 to 3 m to either side, and the banks beyond them are
+approximations. The drives have the usual inferred width of 3.4 m.
+
+- 36288470, 71 m north from Rue du Stand, whole.
+- 1589182574, 42 m north from Rue du Stand, whole, and the stair 43727509
+  above it, 62 m. The survey medians differ by 0.4 m where they meet, so both
+  take 167.4 m above 429 m LN02. The lane runs on for 0.8 m and the stair has an
+  extra point 0.5 m from its foot, which close the gap between asphalt and
+  bedding. Flights are fitted to the slope, not counted on site.
+- 41993855, the first 42 m from Rue du Château into a car park. The 20 m ground
+  lies up to 1.9 m too high there. A grade cannot reach the last 6 m
+  before the edge, where the ground climbs back, so the asphalt stops 5 m
+  before x = -2990. The parking bays are not drawn.
+- 193383054, 38 m west from Place de la Fontaine, up to 10 cm inside the edge.
+  Its last 4 m still tilt, up to 10%.
+
+Two surveyed trees whose trunk would stand on the stair or beside the last
+drive moved by 1 and 0.5 m (`scripts/clear-trunks.py`).
+
+Not planned: ways with under 10 m inside the model (934023213, 684943982, 680513417, 43860056, 35536180,
+35536182), a drive under a building (1593637301, `layer=-1`), the parking aisle
+35474174, which touches no other drawn way and lies on a bank at the edge, and
+the path 803029214, which weaves across the edge. The pavement 1492243716 and
+the island footways 1361222836 to 1361222840 are already drawn as kerbs and
+crossings.
 
 The federal height service (© swisstopo, 2026-12-23) gives 476.8 m LN02
 at the west end of 60690652 and 474.6 m at the east. The intermediate
@@ -519,7 +1161,34 @@ contributors’ centrelines. It favours a level 5 m cross section, limits vertex
 movement to 5 m and penalises changes around other ways. Residual cross slopes
 are expected near junctions and retaining walls. Way 1067613138 retains its
 original ground grid because fitting it introduced a steep longitudinal
-kink. The road surface uses a surveyed rim instead.
+kink.
+
+The eastern half of Rue de l’Orée (32046759 1067613136 1067613138), Rue de
+Sainte-Hélène (1081551259 32046758) and Avenue du Vignoble (373752973 from
+5 to 262 m, 691236303 from 25 m) also carry surveyed 10 m grades, from
+swissALTI3D 2021 at 0.5 m. These replace that coarse fit under the paving and
+end the kink on the link. The avenue’s grade stops 13 m before the foot tunnel.
+The level strip is 7 m on 32046759 and 373752973, an approximation that
+carries both kerbs. Way 1067613136 has a surveyed `rim` like its neighbours,
+and 373752973 has five more points with a rim, set on its mapped line where the
+straight rim ran above a hollow. The service road 1589598880 is graded over its
+whole length.
+
+Where a path joins these streets the hillside is steeper than the ground grid
+can draw beside a level kerb. Paths 236115086 (7 to 27 m), 1236015864 (8 to
+38 m) and 45067958 (from 1,396 m) and footway 1482503773 (882 to 907 m and
+1,366 to 1,430 m) therefore have a strip of their own, 1.2 to 1.5 m to each side
+(`shelf`), and points added every 0.6 to 2 m on their mapped lines. All but
+1236015864 also carry a `rim`, which holds both edges of the paving at that
+level with a stone face below; a rim of 0 means none. The faces are an
+approximation of the banks and walls there. The rims end before the kerbs. The
+paths run down to the kerb earlier than in the survey: up to 0.5 m below it on
+236115086, 0.75 m on 1236015864 and 1.1 m on 45067958. Track 236115087 starts
+4 m from the street and lies up to 1.2 m off the survey over its first 20 m. The
+pavement of the avenue (1482453365) carries one more run of 70 m, with a 2 m
+`shelf`, after the 80 m described below for Chemin de la Favarge.
+Chemin des Cibleries (32736203) has a 3.8 m `shelf` and Rue de Sainte-Hélène (32046758)
+a 4.4 m one to keep their strips off the paths beside them.
 
 The same process follows Chemin de Maujobia (44680663), Chemin Henri-Spinner
 (39529525) and Chemin de la Source (36769820), in that order. The fine
@@ -529,7 +1198,54 @@ contribute to triangles that straddle the boundary.
 Continue with Rue Emer-de-Vattel (43923812), Chemin du Chanet (35474184
 886354097), Chemin du Soleil (35473580), Chemin Gabriel (334752466) and
 Rue du Clos (35473639). Chemin Gabriel’s western way (51870993) extends
-beyond the terrain. Its later grade starts 45.5 m along the way.
+beyond the terrain. It is clipped 10 cm inside the edge, pavement included,
+19.91 m along the mapped way. The part beyond lay hidden about 150 m under the
+regional ground. The grade now starts 8.6 m from the new end, before
+the bank that covered its north kerb near (−2975, 24). Its two added heights
+are medians of the same survey as the yard below, and an extra point on
+the mapped line, 34.1 m from the end, keeps the asphalt above the ground.
+
+Three small ways beside Rue du Clos had ground showing through them. The steps
+above it (36285606) carry two surveyed runs from the 2021 swissALTI3D 2 m tile
+2558-1204 (© swisstopo), and two extra points within 0.1 m of their mapped line. The survey smooths
+the retained banks, and the number and depth of the steps are approximations. The runs
+stop clear of the lane they cross (41993827), so that it keeps its level to within
+0.2 m. The paving is drawn within 0.4 m of the survey above the lane and up to 0.8 m
+above it just below the lane, where the bank is steeper than the real one. Their
+heights are set for an even slope, because a flight is only drawn as stairs where its
+bed is nearly straight. A short run over their top eases the slope where the footway
+(35474165) arrives, and levels its last metres to within 0.35 m of the survey. The first
+0.75 m of the steps continues the line of the footway, so that the two edges meet, and the footway runs on
+under it for 0.8 m, so that no grass shows below the edge of the steps. The
+lane carries one extra point on its mapped line, at (−2791, 62.6), which keeps the ground
+off its edge.
+
+The steep lane (35473640) and the level lane (35473641) part at a sharp angle and
+share one bank. Their heights near it are adjusted by up to 0.3 m from the
+survey, and the steep lane has three extra points, within 0.1 m of its mapped line,
+so that the asphalt follows the bank. Chemin de la Chênaie (35474175) has one height
+0.1 m lower, at 30 m, and one extra point on its mapped line, for the same reason.
+
+The yard of Chemin Gabriel (35474168, © OpenStreetMap contributors, ODbL, read
+2026-12-28) leaves this street 14 m beyond the edge, so the two do not meet in
+the model. It is clipped 38 cm inside the edge. Its 52.0 m, checked
+against SWISSIMAGE (© swisstopo), keep the mapped lane width of 4 m and have no
+pavement. The aerial shows a parking area about 10 m wide at the eastern end,
+which is not drawn as asphalt. Heights are medians of the 2021 swissALTI3D 2 m
+tile 2558-1204 (© swisstopo) within 2 m along and 1 m across. The level
+strips, 3 m and then 4.5 m to either side, and the banks beyond them are
+approximations. Extra points at the grade stops lie on the mapped line to
+within 1 cm.
+
+A grade cannot reach the edge itself. The first 6 m therefore have a ground of
+their own (`groundCuts.ts`), which carries on from the first grade stop. It
+rises 10 cm per metre westwards and leans up to 6% towards the south, fitted to
+the same survey within 15 cm. Without it the asphalt followed the 20 m grid and
+leaned by up to 25%. The banks on both sides are approximations. Over its last
+36 cm this ground returns to the level of the regional terrain, up to 0.9 m
+lower south of the yard. The square stops at local z 50, so the street above
+and its kerb keep their ground. The north corner of the yard crosses that line
+and stays up to 17 cm above the survey.
 
 The service lane (1587665878) descends from Chemin Gabriel to the east.
 The 2021 swissALTI3D 2 m grid (2558-1204, LN02) gives 587.69 m at the
@@ -626,6 +1342,98 @@ runs can list one shelf for each (`null` keeps the usual width). District insets
 same grades over their own survey. Joining streets are graded until they meet
 the old ground within about 35 cm.
 
+Rue de la Dîme, Rue des Berthoudes, Rue du Vully, Vy-d'Etra and Rue des
+Vignolants were checked against swissALTI3D 2021 (0.5 m tiles 2563-1206 and
+2564-1206, © swisstopo) and SWISSIMAGE. Beside the railway Rue de la Dîme
+(37210695) carried one raised height at each end, so the asphalt crossed its
+dip as a ramp up to 4 m too high. It now has a grade over its whole length and
+a height every 10 m. Its upper part (1250273052) and Rue du Vully (40188661)
+are graded to their ends, Rue des Berthoudes (37139675) from 533 m, and the
+service lanes 48753577 and 1590066074 over their length, to meet the lowered
+streets. Rue des
+Vignolants (51572427) already had surveyed ground; heights every 10 m on its
+first long straight stop the raised profile from lifting the asphalt off it.
+Vy-d'Etra (307763123) already had surveyed ground too. Its raised profile rose
+in one straight line over the first 55 m and lifted the asphalt by up to 0.9 m.
+The second height of that profile is now 95.33 m, below the ground there, so the
+street follows its grade. That height is not a measurement. The bank modelled
+under the Chaumont funicular ran 6 m past the abutment and lay up to 1.6 m above
+the survey on footway 1493034947 around local (2417, −2107). It now ends at the
+abutment ([funicular note](places/funicular.md)). The added points are on the mapped
+lines to within 1 cm. Footway 1590066071 (©
+OpenStreetMap contributors) is mapped straight onto Rue des Berthoudes, across a
+wall 3.8 m high. SWISSIMAGE of 2017, 2020 and 2023 shows it turning north-east
+along the top of that wall, then two flights of steps with a landing down to
+the street, and the survey falls from 70.2 to 66.0 m at the same place. The path
+now takes that way, on a raised profile at 70.2 m whose face stands for the
+wall. The steps are not in OpenStreetMap: their record has the number of the
+footway with a minus sign. The 13 and 8 treads are counted on the 2020 image;
+their riser of 0.18 m and the exact outline are approximations. The survey is
+level from the street to the foot of the wall, which the 2.9 m grid cannot
+show. Two rectangles of finer ground, 40 by 20 m each (`berthoudesWall.ts`,
+0.63 m grid), keep the
+level of the street up to the wall and rise under the paving of the path and
+its steps. The raised profile goes on under the flights, up to 0.4 m below
+their treads, so that one wall face reaches their foot. The end of lane 1590066065 is graded from 50 m.
+
+Six service lanes nearby follow swissALTI3D 2021 (2 m grid, tile 2563-1206, ©
+swisstopo) along © OpenStreetMap contributors’ lines, where the 20 m grid had
+tilted or covered their asphalt. The drive below Rue du Vully (1134524922) is
+graded whole. The survey shows a steep bank between it and the street, up to 3.8 m
+high; the model draws part of it as a wall under the street. The side road of Rue
+de la Dîme (37210694) has a second run from 124 to 164 m, 0.1 to 0.2 m over the
+survey, so that its `rim` draws no stone edge there. Its 2.9 m level strip ends
+inside the model. At Rue Paul-Bouvier the upper lane (119832823) runs up to 2.1 m
+above the lower one (1589598878, then 1589598879), 6 m away. It is graded from 6 to
+36 m, with a `rim` that holds its edge above the drop. Its last metres keep the old
+ground, because the next square holds the railway bank. The lane above Rue
+Frédéric-Carl-de-Marval (119832829) is graded from 18 m on, for the same reason,
+and its `rim` is one straight slope to the bend, within 0.25 m of the survey. The
+first `rim` heights of both lanes lie below the ground and change nothing. All
+level strips (`shelf`) and the stone faces are approximations.
+
+Footway 1093528350, which comes down to the lower lane at Rue Paul-Bouvier, has a
+second run from 74 to 84 m, where swissALTI3D 2021 shows a walk about 2 m wide with
+a cross slope of 2 to 18%. The 20 m grid had drawn it leaning by up to 46% and up to
+0.7 m low at its edge. Its 2.5 m level strip is an approximation. From 86 to 97 m the
+mapped line lies on the bank between the two lanes. The survey slopes there by 44 to
+78% across the line, and the level ground is the lower lane, 1 to 5 m south-east. The
+model keeps the line and the bank, so the walk still leans by up to 82% there. A level bench
+would not match the survey and would raise the end of the lower lane by over 0.2 m.
+
+Lanes 1590066077 and 1590066078, south of Rue des Berthoudes, cross the roofs of
+two garages. swissALTI3D 2021 is level there at 62.0 and 63.3 m and drops 7 to
+9 m to footway 1590066076, 1 to 3 m beyond their ends. SWISSIMAGE and the cadastral
+map show the same edge. The 20 m grid let the lanes sink into that bank. Both now
+hold the level of the roof on a raised profile, and never go below the ground at the
+street. The first also has level ground from 10 m on; the second has none, as finer
+squares there would move Rue des Berthoudes. Both roofs are drawn whole, as the survey
+and SWISSIMAGE show them, by four records that are not in OpenStreetMap. The paving of
+the second, 17.6 by 20.5 m, is -1590066079 at 63.3 m; -1590066078 runs 20 cm lower just
+inside its open edges, so that its faces close them. The lane sinks to 63 m at its end,
+under that paving, which hides its kerbs. The paving of the first, 15 by 16.5 m, is
+-1590066077 at 62.0 m, 4 cm higher over the lane for the same reason, and -1590066076
+closes its west side, then passes under the paving to fill the half metre between the
+lane's mapped end and the second roof, where the survey is level at 61.2 to 61.7 m. The
+rounded south-east corner is the lane's own bend. The kerb that crosses the bend is the
+end of the paving, not a surveyed feature. The survey is up to 1.2 m higher in the north-east corner of the first roof, where the images show
+a small flat-roofed building; it is not drawn. The paving is plain asphalt: the concrete
+slabs, bays, parapets and garage doors are not drawn, and the wall faces are inferred.
+East of the second roof a terrace is level at 59.7 m, up to a wall 1 m from footway
+1590066079. A finer patch of ground (`groundCuts.ts`, 0.95 m) holds it there, up to
+9 m from the roof, then fades out before the next square to the north. Farther up that
+side the ground stays 0.5 to 2 m under the survey, whose heights there are interpolated
+under a building that is not in the model.
+Footway 1590066076 below them is graded over its whole length to the same survey, 54.4
+to 54.6 m. The 20 m grid held it up to 4.4 m too high. The bank between it and the
+garages is an approximation.
+
+At the edge of the model Rue de la Dîme (375148978) is level across up to 70 m,
+11 m from the edge. From 30 m it is lowered step by step, by 1.3 m at 70 m, to
+meet the ground of the region, which lies 2 m under the survey there. That
+descent and the three points added to Rue des Theyers (1058486290) are
+approximations.
+
 A run stops at least 9 m from the edge of the model, the reach of its
 level strip and bank, so the edge keeps the heights that the regional
 ground meets. The last metres of a track that leaves the model keep the
@@ -680,6 +1488,128 @@ side road (181659268) drops about 23% beside a level branch (109141568),
 3 to 6 m away. It is graded from the junction with a 2.8 m `shelf`, an
 approximation that keeps its level strip clear of the branch.
 
+The grade of Route Pierre-à-Bot (1318465892) stopped at 90 m, and beyond it
+the 20 m grid lifted the road up to 1.7 m over the survey beside the car park.
+Two more runs carry the heights of the swissALTI3D 2021 0.5 m tile 2559-1205
+(© swisstopo) to its end. Their level strips, 3.3 m to 123 m and 2.9 m from
+there (`shelf`), are approximations. They hold the mouth of the car park lane
+(1151264562) and keep the drop clear of the ends of the parking aisles below.
+
+At Vauseyon the mapped lane 32148379 ran straight across the hollow of the Seyon
+beside the viaduct. The survey has no road or deck there: on that line the ground of
+swissSURFACE3D 2025 falls from 47 to 38.5 m above the origin and climbs back. In
+swissTLM3D (both © swisstopo) the road (48048764) ends in the yard at local
+(−1287.2, 104.5), and a paved path (48083724) goes on round the south side, under the
+viaduct, to the bank. The lane now ends there, and the footway 40760702 takes the four
+points of that path and joins it. The rest of both lines is unchanged
+(© OpenStreetMap contributors).
+
+Their grades carry the median heights of the swissALTI3D 2021 0.5 m tile 2559-1204
+(© swisstopo), the footway over its whole length and the lane for its first 40 m, where
+they lay up to 7 and 5 m under it. They pass under the viaduct (43806808), and the footway
+comes within 8 to 10 m of the axes of the footbridges 155021727 and 155021728, closer than
+the usual 10 m, by an exception for this junction. No deck changes. The steps 1267465538
+below the footway carry a grade over their last 2.6 m. Its first height is 1.1 m above the
+survey, an approximation that keeps the footway level across at the top of the steps. The
+banks are approximations. The footway 967635170 below those steps carries the heights of
+the same tile between 10 and 23 m, on a strip 1 m to each side (`shelf`). They start there
+to keep the neighbouring steps clear, so its first 10 m stay up to 0.6 m high. One mapped
+point 0.5 m past the foot of the steps is left out, where the paving folded. The outer
+edge of the path overhangs the stream bank, which is an approximation.
+
+The walk 1267465533 and the steps 1267465534 were mapped over the water, and the 20 m
+grid stood up to 9 m over them. swissTLM3D has the walk (48083727) on a ledge at the foot
+of the rock, from the footbridge 155021727 to the bottom of the hollow, and the steps
+(48833375) from there up to the footway at local (−1293.2, 88.9). Both lines now follow
+it, with fewer points. Their levels come from swissSURFACE3D 2025, 37.6 to 38.3 m above
+the origin on the ledge and up to 46.3 m at the top of the steps. The laser does not see
+the ledge between local x = −1292 and −1287, under the rock, where its level is
+interpolated. `vauseyonHollow.ts` replaces the ground between local (−1300, 70) and
+(−1270, 97.5) with the swissALTI3D tile 2559-1204 read every 2.5 m, and carries the ledge
+and the steps on it (all © swisstopo). The walk also carries these levels as a grade in the
+map, which sets the height of the people on it. The insert fades into the grid over 2 to 3 m at its edges,
+leaves 1.4 m on either side of the footway as graded and moves no bridge. The author's own
+photographs confirm the width of the walk, about 1 m, the rock beside it and the tall wall
+that closes the hollow. The survey gives the slope of the steps but not their number:
+35 risers of 20 cm are an approximation, as is the shape of the banks. The railing on the
+water side, the arch in the wall and the water are not modelled.
+
+At the top of the town several streets had no grade or a gap in it. Their
+heights now come from the 2021 swissALTI3D 0.5 m tiles 2559/2560-1205,
+2559/2560-1206 and 2563-1206 (© swisstopo) along © OpenStreetMap
+contributors' lines:
+
+- Rue des Acacias (33143317, 35780312, 1341062783), the link across its loop
+  (1152401424), the lane 1379253529 and the first 10 m of the lane 1379253530.
+  The 20 m grid was up to 2.2 m off. The bank between the street and its lanes
+  is an approximation: level strips of 5, 1.5 and 2.5 m (`shelf`).
+- The rest of the lane 1379253530, which goes down 11% to an underground garage.
+  SWISSIMAGE (© swisstopo) shows the garage door and a retaining wall on each
+  side. A 40 × 20 m patch at 2.86 × 0.48 m (`acaciasRamp.ts`) keeps the lane level
+  between them, to 1.8 m south and 2.5 m north of the mapped line. The faces of
+  the walls, their exact line and the door are approximations. The footway on the
+  south wall (1152401419) holds its level with a `rim`. The parking lane
+  (374178816) and Rue des Acacias (1379253526) above now have ground at their level.
+- The terrace north of the street: 1152410851, 1152410852 and the steps 1152410850,
+  which the grid had up to 6 m too high. The steps drop 2.5 m in their first 6 m and
+  then run level. On SWISSIMAGE (© swisstopo) the stair opens on to the terrace after
+  about 8 m, and a third flight goes on down between walls, 2.3 m in the survey. The map
+  has no separate way for it and it is not drawn: the level paving covers it. Their first run starts 4 m
+  before the mapped line, on the bank above. The footway 1152410849 at their top holds
+  its level with a `rim`, and 1152410846 above it has its level from 12 to 62 m.
+- The switchback steps from the street to that terrace (1152410853 to 1152410856, near
+  local (−598, −1119)). The 20 m grid was up to 2.4 m off and merged both flights into one slab.
+  The survey and SWISSIMAGE (© swisstopo) show two flights 2 m apart, with a wall between
+  them, and a landing at the east end. The survey gives the levels: 198.2 m at the foot,
+  200.3 m on the landing and 202.2 m on the terrace. The levels are held with a `rim`, over ground at
+  the level of the street. The treads (`flights`) are fitted to those levels, 11 in each
+  flight, 16 and 17 cm high; their real number is not known. The landing and the end of
+  the footway reach up to 1 m past the mapped corners, to the edge of the flights, as on the
+  aerial image. The faces of the walls, their caps (`raisedWalks.ts`) and the bank below
+  the terrace are approximations.
+- The steps and path west of there (1152410840 to 1152410843, near (−650, −1115)), up to
+  2.1 m off before, from the street at 196.9 m to the terrace at 207.5 m. The upper steps
+  (1152410842) are two flights with a landing (`flights`). The survey shows the slope
+  of both, the landing between 3.4 and 4.3 m from the foot at 204.9 m, and the head at
+  207.5 m. Trees shade the stair on the aerial image, so the treads are fitted to
+  those levels: 10 and 14, 18 cm high. Their real number is not known. The upper flight
+  runs on to the mapped end, where the survey is level for the last 0.7 m, so its
+  treads are up to 27 cm below the survey there. The `rim` lies below the treads: it keeps
+  the paving at the head level with the path beyond. The side walls are an approximation.
+- The terrace east of the garage, on a wall 3 to 4 m high: 1152401407, 1152401408 and
+  1152401415 at 194.2 m, the steps 1152401416 down from it, and 1152401406 at its
+  foot. The survey gives the levels and the line of the wall, not its face. The
+  ground under the end of 1152401415 slopes away under its walls, an
+  approximation that keeps the footway below clear. The two ways share a landing
+  1.6 m long, closed at its outer end (`raisedWalks.ts`). It reaches 0.8 m past the
+  mapped corner and the top of the bank. The footway 1152401422 further down has
+  its level from 154 to 174 m as well.
+- The Puits-Godet roundabout (694341694), now over its whole ring, Avenue des
+  Cadolles (59403595) between 204 and 234 m, and Route de Pierre-à-Bot
+  (373754459) from 4 m.
+- The path west of La Cernia (145774204) from 145 m to its end.
+- The path 220892596 up to 218 m and from 246 m. In between it crosses Route de
+  Neuchâtel on a 50% slope and keeps the ground of the road, up to 2.2 m off on
+  the bank below it. That bank drops within 2 m of the asphalt, closer than the 2.9 m
+  ground can follow: each lower profile tried brought the ground through the asphalt
+  or within 1 cm of it. The paving is 16 cm above the ground, sampled every metre and
+  every 35 cm on both banks of the road. Between them it goes under the asphalt.
+- The end of path 108955405 at Route de Chaumont, from 125 m.
+- Route de Fenin (144833466) from 1401 m, at least 9 m from the edge of the model.
+- Chemin des Prises (307761807) from 83 m to its end. The mapped line runs on the
+  bank, so the lane takes the level of the track about 2.5 m downhill of it, an
+  approximation. The path that joins it (307761810) comes down to that level and
+  runs 0.5 m past the mapped end of the lane, to meet its asphalt.
+  The first 83 m, at the edge of the model, keep the grid.
+
+Where the ground crested through the asphalt, points were added on the mapped
+lines so that both bend together: Route de Chaumont (55684558) at Chemin
+Paul-Etienne, Route de Fenin near local (−1545, −1367) and Chemin des Prises near
+(2642, −2483). Three heights are adjusted by hand: the first
+road height (`rim`) of Chemin Paul-Etienne is 27 cm lower and no longer leaves
+a kerb across the junction, path 56213196 is 20 cm higher at 80 m, and the last
+step of 218341066 is left out.
+
 Chemin de la Favarge (37300265) drops a steady 21% from Rue des Berthoudes
 to the railway, 72.9 to 48.0 m above the origin over 123 m, where the 20 m
 grid held it up to 2.1 m high over the first 35 m and up to 1.6 m low
@@ -687,7 +1617,9 @@ further down. It is graded over its whole length; the railway insert keeps
 its own fit from local x = 2310. Its level strip is 2.9 m (`shelf`) over
 the first 40 m and 4.4 m below, an approximation: the pavement of Avenue du
 Vignoble stands on a wall 6 to 10 m west of the mapped line and up to 5 m
-higher. That pavement (1482453365) carries a run of 80 m from the Berthoudes
+higher. Seven points were added on the mapped line, at 10.8, 11.8, 12.8, 45.1,
+97.6, 98.6 and 99.6 m, so that the asphalt bends with the ground at the seams of
+the fine squares. That pavement (1482453365) carries a run of 80 m from the Berthoudes
 junction with a 3 m `shelf`, heights taken on the wall top. Between local
 z = −1805 and −1795 the two lines are about 6 m apart and 1 to 2 m apart
 in height: the two pavements the network draws leave 0.75 m between them,
@@ -747,6 +1679,368 @@ apart in height. They carry the survey at their vertices as a `rim`
 level of the lane there; 39752835 over its first two), which holds each
 lane level across the same 1 m offset of the wall between them.
 
+Four surveyed roads meet a painted neighbourhood sheet away from any junction:
+Rue de Pain-Blanc (35536365), Chemin de Chantemerle (35567627), the unnamed
+road east of Bellevaux (35966961) and, twice, Chemin de Bel-Air (33487161).
+The network draws them 18 cm above the ground or their survey, the sheet
+1.7 cm above its ground, which left a step of 16 to 22 cm. `sheetJoins` in
+`network.ts` starts them 3 cm above the drawn ground, 3 m inside the sheet,
+and reaches the full height 5 m outside it. The transition is an
+approximation, not a surveyed profile. Stored survey heights are unchanged.
+
+The same easing brings Chemin de Bel-Air and Avenue de Bellevaux (39727171)
+down together at their junction near local (1313, −924), and the unnamed
+service lane (1589223028) near (1601, −833): see `joins` in `network.ts`. The
+avenue's other joins keep their step of about 10 cm. The avenue is drawn with
+finer rows there, to follow a dip in the ground beside Bel-Air. At Bel-Air south and
+Chemin de Chantemerle the road crosses the sheet's edge at a slant, so the
+network's kerb ends on one side while the sheet's was still climbing.
+`kerbEntry` in `bellevaux.ts` shortens that climb from 3 m to 1.1 m there. Both
+lengths are drawing choices, not measurements.
+
+Rue de l'Evole (40705398) and its two pavements run level along the top of
+a wall, and the ground beside the lake drops up to 7 m within 2 m of the
+edge. The grade of the lake pavement (1541266534) had sampled that drop, so
+it sank up to 1.2 m below the street near the bus stop at local (−1055, 402).
+Ten of its heights, from 50 to 240 m along the run, now come from the 2021
+swissALTI3D 0.5 m tiles 2559-1204, 2560-1204 and 2559-1203 (© swisstopo),
+as the median within 0.7 m of the line, or the level of the street side
+where the line lies on the wall. The uphill pavement (1541266536) and the
+steps above the crossing (1125452024) take the same median. The heights in
+the last 20 m before the centre margin are unchanged.
+The steps down to the footbridge (740725168) follow the foot of that wall,
+16.8 to 24.05 m above the origin. A 0.36 m insert (`evoleSteps.ts`) lowers
+the ground beside the wall and under the footbridge, 40 m clear of the
+centre grid. The survey
+gives the levels of the foot, the middle landing and the top. The aerial
+image (© swisstopo) shows two flights with a landing near 6 m. The number of
+treads (17 and 25), the wall face with its coping, the ends of the landings
+and the landing at the foot are approximate.
+
+The footbridge (740725167) is a way over a flat roof, not a span over a
+street. swissSURFACE3D 2025 (tile 2560-1204, © swisstopo) gives its shape, and
+SWISSIMAGE (© swisstopo) shows the same outline. A stair goes down the bank
+from 16.8 to 11.76 m above the origin and crosses the gap behind the house,
+1.5 m wide with its floor at 9.2 m. A walkway 2.1 m wide between two rails
+follows the roof to its lake corner, and two steps lead to a landing at
+12.07 m. From there five flights, 1.75 m each, go down to the car park, where
+the mapped steps 740725166 start. The surveyed roof (swissBUILDINGS3D, 11.62 m)
+is unchanged: the paving lies 14 cm above it, at its surveyed level. The mapped
+line lies up to 2.4 m beside this walkway and was not followed. The rail
+lines come from points up to 1.04 m above the walkway. Along the west side no
+point shows a rail for the first 4 m, so none is drawn. The first 3 m of the
+stair start at the drawn landing, up to 0.75 m above the survey. Approximate:
+the numbers of treads, the rail pattern and its height on the outside stair,
+the beams, the slab depths, the colours and the slope of the faces of the bank.
+The 20 m ground used to fill the gap and cover the corner of the roof; the
+insert now follows the survey there.
+
+The Port-Roulant sheet lies 1.8 cm above its ground, the street network
+11.5 or 18 cm. Where the two meet at local (−1213, 504), the asphalt of 40705398
+starts 3 cm above the ground and climbs to 18 cm over 8 m (`joins` in
+`network.ts`, named streets only). The ground itself is unchanged.
+The same holds at the west edge of that sheet for 30573024, 44680234, 44680235
+and the drive 1593990708 (over 4 m), at its south edge for 374018698, and on the
+Serrières sheet for 157637741, 157637743 and 158080365 at their junction and for
+35535518. The heights are a drawing choice, not survey values. So that the
+asphalt comes down with them, five `rim` heights beside these joins lie under
+the ground and are not survey values: the second last of 44680234, the one of
+44680235 at (−1575, 711), those of 157637741 at (−2033, 770) and (−2012, 791),
+and the first of 158080365.
+Inside the Serrières sheet the street network draws 157637741 again from z 825,
+for the bridge over Rue de Tivoli. The sheet follows its ground there, about
+20 cm under the survey, and the network followed the surveyed centre heights: a
+step of 31 cm. The asphalt now starts near the ground and reaches the surveyed
+heights 8 m further south (z 833). Beside the first 5 m of 158080365 the
+support for the uphill kerb fades out sooner, so that its downhill edge no longer
+stands 26 to 32 cm over the ground at the corner.
+
+Three ways meet the Vauseyon sheet in the same manner, near local
+(−1767, 160) and (−1768, 79): the service lanes 86914149 and 43492372, which
+both leave the end of Chemin des Ravières (43492370), and Rue du Suchiez
+(43967213). Their asphalt now comes down to 3 cm above the ground over 4.8
+to 5.7 m, at the centre and both edges (`vauseyonJoins.ts`, these ways only).
+The lane 86914149 carries a grade from 4 to 24 m along it, medians within 2 m
+of the centreline from the 2021 swissALTI3D 0.5 m tile 2559-1204
+(© swisstopo), rounded to 10 cm: the ground lay up to 34 cm below the survey
+there. The turning lane starts in the plane of the asphalt it leaves. The
+length of the slopes, that plane and the level strip of 2 m on either side are
+approximations. On Rue du Suchiez the sheet now levels the ground up to 2 m
+from its edge, not 10 m: its south side had sagged by up to 42 cm below the
+survey, towards the lower pavement. Between the two lanes the ground lies up to
+24 cm below their edges. A plain face closes both sides of that point (`edges` in
+`raisedWalks.ts`). It is fitted to the drawn asphalt, not measured.
+
+Place de l'Escargot is a named area in the official street directory (©
+swisstopo). Its outline runs from local (−2145, 107) to (−2086, 138) and
+covers the first 50 m of Rue de Bourgogne (36288497), which is its road
+access, from Chemin des Brandards (35474177) and Rue des Draizes (41993816).
+The aerial image (© swisstopo) shows the same connections. Four points on
+these two mapped lines (© OpenStreetMap contributors, ODbL) are added or
+respaced, all within 1 cm of the lines. On Rue de Bourgogne the mapped point
+49 cm before the bend at (−2139.14, 118.6) moved 1.8 m back along the
+line, because the inner edge of the asphalt folded over between the two, and
+one was added 4 m after the bend, which keeps the kerbs straight from there.
+On Chemin des Brandards one point was added on each side of the fork, evenly
+spaced about it. The first five heights of this street (`rim`) are not survey
+values. They lift it by up to 11 cm, to the level at which the two
+streets it joins are drawn, 6.5 cm above other streets. The first height of
+Rue de Bourgogne is 9 cm lower, so that its end follows the slope of the
+fork. The footway between the two streets (1333517361) is graded over its
+first 20 m from the median of the 2021 swissALTI3D 0.5 m tile 2559-1204 within
+2 m of the line, with a 2 m `shelf`, an approximation that leaves the corner
+of the street alone. The gravel, benches and parking of the place are not
+modelled.
+
+The upper bend of Rue de Bourgogne (36288498) near local (−2211, −23) carries
+its grade without a gap. Between 140 and 191 m the 20 m grid had held it up to
+2.4 m too high and leaning by up to 32%. The heights are medians of the 2021
+swissALTI3D 0.5 m tiles 2558-1204 and 2559-1204 within 2 m of the line. The
+lane below the bend (1594681917) is graded to its end in the same way.
+The parking lane 983015306 (© OpenStreetMap contributors, ODbL) ends about
+7 m from the bend and 3 m above it, on a retaining wall that a 2.9 m grid
+cannot hold. Its last three points therefore carry the surveyed level as a
+`rim` (116.3 m), and its second run stops 3.5 m before the end, to leave the
+pavement of the bend clear. The values of 100 before them are placeholders
+below the ground and have no effect. The level strips (`shelf`) of 4.2 m at the
+bend, 1.7 m on this lane, 2.4 m on 1594681916 and 2.9 m on 1594681917, the wall
+face and the banks are approximations.
+Rue des Draizes (41993816) is also graded over its first 30 m, west of local
+x = −2283, from the median of the 2021 swissALTI3D 0.5 m tile 2558-1204 (©
+swisstopo) within 2 m of the line. Before, only the footways on both sides were
+levelled, and a ridge of the 20 m grid stood between them, up to 12 cm above
+the asphalt.
+
+East of the station, Rue de Fontaine-André (35683186, 32047846, 1067613128),
+Rue Georges-Auguste-Matile (35683187, 1067613129), Chemin des Liserons
+(32047847, 1067613111) and Rue de l’Orée (1067613137) carry street grades
+around their roundabout (© OpenStreetMap contributors, ODbL). The 20 m grid had
+held them up to 3.1 m too high and leaning by up to 58%. The heights are medians
+of the 2021 swissALTI3D 0.5 m tile 2562-1205 (© swisstopo) within 2 m of the
+line. Rue de l’Orée stands on a retaining wall 7 to 10 m from the two lower
+streets and up to 7 m above them. Eight points were added on the mapped lines,
+within 1 cm of them: four on Rue de l’Orée, three on 32047846 and one on
+32047847. Each has its surveyed height (`rim`), since the street dips 1.2 m
+between mapped points 150 m apart. The first value on both lower streets, 78.5,
+lies below the ground and has no effect. The level strips (`shelf`) are
+approximations: 3.7 m on Rue de l’Orée (4.6 m from 110 m on) and 7 m below it
+hide the drop under the upper street, so that its wall face stands clear, and 7
+to 11 m around the roundabout keep the ring level. The 2.9 m grid still leaves
+an uneven bank at the foot of the wall.
+Way 35683186 follows the survey for its first 100 m. Refining a 20 m square
+redraws all of it, and the row south of z = −1010 reaches the detailed centre, so
+the strip stops there. Its last level is 0.4 m high, and the street stays up to
+1.3 m above the survey near 115 m, then meets the old ground at 120 m, where that
+ground is right. Two points on the mapped line carry it over the join. Their
+heights, 78.85 and 78.15, are approximations.
+
+The ring (35683188) has a grade from the survey, up to 0.2 m above it on the
+south-east side to meet Rue des Petits-Chênes. Its `rim`, 1.5 m below the survey,
+and that of 1067613111 lie below the ground. They only give both streets the
+clearance of the streets they join. The first level of the stair 49360541 is that
+of the ring. The service road 49360544 follows the survey to about 10 m, then
+comes down to the footway at its end. The footway 1067614957 starts from the
+survey 5 m from Rue Georges-Auguste-Matile.
+
+The stair 37087372 climbs from the street to Rue Georges-Auguste-Matile along the
+top of a wall. SWISSIMAGE shows its treads on the mapped line, and the 2025
+swissSURFACE3D point cloud (tile 2562-1205, © swisstopo) gives their levels: four
+flights from 78.7 to 82.1, 85.7, 89.1 and 92.4 m above the origin, with landings
+near 11, 18, 25 and 32 m. OpenStreetMap counts 77 steps, so a riser is 17 to 18 cm
+and the slope of about 60% in the flights is real. Its `flights` carry those
+levels, within 20 cm of the points. The paving below them is held by a `rim` at
+12 points, eight of them added within 1 cm of the mapped line, and has a stone
+face down to the street. The three lowest steps are left out: the street is
+drawn 0.5 m above its survey there. The pavement drawn on that side of the
+street is a default of the network. OpenStreetMap maps one on the other side only.
+
+The cobbled stair 32736476 has 15 steps in OpenStreetMap. The same points give
+93.9 m behind the pavement, 95.4 m at the bend and 97.2 m at the top. Trees hide
+the treads, so their even spacing, the 22 cm risers and the cheek walls are
+approximations. The land register draws a curved path up to 2 m from the mapped
+line, which was kept.
+
+The stair 43795550 is an approximation. It keeps the old ground in its upper
+part and comes down evenly over its last 23 m, up to 2.5 m above the survey.
+
+One point each was added on 32047846, 1067613111 and 35683187, within 1 cm of the
+line. Their heights lie on the line between their neighbours or below the ground.
+They only sample the street again where the ground had covered a kerb or left a
+step at the fork.
+
+The footway 1482503773 runs on the south pavement of Rue de l’Orée. Six points
+on its line carry surveyed heights less 0.2 m, which keep people on the pavement
+and the strip hidden under it. Two points on the footway 1482503771, within 7 cm
+of its line, end the stretch that is sampled again beside the graded street. The
+rest of it, inside the centre, is drawn as before.
+
+Beside the centre's eastern edge, four more places carry street grades. The
+heights are medians within 1.5 m of the line, from the 2021 swissALTI3D 0.5 m
+tile 2562-1205, or the 2 m tile 2562-1204 south of z = −500 (© swisstopo). The
+lines are from © OpenStreetMap contributors (ODbL).
+
+- Chemin de Belleroche (86127843) lies in the insert of Rue de Gibraltar, which
+  had held its lower ramp up to 2.5 m too high and its upper side 1 m too low.
+  Between local x = 1120 and the hairpin the insert now takes the grades of the
+  street (`groundCuts.ts`), from 0 to 90 m and from 125 to 175 m. The 4.6 m
+  `shelf` is an approximation for a 5 m grid. The walls between are unchanged.
+  The landing of the footbridge was level at 45.72 m. It now falls by 4 cm a
+  metre from z = −945 to the lane on the ledge, and by 9 cm a metre north
+  of −940, within 10 cm of the survey. The footway around it follows.
+- From there to the lane 386334771, a way climbs through a garden. The insert
+  had pulled its footway (386334773) up to 11 m down towards Rue de Gibraltar.
+  East of a line 4.5 m clear of the ledge, the insert now takes the grades of the
+  footway and of the stairs 386334778. The footway, the short steps 386334776 and
+  the steps 386334772 carry heights at their points (`rim`), which hold them over
+  the 5 m grid. The garden ends at a wall about 3.6 m high. How the footway comes
+  down it is not mapped: the last 4.8 m are drawn as a slope, an approximation.
+  The 25 risers of 386334772 are inferred, on an even bed up to 1.2 m below the
+  survey, which ends at the drawn level of the lane. Its two points are listed
+  from the lower end. The bank above 386334778 is up to 4 m lower than surveyed
+  beside the stairs, because the grid cannot hold a wall there.
+- Below that wall the survey shows one level yard, 45.1 to 45.5 m, from the lane on
+  the ledge to the wall, and the aerial image shows asphalt without a kerb. The
+  stub 386334777 is drawn 11 m wide there, without a pavement. The width is an
+  approximation: the yard is a little larger to the north and east.
+- The lane Pierre à Mazel (43860911) carried heights (`rim`) on one straight slope,
+  up to 0.8 m above the ground. Its grade alone holds it now. The grade starts at
+  3.5 m, because the mouth is level in the survey.
+- Rue de la Pierre-à-Mazel (39265654) and both its footways are flat in the
+  survey, within 15 cm of 4.45 m above the origin. The 20 m grid had raised two
+  humps, up to 1.1 m on the street and 2.1 m on the north footway. One run at
+  4.5 m covers them all, with a `shelf` of 9 m. The lane to the stadium
+  (995331940) starts at that level.
+- Espace Tilo-Frey (33282257, 33282301) dipped up to 0.75 m where its paths
+  meet. Both now keep the level of the square as far as local x = 1037.
+- The outline of Espace de l'Europe (233137841) runs along the buildings. The
+  square is flat in the survey, but the 20 m grid fell up to 2.5 m towards them.
+  Grades hold it level, within 0.3 m, from 118 to 138 m and at 255 to 265 m, then ease to the
+  old ground. Under the buildings the survey is interpolated. The landing at
+  158 m and the top of the steps 36336285, both 48 m, are approximations, up to
+  1.6 m above it on the steps. Their 25 risers of 16 cm are inferred. The footway
+  below them (36336286) follows the survey for 50 m.
+
+Refining the 20 m squares that start at x = 1010 would redraw the margin of the
+centre, so the grades stop short of them. West of that, Espace Tilo-Frey is
+still up to 0.94 m low, and the recess of Espace de l'Europe near (1035, −918) up
+to 1.7 m.
+
+The footway 1492210430 climbs beside Chemin des Péreuses along the top of a
+wall. Its grade had sampled the ground below, so it sank up to 0.9 m under the
+pavement. The last run, from 621.9 to 791.9 m along the way, now takes the
+median of tiles 2558-1204 and 2559-1204 within 0.7 m of the line, which stays
+on the pavement. Its level strip of 2.9 m (`shelf`) is an approximation that
+keeps the paving clear of the bank.
+
+Chemin des Carrels (36285603) draws the mapped footway on its west side
+(1133443977) as its own pavement, down to local (−2312.7, 150.2). The footway's
+separate strip lay inside the same carriageway, came through the asphalt in
+patches and is no longer drawn there. One point was added on the line of the
+street at (−2267.31, 0.43), and two on that of the side lane 1588050109. The
+five heights of that lane (`rim`) are not survey values. The first three follow
+the drawn ground along it, about 5 cm lower, and hold both edges level above
+the steep bank. The last two, in the mouth, lie below the ground and only
+complete the list: a lane with a height at every point is drawn 6.5 cm higher,
+which clears the ground and the corner of the kerb from its mouth. All three
+points lie within 1 cm of the mapped lines (© OpenStreetMap contributors, ODbL).
+That lift leaves the end of the lane 4 to 7 cm above the asphalt of the street
+near (−2279, 53), and up to 18 cm beside the pavement corner. Both are the same
+asphalt and no edge shows. Dropping the last heights closes the step, but grass
+or the corner of the kerb comes through the asphalt again, or a stone edge
+appears along the lane. All five heights therefore stay.
+
+Chemin Gabriel (334752466) and Chemin des Carrels meet on the map at a bend of
+12°, at local (−2289.73, −24.76). Two streets that meet at such an angle leave
+its outer side open. Chemin Gabriel therefore ends 1.77 m farther along the
+same line, at (−2288, −24.39), and turns the bend alone. The grade of Chemin des
+Carrels still starts at the mapped junction (−1.77 m), and the last height of
+Chemin Gabriel is set to meet it. The change moves the ground by up to 18 cm at
+the bend. Three points on Chemin Gabriel, three on Chemin des Carrels and two on
+the path 967355125, all within 1 cm of the mapped lines, keep the paving above
+the 2.9 m ground mesh. The path passes under the pavement, which now runs on
+without the gap that stood there. That continuity is an approximation.
+
+The footway 86922715 runs from the yard at local (−1955, 217) to Chemin des
+Péreuses along the top of a retaining wall, 4 to 5 m above a car park. It is a
+concrete walkway about 2 m wide that overhangs the wall. The bare-earth
+swissALTI3D leaves it out, so its grade had sampled the wall face, and it was
+drawn up to 2.9 m too low. Its levels are read from the 2025 swissSURFACE3D point cloud
+(tile 2559-1204, © swisstopo), every 2.5 m: 96.9 m above the origin at the
+yard, 95.3 m at the bend, 94.0 m at the street. They are held at its six mapped
+points by a `rim`, straight between them, within 0.2 m of the points measured.
+A footway with a `rim` never sinks below it, and has a stone face down to the
+bank on both sides (`raisedWalks.ts`). The 2.9 m grid cannot hold the wall, so
+the ground under the walkway is a plain bank, the uphill side is up to 2.5 m too low
+and the faces are approximations. The railing is not modelled.
+The service lane below it (86922712) has a level strip of 5 m (`shelf`), and
+the street above (86914135) follows the median of the 2021 swissALTI3D 0.5 m
+tile 2559-1204 within 2 m of the line from 10 m on, with a strip of 3 m. Both
+strips are approximations. One point was added on the line of that street at
+(−1962.72, 242.36), within 1 cm of it (© OpenStreetMap contributors, ODbL).
+
+Several streets of Peseux floated over the dips between mapped points far apart,
+and tilted where the 20 m grid is too coarse. They now follow the median of the 2021
+swissALTI3D 0.5 m tiles 2558-1203, 2558-1204 and 2559-1204 (© swisstopo) within 2 m
+of the line, or 1 m on footways. Rue des Combes, Rue du Clos, Rue du Château, Rue
+de la Chapelle, Rue des Chansons (680511806), Chemin des Péreuses and the Passage de
+l’Ancienne-école-normale (41993853) have surveyed heights (`rim`) at points added
+within 1 cm of the mapped lines (© OpenStreetMap contributors, ODbL). New grades
+cover Rue des Combes from 52 m, Rue de la Chapelle from 54 m, Rue du Châtelard
+(35473263) from 2 to 64 m, Rue des Chansons, Rue du Stand (36914255 and 8 m of
+736304491), Avenue Fornachon (374364465) from 92 to 142 m and 50 m more of the footway
+1133443979, up to 364 m. Two points on the lane 1133432287 only sample the ground again. The level
+strips (`shelf`) are approximations: 5 m on Rue du Châtelard, 4.2 and 2.9 m on Rue
+des Chansons, clear of the railway bank, 3.4 m on the two lanes at Rue des Combes
+(41993832 and 1588772783) and 2 m on the footway 41993835.
+
+Some heights there are fitted, not measured. The drive 41993832 starts 0.4 m below
+its survey to meet the street. The footway 41993835 stands 0.1 m above it, and its
+first two points are held at the street, 111.3 m above the origin. The
+heights of Chemin des Péreuses from 58 to 88 m, that of the pavement beside it
+(1492210430) at 632 m and that of Chemin des Prises (374364469) at 10 m were moved by
+10 to 20 cm, to keep both sides of each join level. At its lower corner, the two
+heights of Chemin des Péreuses at 66 and 76 m (`rim`, 95.3 and 96.5 m above the origin)
+are set 10 to 20 cm below the survey of its centre, not measured: the street then
+follows the graded ground there and falls towards the footway instead of standing
+level above it. Six
+points on Chemin de Trembley, near local (−2802, −228), only sample the street again
+where a leaf of ground covered the kerb. The Passage de l’Ancienne-école-normale
+stands on a wall above the lane 41993854. The footway
+41993835 runs along the top of another: 10 m from its start, the survey drops 3 m
+within 2 m, down to Rue du Châtelard. The stone faces of both are approximations.
+
+At the upper end of the Passage des Deurres, SWISSIMAGE (© swisstopo) shows a
+landing beside the street, a stair of about seven steps up to the platform and a
+second ramp the other way. The mapped lines run about 1 m too close to the
+platform, on the edge of its wall, so their heights are read beside them, on the
+floor: 79.8 to 79.5 m above the origin along the ramp (1218245307), 79.5 to 79.6 m
+on the landing (1218245303) and 80.4 m on the second ramp (1218245305), from 20 m
+before the landing. The platform at the top of the stair (1218245304) is at
+80.65 m. The number, depth and height of its steps, the block at its top, 12 cm
+above the platform, and the level strips are approximations. The landing and the
+second ramp have a `rim`, up to 0.1 m above the survey, and one added point.
+
+The railway beside Rue des Chansons lies on the 20 m ground. Refining the squares
+it shares with the street would let its bank sag by up to 0.8 m between their
+corners, so 11 squares keep their two triangles, and the grades at the platform
+stop 3.5 m from the axis (`chansonsTrack.ts`). The ground within 1.25 m of the
+axis is unchanged along the street. Beside the platform it differs by up to 14 cm
+over a few metres, where flat pieces of ground are merged differently.
+
+South of that railway, Rue des Battieux (157637741) stood on two crests of the 20 m
+ground. Two grades, from 22 to 42 m and from 79 to 99 m, follow the median of
+swissALTI3D (2021, 0.5 m tiles 2558-1203 and 2559-1203, © swisstopo) within 2 m of
+the line. So does Rue Jean-de-la-Grange (157637738) from 136 to 216 m, where the
+20 m ground tilted it by 15%. Their 3.8 m level strips are approximations. The point
+of Rue des Battieux at local (−2133.16, 682.9) has a surveyed height (`rim`). That
+point, and one each on Rue des Noyers (157637742), Rue des Pralaz (85262938) and
+Chemin des Ravines (44115980), lie on the mapped lines and sample the street again
+where ground showed through it. West of the second Battieux grade the 20 m ground at
+local (−2190, 650) is now 503.9 m LN02, not 500.65 (surveyed 505.4), an
+approximation that keeps the finer ground at the foot of the house there. The yard
+lane 44115979 ends 0.1 m lower than before, an approximation that keeps the ground
+under its asphalt.
+
 Chemin des Grands-Pins climbs from the footway beside Rue des Sablons to
 the carriageway 31741500 between local (263, −633) and (235, −667), over the
 steps 993401086 and 31741503 and the footways 993401085 and 31741504 (©
@@ -758,7 +2052,9 @@ the steps. The number of steps, their depth and the cheek walls are
 approximations. The steps ways carry `flights` in `geography.json`: the
 segment, the distance of the first riser from its lower end, the tread
 depth, the number of treads, the foot and the riser height, in metres. A
-single flat tread is a landing. The flights stand on the drawn 4 m ground, so
+single flat tread is a landing. A seventh number gives the height of the block
+under a landing, an eighth half its width where it is wider than the treads.
+The flights stand on the drawn 4 m ground, so
 they are up to 0.7 m below the survey at the upper end of the footway and
 0.3 m above it at the bend. The network holds the road 1.0 m above its surveyed
 61.76 m here, to clear the uphill bank, so the last flight climbs 1.1 m
@@ -836,12 +2132,245 @@ cutting grid follows a straight 8.2% grade there, within 10 cm of the
 surveyed centre, level for 5.5 m on either side. It returns to the
 existing bank over 1.5 m. The bank is an approximation of the walls.
 
+Around Vauseyon ten streets carry further grades from the 2021 swissALTI3D
+0.5 m tiles 2559-1204 and 2560-1204 (© swisstopo), medians within 2 m of
+© OpenStreetMap contributors’ centrelines, rounded to 10 cm: Rue du Suchiez
+(43967213 and the start of 1333517363), Rue des Draizes (41993816), Rue de
+Grise-Pierre (36136021), Rue des Parcs (170086731), Rue des Brévards
+(40760697), Chemin des Valangines (36289641), Rue Emer-de-Vattel (43923812),
+Chemin du Chanet (886354097), Avenue Fornachon (31799621) and the cycle path
+of Rue de Beauregard (39383273). The roads with a `rim` stood up to 1.8 m
+above it: the 20 m ground put their uphill kerb too high, and the asphalt had
+been raised to it. The ways that meet or run beside them are graded with them:
+Chemin de la Caille (36136125) from 561 m, the service lane 36288473, the
+footways 1333517361, 1509731622 and 1594701507, and the steps 272466507 and
+1593960814. The level strips (`shelf`) are approximations fitted to the
+pavements and walls beside each street. The footway 1509731622 keeps its
+surveyed level as `rim` over its last 28 m, where the ground came through it;
+elsewhere its `rim` lies 0.5 m below the survey and has no effect. On Chemin
+de Serroue (334752468) the strip is 7 m, so that the bank of Chemin du Soleil
+starts beyond the asphalt.
+
+Next to those streets, from the same tiles: the service lane beside Rue des
+Brévards (48922874) from 187 m, the first 50 m of the path below Chemin des
+Valangines (1534269955), the path 462386101 above Avenue Fornachon and the
+steps 1106327392. The pavement 1333517361 carries a grade beside Rue des
+Draizes from 637 m, on a strip 3 m to each side past the foot of those steps. It then turns
+back on itself beside Rue du Suchiez, its two legs 1.6 to 2.5 m apart and up to
+2.5 m apart in height. The ground follows the lower leg from 690 to 760 m. The
+upper leg keeps its surveyed level as `rim` on a wall, whose face is an
+approximation; elsewhere its `rim` lies 3 m below the survey, or at 60 m, and
+has no effect. Near local x = −1759 both legs come together: two points added
+on its line and their `rim` bring the upper leg down by 8% at most, where it
+ended 0.8 to 0.9 m above the lower one. A `rim` above the ground is therefore
+also drawn inside the finer Vauseyon tile, and Rue du Suchiez no longer raises
+the ground there south of local z = 83.
+
+Above the bend of Rue du Suchiez the footway 131624575 and the steps 1594701503
+lead down to the street near local (−1857, 57). The footway carries a grade from
+22 m to its end, from the 2021 swissALTI3D 0.5 m tile 2559-1204 (© swisstopo) on
+its centreline, rounded to 10 cm, within 30 cm of the survey. Its 1.2 m `shelf`
+is an approximation that leaves the street's ground alone. Over the last
+10 m it keeps the surveyed level as `rim`; the other `rim` values, 60 m, have
+no effect. The steps carry `flights`: 16 treads from their landing, at 93.5 m, to
+the end of the footway, and a `rim` that keeps the landing just below the pavement. Their top and slope follow the survey, and the 2023
+SWISSIMAGE aerial (© swisstopo) shows a stair there. The number and depth of the
+treads and the faces below the lower edge, up to 2 m high where the survey shows
+a steep bank, are approximations.
+
+The aerial image shows grass up to the asphalt on the uphill side of the street
+there, and a paved landing about 5 m long at the foot of the steps. In the survey
+the bank starts about 2 m from the centre. The Swiss cadastral web map, consulted
+only, draws no pavement either. The one the network adds to every residential
+street therefore ends beside the steps (`suchiezSteps.ts`): on 1333517363 it
+narrows to its kerbstone between 5.8 and 3.3 m, and it widens again at the
+landing. Both lengths are approximations. The rest of that pavement, up the
+street and down it, is the network's standard section and not surveyed. At
+(−1852.43, 62.53) both halves of the street now take 93.2 m as `rim`, 3 cm under
+the survey; they had 93.14 and 93.27 m. Both also share one mitred edge there.
+
+The link 1154055833 above Chemin des Valangines descends by 46% beside a wall in
+the survey, parallel to the path 1534269955. It has its own `rim` there, with one
+point added on its line, and a width of 1.2 m, an approximation. Rue du Suchiez has a `rim` 10 cm below the survey for the same
+dip.
+
+The foot of the steps 272466507, beside that path, and the steps 92149376 and
+1106327392 carry `flights`. The survey gives the levels of their feet, landings and tops, to
+which 20 cm were added so that the treads clear their bedding. The ground under
+them is graded up to 70 cm lower. The number and depth of the treads and the
+blocks under the landings are approximations. At Avenue Fornachon the first
+flight has five treads and its landing is as deep as two crossing flights allow;
+the path 1410930700 at its foot is level, and the path 462386101 at its top
+starts at the level of the last tread, on a `rim`.
+
+The grade of Rue des Parcs starts at 87.4 m, so that the ground square across
+local x = −1000, the margin of the centre, stays as it was. The last `rim`
+height is 57.9 m instead of 59.4 m: straight between its last two mapped points
+it lifted the street by up to 0.6 m, and the ground now carries it there.
+Up to there the road remains up to 1.7 m above the survey. The first 20 m of
+36136021 lie in the Grise-Pierre insert, which ignores street grades. Where
+it ends, at local x = −1430, the lane still tilts by up to 17%.
+The streets around that lane and at Monruz carry more surveyed 10 m grades,
+medians of swissALTI3D 2021 at 0.5 m (© swisstopo): Rue Matthias-Hipp
+(47279782) to 96 m and from 234 m, Rue de Monruz (1252325151 whole, 43145600
+from 140 m), Route des Falaises (56129657) from its start, the drive at
+Nid-du-Crô (344843975) to its end, Rue des Fahys (26211760) from 864 to 904 m, the
+footway beside Avenue des Portes-Rouges (1482503775) over its first 90 m, and
+Chemin des Mulets (32479115) over its first 190 m. The steps up from Rue des
+Fahys (109141993) are graded from 20 m to a level foot 1.3 m before the footway
+they meet, where the bank had covered them by up to 17 cm. The level strips (`shelf`,
+1.5 to 8.4 m) are approximations that carry the kerbs. A grade redraws every
+20 m square within its reach, for the neighbours too. Matthias-Hipp therefore
+stops at 96 m, 0.4 m above the survey to ease the way back, so that the ground
+under Rue Frédéric-Carl-de-Marval (37300260) stays as it was to 223 m, and starts
+again at 234 m, clear of the squares cut open for its passage under the railway
+(`hippCut`). Between them it keeps the coarse ground, up to 2.1 m above the
+survey. A narrower strip from 106 to 116 m spared Marval as well, but let the
+bank through the uphill pavement. Two places on Rue
+des Fahys (380 to 406 m and 596 to 601 m) stay as they are for the same reason,
+up to 0.4 m off. From 96 to 112 m, where the grade of Matthias-Hipp ends, its
+existing `rim` has five more points, up to 1.4 m above the survey. They lift the
+downhill edge, so that the street does not lean more than on the coarse ground.
+
+The bridge between Rue des Fahys and the lane (32479120, with its footways
+1376454350 and 1482485275) keeps its northern end on the coarse ground. The survey
+puts the street at the southern end at 57.0 to 57.4 m, 2 m above that ground, and a
+grade there would lie less than 10 m from the deck. The link 49695778 therefore
+carries the surveyed level as a `rim`, and `westBridges.ts` ends this one deck at
+that level, on an abutment closed 3 m into the span. The arch of the deck stays
+approximate. It clears the rails by 7.1 m. Rue des Fahys over its last 13 m and the
+paths beside the deck (1314736903 and 1482453365) keep the surveyed level on a
+`rim` too. The bank below them keeps the coarse ground. Their last levels are
+eased, by up to 0.19 m, to meet the dropped kerbs of the crossings and the deck.
+The western path rises to within 11 cm of the pavement of the deck, but does not
+reach its inner 0.7 m, where a kerb of 17 cm stays. The eastern one overlaps the
+asphalt of the deck by up to 0.9 m, so it stays under it and leaves a kerb of 15 cm. `raisedWalks.ts` sinks the coping of both paths under the
+paving where they open on to the street pavement, and widens it to a slab over a
+hole behind the rounded corner. The eastern path runs on beside Avenue des
+Portes-Rouges, half over its pavement. There the coping between the two is sunk
+as far as local x 1750, and the coping of the avenue left out as far as x 1740.
+The held level of the path used to end at x 1703, where it fell 0.3 m in 2.3 m, and
+ran up to 0.9 m under the survey as far as x 1750. One more level, at x 1778, now
+carries it straight on, within 0.1 m of the survey from x 1710. A slab closes the
+wedge, up to 0.2 m wide, that opens between the path and the pavement from x 1729,
+and the path has a coping above the lower ground on its other side. The survey has no step where the crossing
+(1482485271) meets the path. The drawn pavement lies 0.3 m over the survey there,
+so two levels of the path are raised by 0.10 m to meet it. Near x 1623
+one level is lowered by 0.07 m, closer to the survey. The coping above the railway stays throughout. The shape of this paving is approximate. The
+crossing pieces 1443063593 and 1443063594 lie under the deck and the asphalt. The
+survey under them reads the railway cutting, not the street. Avenue des Portes-Rouges
+(173935171) has no grade over its first 90 m, 6 to 10 m from the ground lowered for
+the railway. The graded footway, 5 m to the south and 12 m from that ground,
+levels most of the avenue with it, to within 0.3 m of the survey. A `rim` at the
+surveyed level holds the avenue from the crossroads to 94 m.
+
+North of the Mulets bridge the lane (32479119) and its side road (109141575)
+shared a corner but not a height: the side road floated up to 2.9 m over the
+junction. The bridge (32479118) and both its ends were also drawn up to 2.8 m too
+low, on a level that `rimHeight` in `rail.ts` shares with the banks of the cutting.
+That ground stays. The street now stands above it on retaining faces, at levels
+read from swissALTI3D 2021 at 0.5 m, tiles 2562-1205 and 2563-1205 (© swisstopo).
+The survey removes the bridge, so the deck is a straight line between its two lips,
+46.12 m in the south (`muletsDeck`) and 46.40 m in the north. It clears the rails by
+9.9 m under the soffit, whose thickness is approximate. The south approach (32479115)
+falls evenly from the lip over its last 25 m, held in `network.ts` because a `rim`
+would need a value for all 73 mapped points. The north one (32479119) and the side
+road follow their `rim`, within 0.1 m of the survey. The side road returns to its
+earlier level at 34 m. No grade was added: every point lies within 10 m of the deck
+or the cutting. The footway 1482507490 has surveyed levels at its first four points. Two short paths at
+the crossing south of the bridge (1482507487 and 1482507489) have a `rim` just under
+the paving, so that walkers stand on the street. The second stops 1 m short under the
+pavement, whose face it had pierced by 6 cm. An end wall closes the start of
+1482507490 beside it. The faces below the pavements reach the
+drawn bank, up to 7.8 m below where they had ended. Within 3.3 m of the track axis they
+still end at 43.4 m, because the skew approaches hang over the track there. The north
+support spanned the whole skew end and reached 0.79 m into the drawn trains. It now
+stops 2.9 m from the track axis and returns along the track to the pavement face, under
+a small soffit. Trains sweep 1.49 m to each side and pass it with 1.44 m to spare.
+The side road also has no grade from 120 m on. At its bend, from 181 to 197 m,
+it stands up to 1.5 m above the survey and leans by up to 21%. It is 10 to 24 m
+from the track there, but shares a 20 m square of ground with it. Every
+grade tried there moved the bank within 10 m of the track by 2 m or more, so the
+bend keeps its level.
+
+The footway up from the foot of Route des Falaises (355125341) crosses the
+redrawn ground beside that grade. A `rim` at the level of its uphill edge, up to
+0.2 m higher than before, keeps it from leaning.
+
+The footways beside these streets (1482507490, 948721162, 1482453365) have
+points added on their mapped lines and a `rim` at the surveyed level, with a
+stone face below. Beside Monruz the survey shows a wall there, 3 to 7 m high.
+Footway 1482507490 takes the level of the lane instead over its first 75 m, by
+the low bridge deck, from 197 to 222 m, where the survey on its line catches the
+garden bank, and from 326 to 350 m, at the top of the steps. From 188 to 206 m,
+near local (2088, −1405), its `rim` is raised over the drawn bank that had
+covered it by up to 23 cm, to at most 0.4 m above the survey. The short footway
+to the steps beside Monruz (1549646047) has a `rim` that slopes from this wall
+top to the steps. The steps themselves (1549646046) stay on the coarse ground,
+up to 3 m above the survey. Rue des Fahys (366 to 416 m) and the footway beside it
+(974405033, 120 to 185 m) have points added every 2 m on their mapped lines, so
+that the paving no longer shows through the asphalt. The path at the
+Falaises roundabout (1042593817) has a low `rim` just over the drawn ground and
+stays up to 2.2 m below the survey, which shows a wall beside the street. The
+lane (32479115) takes no `rim`: the bridge deck would follow it. The steps from
+Monruz to Mulets (1137849926) and the short footway at the roundabout (39727089)
+are graded whole.
+
+Route des Falaises (43145602) also carries surveyed heights from 26 to 156 m,
+10.1 to 10.5 m, medians of swissALTI3D 2021 at 2 m, tile 2563-1205
+(© swisstopo). The 20 m grid had lifted it by up to 2.8 m and leaned it by up to
+31%. It runs there on the covered westbound motorway (137361923), whose drawn
+ceiling lies at 5.3 m, and stays 10 m clear of the open cutting and its portal.
+The 4.9 m level strip (`shelf`) is an approximation that carries the pavements
+and keeps the bank beside that portal almost still. The mapped footway
+on the lake side (1543969455) has a `rim` from 51 m to its end, which holds
+the paving about 8 cm below the drawn pavement beside it, just under the edge of
+the asphalt. It is up to 0.2 m above the survey, which shows a wall there. The footway below Rue des Saars (948721162) has one from
+1085 to 1209 m, within 0.2 m of the survey. The side road (420579892) crosses
+the cover of the portal and has no grade. Its `rim`, 5 to 20 cm below the survey
+after the mouth, eases down to the coarse ground from 16 to 38 m. That ground stays
+up to 0.9 m below the survey. The stone faces below all three are approximations.
+
+The drive off Rue des Saars (40163238) crosses the A5 in Tunnel Est (36784800) twice.
+It now carries surveyed heights to its end, 14.4 to 26.1 m, from swissALTI3D 2021
+at 2 m, tile 2562-1205 (© swisstopo), rounded to 10 cm. At the bend above the
+curved building they are set up to 0.4 m lower, so that the ground stays off its
+roof. The 20 m grid had lifted the drive by up to 3.3 m, leaned it by up to 56% and
+covered it by up to 61 cm. At least 8.8 m of ground lies between the drive and the drawn
+tunnel lining, before and after. The portals are over 110 m away. The level strip
+(`shelf`, 2.9 m at that bend from 60 to 90 m and 3.1 to 3.2 m elsewhere), the stone
+face where a `rim` holds the lower edge from 10 to 31 m, and the banks between the
+arms of the hairpin are approximations. The footway above the drive (1150911144) has
+a `rim` too, 23.5, 28 and 35 m, because the survey shows a steep bank between the
+two. The steps below it (1150911143) have one from 21.6 to 23.5 m, which keeps
+them level across beside the lowered drive. They stay up to 3.1 m above the survey, as
+the 20 m grid drew them: beside the building the survey falls by over 3 m across
+their width.
+
 At the eastern roundabout of Route des Gouttes d’Or, near local (2715, −1722),
 the 20 m grid stood up to 2.5 m above the survey. The ring, its four arms and
 both carriageways west of it carry street grades, as does 40 m of the cycle
 path beside them (39360744), which lies inside the same refined squares. The
 ring keeps its surveyed rim. The western arm (866753924) no longer needs one.
 The banks beside the lanes are approximations.
+
+The Domaine de Champréveyres has two sectors in the official street directory
+(© swisstopo). The farm and its mapped drive (375149478), near local
+(3038, −2020), lie beyond the model edge at x = 2990. Addresses 1.4 and 1.5,
+near (2907, −1967) and (2890, −1961), front Rue de Champréveyres inside it.
+No drive or path is mapped between the vineyard and the street there.
+The 20 m grid leaned that street by up to 20% near the edge and covered its
+asphalt by up to 21 cm around (2970, −1989). Its grade (375149479) now starts
+at 64 m, at 20.4 m above the origin. Below it, Route des Gouttes d’Or
+(1199722832) carries 6.2 m from 44 to 64 m, and the north footway (1396655350)
+6.3 to 6.5 m from 249 to 319 m, where the ground had covered two short
+pieces. Its 1.8 m level strip (`shelf`) is an approximation that keeps its
+reach inside the model. Heights are from the 2021 swissALTI3D 0.5 m tile
+2564-1206 (© swisstopo) along © OpenStreetMap contributors’ lines, rounded to
+10 cm. The grades stop 5 to 10 m before the edge, so the ground still meets the
+distant terrain there without a step. That last stretch keeps the 20 m grid.
+East of local x = 2790 the mapped footway beside the street (1363312386) runs
+inside its asphalt and pavement, so the viewer draws only the pavement.
 
 At Nid-du-Crô, near local (2112, −985), the motorway passes under the
 roundabout of Route des Falaises. The 2021 swissALTI3D 2 m tile 2563-1205
@@ -874,10 +2403,44 @@ wall there follows the mapped lane, up to 3.7 m west of the surveyed one. The
 link is 0.4 m above the survey where its grade starts, to meet the old
 ground, and samples its crown like the other littoral ways.
 
+Rue Frédéric-Carl-de-Marval (37300260) is graded from 296 m to its end only.
+Between 130 and 251 m it runs 5 to 10 m from the main line and stays on the
+coarse ground: up to 1.7 m off the survey to 205 m, and up to 1.0 m above it
+between 206 and 246 m (5.8 to 9.4 m from the track, median 0.2 m). Every grade
+tried on 1589598870 buried or tilted one of the two streets.
+
 Continue with Rue du Vully (40188661 45068025), Rue Frédéric-Carl-de-Marval
 (37300260 1589598870), Chemin du Verger au Renard (35433641), Rue des Fahys
 (26211760), Rue Martenet (44680235) and Chemin-Vieux (44680234).
-The last two share a bank and should be checked together.
+The last two share a wall and must be changed together, as described next.
+
+From 236 m to 283 m along it Chemin-Vieux runs on top of a wall, 1.5 m from its
+mapped line. swissALTI3D (2021, 0.5 m grid, © swisstopo) gives 22.2 to 22.4 m
+above the origin on the lane and 18.5 to 20.6 m on Rue Martenet, 5 m beside it.
+The 2.9 m ground cannot hold that drop. It keeps the level of Rue Martenet, with
+a strip of 3.2 m (`shelf`), and rises under the lane. The lane keeps its
+surveyed height (`rim`) and the network draws the face of the wall below it.
+The survey shows an open lane 3 to 4.5 m wide and the asphalt of Rue
+Martenet up to the foot of the wall, so the lane is 3.2 m wide from 224 m to
+the Port-Roulant sheet, without pavements, and Rue Martenet has no pavement on that side from
+222 m. The first five `rim` heights lie under the ground and change nothing.
+The last two are up to 0.25 m under the survey, to meet the Port-Roulant sheet.
+Above the lane no mapped way carries the level of the gardens. A line 3.6 m
+from it (`terrace` in `streetGrades.ts`) holds them at 22.4 m, falling to
+21.2 m at the junction. In the survey they stand up to 1.2 m higher
+behind a second, low wall, which is not drawn. The finish of the wall is
+an approximation. Past the end of the wall the edge of the lane still stands up to
+45 cm over Rue Martenet, falling to 8 cm over 5 m. A plain face without a coping
+closes it (`edges` in `raisedWalks.ts`). It is fitted to the drawn asphalt, not
+measured, and the difference in height stays. The lake-side footway of Rue Martenet (1541238799) carries the
+surveyed grade of the street over its first 48 m, with a strip of 2.6 m.
+
+Rue de Tivoli (30573024) carries one surveyed grade from 20 to 240 m, in place
+of two shorter runs. The south end of Rue Martenet (992506307), the whole
+lower Rue Guillaume-Farel (374489773) and the spur 553052871 from 24 m are
+graded from the same survey. The spur's grade starts 14 m from the Quai
+Jeanrenaud tunnel. Extra points on the straight legs of 374489773, 374180949 and
+1312955107 bring the asphalt closer to the ground. They do not change the mapped line.
 
 On the 4 m terrain use `--core --smooth` for Chemin de Trois-Portes
 (1315428528 31775587), Chemin du Petit-Pontarlier (32148543 155022772
@@ -955,10 +2518,11 @@ its width. Use only this first sample for 43141412 (441.70 m LN02).
 Match the painted surface at the join. The extension and parapets are
 approximate, not changes to the mapped bridge or street centrelines.
 
-Rue Matthias-Hipp (47279782) stops its surveyed profile one vertex
-short of the end. Taper to Chemin des Mulets to preserve the existing
-grade through the railway crossing.
-Use the same one-vertex taper at the Rue des Usines end of Rue
+Rue Matthias-Hipp (47279782) stops its surveyed profile two vertices
+short of the end, 24 m before Chemin des Mulets. Its graded ground
+carries it from there. One more value (24.12 at 290 m) had faded out
+over the last 20 m and held the asphalt up to 0.8 m above the survey.
+Use a one-vertex taper at the Rue des Usines end of Rue
 Erhard-Borel (32795635) and at Chemin des Prises on Chemin des
 Rouillères (191433001).
 Quai Louis-Perrier (43141409) uses its first ten samples and tapers
@@ -1010,7 +2574,7 @@ Passage des Deurres (58442143) runs under the railway and the level
 ground beside it, near local (−2244, 537). The 2 m swissALTI3D surface
 shows the floor on either side: 77.3 m above the origin at the north
 portal, 77.1 to 77.2 in the pit south of it, then 79.8 after 10 m of the
-ramp (1218245307). The tunnel way, the first 10 m of the ramp and the
+ramp (1218245307). The tunnel way, the ramp and the
 path north of it (58442146) carry those grades with a `shelf` of 1.5 to
 2 m. The floor under the cover is interpolated between the portals, since
 the survey there shows the top. The four 20 m squares around the passage
@@ -1035,6 +2599,18 @@ Passage du Temple (40703680) carries a grade whose second height, 9.3 m
 above the origin, is 0.4 m under the survey. Two gentler changes of slope
 keep the 2.9 m grid under the paving, where one sharper change showed
 through it.
+
+At its upper end swissALTI3D (2021, 0.5 m grid, © swisstopo) runs from Rue
+Guillaume-Farel (32795606) into the passage without a step, at 12.9 to 12.3 m
+above the origin along the edge of the street. The first 30 m of that street
+therefore carry a grade too, and the last two heights of the passage are 12.1
+and 12.4 m. Both start up to 0.2 m above the survey, so that the paving meets
+the asphalt, which is drawn 11.5 cm above the ground. The
+[SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559325,1203550,2559355,1203575&WIDTH=1200&HEIGHT=1000&FORMAT=image/jpeg)
+shows paving and no kerb there, so the kerb of Rue Guillaume-Farel starts 6 m from
+the junction. Past the end of the garden wall the drawn paving widens towards
+the street. Its outline is an approximation. The garden wall, up to 4 m high in
+the survey, is not drawn: a grass bank stands in its place.
 
 Escalier du Suchiez (36289633 36769819) carries grades, and its lower way
 lies in the Vauseyon inset. An inset shows its stairs in the aerial image
@@ -1263,10 +2839,79 @@ shows both skew ends in plan. Exposed approach heights are
 [436.5 m west](https://api3.geo.admin.ch/rest/services/height?easting=2559245&northing=1203497)
 and [433.4 m east](https://api3.geo.admin.ch/rest/services/height?easting=2559355&northing=1203496)
 LN02. The next samples towards the middle are on the cover.
-The model follows the mapped bends on an inferred straight grade above
-the north A5 bore. It restores the landscaped shoulders where the 20 m
+The west approach grade of 439.10 m samples the cover. At the same
+position the separate road is 436.64 m, near the gallery's 436.48 m.
+Keep the straight grade across the north A5 bore and both portal joins.
+Further east the swissTLM3D gallery (DE1A5C8F, level −2) gives 434.51 m
+at x = −1899.76 and a low point near 433.20 m at −1860. Retain the
+435.04 m pavement at the bend to preserve the whole A5 overlap.
+Interpolate from there through the low point with the 115 mm lift, keeping the
+landscaped cover independent. It restores the shoulders where the 20 m
 grid mixes levels. The rectangular portals, projecting returns, 4.65 m
 clearance, paint and lights are estimates. No frontal photograph was verified.
+
+The way on foot from the Chaussée Isabelle-de-Charrière to the Serrières
+harbour is 1125456843, 553052865 and the steps 553052870. SWISSIMAGE shows
+the street running into its car park without a kerb, so the drawn kerb opens
+there. The photograph also shows a concrete wall between the path and the west
+portal. Its face is drawn from the path down to the modelled bank. The path
+climbs from 12.82 m above the local origin at the portal to 13.32 m at
+x = −1966. This level is an estimate that keeps it on the modelled cover,
+0.4 to 1.3 m below the survey ([442.6 m LN02](https://api3.geo.admin.ch/rest/services/height?easting=2559235.4&northing=1203505.4)
+at x = −1964.6). The steps are drawn as an even flight. The survey suggests
+landings between shorter flights, up to 0.6 m from the drawn line.
+Short stretches are raised to clear the ground between their edges:
+553052865 by 12 cm near x = −1870, 464078814 to 9.95 m at the steps
+above the harbour passage, and the spur 553052871 to Rue Guillaume-Farel by
+9 cm near z = 974 and 5 cm near z = 990.
+The spur reaches the street over a paved terrace. SWISSIMAGE shows a row of
+bollards and no kerb where the terrace opens, so the drawn kerb of Rue de la
+Coquemène (35535518) stops 4.6 m before the junction. The end of the spur dips
+2 cm to stay under the asphalt. Bollards, walls and the paving of the terrace
+are not drawn.
+The street grade of 464078814 follows swissALTI3D past those steps
+([439.1 m LN02](https://api3.geo.admin.ch/rest/services/height?easting=2559353.0&northing=1203450.7))
+to its join with 553052865 and 1125456843, where the survey reads 10.5 m above
+the local origin. 1125456843 then climbs with the survey to 11.8 m beside the
+Quai Jeanrenaud and 12.8 m at x = −1878. Along 464078814 the level strip is
+2.9 m (`shelf`), which keeps the ground behind the retaining wall, and 5 m of
+path are raised by 4 cm to clear a crease. Along the first 21 m of 1125456843 it is 5.6 m.
+Over the A5 the ground meets the wall on a straight line from 11.65 m at
+z = 1010 to 10.5 m at z = 1032.9, within 0.2 m of the survey.
+Over the east end of the Quai Jeanrenaud the survey climbs from 11.4 m at the
+portal to 11.9 m at x = −1858.6. The 20 m grid ran up to 2 m lower there. The
+model follows a straight line between the two (`crest`), within 0.3 m, which also carries the
+first metres of 553052871 and the footway 553052867. Beyond the portal the
+survey stays at 11.3 to 11.4 m as far as x = −1844. The model carries the
+footway there on the uphill return of the portal.
+The steps 553052868 lead from there down to Rue Guillaume-Farel. The
+[SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559340,1203490,2559380,1203530&WIDTH=1200&HEIGHT=1200&FORMAT=image/jpeg)
+shows one straight flight of about 30 treads. The survey falls from 11.3 m to
+6.3 m along it, and stays there to the street. The ground carries that grade, and
+the flight stands on it (`flights`). Its foot and the footway 1125466661 beyond it
+lie on the surveyed level. The 30 equal risers of 16.7 cm, the 1.6 m width and the
+cheek walls are estimates. The photograph shows the lowest tread up to 1 m further
+out. The author's own photographs confirm one straight flight, down to a level
+paved landing, with grass on both sides. The handrails are not drawn. A flat slab
+carries the top tread over the seam with the footway.
+Between the two east portals the survey reads 4.2 to 4.5 m up to the foot of the
+wall. The 2.9 m ground cannot drop there and stood as a pale wedge, up to 11.4 m,
+in front of the wall (`serrieresWall`). Its two squares beside the Quai Jeanrenaud
+are left out (`jeanrenaudCut`), and level faces close the ground at the foot of the
+wall. In the corner by the A5 they rise to 5.9 m, to meet the ground of the A5.
+That corner and the colour of the faces are approximations.
+On Rue Guillaume-Farel (374489773) one added point on the straight leg by the house
+was moved along the line, to (-1834.2, 962.25), so that the asphalt clears the ground.
+North-east of the paths the survey falls 7 to 9 m to the road and the tracks. The
+[SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559310,1203440,2559370,1203495&WIDTH=1200&HEIGHT=1100&FORMAT=image/jpeg)
+shows one concrete retaining wall with a pale coping along that edge, curving
+from the steps over both A5 openings to the Quai Jeanrenaud. The wall is drawn
+in straight lengths (`serrieresWall`), 5.6 m from 464078814, with level grass
+behind it. It stands on the modelled lintels, up to 5 m from the curved edge at the
+corners. Its end before the steps, its finish, the depth of the Quai Jeanrenaud
+lintel and the banks at its foot are approximations.
+Ways 1125456843, 553052865, 464078814 and 553052871 are © OpenStreetMap
+contributors.
 
 The Prébarreau tunnel follows the endpoints of OpenStreetMap way 25648491.
 The model joins the adjoining swissALTI3D levels (437.1 and 446.4 m LN02
@@ -1299,6 +2944,28 @@ estimated offsets. The [street photograph in Tribune de Genève](https://www.tdg
 provides visual context only.
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
+
+## Collégiale, Château and Hochberg model details
+
+Noam Bovet built a Blender model of the Collégiale, the Château and the
+Hochberg terraces from the contributors' own photographs, taken on site.
+Its numbered milestones (M7 to M33 in the notes of `docs/contributing.md`)
+are stages of that one model. The model and the photographs stay outside
+the repository. Only selected geometry is included, as positions and
+indices without textures, images or Blender metadata:
+
+- `src/buildings/collegiale-blend.mesh.bin`: spires, parapet details,
+  turret domes and flashing, quantized to millimetres.
+- `src/ground/hochberg-terraces.mesh.json`: terraces, stairs, beds,
+  kerbs, fountain and café furniture.
+- `src/buildings/milestone33Porch.ts`: the arch of the south porch.
+- The folded leaf and spray outlines in `src/ground/foliageGeometry.ts`.
+
+Each part is registered to the swissBUILDINGS3D shell: heights and
+alignment follow the surveyed tower centres and façade corner. Shapes,
+proportions and finishes are the modeller's interpretation of the
+photographs, not a survey. The geometry is original work under the
+project's MIT license (see LICENSES.md) and is not derived from map data.
 
 ## Pedestrians
 
@@ -1365,3 +3032,75 @@ References for the character of local spaces include the
 [Place Agota Kristof](https://www.neuchatelville.ch/medias/actualites/detail/une-place-centrale-de-la-ville-nommee-en-lhonneur-dagota-kristof)
 and [Jardin anglais](https://www.neuchatelville.ch/parcs-et-promenades/jardin-anglais).
 No reference photographs are included.
+
+## Croix-du-Marché
+
+Levels of the square and of Rue du Château come from swissALTI3D (2021, 0.5 m)
+and the 2025 swissSURFACE3D raster. The wall, basin, terraces and steps are
+placed from SWISSIMAGE (2023), and the fronts stand on swissBUILDINGS3D walls.
+© swisstopo. The fountain is entry 4077 of the Swiss inventory of cultural
+property: column and statue of 1581 by Laurent Perroud.
+
+Free photographs on Wikimedia Commons show the fronts, colours, ornaments and
+paving: [square in 2015](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(330).jpg),
+[north side](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(328).jpg),
+[restaurant front](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(220).jpg),
+[from the street above](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(218).jpg),
+[south side](https://commons.wikimedia.org/wiki/File:Neuchatel_fontaine_banneret.jpg),
+[statue](https://commons.wikimedia.org/wiki/File:Fontaine_du_Banneret_2_Neuch%C3%A2tel.jpg) and
+[east side in 2026](https://commons.wikimedia.org/wiki/File:Rue_du_Ch%C3%A2teau_(Neuch%C3%A2tel).jpg).
+Window sizes, ornaments, tables, lantern positions and colours are
+interpreted. The author's own photographs were also checked for the shutters,
+fountain and street approaches. The restaurant and hotel lettering is drawn
+in the viewer. No reference photographs are included.
+Bench positions and orientations come from the same local transforms as
+the rendered seats. The seat surface is 0.522 m above the model origin.
+Occupancy, clearance distances and animation timing are illustrative.
+The existing SWISSIMAGE centre crop provides the ground classification.
+The material uses procedural colour variation at all scales. The [city’s guide to permeable surfaces](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/Sortir_et_decouvrir/040500_Neuchatel_Guide_RevetementsPermeab-150704.pdf)
+and [Jeunes-Rives nature description](https://www.neuchatelville.ch/sortir-et-decouvrir/nature/parc-des-jeunes-rives/cote-nature)
+provide regional references. Slab bevels, seed heads and individual stones
+are procedural approximations. No parcel-by-parcel survey was made.
+
+### Central lakefront gardens
+
+Using the OpenStreetMap extract below (© OpenStreetMap contributors, ODbL),
+reviewed parks 43317560 and 50838850, six gardens (104032571, 138989535,
+138989539, 961702703, 979817184 and 1148450941), four lawns (995411456,
+1314241291, 1314241295 and 1314241296), hedge 961883579 and flowerbed
+980824363. The hedge is shortened at the ends and the flowerbed follows
+a simplified centreline. The circular planting on Quai Ostervald follows
+the mapped shape, shifted 4.55 m west and 3 m south to clear the modelled path. Other planting lines, heights and flower colours are
+illustrative summer details on the centre crop, including at Collège Latin.
+The [Mont-Blanc gardens](https://www.neuchatelville.ch/parcs-et-promenades/esplanade-du-mont-blanc)
+have seasonal beds. The [Jeunes-Rives beach](https://www.neuchatelville.ch/sortir-et-decouvrir/nature/parc-des-jeunes-rives/cote-plage)
+has open recreation areas. Photos and municipal descriptions inform the
+character of the planting only. No images were imported.
+
+The basin at Collège Latin follows [OpenStreetMap way 35434400](https://www.openstreetmap.org/way/35434400)
+from that extract (© OpenStreetMap contributors, ODbL). Its long axis is
+16.3 m and the width is 8.3 m. Rounded corners follow the illustration in
+the [municipal competition brief, figure 1](https://espazium.s3.eu-central-1.amazonaws.com/files/2025-09/Cahier_des_charges_College_latin_phase_1_DEF.pdf#page=1).
+For this design the basin is shifted 5.7 m toward the façade along the
+short axis to centre it on the forecourt. The compacted sand, four facing
+benches, rim profile, flowing sprays and symmetrical beds are illustrative.
+Four of nine lawn benches are retained. Twelve illustrative low shrubs
+sit within 4 m square grass patches clear of the formal beds.
+No image data is included.
+
+### Furniture in uncovered centre patches
+
+© OpenStreetMap contributors, ODbL. The 26 December 2026 [map extract](https://api.openstreetmap.org/api/0.6/map?bbox=6.926,46.989,6.944,46.997)
+covers the old town and waterfront. Project node centres with the LV95
+conversion in `src/app/location.ts` and select occupied one-metre cells
+in the courtyard mask before rounding to decimetres. The derived coordinates
+are in `src/ground/courtObjects.ts`. Avoid duplicating existing seats,
+including the custom quay rows. The lookup includes benches, bollards,
+bins, lamps, fountains, drinking water and bicycle parking. Tree nodes
+were omitted because the viewer already has survey vegetation.
+
+Rack angles follow nearby pavement. The rack near Collège Latin is shifted
+0.5 m toward the façade to clear the modelled road. The hoop count uses two bicycle
+spaces per stand, rounded up. Individual bicycles, fountain profiles,
+finishes, seat headings without a recorded direction, drainage slots and
+flowers are illustrative. No site-by-site photographic survey is implied.
