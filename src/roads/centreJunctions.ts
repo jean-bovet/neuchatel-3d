@@ -3,6 +3,13 @@
 // negative width denotes yellow. Teeth point to the right of the baseline
 // in east/south coordinates, back towards the vehicle giving way.
 export const centreLines = [
+ // Balance at Evole. Opposing yield rows and the broken yellow lane edge.
+ [-106.35, -20.3, -110.45, -20.4, 0.48, 6],
+ [-113.8, -12.9, -109.95, -11.2, 0.48, 6],
+ [-112.1, -13.85, -111.18, -13.5, -0.15],
+ [-110.28, -13.16, -109.36, -12.81, -0.15],
+ [-108.46, -12.47, -107.54, -12.12, -0.15],
+ [-106.64, -11.78, -105.72, -11.43, -0.15],
  // Place Pury, paired white lines across the north bus lane.
  [30.15, 32.8, 25.78, 43.55, 0.16],
  [30.55, 32.96, 26.18, 43.71, 0.16],
