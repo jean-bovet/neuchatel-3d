@@ -52,16 +52,17 @@ function pury(k: Kit) {
  walk(
   k,
   [
+   [20, 94.4],
    [20, 93.4],
    [20, 91.5],
    [20, 87.5],
    [20, 85.1]
   ],
-  [19, 16.2, 14.8, 9.8],
+  [22, 19, 16.2, 14.8, 9.8],
   road,
   0.294,
   'asphalt',
-  0.8
+  1.2
  );
  for (const [a, b] of [
   [
@@ -84,6 +85,32 @@ function pury(k: Kit) {
   walk(k, [a, b], 4.4, road, 0.2, 'asphalt', 2.2);
  platform(k, [51, 96.09], [87, 94], -1);
  platform(k, [5, 29], [37, 42], 1);
+ // Continue the platform paving to the apron and the double line.
+ // Fit the tapers to the modelled stops, using the existing gutter lift.
+ walk(
+  k,
+  [
+   [29, 90.82],
+   [33.85, 89.42]
+  ],
+  [2.5, 4.68],
+  0xada490,
+  0.312,
+  'solid',
+  2.4
+ );
+ walk(
+  k,
+  [
+   [17.65, 42.33],
+   [23.97, 44.62]
+  ],
+  [4.68, 3.9],
+  0xada490,
+  0.312,
+  'solid',
+  2.4
+ );
  // Tapered, flush refuge between the two skew crossings at the bus exit.
  walk(
   k,
