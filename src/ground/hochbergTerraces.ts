@@ -19,6 +19,7 @@ export async function loadHochbergTerraces() {
   const response = await fetch(new URL('./hochberg-terraces.mesh.json', import.meta.url));
   if (!response.ok) throw Error('HTTP ' + response.status);
   const loaded = (await response.json()) as TerraceSource;
+  fitTourelleStairs(loaded);
   setTerraceSurfaces(loaded.surfaces);
   source = loaded;
   prepareSurfaces();
@@ -27,6 +28,43 @@ export async function loadHochbergTerraces() {
  }
 }
 const world = (x: number, y: number, z: number) => [x + ox, z + datum, oz - y] as const;
+// M18 steps descend toward the castle wall along the existing stairwell.
+// Reuse their 31 cm going and width, with an even rise from the lower landing.
+function fitTourelleStairs({groups, surfaces}: TerraceSource) {
+ const mesh: MeshSource = {p: [], i: []};
+ groups.stair = mesh;
+ const skin = (a: number[], b: number[], c: number[], d: number[], top = false) => {
+  const i = mesh.p.length / 3;
+  mesh.p.push(...a, ...b, ...c, ...d);
+  mesh.i.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  if (top) surfaces.push([a, b, c], [a, c, d]);
+ };
+ const point = (u: number, v: number, h: number) => [
+  86.807 + u * 0.8832 + v * 0.469,
+  0.066 + u * 0.469 - v * 0.8832,
+  h
+ ];
+ const foot = -3.6;
+ const top = -1.64;
+ const count = 9;
+ const going = 0.31;
+ const halfWidth = 0.735;
+ for (let i = 0; i < count; i++) {
+  const front = i * going;
+  // The upper tread meets the irregular outline of the imported gravel lip.
+  const back = (i + 1) * going + (i === count - 1 ? 0.055 : 0);
+  const base = T.MathUtils.lerp(foot, top, i / count);
+  const height = T.MathUtils.lerp(foot, top, (i + 1) / count);
+  const a = point(-halfWidth, front, height),
+   b = point(halfWidth, front, height),
+   c = point(halfWidth, back, height),
+   d = point(-halfWidth, back, height);
+  skin(a, d, c, b, true);
+  skin(a, b, point(halfWidth, front, base), point(-halfWidth, front, base));
+  skin(a, point(-halfWidth, front, base), point(-halfWidth, back, base), d);
+  skin(b, c, point(halfWidth, back, base), point(halfWidth, front, base));
+ }
+}
 // Limit replacement to the original source outlines, not the nearby street.
 export function onHochberg(x: number, z: number) {
  return terraceHeight(x, z) !== undefined;
@@ -149,8 +187,7 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
   [60, -17.2, 1.55],
   [69.1, -15.9, 1.5],
   [76, -8.8, 1.6],
-  [83.2, -3.7, 1.4],
-  [89, -2.1, 1.1]
+  [83.2, -3.7, 1.4]
  ];
  for (const [u, v, r] of trees) {
   const [x, , z] = world(u, v, 0);
@@ -182,46 +219,6 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
    [41.32, -7.23],
    [52.88, -5.15],
    [49, -10]
-  ],
-  [
-   [54.35, -14.1],
-   [58.2, -12],
-   [56.6, -17]
-  ],
-  [
-   [52.52, -20.96],
-   [61.75, -20.7],
-   [57, -18]
-  ],
-  [
-   [64.82, -21],
-   [79.99, -12.45],
-   [71, -14]
-  ],
-  [
-   [66.93, -9.18],
-   [77.39, -3.09],
-   [71, -12]
-  ],
-  [
-   [77.39, -3.09],
-   [84.46, 0.87],
-   [83, -5]
-  ],
-  [
-   [81.72, -11.23],
-   [88.45, -6.64],
-   [83, -5]
-  ],
-  [
-   [88.45, -6.64],
-   [91.98, -0.06],
-   [89.6, -3]
-  ],
-  [
-   [85.25, -0.62],
-   [90.45, 1.96],
-   [89, -2]
   ]
  ];
  for (const [a, b, inside] of borders) {
@@ -252,49 +249,83 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
    district.shrubs.push([x, z, 0.38]);
   }
  }
- // Lower beds get actual individual flowers instead of oversized shrub crowns.
 }
 export function terraceFlowers(group: T.Object3D) {
  if (!source) return;
  const soil = source.groups.soil;
- const palettes = [0xeece53, 0xffe8e1, 0xd94b75, 0x8966bd, 0xf6f1e1, 0xb45635];
- const sets: T.Matrix4[][] = Array.from({length: 18}, () => []);
- let seed = 26013;
- const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
- const dummy = new T.Object3D();
- // Scatter across upward-facing triangles of the copied soil boxes only.
- for (let t = 0; t < soil.i.length; t += 3) {
-  const [a, b, c] = [0, 1, 2].map(j => new T.Vector3().fromArray(soil.p, soil.i[t + j] * 3));
-  const n = b.clone().sub(a).cross(c.clone().sub(a));
-  if (n.z < 0.025 || n.z < Math.abs(n.x) * 3 || n.z < Math.abs(n.y) * 3) continue;
-  const count = Math.ceil(n.z * 14);
-  for (let i = 0; i < count; i++) {
-   let u = rand(),
-    v = rand();
-   if (u + v > 1) {
-    u = 1 - u;
-    v = 1 - v;
-   }
-   // Avoid the bed edging and the open stair landing.
-   u = 0.07 + u * 0.79;
-   v = 0.07 + v * 0.79;
-   const p = a.clone().addScaledVector(b.clone().sub(a), u).addScaledVector(c.clone().sub(a), v);
-   if (p.x > 50.1 && p.x < 56.3 && p.y < -14.55 && p.y > -20.9) continue;
-   if (Math.hypot(p.x - 67.25, p.y + 17.47) < 1.8) continue;
-   dummy.position.set(...world(p.x, p.y, p.z + 0.012));
-   dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-   dummy.scale.setScalar(0.74 + rand() * 0.72);
-   dummy.updateMatrix();
-   const tier = i % 5 === 0 ? 0 : i % 3 === 0 ? 1 : 2;
-   sets[tier * 6 + Math.floor(rand() * 6)].push(dummy.matrix.clone());
+ const vertices = Array.from({length: soil.p.length / 3}, (_, i) => new T.Vector3().fromArray(soil.p, i * 3));
+ const tops: T.Triangle[] = [];
+ const edges = new Map<string, [T.Vector3, T.Vector3]>();
+ for (let i = 0; i < soil.i.length; i += 3) {
+  const ids = soil.i.slice(i, i + 3);
+  const [a, b, c] = ids.map(id => vertices[id]);
+  const normal = b.clone().sub(a).cross(c.clone().sub(a));
+  if (normal.z < 0.025 || normal.z < 3 * Math.hypot(normal.x, normal.y)) continue;
+  tops.push(new T.Triangle(a, b, c));
+  for (let j = 0; j < 3; j++) {
+   const next = (j + 1) % 3;
+   const key = [ids[j], ids[next]].sort().join(':');
+   if (!edges.delete(key)) edges.set(key, [vertices[ids[j]], vertices[ids[next]]]);
   }
  }
- const mat = new T.MeshStandardMaterial({vertexColors: true, roughness: 0.86, side: T.DoubleSide});
- for (let i = 0; i < sets.length; i++) {
-  if (!sets[i].length) continue;
-  const mesh = new T.InstancedMesh(gardenFlower(i % 3, palettes[i % 6]), mat, sets[i].length);
-  mesh.name = 'Terrace bed flowers ' + Math.floor(i / 6);
-  sets[i].forEach((m, j) => mesh.setMatrixAt(j, m));
+
+ const plants = [
+  gardenFlower(0, 0xe8c35a),
+  gardenFlower(0, 0xeedfc9),
+  gardenFlower(1, 0xa887be),
+  gardenFlower(2, 0xc65c79)
+ ];
+ const sets: T.Matrix4[][] = plants.map(() => []);
+ const dummy = new T.Object3D();
+ const weights = new T.Vector3();
+ const plane = (p: T.Vector3) => new T.Vector3(p.x, p.y, 0);
+ const flatTops = tops.map(triangle => new T.Triangle(plane(triangle.a), plane(triangle.b), plane(triangle.c)));
+ const point = new T.Vector3();
+ const verge = [...edges.values()].map(([a, b]) => new T.Line3(plane(a), plane(b)));
+ const near = new T.Vector3();
+ let seed = 26013;
+ const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+ // Sample the whole bed in staggered, jittered rows so coverage is independent
+ // of triangulation. Only the outside edges need clearance for flower heads.
+ const spacing = 0.28;
+ const box = new T.Box3().setFromPoints(tops.flatMap(triangle => [triangle.a, triangle.b, triangle.c]));
+ for (let row = 0; box.min.y + row * spacing < box.max.y; row++) {
+  const v = box.min.y + row * spacing;
+  for (let u = box.min.x + ((row % 2) * spacing) / 2; u < box.max.x; u += spacing) {
+   point.set(u + (rand() - 0.5) * 0.14, v + (rand() - 0.5) * 0.14, 0);
+   let height = -Infinity;
+   for (const [i, triangle] of flatTops.entries()) {
+    if (!triangle.getBarycoord(point, weights) || Math.min(weights.x, weights.y, weights.z) < 0) continue;
+    const {a, b, c} = tops[i];
+    height = Math.max(height, a.z * weights.x + b.z * weights.y + c.z * weights.z);
+   }
+   if (
+    !Number.isFinite(height) ||
+    verge.some(edge => edge.closestPointToPoint(point, true, near).distanceToSquared(point) < 0.14 ** 2)
+   )
+    continue;
+   const [x, y, z] = world(point.x, point.y, height - 0.002);
+   if ((terraceHeight(x, z) ?? -Infinity) > y + 0.035) continue;
+   // Low drifts of color with small gaps in the planting.
+   const drift = Math.sin(point.x * 2.4 + Math.cos(point.y * 1.6)) + 0.65 * Math.cos(point.y * 2.8);
+   if (rand() < (Math.abs(drift) < 0.45 ? 0.35 : 0.11)) continue;
+   const type = drift > 0 ? (drift > 0.8 ? 3 : 2) : drift < -0.8 ? 0 : 1;
+   dummy.position.set(x, y, z);
+   dummy.rotation.set(0, rand() * Math.PI * 2, 0);
+   dummy.scale.setScalar(0.52 + rand() * 0.38);
+   dummy.updateMatrix();
+   sets[type].push(dummy.matrix.clone());
+  }
+ }
+ const material = new T.MeshStandardMaterial({vertexColors: true, roughness: 0.86, side: T.DoubleSide});
+ for (const [i, matrices] of sets.entries()) {
+  if (!matrices.length) {
+   plants[i].dispose();
+   continue;
+  }
+  const mesh = new T.InstancedMesh(plants[i], material, matrices.length);
+  mesh.name = 'Terrace bed flowers';
+  matrices.forEach((matrix, j) => mesh.setMatrixAt(j, matrix));
   mesh.receiveShadow = true;
   group.add(mesh);
  }
@@ -368,6 +399,77 @@ function upperIronwork(group: T.Group) {
   group.add(m);
  }
 }
+// The basin and its back pier are in the imported model. The dressed
+// coping and small metal fittings are illustrative details fitted to them.
+function fountainFittings(group: T.Group) {
+ const center = new T.Vector3(...world(67.2527, -17.4692, 0));
+ const along = new T.Vector3(0.8832, 0, -0.469);
+ const across = new T.Vector3(0.469, 0, 0.8832);
+ const place = (u: number, v: number, y: number) =>
+  center
+   .clone()
+   .addScaledVector(along, u)
+   .addScaledVector(across, v)
+   .add(new T.Vector3(0, y, 0));
+ const angle = Math.atan2(across.x, across.z);
+ const coping = [];
+ for (const sign of [-1, 1]) {
+  coping.push(
+   new T.BoxGeometry(1.52, 0.058, 0.102).rotateY(angle).translate(...place(0, sign * 0.327, 1.125).toArray()),
+   new T.BoxGeometry(0.102, 0.058, 0.552).rotateY(angle).translate(...place(sign * 0.709, 0, 1.125).toArray())
+  );
+ }
+ coping.push(new T.BoxGeometry(0.41, 0.075, 0.34).rotateY(angle).translate(...place(0.025, 0.38, 1.82).toArray()));
+ const rim = new T.Mesh(mergeGeometries(coping), new T.MeshStandardMaterial({color: 0xb8ab94, roughness: 0.87}));
+ rim.name = 'Fountain dressed coping';
+ rim.castShadow = rim.receiveShadow = true;
+ group.add(rim);
+ coping.forEach(part => part.dispose());
+
+ const outlet = place(0.025, 0.237, 1.52);
+ const pipe = new T.CatmullRomCurve3([
+  place(0.025, 0.37, 1.52),
+  place(0.025, 0.29, 1.52),
+  place(0.025, 0.207, 1.504),
+  place(0.025, 0.176, 1.448)
+ ]);
+ const collar = new T.CylinderGeometry(0.065, 0.052, 0.024, 12)
+  .rotateX(Math.PI / 2)
+  .rotateY(angle)
+  .translate(...outlet.toArray());
+ const spout = new T.TubeGeometry(pipe, 10, 0.021, 8);
+ const tap = new T.Mesh(
+  mergeGeometries([collar, spout]),
+  new T.MeshStandardMaterial({
+   color: 0x62634b,
+   metalness: 0.67,
+   roughness: 0.43
+  })
+ );
+ tap.name = 'Fountain metal spout';
+ tap.castShadow = true;
+ group.add(tap);
+ collar.dispose();
+ spout.dispose();
+}
+
+const terraceGravel = `
+ // Two scales of irregular pale limestone chips in a compacted fines bed.
+ // Resolve individual stones only when their footprint is visible.
+ vec2 q=mat2(.8,.6,-.6,.8)*uv;
+ vec2 cell=floor(q*34.);
+ float seed=grain(cell);
+ vec2 local=fract(q*34.)-.5-vec2(seed,grain(cell+vec2(29.,11.)))*.27;
+ local=mat2(.94,.34,-.34,.94)*local;
+ float edge=length(local*vec2(1.,1.34))+.055*grain(floor(q*153.));
+ float fine=1.-smoothstep(.011,.051,pixel);
+ float chip=1.-smoothstep(.19,.34,edge+seed*.12);
+ float rim=1.-smoothstep(.25,.43,edge+seed*.12);
+ float scatter=clumps(q*19.)*(1.-smoothstep(.045,.165,pixel));
+ float dust=clumps(q*2.7);
+ diffuseColor.rgb*=vec3(.95,.97,1.01)*(1.+.17*dust+.41*scatter
+  +fine*(chip*(.29+.46*seed)-.17*rim+.19*grain(floor(q*87.))));
+`;
 export function hochbergTerraces() {
  const group = new T.Group();
  group.name = 'Hochberg original Blender terrace meshes';
@@ -375,11 +477,12 @@ export function hochbergTerraces() {
  const colors: Record<string, number> = {
   stone: 0xb5a88c,
   soil: 0x6d5841,
-  gravel: 0xc5b69e,
+  gravel: 0xbeb19b,
   lawn: 0x648743,
-  water: 0x607d78,
+  water: 0x647873,
   iron: 0x353735,
   furniture: 0x655f53,
+  stair: 0xb1a28d,
   sidewalk: 0xb1a99b,
   streetJoin: 0xb1a99b
  };
@@ -396,8 +499,26 @@ export function hochbergTerraces() {
    roughness: kind === 'water' ? 0.24 : kind === 'iron' ? 0.65 : 0.94,
    side: T.DoubleSide
   });
+  if (kind === 'water') {
+   material.onBeforeCompile = shader => {
+    shader.vertexShader =
+     'varying vec2 vBasin;\n' +
+     shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBasin=position.xz;');
+    shader.fragmentShader =
+     'varying vec2 vBasin;\n' +
+     shader.fragmentShader.replace(
+      '#include <normal_fragment_maps>',
+      `#include <normal_fragment_maps>
+      vec2 ripple=vBasin-vec2(-105.97,-163.67);
+      float radius=max(length(ripple),.01);
+      float wave=cos(radius*74.)*.045*exp(-4.5*radius)*(1.-smoothstep(.018,.055,length(fwidth(vBasin))));
+      normal=normalize(normal+mat3(viewMatrix)*vec3(wave*ripple.x/radius,0.,wave*ripple.y/radius));
+     `
+     );
+   };
+  }
   if (kind === 'lawn') material.userData.seasonGrass = '1.';
-  if (['stone', 'soil', 'gravel', 'lawn', 'sidewalk', 'streetJoin'].includes(kind)) {
+  if (['stone', 'soil', 'gravel', 'lawn', 'stair', 'sidewalk', 'streetJoin'].includes(kind)) {
    material.customProgramCacheKey = () => 'hochberg-source-' + kind;
    material.onBeforeCompile = s => {
     s.vertexShader =
@@ -410,7 +531,7 @@ export function hochbergTerraces() {
       '#include <color_fragment>',
       `#include <color_fragment>
      vec3 t=vTerrace;vec3 axis=abs(cross(dFdx(t),dFdy(t)));vec2 uv=axis.y>max(axis.x,axis.z)?t.xz:vec2(axis.x>axis.z?t.z:t.x,t.y);float pixel=length(fwidth(uv));
-     ${kind === 'lawn' ? 'diffuseColor.rgb=turf(diffuseColor.rgb,uv,pixel,1.);' : kind === 'gravel' || kind === 'soil' ? `diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,${kind === 'gravel' ? '1.' : '0.'});` : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
+     ${kind === 'lawn' ? 'diffuseColor.rgb=turf(diffuseColor.rgb,uv,pixel,1.);' : kind === 'gravel' ? terraceGravel : kind === 'soil' ? 'diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,0.);' : kind === 'stair' ? 'diffuseColor.rgb*=1.+clumps(uv*8.)*.17;' : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
     `
      );
    };
@@ -421,6 +542,7 @@ export function hochbergTerraces() {
   mesh.receiveShadow = true;
   group.add(mesh);
  }
+ fountainFittings(group);
  upperIronwork(group);
  return group;
 }

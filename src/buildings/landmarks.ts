@@ -235,6 +235,7 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
  );
  if (!gallery) throw Error('Missing surveyed Hochberg gallery');
  hochberg(gallery, details);
+ details.terraceEntrance(record.facades[54]);
  const center = new THREE.Vector3(
   (record.bounds[0] + record.bounds[3]) / 2,
   0,
@@ -277,11 +278,22 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
   }
   if (index === 3) details.portal(face, middle, 43.28, 2.02, 3.17, false);
   for (const y of [39.94, face.maxY - 0.34]) {
-   for (const [a, b] of intervals(face, y))
-    if (b - a > 2) {
-     details.box(face, (a + b) / 2, y, b - a, 0.22, 0.25, 'stone');
-     details.box(face, (a + b) / 2, y - 0.19, b - a, 0.15, 0.14, 'stone');
+   for (const [a, b] of intervals(face, y)) {
+    if (b - a <= 2) continue;
+    // The lower facade's stringcourse returns against the door jambs.
+    const runs =
+     index === 55
+      ? [
+         [a, Math.min(b, -2.79)],
+         [Math.max(a, -1.25), b]
+        ]
+      : [[a, b]];
+    for (const [start, end] of runs) {
+     if (end - start < 0.2) continue;
+     details.box(face, (start + end) / 2, y, end - start, 0.22, 0.25, 'stone');
+     details.box(face, (start + end) / 2, y - 0.19, end - start, 0.15, 0.14, 'stone');
     }
+   }
   }
   for (const edge of [face.minU + 0.17, face.maxU - 0.17]) {
    for (let y = Math.max(31, face.minY) + 0.33; y < face.maxY - 0.3; y += 0.59) {
@@ -291,7 +303,8 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
   }
   const columns = Math.max(1, Math.floor(span / 3.2)),
    spacing = span / columns;
-  const firstFloor = index === 2 || index === 3 ? 43.94 : Math.max(face.minY + 1.15, 33.1);
+  const firstFloor =
+   index === 2 || index === 3 ? 43.94 : [53, 54].includes(index) ? 37.687 : Math.max(face.minY + 1.15, 33.1);
   for (let bottom = firstFloor; bottom < Math.min(face.maxY - 2.0, 54); bottom += 3.8) {
    for (let column = 0; column < columns; column++) {
     const u = face.minU + spacing * (column + 0.5),

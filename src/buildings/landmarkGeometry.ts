@@ -501,6 +501,50 @@ export class LandmarkDetails {
   this.archedWindow(face, u, 54.12, 0.86, 2.24, {mullions: 0, border: 0.12});
  }
 
+ terraceEntrance(wall: FacadeChart) {
+  // Align to the M18 stair axis. The lower survey wall projects ahead
+  // of the upper face, so bridge their join with a continuous stone surround.
+  const doorPoint = new THREE.Vector3(-86.517, 0, -181.352);
+  const u = doorPoint.sub(new THREE.Vector3().fromArray(wall.p0)).dot(new THREE.Vector3().fromArray(wall.tangent));
+  const y = 31.42;
+  for (const [w, h, depth, thickness, kind] of [
+   [1.22, 2.09, 0.11, 0.24, 'stone'],
+   [1.01, 1.94, 0.352, 0.015, 'recess'],
+   [0.91, 1.87, 0.369, 0.016, 'wood']
+  ] as const) {
+   this.add(
+    new THREE.ExtrudeGeometry(arch(w, h, false), {
+     depth: thickness,
+     bevelEnabled: false,
+     curveSegments: 12
+    }),
+    wall,
+    u,
+    y,
+    depth,
+    kind
+   );
+  }
+  for (let i = -3; i <= 3; i++) {
+   const h = 1.855 - Math.abs(i) * 0.055;
+   this.box(wall, u + i * 0.114, y + h / 2, 0.009, h, 0.006, 'recess', 0.385);
+  }
+  this.box(wall, u, y - 0.022, 1.19, 0.09, 0.33, 'stone', 0.13);
+  for (const h of [0.36, 1.33]) this.box(wall, u - 0.198, y + h, 0.43, 0.032, 0.016, 'metal', 0.385);
+  this.box(wall, u + 0.27, y + 0.94, 0.05, 0.09, 0.038, 'metal', 0.385);
+
+  // The adjacent hexagonal tourelle keeps the surveyed shaft and tiled roof.
+  const turretFace = {...wall, p0: [-82.435, 0, -178], minY: 0, tangent: [0, 0, -1], normal: [-1, 0, 0]};
+  this.archedWindow(turretFace, 0, 35.55, 0.16, 0.68, {border: 0.055, mullions: 0});
+  const eaves = {...turretFace, p0: [-81.438, 0, -177.983], tangent: [-1, 0, 0], normal: [0, 0, 1]};
+  for (const [level, lower, upper, h] of [
+   [37.39, 1.17, 1.24, 0.12],
+   [37.52, 1.24, 1.24, 0.14]
+  ]) {
+   this.add(new THREE.CylinderGeometry(upper, lower, h, 6).rotateY(-0.017), eaves, 0, level, 0, 'stone');
+  }
+ }
+
  stairTurret(face: FacadeChart, u: number) {
   // Half-round shaft with stepped string courses and an octagonal lantern.
   const drum = (y: number, h: number, r: number, segments = 24) => {

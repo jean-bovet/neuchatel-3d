@@ -3661,6 +3661,15 @@ proportions and finishes are the modeller's interpretation of the
 photographs, not a survey. The geometry is original work under the
 project's MIT license (see LICENSES.md) and is not derived from map data.
 
+The lower terrace flowers follow the upper faces of the M18 soil beds.
+The gravel finish is procedural. The fountain retains the M18 stone trough
+and M19 water level. Its coping, spout and ripple pattern are illustrative.
+The recessed M18 stair flight uses the recorded direction and width and an
+even rise between the imported levels. Its plank door and stone surround
+are interpretations fitted to the castle wall at the landing. The adjacent
+tourelle's slit and eaves moulding are illustrative details fitted to the
+swissBUILDINGS3D shaft and roof. The survey geometry remains in place.
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB
