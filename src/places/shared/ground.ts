@@ -23,6 +23,12 @@ export const stoneFinish = `
  bool setts=centre&&(distance(c,vec3(.462,.381,.279))<.003||walk&&x< -16.&&y> -65.&&c.r>.473);
  // Porphyry setts of Croix-du-Marché, laid in shallow arcs.
  bool arcs=centre&&distance(c,vec3(.1981,.1144,.0931))<.003;
+ // Short courses across Neubourg below Passage des Greniers. The stones
+ // become smaller and more varied in colour towards the bend.
+ vec2 n=mat2(-.54,.84,.84,.54)*(roadXZ-vec2(99.22,-218.31));
+ bool neubourg=centre&&walk&&abs(n.x)<4.5&&abs(n.y-11.2)<11.2;
+ bool channel=neubourg&&abs(n.x-.25)<.18;
+ if(neubourg)paver=channel?n.yx/vec2(.17,.12):n/(n.y<8.?vec2(.24,.16):vec2(.14,.12));
  if(setts)paver=roadXZ.yx/vec2(.16,.12);
  if(arcs){vec2 q=mat2(.97,.24,-.24,.97)*roadXZ;float s=fract(q.x/1.7)-.5;paver=vec2(q.x,q.y+.42-1.68*s*s)/vec2(.13,.115);}
  vec2 da=max(fwidth(paver),vec2(.001));
@@ -39,24 +45,49 @@ export const stoneFinish = `
  float aa=min(.5,length(fwidth(roadXZ))*.48+.001);
  if(arcs)stoneTone=(1.+(1.-smoothstep(.3,1.1,length(da)))*((noise-.5)*vec3(.62,.42,.5)+.5*(1.-inset.x*inset.y)));
  if(setts)stoneTone*=walk?vec3(.55):vec3(.83,.56,.58);
+ if(neubourg){
+  stoneTone*=channel?vec3(.35,.38,.42):vec3(.48,.53,.62);
+  if(!channel&&n.y>=8.){
+   float detail=1.-smoothstep(.3,1.,length(da));
+   stoneTone+=vec3(.22,.12,.02)*(.8+detail*(noise-.5)*2.)+.65*detail*(1.-inset.x*inset.y);
+  }
+ }
+ bool apron=false;
  if(centre){
  vec2 lane=vec2(0.);
  if(walk){
   if(abs(c.r-.456)<.001)lane=vec2(x-.45*y,10.);
+  // Rue du Trésor bends at Ancien-Hôtel-de-Ville. End the channel at
+  // Halles and leave the porphyry on Croix-du-Marché untouched.
+  float t=x-8.86-.125*(y+90.44)+.2*max(0.,y+90.44);
+  if(y< -61.6&&y> -142.&&abs(t)<6.)lane=vec2(y+t*(.125-.2*smoothstep(-94.,-87.,y)),t);
   float m=x-60.15-.403*y+.063*min(0.,y+220.)-.79*min(0.,y+279.);
   if(y< -148.&&y> -324.&&abs(m)<6.5)lane=vec2(y+.403*x+.7*min(0.,x+51.),m);
   if(y<12.&&abs(x-min(48.+.137*y,81.2+.4*y))<9.)lane=vec2(y+.137*x+.26*min(0.,x-22.),10.);
-  float b=x-129.6-.49*y;
-  if(y<14.&&y> -87.&&abs(b)<6.8)lane=vec2(y+.49*x,abs(b)-3.);
  }
- if(x>29.&&abs(y+157.)<11.&&(walk||abs(c.r-.305)<.001))
+ // Stop Treille's raised stone borders at the near Bassin drain, so
+ // the through courses continue across the tips of both strips.
+ float b=abs(x-129.6-.49*y);
+ bool lip=b<3.21&&abs(y+23.)<6.&&(abs(c.r-.565)<.001||abs(c.r-.1274)<.001);
+ if(y<14.&&y> -87.&&b<6.8&&(walk||lip))lane=vec2(y+.49*x,b-3.);
+ // Carry the apron across overlapping paving up to the first riser.
+ bool plaza=abs(c.r-.305)<.001;
+ if(c.r>.25&&c.b>.2){
+  vec2 foot=mat2(.694,.72,-.72,.694)*(roadXZ-vec2(13.9,-218.9));
+  if(foot.x<0.&&foot.x> -3.7&&abs(foot.y+.47)<3.6){
+   apron=true;
+   float sill=max(abs(foot.x+.12)-.1,abs(foot.y+.47)-1.22);
+   stoneTone=mix(vec3(.19),vec3(.54,.5,.43),1.-smoothstep(-aa,aa,sill))/max(c,.1);
+  }
+ }
+ if(x>29.&&abs(y+157.)<11.&&(walk||plaza))
  lane=vec2(x,abs(y+156.4+.12*max(0.,x-94.)+.27*min(0.,x-45.))-3.1);
  if(lane.x!=0.){
   float bar=abs(mod(lane.x,4.8)-2.4);
   vec3 base=mix(vec3(.2,.19,.18),vec3(.65,.58,.45),1.-smoothstep(.12-aa,.12+aa,bar));
-  // Individual slabs across Moulins and three rows of setts in its channel.
+  // Joint the transverse slabs and the three rows of channel stones.
   vec3 drain=vec3(.12)*(1.+.4*noise);
-  if(y< -148.&&abs(lane.y)<6.5&&x<4.){
+  if(abs(lane.y)<6.5&&(x<15.||x>80.&&y> -87.)){
    vec2 joint=abs(fract(vec2(lane.x/.16,lane.y/.14)+.5)-.5);
    drain*=.68+.32*smoothstep(.01,.065+aa,min(joint.x,joint.y));
    base*=1.-.35*(1.-smoothstep(.006,.014+aa,abs(mod(lane.y,.54)-.27)))*(1.-smoothstep(.11,.13,bar));
@@ -79,7 +110,7 @@ export const asphaltFinish = `
  float wear=sin(dot(roadXZ,vec2(.41,.79))+1.8*sin(roadXZ.y*1.3))*sin(roadXZ.x*.76);
  { vec2 paver=${seyonGrid};
  ${stoneFinish}
- if(distance(diffuseColor.rgb,vec3(.468,.407,.319))<.003)diffuseColor.rgb*=stoneTone; }
+ if(apron||distance(diffuseColor.rgb,vec3(.468,.407,.319))<.003)diffuseColor.rgb*=stoneTone; }
  diffuseColor.rgb*=1.+grit*.27*(1.-smoothstep(.025,.11,footprint))
   +tarmac*(-.14+.038*wear*(1.-smoothstep(.18,.86,footprint)));
 
@@ -190,6 +221,19 @@ export function walk(
   const span = typeof width === 'number' ? width : width[i];
   return n.multiplyScalar((0.5 * span) / Math.max(0.5, n.dot(b)));
  });
+ // Estimated end of the Château setts against the stair foot and
+ // fountain. Keep the existing paving lift on the sampled hill.
+ const chateau = points.length === 5 && points[0].x === -35.73 && points[4].x === -80.94;
+ const setts = chateau && c === 0xb5a690;
+ if (chateau) {
+  if (setts) {
+   points.at(-1)!.set(-81.3, -142.1);
+   offsets.at(-1)!.set(0, -2.55);
+  } else {
+   // End both channel strips before the apron opens out.
+   points.at(-1)!.lerp(points.at(-2)!, 0.57);
+  }
+ }
  for (let i = 1; i < points.length; i++) {
   const steps = Math.ceil(points[i - 1].distanceTo(points[i]) / spacing);
   const geometry = new T.PlaneGeometry(1, 1, steps, columns);
@@ -197,10 +241,18 @@ export function walk(
   for (let j = 0; j < p.count; j++) {
    const t = p.getX(j) + 0.5,
     offset = offsets[i - 1].clone().lerp(offsets[i], t);
-   const {x, y: z} = points[i - 1]
+   const q = points[i - 1]
     .clone()
     .lerp(points[i], t)
     .addScaledVector(offset, -2 * p.getY(j));
+   // Follow the Pommier end section towards the fountain. A 16 cm
+   // overlap covers the lip between the setts and the lowered asphalt.
+   if (setts && i === points.length - 1) {
+    const end = -138.56 + (q.x + 75.13) * (0.89 / 5.08) + 0.16;
+    const south = T.MathUtils.lerp(points[i - 1].y - offsets[i - 1].y, points[i].y - offsets[i].y, t);
+    q.y += (end - south) * Math.min(1, t * 6) * (p.getY(j) + 0.5);
+   }
+   const {x, y: z} = q;
    p.setXYZ(j, x, Math.max(minLevel, k.height(x, z)) + h, z);
   }
   geometry.computeVertexNormals();

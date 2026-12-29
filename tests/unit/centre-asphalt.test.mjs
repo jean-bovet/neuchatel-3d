@@ -38,6 +38,33 @@ test('asphalt stops at complete runs and leaves junction returns, walls and step
  }
 });
 
+test('Sablons and Gare keep their kerb geometry and only the mapped sides receive asphalt', () => {
+ const p = new Pavements();
+ for (const [x, z, u, v, width] of [
+  [151, -568, 172, -579, 1.42],
+  [340, -587, 334, -565, -1.42],
+  [470, -641, 491, -633, 1.12],
+  [470, -641, 491, -633, -1.12],
+  [320, -527, 300, -525, 1.12],
+  [151, -568, 172, -555, 1.42]
+ ]) {
+  p.add(x, 40, z, 0, 0, width, 0.12, -0.16);
+  p.add(u, 41, v, 22, 0, width, 0.12, -0.16);
+  p.breakPath();
+ }
+ const g = p.mesh().geometry;
+ assert.equal(g.instanceCount, 6);
+ for (const end of ['start', 'end']) {
+  const point = g.getAttribute(end + 'Point'),
+   shape = g.getAttribute(end + 'Shape');
+  for (let i = 0; i < 6; i++) {
+   assert.equal(point.getW(i) < -1023, i < 3);
+   assert.equal(shape.getZ(i), 120);
+   assert.equal(shape.getW(i), -160);
+  }
+ }
+});
+
 test('Hôpital drops to 18 mm at both driveway lips and Breguet keeps its original section', () => {
  const paths = [];
  centreKerbs(

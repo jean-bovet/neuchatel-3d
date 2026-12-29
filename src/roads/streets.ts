@@ -59,8 +59,18 @@ function streetDistrict(
   for (const road of selected)
    if (ids.includes(road.id!)) {
     c.beginPath();
-    for (const [x, z] of road.points) c.lineTo(x, z);
+    // At Bercles the bank starts just north of the mapped axis. Keep
+    // the carriageway on the surveyed shelf, below the separate walk.
+    if (road.id === 31130852 && width < 8) {
+     if (width > 1) c.lineWidth = width - 1.6;
+     for (const [x, z] of road.points.slice(0, 4)) c.lineTo(x, z);
+     c.lineTo(50, -290.6);
+     c.lineTo(9.3, -307);
+     c.lineTo(-25.45, -319.76);
+     c.lineTo(-43.7, -327.74);
+    } else for (const [x, z] of road.points) c.lineTo(x, z);
     c.stroke();
+    c.lineWidth = width;
    }
  }
  stroke(lanes, 11.36, '#afa89b');
@@ -74,9 +84,26 @@ function streetDistrict(
  stroke(lanes, 7.84, '#e0d6c3');
  stroke(lanes, 7.23, '#494e50');
  stroke(lanes, 6.63, '#666968');
+ // Close the triangular gap under the skew end of the Oratoire strip.
+ // The corners follow its 4.2 m cross section and the Bercles tangent.
+ const bercles = lanes.includes(31130852);
+ if (bercles) {
+  c.fillStyle = '#666968';
+  c.beginPath();
+  c.moveTo(8.3, -306.3);
+  c.lineTo(14.15, -304.1);
+  c.lineTo(10.7, -302.3);
+  c.closePath();
+  c.fill();
+ }
  stroke(lanes, 0.198, '#e7e1d1', [3.1, 4.82]);
  // Clear the lane divider through the intersection and under the paint.
  c.fillStyle = '#666968';
+ if (bercles) {
+  c.beginPath();
+  c.arc(9.3, -307, 2.75, 0, Math.PI * 2);
+  c.fill();
+ }
  for (const road of selected)
   if (lanes.includes(road.id!)) {
    for (const [x, z] of [road.points[0], road.points.at(-1)!]) {
@@ -126,8 +153,28 @@ function streetDistrict(
   c.restore();
   prebarreauPathClear(c);
  }
- return mappedSheet(g, canvas, name, left, north, w, h, 4);
+ return mappedSheet(g, canvas, name, left, north, w, h, 4, left, north, w, h, bercles ? bankEdge : '');
 }
+
+// The 20 cm canvas pixels stretch up the steep Bercles bank. Resolve the
+// edge in world metres along the same two tangents as the asphalt above.
+// Pull it in where the ground rises above the local centreline fit.
+// Only the paint moves, leaving the surveyed vertices in place.
+const bankEdge = `
+{
+ vec2 q=roadXZ-vec2(9.3,-307.);
+ float y=cameraPosition.y-dot(viewMatrix[1].xyz,vViewPosition);
+ float distanceToLine=dot(q,q.x<0.?vec2(.3447,-.9387):vec2(.3737,-.9275));
+ float bank=distanceToLine+.45*clamp(y-(13.809+.08312*roadXZ.x),0.,1.9);
+ float aa=clamp(fwidth(bank)*.55,.01,.24);
+ if(abs(q.x+2.)<32.&&abs(distanceToLine-2.8)<1.8){
+  float edge=smoothstep(2.54-aa,3.08+aa,bank);
+  vec3 border=mix(vec3(.255,.245,.22),vec3(.43,.39,.32),smoothstep(2.9-aa,4.+aa,bank));
+  vec3 road=vec3(.133,.141,.15);
+  float fade=(1.-smoothstep(28.,32.,abs(q.x+2.)))*(1.-smoothstep(1.25,1.8,abs(distanceToLine-2.8)));
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(road,border,edge),fade);
+ }
+}`;
 export function terreaux(g: Geography) {
  return streetDistrict(
   g,
@@ -137,7 +184,8 @@ export function terreaux(g: Geography) {
   388,
   380,
   [26202777, 26202778, 31130852, 35681660, 46734952, 46734953, 839313330],
-  [129994885, 1149092672, 1149092673, 1149101058, 1149417968, 1314736917, 1539025063],
+  // Draw the Oratoire footway under the apron rather than through the zebra.
+  [129994885, 1149092671, 1149092672, 1149092673, 1149101058, 1149417968, 1314736917, 1539025063],
   [1314736919, 1314736920, 1314736921, 1314736922, 1314736923]
  );
 }
@@ -195,7 +243,7 @@ export function centralStreets(g: Geography) {
            : 7.5;
   // The quays below the walls draw their own lanes (portEast.ts).
   const points = r.id === 113470165 ? r.points.slice(0, 4) : r.id === 1125608205 ? r.points.slice(0, 2) : r.points;
-  return {points, width, count, walk, stone};
+  return {id: r.id, points, width, count, walk, stone};
  });
  function line(points: number[][], w: number, c: string, offset = 0) {
   ctx.lineWidth = w;
@@ -269,7 +317,31 @@ export function centralStreets(g: Geography) {
   '#626568'
  );
  ctx.setLineDash([0.57, 0.53]);
- for (const {points, count} of paths) if (count === -1) line(points, 3.45, '#efca52');
+ for (const {id, points, count} of paths) {
+  if (count !== -1) continue;
+  // Five complete bars inside the 5.9 m carriageway, normal to its axis.
+  // Only the paint is clipped. The footway continues across both kerbs.
+  if (id === 1288320595)
+   line(
+    [
+     [383.0, -188.29],
+     [378.8, -185.43]
+    ],
+    3.45,
+    '#efca52'
+   );
+  // Leave a break before the angled crossing on the Numa-Droz apron.
+  else if (id === 57830177)
+   line(
+    [
+     [215.1, -49.99],
+     [209.97, -49.42]
+    ],
+    3.45,
+    '#efca52'
+   );
+  else line(points, 3.45, '#efca52');
+ }
  ctx.setLineDash([]);
  for (const [a, b, c, d] of [
   [209, -54, 223, -67],
@@ -319,9 +391,11 @@ export function mappedSheet(
  u = left,
  v = north,
  w = width,
- h = depth
+ h = depth,
+ paint = ''
 ) {
- const mat = sheetMaterial(canvas);
+ const mat = sheetMaterial(canvas, paint);
+ if (paint) mat.customProgramCacheKey = () => paint;
  const geo = new T.PlaneGeometry(width, depth, width / step, depth / step);
  geo.rotateX(-Math.PI / 2);
  const p = geo.attributes.position,
@@ -342,5 +416,10 @@ export function mappedSheet(
 // Keep the original survey and routing nodes. Only shorten the rendered
 // pavement on approaches where the asphalt belongs to another sheet.
 export function pavingPlan(g: Geography) {
- return {...g, roads: g.roads.map(r => (r.pavingEnd ? {...r, points: [...r.points.slice(0, -1), r.pavingEnd]} : r))};
+ const roads = g.roads.map(r => {
+  // The last leg of Rue du Château already has a continuous sett apron.
+  if (r.id === 26480453) return {...r, points: r.points.slice(0, -1)};
+  return r.pavingEnd ? {...r, points: [...r.points.slice(0, -1), r.pavingEnd]} : r;
+ });
+ return {...g, roads};
 }
