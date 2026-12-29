@@ -2675,6 +2675,21 @@ surveyed public boundaries. The paving patterns below use these same widths.
 The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
 for terrain insets, steep approaches and clearance from the road sheets.
 
+### Hillside returns and the western approaches, 30 December 2026
+
+The same 2021 swissALTI3D survey (© swisstopo, 2 m, tiles 2560-1204,
+2560-1205, 2561-1204 and 2561-1205) and OpenStreetMap axes (© OpenStreetMap
+contributors, ODbL) constrain 205 more grid heights on Grands-Pins,
+Serre, Rousseau, Main and Evole. The fit projects bilinear centre samples
+at most 0.5 m apart across the modelled widths, in LV95 and LN02 minus
+429 m. At Grands-Pins the lower street limits the fit on the downhill
+side. At the Serre bend the shared survey rim extends to the outside
+of the turn. The corner radius, path setback and north Sablons apron
+width are estimates. On Tertre the two endpoints of way 117527569 stay
+fixed. Intermediate positions follow the upper shelf in the survey, with
+heights sampled there. The 2.8 m width, lateral alignment and wall
+position are approximate. No new survey of the stairs is implied.
+
 ### Avenue des Alpes at the western grid edge, 30 December 2026
 
 The axis of way 170086738 (© OpenStreetMap contributors, ODbL) crosses

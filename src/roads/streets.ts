@@ -428,6 +428,8 @@ export function pavingPlan(g: Geography) {
    points.splice(8, 0, [-211.04, -207.39]);
    return {...r, points, width: 2};
   }
+  // Stop the hillside path at the outside edge of the Serre bend.
+  if (r.id === 32522230) return {...r, points: [r.points[0], [372.75, -479.04]], width: 2};
   // Keep the two-metre walks on Léopold-Robert, Recorbe, Immobilière,
   // Donjon, Max-Meuron and Chèvres. An explicit width samples the crest
   // across each path as well as along it.
