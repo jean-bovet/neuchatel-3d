@@ -937,6 +937,62 @@ try {
  await liveSet();
  assert.ok(await visitor.isChecked('#live-activity'), 'a visitor’s city opens with Live activity on');
  await visitor.waitForFunction(() => neuchatel.layers.activity.getObjectByName('Passenger trains')?.visible);
+ await visitor.evaluate(() => neuchatel.goTo('seyon'));
+ await visitor.waitForFunction(
+  eye =>
+   neuchatel.camera.position.distanceTo(neuchatel.camera.position.clone().fromArray(eye)) < 1 &&
+   neuchatel.layers.activity.getObjectByName('Promenade walkers')?.count,
+  stages.find(s => s.id === 'seyon').eye
+ );
+ const {beforePause, paused, resumed} = await visitor.evaluate(async () => {
+  const {activity, water} = neuchatel.layers;
+  const clock = () => water.material.uniforms.time.value;
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const toggle = () => document.querySelector('#live-activity').click();
+  const trains = activity.getObjectByName('Passenger trains');
+  const train = trains.children.find(unit => unit.visible);
+  const sails = activity.getObjectByName('Distant sails');
+  const tram = activity.getObjectByName('Littorail');
+  // Follow a nearby person who actually walks, excluding seated and standing groups.
+  const people = new Map();
+  activity.traverseVisible(o => {
+   if (o.name.startsWith('Resident ') && o.layers.mask) people.set(o.name, o.position.clone());
+  });
+  const start = clock();
+  for (let i = 0; i < 180 && clock() - start < 0.5; i++) await frame();
+  const walker = activity.children.find(
+   o => o.visible && o.layers.mask && people.has(o.name) && o.position.distanceTo(people.get(o.name)) > 0.2
+  );
+  if (!walker) throw Error('No moving walker in view');
+  function snapshot() {
+   if (!trains.visible || !train.visible || !sails.visible || !sails.count || !tram.visible || !walker.visible)
+    throw Error('Live toggle hid an actor');
+   return {
+    time: clock(),
+    train: train.children[0].position.toArray(),
+    boat: Array.from(sails.instanceMatrix.array.slice(12, 15)),
+    tram: tram.children[1].position.toArray(),
+    walker: walker.position.toArray()
+   };
+  }
+  const beforePause = snapshot();
+  toggle();
+  await frame();
+  await frame();
+  const paused = snapshot();
+  toggle();
+  await frame();
+  // The first animation timestamp can precede the click.
+  if (clock() === paused.time) await frame();
+  return {beforePause, paused, resumed: snapshot()};
+ });
+ assert.deepEqual(paused, beforePause, 'pausing keeps all actors in place');
+ const dt = resumed.time - paused.time;
+ assert.ok(dt > 0 && dt <= 0.051, 'resume advances by one foreground frame');
+ for (const [actor, speed] of Object.entries({train: 20, boat: 2, tram: 12, walker: 3})) {
+  const step = new Vector3(...paused[actor]).distanceTo(new Vector3(...resumed[actor]));
+  assert.ok(step <= speed * dt + 0.001, actor + ' jumped on resume by ' + step + ' m');
+ }
  await visitor.click('#live-activity');
  await visitor.reload();
  await liveSet();

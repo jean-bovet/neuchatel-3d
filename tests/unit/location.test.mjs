@@ -26,10 +26,24 @@ test('street links share a standing spot within the city', () => {
  ])
   assert.equal(readSpot(hash), undefined);
 });
-const {toLocal, modelled, inModel, locator} = await server
+const {toLocal, modelled, inModel, locator, port, chateau} = await server
  .ssrLoadModule('/src/app/location.ts')
  .finally(() => server.close());
 const data = name => JSON.parse(readFileSync(new URL('../../public/data/' + name + '.json', import.meta.url)));
+
+test('look-around choices stand on mapped ways facing the harbour and the Château', () => {
+ const {roads} = data('geography');
+ const ground = {height: () => 2, roofs: {floor: () => -Infinity}};
+ for (const [spot, x, z] of [
+  [port, 405, -45],
+  [chateau, -130, -182]
+ ]) {
+  const point = streetPoint(spot.x, spot.z, undefined, roads, ground);
+  assert.ok(Math.hypot(spot.x - point.x, spot.z - point.z) < 0.1);
+  assert.ok(Math.abs((Math.atan2(x - point.x, point.z - z) * 180) / Math.PI - spot.bearing) < 5);
+ }
+ assert.ok(Math.hypot(chateau.x + 207.65, chateau.z + 153.51) < 10);
+});
 
 test('rear camera direction uses absolute readings, including landscape and upward tilt', () => {
  const upright = {beta: 90, gamma: 0, alpha: 270, absolute: true};

@@ -54,7 +54,7 @@
    "assets/trains.js": 4760,
    "assets/vauseyon.json.pack": 26449,
    "assets/vegetation.json.pack": 310207,
-   "credits.html": 14900,
+   "credits.html": 15100,
    "data/REGIONAL_CREDITS.txt": 1105,
    "data/REGIONAL_IMAGERY.md": 1310,
    "data/addresses.json": 62756,
@@ -120,7 +120,7 @@
    "places/ville.webp": 28200,
    "share.jpg": 199077,
    "whats-new.html": 4140,
-   "whats-new.json": 38800,
+   "whats-new.json": 37000,
    "(total)": 107000000
   },
   "gzip": {

@@ -607,18 +607,18 @@ destinations(
 // request. Until the next named view, a graphics restart must not write this
 // view into the link either. Only Share, Copy link and Feedback include it on request.
 let street:
- | {current: Aim; wanted: Aim; raised: ReturnType<typeof frameLocation>; point: Spot; manual: boolean}
+ | {current: Aim; wanted: Aim; raised: ReturnType<typeof frameLocation>; point: Spot; manual: boolean; gps: boolean}
  | undefined;
 function sight({heading, pitch}: Aim) {
  return viewAxis.set(Math.sin(heading) * Math.cos(pitch), Math.sin(pitch), -Math.cos(heading) * Math.cos(pitch));
 }
 forgetLocation = locationControl(
- (x, z, accuracy, aim) => {
+ (x, z, accuracy, aim, initial) => {
   const gps = accuracy !== undefined;
   const manual = !aim;
   if (!gps && !aim) {
    camera.getWorldDirection(viewAxis);
-   aim = {heading: Math.atan2(viewAxis.x, -viewAxis.z), pitch: 0};
+   aim = initial ?? {heading: Math.atan2(viewAxis.x, -viewAxis.z), pitch: 0};
   }
   const raised = frameLocation(x, z, true, (e, s) => ground.height(e, s));
   const point = aim && streetPoint(x, z, accuracy, geography.roads, ground);
@@ -633,7 +633,7 @@ forgetLocation = locationControl(
   const privateView = located || gps;
   goTo('', {position: eye.toArray(), target: eye.addScaledVector(sight(aim), 10).toArray(), fov: 65}, true);
   located = privateView;
-  street = {current: {...aim}, wanted: aim, raised, point, manual};
+  street = {current: {...aim}, wanted: aim, raised, point, manual, gps};
   controls.enabled = false;
   camera.near = 0.1;
   camera.updateProjectionMatrix();
@@ -667,7 +667,12 @@ forgetLocation = locationControl(
 let drag: {id: number; x: number; y: number} | undefined;
 renderer.domElement.addEventListener('pointerdown', e => {
  if (!street?.manual || drag) {
-  if (street) e.stopImmediatePropagation();
+  if (street) {
+   e.stopImmediatePropagation();
+   // A map touch exits GPS. In Look around, keep following the compass
+   // or the first dragging finger even when another finger touches down.
+   if (!street.gps && e.pointerType === 'touch') return;
+  }
   drag = undefined;
   forgetLocation!();
   return;
@@ -683,8 +688,8 @@ renderer.domElement.addEventListener('pointermove', e => {
  drag.y = e.clientY;
  wake();
 });
-renderer.domElement.addEventListener('lostpointercapture', () => {
- drag = undefined;
+renderer.domElement.addEventListener('lostpointercapture', e => {
+ if (drag?.id === e.pointerId) drag = undefined;
 });
 renderer.domElement.addEventListener(
  'wheel',
@@ -968,7 +973,6 @@ async function toggleLive() {
    loadingTrains = false;
   }
  }
- if (fleet) fleet.group.visible = live.checked;
  wake();
 }
 live.onchange = () => {
