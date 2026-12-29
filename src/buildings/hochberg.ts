@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type {Facade} from './buildingTypes';
 import type {LandmarkDetails} from './landmarkGeometry';
 import {cityPhoto} from '../ground/centreImagery';
+import {terraceHeight} from '../ground/terraceHeight';
 
 /** Gallery looking north from below the Château. The measured tangent runs
  * viewer-right to left. Distances below start at the western corner. */
@@ -55,6 +56,16 @@ export function hochberg(face: Facade, d: LandmarkDetails) {
  for (const y of [33.5, 37.34])
   for (let i = 0; i < 4; i++) {
    const x = ((i + 0.5) * width) / 4;
+   // Sample in front of the window where the gravel meets the facade.
+   const buried = [0.36, 0.84, 1.25].some(depth =>
+    [-0.78, 0, 0.78].some(offset => {
+     const along = u(x) + offset;
+     const east = face.p0[0] + along * face.tangent[0] + depth * face.normal[0];
+     const south = face.p0[2] + along * face.tangent[2] + depth * face.normal[2];
+     return (terraceHeight(east, south) ?? -Infinity) >= y - 0.09;
+    })
+   );
+   if (buried) continue;
    d.box(face, u(x), y + 1.225, 1.55, 2.45, 0.058, 'recess');
    d.box(face, u(x), y + 1.225, 1.44, 2.34, 0.034, 'glass', 0.062);
    for (const dx of [-0.81, 0, 0.81]) trim(x + dx, y + 1.225, 0.146, 2.55, 0.245);

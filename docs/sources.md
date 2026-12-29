@@ -3697,6 +3697,13 @@ Blossoms follow the imported soil outlines on the lower terraces. The
 buried lower window is omitted where the café retaining wall passes in front
 of it.
 
+Two garden trees were moved from the imported beds onto the neighbouring
+gravel. The four upper shrub islands follow the annotated garden view and
+leave the gate, stair and seating approaches clear. The lower south
+gallery windows are drawn only where their sills clear the terrace.
+Flower counts follow the viewer date, with peak summer planting and bare
+winter beds.
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB

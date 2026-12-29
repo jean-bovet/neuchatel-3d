@@ -21,7 +21,7 @@ export async function loadHochbergTerraces() {
   if (!response.ok) throw Error('HTTP ' + response.status);
   const loaded = (await response.json()) as TerraceSource;
   fitTourelleStairs(loaded);
-  addCafeBeds(loaded.groups.soil);
+  addCafeBeds(loaded.groups);
   setTerraceSurfaces(loaded.surfaces);
   source = loaded;
   prepareSurfaces();
@@ -30,22 +30,70 @@ export async function loadHochbergTerraces() {
  }
 }
 const world = (x: number, y: number, z: number) => [x + ox, z + datum, oz - y] as const;
-// Low beds fit between the original cafe seats and circulation. The
-// clipped shrubs occupy the middle island and flowers wrap around them.
-function addCafeBeds(soil: MeshSource) {
- for (const [x, z, rx, rz, angle] of [
-  [49.1, -10.7, 1.79, 0.91, 0.32],
-  [48.33, -7.05, 4.34, 0.39, 0.18]
- ]) {
+// Fitted to the marked overhead view in the terrace model's coordinates.
+const cafeBeds = [
+ {
+  outline: [49.1, -10.7, 1.79, 0.91, 0.32],
+  edge: true,
+  shrubs: [
+   [48.37, -10.94, 0.66],
+   [49.54, -10.47, 0.77],
+   [50.22, -10.62, 0.43]
+  ]
+ },
+ {outline: [48.33, -7.05, 4.34, 0.39, 0.18], edge: true, shrubs: []},
+ {outline: [45.095, -11.51, 0.76, 0.67, 0.08], shrubs: [[45.095, -11.51, 0.76]]},
+ {
+  outline: [47.23, -15.68, 0.79, 1.18, 0.24],
+  shrubs: [
+   [47.12, -15.32, 0.85],
+   [47.38, -16.1, 0.72]
+  ]
+ },
+ {
+  outline: [54.34, -7.65, 0.71, 1.08, 0.38],
+  shrubs: [
+   [54.16, -7.22, 0.79],
+   [54.48, -8.02, 0.7]
+  ]
+ },
+ {
+  outline: [55.76, -12.45, 1.19, 0.86, 0.27],
+  shrubs: [
+   [55.39, -12.54, 0.92],
+   [56.08, -12.38, 0.77]
+  ]
+ }
+];
+
+function addCafeBeds({soil, stone}: Record<string, MeshSource>) {
+ for (const {
+  outline: [x, z, rx, rz, angle],
+  edge
+ } of cafeBeds) {
+  const count = Math.max(16, Math.ceil(rx * 12));
+  const point = (i: number, border = 0, height = 4.532) => {
+   const phase = (i * Math.PI * 2) / count;
+   const dx = (rx + border) * Math.cos(phase),
+    dz = (rz + border) * Math.sin(phase);
+   return [x + dx * Math.cos(angle) - dz * Math.sin(angle), z + dx * Math.sin(angle) + dz * Math.cos(angle), height];
+  };
   const first = soil.p.length / 3;
-  const count = Math.ceil(rx * 12);
   soil.p.push(x, z, 4.532);
   for (let i = 0; i < count; i++) {
-   const a = (i * Math.PI * 2) / count;
-   const dx = rx * Math.cos(a),
-    dz = rz * Math.sin(a);
-   soil.p.push(x + dx * Math.cos(angle) - dz * Math.sin(angle), z + dx * Math.sin(angle) + dz * Math.cos(angle), 4.532);
+   soil.p.push(...point(i));
    soil.i.push(first, first + i + 1, first + ((i + 1) % count) + 1);
+   if (!edge) continue;
+   const k = stone.p.length / 3;
+   stone.p.push(
+    ...point(i, 0, 4.572),
+    ...point(i, 0.056, 4.572),
+    ...point(i + 1, 0.056, 4.572),
+    ...point(i + 1, 0, 4.572),
+    ...point(i, 0.056, 4.509),
+    ...point(i + 1, 0.056, 4.509)
+   );
+   stone.i.push(k, k + 1, k + 2, k, k + 2, k + 3, k + 1, k + 4, k + 5, k + 1, k + 5, k + 2);
   }
  }
 }
@@ -205,8 +253,8 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
  const trees = [
   [60, -17.2, 1.55],
   [69.1, -15.9, 1.5],
-  [76, -8.8, 1.6],
-  [83.2, -3.7, 1.4]
+  [76.78, -10.26, 1.6],
+  [84.0, -5.2, 1.4]
  ];
  for (const [u, v, r] of trees) {
   const [x, , z] = world(u, v, 0);
@@ -222,14 +270,11 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
   )
    district.trees.push([x, z, r]);
  }
- for (const [u, v, radius] of [
-  [48.37, -10.94, 0.66],
-  [49.54, -10.47, 0.77],
-  [50.22, -10.62, 0.43]
- ]) {
-  const [x, , z] = world(u, v, 0);
-  district.shrubs.push([x, z, radius, 2]);
- }
+ for (const {shrubs} of cafeBeds)
+  for (const [u, v, radius] of shrubs) {
+   const [x, , z] = world(u, v, 0);
+   district.shrubs.push([x, z, radius, 2]);
+  }
  // Keep the evergreen runs in the wide imported beds. The low crowns
  // overlap between the trees, leaving the gravel circulation open.
  for (const [start, end, radius] of [
@@ -318,7 +363,15 @@ export function terraceFlowers(group: T.Object3D) {
   }
   const mesh = new T.InstancedMesh(plants[i], material, matrices.length);
   mesh.name = 'Terrace bed flowers';
+  mesh.userData.peakBlooms = matrices.length;
+  // Every shortened prefix still samples the entire bed, without moving
+  // individual flower positions as the date changes.
+  for (let j = matrices.length - 1; j > 0; j--) {
+   const pick = Math.floor(rand() * (j + 1));
+   [matrices[j], matrices[pick]] = [matrices[pick], matrices[j]];
+  }
   matrices.forEach((matrix, j) => mesh.setMatrixAt(j, matrix));
+  mesh.computeBoundingSphere();
   mesh.receiveShadow = true;
   group.add(mesh);
  }
