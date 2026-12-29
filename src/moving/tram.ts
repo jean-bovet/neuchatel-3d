@@ -143,20 +143,20 @@ export function tram(parent: T.Group, g: Geography) {
  const infrastructure = new Kit(g);
  extensions(infrastructure);
  parent.add(infrastructure.build('Littorail route', night));
- const bay = new T.Vector3(-240, 5, 40),
-  cars = [west, centre, east],
+ const cars = [west, centre, east],
   move = service(port, champ, evole, pury);
- let previousTime = NaN,
-  live = false;
+ let placed = false;
  return (time: number, dark: number, eye: T.Vector3, liveDt = 0) => {
   night.value = dark;
-  group.visible = eye.distanceToSquared(liveDt > 0 ? centre.position : bay) < 1000 ** 2;
-  if (!live && !liveDt && time === previousTime) return;
-  previousTime = time;
+  // A zero step seeds the service. Never reseed a paused tram mid-leg or at a stop.
+  if (!placed || liveDt > 0) positionCars(time, liveDt);
+  group.visible = eye.distanceToSquared(centre.position) < 1000 ** 2;
+ };
+ function positionCars(time: number, liveDt: number) {
   const phase = ((time - 4) * Math.PI) / 36 - 0.066;
   const ambient = bayStart + length / 2 + (length / 2 - 20) * Math.sin(phase);
-  if (!live && liveDt > 0) move(0, ambient, Math.cos(phase) > 0);
-  live = liveDt > 0;
+  if (!placed && liveDt > 0) move(0, ambient, Math.cos(phase) > 0);
+  placed = true;
   const {distance, forward} = move(liveDt, ambient, Math.cos(phase) > 0);
   for (const [i, body] of cars.entries()) {
    const d = distance + (i - 1) * pitch;
@@ -171,5 +171,5 @@ export function tram(parent: T.Group, g: Geography) {
   lights[1].color.setHex(forward ? 0xfff5bf : 0xdc321e);
   signs[0].visible = !forward;
   signs[1].visible = forward;
- };
+ }
 }
