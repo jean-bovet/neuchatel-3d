@@ -28,9 +28,9 @@ function lookup() {
  let next = bins.length;
  bins.forEach(({bars, lines}, i) => {
   data.set([next, next + bars.length, next + bars.length + lines.length], 4 * i);
-  // Half-vectors are shorter than 6 m, so a 16 m offset per bar
-  // preserves the signed component to better than a millimetre.
-  for (const [x, z, u, v, count = 0] of bars) data.set([x, z, u + 16 * count, v], 4 * next++);
+  // Half-vectors are shorter than 6 m. Pack bar count and gap in
+  // decimetres in the two components without changing the CPU ramp.
+  for (const [x, z, u, v, count = 0, gap = 0] of bars) data.set([x, z, u + 16 * count, v + 160 * gap], 4 * next++);
   for (const mark of lines) data.set(mark, 4 * next++);
  });
  const texture = new T.DataTexture(data, 64, 64, T.RGBAFormat, T.FloatType);
@@ -38,6 +38,18 @@ function lookup() {
  return texture;
 }
 const crossingMap = lookup();
+// Keep the original CPU ramp locations when paint is moved or omitted.
+// The new Evole bars are on a sheet with its own paving.
+for (const bin of bins) {
+ if (bin.bars.length)
+  bin.bars = bin.bars.filter(
+   ([x, z]) => !(x === -886.38 && z === -133.57) && !(x === -599.49 && z === -86.32) && !(x === -507.6 && z === 56.66)
+  );
+}
+index([-888.02, -132.96, -3.13, 1.16]);
+index([-598.63, -84.98, 2.81, -1.8]);
+// Charles-Knapp, OSM 369027174. No yellow bars visible on SWISSIMAGE.
+index([-85.42, -765.75, 2.12, -1.26]);
 
 export function crossingRamp(x: number, z: number) {
  const i = cell(x),
@@ -79,8 +91,8 @@ export const crossingPaint = `
     bool line=k>=span.y;
     if(line)k++;
     if(dot(delta,delta)>42.+(line?dot(mark.zw,mark.zw):0.))continue;
-    float count=line?0.:round(mark.z/16.);
-    mark.z-=16.*count;
+    vec2 code=line?vec2(0.):round(mark.zw/16.);
+    mark.zw-=16.*code;
     float r=length(mark.zw);
     vec2 d=mark.zw/r;
     float u=dot(delta,d),v=dot(delta,vec2(-d.y,d.x));
@@ -99,9 +111,12 @@ export const crossingPaint = `
      v=abs(v);
      rim=max(abs(u)-1.6,v-r);
      float bar=abs(mod(v+.4,.8)-.4)-.216;
-     if(count>0.){
-      float pitch=2.*r/count;
+     if(code.x>0.){
+      // Keep the full rim so the road centreline stops at the refuge.
+      float gap=.05*code.y;
+      float pitch=2.*(r-gap)/code.x;
       bar=abs(mod(v+r,pitch)-.5*pitch)-.26*pitch;
+      if(gap>0.)bar=max(bar,gap-v);
      }
      ink=mix(ink,vec3(.122,.13,.125),smoothstep(-aa,aa,bar));
     }
