@@ -6,6 +6,7 @@ import {registerLamp, litGround} from '../../rendering/cityLight';
 import {Batch, cylinder, unitBox} from './batch';
 import {asphaltFinish, seyonGrid, stoneFinish} from './ground';
 import {groundCover, tint} from '../../ground/green';
+import {winterBare} from '../../ground/season';
 import {crossingUniform, crossingPaint} from '../../roads/crossings';
 import {sampleHeight, type Geography} from '../../data/geography';
 import type {PreparedPlace} from './architecture';
@@ -57,6 +58,13 @@ export class Kit {
   local.basis = this.basis;
   draw(local);
  }
+ /** Café tables, parasols and flowers that are put away in winter. */
+ terrace?: Kit;
+ summer(draw: (local: Kit) => void) {
+  const local = (this.terrace ??= new Kit(this.g));
+  local.basis = this.basis;
+  draw(local);
+ }
  get pavement(): Kit {
   return (this.ground ??= new Kit(this.g));
  }
@@ -84,6 +92,7 @@ export class Kit {
   for (const [x, z] of prepared.lamps) registerLamp(x, z);
   if (prepared.close) this.close = new Kit(g, prepared.close);
   if (prepared.ground) this.ground = new Kit(g, prepared.ground);
+  if (prepared.terrace) this.terrace = new Kit(g, prepared.terrace);
   if (prepared.rocks) {
    const rocks = portRocks();
    rocks.count = prepared.rocks.colors.length / 3;
@@ -190,6 +199,7 @@ export class Kit {
   const group = new T.Group();
   group.name = name;
   if (this.details.length) group.add(...this.details);
+  if (this.terrace) group.add(winterBare(this.terrace.build(name, night, pool)));
   for (const kind of Object.keys(this.batches) as Finish[]) {
    const baked = this.prepared?.batches[kind];
    const geometry = baked ? new T.BufferGeometry() : this.batches[kind].build();

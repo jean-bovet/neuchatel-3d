@@ -76,7 +76,9 @@ export function gate(section, measured, headroom, limits = {}, recording = updat
  return limits;
 }
 export const fail = message => failures.push(message);
-const triangles = plan => Object.values(plan?.batches ?? {}).reduce((sum, batch) => sum + batch.indices / 3, 0);
+const triangles = plan =>
+ Object.values(plan?.batches ?? {}).reduce((sum, batch) => sum + batch.indices / 3, 0) +
+ (plan?.terrace ? triangles(plan.terrace) : 0);
 /** Per landmark of the unpacked architecture.pack: the triangles drawn at every distance
  * (its main parts, without paving) and the near-only ones (`k.fine`). */
 export function landmarkTriangles(pack) {

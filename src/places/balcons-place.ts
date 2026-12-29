@@ -52,10 +52,12 @@ function balcony(k: Kit, x: number, y: number, w: number, plants: boolean) {
  }
  if (plants) {
   k.box([x, y + 0.91, 1.83], [1.54, 0.24, 0.29], 0x93533d);
-  for (let j = -4; j <= 4; j++) {
-   k.add(new T.IcosahedronGeometry(0.155), [x + 0.17 * j, y + 1.08, 1.83], 0x536230, 'leaves');
-   k.add(new T.IcosahedronGeometry(0.084), [x + 0.17 * j, y + 1.19, 1.9], j % 2 ? 0xbc3231 : 0xea595c, 'leaves');
-  }
+  k.summer(b => {
+   for (let j = -4; j <= 4; j++) {
+    b.add(new T.IcosahedronGeometry(0.155), [x + 0.17 * j, y + 1.08, 1.83], 0x536230, 'leaves');
+    b.add(new T.IcosahedronGeometry(0.084), [x + 0.17 * j, y + 1.19, 1.9], j % 2 ? 0xbc3231 : 0xea595c, 'leaves');
+   }
+  });
  }
 }
 

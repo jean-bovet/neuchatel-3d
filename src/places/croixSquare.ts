@@ -260,12 +260,15 @@ function fronts(k: Kit) {
   // Climbing roses along the terrace.
   for (let i = 0; i < 16; i++) {
    const x = 0.3 + (i * (L - 0.6)) / 15,
-    r = 0.24 + 0.16 * k.random();
-   k.add(new T.IcosahedronGeometry(r, 1), [x, 11.35 + 0.3 * k.random(), 0.22], i % 3 ? 0x4c6b35 : 0x5d7c3f, 'leaves');
-   k.fine(f => {
-    for (let j = 0; j < 3; j++)
-     f.add(new T.IcosahedronGeometry(0.06), [x + 0.5 * f.random() - 0.25, 11.2 + 0.6 * f.random(), 0.5], 0xf0dcd4);
-   });
+    r = 0.24 + 0.16 * k.random(),
+    h = 11.35 + 0.3 * k.random();
+   k.summer(s => s.add(new T.IcosahedronGeometry(r, 1), [x, h, 0.22], i % 3 ? 0x4c6b35 : 0x5d7c3f, 'leaves'));
+   k.fine(f =>
+    f.summer(s => {
+     for (let j = 0; j < 3; j++)
+      s.add(new T.IcosahedronGeometry(0.06), [x + 0.5 * s.random() - 0.25, 11.2 + 0.6 * s.random(), 0.5], 0xf0dcd4);
+    })
+   );
   }
  });
  front(k, [-18, -130], [-20.2, -126.9], L => {
@@ -289,8 +292,10 @@ function fronts(k: Kit) {
  );
  for (const z of [-132.4, -130]) {
   const x = -20 - (z + 131) * 0.36;
-  k.post([x, 12, z], 0.03, 0.03, 2.5, oak, 6);
-  k.post([x, 13.15, z], 1.15, 0.08, 0.42, 0xb3222b, 10);
+  k.summer(s => {
+   s.post([x, 12, z], 0.03, 0.03, 2.5, oak, 6);
+   s.post([x, 13.15, z], 1.15, 0.08, 0.42, 0xb3222b, 10);
+  });
  }
  // The vertical sign above Rue du Château.
  front(k, [-22.6, -134.6], [-20, -135.4], L => {
@@ -624,13 +629,15 @@ function fountain(k: Kit) {
   k.bar([0.1, 1.72, 0.98], [0.1, 1.6, 1.04], 0.04, iron, 8);
   k.add(new T.SphereGeometry(0.13, 10, 8), [0.1, 1.78, 0.55], iron);
   k.box([0.1, 1.24, 0.78], [1.6, 0.22, 0.28], 0x4e6268);
-  for (let i = 0; i < 9; i++)
-   k.add(
-    new T.IcosahedronGeometry(0.13),
-    [-0.6 + i * 0.175, 1.42, 0.78],
-    i % 3 ? 0x5a7a3c : 0xb8323a,
-    i % 3 ? 'leaves' : 'solid'
-   );
+  k.summer(s => {
+   for (let i = 0; i < 9; i++)
+    s.add(
+     new T.IcosahedronGeometry(0.13),
+     [-0.6 + i * 0.175, 1.42, 0.78],
+     i % 3 ? 0x5a7a3c : 0xb8323a,
+     i % 3 ? 'leaves' : 'solid'
+    );
+  });
  });
  const [x, y, z] = basinAt;
  k.at([x + 0.1, y + 2.69, z], Math.PI / 2 - 0.12, () => column(k));
@@ -871,13 +878,15 @@ function paving(k: Kit) {
   railing(k, [1.75, 8.54, 2.15], [4.6, 8.54, 2.15]);
   for (const x of [2.1, 3.2, 4.3]) {
    k.box([x, 9.3, 2.3], [0.85, 0.2, 0.26], cream);
-   for (let j = 0; j < 4; j++)
-    k.add(
-     new T.IcosahedronGeometry(0.13),
-     [x - 0.3 + j * 0.2, 9.46, 2.3],
-     j % 2 ? 0x5a7a3c : 0xb0607c,
-     j % 2 ? 'leaves' : 'solid'
-    );
+   k.summer(s => {
+    for (let j = 0; j < 4; j++)
+     s.add(
+      new T.IcosahedronGeometry(0.13),
+      [x - 0.3 + j * 0.2, 9.46, 2.3],
+      j % 2 ? 0x5a7a3c : 0xb0607c,
+      j % 2 ? 'leaves' : 'solid'
+     );
+   });
   }
  });
 }
@@ -892,17 +901,21 @@ function tables(k: Kit) {
   [-10.4, -131]
  ])
   k.at([x, croixLevel(x, z, false) + lift, z], 0.4 + x, () => {
-   k.box([0, 0.74, 0], [0.75, 0.04, 0.75], 0xeeeae0);
-   k.post([0, 0.37, 0], 0.04, 0.04, 0.74, iron, 6);
-   k.fine(f => {
-    f.post([0, 0.02, 0], 0.24, 0.24, 0.04, iron, 8);
-    for (let i = 0; i < 4; i++)
-     f.at([0, 0, 0], (i * Math.PI) / 2, () => {
-      f.box([0, 0.45, 0.72], [0.42, 0.04, 0.42], 0x3a3433);
-      f.box([0, 0.72, 0.92], [0.42, 0.3, 0.035], 0x3a3433);
-      for (const s of [-0.18, 0.18]) for (const d of [0.54, 0.91]) f.box([s, 0.23, d], [0.03, 0.45, 0.03], iron);
-     });
+   k.summer(t => {
+    t.box([0, 0.74, 0], [0.75, 0.04, 0.75], 0xeeeae0);
+    t.post([0, 0.37, 0], 0.04, 0.04, 0.74, iron, 6);
    });
+   k.fine(near =>
+    near.summer(f => {
+     f.post([0, 0.02, 0], 0.24, 0.24, 0.04, iron, 8);
+     for (let i = 0; i < 4; i++)
+      f.at([0, 0, 0], (i * Math.PI) / 2, () => {
+       f.box([0, 0.45, 0.72], [0.42, 0.04, 0.42], 0x3a3433);
+       f.box([0, 0.72, 0.92], [0.42, 0.3, 0.035], 0x3a3433);
+       for (const s of [-0.18, 0.18]) for (const d of [0.54, 0.91]) f.box([s, 0.23, d], [0.03, 0.45, 0.03], iron);
+      });
+    })
+   );
   });
 }
 /** Lanterns on wires between the houses. */
