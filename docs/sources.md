@@ -3165,3 +3165,10 @@ Rack angles follow nearby pavement. The rack near Collège Latin is shifted
 spaces per stand, rounded up. Individual bicycles, fountain profiles,
 finishes, seat headings without a recorded direction, drainage slots and
 flowers are illustrative. No site-by-site photographic survey is implied.
+
+### Trésor, Bassin, Chavannes and Neubourg paving
+
+Checked 29 December 2026. The author's photographs show transverse slabs and a single stone channel on Trésor, a dark landing below the Chavannes steps and a change from grey blocks to smaller mixed ochre and grey setts with pale joints beside the Neubourg murals.
+Compare [Halles and Trésor](https://commons.wikimedia.org/wiki/File:Place_des_Halles_-_Rue_du_Tr%C3%A9sor_-_Neuch%C3%A2tel_-_panoramio.jpg) (apollo13, 2010, CC BY 3.0), [Chavannes](https://www.photos-neuch.net/Neuch/chavannes.html) (2004 mural, © P. Kohler) and [Bassin](https://www.photos-neuch.net/Neuch/rue_bassin.html) (undated, © J.-C. Vuilleumier), and the [city's description of paved Neubourg](https://www.neuchatelville.ch/sortir-et-decouvrir/centre-ville/les-fresques).
+Visual references only. The existing local metre axes of ways 26202606, 31131506 and 31132515 (© OpenStreetMap contributors, ODbL) guide the patterns.
+The 42 cm Trésor drain, 24 × 16 and 14 × 12 cm Neubourg blocks, colours, bond, Chavannes sill and alignment of the Treille border ends with the Bassin drain are estimates. No heights were inferred from photographs.

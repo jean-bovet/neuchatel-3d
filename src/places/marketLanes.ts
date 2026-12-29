@@ -129,8 +129,10 @@ function paving(k: Kit, path: XY[], width: number, coqLane = false) {
  walk(k, path, width, 0xb7ac9b, 0.276, 'solid', coqLane ? 0.84 : 0.69);
  for (const side of [-1, 1]) {
   const seam: XY[] = path.map(([x, z]) => [x + side * 0.89, z - side * 0.42]);
-  walk(k, seam, coqLane ? 0.42 : 0.18, coqLane ? 0xcbbda4 : 0x817669, 0.295);
-  walk(k, seam, 0.061, 0x554f48, 0.304);
+  // Keep the existing levels. On Trésor the finish crosses both strips
+  // uninterrupted, with a single channel between them.
+  walk(k, seam, coqLane ? 0.42 : 0.18, coqLane ? 0xcbbda4 : 0xb7ac9b, 0.295);
+  walk(k, seam, 0.061, coqLane ? 0x554f48 : 0xb7ac9b, 0.304);
  }
 }
 export function tresor(k: Kit) {
