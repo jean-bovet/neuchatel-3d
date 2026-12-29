@@ -4,6 +4,7 @@ import type {CameraGround} from './cameraGround';
 import {litGround} from '../rendering/cityLight';
 import {phone} from '../app/phone';
 import {seasonalSurface} from './season';
+import {paintShore, shoreFinish} from './shore';
 
 // The terrain itself fills narrow seams and is the distant level of detail.
 // The mask stores surface type, never photographed shadows or parked cars.
@@ -29,14 +30,7 @@ export const courtFinish = `
   float garden=mix(max(park,wood),smoothstep(.42,.58,surfaces.r),coverage);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,garden)*(1.+tone),paved);
  }
- // Approximate the exposed bank under the phone's near-only riprap.
- // Follow the Osterwald frontage and the Esplanade apron to the water.
- vec2 quay=mat2(.83945,.54346,-.54346,.83945)*(metres-vec2(116.,194.));
- if((quay.x>=0.&&quay.x<206.&&abs(quay.y+1.)<6.)||
-    (metres.x>=30.&&metres.x<116.&&metres.y>186.6-.065*(metres.x-30.)&&metres.y<204.)){
-  float rock=grain(floor(metres+clumps(metres)));
-  diffuseColor.rgb=vec3(.248,.222,.188)*(.77+.23*smoothstep(0.,3.,courtHeight)+.52*rock*(1.-smoothstep(.5,2.,pixel)));
- }`;
+ ${shoreFinish}`;
 
 // One load, shared by everyone who asks. After a failure the next attempt
 // waits for a pause, and after the last pause no further attempt is made:
@@ -92,6 +86,7 @@ export function courtyardDetail(
  g: Geography,
  group: T.Group
 ) {
+ paintShore(cover, g.water);
  const width = 1200,
   height = 600;
  const ready = {value: false};
