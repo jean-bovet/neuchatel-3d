@@ -5,22 +5,32 @@
 // east, up and south of the viewer's origin. `hour` is the Swiss local time and
 // `fov` the lens; both carry over when left out. `look` is a sight and `hold`
 // how much the bird turns to it, from 0, straight ahead, to 1.
+export type Waypoint = {
+ d: number;
+ at: number[];
+ look?: number[];
+ hold?: number;
+ hour?: number;
+ fov?: number;
+ caption?: string;
+ season?: string;
+};
 const step = 0.1;
 // A natural cubic spline: speed and acceleration stay continuous.
-function spline(times, values) {
+function spline(times: number[], values: number[]) {
  const n = times.length - 1,
   h = times.slice(1).map((t, i) => t - times[i]),
   slope = h.map((d, i) => (values[i + 1] - values[i]) / d),
   mu = [0],
   rhs = [0],
-  curve = Array(n + 1).fill(0);
+  curve: number[] = Array(n + 1).fill(0);
  for (let i = 1; i < n; i++) {
   const pivot = 2 * (times[i + 1] - times[i - 1]) - h[i - 1] * mu[i - 1];
   mu[i] = h[i] / pivot;
   rhs[i] = (6 * (slope[i] - slope[i - 1]) - h[i - 1] * rhs[i - 1]) / pivot;
  }
  for (let i = n - 1; i > 0; i--) curve[i] = rhs[i] - mu[i] * curve[i + 1];
- return t => {
+ return (t: number) => {
   let i = 0;
   while (i < n - 1 && t > times[i + 1]) i++;
   const a = (times[i + 1] - t) / h[i],
@@ -31,14 +41,14 @@ function spline(times, values) {
  };
 }
 // Straight lines with rounded corners, for values that must not overshoot.
-const blend = (times, values) => t => {
+const blend = (times: number[], values: number[]) => (t: number) => {
  let i = 0;
  while (i < times.length - 2 && t > times[i + 1]) i++;
  const u = Math.min(1, Math.max(0, (t - times[i]) / (times[i + 1] - times[i])));
  return values[i] + (values[i + 1] - values[i]) * u * u * (3 - 2 * u);
 };
-const unit = v => v.map(c => c / Math.hypot(...v));
-const smooth = (rows, seconds) => {
+const unit = (v: number[]) => v.map(c => c / Math.hypot(...v));
+const smooth = (rows: number[][], seconds: number) => {
  const reach = Math.ceil((seconds * 2.5) / step);
  return rows.map((_, i) => {
   const sum = rows[0].map(() => 0);
@@ -54,10 +64,10 @@ const smooth = (rows, seconds) => {
   return sum.map(v => v / weight);
  });
 };
-export function birdFlight(waypoints) {
+export function birdFlight(waypoints: Waypoint[]) {
  let time = 0;
  const times = waypoints.map((w, i) => (time += i ? w.d : 0));
- const carried = (key, first) => {
+ const carried = <K extends 'look' | 'hour' | 'fov'>(key: K, first: NonNullable<Waypoint[K]>) => {
   let last = first;
   return waypoints.map(w => (last = w[key] ?? last));
  };
@@ -67,7 +77,7 @@ export function birdFlight(waypoints) {
    waypoints.map(w => w.at[k])
   )
  );
- const eye = t => path.map(f => f(Math.min(time, t)));
+ const eye = (t: number) => path.map(f => f(Math.min(time, t)));
  const hour = blend(times, carried('hour', 12)),
   fov = blend(times, carried('fov', 50)),
   hold = blend(

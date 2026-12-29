@@ -217,7 +217,7 @@ try {
        ? 1 - ((1 - u) * (1 - u)) / (2 * e * (1 - e))
        : (u - e / 2) / (1 - e);
    };
-   // A flight from bird-flight.mjs has its own pace, lens, hour and lean.
+   // A flight from birdFlight.ts has its own pace, lens, hour and lean.
    const timed = !!flight[0].air;
    const pose = (progress, fixedHour, view) => {
     const u = timed ? progress : ease(progress),

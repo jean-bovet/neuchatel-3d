@@ -66,7 +66,9 @@ export function createDaylight({
    (1 + 0.47 * (1 - THREE.MathUtils.smoothstep(sun.position.y - sun.target.position.y, 0, 1900)));
   sun.shadow.radius = extent <= 80 ? 2.15 * diffusion : extent <= 208 ? 1.58 * diffusion : extent <= 570 ? 1.08 : 0.85;
  }
- function updateSun() {
+ // `still` keeps the shadow map: behind clouds a small step of the sun hardly
+ // shows, and drawing it again would hold up a moving view.
+ function updateSun(still = false) {
   // An empty date field means the default date, for the season as for the sun.
   setSeason(layers.vegetation, dateInput.value || defaultDate);
   const season = document.querySelector<HTMLSelectElement>('#season')!;
@@ -147,7 +149,7 @@ export function createDaylight({
   const [hours, minutes] = clockText.split(':').map(Number);
   timeInput.value = String(hours + minutes / 60);
   for (const clock of clocks) clock.setTime(hours + minutes / 60);
-  renderer.shadowMap.needsUpdate = true;
+  if (!still) renderer.shadowMap.needsUpdate = true;
   applySky();
  }
  // Keep the shadow map stationary while orbiting. Recenter only after a pan.

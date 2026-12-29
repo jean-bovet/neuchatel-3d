@@ -1,0 +1,310 @@
+import * as THREE from 'three';
+import {bird, seasons} from './birdRoute';
+import {t} from './locale';
+
+// The bird's flight of the film, played live. It keeps the visitor's own date,
+// hour and weather and gives them back at the end. Seasons change behind a
+// pale veil, where the city also prepares the streets of the next part.
+type Scene = {date: string; hour: number; weather: string};
+type City = {
+ camera: THREE.PerspectiveCamera;
+ target: THREE.Vector3;
+ scene(): Scene;
+ // `settled` leaves the shadows alone: the sun moves behind the clouds.
+ show(scene: Scene, settled?: boolean): void;
+ // The streets around part of the route, and whether they are all drawn.
+ prepare(route: THREE.Vector3[] | undefined): void;
+ prepared(): boolean;
+ // The visitor holds the camera again, or the flight takes it.
+ release(free: boolean): void;
+ wake(): void;
+};
+const names: Record<string, string> = {
+ 'Le port': t('The harbour'),
+ 'La Collégiale et le Château': t('Collégiale and Château')
+};
+const starts = bird.marks.filter(m => m.season).map(m => m.time);
+const legs = Object.values(seasons).map(({date, weather}, i) => {
+ const start = [0, ...starts][i],
+  end = starts[i] ?? bird.seconds;
+ return {date, weather, start, end};
+});
+const legAt = (time: number) => Math.max(0, legs.filter(l => l.start <= time).length - 1);
+const poses = bird.flight.length - 1;
+// Catmull-Rom through the samples, ten a second: no step shows between them.
+function sample(time: number, key: 'eye' | 'target' | 'air') {
+ const f = Math.min(poses - 1e-9, Math.max(0, (time / bird.seconds) * poses)),
+  i = Math.floor(f),
+  u = f - i;
+ const p = (j: number) => bird.flight[Math.min(poses, Math.max(0, j))][key];
+ const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
+ return b.map(
+  (_, k) =>
+   b[k] + 0.5 * u * (c[k] - a[k] + u * (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k] + u * (3 * (b[k] - c[k]) + d[k] - a[k])))
+ );
+}
+// The film is wide. A tall screen opens the lens, or it shows a narrow strip.
+export function lensFor(fov: number, aspect: number) {
+ const open = THREE.MathUtils.clamp(Math.sqrt(1.5 / aspect), 1, 1.6);
+ return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * open));
+}
+const wait = (ms: number) => new Promise<void>(done => setTimeout(done, ms));
+
+export function cityFlight(city: City) {
+ const {camera, target} = city;
+ const add = <K extends keyof HTMLElementTagNameMap>(tag: K, id: string) => {
+  const e = document.createElement(tag);
+  e.id = id;
+  document.body.append(e);
+  return e;
+ };
+ const veil = add('div', 'flight-veil'),
+  place = add('p', 'flight-place'),
+  hint = add('p', 'flight-hint'),
+  bar = add('div', 'flight-bar');
+ bar.hidden = true;
+ hint.textContent = matchMedia('(pointer: coarse)').matches
+  ? t('Touch the city to look around')
+  : t('Click the city to look around');
+ const resume = document.createElement('button'),
+  quit = document.createElement('button');
+ resume.id = 'flight-resume';
+ resume.textContent = t('Continue the flight');
+ quit.textContent = t('End');
+ bar.append(resume, quit);
+
+ let phase: 'idle' | 'flying' | 'paused' = 'idle',
+  time = 0,
+  // The clock stands still behind the veil.
+  held = false,
+  leg = 0,
+  shownHour = 0,
+  // Every pause, start or end makes the steps still waiting behind a veil void.
+  turn = 0,
+  lean = 0,
+  pausedAt = -Infinity,
+  pace = 1,
+  frames = 0,
+  before: Scene | undefined,
+  given: Scene | undefined,
+  lock: WakeLockSentinel | undefined;
+ // Without motion: the named places one after the other, each a still view.
+ let still = false,
+  stop = 0;
+ const stops = [...bird.marks.filter(m => m.caption).map(m => m.time + 1.6), bird.seconds];
+
+ const show = (scene: Scene, settled = false) => {
+  city.show(scene, settled);
+  given = city.scene();
+ };
+ function season(i: number) {
+  leg = i;
+  const {date, weather, start, end} = legs[i];
+  // Moving shadows would cost a redraw each: only the cloudy evening passes.
+  shownHour = sample(i === 3 ? Math.max(start, time) : (start + end) / 2, 'air')[2];
+  show({date, weather, hour: shownHour});
+  city.prepare(
+   Array.from({length: Math.ceil(end - start) + 1}, (_, s) =>
+    new THREE.Vector3().fromArray(sample(Math.min(end, start + s), 'eye'))
+   )
+  );
+ }
+ function name(text?: string) {
+  if (text) place.textContent = names[text] ?? text;
+  place.classList.toggle('on', !!text);
+ }
+ async function behindVeil(change: () => void) {
+  const mine = ++turn;
+  veil.classList.add('on');
+  name();
+  await wait(470);
+  if (mine !== turn) return;
+  held = true;
+  change();
+  frames = 0;
+  const since = performance.now();
+  // New streets and first draws are slow frames. Lift the veil once they pass.
+  while (performance.now() - since < 5000 && (frames < 4 || !city.prepared())) {
+   city.wake();
+   await wait(40);
+   if (mine !== turn) return;
+  }
+  await wait(120);
+  if (mine !== turn) return;
+  held = false;
+  veil.classList.remove('on');
+  city.wake();
+ }
+ async function keepAwake(on: boolean) {
+  try {
+   if (!on) {
+    await lock?.release();
+    lock = undefined;
+   } else if (!lock || lock.released) lock = await navigator.wakeLock?.request('screen');
+  } catch {
+   /* The screen may dim: the flight goes on. */
+  }
+ }
+ function take() {
+  phase = 'flying';
+  pace = still ? 1 : 0;
+  bar.hidden = true;
+  document.body.classList.add('flying');
+  city.release(false);
+  void keepAwake(true);
+  city.wake();
+ }
+ function give() {
+  document.body.classList.remove('flying');
+  hint.classList.remove('on');
+  veil.classList.remove('on');
+  name();
+  held = false;
+  camera.up.set(0, 1, 0);
+  city.release(true);
+  void keepAwake(false);
+  city.wake();
+ }
+ function start() {
+  if (phase !== 'idle') return;
+  before = city.scene();
+  still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  stop = 0;
+  hint.classList.add('on');
+  setTimeout(() => hint.classList.remove('on'), 5000);
+  void behindVeil(() => {
+   time = still ? stops[0] : 0;
+   season(legAt(time));
+   take();
+  });
+ }
+ function pause() {
+  if (phase !== 'flying') return;
+  turn++;
+  phase = 'paused';
+  pausedAt = performance.now();
+  bar.hidden = false;
+  city.prepare(undefined);
+  give();
+ }
+ function end() {
+  if (phase === 'idle') return;
+  const now = city.scene();
+  // A season or an hour the visitor chose during a pause stays.
+  const untouched = given && now.date === given.date && now.weather === given.weather && now.hour === given.hour;
+  phase = 'idle';
+  bar.hidden = true;
+  city.prepare(undefined);
+  lean = 0;
+  void behindVeil(() => {
+   if (untouched && before) city.show(before);
+   give();
+  });
+ }
+ resume.onclick = () => {
+  if (phase !== 'paused') return;
+  const eye = sample(time, 'eye');
+  const here = city.scene();
+  if (camera.position.distanceTo(new THREE.Vector3().fromArray(eye)) < 1 && here.date === given?.date && !still) {
+   season(leg);
+   take();
+  } else
+   void behindVeil(() => {
+    season(legAt(time));
+    take();
+   });
+ };
+ quit.onclick = end;
+ // A touch, the wheel or a key takes the camera at once.
+ document.addEventListener(
+  'pointerdown',
+  e => {
+   if (phase === 'flying' && e.target instanceof HTMLCanvasElement) pause();
+  },
+  {capture: true}
+ );
+ document.addEventListener('wheel', pause, {capture: true, passive: true});
+ window.addEventListener(
+  'keydown',
+  e => {
+   if (phase !== 'flying' || ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
+   if (e.key === 'Escape') end();
+   else pause();
+  },
+  {capture: true}
+ );
+ document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && phase === 'flying') void keepAwake(true);
+ });
+
+ return {
+  start,
+  get flying() {
+   return phase === 'flying';
+  },
+  // The tap that stops the flight must not also open a story.
+  get touched() {
+   return performance.now() - pausedAt < 700;
+  },
+  // Places the camera for this frame. `dt` is in seconds.
+  update(dt: number) {
+   frames++;
+   if (phase !== 'flying') return;
+   if (!held && !still) {
+    pace = Math.min(1, pace + dt / 0.9);
+    time = Math.min(bird.seconds, time + dt * pace);
+    const next = legs[leg + 1];
+    // The veil closes just before the season's own moment in the film.
+    if (next && time >= next.start - 0.47 && !veil.classList.contains('on'))
+     void behindVeil(() => {
+      time = next.start;
+      season(leg + 1);
+     });
+    if (leg === 3) {
+     const hour = sample(time, 'air')[2];
+     if (hour - shownHour > 0.1) {
+      shownHour = hour;
+      show({...legs[3], hour}, true);
+     }
+    }
+    if (time >= bird.seconds) return end();
+   } else if (!held && !veil.classList.contains('on')) {
+    stop += dt;
+    if (stop > 5) {
+     stop = 0;
+     const next = stops.find(s => s > time + 0.01);
+     if (next === undefined) return end();
+     void behindVeil(() => {
+      time = next;
+      if (legAt(time) !== leg) season(legAt(time));
+     });
+    }
+   }
+   const eye = sample(time, 'eye'),
+    [tilt, fov] = sample(time, 'air');
+   camera.position.fromArray(eye);
+   target.fromArray(sample(time, 'target')).sub(camera.position);
+   // A nearby pivot in the street and a distant one from above: the sun's
+   // shadows cover what the bird sees, and a pause turns around it.
+   target.setLength(THREE.MathUtils.clamp(eye[1] * 2.4, 30, 300)).add(camera.position);
+   camera.fov = lensFor(fov, camera.aspect);
+   camera.updateProjectionMatrix();
+   camera.up.set(0, 1, 0);
+   camera.lookAt(target);
+   lean = still ? 0 : THREE.MathUtils.degToRad(tilt);
+   camera.rotateZ(-lean);
+   const mark = bird.marks.filter(m => m.caption && m.time <= time).at(-1);
+   const shown = mark && time - mark.time < 4.5 && !veil.classList.contains('on');
+   if (shown !== place.classList.contains('on') || (shown && !place.textContent))
+    name(shown ? mark.caption : undefined);
+  },
+  // After a pause the horizon comes level over a moment instead of jumping.
+  level(dt: number) {
+   if (phase === 'flying' || !lean) return;
+   lean *= Math.exp(-dt * 9);
+   if (Math.abs(lean) < 0.001) lean = 0;
+   camera.rotateZ(-lean);
+   city.wake();
+  }
+ };
+}

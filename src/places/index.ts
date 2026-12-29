@@ -63,7 +63,8 @@ function nearbyPlaces(
  refresh: () => void,
  pool: PlaceFinishes,
  destination: Flight,
- overview?: Group
+ overview?: Group,
+ route?: Route
 ) {
  const candidates = sites.filter(site => preparedPlaces.includes(site.id));
  // An overview can sit outside the normal radius, and dense streets can
@@ -95,6 +96,24 @@ function nearbyPlaces(
    .filter(p => p.distance < 185)
    .sort((a, b) => a.distance - b.distance)
    .slice(0, 6);
+ }
+ // A guided flight never stops for the streets to arrive. It names the part it
+ // flies next and waits, out of sight, for the places along it.
+ let along: Route['ahead'],
+  cast: {id: string; distance: number}[] = [];
+ function routed() {
+  if (route && along !== route.ahead) {
+   along = route.ahead;
+   cast = candidates
+    .map(({id, target: [u, h, v]}) => ({
+     id,
+     distance: Math.min(...(along ?? []).map(p => Math.hypot(p.x - u, p.y - h, p.z - v)))
+    }))
+    .filter(p => p.distance < 120)
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 6);
+  }
+  return along && cast;
  }
  let queued = 0;
  let fittings: Group | undefined;
@@ -134,7 +153,8 @@ function nearbyPlaces(
   // Shadow redraws can request full detail mid-flight. Only admit places
   // near both the present camera and its destination. Manual movement has
   // no known endpoint, so wait for the first stationary frame.
-  if (manual || (to && flight !== to)) {
+  const fixed = routed();
+  if (!fixed && (manual || (to && flight !== to))) {
    // A pan (or the last damping frame after arrival) can leave the same
    // site in range. Keep its pending buffers, but never attach in motion.
    detail?.retain(() => (manual ? select(camera.position) : []));
@@ -143,8 +163,9 @@ function nearbyPlaces(
    if (manual) return;
   }
   flight = to;
-  if (moving) return;
-  const nearest = select(camera.position);
+  if (moving && !fixed) return;
+  const nearest = fixed ?? select(camera.position);
+  if (fixed) route!.ready = fixed.every(p => active.has(p.id));
   for (const [id, group] of active) {
    if (nearest.some(p => p.id === id)) continue;
    buildings.remove(group);
@@ -165,12 +186,12 @@ function nearbyPlaces(
   }
   const arrival = to && select(to);
   const wanted = arrival ? nearest.filter(p => arrival.some(q => q.id === p.id)) : nearest;
-  detail?.retain(() => wanted);
+  detail?.retain(() => (fixed ? [] : wanted));
   if (queued) return;
   let prepared: PreparedPlace | null | undefined;
   const next = wanted.find(p => {
    if (active.has(p.id) || (import.meta.env.VITE_PORT_PILOT === '1' && p.id === 'harbour')) return false;
-   prepared = detail?.take(p.id);
+   prepared = fixed ? undefined : detail?.take(p.id);
    return prepared !== null;
   });
   if (!next) return;
@@ -211,6 +232,9 @@ function nearbyPlaces(
  };
 }
 
+// The part of a guided flight that comes next, and whether its places stand.
+export type Route = {ahead?: {x: number; y: number; z: number}[]; ready: boolean};
+
 export function createPlaces(
  g: Geography,
  buildings: Object3D,
@@ -220,7 +244,8 @@ export function createPlaces(
  prepared: Record<string, PreparedPlace> | undefined,
  refresh: () => void,
  phone: boolean,
- destination: Flight
+ destination: Flight,
+ route?: Route
 ) {
  const pool: PlaceFinishes = new Map();
  let overview: Group | undefined, port: Group | undefined, portFine: Group | undefined;
@@ -231,7 +256,7 @@ export function createPlaces(
   overview = kit.build('Harbour decks', night, pool);
   buildings.add(overview);
  }
- const update = phone && nearbyPlaces(g, buildings, night, refresh, pool, destination, overview);
+ const update = phone && nearbyPlaces(g, buildings, night, refresh, pool, destination, overview, route);
  let pilot: ReturnType<typeof harbourPilot> | undefined;
  const fine: {group: Object3D; box: Box3; near: boolean}[] = [];
  const shed = new Kit(g);
