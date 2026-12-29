@@ -310,10 +310,13 @@ function westDecks(k: Kit) {
  const fork: XY = [397.8, 78.85],
   join: XY = [401.37, 75.89];
  const main = [...edge([331.97, 74.27], fork), ...edge(join, [342.22, 76.53])];
- const arm = edge(fork, join);
+ // A low wall of rough stone, set apart from the jetty by loose rocks.
+ const arm: XY[] = [[405.2, 83.7], ...edge(fork, join).slice(2, -2), [405.6, 80.4]];
  const spur: XY[] = [...edge([472.46, -9.27], [462.29, 18.36]), [467, 11], [470, 4], [475, -5]];
  deck(k, main, 3.18);
- deck(k, arm, 1.52);
+ // Rough stone throughout, lower than the paved jetties and without their walking surface.
+ const stone = new T.ExtrudeGeometry(outlineOf(arm), {depth: 1.25 + 0.55, bevelEnabled: false});
+ k.pavement.add(stone.rotateX(-Math.PI / 2), [0, -0.55, 0], 0xa8a396);
  deck(k, spur, 2.47);
  return {main, arm, spur};
 }
@@ -342,7 +345,6 @@ function westEntrance(
     k.box([(start + end) / 2, level + h / 2 - 0.1, -0.12], [end - start + 0.15, h + 0.2, 0.46], 0xb5a994);
     k.box([(start + end) / 2, level + h, -0.12], [end - start + 0.14, 0.12, 0.535], 0xdad0bd);
     if (L > 6 && path !== arm && !high) rail(0, level + 0.1, -0.15, L);
-    if (path === arm && L > 10 && dz < 0) rail(0, level + 0.1, -0.15, L);
     const n = ceil(L / 1.55);
     for (let j = 0; j < n; j++)
      for (let row = 0; row < 2; row++) {
@@ -354,7 +356,9 @@ function westEntrance(
   }
  }
  jetty(main, 3.18, main.length - 1);
- jetty(arm, 1.52, arm.length - 1);
+ jetty(arm, 1.25, arm.length - 1);
+ for (let i = 0; i < 46; i++)
+  rock(398.6 + k.random() * 6.6, -0.1 + k.random() * 0.75, 77.2 + (i % 8) * 0.72 + k.random() * 0.5);
  jetty(spur, 2.47, spur.length - 2);
  // Retain the surveyed platform (swissBUILDINGS3D AE690DB2) as the
  // deck. Fit the frame to its measured edges and descend from the quay.
@@ -380,9 +384,10 @@ function westEntrance(
  k.post([399, 8.32, 71], 0.094, 0.044, 9.62, 0xaaaeb0);
  k.box([398.46, 12.56, 71], [1.08, 0.69, 0.023], 0xe9b740);
  // Slim unstriped entrance light on the low outer arm.
- k.post([427.2, 1.85, 94.6], 1.28, 0.97, 0.64, 0xb0a998, 16);
- k.post([427.2, 3.46, 94.6], 0.242, 0.121, 2.67, cream);
- k.post([427.2, 4.84, 94.6], 0.41, 0.41, 0.14, iron);
+ k.post([427.2, 1.1, 94.6], 2.35, 2.05, 3.3, 0xa8a396, 18);
+ k.post([427.2, 2.8, 94.6], 2.25, 2.25, 0.2, 0xd0c9b9, 18);
+ k.post([427.2, 3.86, 94.6], 0.5, 0.2, 1.9, 0x7fa08d, 10);
+ k.post([427.2, 4.84, 94.6], 0.41, 0.41, 0.14, 0x5f8272);
  k.post([427.2, 5.17, 94.6], 0.174, 0.174, 0.57, 0xfff7d3, 8, 'lamp');
  k.post([427.2, 5.55, 94.6], 0.28, 0.08, 0.22, iron);
 }

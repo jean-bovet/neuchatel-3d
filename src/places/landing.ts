@@ -120,10 +120,8 @@ export function landing(k: Kit) {
   [355.6, -54.4],
   [374.1, -66],
   [393.4, -78.8],
-  [401, -83.7],
-  [416, -96.9],
-  [420, -97.4],
-  [424.1, -95.2]
+  // The stone apron in portEast.ts turns the corner from here.
+  [401, -83.7]
  ];
  for (let i = 1; i < edge.length; i++)
   front(k, edge[i], edge[i - 1], L => {

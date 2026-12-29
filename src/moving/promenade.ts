@@ -2,6 +2,50 @@ import * as T from 'three';
 import {Kit, iron, type P} from '../places/shared/kit';
 import {type Geography} from '../data/geography';
 
+// The cyclists ride up one side of the strip, slow down, swing round inside its
+// width and come back on the other. One direction is stepped thirty times a
+// second as [x, z, bearing, metres]. The way back is the same, turned about.
+const lap = (() => {
+ const R = 1.4,
+  swerve = Math.acos((0.61 + R) / (2 * R)),
+  straight = 197,
+  turn = R * (Math.PI + 4 * swerve);
+ const rows = [[4.5, 0.61, 0, 0]];
+ for (let [x, z, bearing, s] = rows[0]; s < straight + turn; ) {
+  const calm = T.MathUtils.smoothstep(Math.min(s, straight - s), 0, 7),
+   step = (1.8 + 2.2 * calm) / 30,
+   a = (s + step / 2 - straight) / R;
+  // Out a little, round, then back in line.
+  bearing = a < 0 ? 0 : a < swerve ? -a : Math.min(a - 2 * swerve, 2 * Math.PI + 4 * swerve - a);
+  x += Math.cos(bearing) * step;
+  z -= Math.sin(bearing) * step;
+  s += step;
+  rows.push([x, z, bearing, s]);
+ }
+ rows[rows.length - 1] = [201.5, -0.61, Math.PI, straight + turn];
+ return rows;
+})();
+const half = lap.length - 1;
+export function ride(frame: number) {
+ const back = Math.floor(frame / half) % 2,
+  f = frame % half,
+  i = Math.floor(f);
+ const [x, z, bearing, s] = lap[i].map((v, k) => v + (lap[i + 1][k] - v) * (f - i));
+ const lean = -0.18 * 30 * (lap[i + 1][2] - lap[i][2]);
+ return {
+  x: back ? 206 - x : x,
+  z: back ? -z : z,
+  bearing: bearing + back * Math.PI,
+  lean,
+  metres: s + Math.floor(frame / half) * lap[half][3]
+ };
+}
+// Where each cyclist is after four seconds, the pose shown without live activity.
+const starts = [126, 61, 22, 165].map((x, i) => {
+ const k = lap.findIndex(row => row[0] >= x);
+ return k - (lap[k][0] - x) / (lap[k][0] - lap[k - 1][0]) + (i % 2) * half;
+});
+
 // Wheels, legs and cranks are shared across all four bicycles. Coordinates
 // here are relative to the bottom of a bicycle, heading along local +x.
 function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}) {
@@ -37,26 +81,27 @@ function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}) {
   mesh.boundingSphere = new T.Sphere(new T.Vector3(103, 1, -15), 106);
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
  }
- const travel = 4;
  let painted = false;
  return (riders: T.Group[], time: number) => {
   let n = 0;
   for (const [i, bike] of riders.entries()) {
-   const d = i % 2 ? -1 : 1;
-   const angle = i * 1.47 - (time * travel) / (0.35 * 2.58);
-   bike.position.set(T.MathUtils.euclideanModulo(110 + 51 * i + d * time * travel, 206), 0, -14.94 + d * 0.61);
-   bike.rotation.set(0.021 * Math.sin(angle), d < 0 ? Math.PI : 0, 0, 'YXZ');
+   const {x, z, bearing, lean, metres} = ride(starts[i] + (time - 4) * 30),
+    gone = metres - ride(starts[i]).metres + 16;
+   const angle = i * 1.47 - gone / (0.35 * 2.58);
+   bike.position.set(x, 0, -14.94 + z);
+   bike.rotation.set(0.021 * Math.sin(angle) + lean, bearing, 0, 'YXZ');
    bike.updateMatrix();
    part.position.copy(bike.position);
    part.position.y = 0.008;
-   part.rotation.set(0, 0, 0);
+   part.rotation.set(0, bearing, 0);
    part.scale.set(0.94, 1, 0.19);
    part.updateMatrix();
+   part.rotation.y = 0;
    shade.setMatrixAt(i, part.matrix);
    part.scale.setScalar(1);
    for (let j = 0; j < 2; j++) {
     part.position.set(j ? 0.52 : -0.52, 0.35, 0);
-    part.rotation.z = (-time * travel) / 0.35;
+    part.rotation.z = -gone / 0.35;
     part.updateMatrix();
     wheels.setMatrixAt(2 * i + j, world.multiplyMatrices(bike.matrix, part.matrix));
    }

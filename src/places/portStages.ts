@@ -40,5 +40,5 @@ export function portStage(k: Kit, index: number, length: number) {
    k.post([x, 0.86, -1.51], 0.14, 0.14, 0.28, iron, 8);
    k.post([x, 1.02, -1.51], 0.2, 0.19, 0.07, 0xe5b34f, 8);
   }
- if (index === 3) passengerLaunch(k, length);
+ if (index === 1 || index === 3) passengerLaunch(k, length);
 }

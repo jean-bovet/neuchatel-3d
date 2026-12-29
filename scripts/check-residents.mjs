@@ -288,6 +288,54 @@ try {
  assert.equal(encounter(120).t, 0);
  assert.equal(encounter(240).t, 0);
  assert(waves > 0 && clashes === 0 && blocked === 0);
+ // At film speed nobody may blink, jump or shrink the gap to a neighbour, and
+ // nobody waits for long. Arrivals and departures ease through `presence`.
+ let pops = 0,
+  stall = 0,
+  tightest = Infinity,
+  stride30 = 0;
+ for (const at of [
+  [41, 8.4, -47],
+  [-13, 8.6, -12]
+ ]) {
+  const street = crowd(g, new Float32Array(bin.buffer, bin.byteOffset + walls.offset, walls.count)),
+   waits = new Map();
+  let shown = new Map();
+  eye.set(...at);
+  for (let n = 1; n <= 1800; n++) {
+   const seen = street.update(n / 30, eye);
+   assert(seen.length <= 128);
+   const next = new Map(seen.map(p => [p.id, {x: p.point.x, z: p.point.z, size: p.presence}]));
+   if (n > 1) for (const [id, p] of shown) if (!next.has(id) && p.size > 0.15) pops++;
+   for (const [k, p] of seen.entries()) {
+    const old = shown.get(p.id);
+    if (old) stride30 = Math.max(stride30, Math.hypot(p.point.x - old.x, p.point.z - old.z));
+    else if (n > 1 && p.presence > 0.15) pops++;
+    const still = p.id && p.group < 0 && !p.blend && p.pace < 0.05;
+    waits.set(p.id, still ? (waits.get(p.id) ?? 0) + 1 / 30 : 0);
+    stall = Math.max(stall, waits.get(p.id));
+    for (let j = 0; j < k; j++)
+     tightest = Math.min(tightest, Math.hypot(p.point.x - seen[j].point.x, p.point.z - seen[j].point.z));
+   }
+   shown = next;
+  }
+ }
+ console.log({pops, stall, tightest, stride30});
+ assert(pops === 0 && tightest > 0.939 && stall < 20 && stride30 < 0.08);
+ // The cyclists turn round inside their strip. Nobody jumps to the other end.
+ const {ride} = await server.ssrLoadModule('/src/moving/promenade.ts');
+ let leap = 0,
+  aside = 0;
+ for (let n = 1; n < 8000; n++) {
+  const a = ride(n - 1),
+   b = ride(n);
+  leap = Math.max(leap, Math.hypot(b.x - a.x, b.z - a.z));
+  aside = Math.max(aside, Math.abs(b.z));
+  assert(b.x > 0 && b.x < 206 && b.metres > a.metres);
+  assert(Math.cos(b.bearing - a.bearing) > 0.98);
+ }
+ console.log({leap, aside});
+ assert(leap < 0.14 && aside < 1.43);
  const totals = [0, 0, 0],
   v = new T.Vector3(),
   w = new T.Vector3();
