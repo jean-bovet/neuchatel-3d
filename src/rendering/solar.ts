@@ -1,6 +1,18 @@
 import {getPosition} from 'suncalc';
 import {Vector3, MathUtils} from 'three';
 
+/** The hour on the clocks of Neuchâtel at this instant, on the 0.05 h steps of the time slider. */
+export function swissHour(now = new Date()) {
+ const parts = new Intl.DateTimeFormat('en', {
+  timeZone: 'Europe/Zurich',
+  hour: 'numeric',
+  minute: 'numeric',
+  hourCycle: 'h23'
+ }).formatToParts(now);
+ const part = (type: string) => Number(parts.find(p => p.type === type)!.value);
+ return Math.min(23.95, Math.round((part('hour') + part('minute') / 60) * 20) / 20);
+}
+
 /** Interpret the controls as Swiss local civil time, including daylight saving. */
 export function swissInstant(date: string, hour: number) {
  const [y, m, d] = date.split('-').map(Number);
