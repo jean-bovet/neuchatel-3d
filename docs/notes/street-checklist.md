@@ -218,7 +218,7 @@ also extend beyond the extract.
 - [x] Quai Louis-Perrier · 2000 Neuchâtel · 11 mapped · Matched the bridge and cleared the asphalt on the western approach. The way from the Évole steps now runs through the open drive of the old brewery ([note](../places/perrierPass.md), #132).
 - [ ] Quai Léopold-Robert · 2000 Neuchâtel · 3 mapped · Reviewed the asphalt footways between junctions. Check both ends.
 - [x] Quai Max-Petitpierre · 2000 Neuchâtel · 8 mapped · Levelled both carriageways west of the centre.
-- [ ] Quai Ostervald · 2000 Neuchâtel · 1 mapped
+- [ ] Quai Ostervald · 2000 Neuchâtel · 1 mapped · Fitted the paved slope and beach from the Beau-Rivage to the Utopie entrance (way 1125608208). Check the connecting walks east of the pier under the spelling Osterwald.
 - [ ] Quai Philippe-Godet · 2000 Neuchâtel · 12 mapped · Checked the lane by the tracks. Follow the waterfront to the far junction.
 - [x] Quai Philippe-Suchard · 2000 Neuchâtel · 2 mapped · Followed the survey on the western end as well, and levelled the hump on the main road beside it. 4 m are still just over 0.5 m off.
 - [x] Quai Robert-Comtesse · 2000 Neuchâtel · 3 mapped · Followed the survey on the eastern street. Looked at the whole quay, within 0.4 m of the survey. The first 40 m lie in the centre and join it without a step.
@@ -457,7 +457,7 @@ also extend beyond the extract.
 - [ ] Espace Tilo-Frey · 2000 Neuchâtel · 3 mapped · Removed the dip where the paths meet, east of x = 1037. West of it, beside the centre, the ground is still up to 0.94 m below the survey at (1011.5, -359.1), for #71.
 - [x] Espace de l'Europe · 2000 Neuchâtel · 5 mapped · Cleared the station-side lane. Levelled the paving along the curved buildings. The recess near (1035, -918) is still up to 1.7 m low beside the centre, for #71.
 - [x] Esplanade Léopold-Robert · 2000 Neuchâtel · 1 mapped · Checked the harbour crossing from above.
-- [x] Esplanade du Mont-Blanc · 2000 Neuchâtel · 6 mapped · Moved the corner and the lake side of the embankment to the survey, up to 3.8 m inland. Gave the north lawn its kerb and stopped the lawns coming through the paving. Added seats between the planters. Not checked on site. Left for the quay: east of the Beau-Rivage terrace the real bank is a paved slope, drawn as a wall with riprap 2 to 3.5 m too far out.
+- [x] Esplanade du Mont-Blanc · 2000 Neuchâtel · 6 mapped · Moved the corner and the lake side of the embankment to the survey, up to 3.8 m inland. Gave the north lawn its kerb and stopped the lawns coming through the paving. Added seats between the planters. Not checked on site. See Quai Ostervald for the paved slope east of the terrace.
 - [ ] Place Alexis-Marie-Piaget · 2000 Neuchâtel · 1 mapped · In the centre.
 - [ ] Place Blaise-Cendrars · 2000 Neuchâtel · 2 mapped · In the centre.
 - [ ] Place Coquillon · 2000 Neuchâtel · 0 mapped · In the centre.
