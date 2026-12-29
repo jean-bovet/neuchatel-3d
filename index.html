@@ -17,7 +17,6 @@
  #startup progress::-webkit-progress-bar{background:transparent}
  #startup progress::-webkit-progress-value{background:#eccd8c}
  #startup progress::-moz-progress-bar{background:#eccd8c}
- #startup footer{font:13px system-ui;color:#c4d7d8;font-variant-numeric:tabular-nums}
  #startup p{color:#e0ebea;line-height:1.5}
  #startup #network-warning,#settings-panel #network-warning{margin:14px 0;padding:10px 12px;border-left:3px solid #eccd8c;background:#eccd8c14;color:#ffe2ac;font:13px/1.5 system-ui}
  #startup button{background:#eccd8c;color:#11282f;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
@@ -27,7 +26,6 @@
  <h1>Neuchâtel</h1>
  <div role="status" id="phase">Loading the viewer</div>
  <progress aria-label="City loading steps" max="9" value="0"></progress>
- <footer id="step">Step 1 of 9</footer>
  <p id="network-warning" role="status" hidden>This HTTP connection is unencrypted and may slow Safari. Use HTTPS or open localhost on the computer running the viewer.</p>
  <p hidden id="delay"></p><button hidden id="retry">Try again</button>
 </section></div>
@@ -48,7 +46,6 @@
    country:"Switzerland",
    loading:"Loading the viewer",
    progress:"City loading steps",
-   step:"Step # of 9",
    warning:"This HTTP connection is unencrypted and may slow Safari. Use HTTPS or open localhost on the computer running the viewer.",
    retry:"Try again",
    delay:"This step is taking longer than usual. You can keep waiting or try again.",
@@ -59,7 +56,6 @@
    country:"Suisse",
    loading:"Chargement de la visite",
    progress:"Étapes du chargement de la ville",
-   step:"Étape # sur 9",
    warning:"Cette connexion HTTP non chiffrée peut ralentir Safari. Utilisez HTTPS ou ouvrez localhost sur l’ordinateur qui héberge la visite.",
    retry:"Réessayer",
    delay:"Cette étape prend plus de temps que prévu. Vous pouvez attendre ou réessayer.",
@@ -70,7 +66,6 @@
    country:"Schweiz",
    loading:"Ansicht wird geladen",
    progress:"Ladefortschritt der Stadt",
-   step:"Schritt # von 9",
    warning:"Diese unverschlüsselte HTTP-Verbindung kann Safari verlangsamen. Verwenden Sie HTTPS oder öffnen Sie localhost auf dem Rechner, auf dem die Anwendung läuft.",
    retry:"Erneut versuchen",
    delay:"Dieser Schritt dauert länger als üblich. Sie können warten oder es erneut versuchen.",
@@ -81,7 +76,6 @@
    country:"Svizzera",
    loading:"Caricamento della vista",
    progress:"Fasi di caricamento della città",
-   step:"Fase # di 9",
    warning:"Questa connessione HTTP non è cifrata e può rallentare Safari. Usa HTTPS o apri localhost sul computer che ospita la mappa.",
    retry:"Riprova",
    delay:"Questa fase richiede più tempo del solito. Puoi aspettare o riprovare.",
@@ -94,8 +88,6 @@
  bar.setAttribute('aria-label',copy.progress)
  warning.textContent=copy.warning
  retry.textContent=copy.retry
- function stepLabel(){get('step').textContent=copy.step.replace('#',bar.value+1)}
- stepLabel()
  warning.hidden=location.protocol!=='http:'||window.isSecureContext
  let done=false
  function showDelay(){
@@ -124,7 +116,6 @@
    note.hidden=retry.hidden=true
    bar.value++
    get('phase').textContent=name
-   stepLabel()
   },
   finish(){
    if(done)return

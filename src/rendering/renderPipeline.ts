@@ -55,6 +55,15 @@ class CityAO extends GTAOPass {
    screenSpaceRadius: false
   });
   this.updatePdMaterial({radius: 3, rings: 2, samples: 8});
+  // Beyond 3 km the 2.1 m radius is far below a pixel and below what the
+  // depth buffer resolves: only noise is left, and it drew the outline of
+  // the city's lake bed on the water. Fade the shading out before that.
+  // The build removes the spaces from three.js's shader text.
+  this.gtaoMaterial.fragmentShader = this.gtaoMaterial.fragmentShader.replace(
+   /ao\s*=\s*pow\(\s*ao\s*,\s*scale\s*\);/,
+   shaded => shaded + '\nao = mix(ao, 1., smoothstep(1500., 3000., -viewPos.z));'
+  );
+  this.gtaoMaterial.needsUpdate = true;
  }
  override setSize(width: number, height: number) {
   super.setSize(
@@ -104,7 +113,34 @@ class CityAO extends GTAOPass {
  }
 }
 
-/** Linear HDR scene -> local occlusion -> restrained bloom -> ACES/sRGB once. */
+// Strength of the colour grade, 0 (none) to 1.
+const GRADE = 1;
+const gradeShader = /* glsl */ `
+uniform float uGrade;
+uniform float uGradeDay;
+vec3 gradeColour( vec3 c ) {
+	const vec3 W = vec3( 0.2126, 0.7152, 0.0722 );
+	c = clamp( c, 0.0, 1.0 );
+	float l = dot( c, W );
+	// Contrast about mid grey, worked on the square root so that the bend
+	// sits where the eye puts the middle, not in the highlights.
+	vec3 p = sqrt( c );
+	p = mix( p, p * p * ( 3.0 - 2.0 * p ), 0.30 * ( 0.55 + 0.45 * uGradeDay ) );
+	vec3 g = p * p;
+	// Shadows lifted towards blue, highlights warmed.
+	float shade = ( 1.0 - sqrt( l ) );
+	g += vec3( -0.004, 0.004, 0.016 ) * shade * shade * uGradeDay;
+	g *= mix( vec3( 1.0 ), vec3( 1.045, 1.008, 0.94 ), smoothstep( 0.30, 0.95, l ) * ( 0.4 + 0.6 * uGradeDay ) );
+	// Where green leads, deepen it and pull it from blue towards olive.
+	float lead = clamp( ( c.g - max( c.r, c.b ) ) / max( l, 0.04 ) * 4.0, 0.0, 1.0 );
+	g = mix( g, g * vec3( 1.02, 1.07, 0.84 ), lead * uGradeDay );
+	// A little more colour overall.
+	g = mix( vec3( dot( g, W ) ), g, 1.10 );
+	return mix( c, clamp( g, 0.0, 1.0 ), uGrade );
+}
+`;
+
+/** Linear HDR scene -> local occlusion -> restrained bloom -> ACES, grade, sRGB once. */
 export function createRenderPipeline(
  renderer: THREE.WebGLRenderer,
  scene: THREE.Scene,
@@ -118,14 +154,15 @@ export function createRenderPipeline(
  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.08, 0.3, 2.5),
   antialias = new SMAAPass(),
   output = new OutputPass();
- // Grade scene radiance in the existing output pass, before ACES.
- output.material.fragmentShader = output.material.fragmentShader.replace(
-  'gl_FragColor = texture2D( tDiffuse, vUv );',
-  `$&
- vec3 c=gl_FragColor.rgb;
- float y=dot(c,vec3(.2126,.7152,.0722));
- gl_FragColor.rgb=max(vec3(0.),mix(vec3(y),c,1.016)*mix(vec3(.953,.995,1.038),vec3(1.022,1.01,.982),smoothstep(.04,.82,y)));`
- );
+ // Grade the picture after the film curve, in the same pass: no extra draw.
+ // uGrade is the strength; uGradeDay fades the shadow lift out at night so
+ // dark stays dark. Every amount is chosen for appearance, not measured.
+ const grade = {value: GRADE},
+  gradeDay = {value: 1};
+ Object.assign(output.uniforms, {uGrade: grade, uGradeDay: gradeDay});
+ output.material.fragmentShader = output.material.fragmentShader
+  .replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse;' + gradeShader)
+  .replace('#ifdef SRGB_TRANSFER', 'gl_FragColor.rgb = gradeColour( gl_FragColor.rgb );\n#ifdef SRGB_TRANSFER');
  composer.addPass(renderPass);
  composer.addPass(ao);
  composer.addPass(bloom);
@@ -223,8 +260,12 @@ export function createRenderPipeline(
  }
  function setNight(value: number) {
   const n = THREE.MathUtils.clamp(value, 0, 1);
-  bloom.strength = THREE.MathUtils.lerp(0.086, 0.235, n);
-  bloom.threshold = THREE.MathUtils.lerp(2.05, 0.96, n);
+  bloom.strength = THREE.MathUtils.lerp(0.08, 0.23, n);
+  bloom.threshold = THREE.MathUtils.lerp(2.5, 0.9, n);
+  gradeDay.value = 1 - n;
+ }
+ function setGrade(value: number) {
+  grade.value = THREE.MathUtils.clamp(value, 0, 1);
  }
  resize(width, height, pixelRatio);
  function render(moving = false, now = performance.now()) {
@@ -253,6 +294,7 @@ export function createRenderPipeline(
   resize,
   setQuality,
   setNight,
+  setGrade,
   setEffects,
   sceneChanged: () => ao.invalidate(),
   // A frame left undrawn during a gesture must not count as a slow one.

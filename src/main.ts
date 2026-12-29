@@ -52,6 +52,7 @@ import {createActivity} from './moving/activity';
 import {steamer} from './moving/steamer';
 import {funicular, clearFunicular} from './moving/funicular';
 import {createRenderPipeline} from './rendering/renderPipeline';
+import {installHaze} from './rendering/haze';
 import {buildPage, showNavigationHelp} from './app/page';
 import {views, monumentViews, districtHours, fillLandmarkMenu, opening} from './app/views';
 import {settingsTabs} from './app/settingsTabs';
@@ -85,6 +86,7 @@ async function stage(name: string, key: string) {
 checkpoint('graphics');
 startup.step(t('Starting graphics'));
 buildPage();
+installHaze();
 // The composer handles antialiasing. Photo export copies the frame synchronously.
 const renderer = new THREE.WebGLRenderer();
 if (freshShaders) prepareShadersFromScratch(renderer.getContext());

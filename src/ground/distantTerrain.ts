@@ -37,6 +37,8 @@ async function prepareRegional(near: Geography) {
  }
 }
 
+// Strength of the haze beyond 5 km, set with the daylight and the weather.
+export const regionalAir = {value: 1};
 const tint = (hex: number) => `vec3(${new THREE.Color(hex).toArray()})`;
 export async function createDistantTerrain(near: Geography, ground: CameraGround) {
  const meshData = await prepareRegional(near);
@@ -47,8 +49,14 @@ export async function createDistantTerrain(near: Geography, ground: CameraGround
   z1 = z0 + depth;
  const aerial = cityPhoto('/data/regional-orthophoto.jpg');
  const material = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 1, fog: true});
+ // The far lake bed lies 0.7 m under the surface, less than the depth buffer
+ // resolves beyond about 3 km. Keep it behind the water in clear air.
+ material.polygonOffset = true;
+ material.polygonOffsetFactor = 2;
+ material.polygonOffsetUnits = 8;
  material.onBeforeCompile = shader => {
   shader.uniforms.uRegionalAerial = {value: aerial};
+  shader.uniforms.uRegionalAir = regionalAir;
   shader.vertexShader = shader.vertexShader
    .replace('#include <common>', '#include <common>\nvarying float vRegionalHeight;varying vec3 vRegionalPosition;')
    .replace(
@@ -65,7 +73,7 @@ export async function createDistantTerrain(near: Geography, ground: CameraGround
   shader.fragmentShader = shader.fragmentShader
    .replace(
     '#include <common>',
-    '#include <common>\nuniform sampler2D uRegionalAerial;varying float vRegionalHeight;varying vec3 vRegionalPosition;'
+    '#include <common>\nuniform sampler2D uRegionalAerial;uniform float uRegionalAir;varying float vRegionalHeight;varying vec3 vRegionalPosition;'
    )
    .replace(
     '#include <color_fragment>',
@@ -81,13 +89,14 @@ export async function createDistantTerrain(near: Geography, ground: CameraGround
     '#include <fog_fragment>',
     `#ifdef USE_FOG
  float regionalDistance=length(cameraPosition-vRegionalPosition);
- float nearFog=1.-exp(-pow(fogDensity*min(regionalDistance,5000.),2.));
- float farFog=1.-exp(-max(0.,regionalDistance-5000.)*.000014*clamp(fogDensity/.00013,.4,4.));
+ // The same air as the city's haze (rendering/haze.ts), so the join does not show.
+ vec3 nearFog=1.-exp(-pow(fogDensity*min(regionalDistance,5000.)*hazeAir(),2.)*hazeFade);
+ float farFog=1.-exp(-max(0.,regionalDistance-5000.)*.000014*uRegionalAir);
  // Let ridges emerge above the denser lake air without sharpening the
  // distant horizon. Keep the city join at full density.
  float ridge=smoothstep(1600.,4100.,regionalDistance)*smoothstep(530.,1160.,vRegionalHeight);
  float heightClearance=exp(-max(0.,vRegionalHeight-600.)/5500.)*(1.-.28*ridge);
- float haze=(nearFog+(1.-nearFog)*farFog)*heightClearance;
+ vec3 haze=(nearFog+(1.-nearFog)*farFog)*heightClearance;
  vec3 ridgeAir=fogColor*mix(vec3(1.),vec3(.74,.87,1.04),ridge);
  gl_FragColor.rgb=mix(gl_FragColor.rgb,ridgeAir,clamp(haze,0.,.97));
  #endif`
