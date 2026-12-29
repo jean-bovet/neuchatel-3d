@@ -3732,8 +3732,9 @@ fitted end levels. Cross-sections follow the gap between the
 swissBUILDINGS3D house walls, eaves and the terrace rampart. The positions
 of the stone cheeks and hanging iron lanterns are fitted interpretations.
 The four lanterns take their style from the stair photographs and illuminate
-the route at dusk. The stair-side verge uses the fitted ground rather than
-extending onto the stone treads. [Upper route](https://www.openstreetmap.org/way/27358278)
+the route at dusk. The stair-side verge meets the foot of the west return, with a gravel finish
+inside the lower landing. The revised stair edge uses the available gap
+below the surveyed eaves. [Upper route](https://www.openstreetmap.org/way/27358278)
 · [Lower route](https://www.openstreetmap.org/way/498101388) (© OpenStreetMap contributors)
 · [Stair photograph at night](https://www.photos-neuch.net/Neuch/nocturne_7.html).
 

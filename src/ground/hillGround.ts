@@ -174,25 +174,20 @@ export function hillGround(
      vec3 lawn=mix(vec3(.067,.132,.038),vec3(.162,.208,.054),growth);
      diffuseColor.rgb=turf(lawn,p,length(fwidth(p)),1.);
     }
-    // The stair-side verge meets the wall as a planted shoulder with a gravel approach.
-    vec2 verge=mat2(.89,.46,-.46,.89)*(vHill.xz-vec2(-124.15,-162.2));
-    vec2 shoulder=abs(verge)-vec2(1.60,2.02);
-    float lip=length(max(shoulder,0.))+min(max(shoulder.x,shoulder.y),0.);
-    float corner=(1.-smoothstep(.63,1.19,lip))*step(36.9,vHill.y)*(id<50.?1.:0.);
+    // Bring the turf to the foot of the west return and keep gravel inside the landing.
     vec2 bank=vHill.xz-vec2(-122.953,-163.166);
-    // Follow the measured end wall and fade to gravel before the stair landing.
     vec2 margin=vec2(dot(bank,vec2(.324,.946)),dot(bank,vec2(-.946,.324)));
-    float vergeRun=smoothstep(-.1,.45,margin.x)*(1.-smoothstep(2.8,3.68,margin.x));
-    float vergeWidth=smoothstep(-.10,.22,margin.y)*(1.-smoothstep(1.28,1.82,margin.y));
-    corner=max(corner,vergeRun*vergeWidth*smoothstep(37.1,37.65,vHill.y));
+    float run=smoothstep(-.2,.27,margin.x)*(1.-smoothstep(2.91,3.78,margin.x));
+    float turfEdge=smoothstep(-.23,-.03,margin.y)*(1.-smoothstep(1.27,1.88,margin.y));
+    float inner=1.-smoothstep(.37,.61,abs(margin.y+.61));
+    float gravelEdge=(1.-smoothstep(.32,.60,abs(vHill.z+160.37)))*
+     smoothstep(-122.,-121.61,vHill.x)*(1.-smoothstep(-118.95,-117.95,vHill.x))*(1.-step(37.24,vHill.y));
+    float corner=max(run*max(turfEdge,inner),gravelEdge);
     if(corner>0.){
      float pixel=length(fwidth(vHill.xz));
-     float edge=1.-smoothstep(-.16,.22,lip+.20*clumps(vHill.xz*4.));
-     float grassEdge=max(edge,vergeRun*vergeWidth);
-     grassEdge*=smoothstep(.03,.29,margin.y);
-     vec3 grassColor=turf(vec3(.077,.14,.04)+.025*clumps(vHill.xz*3.6),vHill.xz,pixel,0.);
-     vec3 gravelColor=looseGround(vec3(.32,.289,.228),vHill.xz,pixel,1.);
-     diffuseColor.rgb=mix(diffuseColor.rgb,mix(gravelColor,grassColor,grassEdge),corner);
+     vec3 turfColor=turf(vec3(.077,.14,.04),vHill.xz,pixel,0.);
+     vec3 gravel=looseGround(vec3(.32,.289,.228),vHill.xz,pixel,1.);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(gravel,turfColor,turfEdge),corner);
     }
    `
     )

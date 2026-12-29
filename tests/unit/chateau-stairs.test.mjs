@@ -38,12 +38,12 @@ test('the fitted Château stairs join at the turn and clear the surveyed house w
      q = a.houses.clone().lerp(b.houses, along);
     const direction = q.clone().sub(p).setY(0).normalize();
     const width = Math.hypot(q.x - p.x, q.z - p.z);
-    assert.ok(width > 1.35);
+    assert.ok(width > 1.62);
     const midpoint = p.clone().lerp(q, 0.5);
     assert.equal(ground.floor(midpoint.x, midpoint.z), level);
     const bed = ground.cut(midpoint.x, midpoint.z, level + 1);
     assert.ok(bed <= level - 0.19 && bed >= level - 0.39);
-    for (const height of [0.1, 0.36, 0.77, 1.08, 1.35, 1.58, 1.81, 2.04, 2.27, 2.43, 2.59]) {
+    for (const height of [0.1, 0.36, 0.77, 1.08, 1.2, 1.38, 1.44, 1.58, 1.81, 2.04, 2.27, 2.43, 2.59]) {
      const ray = new T.Raycaster(p.clone().setY(level + height), direction, 0, width);
      assert.equal(ray.intersectObjects(meshes).length, 0, `Flight ${id}, tread ${i}, height ${height}`);
     }

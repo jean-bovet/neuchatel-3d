@@ -37,8 +37,8 @@ type HangingLantern = {wall: THREE.Vector3; shade: THREE.Vector3};
 function hangingLanterns(flights: Map<number, StairSection[]>): HangingLantern[] {
  // Distances behind the stair edge to the surveyed façade at bracket height.
  return [
-  [27358278, 24, 0.59],
-  [27358278, 46, 0.44],
+  [27358278, 24, 0.42],
+  [27358278, 46, 0.46],
   [498101388, 8, 0.4],
   [498101388, 28, 0.41]
  ].flatMap(([id, i, reach]) => {
@@ -186,19 +186,19 @@ function construction(data: Hill, fitted: Map<number, StairSection[]>, lanterns:
      const inward = edge === 'rampart' ? 'houses' : 'rampart';
      const borderA = aa
       .clone()
-      .lerp(a[inward], 0.13 / lengthA)
+      .lerp(a[inward], 0.085 / lengthA)
       .setY(aa.y + 0.225);
      const borderB = bb
       .clone()
-      .lerp(b[inward], 0.13 / lengthB)
+      .lerp(b[inward], 0.085 / lengthB)
       .setY(bb.y + 0.225);
      const rimA = aa.clone().setY(aa.y + 0.225),
       rimB = bb.clone().setY(bb.y + 0.225);
      if (edge === 'rampart') block(rimA, borderA, borderB, rimB, 0.82, cap, rock);
      else block(borderA, rimA, rimB, borderB, 0.82, cap, rock);
      if (!f.rail) continue;
-     const from = borderA.clone().lerp(rimA, 0.46),
-      to = borderB.clone().lerp(rimB, 0.46);
+     const from = borderA.clone().lerp(rimA, 0.67),
+      to = borderB.clone().lerp(rimB, 0.67);
      roundBar(from.clone().setY(aa.y + 1.01), to.clone().setY(bb.y + 1.01), 0.023);
      if (i % 3 === 0) roundBar(from, from.clone().setY(aa.y + 1.01), 0.018);
      if (i === rows.length - 2) roundBar(to, to.clone().setY(bb.y + 1.01), 0.018);
