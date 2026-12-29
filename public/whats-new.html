@@ -51,7 +51,7 @@ fetch('/whats-new.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(
   }
   const item=document.createElement('li'),link=document.createElement('a')
   const name=document.createElement('span')
-  name.textContent=entry[lang]
+  name.textContent=entry[lang]??entry.en
   link.href='/#'+entry.view
   link.onclick=show
   link.append(name)
