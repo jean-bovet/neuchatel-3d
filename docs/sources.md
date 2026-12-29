@@ -2,6 +2,10 @@
 
 Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
 
+### Centre junctions, 29 December 2026
+
+The latest [SWISSIMAGE](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561640,1204745,2561705,1204810&WIDTH=650&HEIGHT=650&FORMAT=image/jpeg) mosaic available on that date (© swisstopo, flight dates unknown) shows the yellow crossing on [Faubourg du Lac](https://www.openstreetmap.org/way/160034760) southwest of Rue de l’Orangerie, the divided crossing on [Pierre-à-Mazel](https://www.openstreetmap.org/way/240451385) and the splitter outline on [Premier-Mars](https://www.openstreetmap.org/way/471108666). Positions use LV95 east minus 2,561,200 and 1,204,500 minus north, fitted to the existing road axes (© OpenStreetMap contributors, ODbL). Bar counts on Parcs, Rocher, Côte, Fontaine-André and [Fahys](https://www.openstreetmap.org/way/26211758) follow visible paint. Spans, spacing and obscured bars are estimated. The model compresses each divided crossing into a 7 m road. [RTN’s photograph](https://www.rtn.ch/rtn/Actualite/Region/20200206-Six-mois-de-travaux-sur-l-Avenue-du-Premier-Mars.html) (published 6 February 2020, reference only, rights retained by the photographer) shows an avenue crossing before works. It cannot establish the present island section. No height was inferred from the photographs. See also [Place Pury](places/place-pury.md).
+
 ### Roof colours
 
 The roof triangles come from swissBUILDINGS3D 3.0 Beta, tile 1164-21.
@@ -2661,6 +2665,26 @@ surveyed public boundaries. The paving patterns below use these same widths.
 The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
 for terrain insets, steep approaches and clearance from the road sheets.
 
+### Bercles and the streets above the old town
+
+Heights along Rue and Escalier des Bercles, Râteau, Neubourg and Fausses-Brayes
+use [swissALTI3D, 2021, 2 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1204/swissalti3d_2021_2561-1204_2_2056_5728.tif)
+from swisstopo (LV95, LN02). Samples at most 0.5 m apart along OpenStreetMap
+ways 31130852, 539736729, 31129199, 31132515 and 31137261 constrain a
+least-squares fit of 229 heights on the 4 m grid. The fit limits changes to
+1.25 m and preserves adjoining approaches where the road edges would dip.
+At Bercles the median of the axis and two points 1 and 2 m downslope
+avoids the bank. The narrower asphalt line, its junction with Oratoire
+and the ends of the Râteau and Pommier strips are approximate fits to the
+existing paving. The ground survey does not resolve decks or individual steps.
+At the Oratoire crossing, the bank paint follows the difference between the
+ground and a line fitted to those survey samples on 31130852 from local
+x = −24 to 40 m. This changes colour only. The Pommier sett boundary,
+channel ends and kerb cut follow the existing stair foot, fountain and last
+asphalt section, with an estimated 16 cm overlap. Crossing paint on
+1288320595 and 57830177 is trimmed to the modelled asphalt and the adjacent
+Numa-Droz markings. These limits are estimates from the existing geometry.
+
 ### Passage des Corbets
 
 The passage between Rue Fleury and Rue du Trésor is two covered bays with an
@@ -3165,3 +3189,21 @@ Rack angles follow nearby pavement. The rack near Collège Latin is shifted
 spaces per stand, rounded up. Individual bicycles, fountain profiles,
 finishes, seat headings without a recorded direction, drainage slots and
 flowers are illustrative. No site-by-site photographic survey is implied.
+
+### Trésor, Bassin, Chavannes and Neubourg paving
+
+Checked 29 December 2026. The author's photographs show transverse slabs and a single stone channel on Trésor, a dark landing below the Chavannes steps and a change from grey blocks to smaller mixed ochre and grey setts with pale joints beside the Neubourg murals.
+Compare [Halles and Trésor](https://commons.wikimedia.org/wiki/File:Place_des_Halles_-_Rue_du_Tr%C3%A9sor_-_Neuch%C3%A2tel_-_panoramio.jpg) (apollo13, 2010, CC BY 3.0), [Chavannes](https://www.photos-neuch.net/Neuch/chavannes.html) (2004 mural, © P. Kohler) and [Bassin](https://www.photos-neuch.net/Neuch/rue_bassin.html) (undated, © J.-C. Vuilleumier), and the [city's description of paved Neubourg](https://www.neuchatelville.ch/sortir-et-decouvrir/centre-ville/les-fresques).
+Visual references only. The existing local metre axes of ways 26202606, 31131506 and 31132515 (© OpenStreetMap contributors, ODbL) guide the patterns.
+The 42 cm Trésor drain, 24 × 16 and 14 × 12 cm Neubourg blocks, colours, bond, Chavannes sill and alignment of the Treille border ends with the Bassin drain are estimates. No heights were inferred from photographs.
+### Asphalt footways above the centre, 29 December 2026
+
+© OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)).
+The sidewalk surface tags on [Rue des Sablons](https://www.openstreetmap.org/way/24960004/history/32)
+and [Avenue de la Gare](https://www.openstreetmap.org/way/32017342/history/27)
+specify asphalt on both sides, then on the [right towards the station](https://www.openstreetmap.org/way/27179607/history/43).
+The model matches these to uninterrupted kerb runs by position, width and direction
+in local metres (LV95 east minus 2561200, 1204500 minus north).
+The author's photographs and SWISSIMAGE (© swisstopo, consulted 29 December, flight date unknown)
+give context only. The grey tone, grain, seal and precise limits are estimates.
+The kerb section and heights are unchanged.

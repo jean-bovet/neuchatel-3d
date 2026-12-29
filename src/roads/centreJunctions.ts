@@ -3,12 +3,17 @@
 // negative width denotes yellow. Teeth point to the right of the baseline
 // in east/south coordinates, back towards the vehicle giving way.
 export const centreLines = [
+ // Place Pury, paired white lines across the north bus lane.
+ [30.15, 32.8, 25.78, 43.55, 0.16],
+ [30.55, 32.96, 26.18, 43.71, 0.16],
  // Place Pury bus exit and opposing stop line.
- [19, 92.5, 15.7, 92.7, 0.58, 5],
+ [18.45, 92.1, 12, 92.5, 0.56, 9],
  [19.8, 85, 15.7, 83.4, 0.38],
  [21.7, 80.7, 19.4, 87.5, 0.16],
  // Quay: bus separator, stop line, westbound arrows.
  [36.1, 94.3, 74.6, 92, -0.16],
+ [75.6, 91.94, 76.6, 91.88, -0.16],
+ [77.6, 91.82, 78.6, 91.76, -0.16],
  [36.7, 94.3, 36.9, 97.8, 0.48],
  [40.9, 95.8, 47, 95.4, 0.21],
  [40.9, 95.8, 43, 95.2, 0.23],
@@ -29,5 +34,13 @@ export const centreLines = [
  // Premier-Mars. Fit the splitter nose to the single 7 m ribbon.
  [852, -455.5, 856.2, -458.5, 0.16],
  [852, -455.5, 856.8, -457.5, 0.16],
- [864.9, -463.8, 868.1, -460.6, 0.56, 6]
+ [864.9, -463.8, 868.1, -460.6, 0.56, 6],
+ [859.05, -460.17, 862.8, -462.3, 0.16],
+ [859.63, -459.15, 863.38, -461.28, 0.16],
+ [862.8, -462.3, 863.38, -461.28, 0.16],
+ // Rue de la Pierre-à-Mazel. Keep the hatching west of the gap.
+ [996.6, -510.45, 1002.87, -513.95, 0.16],
+ [996.6, -510.45, 1003.35, -512.89, 0.16],
+ [999.3, -511.95, 1000.54, -511.86, 0.23],
+ [1000.78, -512.78, 1002.63, -512.62, 0.23]
 ];
