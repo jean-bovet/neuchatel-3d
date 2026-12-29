@@ -496,9 +496,9 @@ export function loadBuildings(
   joinery.updateTrim(camera, maximum, scale);
   stacks.visible =
    maximum || stacks.boundingBox!.distanceToPoint(camera.position) * scale < (stacks.visible ? 390 : 351);
-  for (const {detail, center} of monuments.fittings) {
+  for (const {detail, center, reach = 300} of monuments.fittings) {
    const distance = center.distanceTo(camera.position);
-   detail.visible = distance < 850 && (maximum || distance * scale < (detail.visible ? 300 : 270));
+   detail.visible = distance < 850 && (maximum || distance * scale < reach * (detail.visible ? 1 : 0.9));
   }
  }
  return {group, updateTrim};

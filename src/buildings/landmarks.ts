@@ -235,7 +235,6 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
  );
  if (!gallery) throw Error('Missing surveyed Hochberg gallery');
  hochberg(gallery, details);
- details.terraceEntrance(record.facades[54]);
  const center = new THREE.Vector3(
   (record.bounds[0] + record.bounds[3]) / 2,
   0,
@@ -394,7 +393,7 @@ export function createLandmarks(
 ) {
  const group = new THREE.Group();
  group.name = 'Neuchatel landmarks';
- const fittings: {detail: THREE.Group; center: THREE.Vector3}[] = [];
+ const fittings: {detail: THREE.Group; center: THREE.Vector3; reach?: number}[] = [];
  for (const record of records) {
   const model = new THREE.Group();
   model.name = record.key;
@@ -431,14 +430,25 @@ export function createLandmarks(
       ? castleDetails(record, parts.roofs)
       : prisonDetails(record);
   if (record.key === 'collegiale') model.add(blendChurch(parts.roofs, night));
+  if (record.key === 'chateau') {
+   // The tourelle is beyond the castle wall; its own bounds keep the full
+   // castle stone batch out of street views that only see the tourelle.
+   const terrace = new LandmarkDetails();
+   terrace.terraceEntrance(record.facades[54]);
+   const entrance = terrace.build();
+   entrance.name = 'Hochberg tourelle and door';
+   entrance.visible = false;
+   detail.add(entrance);
+   fittings.push({detail: entrance, center: new THREE.Vector3(-84, 34, -179), reach: 50});
+  }
   detail.name = `${record.key}-architectural-details`;
   model.userData.details = detail.userData.counters;
   // The prison's details take no carving and no evening light. They share
   // the trim's shader, with the light held at zero, instead of their own.
   const plain = record.key === 'prisons';
   {
-   for (const child of detail.children) {
-    if (!(child instanceof THREE.Mesh)) continue;
+   detail.traverse(child => {
+    if (!(child instanceof THREE.Mesh)) return;
     if (plain || child.name !== 'landmark-glass') {
      const material: THREE.MeshStandardMaterial = child.material;
      const stone = !plain && child.name === 'landmark-stone';
@@ -471,7 +481,7 @@ export function createLandmarks(
         `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(${castleEvening})*uEvening;`
        );
      };
-     continue;
+     return;
     }
     const church = record.key === 'collegiale';
     const material: THREE.MeshStandardMaterial = child.material;
@@ -507,7 +517,7 @@ export function createLandmarks(
     `
       );
     };
-   }
+   });
   }
   model.add(detail);
   fittings.push({detail, center: parts.walls.boundingSphere!.center});
