@@ -2665,6 +2665,20 @@ surveyed public boundaries. The paving patterns below use these same widths.
 The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
 for terrain insets, steep approaches and clearance from the road sheets.
 
+### Station and hillside streets, 30 December 2026
+
+The local axes are from OpenStreetMap (© OpenStreetMap contributors, ODbL).
+The fit uses [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)
+© swisstopo, 2021, 2 m tiles 2560-1204, 2560-1205, 2561-1204 and 2561-1205.
+At intervals of at most 0.5 m, bilinear samples in LV95 (LN02 minus 429 m)
+constrain 676 heights on the 4 m grid by least squares. The fit projects the
+centre grade across the modelled widths on Sablons, Serre, Pavés, Grands-Pins,
+Roc, Arnold-Guyot, Charles-Knapp and Tertre, limiting movement near other roads.
+The Sablons footway gets extra weight to keep the railway bank behind its
+outer edge. These transverse sections, the station ramp mouth at the kerb
+and the Charles-Knapp stair setback are estimates. The rail decks and
+underpass levels retain their existing geometry.
+
 ### Stairs and lanes above the centre, 29 December 2026
 
 Recorbe, Gratte-Semelle, Pierre-qui-Roule, Saint-Jean, Sorcière, Immobilière,
