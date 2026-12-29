@@ -87,7 +87,7 @@ export function shareView(snapshot: () => Snapshot, street: () => string | undef
  // Settings also closes from elsewhere, so the button's name follows the panel.
  const more = toggle.title;
  new MutationObserver(() => {
-  toggle.title = settingsPanel.classList.contains('hidden') ? more : t('Close');
+  toggle.title = toggle.classList.toggle('close', !settingsPanel.classList.contains('hidden')) ? t('Close') : more;
   toggle.setAttribute('aria-label', toggle.title);
  }).observe(settingsPanel, {attributeFilter: ['class']});
  for (const id of ['#capture', '#feedback', '#settings'])
