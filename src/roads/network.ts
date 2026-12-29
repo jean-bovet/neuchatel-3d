@@ -622,18 +622,16 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    painted = false,
    previousCrown = false,
    bankRow = -1;
-  // The Château paving covers Pommier's last bend. Tuck the asphalt
-  // under its edge without moving the pavement or the stair landing.
-  let ribbon = samples;
+  // Ease the common end of the Pommier ribbon and kerbs under the setts.
   if (road.id === 24959531) {
-   const end = sample(w, dist[6]);
+   const end = sample(w, dist.at(-1)!);
    end.rim = undefined;
    end.ease = 0.65;
-   ribbon = [...samples.filter(p => p.d < end.d), end];
+   samples[samples.length - 1] = end;
   }
-  for (let i = 1; i < ribbon.length; i++) {
-   const p = ribbon[i - 1],
-    q = ribbon[i];
+  for (let i = 1; i < samples.length; i++) {
+   const p = samples[i - 1],
+    q = samples[i];
    // The ground dips between Avenue de Bellevaux and the south end of Bel-Air.
    const dip = road.id === 39727171 && !!(p.ease || q.ease);
    if (!usable(p, q)) {

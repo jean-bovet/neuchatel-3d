@@ -43,6 +43,10 @@ export const centreSurfaces = [
 export function centreApproach(road: Geography['roads'][number]) {
  const {id, points} = road;
  switch (id) {
+  case 24959531:
+   // Stop both Pommier kerbs with the asphalt before computing the
+   // junction arms. The last leg crosses the paved stair landing.
+   return {...road, points: points.slice(0, -1), rim: road.rim!.slice(0, -1)};
   case 31128857:
    // Stop Oratoire on the Bercles asphalt, before its uphill shoulder
    // climbs the bank. Interpolate the rim 3.4 m along the first leg.

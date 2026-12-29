@@ -2677,6 +2677,13 @@ At Bercles the median of the axis and two points 1 and 2 m downslope
 avoids the bank. The narrower asphalt line, its junction with Oratoire
 and the ends of the Râteau and Pommier strips are approximate fits to the
 existing paving. The ground survey does not resolve decks or individual steps.
+At the Oratoire crossing, the bank paint follows the difference between the
+ground and a line fitted to those survey samples on 31130852 from local
+x = −24 to 40 m. This changes colour only. The Pommier sett boundary,
+channel ends and kerb cut follow the existing stair foot, fountain and last
+asphalt section, with an estimated 16 cm overlap. Crossing paint on
+1288320595 and 57830177 is trimmed to the modelled asphalt and the adjacent
+Numa-Droz markings. These limits are estimates from the existing geometry.
 
 ### Passage des Corbets
 

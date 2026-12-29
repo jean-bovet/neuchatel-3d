@@ -221,6 +221,19 @@ export function walk(
   const span = typeof width === 'number' ? width : width[i];
   return n.multiplyScalar((0.5 * span) / Math.max(0.5, n.dot(b)));
  });
+ // Estimated end of the Château setts against the stair foot and
+ // fountain. Keep the existing paving lift on the sampled hill.
+ const chateau = points.length === 5 && points[0].x === -35.73 && points[4].x === -80.94;
+ const setts = chateau && c === 0xb5a690;
+ if (chateau) {
+  if (setts) {
+   points.at(-1)!.set(-81.3, -142.1);
+   offsets.at(-1)!.set(0, -2.55);
+  } else {
+   // End both channel strips before the apron opens out.
+   points.at(-1)!.lerp(points.at(-2)!, 0.57);
+  }
+ }
  for (let i = 1; i < points.length; i++) {
   const steps = Math.ceil(points[i - 1].distanceTo(points[i]) / spacing);
   const geometry = new T.PlaneGeometry(1, 1, steps, columns);
@@ -228,10 +241,18 @@ export function walk(
   for (let j = 0; j < p.count; j++) {
    const t = p.getX(j) + 0.5,
     offset = offsets[i - 1].clone().lerp(offsets[i], t);
-   const {x, y: z} = points[i - 1]
+   const q = points[i - 1]
     .clone()
     .lerp(points[i], t)
     .addScaledVector(offset, -2 * p.getY(j));
+   // Follow the Pommier end section towards the fountain. A 16 cm
+   // overlap covers the lip between the setts and the lowered asphalt.
+   if (setts && i === points.length - 1) {
+    const end = -138.56 + (q.x + 75.13) * (0.89 / 5.08) + 0.16;
+    const south = T.MathUtils.lerp(points[i - 1].y - offsets[i - 1].y, points[i].y - offsets[i].y, t);
+    q.y += (end - south) * Math.min(1, t * 6) * (p.getY(j) + 0.5);
+   }
+   const {x, y: z} = q;
    p.setXYZ(j, x, Math.max(minLevel, k.height(x, z)) + h, z);
   }
   geometry.computeVertexNormals();
