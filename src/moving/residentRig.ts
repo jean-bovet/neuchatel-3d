@@ -2,11 +2,39 @@ import {litGround} from '../rendering/cityLight';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from 'three';
 
+// Linear RGB bytes, including the 1.55 gain for the clothing and hair atlas.
 const tops = [
- 0xcab9a2, 0x344962, 0x087d70, 0x323945, 0xc35e31, 0x7c3948, 0xb4a288, 0x64776b, 0xa1c7d3, 0x855b45, 0x545987, 0xb19a4d
+ [233, 191, 142],
+ [13, 26, 48],
+ [0, 81, 64],
+ [12, 16, 23],
+ [215, 44, 12],
+ [79, 16, 25],
+ [180, 142, 97],
+ [50, 72, 58],
+ [140, 225, 255],
+ [92, 41, 23],
+ [35, 39, 95],
+ [173, 127, 29]
 ];
-const pants = [0x465f78, 0x867961, 0x313841, 0x494647, 0x47615a, 0x784746];
-const hair = [0x4e3127, 0x211916, 0x29201e, 0x67432b, 0x231b15, 0x322724, 0xa38b73, 0x948d88];
+const pants = [
+ [24, 45, 74],
+ [94, 75, 47],
+ [12, 15, 20],
+ [26, 24, 24],
+ [24, 47, 40],
+ [74, 24, 24]
+];
+const hair = [
+ [30, 12, 8],
+ [6, 3, 3],
+ [8, 5, 5],
+ [53, 22, 9],
+ [6, 4, 2],
+ [12, 8, 6],
+ [144, 102, 67],
+ [117, 105, 97]
+];
 
 // MakeHuman game rig in metres. Each vertex carries its two strongest
 // joint influences and a packed UV pair on the shared MakeHuman atlas.
@@ -31,10 +59,10 @@ export function models(data: ArrayBuffer, atlas: T.Texture | null = null) {
    normal = new Int8Array(n * 3),
    bones = new Uint16Array(n * 4);
   const weight = new Float32Array(n * 4),
-   uv = new Uint16Array(n * 2),
-   parts = new Uint8Array(n);
+   uv = new Uint16Array(n * 2);
   // Column-major bytes compress the quantised attributes together.
   const bytes = new Uint8Array(data, off, n * 16);
+  const parts = bytes.slice(15 * n);
   off += bytes.length;
   for (let i = 0; i < n; i++) {
    // Two-byte octahedral normals keep the full facial contours in the pack.
@@ -55,7 +83,6 @@ export function models(data: ArrayBuffer, atlas: T.Texture | null = null) {
    const packed = bytes[i + 12 * n] | (bytes[i + 13 * n] << 8) | (bytes[i + 14 * n] << 16);
    uv[i * 2] = Math.round(((packed & 4095) * 65535) / 4095);
    uv[i * 2 + 1] = Math.round(((packed >> 12) * 65535) / 4095);
-   parts[i] = bytes[i + 15 * n];
   }
   geometry.setAttribute('uv', new T.BufferAttribute(uv, 2, true));
   geometry.setAttribute('position', new T.BufferAttribute(pos, 3));
@@ -92,7 +119,7 @@ export function models(data: ArrayBuffer, atlas: T.Texture | null = null) {
   // weights. All levels share attributes and have separate index streams.
   const levels = Array.from({length: 3}, (_, level) => {
    const geo = level ? new T.BufferGeometry() : geometry;
-   if (level) for (const [key, a] of Object.entries(geometry.attributes)) geo.setAttribute(key, a);
+   if (level) geo.attributes = {...geometry.attributes};
    const index = new Uint16Array(uint());
    let prev = 0;
    for (let i = 0; i < index.length; i++) {
@@ -254,44 +281,38 @@ function luggage(i: number, model: ReturnType<typeof models>[number]) {
 
 export function wardrobe(model: ReturnType<typeof models>[number], i: number, wet: boolean) {
  const {levels, parts} = model;
+ // Linear RGB bytes shared across summer and winter, indexed by garment.
  const palette = [
-  0,
+  [255, 234, 219],
   tops[(i + Math.floor(i / 12) * 5) % 12],
-  0,
+  [91, 84, 79],
   hair[(i + Math.floor(i / 16)) % 8],
-  0,
-  0,
-  pants[(i + Math.floor(i / 8)) % 6]
- ].map(c => new T.Color(c));
- const c = new T.Color();
+  [193, 186, 181],
+  [255, 255, 255],
+  pants[(i + Math.floor(i / 8)) % 6],
+  [1, 5, 10],
+  [
+   [213, 33, 10],
+   [2, 98, 93],
+   [209, 116, 4],
+   [10, 47, 142]
+  ][i % 4]
+ ];
  const paint = (worn: Uint8Array) => {
   const colors = new Uint8Array(worn.length * 3);
-  worn.forEach((part, k) => {
-   c.setRGB(1, 1, 1);
-   if (part === 1 || part === 6 || part === 3) c.copy(palette[part]).multiplyScalar(1.55);
-   if (part === 2) c.setRGB(0.36, 0.33, 0.31);
-   if (part === 0) c.setRGB(1, 0.92, 0.86);
-   if (part === 4) c.setRGB(0.76, 0.73, 0.71);
-   if (part === 7) c.setHex(0x14283a);
-   if (part === 8) c.setHex([0xec663a, 0x17a7a3, 0xeab423, 0x3978c5][i % 4]);
-   colors[3 * k] = Math.min(255, c.r * 255);
-   colors[3 * k + 1] = Math.min(255, c.g * 255);
-   colors[3 * k + 2] = Math.min(255, c.b * 255);
-  });
-  return colors;
+  worn.forEach((part, k) => colors.set(palette[part], 3 * k));
+  return new T.BufferAttribute(colors, 3, true);
  };
- const colors = paint(parts);
- const swatch = new Float32Array(21);
- for (let j = 0; j < 7; j++) {
-  const offset = parts.indexOf(j) * 3;
-  if (offset >= 0) for (let k = 0; k < 3; k++) swatch[3 * j + k] = colors[offset + k] / 255;
- }
- const tint = new T.BufferAttribute(colors, 3, true);
+ // The distant crowd uses the first seven colours, excluding wetsuits.
+ const swatch = palette
+  .slice(0, 7)
+  .flat()
+  .map(v => v / 255);
+ const tint = paint(parts);
  const variants = levels.map(({geometry}) => {
   const geo = new T.BufferGeometry();
-  for (const [key, a] of Object.entries(geometry.attributes)) geo.setAttribute(key, a);
-  geo.setIndex(geometry.index);
-  geo.setAttribute('color', tint);
+  geo.attributes = {...geometry.attributes, color: tint};
+  geo.index = geometry.index;
   if (wet)
    geo.setAttribute(
     'neoprene',
@@ -306,8 +327,8 @@ export function wardrobe(model: ReturnType<typeof models>[number], i: number, we
  let warm: T.BufferAttribute | undefined;
  /** Cover bare arms and legs in winter. The colours are made when first worn. */
  function dress(winter: boolean) {
-  if (winter) warm ??= new T.BufferAttribute(paint(model.winterParts), 3, true);
-  for (const geo of variants) geo.setAttribute('color', winter ? warm! : tint);
+  const color = winter ? (warm ??= paint(model.winterParts)) : tint;
+  for (const geo of variants) geo.attributes.color = color;
  }
  return {variants, palette: swatch, bag: wet ? null : luggage(i, model), dress};
 }
@@ -411,9 +432,11 @@ export function casting(library: ReturnType<typeof models>, group: T.Group) {
   if (winter === cold) return false;
   cold = winter;
   for (const outfit of outfits.values()) outfit.dress(winter);
-  for (const {levels, parts, winterParts} of library) {
-   const worn = new T.BufferAttribute(winter ? winterParts : parts, 1);
-   for (const {geometry} of levels) geometry.setAttribute('part', worn);
+  // All distant levels share this attribute.
+  for (const {geometry, parts, winterParts} of library) {
+   const part = geometry.attributes.part as T.BufferAttribute;
+   part.array = winter ? winterParts : parts;
+   part.needsUpdate = true;
   }
   return true;
  }

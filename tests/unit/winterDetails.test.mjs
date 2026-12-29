@@ -93,9 +93,19 @@ test('winter clothes cover arms and legs, never the face or the hands', () => {
  assert.equal(cast.dress(true), true);
  assert.equal(cast.dress(true), false);
  assert.notEqual(first.variants[2].attributes.color, summer);
+ // Distant geometry shares a single garment attribute across all levels.
+ const garment = first.model.geometry.attributes.part;
+ assert.equal(garment.array, first.model.winterParts);
+ for (const {geometry} of first.model.levels) assert.equal(geometry.attributes.part, garment);
+ for (const part of new Set(garment.array)) {
+  const vertex = garment.array.indexOf(part);
+  const color = first.variants[0].attributes.color.array;
+  for (let j = 0; j < 3; j++) assert.equal(Math.round(first.palette[3 * part + j] * 255), color[3 * vertex + j]);
+ }
  const second = cast.assign(1, 2),
   worn = second.variants[0].attributes.color;
  cast.dress(false);
+ assert.equal(garment.array, first.model.parts);
  assert.equal(first.variants[0].attributes.color, summer);
  assert.notEqual(second.variants[0].attributes.color, worn, 'an outfit first seen in winter was a winter one');
  assert.equal(library[0].levels[1].geometry.attributes.part.array, library[0].parts);
