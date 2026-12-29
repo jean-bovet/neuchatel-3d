@@ -1,0 +1,416 @@
+{
+ "ui": {
+  "en": {
+   "language": "English",
+   "in3d": "in 3D",
+   "open": "Open in 3D",
+   "openCity": "Open the city in 3D",
+   "all": "All places",
+   "places": "Places",
+   "nearby": "Nearby",
+   "osm": "© OpenStreetMap contributors",
+   "sky": "Sky: Poly Haven",
+   "credits": "Data credits",
+   "listTitle": "Neuchâtel in 3D: fourteen places",
+   "listHeading": "Neuchâtel in 3D",
+   "listLead": "Fourteen places of Neuchâtel, Switzerland, to read about and open in a 3D model built from Swiss survey data and OpenStreetMap.",
+   "listIntro": "Neuchâtel 3D is a model of the city of Neuchâtel, Switzerland, that you explore in your browser. It is built from the Swiss national survey and OpenStreetMap. Choose a place to read about it, then open it in 3D."
+  },
+  "fr": {
+   "language": "Français",
+   "in3d": "en 3D",
+   "open": "Ouvrir en 3D",
+   "openCity": "Ouvrir la ville en 3D",
+   "all": "Tous les lieux",
+   "places": "Lieux",
+   "nearby": "À proximité",
+   "osm": "© contributeurs d’OpenStreetMap",
+   "sky": "Ciel : Poly Haven",
+   "credits": "Crédits",
+   "listTitle": "Neuchâtel en 3D : quatorze lieux",
+   "listHeading": "Neuchâtel en 3D",
+   "listLead": "Quatorze lieux de Neuchâtel, en Suisse, à découvrir et à ouvrir dans une maquette 3D construite avec les données de swisstopo et d’OpenStreetMap.",
+   "listIntro": "Neuchâtel 3D est une maquette de la ville de Neuchâtel, en Suisse, à explorer dans votre navigateur. Elle est construite avec les données de la mensuration nationale suisse et d’OpenStreetMap. Choisissez un lieu pour le découvrir, puis ouvrez-le en 3D."
+  },
+  "de": {
+   "language": "Deutsch",
+   "in3d": "in 3D",
+   "open": "In 3D öffnen",
+   "openCity": "Die Stadt in 3D öffnen",
+   "all": "Alle Orte",
+   "places": "Orte",
+   "nearby": "In der Nähe",
+   "osm": "© OpenStreetMap-Mitwirkende",
+   "sky": "Himmel: Poly Haven",
+   "credits": "Quellen",
+   "listTitle": "Neuchâtel in 3D: vierzehn Orte",
+   "listHeading": "Neuchâtel in 3D",
+   "listLead": "Vierzehn Orte in Neuchâtel (Neuenburg), Schweiz: nachlesen und in einem 3D-Modell aus Daten von swisstopo und OpenStreetMap öffnen.",
+   "listIntro": "Neuchâtel 3D ist ein Modell der Stadt Neuchâtel (Neuenburg) in der Schweiz, das sich im Browser erkunden lässt. Es beruht auf Daten der Schweizer Landesvermessung und von OpenStreetMap. Wähle einen Ort, lies mehr darüber und öffne ihn in 3D."
+  },
+  "it": {
+   "language": "Italiano",
+   "in3d": "in 3D",
+   "open": "Apri in 3D",
+   "openCity": "Apri la città in 3D",
+   "all": "Tutti i luoghi",
+   "places": "Luoghi",
+   "nearby": "Nelle vicinanze",
+   "osm": "© collaboratori di OpenStreetMap",
+   "sky": "Cielo: Poly Haven",
+   "credits": "Crediti",
+   "listTitle": "Neuchâtel in 3D: quattordici luoghi",
+   "listHeading": "Neuchâtel in 3D",
+   "listLead": "Quattordici luoghi di Neuchâtel, in Svizzera, da scoprire e aprire in un modello 3D costruito con i dati di swisstopo e OpenStreetMap.",
+   "listIntro": "Neuchâtel 3D è un modello della città di Neuchâtel, in Svizzera, da esplorare nel browser. È costruito con i dati della misurazione nazionale svizzera e di OpenStreetMap. Scegli un luogo per saperne di più, poi aprilo in 3D."
+  }
+ },
+ "places": [
+  {
+   "id": "lake",
+   "slug": "bord-du-lac",
+   "near": ["port", "pury", "galets"],
+   "name": {
+    "en": "Neuchâtel waterfront",
+    "fr": "Rives de Neuchâtel",
+    "de": "Seeufer von Neuchâtel",
+    "it": "Lungolago di Neuchâtel"
+   },
+   "alt": {
+    "en": "3D view from the lake: the quays and the town of Neuchâtel reflected in the water, the Jura behind",
+    "fr": "Vue 3D depuis le lac : les quais et la ville de Neuchâtel se reflètent dans l’eau, le Jura à l’arrière",
+    "de": "3D-Ansicht vom See: Die Quais und die Stadt Neuchâtel spiegeln sich im Wasser, dahinter der Jura",
+    "it": "Vista 3D dal lago: le rive e la città di Neuchâtel riflesse nell’acqua, sullo sfondo il Giura"
+   },
+   "lead": {
+    "en": "The quays, the harbour and the old town of Neuchâtel seen from the lake, in a 3D model built from Swiss survey data.",
+    "fr": "Les quais, le port et la vieille ville de Neuchâtel vus du lac, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Die Quais, der Hafen und die Altstadt von Neuchâtel vom See aus, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "Le rive, il porto e la città vecchia di Neuchâtel visti dal lago, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "Neuchâtel lies on the north shore of Lake Neuchâtel. Over the centuries the town moved forward onto the lake, first on the delta of the Seyon, then on land reclaimed from the water. The 3D model shows the quays, the harbour and the old town rising to the Château behind them. Buildings and terrain come from the swisstopo survey, streets and shorelines from OpenStreetMap. The lake bed follows a swisstopo depth survey. Waves, reflections and boats are approximations.",
+    "fr": "Neuchâtel s’étend sur la rive nord du lac de Neuchâtel. Au fil des siècles, la ville a avancé sur le lac, d’abord sur le delta du Seyon, puis sur des terrains gagnés sur l’eau. La maquette 3D montre les quais, le port et la vieille ville qui monte jusqu’au Château. Les bâtiments et le relief viennent des relevés de swisstopo, les rues et les rives d’OpenStreetMap. Le fond du lac suit un relevé bathymétrique de swisstopo. Les vagues, les reflets et les bateaux sont des approximations.",
+    "de": "Neuchâtel liegt am Nordufer des Neuenburgersees. Im Lauf der Jahrhunderte wuchs die Stadt in den See hinaus, zuerst auf dem Delta des Seyon, dann auf aufgeschüttetem Land. Das 3D-Modell zeigt die Quais, den Hafen und die Altstadt, die dahinter bis zum Schloss ansteigt. Gebäude und Gelände stammen aus der Vermessung von swisstopo, Strassen und Uferlinien aus OpenStreetMap. Der Seegrund folgt einer Tiefenmessung von swisstopo. Wellen, Spiegelungen und Schiffe sind Annäherungen.",
+    "it": "Neuchâtel si trova sulla riva nord del lago di Neuchâtel. Nel corso dei secoli la città è avanzata sul lago, prima sul delta del Seyon, poi su terreni sottratti all’acqua. Il modello 3D mostra le rive, il porto e la città vecchia che sale fino al Château. Gli edifici e il rilievo provengono dai rilievi di swisstopo, le strade e le sponde da OpenStreetMap. Il fondale segue un rilievo batimetrico di swisstopo. Le onde, i riflessi e le barche sono approssimazioni."
+   }
+  },
+  {
+   "id": "roofs",
+   "slug": "vieille-ville",
+   "near": ["halles", "ville", "chateau"],
+   "name": {
+    "en": "Neuchâtel old town",
+    "fr": "Vieille ville de Neuchâtel",
+    "de": "Altstadt von Neuchâtel",
+    "it": "Città vecchia di Neuchâtel"
+   },
+   "alt": {
+    "en": "3D view over the tiled roofs of the old town of Neuchâtel, the lake on the left",
+    "fr": "Vue 3D sur les toits de tuiles de la vieille ville de Neuchâtel, le lac à gauche",
+    "de": "3D-Ansicht über die Ziegeldächer der Altstadt von Neuchâtel, links der See",
+    "it": "Vista 3D sui tetti di tegole della città vecchia di Neuchâtel, il lago a sinistra"
+   },
+   "lead": {
+    "en": "The roofs, lanes and squares of the old town of Neuchâtel in a 3D model built from Swiss survey data.",
+    "fr": "Les toits, les ruelles et les places de la vieille ville de Neuchâtel dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Dächer, Gassen und Plätze der Altstadt von Neuchâtel in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "I tetti, i vicoli e le piazze della città vecchia di Neuchâtel in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The old town grew at the foot of the castle hill. Before 1250 it reached the Croix-du-Marché and Rue des Moulins, then it crossed the Seyon, a river that now runs underground. Rue Fleury is one of its oldest streets. The 3D model shows every surveyed building with its measured roof, the paved lanes and squares, and the covered passages. Building shapes and terrain come from swisstopo, streets from OpenStreetMap. Windows, shopfronts and paving patterns are approximations.",
+    "fr": "La vieille ville a grandi au pied de la colline du Château. Avant 1250, elle atteint la Croix-du-Marché et la rue des Moulins, puis elle franchit le Seyon, une rivière aujourd’hui souterraine. La rue Fleury est l’une de ses plus anciennes rues. La maquette 3D montre chaque bâtiment relevé avec son toit mesuré, les ruelles et les places pavées, ainsi que les passages couverts. Les volumes et le relief viennent de swisstopo, les rues d’OpenStreetMap. Les fenêtres, les vitrines et les motifs de pavage sont des approximations.",
+    "de": "Die Altstadt wuchs am Fuss des Schlosshügels. Vor 1250 erreichte sie die Croix-du-Marché und die Rue des Moulins, dann überschritt sie den Seyon, einen Fluss, der heute unterirdisch verläuft. Die Rue Fleury ist eine ihrer ältesten Gassen. Das 3D-Modell zeigt jedes vermessene Gebäude mit seinem gemessenen Dach, die gepflasterten Gassen und Plätze sowie die gedeckten Durchgänge. Gebäudeformen und Gelände stammen von swisstopo, die Strassen aus OpenStreetMap. Fenster, Schaufenster und Pflastermuster sind Annäherungen.",
+    "it": "La città vecchia è cresciuta ai piedi della collina del castello. Prima del 1250 raggiunse la Croix-du-Marché e la Rue des Moulins, poi superò il Seyon, un fiume che oggi scorre sottoterra. La Rue Fleury è una delle sue vie più antiche. Il modello 3D mostra ogni edificio rilevato con il suo tetto misurato, i vicoli e le piazze lastricate e i passaggi coperti. I volumi e il rilievo provengono da swisstopo, le strade da OpenStreetMap. Le finestre, le vetrine e i motivi della pavimentazione sono approssimazioni."
+   }
+  },
+  {
+   "id": "chateau",
+   "slug": "chateau",
+   "near": ["collegiale", "halles", "roofs"],
+   "name": "Château de Neuchâtel",
+   "alt": {
+    "en": "3D view of the Château de Neuchâtel: white walls, red tiled roofs and corner towers above the old town",
+    "fr": "Vue 3D du Château de Neuchâtel : murs blancs, toits de tuiles rouges et tours d’angle au-dessus de la vieille ville",
+    "de": "3D-Ansicht des Château de Neuchâtel: weisse Mauern, rote Ziegeldächer und Ecktürme über der Altstadt",
+    "it": "Vista 3D del Château de Neuchâtel: muri bianchi, tetti di tegole rosse e torri d’angolo sopra la città vecchia"
+   },
+   "lead": {
+    "en": "The castle above the old town, seat of the cantonal government, in a 3D model built from Swiss survey data.",
+    "fr": "Le château qui domine la vieille ville, siège des autorités cantonales, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Das Schloss über der Altstadt, Sitz der Kantonsbehörden, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "Il castello sopra la città vecchia, sede delle autorità cantonali, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The Château stands on the hill above the old town. Built at the end of the 10th century, it gave the town its name, Novum Castellum, and was enlarged in the 12th, 15th and 18th centuries. Today the government and the parliament of the canton of Neuchâtel sit here. In the 3D model the walls and roofs follow the swisstopo building survey. The courtyard, the terraces and other details were modelled by hand from the contributors’ own photographs and are approximations.",
+    "fr": "Le Château se dresse sur la colline qui domine la vieille ville. Érigé à la fin du 10e siècle, il a donné son nom à la ville, Novum Castellum, et a été agrandi aux 12e, 15e et 18e siècles. Aujourd’hui, le gouvernement et le parlement du canton de Neuchâtel y siègent. Dans la maquette 3D, les murs et les toits suivent le relevé des bâtiments de swisstopo. La cour, les terrasses et d’autres détails ont été modélisés à la main d’après les photographies des contributeurs : ce sont des approximations.",
+    "de": "Das Château steht auf dem Hügel über der Altstadt. Es wurde Ende des 10. Jahrhunderts errichtet, gab der Stadt ihren Namen, Novum Castellum, und wurde im 12., 15. und 18. Jahrhundert erweitert. Heute tagen hier die Regierung und das Parlament des Kantons Neuenburg. Im 3D-Modell folgen Mauern und Dächer der Gebäudevermessung von swisstopo. Der Hof, die Terrassen und weitere Details wurden von Hand nach eigenen Fotos der Mitwirkenden modelliert und sind Annäherungen.",
+    "it": "Il Château sorge sulla collina che domina la città vecchia. Eretto alla fine del X secolo, ha dato il nome alla città, Novum Castellum, ed è stato ampliato nel XII, XV e XVIII secolo. Oggi vi hanno sede il governo e il parlamento del Cantone di Neuchâtel. Nel modello 3D i muri e i tetti seguono il rilievo degli edifici di swisstopo. Il cortile, le terrazze e altri dettagli sono stati modellati a mano dalle fotografie dei collaboratori e sono approssimazioni."
+   }
+  },
+  {
+   "id": "collegiale",
+   "slug": "collegiale",
+   "near": ["chateau", "halles", "roofs"],
+   "name": "Collégiale de Neuchâtel",
+   "alt": {
+    "en": "3D view of the Collégiale de Neuchâtel: two spires and a patterned tiled roof, the town and the hills behind",
+    "fr": "Vue 3D de la Collégiale de Neuchâtel : deux flèches et un toit de tuiles à motifs, la ville et les collines à l’arrière",
+    "de": "3D-Ansicht der Collégiale de Neuchâtel: zwei Turmspitzen und ein gemustertes Ziegeldach, dahinter Stadt und Hügel",
+    "it": "Vista 3D della Collégiale de Neuchâtel: due guglie e un tetto di tegole a motivi, sullo sfondo la città e le colline"
+   },
+   "lead": {
+    "en": "The church with two spires beside the Château, completed in 1276, in a 3D model built from Swiss survey data.",
+    "fr": "L’église aux deux flèches voisine du Château, achevée en 1276, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Die Kirche mit den zwei Turmspitzen neben dem Schloss, 1276 vollendet, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "La chiesa con le due guglie accanto al castello, terminata nel 1276, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The Collégiale is the church beside the Château. Its construction began at the end of the 12th century and ended in 1276. The second tower only appeared with the restoration of 1867. Inside stands the monument of the counts of Neuchâtel. In the 3D model the walls follow the swisstopo building survey. The two spires, the parapets and the turret domes come from a model built by Noam Bovet from the contributors’ own photographs, fitted to the surveyed towers.",
+    "fr": "La Collégiale est l’église voisine du Château. Sa construction commence à la fin du 12e siècle et s’achève en 1276. La deuxième tour n’apparaît qu’avec la restauration de 1867. L’église abrite le monument des comtes de Neuchâtel. Dans la maquette 3D, les murs suivent le relevé des bâtiments de swisstopo. Les deux flèches, les parapets et les dômes des tourelles viennent d’un modèle réalisé par Noam Bovet d’après les photographies des contributeurs, ajusté aux tours relevées.",
+    "de": "Die Collégiale ist die Kirche neben dem Château. Ihr Bau begann Ende des 12. Jahrhunderts und endete 1276. Der zweite Turm kam erst mit der Restaurierung von 1867 hinzu. Im Innern steht das Grabmal der Grafen von Neuenburg. Im 3D-Modell folgen die Mauern der Gebäudevermessung von swisstopo. Die beiden Turmspitzen, die Brüstungen und die Kuppeln der Türmchen stammen aus einem Modell, das Noam Bovet nach eigenen Fotos der Mitwirkenden gebaut und an die vermessenen Türme angepasst hat.",
+    "it": "La Collégiale è la chiesa accanto al Château. La sua costruzione iniziò alla fine del XII secolo e terminò nel 1276. La seconda torre comparve solo con il restauro del 1867. All’interno si trova il monumento dei conti di Neuchâtel. Nel modello 3D i muri seguono il rilievo degli edifici di swisstopo. Le due guglie, i parapetti e le cupole delle torrette provengono da un modello realizzato da Noam Bovet dalle fotografie dei collaboratori e adattato alle torri rilevate."
+   }
+  },
+  {
+   "id": "halles",
+   "slug": "place-des-halles",
+   "near": ["roofs", "pury", "chateau"],
+   "name": "Place des Halles",
+   "alt": {
+    "en": "3D view of Place des Halles: café tables under parasols in front of the Maison des Halles and its two turrets",
+    "fr": "Vue 3D de la place des Halles : tables de café sous des parasols devant la Maison des Halles et ses deux tourelles",
+    "de": "3D-Ansicht der Place des Halles: Cafétische unter Sonnenschirmen vor der Maison des Halles mit ihren zwei Türmchen",
+    "it": "Vista 3D di Place des Halles: tavolini sotto gli ombrelloni davanti alla Maison des Halles e alle sue due torrette"
+   },
+   "lead": {
+    "en": "The market square of the old town of Neuchâtel and the Maison des Halles, in a 3D model built from Swiss survey data.",
+    "fr": "La place du marché de la vieille ville de Neuchâtel et la Maison des Halles, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Der Marktplatz der Altstadt von Neuchâtel und die Maison des Halles, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "La piazza del mercato della città vecchia di Neuchâtel e la Maison des Halles, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "Place des Halles is a paved square in the pedestrian streets of the old town. The market has been held here since the 19th century. The Maison des Halles, built in the 1570s, stored valuable goods such as grain and cloth. Today it holds a restaurant. The 3D model shows the square with its café terraces and the Maison des Halles with its oriel. Walls and roofs come from the swisstopo building survey. Paving, windows, parasols and tables are approximations.",
+    "fr": "La place des Halles est une place pavée de la zone piétonne de la vieille ville. Le marché s’y tient depuis le 19e siècle. La Maison des Halles, bâtie dans les années 1570, abritait des marchandises précieuses comme les céréales et les textiles. Elle accueille aujourd’hui un restaurant. La maquette 3D montre la place avec ses terrasses de café et la Maison des Halles avec son oriel. Les murs et les toits viennent du relevé des bâtiments de swisstopo. Le pavage, les fenêtres, les parasols et les tables sont des approximations.",
+    "de": "Die Place des Halles ist ein gepflasterter Platz in der Fussgängerzone der Altstadt. Seit dem 19. Jahrhundert findet hier der Markt statt. Die Maison des Halles aus den 1570er-Jahren diente als Lager für wertvolle Waren wie Getreide und Tuch. Heute beherbergt sie ein Restaurant. Das 3D-Modell zeigt den Platz mit seinen Caféterrassen und die Maison des Halles mit ihrem Erker. Mauern und Dächer stammen aus der Gebäudevermessung von swisstopo. Pflaster, Fenster, Sonnenschirme und Tische sind Annäherungen.",
+    "it": "Place des Halles è una piazza lastricata nella zona pedonale della città vecchia. Il mercato vi si tiene dal XIX secolo. La Maison des Halles, costruita negli anni 1570, custodiva merci preziose come cereali e tessuti. Oggi ospita un ristorante. Il modello 3D mostra la piazza con le terrazze dei caffè e la Maison des Halles con il suo bovindo. I muri e i tetti provengono dal rilievo degli edifici di swisstopo. La pavimentazione, le finestre, gli ombrelloni e i tavolini sono approssimazioni."
+   }
+  },
+  {
+   "id": "ville",
+   "slug": "hotel-de-ville",
+   "near": ["roofs", "halles", "port"],
+   "name": "Hôtel de Ville de Neuchâtel",
+   "alt": {
+    "en": "3D view of the Hôtel de Ville de Neuchâtel: a yellow stone front with tall columns, a pediment and two Swiss flags",
+    "fr": "Vue 3D de l’Hôtel de Ville de Neuchâtel : façade de pierre jaune à hautes colonnes, fronton et deux drapeaux suisses",
+    "de": "3D-Ansicht des Hôtel de Ville de Neuchâtel: gelbe Steinfassade mit hohen Säulen, Giebel und zwei Schweizer Fahnen",
+    "it": "Vista 3D dell’Hôtel de Ville de Neuchâtel: facciata in pietra gialla con alte colonne, frontone e due bandiere svizzere"
+   },
+   "lead": {
+    "en": "The neoclassical town hall of Neuchâtel, built from 1784 to 1790, in a 3D model built from Swiss survey data.",
+    "fr": "L’hôtel de ville néoclassique de Neuchâtel, bâti de 1784 à 1790, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Das klassizistische Rathaus von Neuchâtel, erbaut von 1784 bis 1790, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "Il municipio neoclassico di Neuchâtel, costruito dal 1784 al 1790, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The Hôtel de Ville is the town hall of Neuchâtel. It was built between 1784 and 1790 to the plans of Pierre-Adrien Pâris, an architect at the court of Louis XVI, and paid for with the fortune David de Pury left to the town. The executive and legislative authorities of the city meet here. In the 3D model the volume comes from the swisstopo building survey. The columns, the pediment and the windows are drawn by hand from a public photograph and are approximations.",
+    "fr": "L’Hôtel de Ville est la maison de commune de Neuchâtel. Il a été bâti entre 1784 et 1790 sur les plans de Pierre-Adrien Pâris, architecte à la cour de Louis XVI, et financé par la fortune léguée à la ville par David de Pury. Il accueille les autorités exécutives et législatives de la Ville. Dans la maquette 3D, le volume vient du relevé des bâtiments de swisstopo. Les colonnes, le fronton et les fenêtres sont dessinés à la main d’après une photographie publique : ce sont des approximations.",
+    "de": "Das Hôtel de Ville ist das Rathaus von Neuchâtel. Es wurde von 1784 bis 1790 nach Plänen von Pierre-Adrien Pâris gebaut, einem Architekten am Hof von Ludwig XVI., und mit dem Vermögen bezahlt, das David de Pury der Stadt hinterliess. Hier tagen die Exekutive und die Legislative der Stadt. Im 3D-Modell stammt das Volumen aus der Gebäudevermessung von swisstopo. Säulen, Giebel und Fenster sind von Hand nach einem öffentlichen Foto gezeichnet und sind Annäherungen.",
+    "it": "L’Hôtel de Ville è il municipio di Neuchâtel. Fu costruito tra il 1784 e il 1790 su progetto di Pierre-Adrien Pâris, architetto alla corte di Luigi XVI, e finanziato con il patrimonio che David de Pury lasciò alla città. Vi si riuniscono le autorità esecutive e legislative della Città. Nel modello 3D il volume proviene dal rilievo degli edifici di swisstopo. Le colonne, il frontone e le finestre sono disegnati a mano da una fotografia pubblica e sono approssimazioni."
+   }
+  },
+  {
+   "id": "pury",
+   "slug": "place-pury",
+   "near": ["halles", "lake", "port"],
+   "name": "Place Pury",
+   "alt": {
+    "en": "3D view of Place Pury from above: the square with trees, a bus at its stop and the roofs of the old town around it",
+    "fr": "Vue 3D de la place Pury depuis le haut : la place et ses arbres, un bus à l’arrêt et les toits de la vieille ville autour",
+    "de": "3D-Ansicht der Place Pury von oben: der Platz mit Bäumen, ein Bus an der Haltestelle und ringsum die Dächer der Altstadt",
+    "it": "Vista 3D di Place Pury dall’alto: la piazza con gli alberi, un autobus alla fermata e intorno i tetti della città vecchia"
+   },
+   "lead": {
+    "en": "The square between the old town of Neuchâtel and the lake, with its bus platforms, in a 3D model built from Swiss survey data.",
+    "fr": "La place entre la vieille ville de Neuchâtel et le lac, avec ses quais de bus, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Der Platz zwischen der Altstadt von Neuchâtel und dem See, mit seinen Bushaltestellen, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "La piazza tra la città vecchia di Neuchâtel e il lago, con le sue fermate degli autobus, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "Place Pury lies between the old town and the lake. David de Pury left his fortune to the town, which used it for public works such as the town hall and the diversion of the Seyon, a river that now runs underground. The 3D model shows the square with its bus platforms, a trolleybus, the arcade on the south side and the shops on the east side. Building walls come from the swisstopo survey, streets from OpenStreetMap. Shopfronts, awnings and street furniture are illustrative.",
+    "fr": "La place Pury se trouve entre la vieille ville et le lac. David de Pury a légué sa fortune à la ville, qui l’a employée à de grands travaux publics comme l’hôtel de ville et le détournement du Seyon, une rivière aujourd’hui souterraine. La maquette 3D montre la place avec ses quais de bus, un trolleybus, l’arcade du côté sud et les boutiques du côté est. Les murs des bâtiments viennent du relevé de swisstopo, les rues d’OpenStreetMap. Les vitrines, les stores et le mobilier urbain sont illustratifs.",
+    "de": "Die Place Pury liegt zwischen der Altstadt und dem See. David de Pury hinterliess sein Vermögen der Stadt, die damit öffentliche Bauten wie das Rathaus und die Umleitung des Seyon bezahlte, eines Flusses, der heute unterirdisch verläuft. Das 3D-Modell zeigt den Platz mit seinen Bushaltestellen, einem Trolleybus, der Arkade auf der Südseite und den Läden auf der Ostseite. Die Gebäudemauern stammen aus der Vermessung von swisstopo, die Strassen aus OpenStreetMap. Schaufenster, Markisen und Stadtmobiliar sind illustrativ.",
+    "it": "Place Pury si trova tra la città vecchia e il lago. David de Pury lasciò il suo patrimonio alla città, che lo impiegò per opere pubbliche come il municipio e la deviazione del Seyon, un fiume che oggi scorre sottoterra. Il modello 3D mostra la piazza con le fermate degli autobus, un filobus, il portico sul lato sud e i negozi sul lato est. I muri degli edifici provengono dal rilievo di swisstopo, le strade da OpenStreetMap. Le vetrine, le tende e l’arredo urbano sono illustrativi."
+   }
+  },
+  {
+   "id": "port",
+   "slug": "port",
+   "near": ["lake", "mah", "ville"],
+   "name": "Port de Neuchâtel",
+   "alt": {
+    "en": "3D view of the Port de Neuchâtel: boats moored at the piers, a stone jetty in front and the town behind the basin",
+    "fr": "Vue 3D du Port de Neuchâtel : bateaux amarrés aux pontons, une jetée de pierre au premier plan et la ville derrière le bassin",
+    "de": "3D-Ansicht des Port de Neuchâtel: Schiffe an den Stegen, vorne eine Steinmole und hinter dem Hafenbecken die Stadt",
+    "it": "Vista 3D del Port de Neuchâtel: barche ormeggiate ai pontili, un molo di pietra in primo piano e la città dietro il bacino"
+   },
+   "lead": {
+    "en": "The harbour of Neuchâtel, with its two basins, jetties and passenger boats, in a 3D model built from Swiss survey data.",
+    "fr": "Le port de Neuchâtel, avec ses deux bassins, ses jetées et ses bateaux, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Der Hafen von Neuchâtel mit zwei Becken, Molen und Kursschiffen, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "Il porto di Neuchâtel, con i suoi due bacini, i moli e i battelli, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The harbour of Neuchâtel has been at this place since the end of the 18th century. It took its present shape after the correction of the Jura waters, between 1877 and 1879. The boats of the LNM, the navigation company of Lakes Neuchâtel and Morat, call here. The 3D model shows the two basins, the stone jetties, the passenger piers and a paddle steamer. The shoreline comes from OpenStreetMap and the quays follow swisstopo aerial imagery. Boats and terraces are approximations.",
+    "fr": "Le port de Neuchâtel occupe cet emplacement depuis la fin du 18e siècle. Il a pris son visage actuel après la correction des eaux du Jura, entre 1877 et 1879. Les bateaux de la LNM, la compagnie de navigation des lacs de Neuchâtel et de Morat, y accostent. La maquette 3D montre les deux bassins, les jetées de pierre, les pontons d’embarquement et un bateau à vapeur. La rive vient d’OpenStreetMap et les quais suivent les images aériennes de swisstopo. Les bateaux et les terrasses sont des approximations.",
+    "de": "Der Hafen von Neuchâtel liegt seit dem Ende des 18. Jahrhunderts an dieser Stelle. Sein heutiges Gesicht erhielt er nach der Juragewässerkorrektion, zwischen 1877 und 1879. Hier legen die Schiffe der LNM an, der Schifffahrtsgesellschaft des Neuenburger- und des Murtensees. Das 3D-Modell zeigt die zwei Hafenbecken, die Steinmolen, die Landestege und einen Raddampfer. Die Uferlinie stammt aus OpenStreetMap, die Quais folgen den Luftbildern von swisstopo. Schiffe und Terrassen sind Annäherungen.",
+    "it": "Il porto di Neuchâtel si trova in questo punto dalla fine del XVIII secolo. Ha assunto l’aspetto attuale dopo la correzione delle acque del Giura, tra il 1877 e il 1879. Qui attraccano i battelli della LNM, la società di navigazione dei laghi di Neuchâtel e di Morat. Il modello 3D mostra i due bacini, i moli di pietra, i pontili d’imbarco e un battello a vapore. La sponda proviene da OpenStreetMap e le banchine seguono le immagini aeree di swisstopo. Le barche e le terrazze sono approssimazioni."
+   }
+  },
+  {
+   "id": "galets",
+   "slug": "jeunes-rives",
+   "near": ["mah", "port", "stade"],
+   "name": "Jeunes-Rives",
+   "alt": {
+    "en": "3D view of the Jeunes-Rives beach: three timber platforms reaching into the lake, a pebble shore and park trees behind",
+    "fr": "Vue 3D de la plage des Jeunes-Rives : trois pontons de bois avancés dans le lac, une grève de galets et les arbres du parc",
+    "de": "3D-Ansicht des Strands der Jeunes-Rives: drei Holzstege im See, ein Kiesufer und dahinter die Bäume des Parks",
+    "it": "Vista 3D della spiaggia delle Jeunes-Rives: tre pontili di legno sul lago, una riva di ciottoli e gli alberi del parco"
+   },
+   "lead": {
+    "en": "The lakeside park of Neuchâtel and its urban beach, opened in 2026, in a 3D model built from Swiss survey data.",
+    "fr": "Le parc au bord du lac de Neuchâtel et sa plage urbaine, ouverte en 2026, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Der Park am Seeufer von Neuchâtel und sein Stadtstrand, 2026 eröffnet, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "Il parco in riva al lago di Neuchâtel e la sua spiaggia urbana, aperta nel 2026, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "Jeunes-Rives is a lakeside park on land filled in during the 1960s. The city is redesigning it as a park of 70,000 square metres with a large urban beach. The beach opened to the public in summer 2026 and work continues behind it. The 3D model shows the beach as it opened: pebble bays, steps, timber platforms and the café. It follows the city’s published photographs, on swisstopo terrain and aerial imagery, and is an approximation.",
+    "fr": "Les Jeunes-Rives sont un parc au bord du lac, sur des terrains remblayés dans les années 1960. La Ville le réaménage en un parc de 70 000 mètres carrés doté d’une grande plage urbaine. La plage a ouvert au public à l’été 2026 et les travaux se poursuivent à l’arrière. La maquette 3D montre la plage telle qu’elle a ouvert : criques de galets, gradins, pontons de bois et café. Elle suit les photographies publiées par la Ville, sur le relief et les images aériennes de swisstopo : c’est une approximation.",
+    "de": "Die Jeunes-Rives sind ein Park am Seeufer, auf Land, das in den 1960er-Jahren aufgeschüttet wurde. Die Stadt gestaltet ihn zu einem Park von 70 000 Quadratmetern mit einem grossen Stadtstrand um. Der Strand ist seit Sommer 2026 öffentlich zugänglich, dahinter wird weitergebaut. Das 3D-Modell zeigt den Strand, wie er eröffnet wurde: Kiesbuchten, Stufen, Holzstege und das Café. Es folgt den von der Stadt veröffentlichten Fotos, auf dem Gelände und den Luftbildern von swisstopo, und ist eine Annäherung.",
+    "it": "Le Jeunes-Rives sono un parco in riva al lago, su terreni colmati negli anni 1960. La Città lo sta trasformando in un parco di 70 000 metri quadrati con una grande spiaggia urbana. La spiaggia è aperta al pubblico dall’estate 2026 e i lavori proseguono sul retro. Il modello 3D mostra la spiaggia come è stata aperta: insenature di ciottoli, gradoni, pontili di legno e il caffè. Segue le fotografie pubblicate dalla Città, sul rilievo e sulle immagini aeree di swisstopo, ed è un’approssimazione."
+   }
+  },
+  {
+   "id": "mah",
+   "slug": "musee-art-histoire",
+   "near": ["port", "galets", "dupeyrou"],
+   "name": "Musée d’art et d’histoire",
+   "alt": {
+    "en": "3D view of the Musée d’art et d’histoire de Neuchâtel: a symmetrical stone building with a central entrance and a forecourt",
+    "fr": "Vue 3D du Musée d’art et d’histoire de Neuchâtel : bâtiment de pierre symétrique avec entrée centrale et esplanade",
+    "de": "3D-Ansicht des Musée d’art et d’histoire de Neuchâtel: symmetrischer Steinbau mit Mitteleingang und Vorplatz",
+    "it": "Vista 3D del Musée d’art et d’histoire de Neuchâtel: edificio simmetrico in pietra con ingresso centrale e piazzale"
+   },
+   "lead": {
+    "en": "The museum of art and history of Neuchâtel, facing the lake, in a 3D model built from Swiss survey data.",
+    "fr": "Le Musée d’art et d’histoire de Neuchâtel, face au lac, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Das Kunst- und Geschichtsmuseum von Neuchâtel am See, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "Il museo d’arte e di storia di Neuchâtel, di fronte al lago, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The Musée d’art et d’histoire faces the lake. The museum dates from 1885. It holds collections of fine art, history, applied arts and coins, and shows the three Jaquet-Droz automata all year. In the 3D model the walls and the roof come from the swisstopo building survey. The entrance, the windows, the balconies and the reliefs are drawn by hand from public photographs. The figures and medallions are interpretations, not copies of the real works. The trees in front follow swisstopo aerial imagery.",
+    "fr": "Le Musée d’art et d’histoire fait face au lac. Le musée date de 1885. Il conserve des collections d’arts plastiques, d’histoire, d’arts appliqués et de numismatique, et expose toute l’année les trois automates Jaquet-Droz. Dans la maquette 3D, les murs et le toit viennent du relevé des bâtiments de swisstopo. L’entrée, les fenêtres, les balcons et les reliefs sont dessinés à la main d’après des photographies publiques. Les figures et les médaillons sont des interprétations, non des copies des œuvres réelles. Les arbres de l’esplanade suivent les images aériennes de swisstopo.",
+    "de": "Das Musée d’art et d’histoire steht am See. Das Museum besteht seit 1885. Es bewahrt Sammlungen zu bildender Kunst, Geschichte, angewandter Kunst und Münzen und zeigt das ganze Jahr die drei Automaten von Jaquet-Droz. Im 3D-Modell stammen Mauern und Dach aus der Gebäudevermessung von swisstopo. Eingang, Fenster, Balkone und Reliefs sind von Hand nach öffentlichen Fotos gezeichnet. Die Figuren und Medaillons sind Interpretationen, keine Kopien der echten Werke. Die Bäume auf dem Vorplatz folgen den Luftbildern von swisstopo.",
+    "it": "Il Musée d’art et d’histoire si affaccia sul lago. Il museo risale al 1885. Conserva collezioni di arti figurative, storia, arti applicate e numismatica ed espone tutto l’anno i tre automi Jaquet-Droz. Nel modello 3D i muri e il tetto provengono dal rilievo degli edifici di swisstopo. L’ingresso, le finestre, i balconi e i rilievi sono disegnati a mano da fotografie pubbliche. Le figure e i medaglioni sono interpretazioni, non copie delle opere reali. Gli alberi del piazzale seguono le immagini aeree di swisstopo."
+   }
+  },
+  {
+   "id": "dupeyrou",
+   "slug": "hotel-dupeyrou",
+   "near": ["mah", "ville", "gare"],
+   "name": "Hôtel DuPeyrou",
+   "alt": {
+    "en": "3D view of the Hôtel DuPeyrou: a mansion with a red roof above a formal garden with lawns, flower beds and a round basin",
+    "fr": "Vue 3D de l’Hôtel DuPeyrou : hôtel particulier au toit rouge au-dessus d’un jardin à la française, pelouses, massifs et bassin rond",
+    "de": "3D-Ansicht des Hôtel DuPeyrou: Stadtpalais mit rotem Dach über einem formalen Garten mit Rasen, Beeten und rundem Becken",
+    "it": "Vista 3D dell’Hôtel DuPeyrou: palazzo dal tetto rosso sopra un giardino formale con prati, aiuole e una vasca rotonda"
+   },
+   "lead": {
+    "en": "The 18th-century mansion of Pierre-Alexandre DuPeyrou and its formal garden, in a 3D model built from Swiss survey data.",
+    "fr": "L’hôtel particulier du 18e siècle de Pierre-Alexandre DuPeyrou et son jardin, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Das Stadtpalais von Pierre-Alexandre DuPeyrou aus dem 18. Jahrhundert und sein Garten, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "Il palazzo settecentesco di Pierre-Alexandre DuPeyrou e il suo giardino, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The Hôtel DuPeyrou, also called Palais DuPeyrou, was built between 1764 and 1771 for Pierre-Alexandre DuPeyrou by the Bernese architect Erasme Ritter. DuPeyrou was a friend of Jean-Jacques Rousseau, who entrusted his manuscripts to him. The house now holds a restaurant. The 3D model shows the house and its formal garden with the central basin. Walls and roof come from the swisstopo building survey and the garden beds from OpenStreetMap. Windows, roof ornaments and planting are approximations.",
+    "fr": "L’Hôtel DuPeyrou, aussi appelé Palais DuPeyrou, a été construit entre 1764 et 1771 pour Pierre-Alexandre DuPeyrou par l’architecte bernois Erasme Ritter. DuPeyrou était un ami de Jean-Jacques Rousseau, qui lui confiait ses manuscrits. La demeure abrite aujourd’hui un restaurant. La maquette 3D montre la maison et son jardin à la française avec le bassin central. Les murs et le toit viennent du relevé des bâtiments de swisstopo, les massifs du jardin d’OpenStreetMap. Les fenêtres, les ornements du toit et les plantations sont des approximations.",
+    "de": "Das Hôtel DuPeyrou, auch Palais DuPeyrou genannt, wurde von 1764 bis 1771 vom Berner Architekten Erasme Ritter für Pierre-Alexandre DuPeyrou gebaut. DuPeyrou war ein Freund von Jean-Jacques Rousseau, der ihm seine Manuskripte anvertraute. Heute beherbergt das Haus ein Restaurant. Das 3D-Modell zeigt das Haus und seinen formalen Garten mit dem Becken in der Mitte. Mauern und Dach stammen aus der Gebäudevermessung von swisstopo, die Gartenbeete aus OpenStreetMap. Fenster, Dachschmuck und Bepflanzung sind Annäherungen.",
+    "it": "L’Hôtel DuPeyrou, detto anche Palais DuPeyrou, fu costruito tra il 1764 e il 1771 per Pierre-Alexandre DuPeyrou dall’architetto bernese Erasme Ritter. DuPeyrou era amico di Jean-Jacques Rousseau, che gli affidava i suoi manoscritti. Oggi la dimora ospita un ristorante. Il modello 3D mostra la casa e il suo giardino formale con la vasca centrale. I muri e il tetto provengono dal rilievo degli edifici di swisstopo, le aiuole del giardino da OpenStreetMap. Le finestre, gli ornamenti del tetto e le piante sono approssimazioni."
+   }
+  },
+  {
+   "id": "gare",
+   "slug": "gare",
+   "near": ["dupeyrou", "ville", "stade"],
+   "name": "Gare de Neuchâtel",
+   "alt": {
+    "en": "3D view at the Gare de Neuchâtel: a paved forecourt along a stone building, a row of trees and a glass tower in the distance",
+    "fr": "Vue 3D à la Gare de Neuchâtel : parvis pavé le long d’un bâtiment de pierre, rangée d’arbres et tour de verre au loin",
+    "de": "3D-Ansicht bei der Gare de Neuchâtel: gepflasterter Vorplatz entlang eines Steinbaus, Baumreihe und ein Glasturm in der Ferne",
+    "it": "Vista 3D alla Gare de Neuchâtel: piazzale lastricato lungo un edificio in pietra, un filare di alberi e una torre di vetro in lontananza"
+   },
+   "lead": {
+    "en": "The railway station of Neuchâtel, with its forecourt, platforms and trains, in a 3D model built from Swiss survey data.",
+    "fr": "La gare de Neuchâtel, avec son parvis, ses quais et ses trains, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Der Bahnhof von Neuchâtel mit Vorplatz, Perrons und Zügen, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "La stazione di Neuchâtel, con il piazzale, i marciapiedi e i treni, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The Gare de Neuchâtel is the railway station of the city. It stands on the slope above the town centre. The first railway lines to Neuchâtel opened between 1857 and 1860. The 3D model shows the station building, the forecourt, the platforms with their roofs, and trains. The two station clocks show the current Swiss time. Building volumes come from the swisstopo survey, the tracks from OpenStreetMap and swisstopo. The canopy, the glazing and the trains are approximations.",
+    "fr": "La Gare de Neuchâtel est la gare ferroviaire de la ville. Elle se trouve sur le coteau, au-dessus du centre. Les premières lignes de chemin de fer vers Neuchâtel ont ouvert entre 1857 et 1860. La maquette 3D montre le bâtiment de la gare, le parvis, les quais avec leurs toits et des trains. Les deux horloges de la gare indiquent l’heure suisse actuelle. Les volumes viennent du relevé de swisstopo, les voies d’OpenStreetMap et de swisstopo. La marquise, les vitrages et les trains sont des approximations.",
+    "de": "Die Gare de Neuchâtel ist der Bahnhof der Stadt. Sie liegt am Hang über dem Stadtzentrum. Die ersten Bahnlinien nach Neuchâtel wurden zwischen 1857 und 1860 eröffnet. Das 3D-Modell zeigt das Bahnhofsgebäude, den Vorplatz, die Perrons mit ihren Dächern und Züge. Die beiden Bahnhofsuhren zeigen die aktuelle Schweizer Zeit. Die Gebäudevolumen stammen aus der Vermessung von swisstopo, die Gleise aus OpenStreetMap und von swisstopo. Vordach, Verglasung und Züge sind Annäherungen.",
+    "it": "La Gare de Neuchâtel è la stazione ferroviaria della città. Si trova sul pendio sopra il centro. Le prime linee ferroviarie per Neuchâtel furono aperte tra il 1857 e il 1860. Il modello 3D mostra l’edificio della stazione, il piazzale, i marciapiedi con le loro pensiline e i treni. I due orologi della stazione indicano l’ora svizzera attuale. I volumi provengono dal rilievo di swisstopo, i binari da OpenStreetMap e da swisstopo. La pensilina, le vetrate e i treni sono approssimazioni."
+   }
+  },
+  {
+   "id": "stade",
+   "slug": "stade-de-la-maladiere",
+   "near": ["galets", "mah", "gare"],
+   "name": "Stade de la Maladière",
+   "alt": {
+    "en": "3D view of the Stade de la Maladière from above: a green pitch inside red stands under a roof of blue panels",
+    "fr": "Vue 3D du Stade de la Maladière depuis le haut : pelouse verte entourée de tribunes rouges sous un toit de panneaux bleus",
+    "de": "3D-Ansicht des Stade de la Maladière von oben: grüner Rasen zwischen roten Tribünen unter einem Dach aus blauen Paneelen",
+    "it": "Vista 3D dello Stade de la Maladière dall’alto: prato verde tra tribune rosse sotto un tetto di pannelli blu"
+   },
+   "lead": {
+    "en": "The football stadium of Neuchâtel, opened in 2007, in a 3D model built from Swiss survey data.",
+    "fr": "Le stade de football de Neuchâtel, inauguré en 2007, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Das Fussballstadion von Neuchâtel, 2007 eröffnet, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "Lo stadio di calcio di Neuchâtel, inaugurato nel 2007, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The Stade de la Maladière is the football stadium of Neuchâtel, opened in 2007. In the 3D model the outer walls follow the swisstopo building survey: a block of about 188 by 115 metres, with a roof that is open above the pitch. The pitch, the stands, the scoreboard and the panels of the façade are illustrative. Other views of the model show the south gate, the shopping entrance and the sports halls of the same complex.",
+    "fr": "Le Stade de la Maladière est le stade de football de Neuchâtel, inauguré en 2007. Dans la maquette 3D, les murs extérieurs suivent le relevé des bâtiments de swisstopo : un bloc d’environ 188 mètres sur 115, avec un toit ouvert au-dessus de la pelouse. La pelouse, les tribunes, le tableau d’affichage et les panneaux de la façade sont illustratifs. D’autres vues de la maquette montrent l’entrée sud, l’entrée du centre commercial et les salles de sport du même complexe.",
+    "de": "Das Stade de la Maladière ist das Fussballstadion von Neuchâtel und wurde 2007 eröffnet. Im 3D-Modell folgen die Aussenmauern der Gebäudevermessung von swisstopo: ein Block von etwa 188 auf 115 Meter, mit einem Dach, das über dem Rasen offen ist. Rasen, Tribünen, Anzeigetafel und Fassadenpaneele sind illustrativ. Weitere Ansichten des Modells zeigen das Südtor, den Eingang des Einkaufszentrums und die Sporthallen desselben Komplexes.",
+    "it": "Lo Stade de la Maladière è lo stadio di calcio di Neuchâtel, inaugurato nel 2007. Nel modello 3D i muri esterni seguono il rilievo degli edifici di swisstopo: un blocco di circa 188 metri per 115, con un tetto aperto sopra il campo. Il campo, le tribune, il tabellone e i pannelli della facciata sono illustrativi. Altre viste del modello mostrano l’ingresso sud, l’ingresso del centro commerciale e le palestre dello stesso complesso."
+   }
+  },
+  {
+   "id": "tourchaumont",
+   "slug": "tour-de-chaumont",
+   "near": ["gare", "stade", "roofs"],
+   "name": "Tour de Chaumont",
+   "alt": {
+    "en": "3D view of the Tour de Chaumont: an open concrete lookout tower with a footbridge, among fir trees on the hilltop",
+    "fr": "Vue 3D de la Tour de Chaumont : tour d’observation ajourée en béton avec sa passerelle, parmi les sapins au sommet",
+    "de": "3D-Ansicht der Tour de Chaumont: offener Aussichtsturm aus Beton mit Passerelle, zwischen Tannen auf der Anhöhe",
+    "it": "Vista 3D della Tour de Chaumont: torre panoramica aperta in calcestruzzo con passerella, tra gli abeti sulla cima"
+   },
+   "lead": {
+    "en": "The lookout tower of Chaumont, built in 1912 above Neuchâtel, in a 3D model built from Swiss survey data.",
+    "fr": "La tour panoramique de Chaumont, construite en 1912 au-dessus de Neuchâtel, dans une maquette 3D construite avec les données de swisstopo.",
+    "de": "Der Aussichtsturm von Chaumont, 1912 oberhalb von Neuchâtel gebaut, in einem 3D-Modell aus Daten von swisstopo.",
+    "it": "La torre panoramica di Chaumont, costruita nel 1912 sopra Neuchâtel, in un modello 3D costruito con i dati di swisstopo."
+   },
+   "text": {
+    "en": "The Tour de Chaumont is a lookout tower at nearly 1,200 metres above sea level, built in 1912. A footbridge leads to it from the upper station of the funicular that climbs from La Coudre. From the top the view covers Lakes Neuchâtel, Biel and Morat. The 3D model draws the open concrete tower, about 38 metres high, the footbridge and the funicular. The track follows OpenStreetMap and a swisstopo laser survey. Stairs and trusses are illustrative.",
+    "fr": "La Tour de Chaumont est une tour panoramique à près de 1200 mètres d’altitude, construite en 1912. Une passerelle y conduit depuis la station supérieure du funiculaire qui monte de La Coudre. Du sommet, la vue embrasse les lacs de Neuchâtel, de Bienne et de Morat. La maquette 3D dessine la tour ajourée en béton, haute d’environ 38 mètres, la passerelle et le funiculaire. La voie suit OpenStreetMap et un relevé laser de swisstopo. Les escaliers et les treillis sont illustratifs.",
+    "de": "Die Tour de Chaumont ist ein Aussichtsturm auf fast 1200 Metern über Meer, gebaut 1912. Eine Passerelle führt von der Bergstation der Standseilbahn, die von La Coudre heraufkommt, zum Turm. Von oben reicht der Blick über den Neuenburger-, den Bieler- und den Murtensee. Das 3D-Modell zeichnet den offenen Betonturm, etwa 38 Meter hoch, die Passerelle und die Standseilbahn. Das Gleis folgt OpenStreetMap und einer Laservermessung von swisstopo. Treppen und Fachwerk sind illustrativ.",
+    "it": "La Tour de Chaumont è una torre panoramica a quasi 1200 metri di altitudine, costruita nel 1912. Una passerella la collega alla stazione superiore della funicolare che sale da La Coudre. Dalla cima la vista abbraccia i laghi di Neuchâtel, di Bienne e di Morat. Il modello 3D disegna la torre aperta in calcestruzzo, alta circa 38 metri, la passerella e la funicolare. Il binario segue OpenStreetMap e un rilievo laser di swisstopo. Le scale e i tralicci sono illustrativi."
+   }
+  }
+ ]
+}

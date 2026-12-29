@@ -1085,6 +1085,45 @@ At the Évole depot the tram doors face northeast towards Place Pury, with the s
 
 The [Banque Cantonale at Place Pury](http://127.0.0.1:5173/#bcn) follows the swissBUILDINGS3D shell. The entrance, balconies, gates and planting are interpretations of the [square façade](https://www.rtn.ch/rtn/Actualite/Region/20240626-Un-projet-pour-des-entreprises-neuchateloises-plus-durables.html) and [lake façade](https://www.bcn.ch/la-bcn/actualites-et-medias/actualites/la-bcn-releve-ses-conditions-dinteret). The photographs are not bundled.
 
+## Place pages
+
+`scripts/place-pages.mjs` writes one page per place and language (`/en/chateau/` and so on) from the texts in
+`scripts/place-pages.json`. A text makes two kinds of statement only. What the model shows and from which data
+is taken from this file, the [place notes](places) and the place's code. What is said about the real place comes
+from the public pages below, read on 29 December 2026. Only facts were taken, restated in our own words: no
+sentence, picture or translation is copied. The city's pages carry no reuse licence, and the Historical
+Dictionary of Switzerland publishes its texts under CC BY-SA. The French, German and Italian texts are our
+translations of the English one. The pictures are the renders of `public/places`, described in LICENSES.md.
+
+- **City 1**: Ville de Neuchâtel, [Édifices remarquables](https://www.neuchatelville.ch/sortir-et-decouvrir/visiter-neuchatel/edifices-remarquables/).
+- **City 2**: Ville de Neuchâtel, [La vieille ville](https://www.neuchatelville.ch/sortir-et-decouvrir/centre-ville/la-vieille-ville).
+- **City 3**: Ville de Neuchâtel, [Les ports](https://www.neuchatelville.ch/sortir-et-decouvrir/le-lac-de-neuchatel/les-ports).
+- **City 4**: Ville de Neuchâtel, [Parc des Jeunes-Rives](https://www.neuchatelville.ch/sortir-et-decouvrir/nature/parc-des-jeunes-rives).
+- **City 5**: Ville de Neuchâtel, [Musées](https://www.neuchatelville.ch/sortir-et-decouvrir/culture/musees).
+- **HDS**: Jean-Pierre Jelmini and others, [Neuchâtel (commune)](https://hls-dhs-dss.ch/fr/articles/002853/2021-09-08/), Historical Dictionary of Switzerland, version of 8 September 2021.
+
+| Page | Facts about the real place | Source | Facts about the model |
+| --- | --- | --- | --- |
+| `bord-du-lac` | North shore of the lake. The town advanced onto the lake, on the delta of the Seyon and on reclaimed land. | City 3, HDS | Opening paragraph above, LICENSES.md (swissBATHY3D lake bed) |
+| `vieille-ville` | Croix-du-Marché and Rue des Moulins before 1250, then across the Seyon, which runs underground. Rue Fleury among the oldest streets. | HDS, City 2 | [Old town streets](#old-town-streets) and the covered passages above |
+| `chateau` | Built at the end of the 10th century, Novum Castellum, enlarged in the 12th, 15th and 18th centuries, seat of the cantonal government and parliament. | City 1 | [Model details](#collégiale-château-and-hochberg-model-details) |
+| `collegiale` | Begun at the end of the 12th century, completed in 1276, second tower with the restoration of 1867, monument of the counts. | City 1, City 2 | [Model details](#collégiale-château-and-hochberg-model-details) |
+| `place-des-halles` | Pedestrian zone, market since the 19th century, Maison des Halles of the 1570s for grain and cloth, now a restaurant. | City 1, City 2 | [Landmark views](#landmark-views), [place note](places/halles-coq.md) |
+| `hotel-de-ville` | Built 1784 to 1790 to plans by Pierre-Adrien Pâris, seat of the city's executive and legislative authorities. Paid for with David de Pury's legacy. | City 1, HDS | [Landmark views](#landmark-views) |
+| `place-pury` | David de Pury's legacy paid for public works, among them the town hall and the diversion of the Seyon, which runs underground. | HDS | [Place note](places/place-pury.md) |
+| `port` | On this site since the end of the 18th century, present shape after the correction of the Jura waters (1877 to 1879), LNM boats. | City 3 | [Place note](places/le-port.md), [steamer](places/steamer.md) |
+| `jeunes-rives` | Shore filled in the 1960s. Park of 70,000 m² with an urban beach, open since summer 2026, works continuing behind. | HDS, City 4 | [Place note](places/jeunes-rives.md) |
+| `musee-art-histoire` | Museum of 1885, facing the lake. Collections of fine art, history, applied arts and numismatics. The three Jaquet-Droz automata. | HDS, City 5 | [Place note](places/mah.md) |
+| `hotel-dupeyrou` | Built 1764 to 1771 for Pierre-Alexandre DuPeyrou by Erasme Ritter of Bern. Rousseau entrusted him with manuscripts. Now a restaurant. | City 1 | [Historic buildings](#historic-buildings), `src/places/dupeyrou-place.ts` |
+| `gare` | Railway lines opened between 1857 and 1860. | HDS | [Place note](places/gare.md) |
+| `stade-de-la-maladiere` | Football stadium inaugurated in 2007. | HDS | [Place note](places/maladiere.md), [Modern landmarks](#modern-landmarks) |
+| `tour-de-chaumont` | Built in 1912 at nearly 1,200 m, reached by a footbridge from the funicular from La Coudre, view of three lakes. | City 1 | `src/places/chaumont.ts`, [funicular note](places/funicular.md) |
+
+The latitude and longitude in each page's structured data are computed from the target of its view (LV95 from
+the scene origin above) with swisstopo's [approximate formulas](https://www.swisstopo.admin.ch/en/transformation-calculation-services),
+good to about a metre, and rounded to five decimals. The waterfront view looks across the lake at the castle
+hill, so its point lies there and not on the quay.
+
 ## Landmark views
 
 The following views use swissBUILDINGS3D for the main volumes. Windows, stonework, clocks, planting and sculpture are visual estimates from the linked references. The museum lunette is an original sketch. Photographs stay outside the viewer and its downloads.
