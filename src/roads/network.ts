@@ -531,7 +531,16 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    const span = dist[i] - dist[i - 1];
    const [x, z] = road.points[i];
    const count = Math.ceil(
-    span / (serviceBank ? 1.1 : ridge ? 1.8 : Math.abs(x) < 1100 && Math.abs(z) < 1000 ? 2.6 : 4.6)
+    span /
+     (road.id === 117527569
+      ? 1.1
+      : serviceBank
+        ? 1.45
+        : ridge
+          ? 1.8
+          : Math.abs(x) < 1100 && Math.abs(z) < 1000
+            ? 2.6
+            : 4.6)
    );
    for (let j = 0; j < count; j++) {
     const d = dist[i - 1] + (span * j) / count;
@@ -702,8 +711,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     // The first row on Rue Martenet meets the plain section before it without a gap.
     const row = (p: Point, plain = false) => {
      const first = positions.length / 3;
-     // A 2 cm crest breaks through the last downhill shoulder at Recorbe.
-     const clearance = road.id === 33282437 && p.x < 576 ? 0.04 : hillside ? lift : 0;
+     // The last downhill shoulder at Recorbe and the Tertre service
+     // bend need the same clearance as other hillside ribbons.
+     const clearance =
+      (road.id === 33282437 && p.x < 576) || (road.id === 90926373 && p.x < 185) ? 0.065 : hillside ? lift : 0;
      for (let j = half; j >= -half; j--) {
       const q = side(p, j / half),
        t = Math.abs(j) / half;
