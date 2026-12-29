@@ -369,7 +369,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // The steps below the garden wall run along the edge of the yard of
   // Belleroche. A setback of half its width would swallow them.
   if (arms.length === 1 && first.way.road.id === 386334777) continue;
-  radii.set(key, Math.max(...arms.map(a => a.way.width)));
+  // Lower Râteau continues straight across the open side of the
+  // Raffinerie corner. The usual setback leaves 2.1 m unpaved.
+  if (key !== '9.89,-259.21') radii.set(key, Math.max(...arms.map(a => a.way.width)));
   if (arms.length < 2 || (arms.length === 2 && arms[0].way === arms[1].way)) continue;
   // A portal split on a bend is still one street. Use the same mitre on
   // both ways to close the outside pavement as well as the inner kerb.
@@ -620,6 +622,13 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    painted = false,
    previousCrown = false,
    bankRow = -1;
+  // Ease the common end of the Pommier ribbon and kerbs under the setts.
+  if (road.id === 24959531) {
+   const end = sample(w, dist.at(-1)!);
+   end.rim = undefined;
+   end.ease = 0.65;
+   samples[samples.length - 1] = end;
+  }
   for (let i = 1; i < samples.length; i++) {
    const p = samples[i - 1],
     q = samples[i];

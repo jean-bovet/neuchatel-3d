@@ -31,8 +31,8 @@
    "assets/distant-water-mask.bin.pack": 728,
    "assets/district.json.pack": 8852,
    "assets/geography.json.pack": 335000,
-   "assets/ground.pack": 2403387,
    "assets/ground.bin": 4308138,
+   "assets/ground.pack": 2403387,
    "assets/hill-heights.bin.pack": 181520,
    "assets/hill.json.pack": 6721,
    "assets/historic-surfaces.json.pack": 2559,
@@ -121,7 +121,7 @@
    "places/ville.webp": 28200,
    "share.jpg": 199077,
    "whats-new.html": 4140,
-   "whats-new.json": 37000,
+   "whats-new.json": 37600,
    "(total)": 107000000
   },
   "gzip": {

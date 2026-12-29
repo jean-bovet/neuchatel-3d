@@ -23,7 +23,7 @@ test('Rocher keeps both mapped junctions while easing into the shared west arm',
 
 test('Centre bar counts survive crossing regeneration and fit the shared lookup', () => {
  const counted = zebras.filter(row => row.length === 5);
- assert.equal(counted.length, 21);
+ assert.equal(counted.length, 30);
  assert.deepEqual(
   counted.filter(([x]) => x === 15.75 || x === 23.5).map(([, , u, , n]) => [Math.sign(u), n]),
   [
@@ -51,16 +51,39 @@ test('Paint stays in the centre and yield teeth fit between endpoints', () => {
  }
 });
 
-test('Premier-Mars keeps the nose clear and the station bars stop before the kerb', () => {
- const halves = zebras.filter(([x, z]) => x > 856 && x < 859 && z > -461 && z < -457);
- assert.equal(halves.length, 2);
- const [[x, z], [a, b]] = halves;
- const span = ([, , u, v]) => Math.hypot(u, v);
- const pitch = Math.hypot(a - x, b - z);
- const radii = span(halves[0]) + span(halves[1]);
- assert.ok(pitch - radii > 1 && pitch + radii < 7);
- // Project the centre spacing onto each unit tangent, in metres.
- for (const [, , u, v] of halves) assert.ok(Math.abs((x - a) * u + (z - b) * v) / Math.hypot(u, v) < 0.02);
- const station = zebras.find(([x, z]) => x === 596.92 && z === -793.71);
- assert.ok(station && span(station) < 3.4);
+for (const [name, cx, cz] of [
+ ['Premier-Mars', 857.92, -458.82],
+ ['Pierre-à-Mazel', 1004.68, -514.09]
+])
+ test(name + ' leaves the refuge clear within the 7 m road', () => {
+  const halves = zebras.filter(([x, z]) => Math.hypot(x - cx, z - cz) < 3);
+  assert.equal(halves.length, 2);
+  assert.deepEqual(
+   halves.map(row => row[4]),
+   [3, 3]
+  );
+  const [[x, z], [a, b]] = halves;
+  const span = ([, , u, v]) => Math.hypot(u, v);
+  const pitch = Math.hypot(a - x, b - z);
+  const radii = span(halves[0]) + span(halves[1]);
+  assert.ok(pitch - radii > 1 && pitch + radii < 7);
+  // Project the centre spacing onto each unit tangent, in metres.
+  for (const [, , u, v] of halves) assert.ok(Math.abs((x - a) * u + (z - b) * v) / Math.hypot(u, v) < 0.02);
+ });
+
+test('Station approaches and Faubourg du Lac stop short of both kerbs', () => {
+ const {roads} = JSON.parse(readFileSync('public/data/geography.json'));
+ for (const [cx, cz, width, count, id] of [
+  [596.92, -793.71, 7, 6],
+  [627.8, -812.12, 7, 6, 26211758],
+  [466.56, -269.83, 5.26, 5, 160034760]
+ ]) {
+  const [x, z, u, v, bars] = zebras.find(([x, z]) => x === cx && z === cz);
+  assert.equal(bars, count);
+  assert.ok(Math.hypot(u, v) < width / 2);
+  if (!id) continue;
+  const [[a, b], [c, d]] = roads.find(r => r.id === id).points;
+  const offset = Math.abs((x - a) * (d - b) - (z - b) * (c - a)) / Math.hypot(c - a, d - b);
+  assert.ok(offset + Math.hypot(u, v) < width / 2);
+ }
 });

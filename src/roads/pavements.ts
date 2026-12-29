@@ -65,8 +65,18 @@ function deform(source: string) {
  );
 }
 
-// Lower faubourgs, Beaux-Arts down to Quai Léopold-Robert and Rue Pury.
-function centreFootway(x: number, z: number) {
+function centreFootway(x: number, z: number, widthSquared: number, dz: number) {
+ // Sablons and the wide Gare climb have asphalt on both sides.
+ // On the eastbound station approach only the right side is mapped.
+ if (z < -365) {
+  if (
+   widthSquared > 1.8 &&
+   ((x > 125 && x < 401 && Math.abs(z + x / 2 + 493) < 8) || (x > 250 && x < 350 && z > -604 && z < -377))
+  )
+   return true;
+  if (x > 455 && x < 511 && z > -643 && z < -632 && dz > 0) return true;
+ }
+ // Lower faubourgs, Beaux-Arts down to Quai Léopold-Robert and Rue Pury.
  return (
   (x > 245 && x < 850 && z > -500 && z < -365) ||
   (x > 345 && x < 850 && z > -500 && z < -100) ||
@@ -112,7 +122,10 @@ export class Pavements {
    this.shapes[0].push(s[0], s[1], s[2], s[3]);
    this.shapes[1].push(shape[0], shape[1], shape[2], shape[3]);
   } else this.first = this.points[0].length;
-  if (this.first >= 0 && (along < 0 || rise > 0.12 || dx * dx + dz * dz < 1 || !centreFootway(x, z))) this.first = -1;
+  if (this.first >= 0) {
+   const widthSquared = dx * dx + dz * dz;
+   if (along < 0 || rise > 0.12 || widthSquared < 1 || !centreFootway(x, z, widthSquared, dz)) this.first = -1;
+  }
   this.last = {point, shape};
   const {min, max} = this.bounds;
   min.x = Math.min(min.x, x, x + dx);
