@@ -195,7 +195,8 @@ export function croix(k: Kit) {
  );
 }
 export function moulins(k: Kit) {
- paving(
+ // The single stone channel and transverse slabs are drawn in stoneFinish.
+ walk(
   k,
   [
    [1, -146],
@@ -203,7 +204,11 @@ export function moulins(k: Kit) {
    [-12, -175],
    [-19, -191]
   ],
-  8
+  8,
+  0xb7ac9b,
+  0.276,
+  'solid',
+  0.69
  );
  shops(
   k,

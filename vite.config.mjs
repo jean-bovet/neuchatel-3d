@@ -69,7 +69,7 @@ export default defineConfig({
     // escaped strings and exact-match replacement patterns untouched.
     if (id.includes('/src/') && id.endsWith('.ts')) {
      const literal =
-      /(const (?:woodGrain|patinaNoise|patinaLeaf|patinaStone|fragmentDeclarations|wallColor|roofColor|glazing|groundCover|vegetatedGround|asphaltFinish|stoneFinish|courtFinish|crossingPaint|centreAsphalt|champOpening)\s*=\s*|fragmentShader\s*[:=]\s*|\.replace\(\s*'#include <\w+>',\s*)`((?:[^`$\\]|\$\{(?:\w+|tint\(0x[\da-f]+\)|roulantOpening\(true\))\})*)`/g;
+      /(const (?:woodGrain|patinaNoise|patinaLeaf|patinaStone|fragmentDeclarations|wallColor|roofColor|glazing|groundCover|vegetatedGround|asphaltFinish|stoneFinish|courtFinish|crossingPaint|centreAsphalt|champOpening)\s*=\s*|\/\* glsl \*\/\s*|fragmentShader\s*[:=]\s*|\.replace\(\s*'#include <\w+>',\s*)`((?:[^`$\\]|\$\{(?:\w+|tint\(0x[\da-f]+\)|(?:roulant|ouest)Opening\(true\))\})*)`/g;
      return {
       code: code.replace(literal, (_, prefix, source) => prefix + '`' + compactShader(source) + '`'),
       map: null

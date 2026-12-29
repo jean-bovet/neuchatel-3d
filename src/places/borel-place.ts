@@ -75,7 +75,72 @@ function levelBorel(g: Geography) {
  }
 }
 
+// Baie de l'Évole. Way 36771201 bends south here, so the path cannot
+// be represented as a function of eastings. Pair its centre with the
+// break of slope and the submerged edge (swissALTI3D and mapped water).
+function bay(k: Kit) {
+ const sections = [
+  [-336, 65.7, -335, 69, -334, 73],
+  [-346.32, 70.36, -344, 73.6, -341, 77],
+  [-351.3, 73.85, -348.7, 77.1, -345, 81],
+  [-356.27, 77.91, -353.25, 81, -349, 85],
+  [-360.65, 82.54, -357.1, 85, -352, 89],
+  [-364.03, 86.83, -360.3, 89.2, -354, 93],
+  [-367, 91.45, -363.3, 93.4, -356, 98],
+  [-371.01, 99.17, -367.5, 100.6, -358, 104],
+  [-373.49, 105.6, -370, 106.7, -359, 110],
+  [-375.4, 112.67, -371.9, 113.5, -362, 116],
+  [-376.46, 119.08, -373, 119.5, -364, 122],
+  [-376.99, 127.4, -373.5, 127.5, -367, 128],
+  [-376.79, 133.17, -373, 133, -368, 133],
+  [-375.59, 144.94, -372, 144.5, -366, 144],
+  [-375, 148, -371, 148, -365, 148]
+ ];
+ const rows = sections.map(([x, z, a, b, c, d], i) => {
+  const h = i === sections.length - 1 ? 1.95 : i === 0 ? 2.46 : i === 1 ? 2.34 : 2.25;
+  const point = (t: number, y: number) => [x + (a - x) * t, y, z + (b - z) * t];
+  const shelf = i >= 5 && i <= 11;
+  const t = shelf ? 0.29 : 0.7;
+  return [
+   point(-0.7, h - 0.02),
+   point(0.9, h),
+   point(1, h + 0.035),
+   [a + (c - a) * t, shelf ? 0.94 : 0.56, b + (d - b) * t],
+   [c, -0.35, d]
+  ];
+ });
+ // Lay bands continuously round the bend. The pale gravel widens opposite
+ // the seats and narrows again at the depot. Rock sizes are illustrative.
+ const rock = new T.IcosahedronGeometry(1, 0);
+ for (const [j, colour] of [0xa19a8d, 0xc2b8a4, 0x938673, 0xb4a691].entries()) {
+  const vertices: number[] = [],
+   indices: number[] = [];
+  for (const [i, row] of rows.entries()) {
+   vertices.push(...row[j], ...row[j + 1]);
+   if (!i) continue;
+   const n = 2 * i;
+   indices.push(n - 2, n, n - 1, n, n + 1, n - 1);
+   if (j !== 2) continue;
+   for (let s = 0; s < 31; s++) {
+    const u = s / 31,
+     v = 0.51 + 0.41 * Math.sin(s * 8 + i);
+    const p = (axis: number) => {
+     const at = (r: number) => T.MathUtils.lerp(rows[r][j][axis], rows[r][j + 1][axis], v);
+     return T.MathUtils.lerp(at(i - 1), at(i), u);
+    };
+    const r = (i < 6 || i > 11 ? 0.54 : 0.29) * (1 + 0.36 * Math.cos(s * 3 + i));
+    k.add(rock, [p(0), p(1), p(2)], s % 3 ? 0x867d6f : 0xafa38e, 'solid', [r, r * 0.73, r * 1.25]);
+   }
+  }
+  const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  (j === 0 ? k.pavement : k).add(geo, [0, 0, 0], colour);
+ }
+}
+
 function borel(k: Kit) {
+ bay(k);
  const pavement = k.pavement;
  type Section = (x: number) => XY;
  function band(a: Section, b: Section, color: number, ground = false) {

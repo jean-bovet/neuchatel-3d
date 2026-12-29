@@ -56,7 +56,19 @@ for (const name of names) {
  transferred += packed.length;
 }
 console.log('Lossless city data', total, '→', transferred, 'bytes');
-if (prepare || process.argv.includes('--verify')) process.exit(0);
+if (prepare) process.exit(0);
+
+// Keep all four translations in the source. Official names often have
+// identical spellings, so the built page can share the English field.
+const news = JSON.parse(readFileSync('public/whats-new.json', 'utf8'));
+if (process.argv.includes('--verify')) {
+ const built = JSON.parse(readFileSync('dist/whats-new.json', 'utf8'));
+ for (const item of built) for (const lang of ['fr', 'de', 'it']) item[lang] ??= item.en;
+ assert.deepEqual(built, news, 'Every news title must survive packing in every language');
+ process.exit(0);
+}
+for (const item of news) for (const lang of ['fr', 'de', 'it']) if (item[lang] === item.en) delete item[lang];
+writeFileSync('dist/whats-new.json', JSON.stringify(news));
 
 // Match cityPhoto's maximum phone texture size. Keep all original URLs intact.
 const aerials = readdirSync('dist/data').filter(name => /\.(jpg|webp)$/.test(name));

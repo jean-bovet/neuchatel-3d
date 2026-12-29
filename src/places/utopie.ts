@@ -5,8 +5,7 @@ import type {Geography} from '../data/geography';
 
 const steel = 0x39444a,
  concrete = 0xbdb9ac;
-// Top of the embankment, from the 0.5 m swissALTI3D grid as far as the
-// planted bank ends at x = 30. The paved slope beyond is not modelled.
+// Top of the embankment from the 0.5 m swissALTI3D grid.
 const edge: XY[] = [
  [-63.6, 125],
  [-66.3, 150],
@@ -16,9 +15,16 @@ const edge: XY[] = [
  [-62, 188.6],
  [-56.5, 191.2],
  [-48, 191.6],
+ [30, 186.6]
+];
+// The last two corners turn along the railing at the pier entrance.
+const apron: XY[] = [
  [30, 186.6],
- [104, 186],
- [114, 185]
+ [60, 184.6],
+ [85, 182.9],
+ [101, 181.9],
+ [104.68, 187.55],
+ [110.39, 185.68]
 ];
 // Kerb of the north lawn, traced on the aerial image and the same grid.
 const north: XY[] = [
@@ -159,6 +165,8 @@ export function gradeEsplanade(g: Geography) {
   // mound. Hold the ground under the paving, the drawn lawns and the first
   // metres of the north lawn, so that none of it comes through.
   if (x > -67 && x < -1 && z > (x < -53 ? 124 : 128) && z < 176) t.heights[i] = Math.min(t.heights[i], 433.97);
+  if (x >= 30 && z > 184 - (x - 30) * 0.067)
+   t.heights[i] = Math.min(t.heights[i], 433.96 - (z - 184 + (x - 30) * 0.067) * 0.3);
   for (let j = 1; j < edge.length; j++) {
    const [a, b] = edge[j - 1],
     [c, d] = edge[j],
@@ -287,6 +295,66 @@ function bank(k: Kit, a: XY, b: XY) {
    }
  });
 }
+// Surveyed toe of the paving, then a shelf of pale gravel down to the water.
+// Course spacing and the buried part of the beach are estimates.
+function beach(k: Kit) {
+ const toe: XY[] = [
+  [30, 197],
+  [60, 195.6],
+  [85, 193.6],
+  [101, 191.9],
+  [106, 191.5],
+  [112.4, 191.5]
+ ];
+ const shore: XY[] = [
+  [30, 203],
+  [60, 201],
+  [85, 198],
+  [101, 201],
+  [108, 202],
+  [115.9, 202]
+ ];
+ const strip = (a: XY[], b: XY[], high: number, low: number, colour: number) => {
+  const vertices: number[] = [],
+   indices: number[] = [];
+  for (let i = 0; i < a.length; i++) {
+   vertices.push(a[i][0], high, a[i][1], b[i][0], low, b[i][1]);
+   const j = i * 2;
+   if (i) indices.push(j - 2, j - 1, j, j, j - 1, j + 1);
+  }
+  const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  k.add(geo, [0, 0, 0], colour);
+ };
+ const row = (t: number): XY[] =>
+  apron.map(([x, z], i) => [T.MathUtils.lerp(x, toe[i][0], t), T.MathUtils.lerp(z, toe[i][1], t)]);
+ for (let i = 0; i < 22; i++) {
+  const y = 5.18 - i * 0.13;
+  strip(row(i / 22), row((i + 0.92) / 22), y, y - 0.12, [0x908b81, 0x928e85, 0x89867e][i % 3]);
+  strip(row((i + 0.92) / 22), row((i + 1) / 22), y - 0.12, y - 0.13, 0x746f67);
+ }
+ strip(toe, toe, 2.32, 1.12, 0x827d72);
+ strip(toe, shore, 1.12, -0.16, 0xb3a58b);
+ // The riprap continues below the paving, thinning out before the beach.
+ const rock = new T.IcosahedronGeometry(1, 0);
+ for (let i = 0; i < 100; i++) {
+  const t = i / 100,
+   x = 30 + 61 * t,
+   z = 197 - 3.7 * t;
+  for (let j = 0; j < 3; j++) {
+   const r = (0.54 + 0.23 * Math.sin(i * 17 + j)) * Math.min(1, (1 - t) * 9);
+   k.add(
+    rock,
+    [x + j * 0.13, 1.66 - j * 0.56, z + 0.36 + j * 1.22 + 0.31 * Math.cos(i + j)],
+    (i + j) % 3 ? 0x80796a : 0x978e7e,
+    'solid',
+    [r, r, r * 1.6]
+   );
+  }
+ }
+}
+
 export function esplanade(k: Kit) {
  // Step around the top of the Place Pury lake incline.
  const top: XY[] = [
@@ -298,7 +366,8 @@ export function esplanade(k: Kit) {
   [-18.75, 137.7],
   [-18, 135]
  ];
- lawn(k, [...edge, ...top, ...north], 5.18, 0xb8b2a6);
+ lawn(k, [...edge, ...apron.slice(1), [113.25, 184.74], ...top, ...north], 5.18, 0xb8b2a6);
+ beach(k);
  kerb(k, north);
  for (let i = 1; i < edge.length; i++) bank(k, edge[i], edge[i - 1]);
  // Fill the wedges where successive stretches of riprap change direction.

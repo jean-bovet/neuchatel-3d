@@ -47,11 +47,23 @@ function pury(k: Kit) {
  // Asphalt under the measured length of the crossings around the square,
  // where the modelled carriageway is narrower than the painted bars. Ends
  // read from the swisstopo SWISSIMAGE orthophoto, to about half a metre.
- for (const [a, b] of [
+ // Flare into the quay beyond the stop line. Follow the two outer
+ // ends of the crossing instead of ending the asphalt in square corners.
+ walk(
+  k,
   [
-   [12.4, 89.9],
-   [27.3, 89.2]
+   [20, 93.4],
+   [20, 91.5],
+   [20, 87.5],
+   [20, 85.1]
   ],
+  [19, 16.2, 14.8, 9.8],
+  road,
+  0.294,
+  'asphalt',
+  0.8
+ );
+ for (const [a, b] of [
   [
    [-30.5, 24.95],
    [-20.3, 28.65]
@@ -69,9 +81,35 @@ function pury(k: Kit) {
    [89, 100.4]
   ]
  ] as XY[][])
-  walk(k, [a, b], 4.4, road, a[1] > 89 && a[0] < 20 ? 0.29 : 0.2, 'asphalt', 2.2);
+  walk(k, [a, b], 4.4, road, 0.2, 'asphalt', 2.2);
  platform(k, [51, 96.09], [87, 94], -1);
  platform(k, [5, 29], [37, 42], 1);
+ // Tapered, flush refuge between the two skew crossings at the bus exit.
+ walk(
+  k,
+  [
+   [19.42, 87.6],
+   [19.5, 91.12],
+   [19.56, 91.52]
+  ],
+  [0.38, 1.94, 1.55],
+  0xbfb7a6,
+  0.335,
+  'solid',
+  0.46
+ );
+ walk(
+  k,
+  [
+   [19.42, 88.07],
+   [19.5, 91.18]
+  ],
+  [0.22, 1.48],
+  0x918b80,
+  0.348,
+  'solid',
+  0.46
+ );
  // Carry the two Rue du Seyon drainage lines across the paving joint.
  walk(
   k,
