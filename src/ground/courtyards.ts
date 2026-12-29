@@ -4,6 +4,7 @@ import type {CameraGround} from './cameraGround';
 import {litGround} from '../rendering/cityLight';
 import {phone} from '../app/phone';
 import {seasonalSurface} from './season';
+import {paintShore, shoreFinish} from './shore';
 
 // The terrain itself fills narrow seams and is the distant level of detail.
 // The mask stores surface type, never photographed shadows or parked cars.
@@ -28,15 +29,35 @@ export const courtFinish = `
   vec3 lawn=mix(turf(grass,metres,pixel,1.),grass,farGround);
   float garden=mix(max(park,wood),smoothstep(.42,.58,surfaces.r),coverage);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,garden)*(1.+tone),paved);
+ }else if(districtReady&&courtHeight>.15){
+  const vec2 centres[6]=vec2[6](vec2(-2040,940),vec2(-1630,90),vec2(1940,-1220),
+    vec2(2790,-2030),vec2(-940,-1110),vec2(-870,250));
+  for(int i=0;i<6;i++){
+   vec2 p=metres-centres[i],edge=vec2(200.,140.)-abs(p);
+   if(min(edge.x,edge.y)<=0.)continue;
+   // Interpolate the grass and exposure bits separately, never the packed bytes.
+   vec2 q=clamp(p+vec2(199.5,139.5),vec2(0.),vec2(399.,279.));
+   vec2 surface=vec2(0.);
+   for(int k=0;k<4;k++){
+    ivec2 d=ivec2(k&1,k>>1),a=min(ivec2(q)+d,ivec2(399,279));
+    int bits=int(texelFetch(cover,ivec2(i*200,1200)+a/2,0).g*255.+.5);
+    int code=bits>>(2*(a.x&1)+4*(a.y&1));
+    vec2 w=1.-abs(fract(q)-vec2(d));
+    surface+=vec2(code&1,(code>>1)&1)*w.x*w.y;
+   }
+   float farGround=smoothstep(.08,.26,pixel);
+   float coverage=smoothstep(.06,.65,surface.y);
+   float garden=max(smoothstep(.25,.75,surface.x),mapped*(1.-coverage));
+   vec3 lawn=mix(vec3(.107,.166,.058),vec3(.071,.115,.045),wood);
+   vec3 grass=mix(turf(lawn,metres,pixel,1.),lawn,farGround*.8);
+   vec3 paving=looseGround(vec3(.24,.234,.219),metres,pixel,0.);
+   vec3 finish=mix(paving,grass,garden)*(1.+.24*clumps(metres*.072));
+   float weight=smoothstep(.15,1.,courtHeight)*max(coverage,farGround)*(1.-bank);
+   diffuseColor.rgb=mix(diffuseColor.rgb,finish,weight*smoothstep(0.,12.,min(edge.x,edge.y)));
+   break;
+  }
  }
- // Approximate the exposed bank under the phone's near-only riprap.
- // Follow the Osterwald frontage and the Esplanade apron to the water.
- vec2 quay=mat2(.83945,.54346,-.54346,.83945)*(metres-vec2(116.,194.));
- if((quay.x>=0.&&quay.x<206.&&abs(quay.y+1.)<6.)||
-    (metres.x>=30.&&metres.x<116.&&metres.y>186.6-.065*(metres.x-30.)&&metres.y<204.)){
-  float rock=grain(floor(metres+clumps(metres)));
-  diffuseColor.rgb=vec3(.248,.222,.188)*(.77+.23*smoothstep(0.,3.,courtHeight)+.52*rock*(1.-smoothstep(.5,2.,pixel)));
- }`;
+ ${shoreFinish}`;
 
 // One load, shared by everyone who asks. After a failure the next attempt
 // waits for a pause, and after the last pause no further attempt is made:
@@ -92,6 +113,7 @@ export function courtyardDetail(
  g: Geography,
  group: T.Group
 ) {
+ paintShore(cover, g.water);
  const width = 1200,
   height = 600;
  const ready = {value: false};

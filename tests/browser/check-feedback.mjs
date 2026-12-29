@@ -13,19 +13,22 @@ mkdirSync('test-results/feedback', {recursive: true});
 try {
  for (const [lang, title, thanks, located] of [
   ['en', 'Send feedback', 'Thank you'],
-  ['fr', 'Donner votre avis', 'Merci', true],
-  ['de', 'Feedback senden', 'Danke', true],
+  ['fr', 'Donner votre avis', 'Merci', 'street'],
+  ['de', 'Feedback senden', 'Danke', 'raised'],
   ['it', 'Invia un commento', 'Grazie'],
   // Once more on a desktop, after "Go to my location".
-  ['en', 'Send feedback', 'Thank you', true]
+  ['en', 'Send feedback', 'Thank you', 'raised']
  ]) {
   const phone = lang !== 'en';
   const page = await browser.newPage({
    viewport: phone ? {width: 320, height: 568} : {width: 1280, height: 800},
    hasTouch: phone,
    locale: lang + '-CH',
-   // A mocked position (the Collégiale), never the machine's own.
-   geolocation: {latitude: 46.9919855, longitude: 6.9262566},
+   // Place des Halles for Look around, otherwise the Collégiale.
+   geolocation:
+    located === 'street'
+     ? {latitude: 46.99043, longitude: 6.92834, accuracy: 15}
+     : {latitude: 46.9919855, longitude: 6.9262566},
    permissions: ['geolocation']
   });
   const shot = name => 'test-results/feedback/' + lang + (located && !phone ? '-located-' : '-') + name + '.png';
@@ -51,9 +54,29 @@ try {
   assert.ok(name.x + name.width <= button.x, lang + ' name under the buttons');
   // After "Go to my location" the address bar stays bare, and the feedback
   // still carries the link to the view.
+  let streetView;
   if (located) {
-   await page.click('#locate');
-   await page.waitForFunction(() => Math.abs(neuchatel.controls.target.x + 175.07) < 0.5, null, {timeout: 20000});
+   if (located === 'street') {
+    // Simulate an upright phone facing north when the location request starts.
+    await page.evaluate(() => {
+     DeviceOrientationEvent.requestPermission = undefined;
+     document.querySelector('#locate').click();
+     const event = new Event('deviceorientationabsolute');
+     window.dispatchEvent(Object.assign(event, {absolute: true, alpha: 0, beta: 90, gamma: 0}));
+    });
+    await page.waitForFunction(() => {
+     const {camera, ground} = neuchatel;
+     const {x, y, z} = camera.position;
+     return camera.near === 0.1 && Math.abs(y - ground.height(x, z) - 1.6) < 0.001;
+    });
+    streetView = await page.evaluate(() => [
+     ...neuchatel.camera.position.toArray(),
+     ...neuchatel.controls.target.toArray()
+    ]);
+   } else {
+    await page.click('#locate');
+    await page.waitForFunction(() => Math.abs(neuchatel.controls.target.x + 175.07) < 0.5, null, {timeout: 20000});
+   }
    assert.equal(await page.evaluate(() => location.hash), '');
   }
   await page.click('#more');
@@ -168,8 +191,14 @@ try {
   // The shape the relay accepts (feedback-server/server.mjs).
   assert.match(data.view, /^#v1\/(-?\d{1,6}(\.\d{1,10})?,){8}\d{4}-\d\d-\d\d,(clear|haze|overcast)$/);
   if (located) {
-   const target = data.view.slice(4).split(',').slice(3, 6).map(Number);
-   assert.ok(Math.abs(target[0] + 175.07) < 0.5 && Math.abs(target[2] + 175.02) < 0.5, 'not the located view');
+   assert.equal(page.url(), origin + '/');
+   const pose = data.view.slice(4).split(',').slice(0, 6).map(Number);
+   if (streetView)
+    assert.ok(
+     pose.every((n, i) => Math.abs(n - streetView[i]) < 0.001),
+     'not the street view'
+    );
+   else assert.ok(Math.abs(pose[3] + 175.07) < 0.5 && Math.abs(pose[5] + 175.02) < 0.5, 'not the located view');
   }
   assert.equal(data.device, phone ? 'phone' : 'desktop');
   // The relay itself accepts what the form sends.

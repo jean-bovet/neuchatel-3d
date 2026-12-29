@@ -37,7 +37,7 @@ for (const [root, pattern] of [
   // Rig angles and GPU instancing contain no mapped coordinates.
   if (root === 'src' && /^moving\/(residentPoses|residentRig|crowdBatch)\.ts$/.test(name)) continue;
   if (/\.(png|bin)$/.test(name)) {
-   if (/^(courtyards|shore-distance|hill-heights|distant-water-mask|hill-paving)\./.test(name))
+   if (/^(courtyards|district-courts|shore-distance|hill-heights|distant-water-mask|hill-paving)\./.test(name))
     inputs[path] = {base64: readFileSync(path, 'base64')};
   } else if (name.endsWith('.json')) {
    inputs[path] = JSON.parse(read(path));
