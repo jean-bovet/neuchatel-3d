@@ -2665,6 +2665,20 @@ surveyed public boundaries. The paving patterns below use these same widths.
 The `inset`, `fine` and `setback` rules in `src/roads/paths.ts` preserve the previous path exceptions
 for terrain insets, steep approaches and clearance from the road sheets.
 
+### Stairs and lanes above the centre, 29 December 2026
+
+Recorbe, Gratte-Semelle, Pierre-qui-Roule, Saint-Jean, Sorcière, Immobilière,
+Fornel, Max-Meuron and Donjon use the existing OpenStreetMap axes
+(© OpenStreetMap contributors, ODbL) and [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)
+© swisstopo, 2021, 2 m tiles 2560-1204, 2560-1205, 2561-1204 and 2561-1205.
+Samples at most 0.5 m apart in LV95, LN02 minus 429 m, constrain 386 heights
+on the 4 m grid by least squares. The fit favours the axis, limits movement
+beside adjacent roads and excludes the Immobilière railway bore. The stair
+profiles in centreSteps.ts follow surveyed heights at mapped vertices.
+The 1.56 m clear width, roughly 16 cm rises and transition to shallow
+connecting walks are estimates. Individual treads and landing limits are
+below the resolution of this survey.
+
 ### Waterfront road joins, 29 December 2026
 
 Quai du Port service ways 37299405 and 113470165 use the project OpenStreetMap
