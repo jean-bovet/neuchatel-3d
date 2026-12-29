@@ -1,10 +1,110 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {createServer} from 'vite';
 import {graded, indexGrades} from '../../src/ground/streetGrades.ts';
 
 const {roads} = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
 const way = id => roads.find(r => r.id === id);
+
+test("Grand'Rue and the lane south of it follow the survey and meet without a step or a patch of footway", async () => {
+ const server = await createServer({
+  configFile: false,
+  logLevel: 'error',
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ // The ground builder also prepares photographs and a mask, which nothing here reads.
+ const blank = () =>
+  new Proxy(() => {}, {get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : blank()), apply: blank});
+ globalThis.document = {createElement: blank, createElementNS: blank};
+ try {
+  const load = name => server.ssrLoadModule('/src/' + name + '.ts');
+  const grades = await load('ground/streetGrades');
+  const {CameraGround} = await load('ground/cameraGround');
+  const {createTerrain, createRoads} = await load('ground/terrain');
+  const g = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+  g.coreTerrain = JSON.parse(readFileSync('public/data/terrain-core.json', 'utf8')).terrain;
+  grades.indexGrades(g.roads);
+  // What is drawn: the real builders. Flat cells of the ground merge to within
+  // 8 cm, enough to lift a footway through the asphalt.
+  const ground = new CameraGround();
+  createTerrain(g, ground, {forests: [], vineyards: []}, () => {});
+  const near = (x, z) => x < -2865 && z > 245 && z < 335;
+  const group = createRoads(g, ground);
+  const {position, color} = group.geometry.attributes,
+   p = position.array,
+   index = group.geometry.index.array;
+  // The highest asphalt and the highest footway in every cell of 10 cm.
+  const [west, north, wide, deep] = [-2990, 252, 1200, 800];
+  const asphalt = new Float64Array(wide * deep).fill(-Infinity),
+   footway = asphalt.slice();
+  for (let i = 0; i < index.length; i += 3) {
+   const [a, b, c] = [index[i], index[i + 1], index[i + 2]].map(v => [p[3 * v], p[3 * v + 1], p[3 * v + 2]]);
+   const area = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+   if (!near(a[0], a[2]) || Math.abs(area) < 1e-9) continue;
+   const into = color.getX(index[i]) < 0.2 ? asphalt : footway;
+   const span = (axis, from, size) => {
+    const v = [a[axis], b[axis], c[axis]];
+    return [
+     Math.max(0, Math.floor((Math.min(...v) - from) * 10)),
+     Math.min(size - 1, Math.ceil((Math.max(...v) - from) * 10))
+    ];
+   };
+   const [x0, x1] = span(0, west, wide),
+    [z0, z1] = span(2, north, deep);
+   for (let j = z0; j <= z1; j++)
+    for (let k = x0; k <= x1; k++) {
+     const x = west + k / 10,
+      z = north + j / 10,
+      u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / area,
+      v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / area;
+     if (u >= 0 && v >= 0 && u + v <= 1)
+      into[j * wide + k] = Math.max(into[j * wide + k], u * a[1] + v * b[1] + (1 - u - v) * c[1]);
+    }
+  }
+  const at = (x, z) => asphalt[Math.round((z - north) * 10) * wide + Math.round((x - west) * 10)];
+  // Point and swissALTI3D height (2021), in metres above 429 m LN02. The 20 m
+  // ground lies up to 0.8 m higher beside the lane.
+  for (const [x, z, height] of [
+   [-2977.25, 310.07, 113.08],
+   [-2964.1, 300.91, 112.67],
+   [-2951.39, 292.03, 112.31],
+   [-2947.02, 298.33, 112.4],
+   [-2943.45, 303.55, 112.45],
+   [-2940.07, 308.5, 112.56],
+   [-2937.81, 311.81, 112.67],
+   [-2943.17, 286.33, 112.12],
+   [-2934.96, 280.65, 111.95]
+  ]) {
+   const over = at(x, z) - height;
+   assert.ok(over > -0.05 && over < 0.25, `${x}, ${z}: ${over.toFixed(2)} m over the survey`);
+  }
+  // Pale footway used to show through the asphalt here, over almost 1 m² west of
+  // x = -2925 and over 3 m² where footway 1290641401 leads onto the crossing. It has
+  // an extra point there, so that no single span bridges the dip beside the kerb.
+  let showing = 0,
+   step = 0;
+  for (let j = 1; j < deep; j++)
+   for (let k = 1; k < wide; k++) {
+    const i = j * wide + k,
+     h = asphalt[i];
+    if (h === -Infinity) continue;
+    if (footway[i] > h) showing += 0.01;
+    const x = west + k / 10,
+     z = north + j / 10;
+    if (Math.hypot(x + 2951.39, z - 292.03) < 9)
+     for (const q of [asphalt[i - 1], asphalt[i - wide]]) if (q > -Infinity) step = Math.max(step, Math.abs(h - q));
+   }
+  assert.ok(showing < 0.05, `${showing.toFixed(2)} m² of footway over the asphalt`);
+  assert.ok(step < 0.02, `a step of ${step.toFixed(3)} m where the three roads meet`);
+  // The regional ground meets these heights at the edge of the model.
+  for (let z = 290; z <= 345; z++) assert.equal(grades.graded(-2989.99, z, 7), 7, `Edge at ${z}`);
+ } finally {
+  delete globalThis.document;
+  await server.close();
+ }
+});
 
 // Two ways that the map extract left out west of longitude 6.89°.
 test("Grand'Rue and the exit of Place de la Fontaine join the streets and reach the edge", () => {
@@ -20,9 +120,9 @@ test("Grand'Rue and the exit of Place de la Fontaine join the streets and reach 
     .includes(String(points.at(end))),
    `${id} at ${street}`
   );
-  // One row just inside the edge of the ground at x = -2990 and one just outside.
-  const x = points.map(p => p[0]).sort((a, b) => a - b);
-  assert.ok(x[0] < -2990 && x[0] > -2994 && x.some(v => v > -2990 && v < -2987), String(id));
+  // westEnds.test.mjs checks where exactly they stop.
+  const x = Math.min(...points.map(p => p[0]));
+  assert.ok(x > -2990 && x <= -2987, String(id));
  }
 });
 
@@ -131,4 +231,42 @@ test('Avenue Fornachon runs straight past the drive, so no slit opens across it'
  const turn = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
  // The setback that network.ts takes from the far kerb: half width 3 m.
  assert.ok((3 * (1 - Math.cos(turn))) / 0.15 < 1e-5);
+});
+
+test('Avenue Fornachon has no centre line where SWISSIMAGE shows none', async () => {
+ const vite = await createServer({
+  configFile: false,
+  logLevel: 'error',
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {network} = await vite.ssrLoadModule('/src/roads/network.ts');
+  // Ripples of a few millimetres, too small to call for a centre row by themselves.
+  const height = (x, z) => 0.004 * Math.sin(x) * Math.cos(z);
+  const draw = id => {
+   const batch = {positions: [], colors: [], edges: [], indices: []};
+   network({roads: [way(id)], terrain: {}, rail: [], railFeatures: []}, {height, add() {}}, batch);
+   assert.ok(batch.indices.length > 30);
+   return batch;
+  };
+  // The paint is stored with each road vertex.
+  const painted = id => draw(id).edges.some((v, i) => i % 2 === 0 && v !== 0);
+  assert.equal(painted(374364465), false);
+  // Its eastern part, near Rue de Beauregard, is a separate way and keeps its line.
+  assert.equal(painted(31799621), true);
+  // Without paint the road still follows the ground along its centre: three
+  // points across each section, the middle one on the line at its own height.
+  const {positions} = draw(374364465);
+  const rows = positions.length / 9;
+  assert.ok(Number.isInteger(rows) && rows > 60, `${rows} rows`);
+  const at = i => positions.slice(3 * i, 3 * i + 3);
+  for (let i = 0; i < rows; i++) {
+   const [left, centre, right] = [3 * i, 3 * i + 1, 3 * i + 2].map(at);
+   assert.ok(Math.hypot(centre[0] - (left[0] + right[0]) / 2, centre[2] - (left[2] + right[2]) / 2) < 1e-6);
+   for (const [x, y, z] of [left, centre, right]) assert.ok(Math.abs(y - height(x, z) - 0.115) < 1e-9);
+  }
+ } finally {
+  await vite.close();
+ }
 });

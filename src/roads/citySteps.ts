@@ -44,8 +44,9 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
   )
    continue;
   // Join short survey chords only where the shared node lies within
-  // 8 cm of the axis and carries no street junction.
-  for (let i = 1; i < pts.length - 1; i++) {
+  // 8 cm of the axis and carries no street junction. Measured flights
+  // name their segment, so a stair with a rim keeps every point.
+  for (let i = 1; i < pts.length - 1 && !road.rim; i++) {
    const [x, z] = pts[i - 1],
     u = pts[i][0] - x,
     v = pts[i][1] - z;
@@ -62,7 +63,8 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
    let a = pts[i - 1],
     b = pts[i];
    const h = (x: number, z: number) => sampleHeight(g, x, z) + 0.18;
-   if (!evole && h(a[0], a[1]) > h(b[0], b[1])) [a, b] = [b, a];
+   // On a wall the ground below says nothing about which end is higher.
+   if (!evole && !road.rim && h(a[0], a[1]) > h(b[0], b[1])) [a, b] = [b, a];
    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
    const start = (radii.get(String(a)) ?? 0) + 0.85,
     end = length - (radii.get(String(b)) ?? 0) - 0.85;
@@ -114,10 +116,21 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
    // Flights with measured levels: segment, distance from its lower end to
    // the first riser, tread depth, number of treads, foot and riser height.
    // Their cheeks reach down to the ground. A single flat tread is a landing.
+   // A seventh number is the height of the block under a landing on a bank, an
+   // eighth its half width, where it also carries the ends of the cheeks.
    if (road.flights) {
-    for (const [k, start, run, count, foot, rise] of road.flights)
-     if (k === i) draw(start, run, count, j => foot + rise * j, rise, 0, 1.2);
-    continue;
+    for (const [k, start, run, count, foot, rise, base, half = 0.78] of road.flights)
+     if (k !== i) continue;
+     else if (base) {
+      // Two crossed slabs close all four sides.
+      p.breakPath();
+      for (const s of [-half, half]) p.add(x(start, s), foot - base, z(start, s), s, dx * run, dz * run, base, -base);
+      p.breakPath();
+      for (const d of [start, start + run])
+       p.add(x(d, half), foot - base, z(d, half), d, dz * half * 2, -dx * half * 2, base, -base);
+     } else draw(start, run, count, j => foot + rise * j, rise, 0, 1.2);
+    // Any other segment of the same stair fits its own.
+    if (road.flights.some(([k]) => k === i)) continue;
    }
    function fit(start: number, end: number): boolean {
     if (end - start < 1.3) return false;

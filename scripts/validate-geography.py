@@ -48,7 +48,9 @@ for road in d['roads']:
     el=source[road['id']]
     x,z=local(el['geometry'][0]['lon'],el['geometry'][0]['lat'])
     assert abs(x-road['points'][0][0])<.011 and abs(z-road['points'][0][1])<.011
-    for key in ['bridge','tunnel','layer']:assert road[key]==el.get('tags',{}).get(key,'')
+    for key in ['bridge','tunnel']:assert road[key]==el.get('tags',{}).get(key,'')
+    # Graded paths can omit an empty layer. Explicit layers must still match OSM.
+    assert road.get('layer','')==el.get('tags',{}).get('layer','')
 assert any(r['tunnel'] for r in d['roads']) and any(r['bridge'] for r in d['roads'])
 assert len(d['railFeatures'])==len(d['rails'])
 core=json.loads((ROOT/'public/data/terrain-core.json').read_text())

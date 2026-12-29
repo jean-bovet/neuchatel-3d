@@ -7,7 +7,6 @@
 #walks div,#walks.open:not(:has(div)){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
 #walks button{padding:8px;min-width:40px;min-height:42px;font-size:13px}
 #walks button:disabled{opacity:.5;cursor:default}
-#walks:not(.open) button{padding-inline:15px;border-radius:13px}
 #app:has(#walks.open) header,.ui-hidden #walks,.navigating #walks,#app:has(#settings[aria-expanded=true]) #walks{display:none}
 @media(max-width:800px){#walks{left:18px;top:125px}}
 @media(max-width:610px),(max-height:500px){

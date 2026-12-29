@@ -33,7 +33,7 @@ The Mater-Haut path also crosses above the cutting, 362 m from the lower portal,
 
 ## Ground
 
-In the city the 20 m grid stood up to 7 m above the track. The track now carries street grades (`trackGrade`), which open the cutting. Beyond the city's edge the regional grid has one point every 320 m. A strip 300 m wide, from local z −2490 to −4130, replaces it with 165 rows of the 2021 swissALTI3D 0.5 m grid (© swisstopo). Its columns follow the track. It meets the city over 40 m and the regional ground over 400 m.
+In the city the 20 m grid stood up to 7 m above the track. The track now carries street grades (`trackGrade`), which open the cutting. At the first viaduct the bank ends at the abutment, 88 m from the portal, and falls to the level of Vy-d'Etra over the next 5 m, clear of the footway under the deck. The 2021 swissALTI3D surface (© swisstopo) keeps the bank about 4 m longer beside the footway, behind a steep edge that the 2.9 m ground grid cannot hold. Beyond the city's edge the regional grid has one point every 320 m. A strip 300 m wide, from local z −2490 to −4130, replaces it with 165 rows of the 2021 swissALTI3D 0.5 m grid (© swisstopo). Its columns follow the track. It meets the city over 40 m and the regional ground over 400 m.
 
 That regional grid was also misplaced. Its overview keeps one 10 m sample of each 320 m cell, and the samples near Neuchâtel lie 129 m west and 119 m north of the middle, where they were drawn. The slope above the city stood up to 85 m too high. The whole grid is moved by that much, which matches the full raster exactly near the city. The offset varies by up to 75 m between the blocks of the raster, so farther away a smaller error remains.
 

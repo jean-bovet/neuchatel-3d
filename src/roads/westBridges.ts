@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {sampleHeight, type Geography} from '../data/geography';
-import {rimHeight} from './rail';
+import {muletsDeck} from './rail';
 import type {CameraGround} from '../ground/cameraGround';
 import {roadOffsets, streetGeometry, streetMesh} from '../ground/terrain';
 
@@ -121,12 +121,16 @@ export function westBridges(g: Geography, ground: CameraGround): T.Object3D {
    offset[axis.length - 1] = roadOffsets(road(banks[1]).slice(0, 2), 1)[0];
   }
   const length = dist.at(-1)!;
-  // Preserve the street approaches at the lips of the eastern rail cut.
+  // Rise from one surveyed lip of the eastern rail cut to the other.
   const overpass = points === road(32479118),
    longSpan = points === road(32479120);
-  const height = ([x, z]: number[]) => (overpass ? rimHeight(x, z, ground.height(x, z)) : ground.height(x, z)) + 0.115;
+  const height = ([x, z]: number[]) => (overpass ? muletsDeck + 0.0265 * (z + 1336.74) : ground.height(x, z)) + 0.115;
+  // The link from Rue des Fahys carries the surveyed height of its street,
+  // two metres above the coarse ground under this end of the deck. A road
+  // held over its whole length draws its asphalt 6.5 cm higher.
+  const held = longSpan ? profile(49695778)?.[0] : undefined;
   const start = surveyed ? a + 0.115 : height(points[0]),
-   end = surveyed ? b + 0.115 : level ? start : height(points.at(-1)!);
+   end = surveyed ? b + 0.115 : level ? start : held !== undefined ? held + 0.18 : height(points.at(-1)!);
   // Each profile segment shares its corners along the span, but keeps
   // independent normals across the kerb, fascia and soffit.
   const outer = width + walk,
@@ -143,11 +147,11 @@ export function westBridges(g: Geography, ground: CameraGround): T.Object3D {
    const bank = d <= length / 2 ? 0 : axis.length - 1;
    const [a, b] = axis[bank],
     [u, v] = offset[bank];
-   const delta = overpass
-    ? height([a + u * edge, b + v * edge]) - height([a, b])
-    : ground.height(a + u * edge, b + v * edge) - ground.height(a, b);
+   const delta = ground.height(a + u * edge, b + v * edge) - ground.height(a, b);
    const blend =
-    level && bank ? 0 : 1 - Math.min(1, Math.abs(d - dist[bank]) / Math.min(banks && walk ? 1 : 8, length / 2));
+    (level || held !== undefined) && bank
+     ? 0
+     : 1 - Math.min(1, Math.abs(d - dist[bank]) / Math.min(banks && walk ? 1 : 8, length / 2));
    // Évole meets a painted sheet, which sits 17 mm above the grid.
    const base =
     banks?.[1] === 43141412 && d === length
@@ -155,7 +159,7 @@ export function westBridges(g: Geography, ground: CameraGround): T.Object3D {
      : surveyed
        ? Math.max(terrain, y)
        : overpass
-         ? height([x + nx * edge, z + nz * edge])
+         ? height([x, z])
          : Math.max(terrain, y + delta * blend);
    positions.push(x + nx * f, base + h, z + nz * f);
   }
@@ -198,12 +202,49 @@ export function westBridges(g: Geography, ground: CameraGround): T.Object3D {
   for (const i of [0, axis.length - 1]) {
    const j = positions.length / 3;
    for (const f of [-outer, 0, outer])
-    for (const h of [0, overpass ? -9 : surveyed ? -5 : -depth]) {
+    for (const h of [0, overpass && !i ? -12 : surveyed ? -5 : -depth]) {
      position(i, f, h);
      colors.push(0.27, 0.26, 0.24);
      edges.push(0, 0);
     }
    for (const a of [j, j + 2]) indices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+  }
+  // Across the whole skew end, the north support of the Mulets bridge reached 0.79 m
+  // into the trains. It stops 2.9 m from the track axis and returns along the track
+  // to the face of the pavement. A soffit closes the corner left over the track.
+  if (overpass) {
+   const last = axis.length - 1,
+    y = height(axis[last]);
+   const at = (f: number) => axis[last].map((v, k) => v + offset[last][k] * f);
+   const j = positions.length / 3,
+    [far, near, corner] = [-outer, 0.9, outer].map(at),
+    back = [1888.37, -1324.35];
+   for (const [x, z] of [far, near, near, back]) for (const h of [-depth, -12]) positions.push(x, y + h, z);
+   for (const [x, z] of [corner, near, back]) positions.push(x, y - depth, z);
+   for (let k = 0; k < 11; k++) {
+    colors.push(0.27, 0.26, 0.24);
+    edges.push(0, 0);
+   }
+   for (const a of [j, j + 4]) indices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+   indices.push(j + 8, j + 9, j + 10);
+  }
+  // Close the raised abutment one step inside the span. It hides the walls
+  // of the two footways, which end on the deck's pavements.
+  if (held !== undefined) {
+   const j = positions.length / 3,
+    last = axis.length - 1;
+   for (const [i, f] of [
+    [last, -outer],
+    [last - 1, -outer],
+    [last - 1, outer],
+    [last, outer]
+   ])
+    for (const h of [-depth, -7]) {
+     position(i, f, h);
+     colors.push(0.27, 0.26, 0.24);
+     edges.push(0, 0);
+    }
+   for (const a of [j, j + 2, j + 4]) indices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
   }
  }
  deck(road(43141410), 3.5, 1.42, true, false, [865754582, 43141409]);

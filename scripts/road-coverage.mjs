@@ -320,9 +320,10 @@ try {
   const tilt = Math.abs(ground.height(x + 2.5 * nx, z + 2.5 * nz) - ground.height(x - 2.5 * nx, z - 2.5 * nz));
   assert.ok(tilt < 0.5, `Cross slope near ${x},${z}: ${tilt}`);
  }
+ // The deck stands on the survey at both lips, over the unchanged cutting.
  const mulets = new Raycaster(new Vector3(1894.45, 100, -1330), new Vector3(0, -1, 0));
  assert.ok(
-  Math.abs(mulets.intersectObject(decks, false)[0]?.point.y - 43.49) < 0.2 && ground.height(1894.45, -1330) < 36,
+  Math.abs(mulets.intersectObject(decks, false)[0]?.point.y - 46.41) < 0.2 && ground.height(1894.45, -1330) < 36,
   'Mulets railway crossing'
  );
  // Sample both Parcs lanes, including the section handed to the slab,

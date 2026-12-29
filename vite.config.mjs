@@ -35,9 +35,17 @@ export default defineConfig({
    transform(_, id) {
     if (!id.endsWith('/src/stages.json')) return;
     const views = JSON.parse(readFileSync(id, 'utf8'));
-    const rows = views.map(v => [v.id, v.name, v.eye, v.target, v.fov, v.hour, v.area, v.stage]);
-    return `export default ${JSON.stringify(rows)}.map(([id,name,eye,target,fov,hour,area,stage]) =>
-     ({id,...(area == null ? {} : {area}),name,eye,target,fov,hour,...(stage == null ? {} : {stage})}))`;
+    const areas = [...new Set(views.map(v => v.area).filter(a => a != null))];
+    const rows = views.map(v => {
+     const row = [v.id, v.name, v.eye, v.target, v.fov, v.hour];
+     if (v.area != null || v.stage != null) row.push(areas.indexOf(v.area));
+     if (v.stage != null) row.push(v.stage);
+     return row;
+    });
+    return `const areas = ${JSON.stringify(areas)};
+     export default ${JSON.stringify(rows)}.map(([id,name,eye,target,fov,hour,index,stage]) => {
+     const area = areas[index];
+     return ({id,...(area == null ? {} : {area}),name,eye,target,fov,hour,...(stage == null ? {} : {stage})})})`;
    }
   },
   {

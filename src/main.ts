@@ -53,7 +53,7 @@ import {steamer} from './moving/steamer';
 import {funicular, clearFunicular} from './moving/funicular';
 import {createRenderPipeline} from './rendering/renderPipeline';
 import {buildPage, showNavigationHelp} from './app/page';
-import {views, monumentViews, districtHours, fillLandmarkMenu} from './app/views';
+import {views, monumentViews, districtHours, fillLandmarkMenu, opening} from './app/views';
 import {settingsTabs} from './app/settingsTabs';
 import {hideControls} from './app/hideControls';
 import {sunToggle} from './app/sunToggle';
@@ -101,13 +101,13 @@ scene.background = new THREE.Color(0xb6c9cf);
 const distanceFog = new THREE.FogExp2(0xb6c9cf, 0.00013);
 scene.fog = distanceFog;
 const dateInput = document.querySelector<HTMLInputElement>('#date')!;
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 1, 300000);
-camera.position.set(80, 20, 400);
+const camera = new THREE.PerspectiveCamera(opening.fov, innerWidth / innerHeight, 1, 300000);
+camera.position.fromArray(opening.position);
 // Use the spherical pose solver without registering its default orbit gestures.
 const controls = new OrbitControls(camera);
 controls.minDistance = 8;
 controls.maxDistance = 25000;
-controls.target.set(-150, 44, -170);
+controls.target.fromArray(opening.target);
 const sky = new Sky();
 sky.scale.setScalar(90000);
 scene.add(sky);
@@ -535,8 +535,8 @@ let walks: ReturnType<typeof guidedWalks>,
  forgetLocation: ReturnType<typeof locationControl> | undefined,
  located = false;
 let surface: ReturnType<typeof storyPicker>['surface'] | undefined;
-// The view last flown to; the viewer opens on the waterfront.
-let shown = 'lake';
+// The view last flown to; none until then, as the viewer opens on a view of its own.
+let shown = '';
 function goTo(name: string, v = views[name], fromLocation = false) {
  if (!fromLocation) forgetLocation?.();
  located = fromLocation;
@@ -930,11 +930,8 @@ const diagnostics = performancePanel(
    stop
   )
 );
-if (phone) {
- quality.value = 'low';
- quality.dispatchEvent(new Event('change'));
- window.addEventListener('city-photo', wake);
-}
+// Phones open on Balanced like a desktop; Battery Saver stays a choice in Settings.
+if (phone) window.addEventListener('city-photo', wake);
 const live = document.querySelector<HTMLInputElement>('#live-activity')!;
 let fleet: ReturnType<typeof import('./moving/trains').trains> | undefined,
  loadingTrains = false;
@@ -1116,6 +1113,7 @@ function animate(now: number) {
   request = 0;
   return;
  }
+ forgetLocation?.near(camera.position.distanceTo(controls.target) < 300);
  // Ambient motion needs fewer redraws than orbit, flight or a camera tour.
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
  const running = live.checked && layers.activity.visible;

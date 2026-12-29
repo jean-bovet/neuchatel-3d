@@ -4,14 +4,15 @@ export const touch = matchMedia('(pointer: coarse)').matches;
 export const feedbackIcon =
  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H12l-5 4v-4H4.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M7.5 9.5h9m-9 3.5h5.5"/></svg>';
 // The controls around the city. Everything else finds them by id.
+// The hidden #landmark list holds the named views and the current one; Places shows them.
 export function buildPage() {
  document.querySelector('#app')!.innerHTML =
   `<header class="panel"><p>${t('Switzerland · 46.99° N / 6.93° E')}</p><h1>Neuchâtel</h1></header>
 <div class="top-actions">
  <button id="season-toggle" aria-label="${t('Season')}" title="${t('Season')}">☀️</button>
  <button id="feedback" aria-label="${t('Send feedback')}" title="${t('Send feedback')}" aria-haspopup="dialog">${feedbackIcon}</button>
- <button id="photo" aria-label="${t('Photo and sharing')}" title="${t('Photo and sharing')}" aria-controls="photo-menu" aria-expanded="false">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.75H7l1.7-3h6.6l1.7 3h2.5a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9.5a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.15"/></svg>
+ <button id="photo" aria-label="${t('Share')}" title="${t('Share')}" aria-controls="photo-menu" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>
  </button>
  <div id="photo-menu" hidden><button id="capture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>${t('Save photo')}</span></button></div>
  <button id="settings" aria-label="${t('Settings')}" title="${t('Settings')}" aria-controls="settings-panel" aria-expanded="false">
@@ -19,9 +20,9 @@ export function buildPage() {
  </button>
 </div>
 <div id="restore-hint" role="status" hidden></div>
+<select id="landmark" hidden><option value=""></option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">${t('Railway station')}</option></select>
 <aside class="settings panel hidden" id="settings-panel"><div role="tablist" aria-label="${t('Settings')}">${['Scene', 'Graphics', 'Performance'].map((name, i) => `<button type="button" role="tab" id="tab-${name.toLowerCase()}" aria-controls="${i < 2 ? 'pane-' : ''}${name.toLowerCase()}" aria-selected="${!i}">${t(name)}</button>`).join('')}</div>
-<section id="pane-scene" role="tabpanel" aria-labelledby="tab-scene"><label>${t('Landmark')}<select id="landmark"><option value="">${t('Choose a place')}</option><option value="collegiale">Collégiale</option><option value="chateau">Château</option><option value="station">${t('Railway station')}</option></select></label>
-<label>${t('Season')}<select id="season"><option value="spring">${t('Spring')}</option><option value="summer" selected>${t('Summer')}</option><option value="autumn">${t('Autumn')}</option><option value="winter">${t('Winter')}</option></select></label>
+<section id="pane-scene" role="tabpanel" aria-labelledby="tab-scene"><label>${t('Season')}<select id="season"><option value="spring">${t('Spring')}</option><option value="summer" selected>${t('Summer')}</option><option value="autumn">${t('Autumn')}</option><option value="winter">${t('Winter')}</option></select></label>
 <label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label>
 <label>${t('Navigation')}<select id="navigation"><option value="orbit">${t('Map')}</option><option value="fly">${t('Free flight')}</option></select></label>
 <label>${t('Atmosphere')}<select id="weather"><option value="clear">${t('Clear')}</option><option value="haze">${t('Lake haze')}</option><option value="overcast">${t('Overcast')}</option></select></label>

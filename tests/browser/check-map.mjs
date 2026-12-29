@@ -26,6 +26,10 @@ try {
   await page.goto('http://127.0.0.1:4186/');
   await page.waitForSelector('#startup', {state: 'detached'});
   await rest();
+  // The gestures below are measured over the open water of the waterfront view.
+  await page.evaluate(() => neuchatel.goTo('lake'));
+  await page.waitForFunction(() => Math.abs(neuchatel.camera.position.z - 400) < 0.01);
+  await rest();
   const device = mobile ? 'phone' : 'desktop';
   for (const colorScheme of ['light', 'dark']) {
    await page.emulateMedia({colorScheme});

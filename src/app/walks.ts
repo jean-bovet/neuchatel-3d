@@ -1,4 +1,3 @@
-import {t} from './locale';
 import {labels, routes, stories, type Stop} from './stories';
 import './walks.css';
 
@@ -10,7 +9,6 @@ export function guidedWalks(views: object, menu: HTMLSelectElement) {
  panel.className = 'panel';
  panel.setAttribute('aria-label', labels.walks);
  document.querySelector('#app')!.append(panel);
- let active: Stop | undefined;
  function select(id: Stop) {
   menu.value = id;
   menu.dispatchEvent(new Event('change'));
@@ -22,21 +20,13 @@ export function guidedWalks(views: object, menu: HTMLSelectElement) {
   parent.append(b);
   return b;
  }
+ // The card shows only while a story is open: a tap on its façade or its view in Places opens it.
  function reset(open: boolean) {
-  panel.hidden = import.meta.env.PROD && !open;
+  panel.hidden = !open;
   panel.replaceChildren();
   panel.classList.toggle('open', open);
  }
- function collapse(focus = false) {
-  reset(false);
-  if (panel.hidden) return;
-  const b = button(active ? labels.resume : labels.walks, () => (active ? select(active) : showMenu()));
-  if (focus) b.focus();
- }
- function exit() {
-  active = undefined;
-  collapse(true);
- }
+ const collapse = () => reset(false);
  function heading(name: string) {
   reset(true);
   const h = document.createElement('h2');
@@ -45,16 +35,7 @@ export function guidedWalks(views: object, menu: HTMLSelectElement) {
   panel.append(h);
   h.focus();
  }
- function showMenu() {
-  heading(labels.walks);
-  const p = document.createElement('p');
-  p.textContent = labels.tip;
-  panel.append(p);
-  walks.forEach((walk, i) => button((i ? labels.schools : t('Old town')) + ' · ' + walk.length, () => select(walk[0])));
-  button(labels.exit, exit);
- }
  function show(id: Stop) {
-  active = id;
   const walk = walks.find(route => route.includes(id))!,
    i = walk.indexOf(id);
   const {name, text, source} = stories[id];
@@ -84,13 +65,12 @@ export function guidedWalks(views: object, menu: HTMLSelectElement) {
   arrow('→', labels.next, i + 1);
   const actions = document.createElement('span');
   row.append(actions);
-  button(labels.explore, () => collapse(true), actions);
-  button(labels.exit, exit, actions);
+  button(labels.exit, collapse, actions);
  }
  panel.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && panel.classList.contains('open')) exit();
+  if (e.key === 'Escape') collapse();
  });
- collapse();
+ panel.hidden = true;
  return {
   stops,
   show,
@@ -100,6 +80,6 @@ export function guidedWalks(views: object, menu: HTMLSelectElement) {
    else collapse();
    return !!stop;
   },
-  pause: () => collapse()
+  pause: collapse
  };
 }

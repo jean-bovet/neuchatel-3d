@@ -42,7 +42,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Schweiz · 46,99° N / 6,93° O',
   'Svizzera · 46,99° N / 6,93° E'
  ],
- 'Photo and sharing': ['Photo et partage', 'Foto und Teilen', 'Foto e condivisione'],
+ Share: ['Partager', 'Teilen', 'Condividi'],
  'Save photo': ['Enregistrer la photo', 'Foto speichern', 'Salva foto'],
  Settings: ['Réglages', 'Einstellungen', 'Impostazioni'],
  Scene: ['Scène', 'Szene', 'Scena'],
@@ -85,8 +85,6 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  Winter: ['Hiver', 'Winter', 'Inverno'],
  Date: ['Date', 'Datum', 'Data'],
  'Swiss date': ['Date en Suisse', 'Datum in der Schweiz', 'Data in Svizzera'],
- Landmark: ['Lieu', 'Ort', 'Luogo'],
- 'Choose a place': ['Choisir un lieu', 'Ort wählen', 'Scegli un luogo'],
  'Railway station': ['Gare', 'Bahnhof', 'Stazione'],
  '© OpenStreetMap contributors': [
   '© contributeurs d’OpenStreetMap',

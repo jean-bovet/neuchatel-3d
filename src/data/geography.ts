@@ -1,6 +1,8 @@
 import {cityJson} from './cityData';
 import {graded, hasWall, indexGrades} from '../ground/streetGrades';
+import {besideTrack, trackFacet, trackSquare} from '../ground/chansonsTrack';
 import {seyonGrades} from '../roads/seyon';
+import {tunnelsBench} from '../ground/tunnelsBench';
 import {annexBed, channelBed, channelInset} from '../places/serrieresGrade';
 export const ORIGIN = [2561200, 1204500, 429] as const;
 export interface Geography {
@@ -16,7 +18,7 @@ export interface Geography {
 }
 export const districtNames = ['roulant', 'serrieres', 'vauseyon', 'bellevaux'];
 type Area = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth'>;
-const toEdge = (t: Area, x: number, z: number) =>
+export const toEdge = (t: Area, x: number, z: number) =>
  Math.min(x - t.minX, t.minX + t.width - x, z - t.minZ, t.minZ + t.depth - z);
 export function inside(t: Area, x: number, z: number, margin = 0) {
  return toEdge(t, x, z) > margin;
@@ -40,6 +42,7 @@ export async function loadDistricts(
    });
    // After the blend into the outer grid, which is what dug the forecourt.
    if (name === 'serrieres') annexBed(tile);
+   if (name === 'vauseyon') tunnelsBench(tile, g.roads);
    return {...tile, name};
   })
  );
@@ -99,7 +102,10 @@ export function outerHeight(g: Geography, x: number, z: number, rendered: boolea
  const at = (d: number) => {
   const u = across ? x + d : x,
    v = across ? z : z + d;
-  return graded(u, v, sampleGrid(g.terrain, u, v, rendered));
+  const h = trackSquare(u, v)
+   ? trackFacet(u, v, (x, z) => sampleGrid(g.terrain, x, z, rendered))
+   : sampleGrid(g.terrain, u, v, rendered);
+  return besideTrack(u, v) ? h : graded(u, v, h);
  };
  if (across && (z - 10) % 20) return at(0);
  const u = across ? 0 : 1,

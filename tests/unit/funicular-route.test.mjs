@@ -132,6 +132,16 @@ test('the ground stays under the rails, and roads pass under the viaducts', asyn
      assert.ok(over < 3.8, `the track floats ${over.toFixed(2)} m up at ${d} m`);
    }
   }
+  // The bank carries the track up to the abutment at 88 m, then falls before the
+  // footway of Vy-d'Etra, 94 to 96 m from the portal.
+  for (const d of [80, 82, 84, 86, 88]) {
+   const {x, y, z} = place(d);
+   assert.ok(y - height(x, z) < 1.2, `the bank is ${(y - height(x, z)).toFixed(2)} m under the rail at ${d} m`);
+  }
+  for (const d of [94, 95, 96]) {
+   const {x, z} = place(d);
+   assert.ok(height(x, z) < 95.8, `the bank covers the footway at ${d} m: ${height(x, z).toFixed(2)} m`);
+  }
   // The deck is 0.95 m deep under the rail head. Distances from the portal.
   for (const [name, x, z, least] of [
    ["Vy-d'Etra", 2414.9, -2113, 3],

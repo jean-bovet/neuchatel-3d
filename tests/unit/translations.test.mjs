@@ -41,7 +41,7 @@ test('every text the code asks for has an entry', () => {
   for (const [, quote, key] of code.matchAll(/\bt\(\s*(['"])((?:\\.|(?!\1).)*)\1\s*\)/g))
    asked.add(key.replaceAll('\\' + quote, quote));
  }
- assert.ok(asked.size > 100, 'only ' + asked.size + ' texts found in the code');
+ assert.ok(asked.size > 90, 'only ' + asked.size + ' texts found in the code');
  assert.deepEqual(
   [...asked].filter(key => !(key in messages)),
   [],

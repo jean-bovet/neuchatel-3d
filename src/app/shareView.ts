@@ -67,7 +67,7 @@ export function shareView(snapshot: () => Snapshot, street: () => string | undef
   manual.hidden = true;
   icon(copy, 'copy');
  }
- // The menu under the camera button. Copy link leaves it open to show the result.
+ // The menu under the share button. Copy link leaves it open to show the result.
  function show(open: boolean) {
   menu.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));

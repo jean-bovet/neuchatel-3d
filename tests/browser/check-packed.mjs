@@ -458,7 +458,7 @@ try {
    await page.keyboard.press('h');
    assert.ok(await page.isHidden('#photo'));
    await page.keyboard.press('h');
-   assert.ok(await page.getByRole('button', {name: 'Photo and sharing'}).isVisible());
+   assert.ok(await page.getByRole('button', {name: 'Share', exact: true}).isVisible());
    assert.ok(await page.isHidden('#capture'));
    await page.click('#photo');
    assert.ok(await page.getByRole('button', {name: 'Save photo'}).isVisible());
@@ -691,7 +691,7 @@ try {
  );
  await recovery.goto('http://127.0.0.1:4178/');
  await recovery.waitForSelector('#startup', {state: 'detached'});
- assert.equal(await recovery.inputValue('#quality'), 'low');
+ assert.equal(await recovery.inputValue('#quality'), 'balanced');
  assert.ok(phoneAssets.some(path => /\/ground-.*\.pack$/.test(path)));
  assert.ok(phoneAssets.some(path => /\/ground-.*\.bin$/.test(path)));
  await recovery.waitForLoadState('networkidle');
@@ -711,9 +711,10 @@ try {
  assert.deepEqual(await recovery.evaluate(lakeDepths), [12, 2097152, 28, 203], 'Fallback retains surveyed depths');
  assert.equal(await recovery.evaluate(() => neuchatel.layers.buildings.userData.count), cases[0][0]);
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
- // Advance one frame to Port, halfway through the four legs by waypoint.
+ // Advance one frame to Port, three of the five legs from the phone's opening view by waypoint.
  const path = new CatmullRomCurve3(
   [
+   [27, 50, 278],
    [80, 20, 400],
    [353, 130, 76],
    [950, 150, 460],
@@ -721,7 +722,7 @@ try {
   ].map(p => new Vector3(...p)),
   true
  );
- const portTime = (120000 * path.getLengths(200)[100]) / path.getLength();
+ const portTime = (120000 * path.getLengths(200)[120]) / path.getLength();
  const port = await recovery.evaluate(async elapsed => {
   const raf = window.requestAnimationFrame;
   const start = performance.now();
@@ -731,7 +732,7 @@ try {
   window.requestAnimationFrame = raf;
   return [neuchatel.camera.position.toArray(), neuchatel.controls.target.toArray()];
  }, portTime);
- assert.ok(new Vector3(...port[0]).distanceTo(path.points[2]) < 1);
+ assert.ok(new Vector3(...port[0]).distanceTo(path.points[3]) < 1);
  assert.ok(new Vector3(...port[1]).distanceTo(new Vector3(300, 15, -40)) < 1);
  await recovery.evaluate(() => document.querySelector('#tour').click());
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));

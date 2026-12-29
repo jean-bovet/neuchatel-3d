@@ -117,7 +117,8 @@ export function locationControl(
  let sensor: AbortController | undefined, latest: Aim | undefined;
  let pending: (() => void) | undefined;
  let busy = false,
-  active = false;
+  active = false,
+  close = false;
  function show(state?: LocationState | 'street' | 'raised' | 'upright' | 'manual' | 'motion' | 'empty') {
   clearTimeout(timer);
   busy = state === 'locating' || state === 'upright';
@@ -130,6 +131,7 @@ export function locationControl(
   look.setAttribute('aria-busy', String(busy && !!selected));
   look.setAttribute('aria-pressed', String(active && !!selected));
   look.classList.toggle('suggested', !!offered && !state);
+  look.hidden = !(close || offered || selected);
   status.classList.toggle('hidden', !state);
   status.textContent = state ? text(state) : '';
   if (state && !busy && !active)
@@ -239,6 +241,13 @@ export function locationControl(
    offered = spot;
    show();
   },
-  offered: () => offered
+  offered: () => offered,
+  // Looking around needs a street in view: the button shows only close to the ground,
+  // at a place that offers it, or while it is on.
+  near(value: boolean) {
+   if (close === value) return;
+   close = value;
+   look.hidden = !(close || offered || selected);
+  }
  });
 }

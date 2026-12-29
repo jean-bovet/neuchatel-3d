@@ -1,6 +1,6 @@
 import type {CameraGround} from '../ground/cameraGround';
-import {inside, type Geography} from '../data/geography';
-import {hiddenTunnel, rimHeight} from './rail';
+import {inside, toEdge, type Geography} from '../data/geography';
+import {hiddenTunnel, muletsDeck, rimHeight} from './rail';
 import {roadOffsets} from '../ground/terrain';
 import {Pavements} from './pavements';
 import {citySteps} from './citySteps';
@@ -17,6 +17,8 @@ import {passRibbon} from './monruzPass';
 import {slipApproach} from './monruzSlip';
 import {rampApproach} from './champCocoRamps';
 import {vauseyonApproach} from './vauseyon';
+import {easeVauseyon} from './vauseyonJoins';
+import {landing, landingWalk} from './suchiezSteps';
 import {roulantApproach} from './portRoulant';
 import {ouestApproach} from './tunnelOuest';
 import {nidApproach} from './nidRamp';
@@ -55,6 +57,16 @@ function tunnelApproach(road: Road) {
  for (const trim of approaches) road = trim(road);
  return road;
 }
+
+// Surveyed roads that step down 16 to 22 cm onto a painted sheet, clear of any
+// junction, with the southern limit of the easing. The south end of Chemin de
+// Bel-Air (33487161) meets the sheet inside a junction, eased in `joins`.
+const sheetJoins = new Map([
+ [35536365, Infinity], // Rue de Pain-Blanc
+ [35567627, Infinity], // Chemin de Chantemerle
+ [35966961, Infinity], // East of Bellevaux
+ [33487161, -980]
+]);
 
 type Arm = {angle: number; way: Way; at: number; dir: number};
 type Way = {
@@ -105,6 +117,9 @@ function sample(w: Way, d: number): Point {
  // At the edge of a surveyed run fade back to the existing grade.
  const rim = profile && i < profile.length ? profile[i - 1] + t * (profile[i] - profile[i - 1]) : undefined;
  const taper = profile && i === profile.length ? 1 - t : undefined;
+ // The south approach to the Mulets bridge falls evenly over its last 25 m,
+ // within 6 cm of the survey. Before that the ground stands higher.
+ const lip = w.road.id === 32479115 && x < 1915 ? muletsDeck - 0.0614 * (x - 1895.89) : undefined;
  return {
   x,
   z: lerp(points, 1),
@@ -112,10 +127,34 @@ function sample(w: Way, d: number): Point {
   nz: lerp(offset, 1),
   d,
   deck,
-  rim: taper ? profile![i - 1] : rim,
-  taper
+  rim: lip ?? (taper ? profile![i - 1] : rim),
+  taper,
+  // Every point holds the same fields from the start: the loops below read
+  // them by the hundred thousand, and mixed objects make each read slower.
+  level: undefined,
+  ease: undefined,
+  left: undefined,
+  right: undefined
  };
 }
+
+// The painted sheets lie 1.8 cm above their ground, the network 11.5 or 18 cm.
+// These streets start 3 cm above it where they leave the sheet, with their
+// kerbs level with its own, and climb to the height of the network over 8 m.
+const joins: Record<string, number[]> = {
+ roulant: [40705398, 30573024, 44680234, 44680235, 1593990708, 374018698],
+ serrieres: [157637741, 157637743, 158080365, 35535518],
+ bellevaux: [33487161, 39727171, 1589223028]
+};
+// Rue des Battieux is the network's own again above the Tivoli bridge. The
+// join of Rue des Troncs in Peseux, on the far side of the sheet, stays as it is.
+// At Bellevaux only the junction of Bel-Air with the west end of the avenue is
+// eased here: the avenue's other joins stay as they are.
+const apart = (id: number, p: Point) =>
+ (id === 157637741 && p.z > 800) ||
+ (id === 157637743 && p.x < -2100) ||
+ (id === 33487161 && p.z <= -980) ||
+ (id === 39727171 && p.x > 1330);
 
 function side(p: Point, s: number): Point {
  return {
@@ -126,7 +165,11 @@ function side(p: Point, s: number): Point {
   d: p.d,
   deck: p.deck,
   rim: p.rim,
-  taper: p.taper
+  taper: p.taper,
+  level: undefined,
+  ease: p.ease,
+  left: undefined,
+  right: undefined
  };
 }
 
@@ -235,20 +278,50 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  const y = (x: number, z: number, deck = 0) => {
   const h = ground.height(x, z);
   if (deck) return h + (47.7 - h) * deck + 0.115;
-  // The oblique south kerb still crosses the cut 11 m from the span centre.
-  return (Math.abs(x - 1895) < 12 && Math.abs(z + 1331) < 14 ? Math.max(h, rimHeight(x, z, h)) : h) + 0.115;
+  // The oblique kerbs still cross the cut there. Up to 3.3 m from the track their
+  // faces hang above it. Farther out they reach down to the bank.
+  const over = Math.abs(x - 1895) < 12 && Math.abs(0.364 * (x - 1895.08) + 0.931 * (z + 1330.52)) < 3.3;
+  return (over ? Math.max(h, rimHeight(x, z, h)) : h) + 0.115;
  };
  // The shoulder, crown, asphalt and kerbs all meet at the same three points
  // of a cross-section. Look each one up once and share it between them.
- const level = (p: Point) => (p.level ??= y(p.x, p.z));
+ const level = (p: Point) => (p.level ??= y(p.x, p.z) - 0.115 * (p.ease ?? 0));
+ // Few streets ease onto a sheet. Find theirs once, not at every point of the city.
+ const eased = new Map(g.districts?.flatMap(t => (joins[t.name] ?? []).map(id => [id, t] as const)));
+ const station = (w: Way, d: number) => {
+  const p = sample(w, d),
+   t = eased.get(w.road.id!);
+  if (t && !apart(w.road.id!, p)) {
+   // The drive beside Rue de Tivoli takes 4 m: the ground outside comes closer to it.
+   const run = w.road.id === 1593990708 ? 4 : 8;
+   p.ease = Math.max(0, Math.min(1, (toEdge(t, p.x, p.z) - 3) / run + 1));
+   if (p.rim !== undefined) p.rim -= 0.115 * p.ease;
+  }
+  // The network takes Rue des Battieux over from the Serrières sheet at z 825.
+  // There the sheet follows its ground, 10 cm under the surveyed heights.
+  if (w.road.id === 157637741 && p.z >= 824.9 && p.z < 833) {
+   p.ease = Math.min(0.95, (833 - p.z) / 8);
+   if (p.rim !== undefined) p.rim += (ground.height(p.x, p.z) - 0.115 - p.rim) * p.ease;
+  }
+  return p;
+ };
  const flank = (p: Point, s: number) => (s > 0 ? (p.left ??= side(p, 1)) : (p.right ??= side(p, -1)));
  const surface = (p: Point) => {
   const h = p.deck ? y(p.x, p.z, p.deck) : level(p);
   return p.rim === undefined ? h : h + Math.max(0, p.rim + 0.115 - h) * (p.taper ?? 1);
  };
+ // A sheet follows its ground, a little below the survey. Let a surveyed road
+ // come down to that ground with the easing.
+ const settle = (w: Way, p: Point) => {
+  if (!p.ease || p.rim === undefined || !sheetJoins.has(w.road.id!)) return p;
+  // Bel-Air south crosses the edge at a slant: its north side arrives earlier.
+  const south = w.road.id === 33487161 && p.z > -980;
+  p.rim -= Math.max(0, surface(p) - level(p)) * Math.min(1, p.ease * (south ? 1.3 : 1));
+  return p;
+ };
  function vertex(p: Point, stripe = 0, lift = 0) {
   const i = positions.length / 3;
-  positions.push(p.x, surface(p) + lift - 0.035 * (p.ease ?? 0), p.z);
+  positions.push(p.x, surface(p) + lift - (lift - 0.03) * (p.ease ?? 0), p.z);
   colors.push(0.122, 0.13, 0.125);
   edges.push(stripe, p.d);
   return i;
@@ -258,7 +331,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  const banks: number[][] = [];
  let previous: number[] = [];
  function curb(p: Point, width: number, join?: boolean) {
-  const rise = 0.018 + 0.102 * crossingRamp(p.x, p.z);
+  // Lower the kerb to the asphalt where it narrows to nothing.
+  const rise = 0.018 + 0.102 * Math.min(crossingRamp(p.x, p.z), 4 * width - 0.4);
   // The island on Place de la Fontaine is too small for two pavements.
   if (Math.hypot(p.x + 2969.3, p.z - 354.9) < 5.6) width = 0.4;
   const scale = width / (Math.hypot(p.nx, p.nz) || 1);
@@ -280,18 +354,21 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const end = Math.max(0, Math.min(w.dist.at(-1)!, at + dir * length));
   w.cuts[s * dir > 0 ? 1 : 0].push([Math.min(at, end), Math.max(at, end)]);
   w.breaks.add(end);
-  return side(sample(w, end), s * dir);
+  return settle(w, side(station(w, end), s * dir));
  }
  // Sort the arms around a shared node. Each adjacent pair contributes
  // one rounded corner, never a strip of pavement across the junction.
  for (const [key, arms] of nodes) {
   if (!arms.length) continue;
   const first = arms[0],
-   center = sample(first.way, first.at);
+   center = settle(first.way, station(first.way, first.at));
   if (excluded(first.way.road, center.x, center.z)) continue;
   // The Stand footpath continues straight from the end of the service
   // lane. A junction setback here leaves 1.7 m of grass between them.
   if (arms.length === 1 && first.way.road.id === 1589182577 && first.at === 0) continue;
+  // The steps below the garden wall run along the edge of the yard of
+  // Belleroche. A setback of half its width would swallow them.
+  if (arms.length === 1 && first.way.road.id === 386334777) continue;
   radii.set(key, Math.max(...arms.map(a => a.way.width)));
   if (arms.length < 2 || (arms.length === 2 && arms[0].way === arms[1].way)) continue;
   // A portal split on a bend is still one street. Use the same mitre on
@@ -304,9 +381,13 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    exit = arms.some(a => a.way.road.id === 39438443),
    pair = lac ? arms.filter(a => a.way.walk && a.way.road.id !== 1485281220 && !(exit && a.dir === 1 && a.at)) : arms,
    through = lac && pair.length === 2;
+  // Rue des Tunnels (39267344, 1312964410) bends by a degree between its two
+  // halves above the A5, and Rue du Suchiez (43967213, 1333517363) by 14° below its steps.
+  const bend = (key === '-1434.05,184.94' || key === '-1852.43,62.53') && arms.length === 2;
   if (
    ledge ||
    through ||
+   bend ||
    (arms.length === 2 &&
     arms.some(a => a.way.road.tunnel === 'yes') &&
     first.way.width === arms[1].way.width &&
@@ -323,6 +404,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    });
    if (arms.length === 2) continue;
   }
+  // Chemin Henri-Spinner has no pavement, but SWISSIMAGE shows its mouth on
+  // Chemin de Maujobia about 10 m wide. Round both corners of the pavement
+  // into it, and leave the one opposite whole.
+  const mouth = key === '-1370.77,-282.69',
+   raised = mouth ? 0.05 : 0;
   arms.sort((a, b) => a.angle - b.angle);
   if (arms.filter(a => a.way.road.kind !== 'service').length > 2) for (const {way, at} of arms) way.gaps.push(at);
   for (let i = 0; i < arms.length; i++) {
@@ -333,8 +419,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    const sin = Math.max(0.15, Math.sin(angle)),
     cos = Math.cos(angle);
    const setback = (u: Arm, v: Arm) => Math.min(10, Math.max(0, (v.way.width + u.way.width * cos) / sin));
-   if (!a.way.walk && !b.way.walk) continue;
-   const run = a.way.walk && b.way.walk ? Math.min(2.8, Math.max(0, (Math.PI - angle) * 1.7)) : 0;
+   if ((!a.way.walk && !b.way.walk) || (mouth && angle > 3.05)) continue;
+   const corner = mouth || (a.way.walk && b.way.walk);
+   const run = corner ? Math.min(2.8, Math.max(0, (Math.PI - angle) * 1.7)) : 0;
    const ta = setback(a, b),
     tb = setback(b, a);
    const start = cut(a, 1, ta + run),
@@ -345,11 +432,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     [a, b].some(arm => arm.way.road.id === 39727171)
    )
     continue;
-   if (!a.way.walk || !b.way.walk || angle < 0.45 || angle > 3.05) continue;
+   if (!corner || angle < 0.45 || angle > 3.05) continue;
    const cx = center.x + Math.cos(a.angle) * ta - Math.sin(a.angle) * a.way.width;
    const cz = center.z + Math.sin(a.angle) * ta + Math.cos(a.angle) * a.way.width;
    if (Math.hypot(start.x - cx, start.z - cz) > 5 || Math.hypot(end.x - cx, end.z - cz) > 5) continue;
-   const origin = vertex(center);
+   const origin = vertex(center, 0, raised);
    paving.breakPath();
    let prev = start,
     along = 0;
@@ -362,10 +449,18 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     // Carry the surveyed floor through the corner fan as well as its kerb.
     const rim =
      start.rim !== undefined || end.rim !== undefined ? u * surface(start) + t * surface(end) - 0.115 : undefined;
-    const p = {x, z, nx: u * start.nx + t * end.nx, nz: u * start.nz + t * end.nz, d: along, rim};
-    const k = vertex(p);
+    const p = {
+     x,
+     z,
+     nx: u * start.nx + t * end.nx,
+     nz: u * start.nz + t * end.nz,
+     d: along,
+     rim,
+     ease: u * (start.ease ?? 0) + t * (end.ease ?? 0)
+    };
+    const k = vertex(p, 0, raised);
     if (j) indices.push(origin, k, k - 1);
-    curb(p, u * a.way.walk + t * b.way.walk);
+    curb(p, Math.max(0.1, u * a.way.walk + t * b.way.walk));
     prev = p;
    }
   }
@@ -385,6 +480,28 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    breaks.add(mouth);
    w.cuts[1].push([mouth, dist.at(-1)!]);
   }
+  // Nor across Passage du Temple, over the first 6 m of Rue Guillaume-Farel.
+  if (road.id === 32795606) {
+   breaks.add(6);
+   w.cuts[1].push([0, 6]);
+  }
+  // Rue Martenet has no pavement at the foot of the wall under Chemin-Vieux.
+  if (road.id === 44680235) {
+   breaks.add(222);
+   w.cuts[0].push([222, dist.at(-1)!]);
+  }
+  // Where the wall ends the two streets run together without one.
+  if (road.id === 44680234) w.cuts[1].push([282, dist.at(-1)!]);
+  // The yard of Belleroche is open to the lane on the ledge.
+  if (road.id === 386334777) {
+   breaks.add(2.8);
+   for (const cuts of w.cuts) cuts.push([2.8, dist.at(-1)!]);
+  }
+  const steps = road.id === 1333517363;
+  if (steps) for (const [d] of landing) breaks.add(d);
+  // The bank above Maujobia creases between two sections here.
+  if (road.id === 44680663) breaks.add(321);
+  if (road.id === 157637741) breaks.add(366.7);
   const inLane = (d: number) => !!w.lanes?.some(([a, b]) => d > a && d < b);
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
@@ -421,13 +538,12 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   // Follow the toe of the Stand bank as it turns into the service lane.
   if (road.id === 51870994) for (let d = 1; d <= 15; d++) breaks.add(dist.at(-1)! - d);
   const bank = sampleBridgeBank(road.id!, dist.at(-1)!, breaks);
-  const samples = [...breaks].sort((a, b) => a - b).map(d => sample(w, d));
-  // Rue de l'Evole leaves the Port-Roulant sheet, which lies 1.8 cm above the
-  // ground. Start the asphalt 3 cm above it and the kerbs level with those of
-  // the sheet, and climb to the height of the network over 8 m.
-  if (road.id === 40705398)
+  const samples = [...breaks].sort((a, b) => a - b).map(d => station(w, d));
+  const south = sheetJoins.get(road.id!);
+  if (south !== undefined && road.rim?.length === road.points.length)
    for (const p of samples) {
-    const ease = Math.min(1, (-1205 - p.x) / 8);
+    if (p.z > south) continue;
+    const ease = Math.min(1, Math.max(...(g.districts ?? []).map(t => (toEdge(t, p.x, p.z) + 5) / 8)));
     if (ease > 0)
      for (const q of [p, flank(p, 1), flank(p, -1)]) {
       q.level = level(q) - 0.115 * ease;
@@ -435,6 +551,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
       q.ease = ease;
      }
    }
+  easeVauseyon(road.id!, samples, flank, surface, ground, w.cuts);
   // Across the fork the wider approach meets a straight, raised section
   // without a crown. Extend that same line to both edges of the approach.
   if (road.id === 51870994 && ways.has(36914255)) {
@@ -467,7 +584,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     // A lane has no kerb to take that rise.
     const rise = inLane(p.d) ? 0 : 0.2;
     if (edge <= p.rim + rise) continue;
-    p.rim = Math.min(edge - rise, surface(p) - 0.115 + 0.8, p.rim + 1.5);
+    const held = Math.min(edge - rise, surface(p) - 0.115 + 0.8, p.rim + 1.5);
+    // The centre comes down to the ground again where a painted sheet starts.
+    // Chemin de la Papeterie lets go sooner: its downhill edge stood 26 cm over the corner.
+    const ease = Math.min(1, (p.ease ?? 0) * (road.id === 158080365 ? 2 : 1));
+    p.rim = south === undefined ? held + (p.rim - held) * ease : held;
    }
    // Limit the added height from both approaches. Preserve survey
    // grades where the road itself is steeper than this transition.
@@ -479,8 +600,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
       p.rim = Math.max(base[i]!, Math.min(p.rim, q.rim + 0.16 * Math.abs(p.d - q.d)));
     }
    for (const p of samples) if (p.left) p.left.rim = p.right!.rim = p.rim;
+   for (const p of samples) if (p.ease) for (const q of [p, flank(p, 1), flank(p, -1)]) settle(w, q);
   }
-  const middle = ridge || (w.width > 2.1 && !(undividedEast.has(road.id!) && noWalkEast.has(road.id!)));
+  // The lane 86914149 needs its centre to meet the crown of Chemin des Ravières.
+  const middle =
+   ridge || road.id === 86914149 || (w.width > 2.1 && !(undividedEast.has(road.id!) && noWalkEast.has(road.id!)));
   const usable = (p: Point, q: Point) => q.d - p.d > 0.01 && !excluded(road, (p.x + q.x) / 2, (p.z + q.z) / 2);
   // On planar ground the side vertices already describe the crown.
   // Share each row across both spans so transitions never leave a crack.
@@ -489,6 +613,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    middle &&
    (w.paint ||
     ridge ||
+    road.id === 374364465 || // Avenue Fornachon has no paint but keeps its centre.
     (road.id === 32904657 && Math.abs(p.x - 742) < 11) ||
     Math.abs(level(p) - (level(flank(p, 1)) + level(flank(p, -1))) / 2) > 0.015);
   let last = -1,
@@ -498,6 +623,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   for (let i = 1; i < samples.length; i++) {
    const p = samples[i - 1],
     q = samples[i];
+   // The ground dips between Avenue de Bellevaux and the south end of Bel-Air.
+   const dip = road.id === 39727171 && !!(p.ease || q.ease);
    if (!usable(p, q)) {
     last = bankRow = -1;
     continue;
@@ -519,14 +646,28 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     (road.id === 49508397 && Math.abs(p.x - 557) < 10) ||
     (road.id === 32148543 && Math.abs(p.x + 713) < 8) ||
     (road.id === 1315428528 && Math.abs(p.x + 682) < 9) ||
-    (road.id === 35479273 && Math.abs(p.x - 1070) < 9)
+    (road.id === 35479273 && Math.abs(p.x - 1070) < 9) ||
+    // Rue Martenet beside the end of Chemin-Vieux, which stands 0.4 m higher.
+    (road.id === 44680235 && p.x > -1592) ||
+    dip
    ) {
-    const row = (p: Point) => {
+    // The first row on Rue Martenet meets the plain section before it without a gap.
+    const row = (p: Point, plain = false) => {
      const first = positions.length / 3;
-     for (let j = 7; j >= -7; j--) vertex(side(p, j / 7), paint ? -10 + (w.width * j) / 7 : 0, hillside ? lift : 0);
+     for (let j = 7; j >= -7; j--) {
+      const q = side(p, j / 7),
+       t = Math.abs(j) / 7;
+      if (plain || dip) {
+       const chord = surface(p) * (1 - t) + surface(flank(p, j)) * t;
+       // Straight across, then along the ground as the avenue comes down to it.
+       q.level = plain ? chord : chord + (level(q) - chord) * (p.ease ?? 0);
+       q.rim = undefined;
+      }
+      vertex(q, paint ? -10 + (w.width * j) / 7 : 0, hillside ? lift : 0);
+     }
      return first;
     };
-    const a = bankRow < 0 || painted !== paint ? row(p) : bankRow,
+    const a = bankRow < 0 || painted !== paint ? row(p, road.id === 44680235) : bankRow,
      b = row(q);
     for (let j = 0; j < 14; j++) indices.push(a + j, b + j, a + j + 1, b + j, b + j + 1, a + j + 1);
     bankRow = b;
@@ -584,8 +725,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      const edge = (p: Point) => {
       const a = flank(p, s),
        h = surface(a),
-       drop = falaisesSlab(a.x, a.z) ? 0 : h - ground.height(a.x, a.z);
-      return [a.x, a.z, h, a.d, a.nx / w.width, a.nz / w.width, drop];
+       drop = falaisesSlab(a.x, a.z) ? 0 : h - ground.height(a.x, a.z),
+       // The cap of the wall under Chemin-Vieux keeps its full width where the lane narrows.
+       full = road.id === 44680234 ? Math.hypot(a.nx, a.nz) : w.width;
+      return [a.x, a.z, h, a.d, a.nx / full, a.nz / full, drop];
      };
      const a = edge(p),
       b = edge(q);
@@ -594,8 +737,15 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      connected = false;
      continue;
     }
-    if (!connected) curb(flank(p, s), w.walk, false);
-    curb(flank(q, s), w.walk, true);
+    const walk = (p: Point) => (steps && s > 0 ? landingWalk(p.d) : w.walk);
+    if (!connected) {
+     // The pavement starts at kerb width beside the Maujobia lane (1154058125)
+     // so its square end does not stand on the asphalt.
+     const a = flank(p, s),
+      atLane = Math.abs(a.x + 1300.8) + Math.abs(a.z + 324.81) < 0.1;
+     curb(a, atLane ? 0.24 : walk(p), false);
+    }
+    curb(flank(q, s), walk(q), true);
     connected = true;
    }
   }

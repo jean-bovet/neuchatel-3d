@@ -6,7 +6,10 @@ import {falaisesGround, falaisesPatch} from '../roads/falaisesPassage';
 import {saarsBank} from '../roads/saarsPass';
 import {favargeWall} from '../roads/favargeWall';
 import {cadolles} from '../roads/cadolles';
+import {acaciasRamp} from '../roads/acaciasRamp';
 import {evoleSteps} from '../roads/evoleSteps';
+import {berthoudesWall} from '../roads/berthoudesWall';
+import {vauseyonHollow} from './vauseyonHollow';
 
 // Squares where a graded cut is narrower than the 2.9 m grid can show, at
 // a third of it instead: the underpass of Passage des Deurres. Every point of
@@ -17,7 +20,7 @@ import {evoleSteps} from '../roads/evoleSteps';
 // the squares at the top of Chemin de la Favarge the wall beside it and the
 // mouth of its service road. Those are drawn one by one, like an insert.
 type Shape = (x: number, z: number, h: number, level: (x: number, z: number) => number) => number;
-const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolean})[] = [
+const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolean; shared?: RoadCut['shared']})[] = [
  // Rue du Stand: the service lane runs above the street. The 2.9 m grid
  // spreads the bank onto the lane. Keep the surveyed centre level across
  // the lane and let the bank start beyond its 1.7 m half-width.
@@ -42,6 +45,25 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
  // the uphill loop from the forest track. Keep both edges supported.
  {way: 1587665878, minX: -2770, minZ: -10, width: 60, depth: 20, columns: 64, rows: 22, open: false},
  {way: 334752473, minX: -2630, minZ: -50, width: 40, depth: 20, columns: 43, rows: 22, open: false},
+ // The yard below it (35474168) starts at the edge of the model, where a grade
+ // cannot reach. Carry the surveyed rise and cross slope on from its first
+ // stop: metres along the yard, east, and across it, south. The square to the
+ // north holds the street above and stays as it is.
+ {
+  way: 35474168,
+  minX: -2990,
+  minZ: 50,
+  width: 20,
+  depth: 20,
+  columns: 57,
+  rows: 22,
+  open: false,
+  shape(x, z, h) {
+   const along = 0.952 * (x + 2983.39) + 0.307 * (z - 53.48),
+    across = 0.952 * (z - 53.48) - 0.307 * (x + 2983.39);
+   return h + unit(-along) * unit((6.4 - Math.abs(across)) / 3.4) * (148.7 - along * (0.1 - 0.01 * across) - h);
+  }
+ },
  // The path below Route de Neuchâtel follows a surveyed bench, 1 to 3 m from
  // the edge of the road. The 2.9 m grid tilts the path with the bank between
  // them. Keep the road's level to the edge of its asphalt, then let the bank
@@ -67,7 +89,28 @@ const narrow: (typeof falaisesPatch & {way: number; shape?: Shape; open?: boolea
   }
  },
  cadolles,
+ acaciasRamp,
  evoleSteps,
+ ...berthoudesWall,
+ vauseyonHollow,
+ // East of the second garage by Rue des Berthoudes a terrace stands level at
+ // 59.7 m up to a wall 1 m from the footway below. The 2.9 m grid slopes from
+ // the garage to the footway instead. Metres down from the street and west.
+ {
+  way: 1590066079,
+  minX: 2730,
+  minZ: -2030,
+  width: 40,
+  depth: 20,
+  columns: 43,
+  rows: 22,
+  open: false,
+  shape(x, z, h) {
+   const down = 0.524 * (x - 2725.55) + 0.852 * (z + 2038.35),
+    west = 0.524 * (z + 2038.35) - 0.852 * (x - 2725.55);
+   return h + Math.max(0, 59.7 - h) * unit((27 - down) / 0.9) * unit(-7.3 - west) * unit((z + 2030) / 3);
+  }
+ },
  {way: 58442143, minX: -2270, minZ: 510, width: 40, depth: 40, columns: 43, rows: 43},
  {way: 1150911147, ...falaisesPatch, shape: falaisesGround}
 ];
@@ -98,7 +141,7 @@ export function groundCuts(g: Geography): RoadCut[] {
    ...t,
    open: t.open ?? true,
    grade: (x: number, z: number) => {
-    if (!inside(t, x, z)) return outerHeight(g, x, z, true);
+    if (!inside(t, x, z) && !t.shared?.(x, z)) return outerHeight(g, x, z, true);
     const level = (x: number, z: number) => graded(x, z, sampleGrid(g.terrain, x, z, true));
     return t.shape ? t.shape(x, z, level(x, z), level) : level(x, z);
    }
@@ -109,7 +152,19 @@ export function groundCuts(g: Geography): RoadCut[] {
   // of the fitted approaches. The other inserts were fitted without them.
   ...roadCuts.map(c =>
    c.minX === 1070
-    ? {...c, grade: (x: number, z: number, h: number) => c.grade(x, z, x < 1185 ? h : graded(x, z, h))}
+    ? {
+       ...c,
+       // Chemin de Belleroche keeps its surveyed level where the insert would shape it,
+       // as do the garden path and the stairs above it, clear of the lane on the ledge.
+       // The yard behind Rue des Fahys (73909155) lies level at the foot of the bank below
+       // Chemin des Liserons, whose own grade stays out.
+       grade: (x: number, z: number, h: number) =>
+        (x > 1120 && z > -945) ||
+        (x >= 1130 && x <= 1165 && x + z >= 170) ||
+        (x < 1096 && z < -1046 && x + 1.72 * z > -760)
+         ? graded(x, z, c.grade(x, z, h))
+         : c.grade(x, z, x < 1185 ? h : graded(x, z, h))
+      }
     : c.minX === 2310
       ? {
          ...c,
@@ -128,8 +183,9 @@ export function gradedGround(g: Geography, ground: Pick<CameraGround, 'height'>)
 // The edge of an insert and the refined squares beside it have their points at
 // different places, so slits of up to a metre open between them on a slope.
 // Upright pieces close them: four points each, outer edge first. The order
-// around the insert turns each piece towards the lower side.
-export function rimGaps(t: TerrainGrid, ground: Pick<CameraGround, 'height'>) {
+// around the insert turns each piece towards the lower side. An edge shared with
+// another insert has the same points on both sides.
+export function rimGaps(t: TerrainGrid, ground: Pick<CameraGround, 'height'>, shared?: RoadCut['shared']) {
  const {minX, minZ, width, depth, columns} = t,
   gaps: number[] = [],
   step = width / (columns - 1);
@@ -148,8 +204,8 @@ export function rimGaps(t: TerrainGrid, ground: Pick<CameraGround, 'height'>) {
   for (const d of stops) {
    const u = x + d * dx,
     v = z + d * dz,
-    outer = ground.height(u, v),
     inner = sampleGrid(t, u, v),
+    outer = shared?.(u, v) ? inner : ground.height(u, v),
     wide = Math.abs(inner - outer) > 0.003;
    const pair = [u, outer, v, u, inner, v];
    if (open || (last.length && wide)) gaps.push(...last, ...pair);
