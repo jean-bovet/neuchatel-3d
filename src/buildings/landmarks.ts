@@ -283,8 +283,8 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
     const runs =
      index === 55
       ? [
-         [a, Math.min(b, -2.79)],
-         [Math.max(a, -1.25), b]
+         [a, Math.min(b, -3.02)],
+         [Math.max(a, -1.02), b]
         ]
       : [[a, b]];
     for (const [start, end] of runs) {

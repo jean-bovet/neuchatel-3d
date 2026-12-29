@@ -3669,6 +3669,12 @@ even rise between the imported levels. Its plank door and stone surround
 are interpretations fitted to the castle wall at the landing. The adjacent
 tourelle's slit and eaves moulding are illustrative details fitted to the
 swissBUILDINGS3D shaft and roof. The survey geometry remains in place.
+At the lowest terrace, the gravel and stair cheek walls meet the surveyed
+castle façade across small fitted returns. The flat survey ledge at the
+threshold takes a dressed stone finish. The outer gravel shelf and its
+skirt end inside the surveyed edge wall (swissBUILDINGS3D
+`ID_57540123-2FE4-4DA8-A3C4-2046D7D47D63`). The terrace mesh and its height
+samples share the same fitted edge.
 
 ## Pedestrians
 

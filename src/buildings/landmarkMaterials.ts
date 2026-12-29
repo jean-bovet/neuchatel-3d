@@ -108,7 +108,12 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
   }else if(monument==2){
     if(p.y>(roof?47.:38.))diffuseColor.rgb=monumentStone(p,n,true);
     else diffuseColor.rgb=roof?monumentTiles(p,n,false):vec3(.57,.49,.34);
-  }else if(roof)diffuseColor.rgb=monumentTiles(p,n,false);
+  }else if(roof){
+    // The flat survey faces at the base of the stairwell belong to the
+    // castle plinth. Match the dressed masonry visible beside the door.
+    bool plinth=abs(p.y-32.737)<.003&&p.x> -88.1&&p.x< -82.9&&p.z< -180.7&&p.z> -184.2;
+    diffuseColor.rgb=plinth?vec3(.51,.46,.37)*(1.+.24*weathering(p.xz*8.)):monumentTiles(p,n,false);
+  }
   else{
     vec2 wall=vec2(dot(p.xz,vec2(-n.z,n.x)),p.y);
     float age=.075*weathering(wall*.8)+.055*weathering(wall*vec2(6.,.55))+.075*weathering(wall*21.);
