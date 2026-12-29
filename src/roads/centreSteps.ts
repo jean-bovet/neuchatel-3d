@@ -3,24 +3,25 @@ import type {CameraGround} from '../ground/cameraGround';
 import type {Audit, Batch} from './network';
 import {roadOffsets} from './rail';
 
-// swissALTI3D 2 m, in OSM point order. Use the measured gain to distinguish
-// shallow links from flights and the fitted 4 m terrain for the tread levels.
+// One character per OSM segment, classified from the swissALTI3D 2 m
+// profile. + climbs, - descends and = connects flights (grade at most
+// 12%). The fitted 4 m terrain supplies the actual tread levels.
 // Recorbe, Gratte-Semelle, Pierre-qui-Roule, Saint-Jean, Sorcière and
 // Immobilière. Leave the separate rail passage and its flight alone.
-const heights: Record<number, number[]> = {
- 1237788725: [36.74, 37.83],
- 1237788726: [34.03, 35.21],
- 1237788729: [32.03, 34.03],
- 272460662: [85.73, 90.15, 94.37, 98.13, 101.15, 101.79],
- 1085570843: [101.79, 102.94, 104.09, 105.99, 107.23],
- 34374794: [118.75, 103.83, 102.3],
- 34374796: [102.9, 102.82, 85.76, 84.16],
- 27157859: [75.45, 72.04, 70.08, 66.64],
- 356065470: [66.64, 62.78],
- 356065471: [66.64, 61.08],
- 214802701: [57.58, 68.36, 75.99],
- 111648397: [17.87, 18.35, 31.11, 40.41, 40.3],
- 373750006: [47.97, 51.74, 53.76, 57.25]
+const flights: Record<number, string> = {
+ 1237788725: '+',
+ 1237788726: '+',
+ 1237788729: '+',
+ 272460662: '++++=',
+ 1085570843: '+++=',
+ 34374794: '--',
+ 34374796: '=--',
+ 27157859: '---',
+ 356065470: '-',
+ 356065471: '-',
+ 214802701: '++',
+ 111648397: '=++=',
+ 373750006: '+++'
 };
 
 // A single stepped strip replaces both the long diagonal bedding triangles
@@ -35,8 +36,7 @@ export function centreSteps(
  const {positions, colors, edges, indices} = batch;
  if (!g.surfaceAreaIds) return;
  for (const {id, kind, points} of g.roads) {
-  if (kind !== 'steps' || !id || !heights[id]) continue;
-  const profile = heights[id];
+  if (kind !== 'steps' || !id || !flights[id]) continue;
   g.surfaceAreaIds.add(id);
   const offsets = roadOffsets(points, 0.78);
   let distance = 0;
@@ -55,9 +55,8 @@ export function centreSteps(
    distance += length;
    if (span <= 0) continue;
    audit?.(id, 'legacy', span, distance - length + head);
-   const slope = Math.abs(profile[i] - profile[i - 1]) / length;
-   // Retain shallow connecting walks. Tread dimensions are estimates.
-   const steps = slope > 0.12;
+   const direction = flights[id][i - 1];
+   const steps = direction !== '=';
    const count = Math.ceil(span / 0.36);
    function section(j: number) {
     const t = (head + (span * j) / count) / length,
@@ -77,7 +76,7 @@ export function centreSteps(
    // Sample both banks first. A crest can lengthen a landing but should
    // never introduce a reverse step. Space risers by height, not distance.
    const rows = Array.from({length: count + 1}, (_, j) => section(j));
-   const up = profile[i] > profile[i - 1];
+   const up = direction === '+';
    if (steps)
     for (let j = 1; j <= count; j++) {
      const k = up ? j : count - j;

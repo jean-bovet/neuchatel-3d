@@ -530,7 +530,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    const span = dist[i] - dist[i - 1];
    const [x, z] = road.points[i];
    const count = Math.ceil(
-    span / (serviceBank ? 0.7 : ridge ? 1.8 : Math.abs(x) < 1100 && Math.abs(z) < 1000 ? 2.6 : 4.6)
+    span / (serviceBank ? 1.1 : ridge ? 1.8 : Math.abs(x) < 1100 && Math.abs(z) < 1000 ? 2.6 : 4.6)
    );
    for (let j = 0; j < count; j++) {
     const d = dist[i - 1] + (span * j) / count;
