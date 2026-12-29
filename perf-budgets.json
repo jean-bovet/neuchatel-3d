@@ -16,7 +16,9 @@
  },
  "build": {
   "bytes": {
+   "404.html": 1720,
    "NOTICES.txt": 11200,
+   "apple-touch-icon.png": 895,
    "assets/README.md": 1857,
    "assets/architecture.pack": 9746000,
    "assets/architectureWorker.js": 2741,
@@ -91,7 +93,10 @@
    "data/vauseyon.json": 189621,
    "data/vauseyon.webp": 920489,
    "data/vegetation.json": 1830000,
-   "index.html": 7250,
+   "(place pages)": 316000,
+   "favicon.ico": 840,
+   "icon.svg": 336,
+   "index.html": 9250,
    "map-source.json": 16400000,
    "phone/assets/hochberg-gabd.webp": 167444,
    "phone/data/bellevaux.webp": 316819,
@@ -119,12 +124,15 @@
    "places/stade.webp": 43200,
    "places/tourchaumont.webp": 17100,
    "places/ville.webp": 28200,
+   "robots.txt": 71,
    "share.jpg": 199077,
-   "whats-new.html": 4140,
+   "sitemap.xml": 33200,
+   "whats-new.html": 4220,
    "whats-new.json": 37600,
-   "(total)": 107000000
+   "(total)": 109000000
   },
   "gzip": {
+   "404.html": 990,
    "assets/architectureWorker.js": 1446,
    "assets/benchmark.js": 1685,
    "assets/courtObjects.js": 5200,
@@ -133,11 +141,13 @@
    "assets/residents.js": 16600,
    "assets/terrainWorker.js": 28200,
    "assets/trains.js": 2580,
-   "credits.html": 6400,
-   "index.html": 3080,
+   "credits.html": 6500,
+   "(place pages)": 127000,
+   "index.html": 3740,
    "whats-new.html": 2120
   },
   "pixels": {
+   "apple-touch-icon.png": 32400,
    "assets/belfast_sunset_puresky_2k.hdr": 2097152,
    "assets/hochberg-gabd.jpg": 5958400,
    "assets/kloppenheim_06_puresky_2k.hdr": 2097152,
