@@ -93,6 +93,18 @@ export function sampleGrid(t: TerrainGrid, x: number, z: number, rendered = fals
  };
  return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b - ORIGIN[2];
 }
+// Avenue des Alpes crosses the west boundary where the core has zero
+// weight. Use one swissALTI3D profile on both sides of the shared edge.
+// The 7.45% climb follows OSM 170086738. Fade outside its two footways.
+function alpes(x: number, z: number, h: number) {
+ if (x < -1006 || x > -974 || z < -325 || z > -270) return h;
+ const u = x + 990,
+  v = z + 295.7;
+ const across = Math.abs(0.581 * u + 0.814 * v);
+ const weight = Math.max(0, Math.min(1, (10 - across) / 3, (16 - Math.abs(u)) / 8));
+ return h + weight * (103.56 + 0.0745 * (0.814 * u - 0.581 * v) - h);
+}
+
 // Graded ground outside the detailed areas. Along the lines of the 20 m grid
 // it is straight between the points of the refined squares (seven steps), so
 // that a finer neighbour meets them without a crack. Between two squares
@@ -105,7 +117,7 @@ export function outerHeight(g: Geography, x: number, z: number, rendered: boolea
   const h = trackSquare(u, v)
    ? trackFacet(u, v, (x, z) => sampleGrid(g.terrain, x, z, rendered))
    : sampleGrid(g.terrain, u, v, rendered);
-  return besideTrack(u, v) ? h : graded(u, v, h);
+  return besideTrack(u, v) ? h : alpes(u, v, graded(u, v, h));
  };
  if (across && (z - 10) % 20) return at(0);
  const u = across ? 0 : 1,
@@ -119,7 +131,7 @@ export function sampleHeight(g: Geography, x: number, z: number, rendered = fals
  const c = g.coreTerrain;
  if (c && toEdge(c, x, z) >= 0) {
   const blend = Math.min(1, toEdge(c, x, z) / 20);
-  return sampleGrid(g.terrain, x, z, rendered) * (1 - blend) + sampleGrid(c, x, z, rendered) * blend;
+  return alpes(x, z, sampleGrid(g.terrain, x, z, rendered) * (1 - blend) + sampleGrid(c, x, z, rendered) * blend);
  }
  if (g.districts) for (const tile of g.districts) if (inside(tile, x, z)) return sampleGrid(tile, x, z);
  return outerHeight(g, x, z, rendered);

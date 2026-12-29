@@ -420,15 +420,17 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    const a = arms[i],
     b = arms[(i + 1) % arms.length];
    const angle = b.angle - a.angle + (i === arms.length - 1 ? Math.PI * 2 : 0);
-   if (angle > (through ? 3.05 : Math.PI + 0.15) || angle < 0.08) continue;
+   // The two square ends at Serre leave the outside of the turn open.
+   const outer = key === '374.73,-476.95' && angle > Math.PI;
+   if ((!outer && angle > (through ? 3.05 : Math.PI + 0.15)) || angle < 0.08) continue;
    const sin = Math.max(0.15, Math.sin(angle)),
     cos = Math.cos(angle);
    const setback = (u: Arm, v: Arm) => Math.min(10, Math.max(0, (v.way.width + u.way.width * cos) / sin));
    if ((!a.way.walk && !b.way.walk) || (mouth && angle > 3.05)) continue;
    const corner = mouth || (a.way.walk && b.way.walk);
    const run = corner ? Math.min(2.8, Math.max(0, (Math.PI - angle) * 1.7)) : 0;
-   const ta = setback(a, b),
-    tb = setback(b, a);
+   const ta = outer ? 0 : setback(a, b),
+    tb = outer ? 0 : setback(b, a);
    const start = cut(a, 1, ta + run),
     end = cut(b, -1, tb + run);
    if (
@@ -437,9 +439,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     [a, b].some(arm => arm.way.road.id === 39727171)
    )
     continue;
-   if (!corner || angle < 0.45 || angle > 3.05) continue;
-   const cx = center.x + Math.cos(a.angle) * ta - Math.sin(a.angle) * a.way.width;
-   const cz = center.z + Math.sin(a.angle) * ta + Math.cos(a.angle) * a.way.width;
+   if (!corner || angle < 0.45 || (!outer && angle > 3.05)) continue;
+   const cx = outer ? start.x + end.x - center.x : center.x + Math.cos(a.angle) * ta - Math.sin(a.angle) * a.way.width;
+   const cz = outer ? start.z + end.z - center.z : center.z + Math.sin(a.angle) * ta + Math.cos(a.angle) * a.way.width;
    if (Math.hypot(start.x - cx, start.z - cz) > 5 || Math.hypot(end.x - cx, end.z - cz) > 5) continue;
    const origin = vertex(center, 0, raised);
    paving.breakPath();
@@ -531,7 +533,16 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    const span = dist[i] - dist[i - 1];
    const [x, z] = road.points[i];
    const count = Math.ceil(
-    span / (serviceBank ? 1.1 : ridge ? 1.8 : Math.abs(x) < 1100 && Math.abs(z) < 1000 ? 2.6 : 4.6)
+    span /
+     (road.id === 117527569
+      ? 1.1
+      : serviceBank
+        ? 1.45
+        : ridge
+          ? 1.8
+          : Math.abs(x) < 1100 && Math.abs(z) < 1000
+            ? 2.6
+            : 4.6)
    );
    for (let j = 0; j < count; j++) {
     const d = dist[i - 1] + (span * j) / count;
@@ -702,8 +713,10 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     // The first row on Rue Martenet meets the plain section before it without a gap.
     const row = (p: Point, plain = false) => {
      const first = positions.length / 3;
-     // A 2 cm crest breaks through the last downhill shoulder at Recorbe.
-     const clearance = road.id === 33282437 && p.x < 576 ? 0.04 : hillside ? lift : 0;
+     // The last downhill shoulder at Recorbe and the Tertre service
+     // bend need the same clearance as other hillside ribbons.
+     const clearance =
+      (road.id === 33282437 && p.x < 576) || (road.id === 90926373 && p.x < 185) ? 0.065 : hillside ? lift : 0;
      for (let j = half; j >= -half; j--) {
       const q = side(p, j / half),
        t = Math.abs(j) / half;
@@ -787,7 +800,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      connected = false;
      continue;
     }
-    const walk = (p: Point) => (steps && s > 0 ? landingWalk(p.d) : w.walk);
+    const walk = (p: Point) => {
+     // Carry the existing kerb back to the paths on the Sablons apron.
+     if (road.id === 625276406 && s < 0) return w.walk + Math.max(0, Math.min(2.2, p.x - 393, 411 - p.x));
+     return steps && s > 0 ? landingWalk(p.d) : w.walk;
+    };
     if (!connected) {
      // The pavement starts at kerb width beside the Maujobia lane (1154058125)
      // so its square end does not stand on the asphalt.
