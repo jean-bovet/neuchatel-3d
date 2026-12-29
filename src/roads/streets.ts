@@ -224,7 +224,9 @@ export function centralStreets(g: Geography) {
  );
  const {canvas, ctx} = roadCanvas(3600, 2250, 6, -360, 1560);
  const paths = selected.map(r => {
-  g.surfaceAreaIds?.add(r.id!);
+  // The two service lanes keep their painted shoulders. The network
+  // supplies the surveyed running surface above the steep bank.
+  if (r.id !== 37299405 && r.id !== 113470165) g.surfaceAreaIds?.add(r.id!);
   const count = (lanes as Record<number, number>)[r.id!] ?? 0;
   const walk = /footway|cycleway|pedestrian/.test(r.kind);
   const stone = walkWidth(r);
@@ -417,6 +419,9 @@ export function mappedSheet(
 // pavement on approaches where the asphalt belongs to another sheet.
 export function pavingPlan(g: Geography) {
  const roads = g.roads.map(r => {
+  // Keep the existing two-metre walk on Léopold-Robert. Explicit
+  // width samples the crest across the path as well as along it.
+  if (r.id === 373752986) return {...r, width: 2};
   // The last leg of Rue du Château already has a continuous sett apron.
   if (r.id === 26480453) return {...r, points: r.points.slice(0, -1)};
   return r.pavingEnd ? {...r, points: [...r.points.slice(0, -1), r.pavingEnd]} : r;
