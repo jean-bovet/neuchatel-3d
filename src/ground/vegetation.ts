@@ -8,6 +8,7 @@ import type {CameraGround} from './cameraGround';
 import {createCanopyGeometry, createIndividualLeaves, createLeafTexture, leafLight} from './foliageGeometry';
 import {lawn as jardin} from '../places/jardinData';
 import {FruitPlanting, gardenFlower} from './plantDetails';
+import {terraceHeight} from './terraceHeight';
 
 export const foliageTime = {value: 0};
 // Sunlit outer shoots and a cooler shaded skirt. Use the same ramp for
@@ -535,6 +536,8 @@ export function createVegetation(
     dummy.rotation.set((random() - 0.5) * 0.24, a, (random() - 0.5) * 0.24);
     dummy.scale.set(size, size * (0.81 + random() * 0.33), size);
     dummy.updateMatrix();
+    // The café has planted borders and clear seating. Match its surveyed terrace level.
+    if (Math.abs((terraceHeight(px, pz) ?? 0) - 39.51) < 0.024) continue;
     mesh.setMatrixAt(mesh.count++, dummy.matrix);
     flowerCount++;
    }

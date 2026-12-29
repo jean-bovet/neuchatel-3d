@@ -7,6 +7,7 @@ import {berryShrub, randomSequence} from './planting';
 import {groundCover} from './green';
 import {hochbergRubble, terraceWallLimestone} from '../rendering/hochbergFinishes';
 import {beddingFlower} from './plantDetails';
+import {seasonAppearance} from './season';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 type MeshSource = {p: number[]; i: number[]};
@@ -23,6 +24,7 @@ export async function loadHochbergTerraces() {
   const loaded = (await response.json()) as TerraceSource;
   fitTourelleStairs(loaded);
   addCafeBeds(loaded.groups);
+  arrangeCafeFurniture(loaded.groups.furniture);
   setTerraceSurfaces(loaded.surfaces);
   source = loaded;
   prepareSurfaces();
@@ -31,41 +33,39 @@ export async function loadHochbergTerraces() {
  }
 }
 const world = (x: number, y: number, z: number) => [x + ox, z + datum, oz - y] as const;
-// Fitted to the marked overhead view in the terrace model's coordinates.
-const cafeBeds = [
- {
-  outline: [49.1, -10.7, 1.67, 0.83, 0.32],
-  flowers: true,
-  shrubs: [
-   [48.37, -10.94, 0.66],
-   [49.54, -10.47, 0.77],
-   [50.22, -10.62, 0.43]
-  ]
- },
- {outline: [48.33, -7.05, 4.06, 0.35, 0.18], flowers: true, shrubs: []},
- {outline: [45.095, -11.51, 0.76, 0.67, 0.08], shrubs: [[45.095, -11.51, 0.76]]},
- {
-  outline: [47.23, -15.68, 0.79, 1.18, 0.24],
-  shrubs: [
-   [47.12, -15.32, 0.85],
-   [47.38, -16.1, 0.72]
-  ]
- },
- {
-  outline: [54.34, -7.65, 0.71, 1.08, 0.38],
-  shrubs: [
-   [54.16, -7.22, 0.79],
-   [54.48, -8.02, 0.7]
-  ]
- },
- {
-  outline: [55.76, -12.45, 1.19, 0.86, 0.27],
-  shrubs: [
-   [55.39, -12.54, 0.92],
-   [56.08, -12.38, 0.77]
-  ]
- }
+// The plaza axes follow the façade. Coordinates are local to the terrace model.
+const cafeAngle = Math.PI / 18;
+const cafeX = Math.cos(cafeAngle),
+ cafeY = Math.sin(cafeAngle);
+const cafePoint = (u: number, v: number) => [50.05 + u * cafeX - v * cafeY, -11.75 + u * cafeY + v * cafeX];
+const tables = [
+ {original: [44.87, -9.23], centre: cafePoint(-3.25, 2.83)},
+ {original: [49.17, -14.98], centre: cafePoint(-3.25, -2.03)},
+ {original: [52.38, -12.71], centre: cafePoint(3.32, -2.03)},
+ {original: [53.06, -9.3], centre: cafePoint(3.32, 2.83)}
 ];
+const cafeBeds: {outline: number[]; flowers?: boolean; border?: boolean; shrubs: number[][]}[] = [
+ {outline: [...cafePoint(0.03, 0.4), 1.82, 0.88, cafeAngle], flowers: true, shrubs: []},
+ {outline: [...cafePoint(-0.74, 5.3), 6.45, 0.43, cafeAngle], flowers: true, border: true, shrubs: []},
+ ...[
+  [-6.03, 3.85, 0.91],
+  [-3.65, -4.54, 0.97],
+  [5.6, 2.02, 0.85],
+  [5.73, -2.1, 1.04]
+ ].map(([u, v, radius]) => ({
+  outline: [...cafePoint(u, v), radius * 1.1, radius * 0.76, cafeAngle],
+  shrubs: [[...cafePoint(u, v), radius]]
+ }))
+];
+
+function arrangeCafeFurniture({p}: MeshSource) {
+ for (let i = 0; i < p.length; i += 3) {
+  const dist = ({original: [x, y]}: (typeof tables)[number]) => (p[i] - x) ** 2 + (p[i + 1] - y) ** 2;
+  const {original, centre} = tables.reduce((nearest, table) => (dist(table) < dist(nearest) ? table : nearest));
+  p[i] += centre[0] - original[0];
+  p[i + 1] += centre[1] - original[1];
+ }
+}
 
 function addCafeBeds(groups: Record<string, MeshSource>) {
  const mulch: MeshSource = {p: [], i: []};
@@ -73,14 +73,16 @@ function addCafeBeds(groups: Record<string, MeshSource>) {
  const {stone} = groups;
  for (const {
   outline: [x, z, rx, rz, angle],
-  flowers
+  flowers,
+  border: longBorder
  } of cafeBeds) {
   const soil = flowers ? groups.soil : mulch;
   const count = Math.max(16, Math.ceil(rx * 12));
   const point = (i: number, border = 0, height = 4.532) => {
    const phase = (i * Math.PI * 2) / count;
-   const dx = (rx + border) * Math.cos(phase),
-    dz = (rz + border) * Math.sin(phase);
+   const shape = (v: number) => (longBorder ? Math.sign(v) * Math.pow(Math.abs(v), 0.28) : v);
+   const dx = (rx + border) * shape(Math.cos(phase)),
+    dz = (rz + border) * shape(Math.sin(phase));
    return [x + dx * Math.cos(angle) - dz * Math.sin(angle), z + dx * Math.sin(angle) + dz * Math.cos(angle), height];
   };
   const first = soil.p.length / 3;
@@ -275,10 +277,10 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
   )
    district.trees.push([x, z, r]);
  }
- for (const {shrubs, flowers} of cafeBeds)
+ for (const {shrubs} of cafeBeds)
   for (const [u, v, radius] of shrubs) {
    const [x, , z] = world(u, v, 0);
-   district.shrubs.push([x, z, radius, flowers ? 2 : berryShrub]);
+   district.shrubs.push([x, z, radius, berryShrub]);
   }
  // Keep the evergreen runs in the wide imported beds. The low crowns
  // overlap between the trees, leaving the gravel circulation open.
@@ -376,6 +378,30 @@ export function terraceFlowers(group: T.Object3D) {
   }
  }
  const material = new T.MeshStandardMaterial({vertexColors: true, roughness: 0.86, side: T.DoubleSide});
+ material.onBeforeCompile = shader => {
+  shader.uniforms.uFlowerSeason = seasonAppearance;
+  shader.vertexShader =
+   'uniform vec3 uFlowerSeason;varying vec2 vFlower;\n' +
+   shader.vertexShader.replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
+   float seed=fract(sin(dot(instanceMatrix[3].xz,vec2(12.51,7.49)))*8173.);
+   vFlower=vec2(seed,position.y);
+   transformed.y*=1.-uFlowerSeason.y*(.35+.45*seed);
+   transformed.x+=position.y*uFlowerSeason.y*(seed-.5)*1.2;`
+   );
+  shader.fragmentShader =
+   'uniform vec3 uFlowerSeason;varying vec2 vFlower;\n' +
+   shader.fragmentShader.replace(
+    '#include <color_fragment>',
+    `#include <color_fragment>
+   vec3 dry=mix(vec3(.13,.057,.023),vec3(.48,.234,.046),smoothstep(.2,.62,vFlower.x));
+   dry=mix(dry,vec3(.56,.395,.097),smoothstep(.63,.93,vFlower.x));
+   dry*=mix(.56,1.,smoothstep(.045,.14,vFlower.y));
+   diffuseColor.rgb=mix(diffuseColor.rgb,dry,uFlowerSeason.y);`
+   );
+ };
+
  for (const [i, matrices] of sets.entries()) {
   if (!matrices.length) {
    plants[i].dispose();
@@ -563,25 +589,37 @@ function fountainFittings(group: T.Group) {
 }
 
 const cafeGround = `
+uniform vec3 uCafeSeason;
 float cafeDistance(vec2 p, vec2 a, vec2 b){
  vec2 ab=b-a;
  return distance(p,a+ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.));
 }
 vec3 cafeFinish(vec3 base,vec2 p,float pixel){
  vec2 s=vec2(p.x+173.324,-181.286-p.y);
- // Sand wears through around the seats and along the gate-to-stair walk.
- float path=min(cafeDistance(s,vec2(43.66,-13.91),vec2(47.05,-12.18)),
-                cafeDistance(s,vec2(47.05,-12.18),vec2(52.43,-15.39)));
- float landing=cafeDistance(s,vec2(47.05,-12.18),vec2(55.37,-10.01));
- float seats=min(min(distance(s,vec2(44.87,-9.23)),distance(s,vec2(49.17,-14.98))),
-                 min(distance(s,vec2(52.38,-12.71)),distance(s,vec2(53.06,-9.30))));
+ vec2 court=mat2(.9848,-.17365,.17365,.9848)*(s-vec2(50.05,-11.75));
+ float path=min(cafeDistance(s,vec2(44.15,-13.73),vec2(50.8,-13.19)),
+                cafeDistance(s,vec2(50.8,-13.19),vec2(52.43,-15.39)));
+ float seats=min(min(${tables
+  .slice(0, 2)
+  .map(({centre}) => `distance(s,vec2(${centre.join(',')}))`)
+  .join(',')}),
+                 min(${tables
+                  .slice(2)
+                  .map(({centre}) => `distance(s,vec2(${centre.join(',')}))`)
+                  .join(',')}));
+ float ring=length((court-vec2(.03,.4))*vec2(.65,1.));
  float fade=1.-smoothstep(.1,.5,pixel);
- float grain=clumps(p*4.4);
- float edge=min(path,min(landing+.14,seats-.31))+.30*grain;
- float wear=1.-smoothstep(.59,1.19,edge);
- wear=max(wear,.56*smoothstep(-.08,.35,clumps(p*.58)));
- vec3 grass=turf(base*vec3(.81,.69,.69),p,pixel,.04);
- vec3 gravel=looseGround(vec3(.37,.319,.236),p,pixel,1.);
+ float moss=clumps(p*2.4)+.34*clumps(p*11.2)*fade;
+ float wear=1.-smoothstep(.65,1.06,min(min(path,seats-.61),ring-.94)+.19*moss);
+ vec3 turfBase=mix(vec3(.087,.153,.044),vec3(.118,.20,.060),uCafeSeason.x);
+ vec3 grass=turf(turfBase,p,pixel,.12)*(1.+.31*moss);
+ grass=mix(grass,vec3(.24,.183,.066)*(1.+.33*moss),.68*uCafeSeason.y);
+ vec2 chips=p*28.;
+ vec2 cell=floor(chips);
+ float speck=grain(cell);
+ float pebble=(1.-smoothstep(.25,.52,length(fract(chips)-.5+vec2(speck,grain(cell+17.))*.28)))
+  *(1.-smoothstep(.021,.084,pixel));
+ vec3 gravel=vec3(.37,.334,.266)*(1.+.21*clumps(p*3.)+fade*(.32*speck+pebble*.24));
  vec2 axis=mat2(.89,-.456,.456,.89)*(s-vec2(43.70,-13.88));
  vec2 slab=axis/vec2(.58,.39);
  vec2 f=fract(slab);
@@ -647,6 +685,7 @@ export function hochbergTerraces() {
    roughness: kind === 'water' ? 0.24 : kind === 'iron' ? 0.65 : 0.94,
    side: T.DoubleSide
   });
+  if (kind === 'lawn') material.userData.seasonGrassMask = '1.-step(39.48,seasonalPosition.y)';
   if (kind === 'furniture') {
    const flat = geo.attributes.position.array;
    const colors = new Float32Array(flat.length);
@@ -682,6 +721,7 @@ export function hochbergTerraces() {
   if (['stone', 'soil', 'mulch', 'gravel', 'lawn', 'stair', 'sidewalk', 'streetJoin'].includes(kind)) {
    material.customProgramCacheKey = () => 'hochberg-source-' + kind;
    material.onBeforeCompile = s => {
+    if (kind === 'lawn') s.uniforms.uCafeSeason = seasonAppearance;
     s.vertexShader =
      (kind === 'stone' ? 'attribute float aRetaining;varying float vRetaining;\n' : '') +
      'varying vec3 vTerrace;\n' +

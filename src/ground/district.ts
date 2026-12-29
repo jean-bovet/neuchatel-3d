@@ -67,6 +67,7 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
  const flowers = new Parts(),
   springBlooms = new Parts(),
   evergreens = new Parts(),
+  evergreenLeaves = new Parts(),
   berries = new Parts(),
   fruit = new FruitPlanting(),
   emitters: number[][] = [];
@@ -241,15 +242,25 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
   const angle = borderAngle(x, z, data.shrubs);
   const size = cloister ? new V(0.84, height, 0.52) : new V(r * 1.13, height, r * 0.92);
   const shade = cloister ? 0.155 + 0.013 * growth : 0.17 + 0.024 * growth;
+  const centre = new V(x, y + height * 0.48, z);
   (hedge === berryShrub ? evergreens : leaves).add(
-   new V(x, y + height * 0.48, z),
+   centre,
    size,
    new THREE.Color().setHSL((cloister || hedge ? 0.235 : 0.19) + random() * 0.042, 0.45, shade + random() * 0.035),
    angle + (random() - 0.5) * (cloister ? 0.14 : 1.1)
   );
   if (hedge === berryShrub) {
    const sample = treeRandom(x, z, r);
-   for (let i = 0; i < 15; i++) {
+   for (let i = 0; i < 6; i++) {
+    const turn = angle + i * 2.39996;
+    const shoot = centre
+     .clone()
+     .add(new V(Math.cos(turn) * r * 0.49, height * (0.03 + 0.25 * sample()), Math.sin(turn) * r * 0.43));
+    const green = new THREE.Color().setHSL(0.245 + 0.045 * sample(), 0.48, 0.115 + 0.075 * sample());
+    evergreens.add(shoot, size.clone().multiplyScalar(0.48), green, turn);
+    evergreenLeaves.add(shoot, size.clone().multiplyScalar(0.58), green, turn);
+   }
+   for (let i = 0; i < 16; i++) {
     // Small clusters follow the upper and outward-facing parts of the crown.
     const angle = i * 2.39996 + sample() * 0.45;
     const vertical = 0.05 + sample() * 0.84;
@@ -301,7 +312,7 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
    }
   }
  }
- return {cells, flowers, springBlooms, evergreens, berries, fruit, emitters};
+ return {cells, flowers, springBlooms, evergreens, evergreenLeaves, berries, fruit, emitters};
 }
 
 /** The crowns close enough for single leaves and fine forks, nearest first,
@@ -370,7 +381,10 @@ export function sparseCrowns(
 }
 
 export function plantDistrict(data: District, g: Geography, group: THREE.Object3D) {
- const {cells, flowers, springBlooms, evergreens, berries, fruit, emitters} = districtPlanting(data, g);
+ const {cells, flowers, springBlooms, evergreens, evergreenLeaves, berries, fruit, emitters} = districtPlanting(
+  data,
+  g
+ );
  (group.userData.leafEmitters ??= []).push(...emitters);
  const foliage = new THREE.MeshStandardMaterial({
   map: createLeafTexture(),
@@ -521,6 +535,9 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
  }
  if (evergreens.matrices.length) {
   const crowns = evergreens.build('Café evergreen shrubs', full, foliage);
+  const leaves = evergreenLeaves.build('Café folded leaves', createIndividualLeaves(145, 0.075), bladeMaterial);
+  leaves.castShadow = false;
+  leaves.userData.excludeFromAO = true;
   const fruit = berries.build(
    'Café shrub berries',
    new THREE.IcosahedronGeometry(1, 1),
@@ -528,7 +545,7 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   );
   fruit.castShadow = false;
   fruit.userData.excludeFromAO = true;
-  beds.add(crowns, fruit);
+  beds.add(crowns, leaves, fruit);
  }
  terraceFlowers(beds);
  const bedBounds = new THREE.Box3().setFromObject(beds);

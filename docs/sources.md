@@ -3713,6 +3713,14 @@ share a rubble limestone finish. The café's façade border and
 central island retain flowering drifts. Four surrounding pockets are planted
 with illustrative evergreen berry shrubs; their species and fruit are decorative.
 
+The café layout is a design interpretation aligned with the surveyed garden
+façade. The retained furniture meshes are arranged around the centre bed,
+with a continuous flower border, corner berry shrubs, and procedural grass
+and gravel. Flower counts peak in spring, thin in summer, dry to warm tones
+in autumn, and disappear in winter. The flag, glazing, stone reveals and
+apertures are illustrative architectural details. Window openings are cut
+only in the rendered Château wall; the source survey is retained.
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB

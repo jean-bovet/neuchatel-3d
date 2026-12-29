@@ -3,18 +3,6 @@ import {type Kit, cream, iron, glass, oak, stone} from './shared/kit';
 import {front} from './shared/craft';
 import {banner} from './shared/flags';
 
-function windowCross(k: Kit, x: number, y: number, w: number, h: number, split = true) {
- k.box([x, y, 0.134], [w + 0.314, h + 0.34, 0.241], stone);
- k.box([x, y, 0.268], [w, h, 0.081], glass);
- if (split) {
-  k.box([x, y, 0.34], [0.131, h, 0.16], stone);
-  k.box([x, y + h * 0.145, 0.34], [w, 0.121, 0.16], stone);
- }
- for (let i = 1; i < 5; i++) k.box([x, y + h * (i / 5 - 0.5), 0.324], [w, 0.024, 0.027], iron);
- for (const side of [-1, 1]) k.box([x + side * w * 0.26, y, 0.321], [0.027, h, 0.04], iron);
- k.box([x, y - h / 2 - 0.105, 0.204], [w + 0.48, 0.144, 0.43], stone);
-}
-
 export function southGarden(k: Kit) {
  // Sparse longer blades in the interiors of the two mapped hill lawns.
  k.fine(d => {
@@ -41,11 +29,6 @@ export function southGarden(k: Kit) {
  front(k, [-118.1, -176.3], [-132.8, -173.7], L => {
   for (const y of [39.68, 51.63]) k.box([L / 2, y, 0.16], [L, 0.24, 0.46], stone);
   k.box([L / 2, 51.86, 0.27], [L, 0.21, 0.57], oak);
-  for (const x of [1.46, 4.47, 7.47, 10.47, 13.32]) {
-   windowCross(k, x, 49.67, 1.51, 2.14);
-   windowCross(k, x, 46.27, 1.67, 2.08);
-  }
-  for (const x of [3.48, 7.2, 11.26]) windowCross(k, x, 41.49, 1.02, 1.86, false);
   for (const x of [2.46, 7.43, 12.45]) {
    k.box([x, 52.78, -1.38], [1.58, 2.018, 2.16], 0xab8751);
    k.box([x, 52.86, -0.259], [1.18, 1.57, 0.113], glass);
@@ -58,19 +41,31 @@ export function southGarden(k: Kit) {
    k.post([x, 54.71, -0.066], 0.076, 0.024, 0.52, iron, 6);
   }
   k.bar([0.221, 39.75, 0.335], [0.221, 51.77, 0.335], 0.076, iron);
-  // Square Swiss flag, anchored along its hoist to a vertical end fitting.
-  k.box([4.48, 45.52, 0.4], [0.17, 0.32, 0.14], iron);
-  k.bar([4.48, 45.52, 0.42], [4.48, 47.0, 1.65], 0.046, iron);
-  k.bar([4.48, 47.0, 1.65], [4.48, 45.55, 1.65], 0.025, iron);
-  k.add(new T.SphereGeometry(0.075, 10, 8), [4.48, 47.0, 1.65], 0xc29b4e);
-  k.attach(banner(1.42, 1.42), [4.48, 46.27, 1.65], 0.12);
+  // The pinned edge of the cloth sits in the pole sleeve for its whole height.
+  const x = 5.97,
+   z = 1.65,
+   hoist = 46.24;
+  k.box([x, 45.52, 0.14], [0.19, 0.34, 0.32], iron);
+  k.bar([x, 45.52, 0.28], [x, 47.04, z], 0.042, iron);
+  k.bar([x, 45.48, z], [x, 47.04, z], 0.028, iron);
+  k.add(new T.SphereGeometry(0.064, 10, 8), [x, 47.06, z], 0xc29b4e);
+  for (const y of [hoist - 0.67, hoist + 0.67]) {
+   k.add(new T.TorusGeometry(0.029, 0.006, 6, 12).rotateX(Math.PI / 2), [x, y, z], 0x684539);
+  }
+  k.attach(banner(1.42, 1.42), [x + 0.022, hoist, z], -0.36);
  });
  front(k, [-115.4, -169.6], [-118.1, -176.3], L => {
-  k.box([L / 2, 41.81, 0.119], [L, 6.77, 0.248], stone);
+  // Leave the lower window open between the four runs of stone cladding.
+  const bay = L * 0.69;
+  const left = bay - 0.39,
+   right = bay + 0.39;
+  k.box([left / 2, 41.81, 0.119], [left, 6.77, 0.248], stone);
+  k.box([(right + L) / 2, 41.81, 0.119], [L - right, 6.77, 0.248], stone);
+  k.box([bay, 39.58, 0.119], [0.78, 2.31, 0.248], stone);
+  k.box([bay, 43.51, 0.119], [0.78, 3.37, 0.248], stone);
+
   k.box([L / 2, 45.12, 0.219], [L, 0.154, 0.395], cream);
   k.box([L / 2, 52.97, 0.181], [L, 0.188, 0.54], oak);
-  windowCross(k, L * 0.66, 48.06, 0.87, 1.026, false);
-  windowCross(k, L * 0.69, 41.28, 0.69, 1.09, false);
   for (const x of [0.38, L - 0.43]) k.box([x, 47.24, 0.162], [0.209, 0.267, 0.51], cream);
   k.box([L / 2, 43.61, 0.41], [L, 0.16, 0.89], stone);
   for (let j = 0; j < 9; j++) {

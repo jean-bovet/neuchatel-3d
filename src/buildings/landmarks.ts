@@ -6,6 +6,8 @@ import {landmarkMaterial} from './landmarkMaterials';
 import {hochberg, hochbergPaint} from './hochberg';
 import {blendChurch} from './collegialeBlend';
 import {glazing} from './glazing';
+import {cutWindowOpenings} from './windowOpenings';
+import {terraceHeight} from '../ground/terraceHeight';
 import type {Facade, LandmarkRecord} from './buildingTypes';
 
 function point(face: Facade, u: number, y: number) {
@@ -227,8 +229,8 @@ function churchDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
  return details.build();
 }
 
-function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
- const details = new LandmarkDetails(),
+function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry, walls: THREE.BufferGeometry) {
+ const details = new LandmarkDetails(true),
   placed: THREE.Vector3[] = [];
  const gallery = record.facades.find(
   f => point(f, f.maxU, f.maxY).distanceTo(new THREE.Vector3(-106.644, 48.275, -172.496)) < 0.1
@@ -242,7 +244,21 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
  );
  for (const [index, face] of record.facades.entries()) {
   if (face === gallery) continue;
-  if (index === 4 || index === 14) continue; // Photo study of the garden wing and tower in southGarden.ts.
+  // The garden wing and the adjoining return use the photographed positions.
+  if (index === 4) {
+   for (const x of [1.46, 4.47, 7.47, 10.47, 13.32]) {
+    details.casement(face, face.maxU - x, 48.6, 1.51, 2.14, false, true);
+    details.casement(face, face.maxU - x, 45.23, 1.67, 2.08, false, true);
+   }
+   for (const x of [3.48, 7.2, 11.26]) details.casement(face, face.maxU - x, 40.56, 1.02, 1.86, false);
+   continue;
+  }
+  if (index === 14) {
+   const span = face.maxU - face.minU;
+   details.casement(face, face.maxU - span * 0.66, 47.547, 0.87, 1.026, false);
+   details.casement(face, face.maxU - span * 0.69, 40.735, 0.69, 1.09, false, false, 0.245);
+   continue;
+  }
   const span = face.maxU - face.minU;
   if (face.area < 22 || span < 1.95) continue;
   const middle = (face.minU + face.maxU) / 2;
@@ -317,6 +333,7 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
     const courtyard = position.clone().sub(center).dot(normal) < 0;
     // A buried window whose lintel would lie across the castle gate.
     if (bottom < 43 && collegialeClear(position.x, position.z)) continue;
+    if ((terraceHeight(position.x + normal.x * 0.55, position.z + normal.z * 0.55) ?? -Infinity) > bottom) continue;
     // This low bay sits behind the cafe terrace return.
     if (index === 12 && u < middle && bottom < 37) continue;
     if (index === 3 && Math.abs(u - middle) < 2.55 && bottom < 47) continue;
@@ -363,6 +380,7 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
    edges.set(key, normal);
   }
  }
+ cutWindowOpenings(walls, details.openings);
  return details.build();
 }
 
@@ -429,7 +447,7 @@ export function createLandmarks(
    record.key === 'collegiale'
     ? churchDetails(record, parts.roofs)
     : record.key === 'chateau'
-      ? castleDetails(record, parts.roofs)
+      ? castleDetails(record, parts.roofs, parts.walls)
       : prisonDetails(record);
   if (record.key === 'collegiale') model.add(blendChurch(parts.roofs, night));
   if (record.key === 'chateau') {
