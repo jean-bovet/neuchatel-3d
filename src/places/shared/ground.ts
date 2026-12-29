@@ -54,7 +54,14 @@ export const stoneFinish = `
  if(lane.x!=0.){
   float bar=abs(mod(lane.x,4.8)-2.4);
   vec3 base=mix(vec3(.2,.19,.18),vec3(.65,.58,.45),1.-smoothstep(.12-aa,.12+aa,bar));
-  stoneTone=mix(base,vec3(.12)*(1.+.4*noise),1.-smoothstep(.21-aa,.21+aa,abs(lane.y)))/max(c,.1);
+  // Individual slabs across Moulins and three rows of setts in its channel.
+  vec3 drain=vec3(.12)*(1.+.4*noise);
+  if(y< -148.&&abs(lane.y)<6.5&&x<4.){
+   vec2 joint=abs(fract(vec2(lane.x/.16,lane.y/.14)+.5)-.5);
+   drain*=.68+.32*smoothstep(.01,.065+aa,min(joint.x,joint.y));
+   base*=1.-.35*(1.-smoothstep(.006,.014+aa,abs(mod(lane.y,.54)-.27)))*(1.-smoothstep(.11,.13,bar));
+  }
+  stoneTone=mix(base,drain,1.-smoothstep(.21-aa,.21+aa,abs(lane.y)))/max(c,.1);
  }
  }`;
 

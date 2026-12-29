@@ -371,7 +371,7 @@ also extend beyond the extract.
 - [ ] Rue des Guches · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
 - [ ] Rue des Messeillers · 2000 Neuchâtel · 3 mapped · Followed the survey on most of it. 16 m of the service road are still more than 0.5 m off, up to 0.7 m, near local (−986, −996). They lie within 10 m of the centre grid, where no street grade may go, and nothing shows in the picture: for the centre review (#71) or to accept. The 4 m with no surface is where the footway stops at that road.
 - [x] Rue des Mille-Boilles · 2000 Neuchâtel · 2 mapped · Checked the bend beside the elevated road.
-- [ ] Rue des Moulins · 2000 Neuchâtel · 1 mapped · Trimmed the asphalt approach. Crossbands turn around the upper bend beside the central channel. Verify the upper finish and passage.
+- [ ] Rue des Moulins · 2000 Neuchâtel · 1 mapped · Trimmed the asphalt approach. Crossbands turn around the upper bend beside the central channel. Verify the upper finish and passage. Removed the two extra seams and picked out the joints in the slabs and centre channel.
 - [x] Rue des Noyers · 2000 Neuchâtel · 3 mapped · Checked the sloping branch of the junction. Cleared a speck of ground near (−2480, 680). Beside the railway, way 157637742 stays up to 1.1 m above the survey: a grade there would come within 10 m of the track.
 - [x] Rue des Parcs · 2000 Neuchâtel · 18 mapped · Joined both arms to the shared deck at Vauseyon. Four eastern stretches improved. West of local x = −1022 the road (170086731) follows the survey, where it stood up to 1.8 m too high over 120 m. East of there it stays up to 1.7 m high, in the ground square that crosses into the margin of the centre (#71).
 - [ ] Rue des Placeules · 2034 Peseux · 0 mapped · Outside the model. Nothing to check.
@@ -468,7 +468,7 @@ also extend beyond the extract.
 - [x] Place de la Fontaine · 2034 Peseux · 2 mapped · Drew the missing lane between Rue du Lac and Rue de la Chapelle, with both crossings at the traffic island. The map extract had left it out. Drew the exit towards Grand'Rue (39438443) as far as the edge of the model, 5 m before they meet. The parking and paving are not modelled. Drew the drive to the west (193383054) as far as the edge. The exit ends level at full width 10 cm inside the edge of the model.
 - [ ] Place de la Gare · 2035 Corcelles NE · 4 mapped · Outside the model. Nothing to check.
 - [ ] Place de la Gare · 2000 Neuchâtel · 4 mapped · In the centre.
-- [ ] Place des Halles · 2000 Neuchâtel · 8 mapped · In the centre. Curved grey setts and quay crossing pairs. Check the market threshold and refuge ends.
+- [ ] Place des Halles · 2000 Neuchâtel · 8 mapped · In the centre. Curved grey setts and quay crossing pairs. Check the market threshold and refuge ends. Added stone edging on both sides of the market drains.
 - [ ] Place du Douze-Septembre · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place du Grand-Mazel · 2000 Neuchâtel · 0 mapped · In the centre.
 - [ ] Place du Port · 2000 Neuchâtel · 1 mapped · In the centre.
