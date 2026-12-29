@@ -1,3 +1,5 @@
+export const berryShrub = 3;
+
 export function randomSequence(seed: number) {
  return () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

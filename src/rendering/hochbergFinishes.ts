@@ -44,3 +44,44 @@ vec3 hochbergSetts(vec2 p){
  return vec3(.299,.242,.211)*(1.+detail*(.43*tone-.49*(1.-bevel.x*bevel.y)+.095*uv.y)+.34*chip+.22*clumps(p*2.1));
 }
 `;
+
+// Rough limestone with rounded, irregular stones and patches of grey lime mortar.
+export const terraceWallLimestone = `
+vec3 terraceWallStone(vec3 base,vec2 uv,float pixel){
+ float wash=clumps(uv*.82)+.35*clumps(uv*2.7+8.);
+ float spotted=clumps(uv*10.5)+.25*grain(floor(uv*47.));
+ float patina=smoothstep(-.1,.43,wash+.53*spotted);
+ float detail=1.-smoothstep(.065,.22,pixel);
+ vec3 lime=base*mix(vec3(1.16,1.09,.96),vec3(.48,.53,.54),patina);
+ if(pixel>.22)return lime;
+ vec2 p=uv/vec2(.41,.26);
+ vec2 q=p+vec2(clumps(uv*6.1),clumps(uv*7.4+13.))*.42;
+ vec2 cell=floor(q);
+ float first=10.,second=10.,tone=0.;
+ for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+  vec2 k=cell+vec2(float(i),float(j));
+  float seed=grain(k);
+  vec2 centre=k+.5+vec2(seed,grain(k+vec2(39.,17.)))*.76;
+  vec2 d=q-centre;
+  float distance=dot(d,d);
+  if(distance<first){second=first;first=distance;tone=seed;}
+  else second=min(second,distance);
+ }
+ float mortar=1.-smoothstep(.04,.18+pixel,second-first);
+ vec3 stone=lime*(1.+detail*(.39*tone+.39*spotted));
+ vec3 joint=base*mix(vec3(.76,.78,.73),vec3(.46,.49,.50),patina);
+ return mix(stone,joint,mortar*detail*(.56+.39*smoothstep(-.25,.23,wash)));
+}
+`;
+
+export const castleStairLimestone = `
+vec3 castleStairStone(vec3 base,vec3 slab,float pixel){
+ float wear=1.-smoothstep(.23,1.24,abs(slab.x+.12*clumps(vec2(slab.z*.67,8.))));
+ float detail=1.-smoothstep(.04,.18,pixel);
+ float line=abs(slab.x-(.19+.38*grain(vec2(slab.z,4.)))*sign(grain(vec2(slab.z,2.)))
+  +.015*clumps(vec2(slab.x*19.,slab.y)));
+ float joint=(1.-smoothstep(.005,.025+pixel*.30,line))*(.7+.3*grain(vec2(slab.z,3.)));
+ return base*(1.+.13*wear+detail*(.17*grain(vec2(slab.z,1.))-.35*joint
+  +.27*clumps(slab.xy*12.+slab.z)+.21*grain(floor(slab.xy*53.)+slab.z)));
+}
+`;

@@ -3704,6 +3704,15 @@ gallery windows are drawn only where their sills clear the terrace.
 Flower counts follow the viewer date, with peak summer planting and bare
 winter beds.
 
+The upper flight of Escalier du Château (OpenStreetMap way 27358278)
+keeps its mapped step count and existing fitted levels. The treads, rounded
+iron rails and adjoining terrace wall finish are interpretations of the
+contributors' stair and masonry photographs. Both the fitted wall and the
+surveyed outer face (swissBUILDINGS3D `ID_92D1257E-3EE9-4239-ADA8-111DAD784CF9`)
+share a rubble limestone finish. The café's façade border and
+central island retain flowering drifts. Four surrounding pockets are planted
+with illustrative evergreen berry shrubs; their species and fruit are decorative.
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB

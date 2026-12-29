@@ -1,6 +1,6 @@
 import {timber} from '../rendering/patina';
 import * as THREE from 'three';
-import {randomSequence, treeRandom} from './planting';
+import {berryShrub, randomSequence, treeRandom} from './planting';
 import {donjonBare} from '../roads/donjonPass';
 import {createCanopyGeometry, createIndividualLeaves, createLeafTexture, leafLight} from './foliageGeometry';
 import {sampleHeight, type Geography} from '../data/geography';
@@ -66,6 +66,8 @@ function borderAngle(x: number, z: number, points: number[][]) {
 export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Geography) {
  const flowers = new Parts(),
   springBlooms = new Parts(),
+  evergreens = new Parts(),
+  berries = new Parts(),
   fruit = new FruitPlanting(),
   emitters: number[][] = [];
  // Keep all sprays of one tree together, even when it straddles a cell edge.
@@ -233,16 +235,40 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
   const r = fittedRadius ?? (cloister ? 0.54 + random() * 0.065 : 0.61 + random() * 0.17);
   const y = terraceHeight(x, z) ?? sampleHeight(g, x, z, true);
   const growth = Math.sin(x * 0.91 + z * 0.63);
-  const height = cloister ? 0.39 : r * ((hedge === 2 ? 1.83 : hedge ? 1.12 : 0.89) + 0.13 * growth);
+  const height = cloister
+   ? 0.39
+   : r * ((hedge === 2 || hedge === berryShrub ? 1.83 : hedge ? 1.12 : 0.89) + 0.13 * growth);
   const angle = borderAngle(x, z, data.shrubs);
   const size = cloister ? new V(0.84, height, 0.52) : new V(r * 1.13, height, r * 0.92);
   const shade = cloister ? 0.155 + 0.013 * growth : 0.17 + 0.024 * growth;
-  leaves.add(
+  (hedge === berryShrub ? evergreens : leaves).add(
    new V(x, y + height * 0.48, z),
    size,
    new THREE.Color().setHSL((cloister || hedge ? 0.235 : 0.19) + random() * 0.042, 0.45, shade + random() * 0.035),
    angle + (random() - 0.5) * (cloister ? 0.14 : 1.1)
   );
+  if (hedge === berryShrub) {
+   const sample = treeRandom(x, z, r);
+   for (let i = 0; i < 15; i++) {
+    // Small clusters follow the upper and outward-facing parts of the crown.
+    const angle = i * 2.39996 + sample() * 0.45;
+    const vertical = 0.05 + sample() * 0.84;
+    const reach = Math.sqrt(1 - vertical * vertical);
+    const centre = new V(
+     x + Math.cos(angle) * size.x * reach * 0.77,
+     y + height * (0.48 + 0.79 * vertical),
+     z + Math.sin(angle) * size.z * reach * 0.77
+    );
+    for (let j = 0; j < 3; j++) {
+     const radius = 0.017 + sample() * 0.013;
+     berries.add(
+      centre.clone().add(new V((sample() - 0.5) * 0.09, (sample() - 0.5) * 0.08, (sample() - 0.5) * 0.09)),
+      new V(radius, radius * 1.09, radius),
+      [0xb22632, 0xd24437, 0x9e292a][j]
+     );
+    }
+   }
+  }
   if (hedge) continue;
   // Spring azalea/rose-like flowering borders: grouped three-dimensional
   // petal clusters on the existing shrubs, not dots painted on the lawn.
@@ -275,7 +301,7 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
    }
   }
  }
- return {cells, flowers, springBlooms, fruit, emitters};
+ return {cells, flowers, springBlooms, evergreens, berries, fruit, emitters};
 }
 
 /** The crowns close enough for single leaves and fine forks, nearest first,
@@ -344,7 +370,7 @@ export function sparseCrowns(
 }
 
 export function plantDistrict(data: District, g: Geography, group: THREE.Object3D) {
- const {cells, flowers, springBlooms, fruit, emitters} = districtPlanting(data, g);
+ const {cells, flowers, springBlooms, evergreens, berries, fruit, emitters} = districtPlanting(data, g);
  (group.userData.leafEmitters ??= []).push(...emitters);
  const foliage = new THREE.MeshStandardMaterial({
   map: createLeafTexture(),
@@ -492,6 +518,17 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   flowering.castShadow = pollen.castShadow = false;
   flowering.userData.excludeFromAO = pollen.userData.excludeFromAO = true;
   beds.add(flowering, pollen);
+ }
+ if (evergreens.matrices.length) {
+  const crowns = evergreens.build('Café evergreen shrubs', full, foliage);
+  const fruit = berries.build(
+   'Café shrub berries',
+   new THREE.IcosahedronGeometry(1, 1),
+   new THREE.MeshStandardMaterial({roughness: 0.56})
+  );
+  fruit.castShadow = false;
+  fruit.userData.excludeFromAO = true;
+  beds.add(crowns, fruit);
  }
  terraceFlowers(beds);
  const bedBounds = new THREE.Box3().setFromObject(beds);

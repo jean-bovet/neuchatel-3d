@@ -1,5 +1,5 @@
 import {groundCover} from './green';
-import {hochbergRubble} from '../rendering/hochbergFinishes';
+import {castleStairLimestone, hochbergRubble} from '../rendering/hochbergFinishes';
 import {cityData, cityJson} from '../data/cityData';
 import * as THREE from 'three';
 import {sampleGrid, type Geography, type TerrainGrid} from '../data/geography';
@@ -51,17 +51,25 @@ function section(points: THREE.Vector3[], i: number, offset: number) {
 
 function construction(data: Hill) {
  const positions: number[] = [],
-  colors: number[] = [];
+  colors: number[] = [],
+  stairCoords: number[] = [];
  const rock = new THREE.Color(0xb19d7e),
   cap = new THREE.Color(0xd2c4aa);
  const riser = new THREE.Color(0x877966),
   iron = new THREE.Color(0x353632);
  const tread = new THREE.Color(0xb0a692),
   sett = new THREE.Color(0xa39d90);
- function quad(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, color: THREE.Color) {
+ const wornTread = new THREE.Color(0x929083),
+  wornRiser = new THREE.Color(0x807b6e),
+  wornEdge = new THREE.Color(0x9d978c);
+ function quad(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, color: THREE.Color, tread = -1) {
+  const across = b.clone().sub(a).setY(0).normalize(),
+   along = d.clone().sub(a).setY(0).normalize();
+  const centre = a.clone().lerp(b, 0.5);
   for (const p of [a, b, c, a, c, d]) {
    positions.push(p.x, p.y, p.z);
    colors.push(color.r, color.g, color.b);
+   stairCoords.push(p.dot(across) - centre.dot(across), p.dot(along) - a.dot(along), tread);
   }
  }
  // Continuous top with capped vertical sides. Offsets are measured from the
@@ -78,7 +86,8 @@ function construction(data: Hill) {
   offset = 0,
   // A landing can narrow from one end to the other.
   width1 = width,
-  offset1 = offset
+  offset1 = offset,
+  tread = -1
  ) {
   const a = section(path, i, offset - width / 2).setY(y0),
    b = section(path, i, offset + width / 2).setY(y0);
@@ -86,12 +95,22 @@ function construction(data: Hill) {
    d = section(path, i + 1, offset1 - width1 / 2).setY(y1);
   const ring = [a, b, c, d],
    bottom = ring.map(p => p.clone().setY(p.y - depth));
-  quad(a, b, c, d, top);
+  quad(a, b, c, d, top, tread);
   for (let k = 0; k < 4; k++) {
    const next = (k + 1) % 4;
    quad(ring[next], ring[k], bottom[k], bottom[next], side);
   }
   quad(bottom[3], bottom[2], bottom[1], bottom[0], side);
+ }
+ // Round forged bars replace the box sections on the upper Château flight.
+ function roundBar(a: THREE.Vector3, b: THREE.Vector3, radius: number) {
+  const axis = b.clone().sub(a).normalize();
+  const radial = new V(1, 0, 0).cross(axis).normalize().multiplyScalar(radius);
+  for (let j = 0; j < 8; j++) {
+   const u = radial.clone().applyAxisAngle(axis, (j * Math.PI) / 4);
+   const v = radial.clone().applyAxisAngle(axis, ((j + 1) * Math.PI) / 4);
+   quad(a.clone().add(u), a.clone().add(v), b.clone().add(v), b.clone().add(u), iron);
+  }
  }
  function route(points: Path) {
   return points.map(([x, z]) => new V(x, sampleGrid(data, x, z), z));
@@ -115,6 +134,7 @@ function construction(data: Hill) {
   }
  }
  for (const f of data.flights) {
+  const castleStair = f.id === 27358278;
   const line = new THREE.CurvePath<THREE.Vector3>();
   for (let i = 1; i < f.points.length; i++) {
    const [x, z] = f.points[i - 1],
@@ -130,21 +150,41 @@ function construction(data: Hill) {
    // Imported stair treads take precedence at the direct overlap.
    if (onHochberg(a.x, a.z) && onHochberg(b.x, b.z)) continue;
    const level = Math.max(a.y, b.y) + 0.035;
-   slab(path, i, f.width, level, level, 0.57, tread, riser);
+   slab(
+    path,
+    i,
+    f.width,
+    level,
+    level,
+    0.57,
+    castleStair ? wornTread : tread,
+    castleStair ? wornRiser : riser,
+    0,
+    f.width,
+    0,
+    castleStair ? i : -1
+   );
    const lead = a.y > b.y ? b : a,
     back = lead === a ? b : a;
-   const lip = [lead, lead.clone().lerp(back, 0.144)];
-   slab(lip, 0, f.width - 0.06, level + 0.012, level + 0.012, 0.058, cap);
+   const lip = [lead, lead.clone().lerp(back, castleStair ? 0.083 : 0.144)];
+   const lipTop = level + (castleStair ? 0.006 : 0.012);
+   slab(lip, 0, f.width - 0.06, lipTop, lipTop, castleStair ? 0.031 : 0.058, castleStair ? wornEdge : cap);
    for (const side of [-1, 1]) {
     const offset = side * (f.width / 2 - 0.09);
     slab(path, i, 0.22, a.y + 0.22, b.y + 0.22, 0.85, rock, rock, offset);
     // M15 coping caps follow the pitch without blocking the measured tread.
     slab(path, i, 0.24, a.y + 0.265, b.y + 0.265, 0.065, cap, rock, offset);
     if (!f.rail) continue;
-    slab(path, i, 0.055, a.y + 1.03, b.y + 1.03, 0.065, iron, iron, offset);
+    if (castleStair)
+     roundBar(section(path, i, offset).setY(a.y + 1.03), section(path, i + 1, offset).setY(b.y + 1.03), 0.023);
+    else slab(path, i, 0.055, a.y + 1.03, b.y + 1.03, 0.065, iron, iron, offset);
     for (const j of [i, i + 1]) {
      if (j === i ? i % 3 !== 0 : j !== f.count) continue;
      const p = section(path, j, offset);
+     if (castleStair) {
+      roundBar(p.clone().setY(p.y + 0.25), p.clone().setY(p.y + 1.03), 0.018);
+      continue;
+     }
      slab(
       [p.clone().add(new V(-0.0275, 0, 0)), p.clone().add(new V(0.0275, 0, 0))],
       0,
@@ -188,23 +228,26 @@ function construction(data: Hill) {
  const geometry = new THREE.BufferGeometry();
  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+ geometry.setAttribute('aStair', new THREE.Float32BufferAttribute(stairCoords, 3));
  geometry.computeVertexNormals();
  const material = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.88, side: THREE.DoubleSide});
  material.shadowSide = THREE.BackSide;
  material.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader
-   .replace('#include <common>', '#include <common>\nvarying vec3 vBlock;')
-   .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBlock=position;');
+   .replace('#include <common>', '#include <common>\nattribute vec3 aStair;varying vec3 vStair;varying vec3 vBlock;')
+   .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBlock=position;vStair=aStair;');
   s.fragmentShader =
    groundCover +
    hochbergRubble +
-   s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBlock;').replace(
+   castleStairLimestone +
+   s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vStair;varying vec3 vBlock;').replace(
     '#include <color_fragment>',
     `#include <color_fragment>
    vec3 n=normalize(cross(dFdx(vBlock),dFdy(vBlock)));
    vec2 uv=abs(n.y)>.7?vBlock.xz:vec2(dot(vBlock.xz,normalize(vec2(-n.z,n.x)+.00001)),vBlock.y);
    float masonry=smoothstep(.10,.27,diffuseColor.r);
-   diffuseColor.rgb=mix(diffuseColor.rgb,hochbergRubble(diffuseColor.rgb,uv,vBlock.xz),masonry);
+   if(vStair.z>=0.) diffuseColor.rgb=castleStairStone(diffuseColor.rgb,vStair,length(fwidth(vStair.xy)));
+   else diffuseColor.rgb=mix(diffuseColor.rgb,hochbergRubble(diffuseColor.rgb,uv,vBlock.xz),masonry);
 
    `
    );

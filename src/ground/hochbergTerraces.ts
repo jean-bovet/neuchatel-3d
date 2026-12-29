@@ -3,8 +3,9 @@ export {terraceHeight} from './terraceHeight';
 import * as T from 'three';
 import {sampleGrid, type TerrainGrid} from '../data/geography';
 import type {District} from './district';
+import {berryShrub, randomSequence} from './planting';
 import {groundCover} from './green';
-import {hochbergRubble} from '../rendering/hochbergFinishes';
+import {hochbergRubble, terraceWallLimestone} from '../rendering/hochbergFinishes';
 import {beddingFlower} from './plantDetails';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -33,15 +34,15 @@ const world = (x: number, y: number, z: number) => [x + ox, z + datum, oz - y] a
 // Fitted to the marked overhead view in the terrace model's coordinates.
 const cafeBeds = [
  {
-  outline: [49.1, -10.7, 1.79, 0.91, 0.32],
-  edge: true,
+  outline: [49.1, -10.7, 1.67, 0.83, 0.32],
+  flowers: true,
   shrubs: [
    [48.37, -10.94, 0.66],
    [49.54, -10.47, 0.77],
    [50.22, -10.62, 0.43]
   ]
  },
- {outline: [48.33, -7.05, 4.34, 0.39, 0.18], edge: true, shrubs: []},
+ {outline: [48.33, -7.05, 4.06, 0.35, 0.18], flowers: true, shrubs: []},
  {outline: [45.095, -11.51, 0.76, 0.67, 0.08], shrubs: [[45.095, -11.51, 0.76]]},
  {
   outline: [47.23, -15.68, 0.79, 1.18, 0.24],
@@ -66,11 +67,15 @@ const cafeBeds = [
  }
 ];
 
-function addCafeBeds({soil, stone}: Record<string, MeshSource>) {
+function addCafeBeds(groups: Record<string, MeshSource>) {
+ const mulch: MeshSource = {p: [], i: []};
+ groups.mulch = mulch;
+ const {stone} = groups;
  for (const {
   outline: [x, z, rx, rz, angle],
-  edge
+  flowers
  } of cafeBeds) {
+  const soil = flowers ? groups.soil : mulch;
   const count = Math.max(16, Math.ceil(rx * 12));
   const point = (i: number, border = 0, height = 4.532) => {
    const phase = (i * Math.PI * 2) / count;
@@ -83,13 +88,13 @@ function addCafeBeds({soil, stone}: Record<string, MeshSource>) {
   for (let i = 0; i < count; i++) {
    soil.p.push(...point(i));
    soil.i.push(first, first + i + 1, first + ((i + 1) % count) + 1);
-   if (!edge) continue;
+   if (!flowers) continue;
    const k = stone.p.length / 3;
    stone.p.push(
-    ...point(i, 0, 4.572),
-    ...point(i, 0.056, 4.572),
-    ...point(i + 1, 0.056, 4.572),
-    ...point(i + 1, 0, 4.572),
+    ...point(i, 0, 4.553),
+    ...point(i, 0.056, 4.553),
+    ...point(i + 1, 0.056, 4.553),
+    ...point(i + 1, 0, 4.553),
     ...point(i, 0.056, 4.509),
     ...point(i + 1, 0.056, 4.509)
    );
@@ -270,10 +275,10 @@ export function gradeHochberg(t: TerrainGrid, district: District) {
   )
    district.trees.push([x, z, r]);
  }
- for (const {shrubs} of cafeBeds)
+ for (const {shrubs, flowers} of cafeBeds)
   for (const [u, v, radius] of shrubs) {
    const [x, , z] = world(u, v, 0);
-   district.shrubs.push([x, z, radius, 2]);
+   district.shrubs.push([x, z, radius, flowers ? 2 : berryShrub]);
   }
  // Keep the evergreen runs in the wide imported beds. The low crowns
  // overlap between the trees, leaving the gravel circulation open.
@@ -313,7 +318,7 @@ export function terraceFlowers(group: T.Object3D) {
   }
  }
 
- const plants = [0xf7e0a0, 0xfff1df, 0xab77d4, 0xd95a83].map(beddingFlower);
+ const plants = [0xf7e0a0, 0xfff1df, 0xab77d4, 0xd95a83, 0xded3ac, 0xa491bf, 0x9a5c83].map(beddingFlower);
  const sets: T.Matrix4[][] = plants.map(() => []);
  const dummy = new T.Object3D();
  const weights = new T.Vector3();
@@ -322,8 +327,7 @@ export function terraceFlowers(group: T.Object3D) {
  const point = new T.Vector3();
  const verge = [...edges.values()].map(([a, b]) => new T.Line3(plane(a), plane(b)));
  const near = new T.Vector3();
- let seed = 26013;
- const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+ const rand = randomSequence(26013);
  // Sample the whole bed in staggered, jittered rows so coverage is independent
  // of triangulation. Only the outside edges need clearance for flower heads.
  const spacing = 0.17;
@@ -347,10 +351,26 @@ export function terraceFlowers(group: T.Object3D) {
    if ((terraceHeight(x, z) ?? -Infinity) > y + 0.035) continue;
    // Overlapping drifts of color follow the bed rather than individual triangles.
    const drift = Math.sin(point.x * 2.4 + Math.cos(point.y * 1.6)) + 0.65 * Math.cos(point.y * 2.8);
-   const type = drift > 0 ? (drift > 0.8 ? 3 : 2) : drift < -0.8 ? 0 : 1;
+   const cafe = height > 4.5;
+   // Low mauve and cream drifts and a little visible soil around the clipped shrubs.
+   if (cafe && (drift < -1.22 || rand() < 0.15)) continue;
+   const type = cafe
+    ? drift > 0.9
+     ? 6
+     : drift > -0.18
+       ? 5
+       : 4
+    : drift > 0
+      ? drift > 0.8
+       ? 3
+       : 2
+      : drift < -0.8
+        ? 0
+        : 1;
+   const size = cafe ? 0.79 : 1;
    dummy.position.set(x, y, z);
    dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-   dummy.scale.set(1.02 + rand() * 0.31, 0.84 + rand() * 0.68, 1.02 + rand() * 0.31);
+   dummy.scale.set(1.02 + rand() * 0.31, 0.84 + rand() * 0.68, 1.02 + rand() * 0.31).multiplyScalar(size);
    dummy.updateMatrix();
    sets[type].push(dummy.matrix.clone());
   }
@@ -595,6 +615,7 @@ export function hochbergTerraces() {
  const colors: Record<string, number> = {
   stone: 0xb6a688,
   soil: 0x6d5841,
+  mulch: 0x584831,
   gravel: 0xa7a090,
   lawn: 0x648743,
   water: 0x647873,
@@ -612,6 +633,15 @@ export function hochbergTerraces() {
    .setIndex(i)
    .toNonIndexed();
   geo.computeVertexNormals();
+  if (kind === 'stone') {
+   const p = geo.attributes.position.array;
+   const retaining = new Float32Array(geo.attributes.position.count);
+   for (let j = 0; j < p.length; j += 9) {
+    const heights = [p[j + 1], p[j + 4], p[j + 7]];
+    if (Math.max(...heights) - Math.min(...heights) > 0.85) retaining.fill(1, j / 3, j / 3 + 3);
+   }
+   geo.setAttribute('aRetaining', new T.BufferAttribute(retaining, 1));
+  }
   const material = new T.MeshStandardMaterial({
    color: colors[kind],
    roughness: kind === 'water' ? 0.24 : kind === 'iron' ? 0.65 : 0.94,
@@ -649,21 +679,29 @@ export function hochbergTerraces() {
      );
    };
   }
-  if (['stone', 'soil', 'gravel', 'lawn', 'stair', 'sidewalk', 'streetJoin'].includes(kind)) {
+  if (['stone', 'soil', 'mulch', 'gravel', 'lawn', 'stair', 'sidewalk', 'streetJoin'].includes(kind)) {
    material.customProgramCacheKey = () => 'hochberg-source-' + kind;
    material.onBeforeCompile = s => {
     s.vertexShader =
+     (kind === 'stone' ? 'attribute float aRetaining;varying float vRetaining;\n' : '') +
      'varying vec3 vTerrace;\n' +
-     s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTerrace=position;');
+     s.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvTerrace=position;' + (kind === 'stone' ? 'vRetaining=aRetaining;' : '')
+     );
     s.fragmentShader =
      groundCover +
-     (kind === 'stone' ? hochbergRubble : kind === 'lawn' ? cafeGround : '') +
+     (kind === 'stone'
+      ? hochbergRubble + terraceWallLimestone + 'varying float vRetaining;\n'
+      : kind === 'lawn'
+        ? cafeGround
+        : '') +
      'varying vec3 vTerrace;\n' +
      s.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
      vec3 t=vTerrace;vec3 axis=abs(cross(dFdx(t),dFdy(t)));vec2 uv=axis.y>max(axis.x,axis.z)?t.xz:vec2(axis.x>axis.z?t.z:t.x,t.y);float pixel=length(fwidth(uv));
-     ${kind === 'lawn' ? 'diffuseColor.rgb=t.y>39.48&&axis.y>max(axis.x,axis.z)?cafeFinish(diffuseColor.rgb,uv,pixel):turf(diffuseColor.rgb,uv,pixel,.1);' : kind === 'gravel' ? terraceGravel : kind === 'soil' ? 'diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,0.);' : kind === 'stone' ? 'diffuseColor.rgb=hochbergRubble(diffuseColor.rgb,uv,t.xz);' : kind === 'stair' ? 'diffuseColor.rgb*=.87+.31*clumps(uv*6.)+.13*grain(floor(uv*61.))*(1.-smoothstep(.01,.04,pixel));' : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
+     ${kind === 'lawn' ? 'diffuseColor.rgb=t.y>39.48&&axis.y>max(axis.x,axis.z)?cafeFinish(diffuseColor.rgb,uv,pixel):turf(diffuseColor.rgb,uv,pixel,.1);' : kind === 'gravel' ? terraceGravel : kind === 'soil' || kind === 'mulch' ? 'diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,0.);' : kind === 'stone' ? 'diffuseColor.rgb=vRetaining>.5?terraceWallStone(diffuseColor.rgb,uv,pixel):hochbergRubble(diffuseColor.rgb,uv,t.xz);' : kind === 'stair' ? 'diffuseColor.rgb*=.87+.31*clumps(uv*6.)+.13*grain(floor(uv*61.))*(1.-smoothstep(.01,.04,pixel));' : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
     `
      );
    };

@@ -1,5 +1,5 @@
 import {groundCover} from '../ground/green';
-import {hochbergRubble} from '../rendering/hochbergFinishes';
+import {hochbergRubble, terraceWallLimestone} from '../rendering/hochbergFinishes';
 import {patina} from '../rendering/patina';
 import * as THREE from 'three';
 import {litGround} from '../rendering/cityLight';
@@ -449,14 +449,18 @@ vBuilding = vec3(${roof ? '0.0' : 'aBuildingBase'}, 0.0, aBuildingSeed);`
   shader.fragmentShader = shader.fragmentShader
    .replace('#include <common>', `#include <common>\n${fragmentDeclarations}\n${glazing}`)
    .replace('#include <color_fragment>', `#include <color_fragment>\n${roof ? roofColor : wallColor}`);
-  if (!roof) shader.fragmentShader = groundCover + hochbergRubble + shader.fragmentShader;
+  if (!roof) shader.fragmentShader = groundCover + hochbergRubble + terraceWallLimestone + shader.fragmentShader;
   shader.fragmentShader = shader.fragmentShader.replace(
    '#include <roughnessmap_fragment>',
    `
 ${
  roof
   ? ''
-  : `if(vBuilding.z== -1.25){
+  : `if(vBuilding.z== -1.375){
+ vec3 p=vCityPos,n=normalize(vCityNormal);
+ vec2 uv=abs(n.y)>.6?p.xz:vec2(dot(p.xz,normalize(vec2(-n.z,n.x)+.00001)),p.y);
+ diffuseColor.rgb=terraceWallStone(vec3(.467,.396,.294),uv,length(fwidth(uv)));
+}else if(vBuilding.z== -1.25){
  vec3 p=vCityPos,n=normalize(vCityNormal);
  vec2 uv=vec2(dot(p.xz,normalize(vec2(-n.z,n.x)+.00001)),p.y);
  float damp=1.-smoothstep(.05,.49,p.y-vBuilding.x);
