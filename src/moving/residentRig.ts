@@ -105,7 +105,15 @@ export function models(data: ArrayBuffer, atlas: T.Texture | null = null) {
    return {geometry: geo, ids: [...new Set(index)]};
   });
   const soles = levels.map(l => l.ids.filter(i => pos[i * 3 + 1] < 0.09));
-  return {geometry, pivots, parts, atlas, levels, soles};
+  // Winter wear covers bare arms down to the wrist with the top, and bare
+  // legs with dark tights. Joints 5, 6, 10 and 11 are the arms.
+  const winterParts = parts.map((part, i) => {
+   const joint = bones[i * 4 + (weight[i * 4] < 0.5 ? 1 : 0)];
+   if (part || joint < 2) return part;
+   if (![5, 6, 10, 11].includes(joint)) return 2;
+   return pos[i * 3 + 1] > pivots[6].y - 0.23 ? 1 : 0;
+  });
+  return {geometry, pivots, parts, winterParts, atlas, levels, soles};
  });
 }
 
@@ -256,19 +264,23 @@ export function wardrobe(model: ReturnType<typeof models>[number], i: number, we
   pants[(i + Math.floor(i / 8)) % 6]
  ].map(c => new T.Color(c));
  const c = new T.Color();
- const colors = new Uint8Array(parts.length * 3);
- parts.forEach((part, k) => {
-  c.setRGB(1, 1, 1);
-  if (part === 1 || part === 6 || part === 3) c.copy(palette[part]).multiplyScalar(1.55);
-  if (part === 2) c.setRGB(0.36, 0.33, 0.31);
-  if (part === 0) c.setRGB(1, 0.92, 0.86);
-  if (part === 4) c.setRGB(0.76, 0.73, 0.71);
-  if (part === 7) c.setHex(0x14283a);
-  if (part === 8) c.setHex([0xec663a, 0x17a7a3, 0xeab423, 0x3978c5][i % 4]);
-  colors[3 * k] = Math.min(255, c.r * 255);
-  colors[3 * k + 1] = Math.min(255, c.g * 255);
-  colors[3 * k + 2] = Math.min(255, c.b * 255);
- });
+ const paint = (worn: Uint8Array) => {
+  const colors = new Uint8Array(worn.length * 3);
+  worn.forEach((part, k) => {
+   c.setRGB(1, 1, 1);
+   if (part === 1 || part === 6 || part === 3) c.copy(palette[part]).multiplyScalar(1.55);
+   if (part === 2) c.setRGB(0.36, 0.33, 0.31);
+   if (part === 0) c.setRGB(1, 0.92, 0.86);
+   if (part === 4) c.setRGB(0.76, 0.73, 0.71);
+   if (part === 7) c.setHex(0x14283a);
+   if (part === 8) c.setHex([0xec663a, 0x17a7a3, 0xeab423, 0x3978c5][i % 4]);
+   colors[3 * k] = Math.min(255, c.r * 255);
+   colors[3 * k + 1] = Math.min(255, c.g * 255);
+   colors[3 * k + 2] = Math.min(255, c.b * 255);
+  });
+  return colors;
+ };
+ const colors = paint(parts);
  const swatch = new Float32Array(21);
  for (let j = 0; j < 7; j++) {
   const offset = parts.indexOf(j) * 3;
@@ -291,7 +303,13 @@ export function wardrobe(model: ReturnType<typeof models>[number], i: number, we
   geo.boundingSphere = new T.Sphere(new T.Vector3(0, 0.86, 0), 1.15);
   return geo;
  });
- return {variants, palette: swatch, bag: wet ? null : luggage(i, model)};
+ let warm: T.BufferAttribute | undefined;
+ /** Cover bare arms and legs in winter. The colours are made when first worn. */
+ function dress(winter: boolean) {
+  if (winter) warm ??= new T.BufferAttribute(paint(model.winterParts), 3, true);
+  for (const geo of variants) geo.setAttribute('color', winter ? warm! : tint);
+ }
+ return {variants, palette: swatch, bag: wet ? null : luggage(i, model), dress};
 }
 
 export function person(
@@ -359,6 +377,7 @@ export function plant(actor: ReturnType<typeof person>, floor: (x: number, z: nu
 export function casting(library: ReturnType<typeof models>, group: T.Group) {
  const slots: ReturnType<typeof person>[] = [];
  const outfits = new Map<number, ReturnType<typeof wardrobe>>();
+ let cold = false;
  function assign(slot: number, id: number) {
   const style = id % 96,
    body = (style * 5 + Math.floor(style / 12) * 7) % 12;
@@ -373,11 +392,23 @@ export function casting(library: ReturnType<typeof models>, group: T.Group) {
   if (!outfit) {
    outfit = wardrobe(model, style, false);
    outfits.set(style, outfit);
+   if (cold) outfit.dress(true);
   }
   const actor = person(model, style, false, outfit);
   slots[slot] = actor;
   group.add(actor.mesh);
   return actor;
  }
- return {slots, assign};
+ /** Change everyone's clothes with the season, near and in the distant crowd. */
+ function dress(winter: boolean) {
+  if (winter === cold) return false;
+  cold = winter;
+  for (const outfit of outfits.values()) outfit.dress(winter);
+  for (const {levels, parts, winterParts} of library) {
+   const worn = new T.BufferAttribute(winter ? winterParts : parts, 1);
+   for (const {geometry} of levels) geometry.setAttribute('part', worn);
+  }
+  return true;
+ }
+ return {slots, assign, dress};
 }

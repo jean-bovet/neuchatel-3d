@@ -9,6 +9,7 @@ import * as T from 'three';
 import {sampleHeight, type Geography} from '../data/geography';
 import {jeanrenaudCover} from '../roads/jeanrenaud';
 import {croixStreet} from '../places/croixLevels';
+import {seasonAppearance} from '../ground/season';
 import {martenetOpen} from '../roads/martenetPass';
 import {walkFloor} from '../roads/raisedWalks';
 import {seyonPots, seyonWalls} from '../places/seyon-place';
@@ -541,7 +542,7 @@ export async function residents(
  const library = models(raw, atlas),
   floor = pavingHeight(g, roads, support),
   city = crowd(g, walls);
- const {slots, assign} = casting(library, group);
+ const {slots, assign, dress} = casting(library, group);
  let bathers: ReturnType<typeof bathing> | undefined;
  const cards = new Map<number, T.Mesh>();
  const props = new Map<number, T.Mesh>();
@@ -567,7 +568,8 @@ export async function residents(
  return (time: number, eye: T.Vector3) => {
   camera.updateMatrixWorld();
   projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-  if (time === previous && lastEye.equals(eye) && lastView.equals(projection)) return;
+  const changed = dress(seasonAppearance.value.z > 0.5);
+  if (!changed && time === previous && lastEye.equals(eye) && lastView.equals(projection)) return;
   lastView.copy(projection);
   frustum.setFromProjectionMatrix(projection);
   const reset = time < previous;

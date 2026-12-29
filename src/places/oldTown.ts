@@ -32,11 +32,14 @@ const plates: [number[], number, number, number, number, number][] = [
 ];
 function windowBox(k: Kit, x: number, y: number, z: number) {
  k.box([x, y, z], [1.39, 0.24, 0.39], 0x965742);
- for (let i = -4; i <= 4; i++) {
-  const u = x + i * 0.14;
-  k.add(new T.IcosahedronGeometry(0.141), [u, y + 0.189, z + 0.064], i % 2 ? 0x4a672f : 0x375331, 'leaves');
-  k.add(new T.IcosahedronGeometry(0.089), [u, y + 0.26 + 0.061 * Math.sin(i * 9), z + 0.15], i % 3 ? 0xbc2839 : cream);
- }
+ k.summer(b => {
+  for (let i = -4; i <= 4; i++) {
+   const u = x + i * 0.14,
+    h = y + 0.26 + 0.061 * Math.sin(i * 9);
+   b.add(new T.IcosahedronGeometry(0.141), [u, y + 0.189, z + 0.064], i % 2 ? 0x4a672f : 0x375331, 'leaves');
+   b.add(new T.IcosahedronGeometry(0.089), [u, h, z + 0.15], i % 3 ? 0xbc2839 : cream);
+  }
+ });
 }
 function board(k: Kit, x: number, y: number, z: number) {
  k.box([x, y + 0.76, z], [0.82, 1.06, 0.109], oak);
