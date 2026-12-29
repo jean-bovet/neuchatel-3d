@@ -1,7 +1,7 @@
 import {language} from './locale';
-import {locator, type LocationState} from './location';
+import {locator, port, chateau, type LocationState} from './location';
 import {phone} from './phone';
-import {direction, preciseEnough, type Spot, type Aim} from './streetView';
+import {direction, preciseEnough, pury, type Spot, type Aim} from './streetView';
 import './location.css';
 
 const labels = {
@@ -38,11 +38,12 @@ const labels = {
   'Gira il telefono per guardarti intorno · Tocca ⊙ per uscire'
  ],
  raised: [
-  'Street view unavailable · Map centred',
-  'Vue au sol indisponible · Carte centrée',
-  'Strassenansicht nicht verfügbar · Karte zentriert',
-  'Vista stradale non disponibile · Mappa centrata'
+  'No street view here. Choose a place to look around.',
+  'Pas de vue au sol ici. Choisissez un lieu à explorer.',
+  'Hier gibt es keine Strassenansicht. Wählen Sie einen Ort zum Umsehen.',
+  'Vista stradale non disponibile qui. Scegli un luogo da esplorare.'
  ],
+ port: ['Port', 'Port', 'Hafen', 'Porto'],
  go: ['Go to my location', 'Aller à ma position', 'Zu meinem Standort', 'Vai alla mia posizione'],
  locating: ['Finding your location', 'Recherche de votre position', 'Standort wird gesucht', 'Ricerca della posizione'],
  found: [
@@ -76,10 +77,10 @@ const labels = {
   'La posizione non è disponibile in questo browser.'
  ],
  outside: [
-  'Your location is outside the model. The view stays as it is.',
-  'Votre position est hors de la maquette. La vue reste inchangée.',
-  'Ihr Standort liegt ausserhalb des Modells. Die Ansicht bleibt unverändert.',
-  'La tua posizione è fuori dal modello. La vista resta invariata.'
+  'Your location is outside the model. Choose a place to look around.',
+  'Vous êtes hors de la maquette. Choisissez un lieu à explorer.',
+  'Sie sind ausserhalb des Modells. Wählen Sie einen Ort zum Umsehen.',
+  'Sei fuori dal modello. Scegli un luogo da esplorare.'
  ]
 };
 const text = (key: keyof typeof labels) => labels[key][['en', 'fr', 'de', 'it'].indexOf(language)] ?? labels[key][0];
@@ -87,7 +88,7 @@ const text = (key: keyof typeof labels) => labels[key][['en', 'fr', 'de', 'it'].
 // The button sits beside Places, within thumb reach on a phone. The browser
 // is asked for a position only inside its click handler.
 export function locationControl(
- go: (x: number, z: number, accuracy: number | undefined, aim?: Aim) => boolean,
+ go: (x: number, z: number, accuracy: number | undefined, aim?: Aim, initial?: Aim) => boolean,
  turn: (aim: Aim) => void,
  leave: () => void,
  centre: () => Spot
@@ -112,6 +113,22 @@ export function locationControl(
  status.className = 'hidden';
  // First, so the hint row stays the last child that the phone layout hides.
  document.querySelector('.controls')!.prepend(status);
+ const places = document.createElement('div');
+ places.className = 'view-actions';
+ for (const [name, spot] of [
+  ['Place Pury', pury],
+  [text('port'), port],
+  ['Château', chateau]
+ ] as const) {
+  const choice = document.createElement('button');
+  choice.type = 'button';
+  choice.textContent = name;
+  choice.onclick = () => {
+   begin(spot);
+   look.focus({preventScroll: true});
+  };
+  places.append(choice);
+ }
  let timer = 0,
   deadline = 0;
  let sensor: AbortController | undefined, latest: Aim | undefined;
@@ -133,6 +150,12 @@ export function locationControl(
   look.classList.toggle('suggested', !!offered && !state);
   look.hidden = !(close || offered || selected);
   status.classList.toggle('hidden', !state);
+  if (state === 'outside' || state === 'raised') {
+   const message = document.createElement('span');
+   message.textContent = text(state);
+   status.replaceChildren(message, places);
+   return;
+  }
   status.textContent = state ? text(state) : '';
   if (state && !busy && !active)
    timer = window.setTimeout(() => status.classList.add('hidden'), state === 'found' ? 3000 : 7000);
@@ -142,15 +165,21 @@ export function locationControl(
   sensor = latest = pending = undefined;
   clearTimeout(deadline);
  }
- function listen(ready?: () => void) {
+ function listen(ready?: () => void, initial?: Aim) {
   const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
    requestPermission?: () => Promise<string>;
   };
   if (!api) return ready?.();
   const {signal} = (sensor = new AbortController());
+  let offset: number | undefined;
   function receive(e: Event) {
    const aim = direction(e as DeviceOrientationEvent);
    if (!aim) return;
+   // Start facing the landmark, then follow turns relative to that bearing.
+   if (initial) {
+    offset ??= initial.heading - aim.heading;
+    aim.heading += offset;
+   }
    latest = aim;
    if (active) turn(aim);
    else pending?.();
@@ -207,16 +236,16 @@ export function locationControl(
   selected = offered = undefined;
   show();
  }
- function begin() {
+ function begin(spot: Spot & {bearing?: number}) {
   if (selected) return reset();
-  const spot = offered ?? centre();
+  const initial = spot.bearing === undefined ? undefined : {heading: (spot.bearing * Math.PI) / 180, pitch: 0};
   reset();
   selected = spot;
   show('upright');
   function finish() {
    clearTimeout(deadline);
    pending = undefined;
-   active = go(spot.x, spot.z, undefined, latest);
+   active = go(spot.x, spot.z, undefined, latest, initial);
    if (!active || !latest) stop();
    if (!active) selected = undefined;
    show(!active ? 'empty' : latest ? 'motion' : 'manual');
@@ -226,9 +255,9 @@ export function locationControl(
    if (sensor?.signal.aborted || !sensor) return finish();
    pending = finish;
    deadline = window.setTimeout(finish, 5000);
-  });
+  }, initial);
  }
- look.onclick = begin;
+ look.onclick = () => begin(offered ?? centre());
  button.onclick = () => {
   if (selected) reset();
   if (busy || active) reset();

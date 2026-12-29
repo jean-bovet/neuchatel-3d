@@ -14,5 +14,6 @@ body:not(:has(#startup)) #look-around.suggested{animation:look-hint 4s ease-out}
 #locate[aria-pressed=true]{border-color:#eed4a3;background:#31494d}
 #location-status{
  position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50%;width:max-content;max-width:94vw;
- padding:11px 18px;text-align:center;pointer-events:none
+ padding:10px 12px;text-align:center;pointer-events:none;flex-wrap:wrap;justify-content:center;text-wrap:balance
 }
+#location-status button{pointer-events:auto;padding:0 10px;min-height:44px;border-radius:25px;color:#eed4a3}

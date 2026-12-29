@@ -613,12 +613,12 @@ function sight({heading, pitch}: Aim) {
  return viewAxis.set(Math.sin(heading) * Math.cos(pitch), Math.sin(pitch), -Math.cos(heading) * Math.cos(pitch));
 }
 forgetLocation = locationControl(
- (x, z, accuracy, aim) => {
+ (x, z, accuracy, aim, initial) => {
   const gps = accuracy !== undefined;
   const manual = !aim;
   if (!gps && !aim) {
    camera.getWorldDirection(viewAxis);
-   aim = {heading: Math.atan2(viewAxis.x, -viewAxis.z), pitch: 0};
+   aim = initial ?? {heading: Math.atan2(viewAxis.x, -viewAxis.z), pitch: 0};
   }
   const raised = frameLocation(x, z, true, (e, s) => ground.height(e, s));
   const point = aim && streetPoint(x, z, accuracy, geography.roads, ground);

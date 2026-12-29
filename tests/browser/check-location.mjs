@@ -13,10 +13,10 @@ const inside = {latitude: 46.9919855, longitude: 6.9262566},
 const phone = {viewport: {width: 320, height: 690}, hasTouch: true, isMobile: true},
  desktop = {viewport: {width: 1280, height: 800}};
 const raised = {
- en: 'Street view unavailable · Map centred',
- fr: 'Vue au sol indisponible · Carte centrée',
- de: 'Strassenansicht nicht verfügbar · Karte zentriert',
- it: 'Vista stradale non disponibile · Mappa centrata'
+ en: 'No street view here. Choose a place to look around.',
+ fr: 'Pas de vue au sol ici. Choisissez un lieu à explorer.',
+ de: 'Hier gibt es keine Strassenansicht. Wählen Sie einen Ort zum Umsehen.',
+ it: 'Vista stradale non disponibile qui. Scegli un luogo da esplorare.'
 };
 const texts = {
  en: [
@@ -27,7 +27,7 @@ const texts = {
   'Location unavailable. Try again later.',
   'Finding your location took too long. Try again.',
   'Location is not available in this browser.',
-  'Your location is outside the model. The view stays as it is.'
+  'Your location is outside the model. Choose a place to look around.'
  ],
  fr: [
   'Aller à ma position',
@@ -37,7 +37,7 @@ const texts = {
   'Position indisponible. Réessayez plus tard.',
   'La recherche de votre position a pris trop de temps. Réessayez.',
   'La position n’est pas disponible dans ce navigateur.',
-  'Votre position est hors de la maquette. La vue reste inchangée.'
+  'Vous êtes hors de la maquette. Choisissez un lieu à explorer.'
  ],
  de: [
   'Zu meinem Standort',
@@ -47,7 +47,7 @@ const texts = {
   'Standort nicht verfügbar. Später erneut versuchen.',
   'Die Standortsuche hat zu lange gedauert. Erneut versuchen.',
   'Der Standort ist in diesem Browser nicht verfügbar.',
-  'Ihr Standort liegt ausserhalb des Modells. Die Ansicht bleibt unverändert.'
+  'Sie sind ausserhalb des Modells. Wählen Sie einen Ort zum Umsehen.'
  ],
  it: [
   'Vai alla mia posizione',
@@ -57,7 +57,7 @@ const texts = {
   'Posizione non disponibile. Riprova più tardi.',
   'La ricerca della posizione ha richiesto troppo tempo. Riprova.',
   'La posizione non è disponibile in questo browser.',
-  'La tua posizione è fuori dal modello. La vista resta invariata.'
+  'Sei fuori dal modello. Scegli un luogo da esplorare.'
  ]
 };
 const leaks = [];
@@ -120,6 +120,59 @@ async function arrive(page, x, z) {
   [x, z]
  );
 }
+async function choices(page, lang) {
+ const buttons = status(page).getByRole('button');
+ assert.deepEqual(await buttons.allTextContents(), [
+  'Place Pury',
+  {en: 'Port', fr: 'Port', de: 'Hafen', it: 'Porto'}[lang],
+  'Château'
+ ]);
+ for (const button of await buttons.all()) {
+  const box = await button.boundingBox();
+  assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= page.viewportSize().width);
+  assert.ok(await button.evaluate(n => n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight));
+ }
+}
+async function visit(page, index, motion = false) {
+ const count = await page.evaluate(() => asked),
+  storage = await stored(page);
+ await status(page).getByRole('button').nth(index).click();
+ if (motion) await page.evaluate(() => point(20, 90));
+ const look = page.locator('#look-around');
+ await page.waitForSelector('#look-around[aria-pressed=true]');
+ const [x, z, bearing] = [
+  [47, 56],
+  [364.42, -72.39, 123],
+  [-205.21, -144.77, 63]
+ ][index];
+ await page.waitForFunction(
+  ([x, z, bearing]) => {
+   const {camera, ground, controls} = neuchatel,
+    eye = camera.position;
+   const heading = (Math.atan2(controls.target.x - eye.x, eye.z - controls.target.z) * 180) / Math.PI;
+   return (
+    camera.near === 0.1 &&
+    Math.hypot(eye.x - x, eye.z - z) < (bearing ? 0.1 : 10) &&
+    Math.abs(eye.y - ground.height(eye.x, eye.z) - 1.6) < 0.001 &&
+    ground.roofs.floor(eye.x, eye.z) === -Infinity &&
+    (!bearing || Math.abs(heading - bearing) < 0.1)
+   );
+  },
+  [x, z, bearing]
+ );
+ assert.equal(await page.evaluate(() => asked), count);
+ assert.equal(await stored(page), storage);
+ assert.equal(await page.evaluate(() => location.hash), '');
+ if (motion) {
+  await page.evaluate(() => point(50, 90));
+  await page.waitForFunction(bearing => {
+   const {camera, controls} = neuchatel;
+   const dir = controls.target.clone().sub(camera.position);
+   return Math.abs((Math.atan2(dir.x, -dir.z) * 180) / Math.PI - bearing - 30) < 0.3;
+  }, bearing);
+ }
+ await look.click();
+}
 try {
  for (const lang of Object.keys(texts))
   for (const device of [phone, desktop]) {
@@ -157,6 +210,7 @@ try {
     }
     await page.evaluate(([kind, coords]) => answer(kind, coords), [kind, coords]);
     await fits(page, text);
+    if (text === outside) await choices(page, lang);
     assert.equal(await button.getAttribute('aria-busy'), 'false');
     await page.waitForTimeout(300);
     assert.equal(await pose(page), start, text + ' moved the view');
@@ -200,6 +254,10 @@ try {
    assert.equal(await page.evaluate(() => asked), 8);
    assert.equal(await page.evaluate(() => window.watched), undefined);
    assert.equal(await stored(page), storage);
+   if (device === phone) {
+    await choices(page, lang);
+    await page.touchscreen.tap(150, 300);
+   }
    await status(page).waitFor({state: 'hidden'});
    // Sharing stays the visitor's choice, and still works.
    await page.click('#more');
@@ -274,6 +332,7 @@ try {
       answer('fix', {...coords, accuracy: 80});
      }, square);
      await fits(page, raised.en);
+     await visit(page, 1, true);
      await button.click();
      await page.evaluate(coords => {
       point(0, 90);
@@ -291,6 +350,14 @@ try {
     await page.evaluate(coords => answer('fix', coords), square);
     await fits(page, raised[lang]);
     assert.equal(await page.evaluate(() => neuchatel.camera.near), 1);
+    if (lang === 'en') await visit(page, 2);
+   } else if (lang === 'en') {
+    await page.keyboard.press('Escape');
+    for (const index of [0, 1, 2]) {
+     await button.click();
+     await page.evaluate(coords => answer('fix', coords), bern);
+     await visit(page, index);
+    }
    }
    await page.context().close();
    const bare = await open(lang, device, {stub: 'none'});
