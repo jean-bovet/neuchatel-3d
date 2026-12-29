@@ -242,7 +242,11 @@ function finish(name: string, kind: Finish, night: {value: number}, pool?: Place
    'varying vec3 vPlace;\n' +
    s.vertexShader.replace(
     '#include <begin_vertex>',
-    '#include <begin_vertex>\nvPlace=' + (glazed ? '(modelMatrix*vec4(position,1.)).xyz' : 'position') + ';'
+    '#include <begin_vertex>\nvPlace=' +
+     (glazed
+      ? '(modelMatrix*vec4(position,1.)).xyz;'
+      : // Instances of a shared shape keep the surface detail of their own spot.
+        'position;\n#ifdef USE_INSTANCING\nvPlace=(instanceMatrix*vec4(position,1.)).xyz;\n#endif')
    );
   if (limestone)
    s.fragmentShader = s.fragmentShader.replace(

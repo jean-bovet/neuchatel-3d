@@ -130,3 +130,43 @@ test('border blossoms are batched apart and go bare in winter', () => {
  setSeason(undefined, '2026-06-21');
  assert.ok(blossoms.every(o => o.visible));
 });
+
+test('borders are instances of a few shared shapes, not copies', () => {
+ const group = new Group();
+ fittings({}, ground, group);
+ const parts = {};
+ let merged = 0;
+ group.traverse(o => {
+  if (o.name.startsWith('Court border ') && o.isMesh) (parts[o.name] ??= []).push(o);
+  // What is left in the merged batches: benches, racks, posts and shrubs.
+  else if (o.isMesh) merged += o.geometry.attributes.position.count;
+ });
+ assert.deepEqual(Object.keys(parts).sort(), [
+  'Court border leaves',
+  'Court border mounds',
+  'Court border petals',
+  'Court border pollen'
+ ]);
+ const count = name => parts[name].reduce((sum, o) => sum + o.count, 0);
+ for (const [name, meshes] of Object.entries(parts)) {
+  assert.ok(
+   meshes.every(o => o.isInstancedMesh && o.instanceColor && o.castShadow),
+   name
+  );
+  assert.equal(new Set(meshes.map(o => o.geometry)).size, 1, name + ' share one shape');
+  assert.equal(new Set(meshes.map(o => o.material)).size, 1, name + ' share one finish');
+  assert.ok(meshes[0].geometry.attributes.position.count < 2000, name);
+  const season =
+   name === 'Court border mounds' || name === 'Court border leaves' ? 'Court fittings' : 'Court border flowers';
+  assert.ok(
+   meshes.every(o => o.parent.name === season),
+   name
+  );
+ }
+ // One hedge has mounds only; every other mound carries leaves and blossoms.
+ assert.ok(count('Court border mounds') > 800);
+ assert.equal(count('Court border leaves'), count('Court border petals'));
+ assert.equal(count('Court border leaves'), count('Court border pollen'));
+ assert.ok(count('Court border mounds') - count('Court border leaves') < 40);
+ assert.ok(merged < 100000, 'merged fittings stay small: ' + merged);
+});
