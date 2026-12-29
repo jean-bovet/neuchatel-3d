@@ -3033,6 +3033,47 @@ References for the character of local spaces include the
 and [Jardin anglais](https://www.neuchatelville.ch/parcs-et-promenades/jardin-anglais).
 No reference photographs are included.
 
+### District ground finishes (December 2026)
+
+`public/data/district-courts.bin` extends the courtyard estimate to six
+400 × 280 m windows. Their centres in metres east and south of LV95
+2561200, 1204500 are listed in storage order.
+
+| Window | East | South | SWISSIMAGE DOP10 2023 tiles |
+| --- | ---: | ---: | --- |
+| Serrières | −2040 | 940 | 2558-1203, 2559-1203 |
+| Suchiez and Vauseyon | −1630 | 90 | 2559-1204 |
+| Le Mail | 1940 | −1220 | 2562-1205, 2563-1205 |
+| La Dîme | 2790 | −2030 | 2563-1206 and city image |
+| Puits-Godet and Rougemont | −940 | −1110 | 2560-1205 |
+| Évole | −870 | 250 | 2560-1204 |
+
+For each window render the city at revision `8e220b17` as above with an
+orthographic camera 900 m above lake level, north up, at 1200 × 840 pixels.
+Include the unnamed inset terrain meshes sharing the terrain contact material
+as well as Central and Outer terrain. Keep the road masks, buildings and water
+visible. Store the six unlit magenta passes as `0.png` through `5.png` outside
+the checkout. Run `python3 scripts/courtyards.py --districts RENDERS CACHE`
+with the dependencies above and those of `scripts/roof_materials.py`.
+
+The latter verifies the [swisstopo SWISSIMAGE](https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissimage-dop10)
+10 cm tiles by checksum and downsamples to 25 cm before the final 1 m
+resampling. The eastern 190 m at La Dîme use the bundled lower-resolution
+`orthophoto-4k.jpg` (SWISSIMAGE WMS extent in `scripts/geography.py`).
+These two sources may differ in date. The green-channel test above estimates
+grass, including under tree crowns. It can miss dry grass and confuse canopy
+with planting over paving. OpenStreetMap vineyard rings from `vegetation.json`
+retain a green base. Hidden cells within 3 m inherit the nearest exposed
+finish for distant views. Beyond that distance the estimate uses local colour
+and the viewer retains mapped parks and woods in gaps. Other surfaces receive
+neutral paving, with a 12 m blend back to the surrounding ground at the edges.
+
+Each cell has one grass bit and one exposure bit (at least five of nine samples).
+Each byte holds a 2 × 2 block in row order, northwest in the low two bits.
+The six blocks of 200 × 140 bytes sit side by side in a 1200 × 140 sheet.
+These derived data combine © swisstopo and © OpenStreetMap contributors
+(ODbL) and are included in the map source download.
+
 ## Croix-du-Marché
 
 Levels of the square and of Rue du Château come from swissALTI3D (2021, 0.5 m)

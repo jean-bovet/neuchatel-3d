@@ -88,6 +88,25 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  const gare = cityPhoto('/data/gare.jpg');
  const cover = greenMask(g, plants);
  const detail = courtyardDetail(ground, wake, cover, g, group);
+ // Four 1 m cells per byte in the green strip below the centre maps.
+ // The shore occupies the columns to their right. Keep either load optional.
+ const districtReady = {value: false};
+ fetch('/data/district-courts.bin')
+  .then(response => {
+   if (!response.ok) throw Error();
+   return response.arrayBuffer();
+  })
+  .then(buffer => {
+   const {data, width} = cover.image;
+   if (!data || buffer.byteLength !== 1200 * 140) throw Error();
+   const bytes = new Uint8Array(buffer);
+   for (let row = 0; row < 140; row++)
+    for (let x = 0; x < 1200; x++) data[2 * ((1200 + row) * width + x) + 1] = bytes[row * 1200 + x];
+   cover.needsUpdate = true;
+   districtReady.value = true;
+   wake();
+  })
+  .catch(() => console.warn('District courtyards unavailable'));
  // onBeforeCompile uniforms aren't enumerable on MeshStandardMaterial.
  group.userData.groundCover = cover;
  const openings =
@@ -134,6 +153,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
  function finish(surface: THREE.MeshStandardMaterial, photos: string) {
   surface.onBeforeCompile = s => {
    s.uniforms.courtReady = detail.ready;
+   s.uniforms.districtReady = districtReady;
    s.uniforms.cover = {value: cover};
    s.uniforms.gare = {value: gare};
    s.uniforms.evole = {value: evole};
@@ -155,7 +175,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     evoleRock +
     rives +
     varyings +
-    'uniform bool courtReady;uniform sampler2D cover,centre,gare,evole,rochette;\n' +
+    'uniform bool courtReady,districtReady;uniform sampler2D cover,centre,gare,evole,rochette;\n' +
     s.fragmentShader.replace(
      '#include <map_fragment>',
      openings + '\n#include <map_fragment>\n' + photos + vegetatedGround + courtFinish + '\n' + evoleCliff
