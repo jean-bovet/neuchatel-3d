@@ -2755,6 +2755,19 @@ The other bench supports stay fixed. The wall position remains approximate.
 The first mapped segment uses at most 1.1 m between sections to follow
 the diagonal bank. The water mask and boarding platforms are unchanged.
 
+At the north turn of way 113470165, the author’s photographs and the same
+2021 tile show a lower apron at about 1.8–2.0 m above the lake. Six dry
+grid points from x = 414 to 426 m at z = −110 and −106 m approximate the
+apron and the join to the existing 1.75 m quay. The point at (434, −110)
+uses the quay’s 1.30 m clearance level beneath the raised street slab.
+It represents the hidden support surface, not the surveyed upper street.
+
+At the Serre and Rousseau corner (30616644 and 27653227), the same tile
+shows the lower terrace near 29.8 m at z = −479 m. Two 4 m grid supports
+at (382, −482) and (386, −482) interpolate the bank down towards that
+terrace where the surveyed upper slope extended through the model façade.
+These are estimated support heights. The street profiles stay fixed.
+
 ### Bercles and the streets above the old town
 
 Heights along Rue and Escalier des Bercles, Râteau, Neubourg and Fausses-Brayes
