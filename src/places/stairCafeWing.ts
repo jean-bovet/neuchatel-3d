@@ -56,8 +56,26 @@ function sharedRoof(k: Kit, panel: Panel) {
   k.bar(a, b, 0.033, 0x404946, 4);
  k.bar(ridgeLeft, ridgeRight, 0.035, 0x48524e);
  k.box([(left + right) / 2, eave - 0.075, front - 0.05], [right - left, 0.15, 0.16], 0x404946);
- for (let x = left + 0.24; x < right - 0.1; x += 0.32)
-  k.bar(roofPoint(x, front, 0.015), roofPoint(x, ridge, 0.015), 0.008, 0x424d49, 4);
+ // Run each seam along the actual roof faces, including across changes in pitch.
+ for (let x = left + 0.24; x < rearEdge[0][0]; x += 0.32) {
+  if (x < right) k.bar(roofPoint(x, front, 0.015), roofPoint(x, ridge, 0.015), 0.008, 0x424d49, 4);
+  for (const face of triangles) {
+   const ends: P[] = [];
+   for (let i = 0; i < 3; i++) {
+    const a = rear[face[i]],
+     b = rear[face[(i + 1) % 3]];
+    if (x < Math.min(a[0], b[0]) || x >= Math.max(a[0], b[0])) continue;
+    const t = (x - a[0]) / (b[0] - a[0]);
+    ends.push([x, T.MathUtils.lerp(a[1], b[1], t) + 0.015, T.MathUtils.lerp(a[2], b[2], t)]);
+   }
+   if (ends.length === 2 && Math.abs(ends[0][2] - ends[1][2]) > 0.002) k.bar(ends[0], ends[1], 0.008, 0x424d49, 4);
+  }
+ }
+ // Folded zinc flashing closes the joint against the adjoining tile slopes.
+ for (let i = 1; i < rearEdge.length; i++) {
+  const lift = ([x, y, z]: P): P => [x, y + 0.018, z];
+  k.bar(lift(rearEdge[i - 1]), lift(rearEdge[i]), 0.028, 0x48524e, 4);
+ }
 
  const skylightZ = -0.29;
  const skylight = new T.Group();
@@ -104,38 +122,42 @@ export function cafeWing(k: Kit, panel: Panel, x0: number, y0: number, z0: numbe
  const ground = (x: number, z: number) => sampleHeight(k.g, x0 + x * c + z * s, z0 - x * s + z * c, true) - y0;
  const roofAt = sharedRoof(k, panel);
  const north = -2.79;
- // Enclose the entire wing down to the terrain. Above the stone base the
- // stucco returns around both ends and meets the fascia without a gap.
  const plaster = 0xdb9e96;
- const stairVerge = (z: number) =>
-  z >= ridge ? roofHeight(z) : T.MathUtils.mapLinear(z, ridge, -5.9383, peak, 2.1536);
- const wall: Array<readonly [number, number]> = [
-  [3.16, 0.075],
-  [3.16, ridge],
-  [3.92, -2.6],
-  [north, -5.6],
-  [north, ridge],
-  [north, 0.075]
+ // Follow both verges back to the surveyed returns. The wall is set in from
+ // the fascia and the pink stucco continues down to the sloping planting bed.
+ const sideWalls = [
+  [
+   [3.16, 0.075],
+   [3.25, ridge],
+   [5.03, -4.23]
+  ],
+  [
+   [-3.04, -5.9],
+   [north, ridge],
+   [north, 0.075]
+  ]
  ];
- for (let i = 1; i < wall.length; i++) {
-  if (i === 3) continue; // The adjoining survey shell closes this rear span.
-  const [ax, az] = wall[i - 1];
-  const [bx, bz] = wall[i];
-  const steps = Math.ceil(Math.hypot(ax - bx, az - bz) / 0.4);
-  for (let j = 0; j < steps; j++) {
-   const x = T.MathUtils.lerp(ax, bx, j / steps);
-   const z = T.MathUtils.lerp(az, bz, j / steps);
-   const u = T.MathUtils.lerp(ax, bx, (j + 1) / steps);
-   const v = T.MathUtils.lerp(az, bz, (j + 1) / steps);
-   const base = 0.14;
-   panel(k, [x, ground(x, z) - 0.23, z], [u, ground(u, v) - 0.23, v], [u, base, v], [x, base, z], 0xa59078);
-   panel(k, [x, base, z], [u, base, v], [u, roofAt(u, v) - 0.045, v], [x, roofAt(x, z) - 0.045, z], plaster);
+ for (const wall of sideWalls) {
+  for (let i = 1; i < wall.length; i++) {
+   const [ax, az] = wall[i - 1];
+   const [bx, bz] = wall[i];
+   const steps = Math.ceil(Math.hypot(ax - bx, az - bz) / 0.34);
+   for (let j = 0; j < steps; j++) {
+    const x = T.MathUtils.lerp(ax, bx, j / steps);
+    const z = T.MathUtils.lerp(az, bz, j / steps);
+    const u = T.MathUtils.lerp(ax, bx, (j + 1) / steps);
+    const v = T.MathUtils.lerp(az, bz, (j + 1) / steps);
+    panel(
+     k,
+     [x, ground(x, z) - 0.23, z],
+     [u, ground(u, v) - 0.23, v],
+     [u, roofAt(u, v) - 0.025, v],
+     [x, roofAt(x, z) - 0.025, z],
+     plaster
+    );
+   }
   }
  }
- // Carry the façade courses around the stair-side corner.
- k.bar([north - 0.015, 0.15, 0.075], [north - 0.015, 0.15, -5.6], 0.046, 0xa59078, 4);
- k.bar([north - 0.025, roofHeight(0.075) - 0.12, 0.075], [north - 0.025, peak - 0.12, ridge], 0.029, 0x5a554b, 4);
- k.bar([north - 0.025, peak - 0.12, ridge], [north - 0.025, stairVerge(-5.6) - 0.12, -5.6], 0.029, 0x5a554b, 4);
  for (const [x, z] of [
   [north, 0.075],
   [3.155, 0.065]
@@ -153,22 +175,27 @@ export function cafeWing(k: Kit, panel: Panel, x0: number, y0: number, z0: numbe
   roughness: 0.91
  });
  material.onBeforeCompile = leafLight;
- const shrubs = new T.InstancedMesh(createCanopyGeometry(false, 38), material, 48);
+ const shrubs = new T.InstancedMesh(createCanopyGeometry(false, 38), material, 84);
  shrubs.castShadow = shrubs.receiveShadow = true;
  shrubs.name = 'Café foundation shrubs';
  const instance = new T.Object3D();
- for (let i = 0; i < 12; i++) {
-  const z = -1.86 - i * 0.33,
-   x = -3.25;
+ for (let i = 0; i < 14; i++) {
+  const z = -1.6 - i * 0.32,
+   x = -3.27 - i * 0.015;
   const base = ground(x, z);
-  const height = (roofHeight(z) - base) * (0.51 + random() * 0.08);
-  for (let j = 0; j < 4; j++) {
-   instance.position.set(x + (random() - 0.5) * 0.14, base + height * (0.25 + j * 0.172), z + ((j % 2) - 0.5) * 0.28);
-   instance.scale.set(0.38 + random() * 0.14, height * (0.32 + random() * 0.11), 0.5 + random() * 0.19);
+  const height = (roofAt(north, z) - base) * (0.68 + random() * 0.1);
+  for (let j = 0; j < 6; j++) {
+   const layer = Math.floor(j / 2);
+   instance.position.set(
+    x + (j % 2 ? -0.17 : 0.16) + (random() - 0.5) * 0.1,
+    base + height * (0.24 + layer * 0.23),
+    z + ((j % 2) - 0.5) * 0.25
+   );
+   instance.scale.set(0.48 + random() * 0.14, height * (0.4 + random() * 0.09), 0.53 + random() * 0.16);
    instance.rotation.y = (random() - 0.5) * 0.22;
    instance.updateMatrix();
-   shrubs.setMatrixAt(i * 4 + j, instance.matrix);
-   shrubs.setColorAt(i * 4 + j, new T.Color().setHSL(0.225 + 0.047 * random(), 0.49, 0.155 + 0.07 * random()));
+   shrubs.setMatrixAt(i * 6 + j, instance.matrix);
+   shrubs.setColorAt(i * 6 + j, new T.Color().setHSL(0.225 + 0.047 * random(), 0.49, 0.155 + 0.07 * random()));
   }
  }
  k.attach(shrubs, [0, 0, 0]);

@@ -313,6 +313,14 @@ if(vBuilding.z>=0. && (hochbergEaves || fract(vBuilding.z*21.)>.46)){
 }
 float lip=1.-smoothstep(.014,.035+aa.y,abs(f.y-.096-tail));
 diffuseColor.rgb *= 1. + ((variation - .5) * .327 - min(1., joint) * .314 + overlap*clay+.125*lip) * detail*pitch;
+// Café zinc uses the same strip direction and spacing as the fitted roof.
+if(vBuilding.z == -10.){
+ float strip=(dot(vCityPos.xz+vec2(122.91,150.61),vec2(-.1189,.9929))+2.75)/.32;
+ float aaStrip=fwidth(strip);
+ float seam=1.-smoothstep(.024,.024+aaStrip,abs(fract(strip+.5)-.5));
+ float grain=cityHash(floor(vCityPos.xz*24.))-.5;
+ diffuseColor.rgb=vec3(.095,.114,.105)*(1.-.31*seam+.11*grain);
+}
 if(vBuilding.z>=0.){
  float wash=fract(vBuilding.z*59.7);
  // Flat roofs have broad strips of membrane with overlapping seams.

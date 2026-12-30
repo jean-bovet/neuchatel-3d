@@ -3755,11 +3755,11 @@ Its rear slope replaces fourteen low roof triangles and one projecting wall
 triangle of the swissBUILDINGS3D shell
 (`ID_1E977585-5B16-4725-BCD0-63404166CAC8`) and uses the surveyed boundary
 vertices at the remaining clay roofs. The original triangles remain visible until
-the café loads. The generated windows at the buried party walls are omitted.
-The shared fascia, stucco returns,
-and dressed corners are interpretations of the annotated views. The wing's
-masonry base follows the Swiss elevation model. The dense shrubs
-around its stair-side wall are illustrative. The lower slope
+the café loads. The zinc finish continues across the adjoining low survey
+pitches, with seams spaced 0.32 m apart across both surfaces. The generated windows at the buried party walls are omitted.
+The matching standing seams, zinc flashing, and pink stucco returns are
+interpretations of the annotated views. The stair wall follows the Swiss
+elevation model. The taller, denser shrubs along it are illustrative. The lower slope
 retains its shrub bed, and
 the landing verge is grass up to the mapped paving. The upper lawn has
 ivory parasols over the seating. The reference photographs stay outside the site and source

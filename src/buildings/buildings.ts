@@ -329,6 +329,15 @@ export function loadBuildings(
       if (Math.abs(position.getY(i) - terraces[j]) < 0.08) position.setY(i, terraces[j] - terraces[j + 1]);
     }
    }
+   if (roof && /^ID_(A7E2E4|C609B7|1AD7C9|2DCE24|DD62AC|DFB3DB|11A6F6|D1D33A)/.test(building.id))
+    seed.fill(-6, range.firstVertex, end);
+   // Continue the café's zinc finish over the attached low survey pitches.
+   if (roof && building.id === 'ID_1E977585-5B16-4725-BCD0-63404166CAC8' && range.vertexCount === 435)
+    for (const [offset, count] of [
+     [309, 30],
+     [366, 18]
+    ])
+     seed.fill(-10, range.firstVertex + offset, range.firstVertex + offset + count);
    // The Beaux-Arts garden row has pale standing-seam and weathered metal roofs.
    if (roof && /^ID_(B93245|FF08AF|A62CF0|705325|251992|CF7F93|AC0EC8)/.test(building.id)) {
     const color = new THREE.Color(/^ID_(B93245|251992|CF7F93|AC0EC8)/.test(building.id) ? 0x78827b : 0xb3ada4);
