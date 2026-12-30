@@ -20,8 +20,23 @@ const yard = new Set([
  32113630, 1219093734, 32113628, 230328441
 ]);
 const laterYard = new Set([
- 35567917, 1219093735, 1219093727, 1219093723, 380141987, 184331533, 1219093722, 34784938, 35567684, 35567632, 35567577,
- 1219093729, 35567576, 579953613, 57690878
+ 32113624,
+ 1052497422, // western fan to the Bern approach, HIST 1946
+ 35567917,
+ 1219093735,
+ 1219093727,
+ 1219093723,
+ 380141987,
+ 184331533,
+ 1219093722,
+ 34784938,
+ 35567684,
+ 35567632,
+ 35567577,
+ 1219093729,
+ 35567576,
+ 579953613,
+ 57690878
 ]);
 
 const oldTown = new Set([
@@ -258,6 +273,11 @@ export function opening({kind, name = '', id = 0}: {kind: string; name?: string;
  // Homonyms at Peseux, today's station plaza polygons and duplicate pavements.
  if ([35473261, 35474156, 235894232, 823582228, 1149092672].includes(id)) return undefined;
  if (id === 1051836612) return 1901;
+ // Quay walk on Ostervald, then Coulon and Petit-Catéchisme in Baedeker.
+ if (id === 39750461) return 1850;
+ if ([27350417, 1007358191, 34374797].includes(id)) return 1905;
+ // HIST 1946: Breguet and the west side of the old Maladière pitch.
+ if ([190903466, 132076362, 132076363, 56129645].includes(id)) return 1946;
  if ([26203789, 31976950, 1535184436, 57691587, 1349270853, 266377644].includes(id)) return 1850;
  if ([240451385, 1166227671, 39265654].includes(id)) return 1909;
  if (name === 'Place de la Gare' && kind === 'pedestrian') return undefined;

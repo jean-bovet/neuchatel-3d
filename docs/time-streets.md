@@ -57,6 +57,70 @@ Use the atlas to follow the Draizes and Serrières approaches, Plan to Pierre-à
 
 Count a way once if its selected length inside the 5,980 × 4,980 m terrain rectangle is positive. Sum straight segment lengths clipped to the rectangle in plan, counting parallel tracks separately, before shore and port masks. Exclude tunnels, unsupported road classes, the separate port traces and temporary links. The latter add about 827 m in 1850, 434 m in 1905 and 418 m in 1946. The previous 1946 group included 4,234 street ways and 183 tracks by default. Of the entire mapped network inside the rectangle, 3,976 street ways and 145 tracks still lack a historical assignment. The large decrease in 1946 represents a change in evidence threshold.
 
+## Quay, Beaux-Arts and Maladière review · 30 December 2026
+
+The earlier totals above predate this pass. Count non-tunnel ways of supported
+classes with at least one vertex in each local rectangle (west, north to
+east, south, excluding east and south edges). Include footways and service
+ways. A way can enter several windows. Count date assignments before masks,
+excluding temporary links and separate port traces.
+
+| Window (m) | Total | Undated before → after | By 1850 | By 1905 | By 1946 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Old town (−450,−500 to 220,220) | 525 | 382 → 381 | 107 → 108 | 138 → 139 | 140 → 141 |
+| Port to Crêt (220,−500 to 840,220) | 284 | 240 → 237 | 9 → 10 | 44 → 47 | 44 → 47 |
+| Maladière (840,−800 to 1450,0) | 212 | 189 → 185 | 0 | 12 | 20 → 24 |
+| Station roads (120,−950 to 840,−500) | 295 | 243 | 6 | 45 | 52 |
+| Station tracks (same window) | 81 | 33 → 31 | 0 | 33 | 48 → 50 |
+
+The old town window also catches 12 tracks, nine undated, unchanged.
+The port and Maladière windows contain no tracks. Across the terrain
+the eight added road ways total 942 m and the two tracks 125 m.
+Each date below is an observation bound. The existing opening years
+for rail service stand. Widths, the aerial fade from 1926 and the end
+of temporary links are illustrative. The evidence colours concern
+buildings only.
+
+- **1850.** The planted walk below the blocks at the western quay bends
+  northeast on [Ostervald, surveyed 1838–45](time-shore.md#two-map-readings)
+  (around pixels 200,471 to 281,417, © 2026 SITN – http://www.ne.ch/sitn).
+  Select Quai Osterwald 39750461. The port mask replaces the eastern
+  stretch. Leave the present harbour turn undated. Use the existing
+  licensed detail for visual comparison only.
+- **1905.** On the [public-domain Wagner & Debes plate](time-blocks.md#neuchâtel-in-baedeker-1905)
+  follow Coulon across Beaux-Arts in E2–E3 (27350417 and 1007358191).
+  Bridge today's 8 m pavement break until the modern blend takes over.
+  In B1 use the east-west reach of Petit-Catéchisme (34374797), leaving
+  its western turn unresolved. The aerial also shows the Coulon axis.
+- **1946.** On [SWISSIMAGE HIST © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=ch.swisstopo.swissimage-product_1946&STYLES=&SRS=EPSG:2056&BBOX=2561000,1204100,2562700,1205500&WIDTH=1700&HEIGHT=1400&FORMAT=image/png&TIME=1946)
+  subtract (200,1000) from pixel coordinates for local metres. Follow
+  the continuation from Beaux-Arts around the Crêt garden towards the
+  pitch (190903466, 132076362, 132076363), then its west side (56129645).
+  The later two Breguet segments reach modelled land only around 1911–12.
+  Keep the eastern extension out of 1905. In the station fan the broad
+  band from roughly (460,417) to (570,365) supports completing the
+  western strand between 1219093734 and 35567918 via 32113624 and
+  1052497422. This is a connected proxy. Switch dates cannot be read.
+- **Former stadium.** The same aerial shows a tree-lined lake walk and
+  a narrow transverse passage between fields east of the pitch. Approximate
+  the pair with a 254 m link from Rue du Stade to Pierre-à-Mazel via
+  (1247,−490). Allow about 15 m for image offset and fitting around the
+  [modelled pitch](history-venues.md). The strip is dry by 1918 in the
+  model. Retire it by the 2005 stadium change. Public access, exact
+  removal date and the continuation towards the former harbour need a
+  cadastral plan. Keep the tram shown at Place Pury in 1905 separate
+  from mainline rail and unmodelled pending evidence of its alignment.
+
+The [museum catalogue for Berthoud H 1151, 1769](https://collections.mahn.ch/fr/notice/h-1151-plan-de-la-ville-et-faubourg-de-neuchatel-pris-a-vol-d-oiseau-dans-la-hauteur-du-cote-de-serrieres-75969903-6ffd-4c0c-80bb-dcc599d40a77)
+describes Promenade-Noire leading to Halles and Hôpital beyond the Seyon.
+This agrees in broad position with the [Colin excerpts](history-1776-streets.md)
+and Ostervald. The western perspective compresses depth and hides lanes.
+Do not infer dimensions or backdate the later quay. Catalogue facts only,
+no museum image used. The modern photo index cannot establish historical dates.
+No raster added. [Existing terms](../LICENSES.md) apply to the mapped
+lines (© OpenStreetMap contributors, ODbL) and the aerial interpretation
+(© swisstopo, free reuse with attribution).
+
 ## Streets and rail
 
 The early port uses the 14 street traces and the interpreted garden and avenue rows of the [1946 waterfront](history-waterfront.md). These derive from SWISSIMAGE HIST 1946 © swisstopo. For a point (u, v), with c and s the cosine and sine of 32.4°, the local coordinates are x = 120 + cu + sv and z = −15 − su + cv. This includes the approximate 8 m east and 3 m south correction. Alignment can differ by several metres. No historical imagery is downloaded for these layers. The owner's modern photo index was checked for coverage. It cannot date the historical street layout.
