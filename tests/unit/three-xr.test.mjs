@@ -20,9 +20,22 @@ test('only the manager body changes and the inactive renderer contract survives'
   after = manager(result);
  assert.equal(result.slice(0, after.body.start), source.slice(0, before.body.start));
  assert.equal(result.slice(after.end), source.slice(before.end));
- const code = `import {EventDispatcher} from '${import.meta.resolve('three')}'; export default ${result.slice(after.start, after.end)}`;
+ const code = `import {ArrayCamera, EventDispatcher, PerspectiveCamera} from '${import.meta.resolve('three')}'; export default ${result.slice(after.start, after.end)}`;
  const {default: Manager} = await import('data:text/javascript,' + encodeURIComponent(code));
- const xr = new Manager();
+ const random = globalThis.Math.random;
+ let draws = 0;
+ let xr;
+ try {
+  Math.random = () => {
+   draws++;
+   return random();
+  };
+  xr = new Manager();
+ } finally {
+  Math.random = random;
+ }
+ assert.equal(draws, 12);
+ assert.ok(xr.getCamera().isArrayCamera);
  assert.equal(xr.enabled, false);
  assert.equal(xr.isPresenting, false);
  assert.equal(xr.cameraAutoUpdate, true);

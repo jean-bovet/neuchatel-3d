@@ -54,7 +54,7 @@ The build prepares static architectural details and verifies their geometry agai
 
 The build generates notices and a separate map-source download from the included data, TypeScript and Python sources. Review these inputs before distributing a modified build. Python preprocessing scripts document the data pipeline. Some steps require external downloads and local source caches. They are optional for viewing the city.
 
-Production keeps only the inactive Three.js WebXR manager. The renderer still registers session listeners, reads the blend mode and disposes the manager. Before updating Three or enabling XR, repeat the #195 method trace on desktop and touch, then review the manager and its callers before updating the version and module digest in Vite.
+Production keeps only the inactive Three.js WebXR manager. The renderer still registers session listeners, reads the blend mode and disposes the manager. Keep the three camera allocations because their identifiers advance the random sequence before ambient occlusion generates its noise texture. Before updating Three or enabling XR, repeat the #195 method trace on desktop and touch, then review the manager and its callers before updating the version and module digest in Vite.
 
 Vite stores the main translation table by language in production. Keep each English key with its three translations in the source. The build rejects the column separator (`|`) in those strings and the unit test compares every decoded entry.
 

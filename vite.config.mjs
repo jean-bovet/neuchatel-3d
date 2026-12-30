@@ -96,9 +96,18 @@ export default defineConfig({
     const manager = parseAst(source).body.find(
      node => node.type === 'ClassDeclaration' && node.id.name === 'WebXRManager'
     );
+    // Keep all three inactive cameras. Their UUIDs consume random numbers
+    // before GTAO seeds its noise texture, even without an XR session.
     return (
      source.slice(0, manager.body.start) +
      `{
+     constructor() {
+      super();
+      new PerspectiveCamera();
+      new PerspectiveCamera();
+      const camera = new ArrayCamera();
+      this.getCamera = () => camera;
+     }
      cameraAutoUpdate = true;
      enabled = false;
      isPresenting = false;
