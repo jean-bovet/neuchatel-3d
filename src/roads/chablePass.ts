@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -145,3 +146,11 @@ export function chablePass(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return tunnelMesh('Châble', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [30, chableFloor],
+ gap: [9, (road, i) => road.id === 1353881836 && i === road.points.length - 1],
+ minimum: [4, chableDeck],
+ portal: [4, ({open, minZ}) => open && minZ >= -1970 && minZ <= -1950, chableCut],
+ draw: [26, chablePass, 200]
+};

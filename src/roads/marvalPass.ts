@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, type MeshBasicMaterial, type Scene} from 'three';
 import {passageKeep} from './passageOutline.ts';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -266,3 +267,10 @@ export function marvalPass(face: Face) {
  };
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [25, marvalFloor],
+ keep: [0, marvalKeep],
+ draw: [21, (_, face) => marvalPass(face), 200],
+ details: {narrow: marvalFloor}
+};

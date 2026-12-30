@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, type HemisphereLight, type MeshBasicMaterial, type Scene} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {afterDark} from '../rendering/evening.ts';
@@ -690,3 +691,11 @@ export function chateauEvolePass(ground: Ground, face: Face, near = face) {
  };
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [41, chateauEvoleFloor],
+ keep: [6, chateauEvoleKeep],
+ opening: [20, chateauEvoleGround],
+ draw: [35, (ground, face, _, near) => chateauEvolePass(ground, face, near), 500],
+ details: {rock: evoleRock, stone: evoleStone, cliff: evoleCliff, stairs: chateauEvolePath}
+};

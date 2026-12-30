@@ -159,9 +159,11 @@ Know these gaps. Passing `npm test` does not prove a change is cheap.
 
 ## When a limit must move
 
-A check fails above its limit, or when a built file has no limit yet. First try to make the change smaller. If the growth is justified, record new limits as [Development notes](development.md) describe: `node scripts/check-budgets.mjs --update` or `node tests/browser/check-performance.mjs --update`. Never edit a number by hand.
+A check fails above its limit or when a built file has no limit yet. On feature branches run `FEATURE_BRANCH=1 npm run check` and `FEATURE_BRANCH=1 npm test`. Return every “to record at integration” line with the reason for growth. Never commit `perf-budgets.json` on a feature branch.
 
-`--update` rewrites only the limits that fail or have become loose, and writes round numbers, so two branches that grow the same file usually record the same line. If they still conflict, take either side, build the merged branch and run `--update` again. Run it on a normal build of your branch, without experiment switches, and read the whole diff of `perf-budgets.json` before committing. A limit that moved for a reason you cannot explain is a finding, not noise.
+Only the raw startup script, raw and compressed startup CSS and built What's new JSON may wait, up to one normal rounded headroom step (at most 2% rounded up). These files grow with ordinary additions. Larger jumps, new files, the compressed startup script ceiling (an approved cap in `perf-budgets.json`), startup transfer, frame counts and all other limits still fail. CI and plain commands are strict.
+
+First try to make the change smaller. For justified growth the integration owner runs `node scripts/check-budgets.mjs --update` once on the combined normal build, without experiment switches or `FEATURE_BRANCH`. For justified browser changes see [Development notes](development.md) and `node tests/browser/check-performance.mjs --update`. Review the whole diff, including tightening, before committing and rerun strict checks. Never edit numbers by hand.
 
 Say why in the commit, in one line that names what grew and what stayed the same, for example "Allow measured paving and bridge download sizes within unchanged frame limits". When your change makes something smaller, tighten the limit the same way in the same commit.
 
@@ -239,6 +241,11 @@ The files are read sorted by name. That order decides the position of each landm
 
 ## Roads
 
+For a tunnel or covered passage, add `src/roads/<name>Pass.ts` and export `const passage: Passage` as in `puryPass.ts`.
+The viewer collects these files automatically. Include only the parts you need. Each tuple starts with a unique
+order number for that part, so a floor can have different priority from its drawing or path skip. Check both
+mouths and the inside from street level. The camera uses the first floor that answers.
+
 Roads are drawn in three ways. Know which one covers your street before changing it.
 
 1. **Graded sheets with a mask.** A neighbourhood's ground is graded from the centreline heights, and one mask stores asphalt, gutter and paint. This is the most detailed way. The code is `src/places/bellevaux.ts`, and [Bellevaux roads](places/bellevaux.md) records the first one.
@@ -249,7 +256,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 
 - A street in a graded sheet: one `district(...)` line in `bellevaux.ts`, with the name, the OpenStreetMap way ids and the bounds.
 - A street in a western inset: nothing, `westRoads.ts` picks its ways. Exceptions go in `customWest` and `protectedWest`.
-- A street elsewhere: nothing, the network derives its width and footway from the mapped kind. Corrections go in the per-way lists of `centralRoads.ts` and `eastRoads.ts`.
+- For a single street, add its OpenStreetMap way ID to one table in `src/roads/`. Use `oldTownWays.ts`, `waterfrontWays.ts`, `stairsWays.ts`, `stationWays.ts` or `centreWays.ts` for the rest of the centre. Outside it use `eastWays.ts`, `westWays.ts` or `northWays.ts`. Keep all corrections for a way together. [street.ts](../src/roads/street.ts) documents the short keys and combines the tables. The network supplies the usual width and footway for unlisted ways.
 - A lane between houses: nothing. After a change to the buildings or to the mapped roads, run `python scripts/lane-widths.py`, which gives each such way its `width` in `geography.json` ([source notes](sources.md)). The network then draws it that wide, with no pavements. A way that is a lane for part of its length gets runs instead, `[[start, end, width]]` in metres along it, and keeps the standard street outside them; list its id in `RAISED` in that script.
 - A street that tilts or misses its surveyed level on the 20 m grid: add a `grade` to its ways in `geography.json` ([source notes](sources.md)), and to joining streets until they meet the old ground. No code is needed. Keep grades at least 10 m away from the centre grid, decks and railway cuttings.
 - A path at the foot of a wall, under 4 m from the pavement above: grade both, and give the upper one a `shelf` under 1 m ([source notes](sources.md)). Each 20 m square in its reach then holds 3,249 ground points instead of 64, so use it only along the wall.
@@ -436,7 +443,7 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 
 ## What's new
 
-`public/whats-new.json` is the list behind the What's new page, which opens from the viewer beside Data credits. It is written by hand, newest first.
+`public/whats-new.json` is the list behind the What's new page, which opens from the viewer beside Data credits. It is written by hand, newest first. In both this list and `src/stages.json`, prepend one complete object per line with its trailing comma. Keep the last row in place so concurrent additions merge cleanly. Check dates after merging because Git keeps both sets of rows in merge order.
 
 - One entry per place or visible improvement: the date it landed on `main` and a name in English, French, German and Italian. Several entries may share a date.
 - A name only, 30 characters at most, so it stays on one line on a phone: "Chaumont funicular", not a sentence. The view does the explaining.
@@ -444,7 +451,7 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 - `view` is the id of the view that shows it best. The whole line opens it, so every entry needs one.
 - Official place names stay as they are. German uses Swiss spelling, as in the viewer.
 - `tests/unit/whats-new.test.mjs`, part of `npm test`, checks the order, the four languages and the view ids. `check-languages` opens the page at 320 px.
-- The file has a size limit in `perf-budgets.json` like every built file. Raise it by hand when the list outgrows it.
+- Report growth under [the integration rule](#when-a-limit-must-move). A fixed limit also catches unexpected growth in the list.
 
 ## Source data
 
@@ -473,7 +480,7 @@ Build releases from a clean checkout, and inspect `dist/` and its downloads.
 
 - The build checks that every packed file unpacks to exactly the original. An unexpected file in the generated folder stops it.
 - After a change to the buildings or to the ground outside the centre, run `node scripts/ground-walls.mjs` until it reports 0 buildings. It brings hanging walls down to the ground and sets the posts of open roofs.
-- `geography.json`, `terrain-core.json` and `vegetation.json` keep one road, one terrain row or a few trees per line, so edits to different places merge in Git. Two edits to neighbouring lines still conflict: keep both, in the order of their ids. After changing one of these files with another tool, or resolving a conflict in it, run `python3 scripts/map_json.py`. Heights in `geography.json` must be single precision (`Math.fround`), or the build stops when it checks the packed copy.
+- `geography.json`, `terrain-core.json` and `vegetation.json` keep one road, up to 51 centre heights or a few trees per line, so edits to different places merge in Git. Two edits to neighbouring lines can still conflict. Keep both in their original grid positions or id order. After changing one of these files with another tool, or resolving a conflict in it, run `python3 scripts/map_json.py`. Heights in `geography.json` must be single precision (`Math.fround`), or the build stops when it checks the packed copy.
 - Code elsewhere recognises some features by way id or exact coordinates. After refreshing `geography.json` or `vegetation.json`, compare road seams, vineyards and fields.
 - A data file with no limit fails `check-budgets`. A new startup download fails `check-performance`.
 - Respect the separate terms of each source. Keep the required credit visible in the viewer and on exported images.

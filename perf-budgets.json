@@ -3,6 +3,9 @@
   "Built file bytes": {
    "data/geography.json": 3368097
   },
+  "Compressed script bytes": {
+   "assets/index.js": 690000
+  },
   "Render · desktop · lake": {
    "triangles": 12368364
   },
@@ -48,7 +51,7 @@
    "assets/hochberg-gabd.jpg": 1262489,
    "assets/hochberg-terraces.mesh.json": 187000,
    "assets/index.css": 33000,
-   "assets/index.js": 1870000,
+   "assets/index.js": 1900000,
    "assets/kloppenheim_06_puresky_2k.hdr": 4523082,
    "assets/landmarks.json.pack": 89000,
    "assets/pastCity.js": 49200,

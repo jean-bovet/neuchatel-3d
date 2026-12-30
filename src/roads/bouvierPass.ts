@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -115,3 +116,12 @@ export function bouvierPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return tunnelMesh('Paul-Bouvier', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [23, bouvierFloor],
+ minimum: [3, bouvierDeck],
+ cells: [1, bouvierCells],
+ portal: [3, cut => cut.open, bouvierCut],
+ join: [2, bouvierPath],
+ draw: [19, bouvierPass, 200]
+};

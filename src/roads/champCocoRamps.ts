@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {Geography, TerrainGrid} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -167,3 +168,11 @@ export function champCocoRamps(ground: CameraGround, face: Face) {
  });
  return lining.mesh();
 }
+
+export const passage: Passage = {
+ floor: [6, rampFloor],
+ approach: [14, rampApproach],
+ grade: [1, gradeRamps],
+ cut: [5, 'core', rampCut],
+ draw: [5, champCocoRamps, 400]
+};

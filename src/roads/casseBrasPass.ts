@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -202,3 +203,11 @@ export function casseBrasPass(ground: Pick<CameraGround, 'height'>, face: Face) 
  face(a, b, d, c, wood);
  return tunnelMesh('Casse-Bras', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [19, casseBrasFloor],
+ gap: [4, (road, i) => casseBrasPath(road.id, i)],
+ cut: [1, 'vauseyon', casseBrasCut],
+ join: [1, casseBrasJoin],
+ draw: [15, casseBrasPass, 200]
+};

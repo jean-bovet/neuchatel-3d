@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, ShapeUtils, Vector2} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -145,3 +146,10 @@ export function mailleferPass(ground: Pick<CameraGround, 'height'>, face: Face) 
  }
  return tunnelMesh('Maillefer', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [22, mailleferFloor],
+ portal: [2, ({open, minZ}) => open && minZ >= 690 && minZ <= 710, mailleferCut],
+ surface: [2, mailleferSteps],
+ draw: [18, mailleferPass, 200]
+};

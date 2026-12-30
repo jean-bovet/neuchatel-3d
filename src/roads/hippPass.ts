@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import type {Section} from './rail';
@@ -190,3 +191,12 @@ export function hippPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  fan(n, rim(2290, -1530), end[1], end[0], high[0], low[0], w, rim(2250, -1530));
  return tunnelMesh('Matthias-Hipp', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [24, hippFloor],
+ minimum: [0, hippDeck],
+ gap: [3, (road, i) => hippPath(road.id, i)],
+ cut: [3, 'outer', hippCut],
+ draw: [20, hippPass, 200],
+ details: {bridge: hippBridge, abutments: hippAbutments}
+};

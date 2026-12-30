@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, ShapeUtils, Vector2} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import type {TerrainGrid} from '../data/geography';
@@ -279,3 +280,11 @@ export function prebarreauPath(ground: Pick<CameraGround, 'height'>, face: Face)
  section(-2.1, 18, 2.1, 18, 0x3a3936, 1.1, 17.6);
  return tunnelMesh('Passage de Prébarreau', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [16, prebarreauPathFloor],
+ grade: [3, prebarreauPathGrade],
+ skip: [2, prebarreauPathSkip],
+ cut: [8, 'core', prebarreauPathCut],
+ draw: [12, prebarreauPath, 200]
+};

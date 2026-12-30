@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {
  BufferGeometry,
  Color,
@@ -513,3 +514,13 @@ export function tertrePass(ground: Pick<CameraGround, 'height'>, face: Face) {
  };
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [31, tertreFloor],
+ keep: [11, (p, _, placed, handY) => tertreKeep(p, handY === undefined, placed)],
+ deck: [0, tertreDeck],
+ opening: [17, tertreOpening],
+ skip: [4, tertrePath],
+ draw: [27, tertrePass, 1000],
+ details: {extra: tertreBank, tail: tertreTail}
+};

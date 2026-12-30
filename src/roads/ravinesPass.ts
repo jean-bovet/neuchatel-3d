@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -101,3 +102,10 @@ export function ravinesPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return tunnelMesh('Ravines-Dessus', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [26, ravinesFloor],
+ opening: [12, ravinesOpening],
+ gap: [6, (road, i) => ravinesPath(road.id, i)],
+ draw: [22, ravinesPass, 200]
+};

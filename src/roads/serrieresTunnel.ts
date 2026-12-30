@@ -1,3 +1,5 @@
+import type {Passage} from './passages';
+import type {RoadCut} from './rail';
 import * as T from 'three';
 import {tunnelMesh} from './tunnelMesh.ts';
 import type {Geography} from '../data/geography';
@@ -245,3 +247,19 @@ export function serrieresTunnel(g: Pick<Geography, 'roads'>, ground: Pick<Camera
   }
  return tunnelMesh('Tunnel de Serrières', positions, colors, indices);
 }
+
+const inPatch = ({open, minZ, minX}: RoadCut) => open && minZ >= 990 && minZ <= 1290 && minX < -1850;
+
+export const passage: Passage = {
+ floor: [37, serrieresFloor],
+ approach: [7, serrieresApproach],
+ portal: [6, inPatch, serrieresCut],
+ bank: [
+  1,
+  (cut, points) => {
+   if (inPatch(cut)) gradeSerrieres(points);
+  }
+ ],
+ draw: [30, (ground, face, g) => serrieresTunnel(g, ground, face), 600],
+ structure: [7, ({ground, face}) => serrieresWall(ground, face)]
+};

@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import {afterDark} from '../rendering/evening.ts';
 import {passageKeep} from './passageOutline.ts';
@@ -147,9 +148,9 @@ const jamb = (side: number): Spot => {
 };
 // After dark the way is two: the portal before the leaves, and the passage behind them.
 const portal = [spot(west, -door.half, front), ...walk.slice(1, 7), spot(west, door.half, front)],
- passage = [jamb(1), ...walk.slice(8), jamb(-1)],
+ innerWalk = [jamb(1), ...walk.slice(8), jamb(-1)],
  holdPortal = passageKeep(portal, [2, 3, 4], top),
- holdPassage = passageKeep(passage, [3], top);
+ holdPassage = passageKeep(innerWalk, [3], top);
 type Eye = {x: number; y: number; z: number};
 /** Whether both leaves are shut. They wait for an eye that stands in the doorway. */
 export function collegialeShut({x, y, z}: Eye) {
@@ -476,3 +477,10 @@ export function collegialePass(
   board(at(1), -0.34, -0.22, 1, 1.1, seam);
  }
 }
+
+export const passage: Passage = {
+ floor: [9, collegialeFloor],
+ keep: [5, collegialeKeep],
+ structure: [9, ({ground, face, folded, shut}) => collegialePass(ground, face, folded, shut)],
+ details: {glow: collegialeGlow, closed: collegialeShut}
+};

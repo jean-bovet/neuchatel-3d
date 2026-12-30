@@ -1,3 +1,5 @@
+import type {Passage} from './passages';
+import type {RoadCut} from './rail';
 import * as T from 'three';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -148,3 +150,20 @@ export function tunnelEst(g: Pick<Geography, 'roads'>, ground: Pick<CameraGround
  }
  return lining.mesh();
 }
+
+const inPatch = ({open, minZ, minX, width}: RoadCut) =>
+ open && minZ >= -790 && minZ <= -730 && minX <= 1910 && minX + width >= 1850;
+
+export const passage: Passage = {
+ floor: [2, estFloor],
+ approach: [2, estApproach],
+ cells: [2, estCells],
+ portal: [5, inPatch, estCut],
+ bank: [
+  4,
+  (cut, points) => {
+   if (inPatch(cut)) gradeEst(points);
+  }
+ ],
+ draw: [0, (ground, face, g) => tunnelEst(g, ground, face), 420]
+};

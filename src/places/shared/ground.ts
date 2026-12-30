@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {chateauWalk} from '../../roads/oldTownWays';
+import {jardinWalk} from '../../roads/waterfrontWays';
 import type {Kit, XY} from './kit';
 import {litGround} from '../../rendering/cityLight';
 import {releaseImageAfterUpload} from '../../rendering/releaseCopies';
@@ -205,7 +207,9 @@ export function walk(
  finish: 'solid' | 'asphalt' = 'solid',
  spacing = 1.2,
  minLevel = -Infinity,
- apron = false
+ apron = false,
+ start = jardinWalk(path[0]),
+ chateau = chateauWalk(path)
 ) {
  // Share the cross section at each bend to avoid triangular holes between strips.
  if (Array.isArray(width) && width.length !== path.length) throw Error('Expected one width per path point');
@@ -213,7 +217,7 @@ export function walk(
  const points = path.map(p => new T.Vector2(...p));
  // The Jardin Anglais walk starts at the Orangerie kerb. Its map
  // node is in the middle of the Faubourg du Lac carriageway.
- if (points[0].x === 471.8 && points[0].y === -274.1) points[0].lerp(points[1], 0.235);
+ if (start) points[0].lerp(points[1], start);
  const normals = points.slice(1).map((p, i) => {
   const d = p.clone().sub(points[i]).normalize();
   return new T.Vector2(-d.y, d.x);
@@ -230,7 +234,6 @@ export function walk(
  if (apron) offsets[0].set(-0.35, 4.45);
  // Estimated end of the Château setts against the stair foot and
  // fountain. Keep the existing paving lift on the sampled hill.
- const chateau = points.length === 5 && points[0].x === -35.73 && points[4].x === -80.94;
  const setts = chateau && c === 0xb5a690;
  if (chateau) {
   if (setts) {

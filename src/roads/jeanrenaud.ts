@@ -1,3 +1,5 @@
+import type {Passage} from './passages';
+import type {RoadCut} from './rail';
 import * as T from 'three';
 import {tunnelMesh} from './tunnelMesh.ts';
 import type {Geography} from '../data/geography';
@@ -257,3 +259,21 @@ export function jeanrenaud(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return tunnelMesh('Quai Jeanrenaud', positions, colors, indices);
 }
+
+const inPatch = ({open, minZ, minX}: RoadCut) => open && minZ === 990 && minX <= -1850;
+
+export const passage: Passage = {
+ floor: [38, jeanrenaudFloor],
+ approach: [5, jeanrenaudApproach],
+ cells: [0, jeanrenaudCells],
+ cut: [0, 'serrieres', jeanrenaudCut],
+ portal: [7, inPatch, jeanrenaudCut],
+ bank: [
+  3,
+  (cut, points) => {
+   if (inPatch(cut)) gradeJeanrenaud(points);
+  }
+ ],
+ draw: [32, jeanrenaud, 300],
+ details: {quay: gradeJeanrenaud, bed: jeanrenaudPath}
+};

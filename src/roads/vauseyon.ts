@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import {tunnelMesh} from './tunnelMesh.ts';
 import type {Geography} from '../data/geography';
@@ -195,3 +196,12 @@ export function vauseyon(
  }
  return tunnelMesh('Vauseyon', vertices, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [32, vauseyonFloor],
+ deck: [1, (x, z) => vauseyonFloor(x, undefined, z)],
+ opening: [3, vauseyonOpening],
+ approach: [12, vauseyonApproach],
+ structure: [5, ({group, ground, face}) => group.add(vauseyon(ground, face))],
+ details: {viaduct: viaductBank}
+};

@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, type HemisphereLight} from 'three';
 import type {TerrainGrid} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -579,3 +580,11 @@ export function donjonPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  };
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [42, donjonFloor],
+ keep: [4, donjonKeep],
+ opening: [21, donjonGround],
+ draw: [36, donjonPass, donjonReach],
+ details: {rim: donjonRim}
+};

@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, type HemisphereLight} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {passageKeep} from './passageOutline.ts';
@@ -356,3 +357,12 @@ export function martenetPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  };
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [27, martenetFloor],
+ keep: [12, martenetKeep],
+ minimum: [1, martenetDeck],
+ opening: [13, martenetOpening],
+ gap: [7, (road, i) => martenetPath(road.id, i)],
+ draw: [23, martenetPass, 1200]
+};

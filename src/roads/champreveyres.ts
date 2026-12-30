@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import type {CameraGround} from '../ground/cameraGround';
 import {champAxis, champLevel} from './rail';
 import {vault, type lineRailBores} from './railBores';
@@ -80,3 +81,8 @@ export function champreveyres(
   }
  }
 }
+
+export const passage: Passage = {
+ opening: [2, champOpening],
+ structure: [2, ({ground, face, arch, iron, lining}) => champreveyres(ground, face, arch, iron, lining)]
+};

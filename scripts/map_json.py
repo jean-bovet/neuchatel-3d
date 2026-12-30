@@ -1,4 +1,4 @@
-"""Write the map data one road, one terrain row or a few trees per line.
+"""Write the map data one road, part of a terrain row or a few trees per line.
 
 Two people can then change different streets and let Git merge the files.
 Run python3 scripts/map_json.py after editing one by other means.
@@ -19,7 +19,11 @@ def dumps(data):
             body = ',\n'.join(member(k, v, value['columns']) for k, v in value.items())
             return f'{compact(key)}:{{\n{body}}}'
         if key in ('heights', 'waterMask'):
-            rows = [compact(value[i:i + columns])[1:-1] for i in range(0, len(value), columns)]
+            # Restart at each northing. The centre has 501 heights across.
+            step = 51 if key == 'heights' and 'roads' not in data else columns
+            rows = [compact(value[j:min(j + step, i + columns)])[1:-1]
+                    for i in range(0, len(value), columns)
+                    for j in range(i, i + columns, step)]
         elif key == 'survey':
             # A line ends after a radius that divides by 0.4 m. With a fixed
             # count, one added tree would shift every line below it.
