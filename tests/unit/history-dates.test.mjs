@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {periods} from '../../src/history/blocks/periods.ts';
-import {timelines} from '../../src/history/blocks/timing.ts';
+import {detailOwner, timelines} from '../../src/history/blocks/timing.ts';
 import {coastline} from '../../src/history/shore/coast.ts';
 
 const read = name => JSON.parse(readFileSync('public/data/' + name + '.json'));
@@ -94,6 +94,7 @@ test('inventory sites follow the actual shore and keep replacements separate fro
  for (const key of ['2CFCB142', 'DF068DD9']) assert.deepEqual(site(key), [1900, 1905, 1]);
  assert.deepEqual(site('A1974A12'), [1885, 1886, 2]);
  assert.deepEqual(site('093E6F91'), [1957, 1959, 1]);
+ assert.deepEqual(site('A668447E'), [1911, 1912, 1]);
  const composite = roofs.findIndex(b => b.id === 'ID_');
  assert.equal(roofs[composite].meshes.walls.vertexCount, 183);
  assert.equal(roofs[composite].meshes.roofs.vertexCount, 339);
@@ -110,4 +111,25 @@ test('inventory sites follow the actual shore and keep replacements separate fro
  assert.deepEqual(timelines([corner], [1970], dry)[0].slice(1), [1969, 1970]);
  assert.deepEqual(timelines([corner], [0], () => 1910, levels)[0].slice(1), [1910, 1911]);
  assert.deepEqual(levels, [0]);
+});
+
+test('unnamed survey triangles follow their own site, including the two western roofs', () => {
+ const raw = readFileSync('public/data/buildings.bin');
+ const manifest = read('buildings-manifest');
+ const record = roofs.find(b => b.id === 'ID_');
+ for (const part of ['walls', 'roofs']) {
+  const {positions} = manifest.meshes[part];
+  const xyz = new Float32Array(raw.buffer, raw.byteOffset + positions.offset, positions.count);
+  const {firstVertex, vertexCount} = record.meshes[part];
+  let east = 0;
+  for (let j = firstVertex * 3; j < (firstVertex + vertexCount) * 3; j += 9) {
+   const x = (xyz[j] + xyz[j + 3] + xyz[j + 6]) / 3;
+   const z = (xyz[j + 2] + xyz[j + 5] + xyz[j + 8]) / 3;
+   const i = index(detailOwner(x));
+   const [left, , top, right, , bottom] = roofs[i].bounds;
+   assert.ok(x >= left - 0.01 && x <= right + 0.01 && z >= top - 0.01 && z <= bottom + 0.01, [part, x, z].join());
+   if (spans[i][2] > 1946) east++;
+  }
+  assert.equal(east, part === 'roofs' ? 83 : 0);
+ }
 });

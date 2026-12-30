@@ -5,7 +5,7 @@ import type {Geography} from '../../data/geography';
 import {canopies} from './canopies.ts';
 import {lost} from './lost.ts';
 import {port} from './port.ts';
-import {type Sample, timelines} from './timing.ts';
+import {detailOwner, type Sample, timelines} from './timing.ts';
 
 // Same deformation in the sun's depth pass. Collapse hidden triangles outside
 // clip space so even the horizontal roof leaves no footprint or shadow.
@@ -131,6 +131,15 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
     [pivot, start, end] = spans[i];
    levels.fill(confidence[i] + 1, firstVertex, firstVertex + vertexCount);
    for (let j = firstVertex; j < firstVertex + vertexCount; j++) timeline.setXYZ(j, pivot, start, end);
+   if (id === 'ID_') {
+    const owners = new Map(data.buildings.map((record, index) => [record.id.slice(3, 11), index]));
+    for (let j = firstVertex; j < firstVertex + vertexCount; j += 3) {
+     const owner = owners.get(detailOwner((position.getX(j) + position.getX(j + 1) + position.getX(j + 2)) / 3));
+     if (owner === undefined) continue;
+     for (let k = j; k < j + 3; k++) timeline.setXYZ(k, ...spans[owner]);
+     levels.fill(confidence[owner] + 1, j, j + 3);
+    }
+   }
    // Leave the ramparts, posts, stadium and mast free of residential windows.
    if (id.endsWith('-posts') || /^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/.test(id))
     facade?.fill(0, firstVertex, firstVertex + vertexCount);

@@ -106,7 +106,10 @@ buildings only.
   the pair with a 254 m link from Rue du Stade to Pierre-à-Mazel via
   (1247,−490). Allow about 15 m for image offset and fitting around the
   [modelled pitch](history-venues.md). The strip is dry by 1918 in the
-  model. Retire it by the 2005 stadium change. Public access, exact
+  model. Clip the path to the terrain triangles on this bank, keeping
+  the same 6.5 cm rendering offset on both devices. This follows the
+  model surface and does not establish a historical elevation.
+  Retire it by the 2005 stadium change. Public access, exact
   removal date and the continuation towards the former harbour need a
   cadastral plan. Keep the tram shown at Place Pury in 1905 separate
   from mainline rail and unmodelled pending evidence of its alignment.

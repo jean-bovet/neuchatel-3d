@@ -5,6 +5,11 @@ import {mapped1905} from './plan.ts';
 
 export type Sample = (x: number, z: number) => number;
 export type Span = [number, number, number]; // pivot, start, finish. Lost wings store pivot, removal, start.
+// The survey's unnamed batch spans three disjoint buildings. Assign a
+// complete triangle at a time so its vertices always rise together.
+export function detailOwner(x: number) {
+ return x > 0 ? '093E6F91' : x < -1150 ? 'E9E4A5C1' : '28218C26';
+}
 const ends = [1946, 1918, 1945, 1960, 1970, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2023];
 
 function groundDate(id: string, x: number, z: number, formed: Sample) {
@@ -80,9 +85,14 @@ export function timelines(records: BuildingRecord[], dates: number[], formed: Sa
    finish = 1849;
   const site = sites[key];
   if (id === 'ID_' && registered === 0) {
-   // One composite record spans three sites. Wait for Promenade Sud, the last support.
+   // Conservative fallback if a supporting building is unavailable.
    start = 1959;
    finish = 1960;
+  } else if (key === 'A668447E' && registered === 13) {
+   // Second pavilion at Pury. Site occupancy, not the date of the surveyed fabric.
+   start = 1911;
+   finish = 1912;
+   level = 1;
   } else if (site && registered <= 1) {
    [start, finish, level] = site;
   } else if (date === 0 && /^ID_(A6268BFB|8ADE609D)/.test(id)) {

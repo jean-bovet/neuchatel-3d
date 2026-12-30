@@ -44,7 +44,8 @@ export async function createStreets(
  formed: Field,
  phone: boolean,
  signal?: AbortSignal,
- plants?: Plants
+ plants?: Plants,
+ ground?: THREE.BufferGeometry
 ) {
  signal?.throwIfAborted();
  const data = plants ?? (await (await import('../../data/cityData')).cityJson<Plants>('/data/vegetation.json'));
@@ -52,7 +53,7 @@ export async function createStreets(
  const year = {value: 1946};
  const roads = new THREE.Group();
  const surface = drape(g, height, phone);
- const ribbons = network(g, surface, formed, phone, year);
+ const ribbons = network(g, surface, formed, phone, year, ground);
  roads.add(ribbons);
  const trees = grove(g, data, surface, formed, phone, year);
  return {
