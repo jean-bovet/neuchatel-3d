@@ -273,8 +273,9 @@ The three arches stand on the swissBUILDINGS3D walls. Their places and sizes wer
 each camera to the surveyed corners, to about 0.3 m: 2.55 m wide with the crown 2.6 m above the sill in the west, 2.05 m and
 2.4 m in the east, 3.2 m and 2.9 m onto the street. The sills follow the paving drawn outside, up to 0.5 m above the readings.
 Interpreted: the line of the two inner walls, the flat ceiling 3.1 m above the floor, the even slope of the floor, walls
-0.85 m thick, the height of the rock and all colours. The lamps inside are not drawn: at night the walls have a dim warm tone, an estimate after the evening photograph. Left out
-because it could not be placed: a small dark opening further west in the street wall, and a cross arch seen faintly inside.
+0.85 m thick, the height of the rock and all colours. The owner's ground photographs (private) show pale plaster,
+stone bases, a transverse arch and hanging lanterns. The arch position at the second bend, its curve, lantern spacing
+and the brightness of the paving are estimates. A small dark opening further west could not be placed.
 The door previously drawn in the street wall and the windows drawn over the western and eastern arches were illustrative and
 are gone. Behind the walls stand a second pair of walls and a plastered slope. They are not real: they fill the view where the
 camera's near plane cuts a wall.
