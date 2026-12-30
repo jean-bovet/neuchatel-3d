@@ -28,9 +28,9 @@ try {
   });
   await page.goto(origin + '#pury360');
   await page.waitForSelector('#startup', {state: 'detached'});
-  const look = page.locator('#look-around');
-  assert.equal(await page.locator('#start-looking').count(), 0);
-  assert.equal(await look.evaluate(el => getComputedStyle(el).animationName), 'look-hint');
+  const look = page.locator('#locate');
+  assert.equal(await page.locator('#look-around').count(), 0);
+  assert.equal(await look.getAttribute('aria-pressed'), 'true');
   await page.waitForTimeout(2400);
   assert.equal(await page.evaluate(() => window.prompts), 0);
   async function shot(name) {
@@ -40,13 +40,12 @@ try {
    }
   }
   await shot('start');
-  if (locale === 'en') {
-   await look.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
-   assert.equal(await look.evaluate(el => el.getAnimations().length), 0);
+  if (mobile) {
+   await page.click('#browse-places');
+   await page.click('.place-tile[data-place="pury"]');
+   await page.evaluate(() => turn(0));
+   await page.waitForTimeout(2400);
   }
-  await look.click();
-  if (mobile) await page.evaluate(() => turn(0));
-  await page.waitForTimeout(2600);
   const [x, , z] = await page.evaluate(() => neuchatel.camera.position.toArray());
   assert.ok(Math.hypot(x - 47, z - 56) < 1);
   await shot('street');
@@ -70,7 +69,7 @@ try {
   }
   assert.equal(await copy(), origin + '#pury360');
   if (locale === 'it') await page.emulateMedia({reducedMotion: 'reduce'});
-  await page.click('#look-around');
+  await look.click();
   const height = () => page.evaluate(() => neuchatel.camera.position.y);
   if (locale !== 'it') {
    await page.waitForTimeout(850);
@@ -91,21 +90,14 @@ try {
    assert.equal(await page.evaluate(() => neuchatel.camera.fov), 45);
   }
   if (locale === 'en') {
-   // Far above the city there is no street to stand in: no binoculars.
-   await page.evaluate(() => neuchatel.goTo('lake'));
-   await look.waitFor({state: 'hidden'});
-   await page.evaluate(() => neuchatel.goTo('marche'));
-   await page.waitForTimeout(2500);
-   await page.click('#look-around');
-   await page.evaluate(() => turn(90));
+   await page.click('#browse-places');
+   await page.click('.place-tile[data-place="port"]');
    await page.waitForTimeout(2500);
    const link = await copy();
    assert.ok(link.startsWith(origin + '#look/'));
    const spot = await page.evaluate(() => neuchatel.camera.position.toArray());
    await page.goto(link);
-   await page.waitForSelector('#look-around.suggested');
-   await look.click();
-   await page.evaluate(() => turn(0));
+   await page.waitForSelector('#locate[aria-pressed=true]');
    await page.waitForTimeout(2600);
    assert.ok(
     await page.evaluate(p => neuchatel.camera.position.toArray().every((v, i) => Math.abs(v - p[i]) < 0.01), spot)

@@ -1,28 +1,21 @@
 import {language} from './locale';
 import {locator, port, chateau, type LocationState} from './location';
 import {phone} from './phone';
-import {direction, preciseEnough, pury, type Spot, type Aim} from './streetView';
+import {direction, pury, type Spot, type Aim} from './streetView';
 import './location.css';
 
 const labels = {
- look: ['Look around', 'Regarder autour de moi', 'Umsehen', 'Guardati intorno'],
- upright: [
-  'Hold your phone upright',
-  'Tenez le téléphone debout',
-  'Handy aufrecht halten',
-  'Tieni il telefono verticale'
- ],
  manual: [
-  'Drag to look around',
-  'Glissez pour regarder autour de vous',
-  'Zum Umsehen ziehen',
-  'Trascina per guardarti intorno'
+  'Click the ground to walk · Drag to look · Scroll out to leave',
+  'Cliquez au sol pour marcher · Glissez pour regarder · Dézoomez pour sortir',
+  'Zum Gehen auf den Boden klicken · Zum Umsehen ziehen · Zum Verlassen herauszoomen',
+  'Fai clic a terra per camminare · Trascina per guardarti intorno · Riduci lo zoom per uscire'
  ],
  motion: [
-  'Turn your phone to look around',
-  'Tournez le téléphone pour regarder autour de vous',
-  'Zum Umsehen Handy drehen',
-  'Gira il telefono per guardarti intorno'
+  'Tap the ground to walk · Drag to look · Pinch to leave',
+  'Touchez le sol pour marcher · Glissez pour regarder · Pincez pour sortir',
+  'Zum Gehen auf den Boden tippen · Zum Umsehen ziehen · Zum Verlassen zusammenziehen',
+  'Tocca terra per camminare · Trascina per guardarti intorno · Pizzica per uscire'
  ],
  empty: [
   'Centre the map on a street',
@@ -31,12 +24,6 @@ const labels = {
   'Centra la mappa su una strada'
  ],
  exit: ['Return to map', 'Retour à la carte', 'Zurück zur Karte', 'Torna alla mappa'],
- street: [
-  'Turn your phone to look around · Tap ⊙ to exit',
-  'Tournez le téléphone pour regarder autour de vous · Touchez ⊙ pour quitter',
-  'Zum Umsehen Handy drehen · Zum Beenden auf ⊙ tippen',
-  'Gira il telefono per guardarti intorno · Tocca ⊙ per uscire'
- ],
  raised: [
   'No street view here. Choose a place to look around.',
   'Pas de vue au sol ici. Choisissez un lieu à explorer.',
@@ -88,10 +75,9 @@ const text = (key: keyof typeof labels) => labels[key][['en', 'fr', 'de', 'it'].
 // The button sits beside Places, within thumb reach on a phone. The browser
 // is asked for a position only inside its click handler.
 export function locationControl(
- go: (x: number, z: number, accuracy: number | undefined, aim?: Aim, initial?: Aim) => boolean,
+ go: (x: number, z: number, accuracy: number | undefined, aim?: Aim, initial?: Aim, exact?: boolean) => boolean,
  turn: (aim: Aim) => void,
- leave: () => void,
- centre: () => Spot
+ leave: () => void
 ) {
  const button = document.createElement('button');
  button.id = 'locate';
@@ -101,12 +87,6 @@ export function locationControl(
  button.innerHTML =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
  document.querySelector('#fly-city')!.after(button);
- const look = document.createElement('button');
- look.id = 'look-around';
- look.innerHTML =
-  '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><circle cx="6" cy="16" r="4.5"/><circle cx="18" cy="16" r="4.5"/><path d="M1.7 14.5 5 5q2-3 5 0l.5 11h3L14 5q3-3 5 0l3.3 9.5M10 8h4"/></svg>';
- button.after(look);
- let selected: Spot | undefined, offered: Spot | undefined;
  const status = document.createElement('div');
  status.id = 'location-status';
  status.setAttribute('role', 'status');
@@ -125,107 +105,87 @@ export function locationControl(
   choice.textContent = name;
   choice.onclick = () => {
    begin(spot);
-   look.focus({preventScroll: true});
+   button.focus({preventScroll: true});
   };
   places.append(choice);
  }
- let timer = 0,
-  deadline = 0;
+ let timer = 0;
  let sensor: AbortController | undefined, latest: Aim | undefined;
- let pending: (() => void) | undefined;
  let busy = false,
-  active = false,
-  close = false;
- function show(state?: LocationState | 'street' | 'raised' | 'upright' | 'manual' | 'motion' | 'empty') {
+  active = false;
+ function show(state?: LocationState | 'raised' | 'manual' | 'motion' | 'empty') {
   clearTimeout(timer);
-  busy = state === 'locating' || state === 'upright';
-  button.setAttribute('aria-busy', String(busy && !selected));
-  button.title = text(active && !selected ? 'exit' : 'go');
+  busy = state === 'locating';
+  button.setAttribute('aria-busy', String(busy));
+  button.title = text(active ? 'exit' : 'go');
   button.setAttribute('aria-label', button.title);
-  button.setAttribute('aria-pressed', String(active && !selected));
-  look.title = text(active && selected ? 'exit' : 'look');
-  look.setAttribute('aria-label', look.title);
-  look.setAttribute('aria-busy', String(busy && !!selected));
-  look.setAttribute('aria-pressed', String(active && !!selected));
-  look.classList.toggle('suggested', !!offered && !state);
-  look.hidden = !(close || offered || selected);
+  button.setAttribute('aria-pressed', String(active));
   status.classList.toggle('hidden', !state);
-  if (state === 'outside' || state === 'raised') {
+  if (
+   state === 'outside' ||
+   state === 'raised' ||
+   state === 'denied' ||
+   state === 'unsupported' ||
+   state === 'unavailable' ||
+   state === 'timeout' ||
+   state === 'empty'
+  ) {
    const message = document.createElement('span');
    message.textContent = text(state);
    status.replaceChildren(message, places);
    return;
   }
   status.textContent = state ? text(state) : '';
-  if (state && !busy && !active)
-   timer = window.setTimeout(() => status.classList.add('hidden'), state === 'found' ? 3000 : 7000);
+  if (state && !busy) timer = window.setTimeout(() => status.classList.add('hidden'), 6500);
  }
  function stop() {
   sensor?.abort();
-  sensor = latest = pending = undefined;
-  clearTimeout(deadline);
+  sensor = latest = undefined;
  }
- function listen(ready?: () => void, initial?: Aim) {
+ function listen(initial?: Aim) {
   const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
    requestPermission?: () => Promise<string>;
   };
-  if (!api) return ready?.();
+  if (!phone || !api) return;
   const {signal} = (sensor = new AbortController());
   let offset: number | undefined;
   function receive(e: Event) {
    const aim = direction(e as DeviceOrientationEvent);
    if (!aim) return;
-   // Start facing the landmark, then follow turns relative to that bearing.
    if (initial) {
     offset ??= initial.heading - aim.heading;
     aim.heading += offset;
    }
    latest = aim;
    if (active) turn(aim);
-   else pending?.();
-  }
-  function refused() {
-   if (signal.aborted) return;
-   sensor?.abort();
-   pending?.();
-   ready?.();
   }
   function start() {
    if (signal.aborted) return;
    window.addEventListener('deviceorientationabsolute', receive, {signal});
    window.addEventListener('deviceorientation', receive, {signal});
-   ready?.();
   }
-  try {
-   if (api.requestPermission)
-    api.requestPermission().then(result => (result === 'granted' ? start() : refused()), refused);
-   else start();
-  } catch {
-   refused();
-  }
+  // Shared links and zoom can start without a permission gesture.
+  if (!api.requestPermission) start();
+  else if (navigator.userActivation.isActive)
+   void api
+    .requestPermission()
+    .then(result => {
+     if (result === 'granted') start();
+    })
+    .catch(() => {});
  }
  const {locate, cancel} = locator(
   navigator.geolocation,
   state => {
    if (state === 'found') return;
-   if (state === 'locating') {
-    if (phone) listen();
-   } else stop();
+   if (state === 'locating') listen();
+   else stop();
    show(state);
   },
   (x, z, accuracy = NaN) => {
-   function finish() {
-    clearTimeout(deadline);
-    pending = undefined;
-    active = go(x, z, accuracy, latest);
-    if (!active) stop();
-    show(active ? 'street' : phone ? 'raised' : 'found');
-   }
-   if (!sensor || sensor.signal.aborted || latest || !preciseEnough(accuracy)) finish();
-   else {
-    pending = finish;
-    deadline = window.setTimeout(finish, 3000);
-   }
+   active = go(x, z, accuracy, latest);
+   if (!active) stop();
+   show(active ? (phone ? 'motion' : 'manual') : 'raised');
   }
  );
  function reset() {
@@ -233,50 +193,21 @@ export function locationControl(
   stop();
   if (active) leave();
   active = false;
-  selected = offered = undefined;
   show();
  }
- function begin(spot: Spot & {bearing?: number}) {
-  if (selected) return reset();
-  const initial = spot.bearing === undefined ? undefined : {heading: (spot.bearing * Math.PI) / 180, pitch: 0};
+ function begin(spot: Spot & {bearing?: number}, quiet = false, exact = false) {
+  const initial = {heading: ((spot.bearing ?? 0) * Math.PI) / 180, pitch: 0};
   reset();
-  selected = spot;
-  show('upright');
-  function finish() {
-   clearTimeout(deadline);
-   pending = undefined;
-   active = go(spot.x, spot.z, undefined, latest, initial);
-   if (!active || !latest) stop();
-   if (!active) selected = undefined;
-   show(!active ? 'empty' : latest ? 'motion' : 'manual');
-  }
-  if (!phone) return finish();
-  listen(() => {
-   if (sensor?.signal.aborted || !sensor) return finish();
-   pending = finish;
-   deadline = window.setTimeout(finish, 5000);
-  }, initial);
+  active = go(spot.x, spot.z, undefined, undefined, initial, exact);
+  if (active) listen(initial);
+  show(active ? (phone ? 'motion' : 'manual') : quiet ? undefined : 'empty');
+  return active;
  }
- look.onclick = () => begin(offered ?? centre());
  button.onclick = () => {
-  if (selected) reset();
   if (busy || active) reset();
   else locate();
  };
  show();
  window.addEventListener('pagehide', reset);
- return Object.assign(reset, {
-  offer(spot: Spot) {
-   offered = spot;
-   show();
-  },
-  offered: () => offered,
-  // Looking around needs a street in view: the button shows only close to the ground,
-  // at a place that offers it, or while it is on.
-  near(value: boolean) {
-   if (close === value) return;
-   close = value;
-   look.hidden = !(close || offered || selected);
-  }
- });
+ return Object.assign(reset, {begin});
 }

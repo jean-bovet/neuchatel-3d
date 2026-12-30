@@ -138,8 +138,8 @@ async function visit(page, index, motion = false) {
   storage = await stored(page);
  await status(page).getByRole('button').nth(index).click();
  if (motion) await page.evaluate(() => point(20, 90));
- const look = page.locator('#look-around');
- await page.waitForSelector('#look-around[aria-pressed=true]');
+ const look = page.locator('#locate');
+ await page.waitForSelector('#locate[aria-pressed=true]');
  const [x, z, bearing] = [
   [47, 56],
   [364.42, -72.39, 123],
@@ -176,7 +176,7 @@ async function visit(page, index, motion = false) {
 try {
  for (const lang of Object.keys(texts))
   for (const device of [phone, desktop]) {
-   const [go, locating, found, denied, unavailable, timeout, unsupported, outside] = texts[lang];
+   const [go, locating, , denied, unavailable, timeout, unsupported, outside] = texts[lang];
    const page = await open(lang, device, {stub: true});
    const button = page.locator('#locate');
    assert.equal(await button.getAttribute('aria-label'), go);
@@ -236,7 +236,7 @@ try {
    // Inside: a neighbourhood view centred on the position, above the ground.
    await button.click();
    await page.evaluate(coords => answer('fix', coords), inside);
-   await fits(page, device === phone ? raised[lang] : found);
+   await fits(page, raised[lang]);
    await arrive(page, -175.07, -175.02);
    await page.waitForTimeout(400);
    const view = await page.evaluate(() => ({
@@ -254,10 +254,8 @@ try {
    assert.equal(await page.evaluate(() => asked), 8);
    assert.equal(await page.evaluate(() => window.watched), undefined);
    assert.equal(await stored(page), storage);
-   if (device === phone) {
-    await choices(page, lang);
-    await page.touchscreen.tap(150, 300);
-   }
+   await choices(page, lang);
+   await page.mouse.click(150, 300);
    await status(page).waitFor({state: 'hidden'});
    // Sharing stays the visitor's choice, and still works.
    await page.click('#more');
@@ -314,18 +312,19 @@ try {
     });
     assert.equal(await stored(page), storage);
     assert.equal(await page.evaluate(() => location.hash), '');
-    if (ios) await button.click();
-    else await page.touchscreen.tap(150, 300);
+    await page.touchscreen.tap(150, 300);
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'false');
     assert.equal(await page.evaluate(() => neuchatel.camera.near), 1);
     assert.equal(await page.evaluate(() => asked), 9);
     if (lang === 'en') {
-     // No usable sensor event, then a late event after the fallback.
+     // Accurate fixes work immediately, even before a sensor reading.
      await button.click();
      await page.evaluate(coords => answer('fix', coords), square);
-     await fits(page, raised.en);
+     assert.equal(await button.getAttribute('aria-pressed'), 'true');
      await page.evaluate(() => point(90, 90));
-     assert.equal(await button.getAttribute('aria-pressed'), 'false');
+     await button.click();
      await button.click();
      await page.evaluate(coords => {
       point(0, 90);
@@ -348,9 +347,14 @@ try {
     });
     await button.click();
     await page.evaluate(coords => answer('fix', coords), square);
-    await fits(page, raised[lang]);
-    assert.equal(await page.evaluate(() => neuchatel.camera.near), 1);
-    if (lang === 'en') await visit(page, 2);
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => neuchatel.camera.near), 0.1);
+    await button.click();
+    if (lang === 'en') {
+     await button.click();
+     await page.evaluate(coords => answer('fix', coords), bern);
+     await visit(page, 2);
+    }
    } else if (lang === 'en') {
     await page.keyboard.press('Escape');
     for (const index of [0, 1, 2]) {

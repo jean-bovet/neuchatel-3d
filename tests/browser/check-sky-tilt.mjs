@@ -14,7 +14,7 @@ try {
  const session = await page.context().newCDPSession(page);
  const touch = (type, ...points) =>
   session.send('Input.dispatchTouchEvent', {type, touchPoints: points.map(([x, y], id) => ({x, y, id}))});
- const look = page.locator('#look-around');
+ const look = page.locator('#locate');
  const position = () => page.evaluate(() => neuchatel.camera.position.toArray());
  const sky = () => neuchatel.controls.target.y - neuchatel.camera.position.y > 9.94;
  await page.goto('http://127.0.0.1:4181/#pury360');
@@ -25,8 +25,11 @@ try {
    window.point = beta =>
     window.dispatchEvent(Object.assign(new Event('deviceorientation'), {webkitCompassHeading: 0, beta, gamma: 0}));
   }, sensor);
-  await look.tap();
-  if (sensor) await page.evaluate(() => point(90));
+  if (sensor) {
+   await page.click('#browse-places');
+   await page.click('.place-tile[data-place="pury"]');
+   await page.evaluate(() => point(90));
+  }
   await page.waitForFunction(() => neuchatel.camera.fov === 65 && neuchatel.camera.near === 0.1);
   const eye = await position();
   if (sensor) await page.evaluate(() => point(176));
@@ -45,10 +48,6 @@ try {
   assert.ok(await page.evaluate(sky));
   await look.tap();
   await page.waitForFunction(() => neuchatel.camera.fov === 45 && neuchatel.camera.near === 1);
-  if (!sensor) {
-   await page.evaluate(() => (location.hash = 'pury360'));
-   await page.waitForSelector('#look-around.suggested');
-  }
  }
 } finally {
  await browser.close();

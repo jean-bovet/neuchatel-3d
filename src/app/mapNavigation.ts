@@ -35,7 +35,8 @@ export function mapNavigation(
  ground: CameraGround,
  groundDistance: (origin: Vector3, direction: Vector3, buildings?: boolean) => number | undefined,
  interrupt: () => void,
- wake: () => void
+ wake: () => void,
+ streetZoom: (heading: number) => void
 ) {
  const {position} = camera,
   {target, minDistance, maxDistance} = controls;
@@ -191,6 +192,8 @@ export function mapNavigation(
   const goal = position.clone().addScaledVector(dir, step);
   position.copy(goal);
   ground.constrain(position, false);
+  if (!out && position.y - ground.height(position.x, position.z) <= 2.3 && !ground.blocked)
+   streetZoom(Math.atan2(axis.x, -axis.z));
   // Backing into a wall, rise along it instead: the way out is over the roof.
   if (out && ground.blocked) {
    position.y += Math.hypot(goal.x - position.x, goal.z - position.z);
