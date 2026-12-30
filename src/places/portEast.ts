@@ -2,6 +2,7 @@ import * as T from 'three';
 import type {Geography} from '../data/geography';
 import {type Kit, type P, type XY, iron, glass} from './shared/kit';
 import {front} from './shared/craft';
+import {registerLamp} from '../rendering/cityLight';
 
 // Quays of the port, read from SWISSIMAGE (2023) in the viewer's LV95
 // frame. The lane beside the water lies three metres below the street. The
@@ -9,13 +10,13 @@ import {front} from './shared/craft';
 // ground under both and draw the quay itself. Levels and fittings are
 // interpreted from the survey grid and the city's aerial photograph.
 const concrete = 0xa9a59b,
- slab = 0x96978f,
+ slab = 0x756f62,
  rubble = 0x8f897c,
  timber = 0x6d5a48,
  lane = 1.75,
  street = 4.93;
 
-// Shore point, unit vector inland, lane level.
+// Reference point, inland offset per metre, surface level.
 type Station = [number, number, number, number, number];
 const D: XY = [0.5524, 0.8335],
  N: XY = [0.8335, -0.5524];
@@ -88,13 +89,17 @@ export function gradePort(g: Geography) {
   const town = x < 350 && across(west, x, z);
   if (town && town[0] < 16.4) lower(town[0] < 4.5 ? -0.7 : town[1] - 0.45);
   if (z > 0 || x < 400) continue;
+  // Under the return stair and the level turn between the cabin rows.
+  if (x >= 414 && x <= 430 && z >= (x < 426 ? -106 : -110) && z <= -102) lower(x === 418 ? 0.6 : 1.3);
   const low = across(quay, x, z),
    east = across(walk, x, z);
-  // Keep the whole cell behind the wall down. The street slab bridges it.
-  if (low && low[2] < 5 && low[0] > 8) {
-   // The street above the north arm keeps its own bank.
-   if (x > 427 && z > -111 && (x - 427.3) * 0.797 - (z + 112.8) * 0.604 < 1) lower(1.3);
-  } else if (low && x < 500 && low[0] < (D[0] * (x - corner[0]) + D[1] * (z - corner[1]) > 80 ? 27 : 17.7))
+  // Leave the bank behind the return alone outside the turn above.
+  if (
+   low &&
+   x < 500 &&
+   (low[2] >= 5 || low[0] <= 8) &&
+   low[0] < (D[0] * (x - corner[0]) + D[1] * (z - corner[1]) > 80 ? 27 : 17.7)
+  )
    lower(low[0] < 7 ? -0.7 : low[1] - 0.45);
   else if (east && x > 580 && east[0] < 11) lower(east[0] < 5 ? -0.7 : east[1] - 0.4);
  }
@@ -116,10 +121,10 @@ export function portEastGround(k: Kit) {
   path.map((s, i) => edge(s, typeof d === 'number' ? d : d[i], typeof y === 'number' ? y : y(s)));
  const level = (s: Station) => s[4];
  // Weed below the water, a stone apron, its kerb, then the lane.
- ribbon(k, line(quay, -0.3, -0.75), line(quay, 1.9, -0.18), 0x59653f);
+ ribbon(k, line(quay, -0.3, -0.75), line(quay, 0.65, -0.18), 0x464b39);
  ribbon(
   k,
-  line(quay, 1.9, -0.18),
+  line(quay, 0.65, -0.18),
   line(quay, 5.4, s => s[4] - 0.12),
   slab
  );
@@ -129,17 +134,29 @@ export function portEastGround(k: Kit) {
   line(quay, 5.8, level),
   concrete
  );
- ribbon(k, line(quay, 5.8, level), line(quay, [9.9, 9.9, 9.9, 9.5, 13.1, 13.1, 13.1], level), 0x85857f, 'asphalt');
+ const back = line(quay, [9.9, 9.9, 9.9, 9.5, 13.1, 13.1, 13.1], level);
+ back[3] = [427.3, lane, -112.8];
+ ribbon(k, line(quay, 5.8, level), back, 0x85857f, 'asphalt');
  // Retaining wall and the street above it, up to the hotel shelter.
- // Its first leg turns the corner and stops short of the street and crossing.
+ // The north return falls towards the last cabin. Its upper pavement
+ // bridges the bank as far as the kerb, leaving the crossing exposed.
+ const cap = street + 0.18;
  const wall: Station[] = [
-  [416.5, -105.4, 0.83, -0.57, lane],
-  [...corner, ...N, lane],
-  [...at(83, 0), ...N, lane]
+  [418.05, -93.28, -0.45, -0.9, 4.25],
+  [433.15, -101.1, -0.45, -0.9, cap],
+  [416.5, -105.4, 0.83, -0.57, cap],
+  [...corner, ...N, cap],
+  [...at(83, 0), ...N, cap]
  ];
- ribbon(k, line(wall, 13, 1), line(wall, 13, street + 0.18), rubble);
- ribbon(k, line(wall, 12.88, street + 0.18), line(wall, 13.4, street + 0.18), concrete);
- ribbon(k, line(wall, 13.35, street + 0.02), line(wall, [18, 24.5, 24.5], street), 0x8b8a84, 'asphalt');
+ ribbon(k, line(wall, 13, 1), line(wall, 13, level), rubble);
+ ribbon(k, line(wall, 12.88, level), line(wall, 13.4, level), concrete);
+ ribbon(
+  k,
+  line(wall, 13.35, s => s[4] - 0.16),
+  line(wall, [16, 17, 18, 24.5, 24.5], s => (s === wall[0] ? 2.45 : s === wall[1] ? 4.45 : street)),
+  0x8b8a84,
+  'asphalt'
+ );
  ribbon(k, line(west, 0, -0.8), line(west, 0, level), rubble);
  ribbon(
   k,
@@ -216,7 +233,7 @@ export function portEastGround(k: Kit) {
 }
 
 // Colours and widths are illustrative. The rows and their gaps are measured.
-const paint = [0xb5483a, 0x3d6f8e, 0xd9a441, 0x5b7f52, 0xc9c3b4, 0x7a4f77, 0x2f5d62, 0xd07a3a, 0x8aa3b0];
+const paint = [0xb5483a, 0x3d6f8e, 0xd9a441, 0x5b7f52, 0xc9c3b4, 0x71543e, 0x2f5d62, 0x503b2e, 0x293649];
 const cabins = (k: Kit, a: XY, b: XY, n: number, z: number) =>
  front(k, a, b, L => {
   const w = L / n;
@@ -224,7 +241,11 @@ const cabins = (k: Kit, a: XY, b: XY, n: number, z: number) =>
    const x = (i + 0.5) * w,
     h = 2.25 + 0.28 * ((i * 5) % 3);
    k.box([x, lane + h / 2, z], [w - 0.09, h, 2.5], paint[(i * 4) % 9]);
-   k.box([x, lane + h + 0.06, z + 0.04], [w + 0.03, 0.12, 2.9], [0x9ba0a1, 0xb7b9b5, 0x82888a][i % 3]);
+   k.box([x, lane + h + 0.06, z + 0.04], [w + 0.03, 0.12, 2.9], [0x656562, 0xb7b9b5, 0x82888a][i % 3]);
+   if (i % 4 === 1)
+    k.fine(f => {
+     for (let j = -5; j <= 5; j++) f.box([x + (j * w) / 12, lane + h / 2, z + 1.25], [0.065, h, 0.04], concrete);
+    });
    k.box([x + (i % 2 ? 0.45 : -0.45), lane + 0.98, z + 1.28], [0.92, 1.9, 0.07], [0xe6dfcd, 0x4a5357, 0xd8c9a2][i % 3]);
   }
  });
@@ -241,23 +262,30 @@ export function quayRow(k: Kit) {
  cabins(k, [417.5, -98.1], [402, -87.7], 7, -8.7);
 }
 
-// Stone stair with two arched stores under its landing.
+// The flights descend in opposite directions along the retaining walls.
 function stair(k: Kit) {
- front(k, at(63, 0), at(49, 0), L => {
-  k.box([3, (1 + street) / 2, -11.75], [6, street - 1, 2.5], 0xb5a98f);
+ function flight(start: number, z: number, run: number) {
   const n = 19;
   for (let i = 0; i < n; i++) {
    const top = street - ((i + 1) * (street - lane)) / (n + 1),
-    x = 6 + ((i + 0.5) * (L - 6)) / n;
-   k.box([x, (top + 1) / 2, -11.75], [(L - 6) / n + 0.01, top - 1, 2.2], 0xb1aa9b);
+    x = start + ((i + 0.5) * run) / n;
+   k.box([x, (top + 1) / 2, z], [Math.abs(run) / n + 0.01, top - 1, 2.5], 0xb1aa9b);
   }
-  const drop = street - lane,
-   run = L - 6;
+  const drop = street - lane;
   k.add(
    new T.BoxGeometry(Math.hypot(run, drop), 1, 0.26).rotateZ(-Math.atan2(drop, run)),
-   [6 + run / 2, lane + drop / 2 + 0.42, -10.5],
+   [start + run / 2, lane + drop / 2 + 0.42, z + 1.25],
    0xd8d2c2
   );
+ }
+ // Approximate the return beside the last cabin from ground photographs.
+ front(k, [427.3, -112.8], [412.8, -105.35], L => {
+  k.box([L - 1.5, (street + 1) / 2, 1.25], [3, street - 1, 2.5], rubble);
+  flight(L - 3, 1.25, -8);
+ });
+ front(k, at(63, 0), at(49, 0), L => {
+  k.box([3, (1 + street) / 2, -11.75], [6, street - 1, 2.5], 0xb5a98f);
+  flight(6, -11.75, L - 6);
   k.box([3, street + 0.45, -10.5], [6, 0.96, 0.26], 0xd8d2c2);
   for (const x of [1.75, 4.25]) {
    k.add(new T.CircleGeometry(0.68, 14, 0, Math.PI), [x, lane + 1.85, -10.46], 0x2c4a3a);
@@ -277,17 +305,24 @@ function shelter(k: Kit) {
   for (let i = 0; i <= 8; i++) k.box([(i * L) / 8, 3.05, 1.25], [0.17, 2.7, 0.17], timber);
   k.box([L / 2, 4.42, 1.25], [L + 0.3, 0.22, 0.2], timber);
   for (let i = 0; i < 52; i++)
-   k.box([((i + 0.5) * L) / 52, 4.84 + (i % 2) * 0.03, -1.6], [0.27, 0.13, 6.4], i % 3 ? 0x857566 : 0x75675a);
+   k.box([((i + 0.5) * L) / 52, 4.84 + (i % 2) * 0.03, -1.6], [L / 52, 0.13, 6.4], i % 2 ? 0x83817a : 0x6d6c66);
  });
 }
 
 function apron(k: Kit) {
  // Boat rails on the apron.
- const slope = Math.atan2(lane + 0.06, 3.5);
+ const slope = Math.atan2(lane + 0.06, 4.75);
  front(k, at(90, 0), at(0, 0), () => {
   for (const u of [5, 6.4, 21, 22.3, 29, 30.5, 36, 37.2, 42.5, 44, 50, 51.4, 57, 58.3, 74, 75.4, 86])
-   k.add(new T.BoxGeometry(0.22, 0.16, 4.3).rotateX(slope), [u, 0.82, -3.5], timber);
-  for (let u = 9; u < 90; u += 13.5) k.lamp(u, lane, -6.3, 4.4);
+   k.add(new T.BoxGeometry(0.12, 0.13, 5.2).rotateX(slope), [u, 0.81, -3], 0x57544e);
+  for (let u = 9; u < 90; u += 13.5) {
+   const point = at(u, 6.3);
+   registerLamp(...point);
+   k.lamps.push(point);
+   k.post([u, lane + 2.5, -6.3], 0.07, 0.05, 5, concrete, 7);
+   k.box([u, lane + 5, -6.3], [0.72, 0.16, 0.32], 0x954c3d);
+   k.box([u, lane + 4.91, -6.3], [0.63, 0.04, 0.28], 0xffe7bb, 'lamp');
+  }
  });
  railing(k, at(83, 13.1), at(63, 13.1), street + 0.1);
  railing(k, at(49, 13.1), at(0, 13.1), street + 0.1);
@@ -300,7 +335,12 @@ export function portEast(k: Kit) {
  shelter(k);
  quayRow(k);
  // Grey walkway beside the slipway.
- front(k, [575.5, -64.4], [568.2, -74], L => k.box([L / 2, 0.5, 0], [L, 0.35, 2.3], 0x8b9295));
+ front(k, [575.5, -64.4], [568.2, -74], L => {
+  k.box([L / 2, 0.5, 0], [L, 0.35, 2.3], 0x8b9295);
+  for (const x of [1, L - 1]) k.post([x, 0.5, 1.1], 0.12, 0.12, 2.2, iron, 8);
+ });
+ // Narrow metal strip set into the lakeside coping.
+ front(k, [657.4, -16.2], [604, -75.9], L => k.box([L / 2, 2.07, -0.5], [L, 0.07, 0.1], iron));
  for (const u of [0.14, 0.38, 0.62, 0.86]) {
   const [x, z] = [598 + u * 58, -81 + u * 64];
   k.lamp(x + 1, 2.05, z - 0.9, 4.2);
