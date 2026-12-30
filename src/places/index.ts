@@ -240,7 +240,7 @@ function nearbyPlaces(
 // The part of a guided flight that comes next, and whether its places stand.
 export type Route = {ahead?: {x: number; y: number; z: number}[]; ready: boolean; hurry: boolean};
 
-export function createPlaces(
+export async function createPlaces(
  g: Geography,
  buildings: Object3D,
  roads: Object3D,
@@ -250,7 +250,10 @@ export function createPlaces(
  refresh: () => void,
  phone: boolean,
  destination: Flight,
- route?: Route
+ route?: Route,
+ // Told the share of places built, from 0 to 1, before each one. It may
+ // hold the work for a moment, to let the page show its progress.
+ progress?: (built: number) => Promise<void>
 ) {
  const pool: PlaceFinishes = new Map();
  let overview: Group | undefined, port: Group | undefined, portFine: Group | undefined;
@@ -269,8 +272,9 @@ export function createPlaces(
  const yard = shed.build('Évole depot', night, pool);
  buildings.add(yard);
  fine.push({group: yard, box: new Box3().setFromObject(yard), near: true});
- for (const view of sites) {
-  if (!own[view.id]) continue;
+ const owned = sites.filter(view => own[view.id]);
+ for (const [built, view] of owned.entries()) {
+  await progress?.(built / owned.length);
   const start = performance.now();
   const baked = prepared?.[view.id];
   if (import.meta.env.VITE_PORT_PILOT === '1' && view.id === 'harbour') {
