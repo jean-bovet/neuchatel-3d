@@ -16,7 +16,7 @@ const concrete = 0xa9a59b,
  lane = 1.75,
  street = 4.93;
 
-// Shore point, unit vector inland, lane level.
+// Reference point, inland offset per metre, surface level.
 type Station = [number, number, number, number, number];
 const D: XY = [0.5524, 0.8335],
  N: XY = [0.8335, -0.5524];
@@ -90,14 +90,16 @@ export function gradePort(g: Geography) {
   if (town && town[0] < 16.4) lower(town[0] < 4.5 ? -0.7 : town[1] - 0.45);
   if (z > 0 || x < 400) continue;
   // Under the return stair and the level turn between the cabin rows.
-  if (x >= 414 && x <= 430 && z >= (x < 426 ? -106 : -110) && z <= -102) lower(1.3);
+  if (x >= 414 && x <= 430 && z >= (x < 426 ? -106 : -110) && z <= -102) lower(x === 418 ? 0.6 : 1.3);
   const low = across(quay, x, z),
    east = across(walk, x, z);
-  // Keep the whole cell behind the wall down. The street slab bridges it.
-  if (low && low[2] < 5 && low[0] > 8) {
-   // The street above the north arm keeps its own bank.
-   if (x > 427 && z > -111 && (x - 427.3) * 0.797 - (z + 112.8) * 0.604 < 1) lower(1.3);
-  } else if (low && x < 500 && low[0] < (D[0] * (x - corner[0]) + D[1] * (z - corner[1]) > 80 ? 27 : 17.7))
+  // Leave the bank behind the return alone outside the turn above.
+  if (
+   low &&
+   x < 500 &&
+   (low[2] >= 5 || low[0] <= 8) &&
+   low[0] < (D[0] * (x - corner[0]) + D[1] * (z - corner[1]) > 80 ? 27 : 17.7)
+  )
    lower(low[0] < 7 ? -0.7 : low[1] - 0.45);
   else if (east && x > 580 && east[0] < 11) lower(east[0] < 5 ? -0.7 : east[1] - 0.4);
  }
@@ -136,15 +138,25 @@ export function portEastGround(k: Kit) {
  back[3] = [427.3, lane, -112.8];
  ribbon(k, line(quay, 5.8, level), back, 0x85857f, 'asphalt');
  // Retaining wall and the street above it, up to the hotel shelter.
- // Its first leg turns the corner and stops short of the street and crossing.
+ // The north return falls towards the last cabin. Its upper pavement
+ // bridges the bank as far as the kerb, leaving the crossing exposed.
+ const cap = street + 0.18;
  const wall: Station[] = [
-  [416.5, -105.4, 0.83, -0.57, lane],
-  [...corner, ...N, lane],
-  [...at(83, 0), ...N, lane]
+  [418.05, -93.28, -0.45, -0.9, 4.25],
+  [433.15, -101.1, -0.45, -0.9, cap],
+  [416.5, -105.4, 0.83, -0.57, cap],
+  [...corner, ...N, cap],
+  [...at(83, 0), ...N, cap]
  ];
- ribbon(k, line(wall, 13, 1), line(wall, 13, street + 0.18), rubble);
- ribbon(k, line(wall, 12.88, street + 0.18), line(wall, 13.4, street + 0.18), concrete);
- ribbon(k, line(wall, 13.35, street + 0.02), line(wall, [18, 24.5, 24.5], street), 0x8b8a84, 'asphalt');
+ ribbon(k, line(wall, 13, 1), line(wall, 13, level), rubble);
+ ribbon(k, line(wall, 12.88, level), line(wall, 13.4, level), concrete);
+ ribbon(
+  k,
+  line(wall, 13.35, s => s[4] - 0.16),
+  line(wall, [16, 17, 18, 24.5, 24.5], s => (s === wall[0] ? 2.45 : s === wall[1] ? 4.45 : street)),
+  0x8b8a84,
+  'asphalt'
+ );
  ribbon(k, line(west, 0, -0.8), line(west, 0, level), rubble);
  ribbon(
   k,
@@ -268,7 +280,6 @@ function stair(k: Kit) {
  }
  // Approximate the return beside the last cabin from ground photographs.
  front(k, [427.3, -112.8], [412.8, -105.35], L => {
-  k.box([L / 2, 2.96, -0.5], [L, 3.94, 1], rubble);
   k.box([L - 1.5, (street + 1) / 2, 1.25], [3, street - 1, 2.5], rubble);
   flight(L - 3, 1.25, -8);
  });

@@ -27,6 +27,13 @@ test('the north return stair climbs from the lower lane to the street in walkabl
    const rise = heights[i] - heights[i - 1];
    assert.ok(rise >= -0.001 && rise <= 0.18, `rise of ${rise} m at sample ${i}`);
   }
+  // The pavement just behind the parapet must span the whole return.
+  const height = (x, z) => new Raycaster(new Vector3(x, 10, z), down).intersectObjects(meshes)[0]?.point.y;
+  for (let x = 416; x <= 427; x += 0.25) {
+   const z = -112.8 + (427.3 - x) * 0.514;
+   assert.ok(height(x, z - 1.2) > 3, `missing upper pavement at x=${x}`);
+  }
+  assert.ok(Math.abs(height(430, -107) - 1.75) < 0.01);
  } finally {
   await server.close();
  }
