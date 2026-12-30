@@ -54,6 +54,8 @@ The build prepares static architectural details and verifies their geometry agai
 
 The build generates notices and a separate map-source download from the included data, TypeScript and Python sources. Review these inputs before distributing a modified build. Python preprocessing scripts document the data pipeline. Some steps require external downloads and local source caches. They are optional for viewing the city.
 
+Production keeps only the inactive Three.js WebXR manager. The renderer still registers session listeners, reads the blend mode and disposes the manager. Before updating Three or enabling XR, repeat the #195 method trace on desktop and touch, then review the manager and its callers before updating the version and module digest in Vite.
+
 ## Progress page
 
 `npm run progress` rewrites [the progress page](progress.md) from the street checklist, the GitHub issues, What's new and the performance budgets. Run it at the end of a session that changed one of them, and commit the result. It reads the issues with the GitHub command line tool (`gh`), so sign in first. Never edit the page by hand.

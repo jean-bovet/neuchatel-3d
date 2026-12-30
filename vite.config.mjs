@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {defineConfig, parseAst} from 'vite';
@@ -73,6 +74,40 @@ export default defineConfig({
      throw Error(`Three JSON audit expected 70 of 86 methods, matched ${cuts.length} of ${total}. Repeat the audit.`);
     for (const {start, end} of cuts.reverse()) source = source.slice(0, start) + source.slice(end);
     return source;
+   }
+  },
+  {
+   // No viewer path starts a WebXR session. Pin the entire module so both
+   // the manager inventory and its renderer call sites must be re-audited.
+   name: 'unused-three-xr',
+   apply: 'build',
+   enforce: 'pre',
+   buildEnd(error) {
+    if (!error && !Array.from(this.getModuleIds()).some(id => id.endsWith('/three/build/three.module.js')))
+     throw Error('Three XR audit could not find three.module.js. Repeat the audit.');
+   },
+   transform(source, id) {
+    if (!id.endsWith('/three/build/three.module.js')) return;
+    const {version} = JSON.parse(readFileSync(join(dirname(id), '../package.json'), 'utf8'));
+    if (version !== '0.182.0') throw Error(`Three XR audit requires 0.182.0, found ${version}. Repeat the audit.`);
+    const digest = createHash('sha256').update(source.replaceAll('\r\n', '\n')).digest('hex');
+    if (digest !== 'd835eab0b3bca3fdfd51e2ce7d06911f4a089b08db73cc3cd70fe5e3005a623f')
+     throw Error('Three XR manager or renderer source changed. Repeat the audit.');
+    const manager = parseAst(source).body.find(
+     node => node.type === 'ClassDeclaration' && node.id.name === 'WebXRManager'
+    );
+    return (
+     source.slice(0, manager.body.start) +
+     `{
+     cameraAutoUpdate = true;
+     enabled = false;
+     isPresenting = false;
+     getEnvironmentBlendMode() {}
+     setAnimationLoop() {}
+     dispose() {}
+    }` +
+     source.slice(manager.end)
+    );
    }
   },
   {
