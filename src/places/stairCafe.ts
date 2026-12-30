@@ -8,7 +8,6 @@ import {cafeHeight, cafeMotion, cafeOutline, cafeTables} from './stairCafeLayout
 import type {cafeWing} from './stairCafeWing';
 
 const iron = 0x242927;
-const zinc = 0x575f5b;
 const plaster = 0xdb9e96;
 const sill = 0x96918a;
 const linen = 0xe9e5d8;
@@ -110,43 +109,6 @@ function panel(k: Kit, a: P, b: P, c: P, d: P, color: number) {
  k.add(shape, [0, 0, 0], color);
 }
 
-function metalRoof(k: Kit, left: number, right: number, front: number, eave: number, rise: number) {
- const middle = -0.84;
- const a: P = [left, eave, front],
-  b: P = [right, eave, front],
-  c: P = [right, eave + 0.085, -2.78],
-  d: P = [left, eave + 0.085, -2.78],
-  r: P = [left + 0.61, eave + rise, middle],
-  s: P = [right - 0.61, eave + rise, middle];
- panel(k, a, b, s, r, zinc);
- panel(k, b, c, s, s, 0x48504e);
- panel(k, c, d, r, s, zinc);
- panel(k, d, a, r, r, 0x4c5656);
- k.bar(r, s, 0.029, 0x555d57);
- for (const [u, v] of [
-  [a, r],
-  [b, s],
-  [c, s],
-  [d, r],
-  [a, b],
-  [b, c],
-  [c, d],
-  [d, a]
- ])
-  k.bar(u, v, 0.026, iron);
- for (let i = 1; i < 9; i++) {
-  const t = i / 9;
-  const x = left + (right - left) * t;
-  const ridge = r[0] + (s[0] - r[0]) * t;
-  for (const [z, heel] of [
-   [front, eave],
-   [d[2] + (c[2] - d[2]) * t, d[1] + (c[1] - d[1]) * t]
-  ])
-   k.bar([x, heel + 0.014, z], [ridge, eave + rise + 0.014, middle], 0.011, 0x4c5554, 4);
- }
- k.box([(left + right) / 2, eave - 0.082, front - 0.036], [right - left, 0.15, 0.17], iron);
-}
-
 function lettering(k: Kit) {
  const canvas = document.createElement('canvas');
  canvas.width = 768;
@@ -238,9 +200,8 @@ function frontage(k: Kit, night: {value: number}, wing: typeof cafeWing) {
   // Close the café shell up to the lapped junction with the surveyed annex.
   k.box([0.04, 1.235, -0.53], [0.14, 2.47, 1.15], plaster);
   k.box([1.56, 1.3, -1.11], [3.14, 2.6, 0.13], plaster);
-  metalRoof(k, -0.29, 3.47, 0.35, 2.49, 0.57);
   wing(k, panel, wallX, y, wallZ, -1.69);
-  // Copper-toned scalloped tiles beneath the adjoining lower zinc roof.
+  // Scalloped clay cladding is inset in the stucco façade beneath the shared eave.
   const shingle = new T.Shape();
   shingle.moveTo(-0.108, 0.104);
   shingle.lineTo(-0.111, -0.035);
@@ -249,7 +210,7 @@ function frontage(k: Kit, night: {value: number}, wing: typeof cafeWing) {
   const tile = new T.ShapeGeometry(shingle, 4);
   const colors = [0xae6e50, 0xa77557, 0x945e48, 0xbd8762, 0xa18a70, 0xb67858, 0x96785d];
   k.at([-0.03, 0, -0.12], -0.03, () => {
-   k.box([-1.38, 1.1, -0.04], [2.77, 2.2, 0.24], 0x8f7460);
+   k.box([-1.38, 1.245, -0.04], [2.81, 2.49, 0.24], plaster);
    k.box([-1.38, 0.11, -0.8], [2.78, 0.26, 1.77], 0x848077);
    for (let row = 0; row < 12; row++)
     for (let col = 0; col < 13; col++) {
@@ -260,8 +221,6 @@ function frontage(k: Kit, night: {value: number}, wing: typeof cafeWing) {
       colors[(col * 11 + row * 17 + Math.floor(k.random() * 9)) % colors.length]
      );
     }
-   k.box([-1.52, 2.46, -0.69], [0.57, 0.07, 0.57], 0x484948);
-   k.box([-1.52, 2.505, -0.69], [0.44, 0.039, 0.43], 0x2e4551, 'glass');
   });
   k.box([2.34, 1.98, -0.056], [0.29, 0.045, 0.012], 0xf6c285, 'lamp');
   k.bar([-0.14, 0.06, -0.06], [-0.14, 2.35, -0.06], 0.034, 0x41423c);

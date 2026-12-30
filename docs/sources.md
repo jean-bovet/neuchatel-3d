@@ -3749,13 +3749,12 @@ standing seams, scalloped shingles, brass frames and warm glazing. Rounded
 cobbles and folded canvas are original procedural materials and geometry.
 Two groups of four café guests and two servers exchange every five minutes
 of Live activity, using routes from Rue de la Collégiale. The terrace has
-seven tables and iron rails fitted to the marked edges. The marked roof gap
-is filled by a zinc-roofed connecting wing fitted to the rendered
-swissBUILDINGS3D shell (`ID_1E977585-5B16-4725-BCD0-63404166CAC8`).
-The roof valleys and continuous masonry plinth are interpretations of the
-annotated view. Sections of the plinth follow the Swiss elevation model.
-The surveyed stair-side elevation remains the source for that wall and its
-openings; no additional façade or window geometry is overlaid there. The dense shrubs
+seven tables and iron rails fitted to the marked edges. A single standing seam
+roof spans the café frontage and connecting wing.
+Its rear slope extends to the rendered swissBUILDINGS3D shell
+(`ID_1E977585-5B16-4725-BCD0-63404166CAC8`). The shared fascia, stucco returns,
+and dressed corners are interpretations of the annotated views. The wing's
+masonry base follows the Swiss elevation model. The dense shrubs
 around its stair-side wall are illustrative. The lower slope
 retains its shrub bed, and
 the landing verge is grass up to the mapped paving. The upper lawn has
