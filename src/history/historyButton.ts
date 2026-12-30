@@ -38,7 +38,7 @@ const icon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 
 const key = 'history-intro-seen';
 const repo = 'https://github.com/jean-bovet/neuchatel-3d';
 
-export function historyButton(panel: HTMLElement) {
+export function historyButton(panel: HTMLElement, opened: () => void, closed: () => void) {
  const [heading, description, invite, code, source, explore] =
   messages[language === 'fr' || language === 'de' || language === 'it' ? language : 'en'];
  const button = document.createElement('button');
@@ -47,8 +47,11 @@ export function historyButton(panel: HTMLElement) {
  button.innerHTML = icon;
  button.setAttribute('aria-controls', panel.id);
  const expanded = () => button.getAttribute('aria-expanded') === 'true';
- const close = () => button.setAttribute('aria-expanded', 'false');
- close();
+ const close = () => {
+  button.setAttribute('aria-expanded', 'false');
+  closed();
+ };
+ button.setAttribute('aria-expanded', 'false');
  document.querySelector('#time-panel')!.after(button, panel);
  const info = document.createElement('button');
  info.id = 'history-info';
@@ -73,7 +76,11 @@ export function historyButton(panel: HTMLElement) {
   <a target="_blank" rel="noopener noreferrer" href="${repo}/issues/4">${source} ↗</a></div>
   <form method="dialog"><button autofocus>${explore}</button></form>`;
   dialog.onkeydown = e => e.stopPropagation();
-  dialog.onclose = () => dialog.remove();
+  const first = !seen;
+  dialog.onclose = () => {
+   dialog.remove();
+   if (first && expanded()) opened();
+  };
   document.body.append(dialog);
   dialog.showModal();
   seen = true;
@@ -89,6 +96,7 @@ export function historyButton(panel: HTMLElement) {
   document.querySelector('#sun-toggle')!.setAttribute('aria-expanded', 'false');
   button.setAttribute('aria-expanded', 'true');
   if (!seen) introduce();
+  else opened();
  };
  document.addEventListener('pointerdown', e => {
   // Let the clock close history on click. Restoring the year on pointerdown
