@@ -51,7 +51,7 @@ writeFileSync(
  'public/map-source.json',
  JSON.stringify({
   attribution:
-   '© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including swissTLM3D 2026-02 for covered road heights, SWISSIMAGE 2023 for roof colours, swissBATHY3D 2020 for the lake bed and swissSURFACE3D 2025 for city trees and the Chaumont funicular. Source: FOEN / BAFU, Forest mix rate NFI. See notices for scope.',
+   '© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including swissTLM3D 2026-02 for covered road heights, SWISSIMAGE 2023 for roof colours, SWISSIMAGE HIST 1946 for the port trace, swissBATHY3D 2020 for the lake bed and swissSURFACE3D 2025 for city trees and the Chaumont funicular. Source: FOEN / BAFU, Forest mix rate NFI. Construction periods from the Federal Statistical Office, Federal Register of Buildings and Dwellings, https://www.housing-stat.ch/fr/data/supply/public.html. See notices for scope.',
   notices: read('public/NOTICES.txt'),
   files: inputs
  })

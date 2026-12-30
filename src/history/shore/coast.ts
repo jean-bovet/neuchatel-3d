@@ -1,0 +1,274 @@
+import {arms, coast, type Point} from '../waterfront/trace.ts';
+
+// SWISSIMAGE HIST 1946 © swisstopo, registered to today's map. See docs/time-shore.md.
+const angle = (32.4 * Math.PI) / 180,
+ c = Math.cos(angle),
+ s = Math.sin(angle);
+export const port = ([u, v]: Point): Point => [120 + c * u + s * v, -15 - s * u + c * v];
+export const earlyArms = arms.map(path => path.map(port));
+export const alreadyDry = 1700;
+
+// Inferred fronts, not surveyed contours. See docs/history-1776-shore.md.
+// The planted strip near DuPeyrou precedes the extensions to port and Crêt.
+const walk = [
+ [297, 20, 20, 20, 20, 20],
+ [350, 2, 12, 12, 20, 25],
+ [405, 12, 14, 14, 22, 30],
+ [410, 12, 14, 14, 22, 30],
+ [455, 9, 12, 12, 19, 27],
+ [470, 0, 10, 10, 18, 25],
+ [535, -12, -12, -5, 5, 11],
+ [630, -28, -28, -28, -16, -10],
+ [730, 6, 6, 6, 6, 22],
+ [805, 45, 45, 45, 45, 45]
+];
+const extensions = [1776, 1787, 1802, 1820, 1830];
+
+// West of the port. Follow the bay to the mouth below Pont-Neuf,
+// then the east bank towards the future Ostervald quay (scene x,z).
+const bay = [
+ [-156, 70],
+ [-112, 18],
+ [-64, 30],
+ [-17, 49],
+ [50, 73],
+ [56, 61],
+ [64, 70],
+ [81, 161],
+ [95, 168],
+ [174, 127],
+ [195, 143]
+];
+function western(x: number, z: number) {
+ if (x <= -156 || x >= 195 || z < 18) return alreadyDry;
+ let i = 1;
+ while (bay[i][0] < x) i++;
+ const [a, b] = bay[i - 1],
+  [c, d] = bay[i];
+ const depth = z - b - ((x - a) * (d - b)) / (c - a);
+ if (depth <= 0) return alreadyDry;
+ const t = Math.min(1, depth / 135);
+ if (x < 50) return 1864 + 3 * t;
+ if (x < 81) return 1848 + 5 * t;
+ return 1838 + 2 * t;
+}
+
+// Estimated cross-shore limits v at stations u along the quay. See docs/time-shore.md.
+// The northern basin cuts into this front until the correction and subsequent fill.
+const years = [1850, 1854, 1859, 1876, 1877, 1879, 1882, 1886, 1889, 1890, 1909, 1923];
+const fronts = [
+ [50, 185, 185, 185, 185, 185, 185, 185, 185, 185, 185, 185, 185],
+ [125, 175, 175, 175, 175, 175, 190, 190, 190, 190, 190, 190, 190],
+ [149, 175, 175, 178, 178, 178, 182, 182, 182, 212, 270, 270, 270],
+ [297, 180, 180, 180, 180, 180, 180, 180, 180, 212, 270, 270, 270],
+ [320, 180, 180, 180, 180, 180, 180, 183, 183, 212, 270, 270, 270],
+ [330, 120, 120, 140, 140, 145, 165, 183, 183, 212, 270, 270, 270],
+ [405, 115, 115, 115, 115, 120, 145, 180, 180, 180, 180, 180, 180],
+ [410, 30, 30, 30, 30, 45, 115, 180, 180, 180, 180, 180, 180],
+ [470, 25, 25, 25, 25, 40, 110, 180, 180, 180, 180, 180, 180],
+ [630, -10, -10, -10, -10, 10, 99, 180, 180, 180, 180, 180, 180],
+ [805, 45, 45, 45, 45, 62, 120, 195, 195, 195, 195, 195, 195],
+ [880, 75, 75, 75, 75, 78, 110, 205, 205, 205, 205, 205, 205]
+];
+
+// Ostervald, Siegfried 309 and SWISSIMAGE HIST. The two close pairs of
+// stations at the gasworks preserve the re-entrant on the 1901 sheet.
+const eastYears = [1850, 1877, 1879, 1882, 1901, 1909, 1923];
+const eastFronts = [
+ [880, 75, 78, 110, 205, 205, 205, 205],
+ [895, 81, 85, 110, 189, 201, 201, 215],
+ [905, 85, 88, 110, 130, 172, 172, 215],
+ [925, 69, 72, 99, 106, 145, 145, 220],
+ [956, 42, 42, 83, 90, 114, 114, 222],
+ [1012, 30, 35, 79, 86, 111, 111, 231],
+ [1108, 72, 73, 95, 100, 109, 109, 248],
+ [1180, 51, 51, 81, 91, 118, 118, 260],
+ [1200, 46, 46, 80, 88, 127, 127, 265],
+ [1220, 41, 41, 79, 85, 111, 111, 269],
+ [1270, 59, 59, 84, 89, 118, 118, 278],
+ [1328, 80, 80, 93, 99, 138, 138, 295],
+ [1344, 86, 86, 96, 100, 139, 139, 310],
+ [1345, 86, 86, 96, 100, 110, 110, 310],
+ [1368, 94, 94, 99, 102, 112, 112, 318],
+ [1369, 94, 94, 99, 102, 138, 138, 318],
+ [1420, 126, 126, 130, 133, 161, 161, 335],
+ [1486, 164, 164, 170, 170, 215, 215, 340],
+ [1540, 270, 270, 270, 270, 270, 270, 340]
+];
+function crossing(u: number, v: number, fronts: number[][], years: number[]) {
+ let j = 1;
+ while (u > fronts[j][0]) j++;
+ const a = fronts[j - 1],
+  b = fronts[j],
+  t = (u - a[0]) / (b[0] - a[0]);
+ let last = 0;
+ for (let i = 0; i < years.length; i++) {
+  const front = a[i + 1] + t * (b[i + 1] - a[i + 1]);
+  if (v <= front) return i ? years[i - 1] + ((v - last) / (front - last)) * (years[i] - years[i - 1]) : alreadyDry;
+  last = front;
+ }
+ return 1923;
+}
+function firstDry(u: number, v: number) {
+ if (u <= 50 || u >= 1540 || v < -28) return alreadyDry;
+ if (u > 880) return crossing(u, v, eastFronts, eastYears);
+ // Before the 1844–47 casing, leave a projecting west mole and
+ // the recess behind it. The east bathing mole predates 1830.
+ if (u > 95 && u < 142) {
+  const inset = Math.min(1, (u - 95) / 30, (142 - u) / 9);
+  const edge = 175 + Math.max(0, 125 - u) / 7.5;
+  const rim = edge - inset * 54;
+  if (v > rim && v <= edge) return 1844 + (3 * (v - rim)) / (edge - rim);
+ }
+ // The later transverse spur encloses water on its inland side on both maps.
+ if (u >= 405 && u <= 481 && v >= 89 - 0.14 * (u - 405) && v <= 124 - 0.21 * (u - 405)) return 1824.6 + (u - 405) / 200;
+ const date = crossing(u, v, fronts, years);
+ if (date !== alreadyDry || u < 297 || u >= 805) return date;
+ // Keep the projection connected as the eastern bathing mole grows.
+ if (u <= 410 && v > 20) return 1824 + Math.min(0.6, (v - 20) / 200);
+ return crossing(u, v, walk, extensions);
+}
+export function station(x: number, z: number): Point {
+ return [c * (x - 120) - s * (z + 15), s * (x - 120) + c * (z + 15)];
+}
+// Local northern basin, November 1877 to July 1878. The lake-wide
+// correction and the later relocation of the port have separate spans.
+const drying = 1877 + 10 / 12;
+const dry = 1878 + 6 / 12;
+export function basinFront(year: number) {
+ return (
+  20 + 38 * Math.min(1, Math.max(0, (year - drying) / (dry - drying))) + 10.75 * Math.min(4, Math.max(0, year - 1886))
+ );
+}
+export function exposed(x: number, z: number) {
+ if (x < -156 || x > 1540 || z < -700 || z > 210) return alreadyDry;
+ const [u, v] = station(x, z);
+ // The remaining Bassin, east of Place d'Armes, under the future Gymnase.
+ if (u > 8 && u < 78 && v > 49 + Math.abs(u - 43) * 0.4 && v <= 185) return 1826 + (v - 49) / 140;
+ if (x < 195 || z > 155) return western(x, z);
+ if (u > 149 && u < 297 && v > 20 && v <= 101)
+  return v <= 58 ? drying + ((v - 20) * (dry - drying)) / 38 : 1886 + ((v - 58) * 4) / 43;
+ return firstDry(u, v);
+}
+const promenade: Point[] = [
+ [704, -183],
+ [810, -252],
+ [883, -298],
+ [900, -293],
+ [925, -293],
+ [951, -300],
+ [966, -314],
+ [976, -335],
+ [979, -355],
+ [1006, -365],
+ [1009, -361],
+ [1020, -365],
+ [1019, -370],
+ [1098, -402],
+ [1101, -395],
+ [1116, -400],
+ [1113, -409],
+ [1203, -448],
+ [1276, -477],
+ // Navigation yard, outer pier and the basin behind the shed.
+ [1319, -510],
+ [1358, -514],
+ [1449, -507],
+ [1484, -503],
+ [1484, -506],
+ [1450, -512],
+ [1430, -519],
+ [1429, -551],
+ [1439, -554],
+ [1426, -576],
+ [1392, -577],
+ [1386, -581],
+ [1367, -577],
+ [1332, -576],
+ [1315, -588],
+ [1302, -630],
+ [1307, -643],
+ [1326, -651],
+ [1341, -642],
+ [1358, -648],
+ [1377, -611],
+ [1428, -601],
+ [1474, -635]
+];
+
+// Only inspect segments crossing this horizontal band. Positive on land.
+// Clip the distance beyond the widest fill, never the parity test.
+export function field(ring: number[][], limit: number) {
+ const rows = new Map<number, number[]>();
+ for (let i = 1; i < ring.length; i++) {
+  const a = ring[i - 1],
+   b = ring[i],
+   dx = b[0] - a[0],
+   dz = b[1] - a[1];
+  if (!dx && !dz) continue;
+  const lo = Math.floor((Math.min(a[1], b[1]) - limit) / 20);
+  const hi = Math.floor((Math.max(a[1], b[1]) + limit) / 20);
+  for (let j = lo; j <= hi; j++) {
+   const row = rows.get(j) ?? [];
+   row.push(i);
+   rows.set(j, row);
+  }
+ }
+ return (x: number, z: number) => {
+  let inside = false,
+   best = limit * limit;
+  const row = rows.get(Math.floor(z / 20));
+  if (!row) return limit;
+  for (const i of row) {
+   const a = ring[i - 1],
+    b = ring[i],
+    u = x - a[0],
+    v = z - a[1],
+    dx = b[0] - a[0],
+    dz = b[1] - a[1];
+   if (a[1] > z !== b[1] > z && u < (v * dx) / dz) inside = !inside;
+   if ((u > limit && x - b[0] > limit) || (u < -limit && x - b[0] < -limit)) continue;
+   const t = Math.min(1, Math.max(0, (u * dx + v * dz) / (dx * dx + dz * dz)));
+   best = Math.min(best, (u - t * dx) ** 2 + (v - t * dz) ** 2);
+  }
+  return (inside ? -1 : 1) * Math.sqrt(best);
+ };
+}
+
+export function coastline(water: number[][][]) {
+ const lake = water.reduce((a, b) => (a.length > b.length ? a : b));
+ const west = lake.findIndex(([x, z]) => x === 196.72 && z === 142.03),
+  east = lake.findIndex(([x, z]) => x === 1515.63 && z === -616.46);
+ const recent = field(lake, 32);
+ const historical = field([...lake.slice(0, west + 1), ...coast.map(port), ...promenade, ...lake.slice(east)], 210);
+ function old(x: number, z: number) {
+  let d = historical(x, z);
+  if (d < 3 && x >= 210 && x <= 680 && z >= -205 && z <= 155) {
+   for (const path of earlyArms)
+    for (let i = 1; i < path.length; i++) {
+     const [a, b] = path[i - 1],
+      dx = path[i][0] - a,
+      dz = path[i][1] - b;
+     const t = Math.min(1, Math.max(0, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)));
+     d = Math.max(d, 2.5 - Math.hypot(x - a - t * dx, z - b - t * dz));
+    }
+  }
+  return d;
+ }
+ const changing = (x: number, z: number) => x >= 196 && x <= 1550 && z < 155 && z > -700;
+ function formed(x: number, z: number) {
+  const d = recent(x, z);
+  if (!changing(x, z)) return d < 0 ? 2100 : x < 196 ? exposed(x, z) : alreadyDry;
+  const before = old(x, z);
+  if (before >= 0) return exposed(x, z);
+  if (d <= 0) return 2100;
+  return fillStart(x, z) - before / speed(x, z);
+ }
+ return {lake, west, east, recent, old, changing, formed};
+}
+
+// Estimated metres per year from the furthest fill in the ten-year interval.
+// Keep the small-boat basin navigable through the earlier Jeunes-Rives works.
+export const fillStart = (x: number, z: number) => (x >= 1290 && z < -560 ? 1969 : 1960);
+export const speed = (x: number, z: number) =>
+ fillStart(x, z) === 1969 ? 46 : 16.6 + Math.min(2.5, Math.max(0, x - 1350) / 75);

@@ -1,0 +1,123 @@
+import type {BuildingRecord} from '../../buildings/buildingTypes';
+import {roofs} from '../waterfront/trace.ts';
+import {periods} from './periods.ts';
+import {mapped1905} from './plan.ts';
+
+export type Sample = (x: number, z: number) => number;
+export type Span = [number, number, number]; // pivot, start, finish. Lost wings store pivot, removal, start.
+const ends = [1946, 1918, 1945, 1960, 1970, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2023];
+
+function groundDate(id: string, x: number, z: number, formed: Sample) {
+ // Bains des Dames and a roof on posts straddle the water. Sample a
+ // landward survey vertex instead of the open water inside their bounds.
+ if (id === '5BAE9597') return formed(-637.422, 234.329);
+ if (id === '5956C1F4') return formed(1516.549, -618.358);
+ // The bare breakwater platform relies on today's custom offshore frame.
+ if (id === 'AE690DB2') return 2100;
+ return formed(x, z);
+}
+
+// Identified survey volumes, including conflicts with the register. See docs/time-blocks.md.
+const landmarks: Record<string, number> = {
+ '6394D8C1': 1771, // Hôtel DuPeyrou
+ '1FE475E1': 1835, // Collège Latin
+ '80CD4140': 1861, // Grand Hôtel Bellevue
+ '6F677A00': 1853, // Terreaux nord
+ '3157AE60': 1868, // Promenade
+ '29CE5D1D': 1884, // Musée des Beaux-Arts
+ '1C975425': 1893, // Terreaux sud
+ '6AF6CE4B': 1896, // Hôtel des Postes
+ C7349254: 1914, // Parcs
+ CC85CE45: 1936 // Station
+};
+
+// Approximate occupied centre and the line of Faubourg de l'Hôpital.
+function settled(x: number, z: number) {
+ const core = ((x + 45) / 245) ** 2 + ((z + 125) / 157) ** 2 <= 1;
+ return core || (x > 130 && x < 510 && Math.abs(z + 0.57 * x + 45) < 41);
+}
+
+// Optional output in the same order as spans, including supports.
+// 0 illustrative, 1 period or site evidence, 2 documented year or construction.
+export function timelines(records: BuildingRecord[], dates: number[], formed: Sample, confidence?: number[]) {
+ const spans = new Map<string, {span: Span; level: number}>();
+ let i = 0;
+ for (const {
+  id,
+  bounds: [x, y, z, right, , bottom]
+ } of records) {
+  if (id.endsWith('-posts')) continue;
+  const key = id.slice(3, 11);
+  const registered = dates[i++];
+  const range = registered === 0 ? periods.get(key) : undefined;
+  const date = landmarks[key] ?? range?.[0] ?? registered;
+  const east = (x + right) / 2,
+   south = (z + bottom) / 2,
+   land = groundDate(key, east, south, formed);
+  let level = date > 13 ? 2 : date ? 1 : 0;
+  let start = 1848,
+   finish = 1849;
+  if (date === 0 && /^ID_(A6268BFB|8ADE609D)/.test(id)) {
+   level = 2;
+   start = 2004;
+   finish = 2007;
+  } else if (key === '35A37B06' && date === 2) {
+   // Opening of the yard, not a date for the surviving shed.
+   start = 1922;
+   finish = 1923;
+  } else if (key === '204BD7AD') {
+   // Tour de Diesse predates the register match of 1902. Site evidence only.
+   level = 1;
+   start = 1774;
+   finish = 1775;
+  } else if (date > 13) {
+   start = key === 'A0920B58' ? 1897 : key === '80CD4140' ? 1859 : key === '9F4BE420' ? 1784 : date - 1;
+   finish = date;
+  } else if (date >= 2 || !settled(east, south)) {
+   // Spread the starts inside the interval. This phase is illustrative, never a date.
+   const mapped = date <= 1 && mapped1905(east, south);
+   if (mapped) level = 1;
+   const low = date === 1 ? 1850 : mapped ? 1880 : date < 3 ? 1918 : Math.max(1946, ends[date - 1]);
+   const width = (mapped ? 1905 : ends[range?.[1] ?? date]) - low;
+   const duration = date < 3 ? 5 : width * 0.4;
+   const phase = (parseInt(id.slice(3, 7), 16) || 0) / 65535;
+   start = low + (width - duration) * phase;
+   finish = start + duration;
+  } else if (
+   /^(02354E57|477FA45B|FE97E6CD|92D1257E|D786B0F8|7DB14BD6|71DF81EE)$/.test(key) ||
+   (date === 1 && east >= -250 && east <= 185 && south >= -230 && south <= -45)
+  ) {
+   // Carry the castle, lower town and Temple-Neuf neighbourhood back from
+   // Moritz. Keep the outer streets at the later observation. These are
+   // occupancy proxies, including the Halles returns south of the old cutoff.
+   level = 1;
+   finish = east < 35 || (east < 135 && south > -200) ? 1775 : 1829;
+   start = finish - 1;
+  }
+  if (land > 1700 && land >= finish) level = 0;
+  start = Math.max(start, land);
+  spans.set(id, {span: [y, start, Math.max(finish, start + 1)], level});
+ }
+ if (i !== dates.length) throw Error('Survey dates');
+ if (confidence) confidence.length = records.length;
+ return records.map(({id, bounds}, index) => {
+  const parent = spans.get(id.replace(/-posts$/, ''));
+  if (!parent) throw Error('Survey parent');
+  if (confidence) confidence[index] = parent.level;
+  const span = parent.span;
+  span[0] = Math.min(span[0], bounds[1]);
+  return span;
+ });
+}
+
+const c = Math.cos((32.4 * Math.PI) / 180),
+ s = Math.sin((32.4 * Math.PI) / 180);
+export function local(u: number, v: number): [number, number] {
+ return [120 + c * u + s * v, -15 - s * u + c * v];
+}
+
+// Trace indices screened against projected survey polygons. See docs/time-blocks.md.
+export const wings = [4, 5, 6, 7, 8, 9, 11, 19, 20, 21, 22, 23, 24, 25].map(index => {
+ const [u, v, w, d, eaves, rise] = roofs[index];
+ return {index, u, v, w, d, eaves, rise};
+});

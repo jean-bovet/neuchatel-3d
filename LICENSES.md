@@ -38,6 +38,28 @@ Street names, house numbers and entrance points in public/data/addresses.json ar
 © swisstopo. Buildings and heights use swissBUILDINGS3D and swissALTI3D. SWISSIMAGE supplies aerials and inferred roof colours (2023). Regional heights use swissALTIRegio. Retain the full provider statement in public/data/REGIONAL_CREDITS.txt. See public/data/REGIONAL_IMAGERY.md for the regional mosaic.
 https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
 
+## Historical views
+
+SWISSIMAGE HIST 1946 © swisstopo supplies the comparison via the [federal tile service](https://www.geo.admin.ch/en/general-terms-of-use-fsdi/) on demand. No historical photographs are bundled. The port plan in src/history/waterfront/trace.ts is an interpretation of this imagery under the [swisstopo terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices). Heights and appearance are illustrative.
+
+The 1850 shoreline uses the [Ostervald survey of 1838–45](https://sitn.ne.ch/geoshop2_api/metadata/carte_ostervald/html/), © 2026 SITN – http://www.ne.ch/sitn. The viewer includes a static excerpt under [SITN general conditions §3.1](https://sitn.ne.ch/web/conditions_utilisation/Conditions_Generales.pdf#page=3). The underlying cantonal dataset is excluded from the source offer. The 1860 Dufour detail © swisstopo is used under the [free geodata terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices).
+
+The pre-1946 port and street chronology draws on the City of Neuchâtel's report 25-013 and 2018 minutes, Jean-Pierre Jelmini's city history, SHAN's Images du patrimoine and Claire Piguet's INSA Neuchâtel (2000). See [waterfront](docs/time-shore.md) and [transport](docs/time-streets.md) for individual references and estimates.
+
+The [Seyon reconstruction](docs/history-seyon.md) draws on the City’s Galeries de l’histoire guide, SHAN’s catalogue entry for F.-W. Moritz’s Le pont-neuf and Le passé capricieux du Seyon.
+
+The [western bay and early lakefront](docs/history-1776-shore.md) use INSA Neuchâtel pp. 141–142 and 174–178, the City’s report 25-013 p. 2, and SHAN’s account of the dried harbour. The shoreline between observations is estimated.
+
+The 1776 reconstruction uses two published details of David Colin’s plan (Archives de la Ville de Neuchâtel), the [Place des Halles in Philippe de Reynier](https://www.montmollin.ch/pub/genealogie/Reynier.pdf#page=32) and the [DuPeyrou promenade in Claire Piguet, INSA, fig. 46](https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf#page=42). No scans are distributed. See [buildings](docs/history-1776-buildings.md) and [streets](docs/history-1776-streets.md) for sources and interpretation.
+
+Ostervald (© 2026 SITN – http://www.ne.ch/sitn) informs the estimated early shore and eastern approaches. The Siegfried atlas, SWISSIMAGE HIST 1946 and swissBUILDINGS3D (© swisstopo), the Wagner & Debes plan and municipal accounts inform [lost buildings](docs/history-lost.md), streets, station approaches and the Maladière harbour. Modern road alignments © OpenStreetMap contributors. The source and licence terms below and above also apply to these interpretations.
+
+The [station and stadium reconstruction](docs/history-venues.md) uses reports from L’Impartial and L’Express and visual references by Claude Rapp, Tribune Nord and Tribune Sud, 24 April 2004 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). No photographs or articles are distributed.
+
+The Maps viewer includes cropped, compressed extracts with separate trace overlays. The [Siegfried atlas](https://www.swisstopo.admin.ch/en/siegfried-map), sheet 309 (1885, 1901 and 1918) © swisstopo, is used under [Opendata BY](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices). The [1905 Neuchâtel plan](https://archive.org/stream/02491087.5441.emory.edu/02491087_5441#page/n370/mode/1up) by Wagner & Debes in Karl Baedeker is a public-domain print from Emory University via Internet Archive Book Images. See [town plan and registration](docs/time-blocks.md) for scan provenance. Modern street selections use © OpenStreetMap contributors under ODbL.
+
+Construction periods and years in public/data/history-ages.json, public/data/time-blocks.json and src/history/blocks/periods.ts use the [Federal Statistical Office, Federal Register of Buildings and Dwellings](https://www.housing-stat.ch/fr/data/supply/public.html), Neuchâtel, 29 December 2026. Commercial and non-commercial reuse requires attribution with author, title and link. Roof outlines use swissBUILDINGS3D © swisstopo. The lake outline and mapped streets use OpenStreetMap contributors under ODbL. The animated shore and port interpret SWISSIMAGE HIST 1946 and trees use swissSURFACE3D © swisstopo. Intermediate dates and growth are illustrative. The map source includes the derived data and processing code.
+
 ## Images
 
 Gabd, Château de Neuchâtel blasons, 1 May 2008. The photograph (public/assets/hochberg-gabd.jpg) and adapted frieze (crop, perspective correction and contrast adjustment) are licensed under CC BY-SA 3.0.

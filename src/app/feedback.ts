@@ -11,7 +11,7 @@ type Stroke = [x: number, y: number][];
 // and Send. picture() draws the view and returns its canvas, read at once.
 // located: the view was reached with "Go to my location", and the form says
 // that its link may show where the visitor is.
-export function openFeedback(picture: () => HTMLCanvasElement, view: string, located = false) {
+export function openFeedback(picture: () => HTMLCanvasElement, view: string, located = false, year?: number) {
  const dialog = document.createElement('dialog');
  dialog.id = 'feedback-dialog';
  dialog.setAttribute('aria-labelledby', 'feedback-title');
@@ -43,7 +43,15 @@ export function openFeedback(picture: () => HTMLCanvasElement, view: string, loc
  const base = document.createElement('canvas');
  base.width = canvas.width = Math.round(source.width * scale);
  base.height = canvas.height = Math.round(source.height * scale);
- base.getContext('2d')!.drawImage(source, 0, 0, base.width, base.height);
+ const image = base.getContext('2d')!;
+ image.drawImage(source, 0, 0, base.width, base.height);
+ if (year) {
+  image.font = 'bold 16px sans-serif';
+  image.fillStyle = '#13262b';
+  image.fillRect(8, 8, 58, 32);
+  image.fillStyle = 'white';
+  image.fillText(String(year), 18, 30);
+ }
  const ctx = canvas.getContext('2d')!;
  const strokes: Stroke[] = [];
  const width = Math.max(base.width, base.height) / 190;

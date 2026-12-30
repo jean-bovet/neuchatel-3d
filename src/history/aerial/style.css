@@ -1,0 +1,96 @@
+.history-aerial {
+ position: absolute;
+ inset: 0;
+ display: grid;
+ grid-template-rows: minmax(114px, 1fr) auto auto;
+ overflow: auto;
+ text-align: center;
+ font: 400 15px/1.4 system-ui, sans-serif;
+ gap: 6px;
+ padding: 6px;
+ container-type: size;
+}
+.history-aerial .frame {
+ container-type: size;
+ display: grid;
+ place-items: center;
+}
+.history-aerial .photos {
+ position: relative;
+ width: min(100cqw, 150cqh);
+ aspect-ratio: 3/2;
+ overflow: hidden;
+ border-radius: 10px;
+ background: #182426;
+ color: white;
+}
+.history-aerial canvas {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+}
+.history-aerial canvas + canvas { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.history-aerial span {
+ position: absolute;
+ top: 8px;
+ padding: 4px 10px;
+ background: #142329ed;
+ border-radius: 6px;
+ font-weight: 650;
+ font-variant-numeric: tabular-nums;
+}
+.history-aerial span:first-of-type { left: 8px; }
+.history-aerial span:last-of-type { right: 8px; }
+.history-aerial .aerial-split {
+ position: absolute;
+ inset: 0 auto 0 var(--split);
+ width: 3px;
+ background: white;
+ transform: translateX(-50%);
+ box-shadow: 0 0 6px #000c;
+}
+.history-aerial .aerial-split::after {
+ content: '◀  ▶';
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%);
+ width: 44px;
+ line-height: 44px;
+ font-size: 13px;
+ background: white;
+ color: #183035;
+ border-radius: 50%;
+ box-shadow: 0 1px 8px #0007;
+}
+.history-aerial input {
+ position: absolute;
+ inset: 0 -22px;
+ margin: 0;
+ width: calc(100% + 44px);
+ height: 100%;
+ opacity: 0;
+ cursor: ew-resize;
+ touch-action: pan-y;
+ appearance: none;
+}
+.history-aerial input::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; }
+.history-aerial input::-moz-range-thumb { width: 44px; height: 44px; border: 0; }
+.history-aerial .photos:has(:focus-visible) .aerial-split::after { outline: 4px solid #0974bf; }
+.history-aerial .notice { grid-area: 1 / 1; }
+.history-aerial .photos { grid-area: 1 / 1; }
+.history-aerial button {
+ margin-top: 8px;
+ font: inherit;
+ min-height: 44px;
+ padding: 6px 14px;
+ cursor: pointer;
+}
+.history-aerial .caption { max-width: 68ch; margin: auto; text-wrap: balance; }
+.history-aerial small { font-size: 13px; }
+@container (aspect-ratio < 1) {
+ .history-aerial .frame { align-items: end; }
+ .history-aerial .caption { margin-top: 8px; }
+ .history-aerial small { margin-bottom: max(0px, (100cqh - 67cqw - 135px) / 2); }
+}

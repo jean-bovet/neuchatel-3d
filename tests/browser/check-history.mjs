@@ -1,0 +1,227 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import sharp from 'sharp';
+
+const server = await preview({preview: {host: '127.0.0.1', port: 0}});
+const origin = server.resolvedUrls.local[0];
+const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
+try {
+ const tile = await sharp({create: {width: 256, height: 256, channels: 3, background: '#555'}})
+  .jpeg()
+  .toBuffer();
+ for (const small of [true, false]) {
+  const page = await browser.newPage({
+   locale: small ? 'de-CH' : 'fr-CH',
+   hasTouch: small,
+   isMobile: small,
+   viewport: small ? {width: 320, height: 640} : {width: 1180, height: 760}
+  });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  let count = 0,
+   offline = true;
+  await page.route('https://wmts.geo.admin.ch/**', route => {
+   count++;
+   return offline
+    ? route.abort()
+    : route.fulfill({body: tile, contentType: 'image/jpeg', headers: {'Access-Control-Allow-Origin': '*'}});
+  });
+  await page.goto(origin + '#v1/1150,630,880,730,0,-200,46,14,2026-06-21,clear');
+  await page.waitForSelector('#startup', {state: 'detached'});
+  assert.equal(count, 0);
+  assert.equal(
+   await page.evaluate(() =>
+    performance.getEntriesByType('resource').some(r => /history-ages|time-blocks/.test(r.name))
+   ),
+   false
+  );
+  const pose = () =>
+   page.evaluate(() => [...neuchatel.camera.position.toArray(), ...neuchatel.controls.target.toArray()]);
+  const frame = () => page.evaluate(() => neuchatel.renderer.info.render.frame);
+  // Let the opening flight reach the shared camera before testing the clock.
+  await page.waitForFunction(() => neuchatel.camera.position.x === 1150 && neuchatel.controls.target.y === 0);
+  const initial = await pose();
+  const year = page.locator('#year');
+  await page.emulateMedia({reducedMotion: small ? 'reduce' : 'no-preference'});
+  await page.click('#sun-toggle');
+  assert.ok(await page.locator('#time').isVisible());
+  assert.ok(await year.isHidden());
+  await page.click('#history-toggle');
+  await page.waitForSelector('#history-intro[open]');
+  assert.equal(await page.locator('#history-intro a').count(), 2);
+  await page.click('#history-intro button');
+  const more = page.locator('#history-more');
+  const options = page.locator('#history-options');
+  assert.ok(await options.isHidden());
+  assert.equal((await page.locator('#timeline').boundingBox()).height, 54);
+  const preparing = page.locator('#history-preparing');
+  assert.ok(await preparing.isHidden());
+  // Hold the lazy import to check feedback and cancellation on the compact strip.
+  let resume;
+  const wait = new Promise(resolve => {
+   resume = resolve;
+  });
+  await page.route('**/pastCity-*.js', async route => {
+   await wait;
+   await route.continue();
+  });
+  await year.press('ArrowLeft');
+  await preparing.waitFor();
+  assert.equal(await preparing.innerText(), small ? 'Stadt wird vorbereitet' : 'Préparation de la ville');
+  await year.press('End');
+  await preparing.waitFor({state: 'hidden'});
+  resume();
+  await more.click();
+  assert.ok(await options.isVisible());
+  const evidence = page.locator('#evidence');
+  const key = page.locator('#evidence-key');
+  assert.ok(await evidence.isDisabled());
+  assert.ok(await key.isHidden());
+  const shortcuts = ['1776', '1830', '1850', '1905', '1946', '1960', '1970'];
+  assert.deepEqual(await options.locator('.years button').allTextContents(), shortcuts);
+  await more.click();
+  assert.ok(await options.isHidden());
+  assert.ok(await page.locator('#time').isHidden());
+  await page.click('#history-toggle');
+  assert.ok(await year.isHidden());
+  await page.click('#history-toggle');
+  assert.equal(await page.locator('#history-intro[open]').count(), 0);
+  await more.click();
+  await page.click('#history-info');
+  await page.waitForSelector('#history-intro[open]');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#history-intro', {state: 'detached'});
+  await page.click('.years button:first-child');
+  if (!small)
+   await page.waitForFunction(
+    () => +document.querySelector('#year').value < 2010 && +document.querySelector('#year').value > 1970
+   );
+  await page.waitForSelector('body.in-past #live-activity:disabled', {state: 'attached'});
+  await preparing.waitFor({state: 'hidden'});
+  await page.waitForFunction(() => document.querySelector('#year').value === '1776');
+  assert.equal(await page.locator('#timeline output').innerText(), '1776?');
+  assert.ok((await year.getAttribute('aria-valuetext')).includes(small ? 'Sehr unsicher' : 'Très incertain'));
+  assert.equal(await evidence.getAttribute('aria-pressed'), 'false');
+  await evidence.press('Space');
+  assert.equal(await evidence.getAttribute('aria-pressed'), 'true');
+  assert.ok(await key.isVisible());
+  assert.equal(await key.locator('span').count(), 3);
+  assert.ok(await options.evaluate(el => el.scrollWidth === el.clientWidth));
+  await evidence.click();
+  assert.ok(await key.isHidden());
+  await evidence.click();
+  assert.equal(await year.inputValue(), '1776');
+  await page.waitForTimeout(500);
+  const idle = await frame();
+  await page.waitForTimeout(250);
+  assert.equal(await frame(), idle);
+  assert.deepEqual(await pose(), initial);
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  for (const y of [1850, 1905, 1946, 1970, 1830, 1960]) {
+   await page
+    .locator('.years')
+    .getByRole('button', {name: String(y), exact: true})
+    .click();
+   assert.equal(await year.inputValue(), String(y));
+   assert.equal(await evidence.getAttribute('aria-pressed'), 'true');
+  }
+  await year.press('ArrowRight');
+  await page.click('#sun-toggle');
+  assert.ok(await year.isHidden());
+  assert.ok(await page.locator('#time').isVisible());
+  await page.locator('#time').press('ArrowLeft');
+  assert.equal(await year.inputValue(), '1961');
+  await page.click('#history-toggle');
+  assert.ok(await options.isHidden());
+  await year.press('ArrowRight');
+  assert.equal(await year.inputValue(), '1962');
+  await more.press('Enter');
+  await page.click('#today');
+  assert.equal(await year.inputValue(), '2023');
+  assert.equal(await evidence.getAttribute('aria-pressed'), 'false');
+  assert.ok(await key.isHidden());
+  assert.equal(await page.locator('#live-activity').isEnabled(), true);
+  await year.press('Home');
+  assert.equal(await year.inputValue(), '1776');
+  await year.press('End');
+  assert.deepEqual(await pose(), initial);
+  assert.equal(count, 0);
+  assert.equal(await page.locator('#settings-panel #browse-history').count(), 0);
+  await page.click('#timeline #browse-history');
+  const modal = page.locator('#city-history');
+  await modal.locator('.notice button').waitFor();
+  offline = false;
+  await modal.locator('.notice button').click();
+  const slider = modal.locator('input[type=range]');
+  await slider.waitFor();
+  await slider.press('Home');
+  assert.equal(await slider.inputValue(), '0');
+  assert.ok(count > 24 && count <= 28);
+  const modes = modal.locator('.history-head [role=group] button');
+  assert.equal(await modes.count(), 3);
+  await modes.nth(1).click();
+  await modal.locator('.neu-ages canvas').waitFor();
+  assert.equal(await modal.locator('.age-key span').count(), 6);
+  await modes.nth(2).click();
+  const atlas = modal.locator('.atlas');
+  await atlas.waitFor();
+  const entries = await atlas.locator('.map-list button').count();
+  assert.equal(entries, 6);
+  for (let i = 0; i < entries; i++) {
+   const photo = atlas.locator('.map-print img');
+   await photo.evaluate(image => image.decode());
+   assert.match(await atlas.locator('[aria-live] a').getAttribute('href'), /^https:\/\//);
+   assert.ok(await atlas.locator('small').innerText());
+   assert.ok(await atlas.locator('p').innerText());
+   const trace = atlas.locator('.trace');
+   if (await trace.isVisible()) {
+    assert.ok(await atlas.locator('svg path').count());
+    await trace.click();
+    assert.equal(await atlas.locator('svg').isVisible(), false);
+    await trace.click();
+   }
+   const width = (await photo.boundingBox()).width;
+   await atlas.locator('.map-tools button').nth(2).click();
+   assert.ok((await photo.boundingBox()).width > width * 1.9);
+   await atlas.locator('.map-nav button').last().click();
+  }
+  await atlas.locator('summary').click();
+  assert.ok((await atlas.locator('details a').count()) >= 5);
+  await page.keyboard.press('Escape');
+  await modal.waitFor({state: 'hidden'});
+  await page.waitForSelector('.history-host', {state: 'detached'});
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+  assert.equal(await page.locator('#history-toggle').getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Escape');
+  await page.goto(origin + '#history-waterfront');
+  await modal.locator('.port1946 canvas').waitFor();
+  assert.equal(await modes.first().isVisible(), false);
+  await modal.locator('.port1946 canvas').press('ArrowRight');
+  await modal.locator('.history-head > button').click();
+  await page.goto(origin + '#history-maps');
+  await modes.first().waitFor();
+  await modal.locator('.map-print img').waitFor();
+  await modal.locator('.history-head > button').click();
+  await page.goto(origin + '#history-ages');
+  await modal.locator('.neu-ages canvas').waitFor();
+  await modal.locator('.history-head > button').click();
+  await page.click('#browse-places');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await page.waitForSelector('#startup', {state: 'detached'});
+  await page.click('#history-toggle');
+  assert.equal(await page.locator('#history-intro[open]').count(), 0);
+  assert.ok(await year.isVisible());
+  await page.goto(origin + '#history-1776');
+  await page.waitForFunction(
+   () => document.querySelector('#year').value === '1776' && document.body.classList.contains('in-past')
+  );
+  await preparing.waitFor({state: 'hidden'});
+  assert.deepEqual(errors, []);
+  await page.close();
+ }
+} finally {
+ await browser.close();
+ server.httpServer.close();
+}

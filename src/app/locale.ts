@@ -118,6 +118,56 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  ],
  'What’s new': ['Nouveautés', 'Neuigkeiten', 'Novità'],
  Close: ['Fermer', 'Schliessen', 'Chiudi'],
+ 'Historical sources': ['Sources historiques', 'Historische Quellen', 'Fonti storiche'],
+ History: ['Histoire', 'Geschichte', 'Storia'],
+ 'History options': ['Options historiques', 'Optionen zur Geschichte', 'Opzioni cronologia'],
+ Year: ['Année', 'Jahr', 'Anno'],
+ 'FSO · Buildings register': ['OFS · RegBL', 'BFS · GWR', 'UST · REA'],
+ Today: ['Aujourd’hui', 'Heute', 'Oggi'],
+ Estimated: ['Estimation', 'Geschätzt', 'Stima'],
+ 'Very uncertain': ['Très incertain', 'Sehr unsicher', 'Molto incerto'],
+ 'Before 1850 · Very uncertain': [
+  'Avant 1850 · Très incertain',
+  'Vor 1850 · Sehr unsicher',
+  'Prima del 1850 · Molto incerto'
+ ],
+ 'Colour surveyed buildings by source': [
+  'Colorer les bâtiments relevés selon la source',
+  'Vermessene Gebäude nach Quelle färben',
+  'Colora gli edifici rilevati per fonte'
+ ],
+ 'Documented year': ['Année attestée', 'Belegtes Jahr', 'Anno attestato'],
+ 'Period or map': ['Période ou carte', 'Zeitraum oder Karte', 'Periodo o mappa'],
+ Inferred: ['Déduit', 'Abgeleitet', 'Dedotto'],
+ 'Preparing history': ['Préparation de la ville', 'Stadt wird vorbereitet', 'Preparazione della città'],
+ 'Aerial surveys · 1946 and 2023': [
+  'Vues aériennes · 1946 et 2023',
+  'Luftbilder · 1946 und 2023',
+  'Foto aeree · 1946 e 2023'
+ ],
+ 'Estimated · Before the 1946 aerial': [
+  'Estimation · Avant la vue aérienne de 1946',
+  'Schätzung · Vor dem Luftbild von 1946',
+  'Stima · Prima della foto aerea del 1946'
+ ],
+ 'Estimated · Jeunes-Rives landfill': [
+  'Estimation · Remblai des Jeunes-Rives',
+  'Schätzung · Aufschüttung der Jeunes-Rives',
+  'Stima · Riempimento delle Jeunes-Rives'
+ ],
+ 'Estimated reconstruction': ['Reconstitution approximative', 'Geschätzte Rekonstruktion', 'Ricostruzione indicativa'],
+ 'History unavailable. Try again.': [
+  'Modèle indisponible. Réessayez.',
+  'Modell nicht verfügbar. Erneut versuchen.',
+  'Modello non disponibile. Riprova.'
+ ],
+ Aerials: ['Vues aériennes', 'Luftbilder', 'Foto aeree'],
+ Maps: ['Cartes', 'Karten', 'Mappe'],
+ 'Building ages': ['Âge du bâti', 'Baualter', 'Età degli edifici'],
+ 'Port 1946': ['Port 1946', 'Hafen 1946', 'Porto 1946'],
+ 'Loading view': ['Chargement de la vue', 'Ansicht wird geladen', 'Caricamento della vista'],
+ 'View unavailable': ['Vue indisponible', 'Ansicht nicht verfügbar', 'Vista non disponibile'],
+ 'Try again': ['Réessayer', 'Erneut versuchen', 'Riprova'],
  'Improvements to the city by date': [
   'Améliorations de la ville par date',
   'Verbesserungen der Stadt nach Datum',

@@ -11,7 +11,8 @@ export function savePhoto(
  pipeline: ReturnType<typeof createRenderPipeline>,
  water: ReturnType<typeof createWater>,
  before: () => string,
- after: () => void
+ after: () => void,
+ year: () => number | undefined
 ) {
  document.querySelector<HTMLButtonElement>('#capture')!.onclick = () => {
   const regionalCredits = before();
@@ -55,6 +56,14 @@ export function savePhoto(
      y -= spacing;
     }
    };
+   const historical = year();
+   if (historical && historical < 1946)
+    credit('Ostervald · © 2026 SITN – http://www.ne.ch/sitn · Wagner & Debes, Baedeker 1905', 22);
+   if (historical)
+    credit(
+     `${historical} · ${t('Estimated reconstruction')} · Federal Statistical Office, Federal Register of Buildings and Dwellings · https://www.housing-stat.ch/fr/data/supply/public.html`,
+     22
+    );
    credit(
     `© swisstopo · Source: FOEN / BAFU, Forest mix rate NFI · ${t('© OpenStreetMap contributors')} · ${t('Sky: Poly Haven')} (CC0) · ${t('Château frieze adapted from Gabd')}, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)`,
     22

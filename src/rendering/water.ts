@@ -21,6 +21,8 @@ export function createWater(onReady: () => void) {
  material.fog = true;
  Object.assign(material.uniforms, THREE.UniformsUtils.clone(THREE.UniformsLib.fog));
  material.uniforms.time = {value: 0};
+ material.uniforms.beforeFill = {value: 0};
+ material.uniforms.westBay = {value: 0};
  material.uniforms.sunDirection = {value: new THREE.Vector3()};
  material.uniforms.sunTint = {value: new THREE.Color()};
  material.uniforms.wind = {value: 1};
@@ -60,7 +62,7 @@ export function createWater(onReady: () => void) {
  material.vertexShader = `uniform mat4 textureMatrix; varying vec4 mirrorCoord; varying vec3 worldPosition; void main(){vec4 world=modelMatrix*vec4(position,1.);worldPosition=world.xyz;mirrorCoord=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*world;}`;
  material.fragmentShader = `
 uniform sampler2D tDiffuse;uniform sampler2D shoreMap;uniform vec4 shoreBounds;uniform float shoreMax,depthMax;
-uniform float time;uniform float wind;uniform float lightLevel;uniform float farAir;uniform vec3 sunDirection;uniform vec3 sunTint;
+uniform float time;uniform float beforeFill;uniform float westBay;uniform float wind;uniform float lightLevel;uniform float farAir;uniform vec3 sunDirection;uniform vec3 sunTint;
 varying vec4 mirrorCoord;varying vec3 worldPosition;
 #ifdef USE_FOG
  uniform vec3 fogColor;
@@ -109,6 +111,17 @@ void main(){
  vec2 edge=min(shoreUV,1.-shoreUV)*shoreBounds.zw;
  vec2 field=vec2(1.);
  if(min(edge.x,edge.y)>=0.)field=texture2D(shoreMap,shoreUV).rg;
+ // Today's distance and bed survey stop at today's shore. Use an
+ // illustrative depth for the former water instead of a phantom beach.
+ if(beforeFill>0.){
+  vec2 margin=min(p-vec2(155.,-755.),vec2(1590.,200.)-p);
+  // Maladière stays open until 1969, after the neighbouring fill has begun.
+  float basin=smoothstep(1260.,1290.,p.x)*(1.-smoothstep(-560.,-530.,p.y));
+  float historic=mix(beforeFill,min(1.,36.*beforeFill),basin);
+  vec2 west=min(p-vec2(-205.,-27.),vec2(245.,255.)-p);
+  float mask=max(westBay*smoothstep(0.,45.,min(west.x,west.y)),historic*smoothstep(0.,45.,min(margin.x,margin.y)));
+  field=mix(field,vec2(.35,.48),mask);
+ }
  float shore=field.r*shoreMax;
  // Shelter the first few metres so reflected masonry meets its foot.
  roughness*=mix(.22,1.,smoothstep(0.,6.,shore));

@@ -14,6 +14,7 @@ const views = new Set([
  'lesvalangines',
  'flight'
 ]);
+for (const mode of ['aerial', 'ages', 'waterfront', 'maps', '1776']) views.add('history-' + mode);
 
 test('the list is dated, newest first and never in the future', () => {
  assert.ok(entries.length > 0);

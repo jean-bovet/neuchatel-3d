@@ -5,9 +5,9 @@ import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 
-const origin = 'http://127.0.0.1:4188';
 const relay = 'https://feedback-1006428293128.europe-west6.run.app/';
-const server = await preview({preview: {host: '127.0.0.1', port: 4188, strictPort: true}});
+const server = await preview({preview: {host: '127.0.0.1', port: 0}});
+const origin = new URL(server.resolvedUrls.local[0]).origin;
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 mkdirSync('test-results/feedback', {recursive: true});
 try {

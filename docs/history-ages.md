@@ -1,0 +1,18 @@
+# Construction periods of surviving buildings
+
+Source and rights checked before processing. The [Office fédéral de la statistique, Registre fédéral des bâtiments et des logements](https://www.housing-stat.ch/fr/data/supply/public.html) publishes [Neuchâtel, municipality 6458](https://public.madd.bfs.admin.ch/6458.zip) as level A public data. The public supply page and the archive's license.pdf allow commercial and non-commercial reuse with source attribution (author, title and link). The register contains administrative observations, not statistically corrected estimates. Retain this credit and the [map notices](../LICENSES.md) for the roofs (© swisstopo) and lake (© OpenStreetMap contributors, ODbL). The downloadable map source includes the derived JSON and Python script.
+
+## Reproduction
+
+Keep the ZIP outside the checkout. With Python 3.15, NumPy 2.5.5 and Shapely 2.2.0 from scripts/requirements.txt, run `python scripts/history-ages.py /path/to/6458.zip --check` at the repository root. Omit --check to regenerate. The URL rolls forward. Exact reproduction requires the 29 December 2026 export, ZIP SHA256 1798ff04bb7253ea640f20310c11cead9396fde0558ebfba3f252828576ee412, building table SHA256 68097dc64073726d370a1e747cf3b1e184b5e4dcb57021e85fdc701128dfea07. Only gebaeude_batiment_edificio.csv is processed. Codes follow kodes_codes_codici.csv in the archive.
+
+Each row pairs a period code (GBAUP minus 8010, zero unknown) with the corresponding projected roof path. No live array index lookup, personal details, registry identifiers or addresses. The survey digest covers the manifest then binary, in that order. Use manifest order excluding IDs ending in -posts to audit. Of 3,864 source objects one lacks retained geometry. Exclude 20 support records added to the manifest. All 3,863 remaining roofs have valid positive projected area within surveyed bounds.
+
+Project swissBUILDINGS3D 3.0 Beta tile 1164-21 (2023) roof triangles onto the horizontal plane. Union on a millimetre grid, keeping holes. Compare LV95 points (GKODE − 2561200, 1204500 − GKODN) with these polygons, without a nearest-neighbour fallback. For display only, round to decimetres and simplify at 20 cm, with 1 m simplification of the lake. Paths use SVG commands in local decimetres. Roof overhangs, changes between editions and separate units under one roof can all affect the match.
+
+## Audit
+
+- 10,184 existing buildings (GSTAT 1004). Excluded 212 demolished, 43 under construction, 12 unrealised and one planned. Also reject any demolition year or missing point. Of eligible points, 6,171 fall outside the roofs, 4,010 intersect one and three intersect two.
+- Accept one point strictly inside one roof with no other candidate. Use GBAUP directly for period-only records. Bin GBAUJ by the same inclusive boundaries and reject disagreement, unknown codes or years after 2023. Period 8023 means after 2015, without a known upper bound from the period alone.
+- 3,436 dated (2,653 period only, 783 with year). 427 unknown (96 empty, 177 multiple or boundary candidates, 142 undated and 12 rejected dates). Château and Collégiale each contain one pre-1919 record. Tour des Prisons contains two candidates and stays unknown. These checks establish spatial agreement only.
+- In order from 8011 to 8023 the counts are 1301, 557, 538, 330, 148, 79, 76, 41, 74, 41, 91, 55 and 105. The legend groups consecutive periods while inspection retains the original interval. The map covers the survey area, not the entire municipality. Today's surviving stock omits lost buildings and cannot reconstruct any past skyline or measure historical building activity.

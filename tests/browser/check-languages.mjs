@@ -163,7 +163,12 @@ try {
    await shot(colorScheme + '-news');
    if (colorScheme === 'dark') {
     // A link opens its place behind the dialog and closes it.
-    const first = news.locator('li a').first();
+    await news.locator('a[href="/#history-waterfront"]').click();
+    await page.waitForSelector('#city-history .port1946 canvas');
+    await page.click('#city-history .history-head > button');
+    await links.locator('a').nth(1).click();
+    const first = news.locator('li a:not([href^="/#history-"])').first();
+    await first.waitFor();
     const view = (await first.getAttribute('href')).slice(2);
     await first.click();
     await page.waitForSelector('#news-dialog', {state: 'hidden'});

@@ -4,6 +4,8 @@ import {checkpoint, performancePanel} from './app/performance';
 import {watchFirstDraw, firstDrawFrame, firstDrawDone, freshShaders, prepareShadersFromScratch} from './app/firstDraw';
 import * as THREE from 'three';
 import {destinations} from './app/destinations';
+import {historyOpen, openHistory, onHistoryClose} from './history/history';
+import {timeline} from './history/timeline';
 import {frameLocation, neighbourhoods} from './app/addressSearch';
 import {readView, shareView, viewLink} from './app/shareView';
 import {locationControl} from './app/locationControl';
@@ -161,6 +163,11 @@ const postalTime = postalClock();
 const stationTime = stationClock();
 const towerClocks = [...basilicaClocks(), diesseClock(), cellarClock()];
 const sunButton = sunToggle(timeInput);
+const years = timeline(preparePast, showYear, () => {
+ bird?.yield();
+ transition = undefined;
+ map.reset();
+});
 const {updateSun, updateShadowExtent, turnTo, turning} = createDaylight({
  scene,
  renderer,
@@ -478,6 +485,10 @@ function setDistrictHour(key: string) {
 function previewMonument() {
  if (!ready) return;
  const key = location.hash.slice(1);
+ if (key.startsWith('history-') && openHistory(key.slice(8))) {
+  history.replaceState(null, '', location.pathname + location.search);
+  return;
+ }
  if (key === 'flight') {
   if (!firstFrame) void flyCity();
   return;
@@ -491,8 +502,11 @@ function previewMonument() {
   forgetLocation?.offer(spot);
   return;
  }
- const shared = readView(location.hash);
+ const shared = readView(
+  key === 'history-1776' ? '#year/1776/v1/40,235,210,-70,8,-115,46,14,2026-06-21,clear' : location.hash
+ );
  if (shared) {
+  void years.seek(shared.year ?? 2023, false);
   previousDate = undefined;
   dateInput.value = shared.date;
   timeInput.value = String(shared.hour);
@@ -716,6 +730,7 @@ window.addEventListener('keydown', e => {
 });
 document.querySelector('#navigation')!.addEventListener('change', forgetLocation);
 const currentView = () => ({
+ year: historical ? Math.min(2022, Math.round(years.year)) : undefined,
  position: camera.position.toArray(),
  target: controls.target.toArray(),
  fov: camera.fov,
@@ -724,6 +739,7 @@ const currentView = () => ({
  weather: weather.value
 });
 shareView(currentView, () => {
+ if (historical) return;
  const spot = street?.point ?? forgetLocation?.offered();
  return spot && spotHash(spot);
 });
@@ -737,17 +753,20 @@ savePhoto(
  () => {
   wake();
   reflection.due = true;
-  sceneDetail?.(camera, false, true);
+  if (!historical) sceneDetail?.(camera, false, true);
   return regionalCredits;
  },
  () => {
-  sceneDetail?.(camera, false, quality.value === 'high');
+  if (!historical) sceneDetail?.(camera, false, quality.value === 'high');
   reflection.fov = 0;
- }
+ },
+ () => (historical ? Math.round(years.year) : undefined)
 );
 // The form's picture is the view as it is drawn now.
 document.querySelector<HTMLButtonElement>('#feedback')!.onclick = () => {
- const link = viewLink(currentView());
+ // Feedback accepts the original camera link format. Keep the year in
+ // the annotated picture, without changing the deployed relay contract.
+ const link = viewLink({...currentView(), year: undefined});
  openFeedback(
   () => {
    pipeline.render();
@@ -756,7 +775,8 @@ document.querySelector<HTMLButtonElement>('#feedback')!.onclick = () => {
   // Always the link, also after "Go to my location": the visitor sends it
   // knowingly, and the form says so.
   link.slice(link.indexOf('#')),
-  located
+  located,
+  historical ? Math.round(years.year) : undefined
  );
 };
 document.querySelector<HTMLSelectElement>('#quality')!.onchange = e => {
@@ -779,21 +799,21 @@ document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(
  c =>
   (c.onchange = () => {
    if (c.dataset.layer === 'shadows') renderer.shadowMap.enabled = c.checked;
+   else if (historical && c.dataset.layer !== 'water') past?.layer(c.dataset.layer!, c.checked);
    else if (layers[c.dataset.layer!]) layers[c.dataset.layer!].visible = c.checked;
    if (c.dataset.layer === 'terrain' && layers.distant) layers.distant.visible = c.checked;
    renderer.shadowMap.needsUpdate = true;
   })
 );
-document.querySelectorAll<HTMLInputElement>('[data-effect]').forEach(
- c =>
-  (c.onchange = () => {
-   pipeline.setEffects({
-    occlusion: document.querySelector<HTMLInputElement>('[data-effect="occlusion"]')!.checked,
-    bloom: document.querySelector<HTMLInputElement>('[data-effect="bloom"]')!.checked
-   });
-   scene.fog = document.querySelector<HTMLInputElement>('[data-effect="haze"]')!.checked ? distanceFog : null;
-  })
-);
+function effects() {
+ pipeline.setEffects({
+  // The normal override cannot see the time-dependent vertex positions.
+  occlusion: !historical && document.querySelector<HTMLInputElement>('[data-effect="occlusion"]')!.checked,
+  bloom: document.querySelector<HTMLInputElement>('[data-effect="bloom"]')!.checked
+ });
+ scene.fog = document.querySelector<HTMLInputElement>('[data-effect="haze"]')!.checked ? distanceFog : null;
+}
+document.querySelectorAll<HTMLInputElement>('[data-effect]').forEach(c => (c.onchange = effects));
 let fly = false;
 const pointers = new Map<number, THREE.Vector2>();
 document.querySelector<HTMLSelectElement>('#navigation')!.onchange = e => {
@@ -1057,6 +1077,7 @@ function wake() {
  schedule();
 }
 controls.addEventListener('change', wake);
+onHistoryClose(wake);
 renderer.domElement.addEventListener('webglcontextlost', () => {
  contextLost = true;
  graphicsLost(true);
@@ -1104,7 +1125,92 @@ THREE.DefaultLoadingManager.onLoad = () => {
 // visitor works in another one keeps its picture and answers the pointer, but
 // Live activity waits for the window to be the active one again.
 let away = false;
-const lively = () => live.checked && !away;
+const lively = () => live.checked && !away && !historical;
+let historical = false;
+let past: Awaited<ReturnType<typeof import('./history/pastCity').pastCity>> | undefined;
+let releasePast = 0;
+let currentLake: THREE.BufferGeometry;
+const preparing = document.createElement('div');
+preparing.id = 'history-preparing';
+preparing.setAttribute('role', 'status');
+document.body.append(preparing);
+function clearPreparing() {
+ preparing.textContent = '';
+}
+async function preparePast(signal: AbortSignal) {
+ clearTimeout(releasePast);
+ if (past) return;
+ preparing.textContent = t('Preparing history');
+ signal.addEventListener('abort', clearPreparing, {once: true});
+ try {
+  // Paint the status before synchronous terrain generation, even with cached data.
+  const paint = new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  const [{pastCity}] = await Promise.all([import('./history/pastCity'), paint]);
+  signal.throwIfAborted();
+  const city = await pastCity(geography, phone, signal);
+  if (signal.aborted) city.dispose();
+  else past = city;
+ } catch (error) {
+  if (!signal.aborted) clearPreparing();
+  throw error;
+ } finally {
+  signal.removeEventListener('abort', clearPreparing);
+ }
+}
+function showYear(year: number, evidence: boolean) {
+ if (year === 2023) clearPreparing();
+ if (!past) return;
+ const active = year < 2023;
+ if (active !== historical) {
+  // The full-detail survey and reconstructed meshes have different
+  // topology. Blend only that boundary, then animate the actual geometry.
+  if (!firstFrame && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+   const image = document.createElement('canvas');
+   image.width = canvas.width;
+   image.height = canvas.height;
+   const context = image.getContext('2d');
+   if (context) {
+    pipeline.render();
+    context.drawImage(canvas, 0, 0);
+    image.className = 'era-transition';
+    image.setAttribute('aria-hidden', 'true');
+    canvas.after(image);
+    const blend = image.animate([{opacity: 1}, {opacity: 0}], {duration: 380, easing: 'ease-out'});
+    blend.onfinish = blend.oncancel = () => image.remove();
+   }
+  }
+  historical = active;
+  live.disabled = active;
+  document.body.classList.toggle('in-past', active);
+  if (active) {
+   currentLake = water.geometry;
+   water.geometry = past.lake;
+   scene.add(past.group);
+  } else {
+   water.geometry = currentLake;
+   past.group.removeFromParent();
+   reflection.fov = 0;
+   // Keep the geometry briefly so a scrub across Today can reverse instantly.
+   releasePast = window.setTimeout(() => {
+    past?.dispose();
+    past = undefined;
+   }, 20000);
+  }
+  document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(input => {
+   const name = input.dataset.layer!;
+   if (!layers[name] || name === 'water') return;
+   layers[name].visible = !active && input.checked;
+   past!.layer(name, input.checked);
+  });
+  effects();
+  pipeline.sceneChanged();
+ }
+ if (active) past.update(year, evidence);
+ waterMaterial.uniforms.beforeFill.value = 1 - THREE.MathUtils.smoothstep(year, 1960, 1970);
+ waterMaterial.uniforms.westBay.value = 1 - THREE.MathUtils.smoothstep(year, 1867, 1868);
+ renderer.shadowMap.needsUpdate = true;
+ wake();
+}
 for (const type of ['blur', 'focus'] as const)
  window.addEventListener(type, () => {
   away = !document.hasFocus();
@@ -1148,7 +1254,7 @@ function inView(roots: THREE.Object3D[]) {
  return group;
 }
 function renderCity(now: number, scripted = false, requested = true) {
- hillLayers?.(layers.terrain.visible, layers.roads.visible);
+ if (!historical) hillLayers?.(layers.terrain.visible, layers.roads.visible);
  camera.updateMatrixWorld();
  const changed = !previousView.equals(camera.matrixWorld) || !previousProjection.equals(camera.projectionMatrix);
  previousView.copy(camera.matrixWorld);
@@ -1182,21 +1288,22 @@ function renderCity(now: number, scripted = false, requested = true) {
    ? movedFar || (!byHand && (!wasMoving || elapsed >= 40))
    : wasMoving || changed || !lively() || now < until || elapsed >= 100);
  wasMoving = navigating;
- sceneDetail?.(camera, moving && !renderer.shadowMap.needsUpdate, quality.value === 'high', moving);
+ if (!historical) sceneDetail?.(camera, moving && !renderer.shadowMap.needsUpdate, quality.value === 'high', moving);
  if (firstFrame) {
   // Queue the first view's shaders together before any draw waits for linking.
   pipeline.prewarm([inView([layers.buildings])]);
  }
  reflection.moving = navigating;
  try {
-  pipeline.render(moving, now);
+  pipeline.render(moving || years.moving, now);
+  if (historical && preparing.firstChild) clearPreparing();
  } finally {
   reflection.moving = false;
  }
  return moving;
 }
 function animate(now: number) {
- if (document.hidden) {
+ if (document.hidden || (!firstFrame && historyOpen())) {
   request = 0;
   return;
  }
@@ -1333,7 +1440,7 @@ function animate(now: number) {
    camera.updateProjectionMatrix();
   }
  }
- updateCourts?.(camera.position, !!transition);
+ if (!historical) updateCourts?.(camera.position, !!transition);
  if (lift > 0 || (!street && !bird?.flying && ground.blocked)) {
   if (fly && !scripted) {
    controls.target.y += lift;
@@ -1343,13 +1450,14 @@ function animate(now: number) {
  bird?.level(dt);
  map.sync();
  if (arriving) until = now;
- activity?.update(
-  waterMaterial.uniforms.time.value,
-  buildingNight.value,
-  camera.position,
-  running ? dt : 0,
-  !!transition
- );
+ if (!historical)
+  activity?.update(
+   waterMaterial.uniforms.time.value,
+   buildingNight.value,
+   camera.position,
+   running ? dt : 0,
+   !!transition
+  );
  lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
  treesOn.value = layers.vegetation?.visible ? 1 : 0;
  // Snow and leaves fall with Live activity. Without it they hang in the air,
@@ -1379,7 +1487,7 @@ function animate(now: number) {
   checkpoint('first-frame');
   startup.finish();
   if (location.hash === '#flight') void flyCity();
-  else if (!forgetLocation?.offered()) welcome();
+  else if (!historyOpen() && !forgetLocation?.offered()) welcome();
   requestAnimationFrame(() => diagnostics.complete());
  }
  request = 0;

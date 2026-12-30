@@ -2,14 +2,27 @@ import {findText} from './findLocale';
 import {t} from './locale';
 
 type Pose = {position: number[]; target: number[]; fov: number};
-type Snapshot = Pose & {date: string; hour: number; weather: string};
+type Snapshot = Pose & {date: string; hour: number; weather: string; year?: number};
 
-export function viewLink({position, target, fov, date, hour, weather}: Snapshot) {
+export function viewLink({position, target, fov, date, hour, weather, year}: Snapshot) {
  const numbers = [...position, ...target, fov, hour].map(n => n.toFixed(8).replace(/\.?0+$/, ''));
- return location.origin + location.pathname + '#v1/' + [...numbers, date, weather].join(',');
+ return (
+  location.origin +
+  location.pathname +
+  (year && year !== 2023 ? '#year/' + year + '/' : '#') +
+  'v1/' +
+  [...numbers, date, weather].join(',')
+ );
 }
 
 export function readView(hash: string): Snapshot | undefined {
+ const period = /^#year\/(\d{4})\/v1\//.exec(hash);
+ if (period) {
+  const year = Number(period[1]);
+  if (year < 1776 || year >= 2023) return;
+  const view = readView(hash.replace(period[0], '#v1/'));
+  return view && {...view, year};
+ }
  if (!hash.startsWith('#v1/') || hash.length > 240) return;
  const parts = hash.slice(4).split(',');
  if (parts.length !== 10 || !parts.slice(0, 8).every(v => /^-?\d{1,6}(\.\d{1,10})?$/.test(v))) return;

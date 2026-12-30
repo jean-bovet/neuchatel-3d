@@ -1,0 +1,167 @@
+import * as THREE from 'three';
+import type {BuildingManifest} from '../../buildings/buildingTypes';
+import {cityData, cityJson} from '../../data/cityData';
+import type {Geography} from '../../data/geography';
+import {canopies} from './canopies.ts';
+import {lost} from './lost.ts';
+import {port} from './port.ts';
+import {type Sample, timelines} from './timing.ts';
+
+// Same deformation in the sun's depth pass. Collapse hidden triangles outside
+// clip space so even the horizontal roof leaves no footprint or shadow.
+function animate(
+ material: THREE.Material,
+ year: THREE.Uniform<number>,
+ windows = false,
+ evidence?: THREE.Uniform<boolean>
+) {
+ material.customProgramCacheKey = () => 'history-blocks-' + material.type + '-' + windows;
+ material.onBeforeCompile = shader => {
+  shader.uniforms.blockYear = year;
+  const grid = 'varying vec3 blockGrid;\n';
+  const facade = windows
+   ? 'blockGrid=vec3(dot(position.xz,vec2(normal.z,-normal.x)),position.y-timeline.x,facadeKind);'
+   : '';
+  // Descending spans describe lost port wings. Switch from growth to removal at the photograph.
+  shader.vertexShader =
+   (windows ? grid + 'attribute float facadeKind;\n' : '') +
+   `uniform float blockYear;
+ attribute vec4 timeline;
+ ` +
+   shader.vertexShader
+    .replace(
+     '#include <begin_vertex>',
+     `
+ #include <begin_vertex>
+ vec2 t = timeline.yz;
+ if(t.x > t.y) t = vec2(blockYear < 1946. ? t.y : t.x, 1946.);
+ float amount = smoothstep(0., 1., (blockYear - t.x) / (t.y - t.x));
+ // The optional fourth component is the retirement year of a predecessor.
+ if(timeline.w > 1800.) amount *= 1.-smoothstep(timeline.w-1.,timeline.w,blockYear);
+ // Collapse the museum's low annexes to the outer bays and cap the central lantern.
+ if(timeline.z == 1884. && distance(position.xz,vec2(520.,-121.)) < 60.){
+  vec2 axis=vec2(.844,-.536);
+  float u=dot(position.xz-vec2(520.,-121.),axis);
+  transformed.xz-=axis*(u-clamp(u,-35.,35.))*(1.-smoothstep(1951.,1953.,blockYear));
+  if(abs(u)<10.) transformed.y=min(position.y,mix(24.,33.,smoothstep(1886.,1887.,blockYear)));
+ }
+ transformed.y = mix(timeline.x, transformed.y, amount);
+ ${facade}
+ `
+    )
+    .replace(
+     '#include <project_vertex>',
+     `
+ #include <project_vertex>
+ if(amount <= 0.) gl_Position = vec4(2.,2.,2.,1.);
+ `
+    );
+  if (evidence) {
+   shader.uniforms.showEvidence = evidence;
+   shader.uniforms.keyColors = {value: [0xcb99df, 0xf2bc61, 0x64d5da].map(hex => new THREE.Color(hex))};
+   shader.vertexShader =
+    'attribute float sourceLevel; uniform bool showEvidence; uniform vec3 keyColors[3];\n' +
+    shader.vertexShader.replace(
+     '#include <color_vertex>',
+     '#include <color_vertex>\nif(showEvidence && sourceLevel>0.) vColor.rgb=keyColors[int(sourceLevel)-1];'
+    );
+  }
+  if (windows)
+   shader.fragmentShader =
+    grid +
+    shader.fragmentShader.replace(
+     '#include <color_fragment>',
+     `
+ #include <color_fragment>
+ // Evenly spaced reveals, glazing and mullions. Integrate to a tint in the distance.
+ bool church = blockGrid.z > 1.5;
+ vec2 uv = blockGrid.xy / (church ? vec2(4.6,9.) : vec2(3.15,3.45));
+ vec2 edge = abs(fract(uv)-.5);
+ vec2 pixel = max(fwidth(uv),vec2(.002));
+ float detail = 1.-smoothstep(.14,.48,max(pixel.x,pixel.y));
+ vec2 opening = 1.-smoothstep(vec2(.185,.245)-pixel*.5,vec2(.185,.245)+pixel*.5,edge);
+ float glass = opening.x*opening.y*smoothstep(.005,.025+pixel.x,edge.x);
+ if(church){
+  float arch = length(vec2(edge.x,max(0.,fract(uv.y)-.65)*2.));
+  glass *= 1.-smoothstep(.15,.19,arch);
+ }
+ float band = 1.-smoothstep(.0,.035+pixel.y,.5-edge.y);
+ if(blockGrid.z > .5) diffuseColor.rgb *= mix(vec3(.90), mix(vec3(1.-.14*band),vec3(.17,.23,.31),glass), detail);
+ `
+    );
+ };
+}
+
+export async function createBlocks(_g: Geography, height: Sample, formed: Sample, phone: boolean, signal: AbortSignal) {
+ signal.throwIfAborted();
+ const [data, buffer, dates] = await Promise.all([
+  cityJson<BuildingManifest>('/data/buildings-manifest.json'),
+  cityData('/data/buildings.bin').then(r => {
+   if (!r.ok) throw Error('Survey');
+   return r.arrayBuffer();
+  }),
+  cityJson<number[]>('/data/time-blocks.json')
+ ]);
+ signal.throwIfAborted();
+ const confidence: number[] = [];
+ const spans = timelines(data.buildings, dates, formed, confidence);
+ const evidence = new THREE.Uniform(false);
+ const buildings = new THREE.Group();
+ const year = new THREE.Uniform(2023);
+ const depth = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide});
+ const materials: THREE.Material[] = [depth];
+ animate(depth, year);
+ for (const key of ['walls', 'roofs'] as const) {
+  const roof = key === 'roofs';
+  const material = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
+  materials.push(material);
+  animate(material, year, !roof, evidence);
+  const {positions, colors} = data.meshes[key];
+  const survey = new THREE.BufferGeometry();
+  const position = new THREE.BufferAttribute(new Float32Array(buffer, positions.offset, positions.count), 3);
+  survey.setAttribute('position', position);
+  const batches = [survey, port(height, formed, roof), lost(height, formed, roof)];
+  if (roof) batches.push(canopies(data.buildings, spans, position, height));
+  survey.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buffer, colors.offset, colors.count), 3, true));
+  const timeline = new THREE.BufferAttribute(new Float32Array(positions.count), 3);
+  const facade = roof ? null : new Uint8Array(position.count).fill(1);
+  const levels = new Uint8Array(position.count);
+  data.buildings.forEach(({meshes, id}, i) => {
+   const {firstVertex, vertexCount} = meshes[key],
+    [pivot, start, end] = spans[i];
+   levels.fill(confidence[i] + 1, firstVertex, firstVertex + vertexCount);
+   for (let j = firstVertex; j < firstVertex + vertexCount; j++) timeline.setXYZ(j, pivot, start, end);
+   // Leave the ramparts, posts, stadium and mast free of residential windows.
+   if (id.endsWith('-posts') || /^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/.test(id))
+    facade?.fill(0, firstVertex, firstVertex + vertexCount);
+   if (id.startsWith('ID_EA00076D')) facade?.fill(2, firstVertex, firstVertex + vertexCount);
+  });
+  if (facade) survey.setAttribute('facadeKind', new THREE.BufferAttribute(facade, 1));
+  survey.setAttribute('timeline', timeline);
+  for (const geometry of batches) {
+   if (!geometry.getAttribute('position').count) continue;
+   // Zero leaves reconstructed structures outside the survey legend.
+   const sources = geometry === survey ? levels : new Uint8Array(geometry.getAttribute('position').count);
+   geometry.setAttribute('sourceLevel', new THREE.BufferAttribute(sources, 1));
+   geometry.computeVertexNormals();
+   const mesh = new THREE.Mesh(geometry, material);
+   mesh.castShadow = !phone;
+   mesh.receiveShadow = true;
+   mesh.customDepthMaterial = depth;
+   buildings.add(mesh);
+  }
+ }
+ return {
+  buildings,
+  update: (value: number, showEvidence: boolean) => {
+   year.value = value;
+   evidence.value = showEvidence;
+  },
+  dispose: () => {
+   buildings.removeFromParent();
+   for (const mesh of buildings.children as THREE.Mesh[]) mesh.geometry.dispose();
+   buildings.clear();
+   for (const material of materials) material.dispose();
+  }
+ };
+}

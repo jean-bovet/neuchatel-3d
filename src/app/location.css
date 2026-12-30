@@ -5,7 +5,7 @@
 #fly-city:hover,#look-around:hover,#look-around[aria-pressed=true],#look-around[aria-busy=true]{border-color:#eed4a3;background:#31494d}
 #look-around[aria-pressed=true] svg{display:none}
 #look-around[aria-pressed=true]::after{content:"×";font:26px/1 system-ui}
-.controls:has(#sun-toggle[aria-expanded=true]) #location-status{display:none}
+.controls:has(:is(#sun-toggle,#history-toggle)[aria-expanded=true]) #location-status{display:none}
 body:not(:has(#startup)) #look-around.suggested{animation:look-hint 4s ease-out}
 @keyframes look-hint{
  0%,80%{color:#10272d;background:#eed4a3;box-shadow:0 0 0 3px #fff9,0 3px 12px #07161940}

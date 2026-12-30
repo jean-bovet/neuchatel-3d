@@ -2,6 +2,11 @@
 
 Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
 
+### Historical reconstruction
+
+The History panel combines [dates for surviving buildings](time-blocks.md), [the changing waterfront](time-shore.md) and [roads, rail and vegetation](time-streets.md). From 1850 to 1946 the port and nearby districts follow historical accounts, with local estimates of the land exposed during the first correction of the Jura waters. The lake plane stays at 429 m LN02. The 1946 and 2023 aerials anchor the later reconstruction. Intermediate frames illustrate change between observations. The historical year is independent of the date used for sunlight.
+
+The [Ostervald and Dufour details](time-shore.md#two-map-readings) guide the earlier port. The [Siegfried sheets](time-streets.md) indicate when street corridors are visible. The [1905 town plan](time-blocks.md) supplies evidence of built-up blocks. Open **Historical sources → Maps** to inspect each image with or without the digitized lines. Registration and map scale limit the accuracy of individual features.
 ### Centre junctions, 29 December 2026
 
 The second paint review uses [SWISSIMAGE](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561072,1204503,2561100,1204531&WIDTH=280&HEIGHT=280&FORMAT=image/jpeg) (© swisstopo, latest mosaic viewed 29 December 2026, flight dates unknown) and [OpenStreetMap crossing nodes](https://www.openstreetmap.org/node/8899216402) checked that day via overpass.osm.ch (© OpenStreetMap contributors, ODbL). The author's own photographs provided context. In the same local LV95 frame, two yield rows and a dashed yellow lane edge follow the aerial at Balance and Evole. Counts at Evole, Balance and Oriette fit the model widths. Hidden bars, line widths and spacing are estimates.

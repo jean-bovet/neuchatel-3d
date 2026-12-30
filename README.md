@@ -31,6 +31,16 @@ The viewer shows 3,863 buildings, the terrain and aerial imagery from Swiss surv
 
 It runs in English, French, German and Italian, following the browser language.
 
+Open **History** (the clock with a backward arrow beside the sun) and drag the slider back to **1776**. Follow the [open Seyon](docs/history-seyon.md) through town before its diversion in 1843. From above the port, drag forward to see the quays take shape, the railway arrive and the lake recede along Beaux-Arts. Tap the chevron for year shortcuts, dating evidence and historical sources. Choose **1905** to compare the town plan, **1946** for the aerial reference year or **Today** to restore the full city. The sunlight control works independently.
+
+The 1776 view draws on two published excerpts of David Colin’s plan, covering [Place des Halles](docs/history-1776-buildings.md) and the [DuPeyrou promenade](docs/history-1776-streets.md). Open **Historical sources → Maps → Further sources** for the PDFs. We have not seen the complete plan. A question mark flags the least certain years.
+
+The [buildings](docs/time-blocks.md), [waterfront](docs/time-shore.md) and [streets and trees](docs/time-streets.md) are estimates between limited observations, especially before 1850. Most demolished buildings are missing. Outside the waterfront from the port to Maladière, the shore and relief remain modern.
+
+In **Historical sources → Maps**, use the arrows to browse the sheets. Zoom in, drag the image and switch **Traces** off to inspect the underlying print. Each sheet links to its source. The [Siegfried editions](docs/time-streets.md) show which routes were mapped by a given year. The [Baedeker town plan](docs/time-blocks.md) records built-up areas in 1905. Neither establishes an exact construction date.
+
+Open **History → Historical sources** to compare [1946 and 2023 aerials](docs/history-aerial.md), explore [construction periods](docs/history-ages.md) or inspect the maps. Only the aerial comparison requests the 1946 photographs directly from swisstopo. The separate [1946 port](docs/history-waterfront.md) reconstruction remains available through What’s new. Its heights and colours are estimated.
+
 Zoom in on a street and the binoculars appear: centre the street and tap them to look around from there. Turn your phone or, without a compass, drag to turn. Tap the binoculars again to leave. Use Share view or Copy link under the share button to send someone the same standing spot. Shared street views and the [Place Pury demo](https://neuchatel-3d.ch/#pury360) briefly highlight the binoculars. Neither the demo nor the binoculars need GPS.
 
 Tap the location button for a single position fix. On a phone, hold it upright and allow compass access to look around from a nearby mapped street or path. The alignment is approximate. Tap the button again or drag the map to leave. The viewer processes position and orientation on the device, without saving them or following you as you walk. Sharing a view includes the camera position and direction.
