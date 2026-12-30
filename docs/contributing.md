@@ -237,6 +237,11 @@ The files are read sorted by name. That order decides the position of each landm
 
 ## Roads
 
+For a tunnel or covered passage, add `src/roads/<name>Pass.ts` and export `const passage: Passage` as in `puryPass.ts`.
+The viewer collects these files automatically. Include only the parts you need. Each tuple starts with a unique
+order number for that part, so a floor can have different priority from its drawing or path skip. Check both
+mouths and the inside from street level. The camera uses the first floor that answers.
+
 Roads are drawn in three ways. Know which one covers your street before changing it.
 
 1. **Graded sheets with a mask.** A neighbourhood's ground is graded from the centreline heights, and one mask stores asphalt, gutter and paint. This is the most detailed way. The code is `src/places/bellevaux.ts`, and [Bellevaux roads](places/bellevaux.md) records the first one.
