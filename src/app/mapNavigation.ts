@@ -192,7 +192,9 @@ export function mapNavigation(
   const goal = position.clone().addScaledVector(dir, step);
   position.copy(goal);
   ground.constrain(position, false);
-  if (!out && position.y - ground.height(position.x, position.z) <= 2.3 && !ground.blocked)
+  // A shallow zoom along a façade moves horizontally. Enter a walk only
+  // when descending towards open ground, not when inspecting a wall.
+  if (!out && dir.y < -0.1 && position.y - ground.height(position.x, position.z) <= 2.3 && !ground.blocked)
    streetZoom(Math.atan2(axis.x, -axis.z));
   // Backing into a wall, rise along it instead: the way out is over the roof.
   if (out && ground.blocked) {

@@ -64,6 +64,17 @@ try {
   }
   await page.waitForFunction(() => neuchatel.camera.near === 1 && neuchatel.camera.fov === 45);
   assert.equal(await page.locator('#locate').getAttribute('aria-pressed'), 'false');
+  // A downward zoom into the square starts a new walk without GPS.
+  if (!mobile) {
+   await page.mouse.move(width / 2, height / 2);
+   for (let i = 0; i < 10; i++) {
+    await page.mouse.wheel(0, -500);
+    await page.waitForTimeout(150);
+    if (await page.evaluate(() => neuchatel.camera.near === 0.1)) break;
+   }
+   await page.waitForFunction(() => neuchatel.camera.fov === 65 && neuchatel.camera.near === 0.1);
+   assert.equal(await page.locator('#locate').getAttribute('aria-pressed'), 'true');
+  }
   assert.deepEqual(errors, []);
   await page.close();
   console.log(mobile ? 'Touch' : 'Desktop', 'walk, turn and return passed');
