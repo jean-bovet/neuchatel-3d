@@ -307,6 +307,7 @@ Roads are drawn in three ways. Know which one covers your street before changing
 - Stairs: `citySteps.ts` fits them to the slope from the mapped axes. A stair on top of a wall takes a `rim` like a footway, and measured `flights` ([source notes](sources.md)). With a `rim`, every point counts as a segment end and the flights run in the mapped direction.
 - Retaining walls: the table in `retaining.ts` comes from `python scripts/retaining.py`, fed a map extract kept outside the project.
 - The Chaumont funicular: its route, viaducts and hill come from `scripts/funicular-line.py`, fed survey files kept outside the project ([its note](places/funicular.md)).
+- The Écluse–Plan funicular: its route and the banks of its cuttings come from `scripts/ecluse-plan-line.py`, in the same way ([its note](places/ecluse-plan.md)). The cuttings replace squares of the 4 m ground (`ecluseCut` in `src/moving/ecluseRoute.ts`).
 - Rail beds: `src/roads/rail.ts`, from the railways in `geography.json`.
 - Vineyards and fields: vineyard outlines come from `vegetation.json`. `vines.ts` draws three detailed parcels. `fieldRows.ts` draws rows on selected outlines and on blocks traced by hand; add a row direction or a traced block there.
 - Park, wood and field colour: one coarse mask in `src/ground/greenMask.ts`, coloured by `src/ground/green.ts`.

@@ -53,6 +53,7 @@ import {seasonAppearance, autumnLeaves, defaultDate, seasonalSurface, setSeason,
 import {createActivity} from './moving/activity';
 import {steamer} from './moving/steamer';
 import {funicular, clearFunicular} from './moving/funicular';
+import {ecluseFunicular, clearEcluse} from './moving/ecluse';
 import {createRenderPipeline} from './rendering/renderPipeline';
 import {installHaze} from './rendering/haze';
 import {buildPage, showNavigationHelp} from './app/page';
@@ -150,6 +151,7 @@ const pipeline = createRenderPipeline(renderer, scene, camera, {
 });
 let activity: ReturnType<typeof createActivity> | undefined;
 let cableCar: ReturnType<typeof funicular>;
+let cityCars: ReturnType<typeof ecluseFunicular>;
 let cruise: ReturnType<typeof steamer>;
 let regionalCredits = '';
 const timeInput = document.querySelector<HTMLInputElement>('#time')!;
@@ -360,6 +362,7 @@ async function init() {
   performance.measure('city-finishing', {start: finishingStart});
   await stage('Planting trees and vineyards', 'trees');
   clearFunicular(plants.survey);
+  clearEcluse(plants.survey);
   const vegetation = createVegetation(geography, plants, measured.data, ground, district.trees);
   layers.vegetation = vegetation;
   layers.vegetation.add(vineyards(geography, plants.vineyards, buildingNight, ground));
@@ -401,6 +404,7 @@ async function init() {
   );
   layers.activity = activity.group;
   cableCar = funicular(geography, layers.roads, layers.activity);
+  cityCars = ecluseFunicular(geography, layers.roads, layers.activity);
   cruise = steamer(geography, layers.buildings, buildingNight);
   activity.group.add(createMarket(geography, buildingNight));
   activity.group.add(stationTrain(geography, buildingNight));
@@ -1339,6 +1343,7 @@ function animate(now: number) {
  if (running) {
   fleet?.update(dt);
   cableCar(dt);
+  cityCars(dt);
   cruise(dt);
  }
  if (lively()) {
