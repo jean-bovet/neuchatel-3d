@@ -593,37 +593,10 @@ function fountainFittings(group: T.Group) {
 
 const cafeGround = `
 uniform vec3 uCafeSeason;
-float cafeDistance(vec2 p, vec2 a, vec2 b){
- vec2 ab=b-a;
- return distance(p,a+ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.));
-}
-vec3 cafeFinish(vec3 base,vec2 p,float pixel){
- vec2 s=vec2(p.x+173.324,-181.286-p.y);
- vec2 court=mat2(.9848,-.17365,.17365,.9848)*(s-vec2(50.05,-11.75));
- float path=min(cafeDistance(s,vec2(44.15,-13.73),vec2(50.8,-13.19)),
-                cafeDistance(s,vec2(50.8,-13.19),vec2(52.43,-15.39)));
- // A single gravel court under the seats, with grass kept to the margins.
- vec2 edge=abs(court-vec2(.03,.39))-vec2(4.0,2.82);
- float apron=length(max(edge,0.))+min(max(edge.x,edge.y),0.)-.42;
- float fade=1.-smoothstep(.1,.5,pixel);
- float moss=clumps(p*2.4)+.34*clumps(p*11.2)*fade;
- float wear=1.-smoothstep(-.19,.35,min(path-.66,apron)+.24*moss);
- vec3 turfBase=mix(vec3(.087,.153,.044),vec3(.118,.20,.060),uCafeSeason.x);
- vec3 grass=turf(turfBase,p,pixel,.12)*(1.+.31*moss);
- grass=mix(grass,vec3(.24,.183,.066)*(1.+.33*moss),.68*uCafeSeason.y);
- vec2 chips=p*28.;
- vec2 cell=floor(chips);
- float speck=grain(cell);
- float pebble=(1.-smoothstep(.25,.52,length(fract(chips)-.5+vec2(speck,grain(cell+17.))*.28)))
-  *(1.-smoothstep(.021,.084,pixel));
- vec3 gravel=vec3(.37,.334,.266)*(1.+.21*clumps(p*3.)+fade*(.32*speck+pebble*.24));
- vec2 axis=mat2(.89,-.456,.456,.89)*(s-vec2(43.70,-13.88));
- vec2 slab=axis/vec2(.58,.39);
- vec2 f=fract(slab);
- float joint=1.-smoothstep(.011,.036+pixel,min(min(f.x,1.-f.x),min(f.y,1.-f.y)));
- float sill=(1.-smoothstep(.47,.55,abs(axis.y)))*smoothstep(-.15,.02,axis.x)*(1.-smoothstep(1.32,1.52,axis.x));
- vec3 paving=vec3(.43,.372,.283)*(1.+fade*(.16*clumps(p*9.)-.27*joint));
- return mix(mix(grass,gravel,wear),paving,sill);
+vec3 cafeFinish(vec2 p,float pixel){
+ vec3 base=mix(vec3(.087,.153,.044),vec3(.118,.20,.060),uCafeSeason.x);
+ vec3 grass=turf(base,p,pixel,.08);
+ return mix(grass,vec3(.24,.183,.066)*(1.+.31*clumps(p*2.4)),.68*uCafeSeason.y);
 }
 `;
 const terraceGravel = `
@@ -738,7 +711,7 @@ export function hochbergTerraces() {
       '#include <color_fragment>',
       `#include <color_fragment>
      vec3 t=vTerrace;vec3 axis=abs(cross(dFdx(t),dFdy(t)));vec2 uv=axis.y>max(axis.x,axis.z)?t.xz:vec2(axis.x>axis.z?t.z:t.x,t.y);float pixel=length(fwidth(uv));
-     ${kind === 'lawn' ? 'diffuseColor.rgb=t.y>39.48&&axis.y>max(axis.x,axis.z)?cafeFinish(diffuseColor.rgb,uv,pixel):turf(diffuseColor.rgb,uv,pixel,.1);' : kind === 'gravel' ? terraceGravel : kind === 'soil' || kind === 'mulch' ? 'diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,0.);' : kind === 'stone' ? 'diffuseColor.rgb=vRetaining>.5?terraceWallStone(diffuseColor.rgb,uv,pixel):hochbergRubble(diffuseColor.rgb,uv,t.xz);' : kind === 'stair' ? 'diffuseColor.rgb*=.87+.31*clumps(uv*6.)+.13*grain(floor(uv*61.))*(1.-smoothstep(.01,.04,pixel));' : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
+     ${kind === 'lawn' ? 'diffuseColor.rgb=t.y>39.48&&axis.y>max(axis.x,axis.z)?cafeFinish(uv,pixel):turf(diffuseColor.rgb,uv,pixel,.1);' : kind === 'gravel' ? terraceGravel : kind === 'soil' || kind === 'mulch' ? 'diffuseColor.rgb=looseGround(diffuseColor.rgb,uv,pixel,0.);' : kind === 'stone' ? 'diffuseColor.rgb=vRetaining>.5?terraceWallStone(diffuseColor.rgb,uv,pixel):hochbergRubble(diffuseColor.rgb,uv,t.xz);' : kind === 'stair' ? 'diffuseColor.rgb*=.87+.31*clumps(uv*6.)+.13*grain(floor(uv*61.))*(1.-smoothstep(.01,.04,pixel));' : `vec2 tile=uv/vec2(.62,.32);tile.x+=mod(floor(tile.y),2.)*.5;vec2 f=fract(tile),aa=fwidth(tile);float seam=1.-min(smoothstep(.009,.023+aa.x,min(f.x,1.-f.x)),smoothstep(.012,.026+aa.y,min(f.y,1.-f.y)));diffuseColor.rgb*=1.+grain(floor(tile))*.19-seam*.20+clumps(uv*5.)*.12;`}
     `
      );
    };

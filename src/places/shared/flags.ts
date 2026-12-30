@@ -3,8 +3,8 @@ import {fountainTime, breeze} from './fountain';
 
 const fabric = new T.PlaneGeometry(1, 1, 36, 14).translate(0.5, 0, 0);
 fabric.boundingSphere = new T.Sphere(new T.Vector3(0.5, 0, 0), 1.06);
-let cloth: T.MeshStandardMaterial | undefined;
-function textile() {
+const cloth: T.MeshStandardMaterial[] = [];
+function textile(taut: boolean) {
  const canvas = document.createElement('canvas');
  canvas.width = canvas.height = 256;
  const c = canvas.getContext('2d')!;
@@ -32,8 +32,8 @@ function textile() {
     float gust=.82+.18*sin(t*.54+u*.7);
     float phase=u*8.8-t+v*.76;
     float flutter=sin(phase)+.29*sin(u*15.-t*1.29-v*1.55);
-    float lift=.065*u*sin(phase-.72);
-    return vec3(u*(.91+.025*cos(phase)),v-.18*u*u/uWind+lift,
+    float lift=${taut ? '.024' : '.065'}*u*sin(phase-.72);
+    return vec3(u*(.91+.025*cos(phase))${taut ? '-.252*v' : ''},${taut ? '.968*v-.018*u*u' : 'v-.18*u*u/uWind'}+lift,
                 u*(.18*sin(t*.44)+.109*flutter*gust*sqrt(uWind)));
    }
   ` +
@@ -48,11 +48,12 @@ function textile() {
     )
     .replace('#include <begin_vertex>', 'vec3 transformed=sheet(position);');
  };
+ mat.customProgramCacheKey = () => `flag-${taut}`;
  return mat;
 }
 
-export function banner(width: number, height: number) {
- const mesh = new T.Mesh(fabric, (cloth ??= textile()));
+export function banner(width: number, height: number, taut = false) {
+ const mesh = new T.Mesh(fabric, (cloth[Number(taut)] ??= textile(taut)));
  mesh.name = 'Swiss flag';
  mesh.scale.set(width, height, width);
  mesh.receiveShadow = true;

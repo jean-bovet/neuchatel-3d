@@ -3691,8 +3691,9 @@ is approximate. The surveyed churchyard retaining wall
 same photographs.
 
 The upper café terrace follows the contributor photographs for the light
-chair shells, clipped shrubs, rounded entrance and worn gravel between
-seats. The beds and flowering borders are an illustrative garden planting.
+chair shells, clipped shrubs, rounded entrance and the arrangement of the
+seats on the lawn. The beds and flowering borders are an illustrative garden
+planting.
 Blossoms follow the imported soil outlines on the lower terraces. The
 buried lower window is omitted where the café retaining wall passes in front
 of it.
@@ -3714,18 +3715,16 @@ with illustrative evergreen berry shrubs; their species and fruit are decorative
 
 The café layout is a design interpretation aligned with the surveyed garden
 façade. The retained furniture meshes are arranged around the centre bed,
-with a continuous flower border, corner berry shrubs, and procedural grass
-and gravel. Flower counts peak in spring, thin in summer, dry to warm tones
-in autumn, and disappear in winter. The flag, glazing, stone reveals and
+with a continuous flower border, corner berry shrubs and a continuous lawn. Flower counts peak in spring, thin
+in summer, dry to warm tones in autumn, and disappear in winter. The flag, glazing, stone reveals and
 apertures are illustrative architectural details. Window openings are cut
 only in the rendered Château wall; the source survey is retained.
 
 At the western stair return, the render lowers the flat survey cap to meet
 the fitted crenellations and adds a short stone seat under the fence. The
 stair-side grass shoulder and upper lantern relocation are fitted to the
-annotated view. The café seats share one gravel surface, low mulch sits
-under the larger berry shrubs, and the four terrace trees follow the open
-gravel beside the beds.
+annotated view. Low mulch sits under the larger berry shrubs, and the four
+terrace trees follow the open gravel beside the beds.
 
 Two flights of Escalier du Château retain their mapped tread counts and
 fitted end levels. Cross-sections follow the gap between the
@@ -3737,6 +3736,13 @@ inside the lower landing. The revised stair edge uses the available gap
 below the surveyed eaves. [Upper route](https://www.openstreetmap.org/way/27358278)
 · [Lower route](https://www.openstreetmap.org/way/498101388) (© OpenStreetMap contributors)
 · [Stair photograph at night](https://www.photos-neuch.net/Neuch/nocturne_7.html).
+
+The upper stair treads meet the retaining wall at the entry bend. The café
+beside the flight is an illustrative layout fitted to the forecourt in the
+annotated view. Jointed limestone paving, cane café chairs and tray service
+use modeled details and the existing resident rigs. The upper
+garden keeps its existing planting beds and seating within continuous turf.
+The Swiss flag uses a canted hoist fixed to a wall arm and a lower stay.
 
 ## Pedestrians
 

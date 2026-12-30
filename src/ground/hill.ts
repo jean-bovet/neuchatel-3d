@@ -14,6 +14,7 @@ import {
  type HillFlight,
  type StairSection
 } from './chateauStairs';
+import {stairCafeFloor} from '../places/stairCafe';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 import {donjonGrade} from '../roads/donjonPass';
@@ -401,10 +402,18 @@ export function prepareHill(
   lanterns.map(({shade}) => shade)
  );
  const stair = chateauStairSurface(fitted);
- const {terrain, roads, setLayers} = hillGround(data, map, data.retainingEdge, light, stair.cut);
+ const {terrain, roads, setLayers} = hillGround(data, map, data.retainingEdge, light, (x, z, height) =>
+  Math.min(stair.cut(x, z, height), (stairCafeFloor(x, z) ?? Infinity) - 0.055)
+ );
  const group = new THREE.Group();
  group.name = 'Castle hill';
  group.add(roads, construction(data, fitted, lanterns), hochbergTerraces());
  group.userData = {steps: data.flights.reduce((sum, f) => sum + f.count, 0), walls: data.walls.length};
- return {terrain, group, setLayers, stairFloor: stair.floor, ids: new Set(data.replaced)};
+ return {
+  terrain,
+  group,
+  setLayers,
+  stairFloor: (x: number, z: number) => stairCafeFloor(x, z) ?? stair.floor(x, z),
+  ids: new Set(data.replaced)
+ };
 }

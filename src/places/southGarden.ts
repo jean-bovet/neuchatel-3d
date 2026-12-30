@@ -2,29 +2,10 @@ import * as T from 'three';
 import {type Kit, cream, iron, glass, oak, stone} from './shared/kit';
 import {front} from './shared/craft';
 import {banner} from './shared/flags';
+import {stairCafe} from './stairCafe';
 
 export function southGarden(k: Kit) {
- // Sparse longer blades in the interiors of the two mapped hill lawns.
- k.fine(d => {
-  const blade = new T.Shape();
-  blade.moveTo(-0.009, 0);
-  blade.lineTo(0.01, 0);
-  blade.lineTo(0.037, 0.12);
-  blade.closePath();
-  const leaf = new T.ShapeGeometry(blade);
-  for (const [x, z, w, h] of [
-   [-120, -160, 3, 5],
-   [-103, -158, 2, 2],
-   [-100, -156, 2, 2]
-  ])
-   for (let i = 0; i < w * h * 3; i++) {
-    const u = x + d.random() * w,
-     v = z + d.random() * h,
-     y = d.height(u, v);
-    for (let j = 0; j < 3; j++)
-     d.add(leaf.clone().rotateY(d.random() * Math.PI * 2), [u, y - 0.012, v], j === 0 ? 0x75874b : 0x57713a, 'leaves');
-   }
- });
+ stairCafe(k);
  // Facets 4 and 14 meet at the short arcade overlooking the walled garden.
  front(k, [-118.1, -176.3], [-132.8, -173.7], L => {
   for (const y of [39.68, 51.63]) k.box([L / 2, y, 0.16], [L, 0.24, 0.46], stone);
@@ -41,18 +22,18 @@ export function southGarden(k: Kit) {
    k.post([x, 54.71, -0.066], 0.076, 0.024, 0.52, iron, 6);
   }
   k.bar([0.221, 39.75, 0.335], [0.221, 51.77, 0.335], 0.076, iron);
-  // The pinned edge of the cloth sits in the pole sleeve for its whole height.
-  const x = 5.97,
-   z = 1.65,
-   hoist = 46.24;
-  k.box([x, 45.52, 0.14], [0.19, 0.34, 0.32], iron);
-  k.bar([x, 45.52, 0.28], [x, 47.04, z], 0.042, iron);
-  k.bar([x, 45.48, z], [x, 47.04, z], 0.028, iron);
-  k.add(new T.SphereGeometry(0.064, 10, 8), [x, 47.06, z], 0xc29b4e);
-  for (const y of [hoist - 0.67, hoist + 0.67]) {
-   k.add(new T.TorusGeometry(0.029, 0.006, 6, 12).rotateX(Math.PI / 2), [x, y, z], 0x684539);
-  }
-  k.attach(banner(1.42, 1.42), [x + 0.022, hoist, z], -0.36);
+  // Both ends of the hoist sleeve follow the canted pole and its lower stay.
+  const hinge: [number, number, number] = [5.97, 45.62, 0.18];
+  const hoist: [number, number, number] = [6.14, 46.21, 1.6];
+  const rise = new T.Vector3(-0.252 * Math.cos(0.27), 0.968, -0.252 * Math.sin(0.27));
+  const top = new T.Vector3(...hoist).addScaledVector(rise, 0.81);
+  const foot = new T.Vector3(...hoist).addScaledVector(rise, -0.81);
+  k.box(hinge, [0.19, 0.34, 0.39], iron);
+  k.bar(hinge, top.toArray(), 0.041, iron);
+  k.bar([hinge[0], hinge[1] - 0.1, hinge[2]], foot.toArray(), 0.024, iron);
+  k.bar(foot.toArray(), top.toArray(), 0.03, iron);
+  k.add(new T.SphereGeometry(0.057, 10, 8), top.toArray(), 0xc29b4e);
+  k.attach(banner(1.42, 1.42, true), hoist, -0.27);
  });
  front(k, [-115.4, -169.6], [-118.1, -176.3], L => {
   // Leave the lower window open between the four runs of stone cladding.

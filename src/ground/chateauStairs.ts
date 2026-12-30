@@ -43,10 +43,12 @@ type Edges = [station: number, rampart: number, houses: number];
 // Cross sections measured off the bundled survey shell and eaves. Leave
 // space for the rendered stone details, especially at the upper pinch.
 const upperEdges: Edges[] = [
- [0, -1.475, 1.475],
- [15, -1.475, 1.475],
- [20, -1.74, 1.35],
- [24, -2.21, 0.68],
+ [0, -1.52, 1.475],
+ [3, -1.91, 1.475],
+ [7, -2.49, 1.475],
+ [12, -2.6, 1.475],
+ [20, -2.71, 1.35],
+ [24, -2.77, 0.68],
  [26, -2.4, 0.01],
  [28, -2.37, -0.26],
  [30, -2.12, -0.3],

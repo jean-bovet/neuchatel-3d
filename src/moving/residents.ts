@@ -1,3 +1,4 @@
+import {cafeFloor, cafePeople} from '../places/stairCafeLayout';
 import {models, person, casting, plant} from './residentRig';
 export {models, person, casting, plant};
 import type {crowdBatch} from './crowdBatch';
@@ -290,6 +291,7 @@ function walker(id: number, length: number, track?: Track, curve?: ReturnType<ty
   distance: 0,
   slot: -1,
   seat: 0,
+  cafe: false,
   group: -1,
   member: 0,
   wave: -10,
@@ -347,6 +349,17 @@ export function crowd(g: Geography, walls: Float32Array) {
  for (const t of network(g)) {
   const centre = t.minX < 550 && t.maxX > -550 && t.minZ < 250 && t.maxZ > -550;
   add(t, Math.ceil(t.length / (centre ? 28 : 68)));
+ }
+ for (const [x, z, yaw, seat] of cafePeople()) {
+  const p = walker(people.length, 1);
+  p.cafe = true;
+  p.group = conversations.length;
+  p.point.set(x, cafeFloor, z);
+  p.heading.set(Math.sin(yaw), 0, Math.cos(yaw));
+  p.blend = 1;
+  p.gesture = -1;
+  p.seat = seat;
+  people.push(p);
  }
  // Reserve the standing footprint in front of a bench throughout the sit.
  let index = 0;
@@ -422,7 +435,7 @@ export function crowd(g: Geography, walls: Float32Array) {
     p.curve!.getTangentAt(u, heading);
    }
   }
-  point.y = sampleHeight(g, point.x, point.z, true);
+  if (!p.cafe) point.y = sampleHeight(g, point.x, point.z, true);
   p.distance = point.distanceToSquared(eye);
   if (p.distance < 145 ** 2) near.push(p);
  }
@@ -703,6 +716,8 @@ export async function residents(
   [new T.BoxGeometry(0.31, 0.196, 0.218), new T.MeshStandardMaterial({color: 0xaf825d})]
  ] as const;
  const quay = (x: number, z: number) => Math.max(5.015, floor(x, z));
+ const tray = new T.CylinderGeometry(0.213, 0.204, 0.023, 18);
+ const trayMetal = new T.MeshStandardMaterial({color: 0x61554c, metalness: 0.55, roughness: 0.5});
  const cardShape = new T.BoxGeometry(0.155, 0.109, 0.009);
  const cardStock = new T.MeshStandardMaterial({color: 0xffe4aa});
  const hand = new T.Vector3(),
@@ -768,7 +783,7 @@ export async function residents(
    const returning = !mesh.visible;
    const prior = fresh ? -1 : actor.variants.indexOf(mesh.geometry);
    const level = p.distance < (prior === 0 ? 26 : 23) ** 2 ? 0 : p.distance < (prior === 1 ? 52 : 47) ** 2 ? 1 : 2;
-   if (actor.bag) actor.bag.visible = p.distance < 38 ** 2 && !p.seat && p.id !== 0;
+   if (actor.bag) actor.bag.visible = p.distance < 38 ** 2 && !p.seat && !p.cafe && p.id !== 0;
    const changed = mesh.geometry !== actor.variants[level];
    mesh.geometry = actor.variants[level];
    mesh.visible = true;
@@ -790,8 +805,13 @@ export async function residents(
      amount = 0;
     if (p.seat) {
      const cycle = (time + p.id * 7.13) % 26;
-     amount = T.MathUtils.smoothstep(Math.min(cycle, 21 - cycle), 0, 1.95);
+     amount = p.cafe ? 1 : T.MathUtils.smoothstep(Math.min(cycle, 21 - cycle), 0, 1.95);
      look = 0.24 * Math.sin(time * 0.69 + p.id);
+    } else if (p.cafe) {
+     rest = (time + p.id * 3.2) % 10;
+     action = 42;
+     amount = 0.88 + 0.12 * Math.sin(rest * 0.628);
+     look = 0.25 * Math.sin(time * 0.53 + p.id);
     } else if (p.group >= 0) {
      const phase = time * 1.8 + p.group;
      talk = Math.max(0, Math.sin(phase * 0.61 + p.member * 2.1)) * (0.57 + 0.4 * Math.sin(phase * 2.2));
@@ -864,14 +884,14 @@ export async function residents(
     actor.updatePose(T.MathUtils.smoothstep(38 - Math.sqrt(p.distance), 0, 5));
     mesh.position.y = plant(
      actor,
-     p.seat ? (x, z) => Math.max(p.seat - 0.522, floor(x, z)) : p.group >= 10 ? quay : floor,
+     p.cafe ? () => cafeFloor : p.seat ? (x, z) => Math.max(p.seat - 0.522, floor(x, z)) : p.group >= 10 ? quay : floor,
      (!!fall && fall.t > 0 && fall.t < 4) || (action >= 0 && action < 6 && amount > 0.42)
     );
     if (p.seat) mesh.position.y = Math.max(mesh.position.y, p.seat + 0.105 - actor.height * actor.model.pivots[2].y);
     const item = action === 29 ? 1 : action === 42 ? 2 : action >= 30 && action <= 32 ? 0 : -1;
     const old = props.get(p.slot);
     if (item >= 0 && amount > 0.08 && level < 2) {
-     const [geo, mat] = objects[Math.max(0, item)];
+     const [geo, mat] = p.cafe ? [tray, trayMetal] : objects[Math.max(0, item)];
      const prop = old ?? new T.Mesh(geo, mat);
      prop.geometry = geo;
      prop.material = mat;
@@ -879,13 +899,25 @@ export async function residents(
       mesh.add(prop);
       props.set(p.slot, prop);
      }
-     const elbow = action === 30 ? 11 : 6;
-     prop.position.copy(actor.model.pivots[elbow]);
-     prop.position.y -= 0.31;
-     prop.position.z += 0.068;
-     prop.position.applyMatrix4(actor.pose[elbow]);
-     if (item > 0) prop.position.x = 0;
-     if (item === 2) prop.position.y += 0.07;
+     if (p.cafe) {
+      hand.copy(actor.model.pivots[6]);
+      hand.y -= 0.29;
+      hand.applyMatrix4(actor.pose[6]);
+      second.copy(actor.model.pivots[11]);
+      second.y -= 0.29;
+      second.applyMatrix4(actor.pose[11]);
+      prop.position.copy(hand).lerp(second, 0.5);
+      prop.position.y += 0.022;
+      prop.position.z += 0.12;
+     } else {
+      const elbow = action === 30 ? 11 : 6;
+      prop.position.copy(actor.model.pivots[elbow]);
+      prop.position.y -= 0.31;
+      prop.position.z += 0.068;
+      prop.position.applyMatrix4(actor.pose[elbow]);
+      if (item > 0) prop.position.x = 0;
+      if (item === 2) prop.position.y += 0.07;
+     }
      prop.rotation.x = item === 1 ? -0.72 : 0;
      prop.scale.setScalar(T.MathUtils.smoothstep(amount, 0.08, 0.65));
     } else old?.removeFromParent();
@@ -893,7 +925,7 @@ export async function residents(
    crowdDraws.add(actor, level);
    const batch = contacts[p.slot >> 6];
    shadow.position.copy(mesh.position);
-   if (p.seat) shadow.position.copy(p.point).setY(p.seat - 0.522);
+   if (p.seat) shadow.position.copy(p.point).setY(p.cafe ? cafeFloor : p.seat - 0.522);
    shadow.position.y += 0.004;
    shadow.scale.set(0.27 * p.presence, 1, 0.38 * p.presence);
    shadow.updateMatrix();
@@ -901,7 +933,7 @@ export async function residents(
   }
   for (const card of cards.values()) card.visible = false;
   for (const p of visible) {
-   if (p.group < 0 || p.member || p.distance > 38 ** 2 || conversations[p.group][2] !== 2) continue;
+   if (p.group < 0 || p.cafe || p.member || p.distance > 38 ** 2 || conversations[p.group][2] !== 2) continue;
    const q = city.people[p.id + 1],
     t = (time + p.group * 5) % 23;
    if (t >= 5 || !present.has(q) || !slots[p.slot].mesh.visible || !slots[q.slot].mesh.visible) continue;
