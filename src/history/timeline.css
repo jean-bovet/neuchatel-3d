@@ -21,8 +21,6 @@
  .controls #browse-places,.controls #sun-toggle,#history-toggle{padding:0 9px}
 }
 @media(max-width:455px){
- .controls:has(#look-around:not([hidden])) #sun-toggle span,
- .controls:has(#look-around:not([hidden])) #history-toggle b{display:none}
  .controls #sun-toggle{min-width:46px;justify-content:center}
 }
 @media(max-width:389px){

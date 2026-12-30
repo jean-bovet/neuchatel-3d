@@ -41,9 +41,9 @@ In **Historical sources → Maps**, use the arrows to browse the sheets. Zoom in
 
 Open **History → Historical sources** to compare [1946 and 2023 aerials](docs/history-aerial.md), explore [construction periods](docs/history-ages.md) or inspect the maps. Only the aerial comparison requests the 1946 photographs directly from swisstopo. The separate [1946 port](docs/history-waterfront.md) reconstruction remains available through What’s new. Its heights and colours are estimated.
 
-Zoom in on a street and the binoculars appear: centre the street and tap them to look around from there. Turn your phone or, without a compass, drag to turn. Tap the binoculars again to leave. Use Share view or Copy link under the share button to send someone the same standing spot. Shared street views and the [Place Pury demo](https://neuchatel-3d.ch/#pury360) briefly highlight the binoculars. Neither the demo nor the binoculars need GPS.
+Zoom down to an open street, choose a landmark in Places or open [Place Pury](https://neuchatel-3d.ch/#pury360). Tap or click the ground to walk straight toward it. Drag to look around as you walk, or turn your phone if motion access is available. On a keyboard, use W/A/S/D or the arrow keys. Pinch or scroll out to return to the map. Share view and Copy link share your standing spot.
 
-Tap the location button for a single position fix. On a phone, hold it upright and allow compass access to look around from a nearby mapped street or path. The alignment is approximate. Tap the button again or drag the map to leave. The viewer processes position and orientation on the device, without saving them or following you as you walk. Sharing a view includes the camera position and direction.
+The location button asks for a single position fix. A precise fix near an open path starts you at street level. Otherwise you can choose a suggested starting point. Position and orientation stay on the device, without saving them or following you as you walk. Sharing a view reveals where you are looking from.
 
 Created by [Jean Bovet](https://jean-bovet.ch/) with Noam Bovet, using GPT Astra 6.3 and Claude. Jean chose the places and compared each view with the real city. The code was written with these two AI coding models from OpenAI and Anthropic, respectively.
 

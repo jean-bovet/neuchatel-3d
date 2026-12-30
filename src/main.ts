@@ -8,8 +8,10 @@ import {historyOpen, openHistory, onHistoryClose} from './history/history';
 import {timeline} from './history/timeline';
 import {frameLocation, neighbourhoods} from './app/addressSearch';
 import {readView, shareView, viewLink} from './app/shareView';
+import {advance, walkingInput, type Walker} from './app/walking';
+import {port, chateau, inModel} from './app/location';
 import {locationControl} from './app/locationControl';
-import {aligned, follow, streetPoint, readSpot, spotHash, pury, type Aim, type Spot} from './app/streetView';
+import {aligned, follow, streetPoint, readSpot, spotHash, pury, type Aim} from './app/streetView';
 import {guidedWalks} from './app/walks';
 import {onStoryTap, storyPicker} from './app/storyPicking';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -495,11 +497,11 @@ function previewMonument() {
  }
  const spot = readSpot(location.hash);
  if (spot) {
-  if (spot === pury) {
-   setDistrictHour('pury');
-   goTo('pury');
-  } else locate(spot.x, spot.z, false);
-  forgetLocation?.offer(spot);
+  if (spot === pury) setDistrictHour('pury');
+  if (forgetLocation?.begin(spot, {exact: spot !== pury, prompt: false}) && spot === pury) {
+   shown = 'pury';
+   monumentMenu.value = 'pury';
+  }
   return;
  }
  const shared = readView(
@@ -539,7 +541,6 @@ function previewMonument() {
   updateSun();
  }
  goTo(key);
- if (key === 'pury') forgetLocation?.offer(pury);
 }
 window.addEventListener('hashchange', previewMonument);
 monumentMenu.onchange = () => {
@@ -622,32 +623,58 @@ destinations(
   locate(x, z, wide);
  },
  overview,
- () => shown
+ () => shown,
+ id => {
+  if (['lake', 'roofs', 'tourchaumont'].includes(id)) return false;
+  const v = views[id === 'chateau' ? 'courtyard' : id === 'stade' ? 'maladieresport' : id === 'gare' ? 'parvis' : id];
+  if (!v) return false;
+  const [x, , z] = v.target;
+  const heading = Math.atan2(x - v.position[0], v.position[2] - z);
+  // Prefer the plaza or courtyard over the nearest road below the landmark.
+  const approach = ['chateau', 'stade', 'gare'].includes(id)
+   ? {x: v.position[0], z: v.position[2]}
+   : streetPoint(x - 18 * Math.sin(heading), z + 18 * Math.cos(heading), undefined, geography.roads, ground);
+  const spot =
+   id === 'port'
+    ? port
+    : id === 'collegiale'
+      ? {...chateau, bearing: 46}
+      : id === 'pury'
+        ? pury
+        : approach && {...approach, bearing: (Math.atan2(x - approach.x, approach.z - z) * 180) / Math.PI};
+  if (!spot || !forgetLocation?.begin(spot, {quiet: true, exact: true})) return false;
+  if (districtHours[id]) setDistrictHour(id);
+  shown = id;
+  monumentMenu.value = id;
+  history.replaceState(null, '', location.pathname + location.search + '#' + id);
+  return true;
+ }
 );
 // The position stays in memory just long enough to frame it: nothing in the
 // address bar, nothing kept. A later choice or gesture drops a pending
 // request. Until the next named view, a graphics restart must not write this
 // view into the link either. Only Share, Copy link and Feedback include it on request.
-let street:
- | {current: Aim; wanted: Aim; raised: ReturnType<typeof frameLocation>; point: Spot; manual: boolean; gps: boolean}
- | undefined;
+let street: Walker | undefined;
 function sight({heading, pitch}: Aim) {
  return viewAxis.set(Math.sin(heading) * Math.cos(pitch), Math.sin(pitch), -Math.cos(heading) * Math.cos(pitch));
 }
 forgetLocation = locationControl(
- (x, z, accuracy, aim, initial) => {
+ (x, z, accuracy, aim, initial, exact) => {
   const gps = accuracy !== undefined;
-  const manual = !aim;
-  if (!gps && !aim) {
+  if (!aim) {
    camera.getWorldDirection(viewAxis);
    aim = initial ?? {heading: Math.atan2(viewAxis.x, -viewAxis.z), pitch: 0};
   }
   const raised = frameLocation(x, z, true, (e, s) => ground.height(e, s));
-  const point = aim && streetPoint(x, z, accuracy, geography.roads, ground);
+  // A shared walk can end between mapped paths. Restore that exact open spot.
+  const point =
+   exact && ground.height(x, z) > 0.1 && ground.roofs?.floor(x, z) === -Infinity
+    ? {x, y: ground.height(x, z) + 1.6, z}
+    : streetPoint(x, z, accuracy, geography.roads, ground);
   if (!gps && !point) return false;
   history.replaceState(null, '', location.pathname + location.search);
   monumentMenu.value = '';
-  if (!point || !aim) {
+  if (!point) {
    goTo('', raised, true);
    return false;
   }
@@ -655,7 +682,8 @@ forgetLocation = locationControl(
   const privateView = located || gps;
   goTo('', {position: eye.toArray(), target: eye.addScaledVector(sight(aim), 10).toArray(), fov: 65}, true);
   located = privateView;
-  street = {current: {...aim}, wanted: aim, raised, point, manual, gps};
+  street = {current: {...aim}, wanted: {...aim}, point, offset: {heading: 0, pitch: 0}};
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches && transition) transition.start -= 2200;
   controls.enabled = false;
   camera.near = 0.1;
   camera.updateProjectionMatrix();
@@ -663,19 +691,25 @@ forgetLocation = locationControl(
  },
  aim => {
   if (!street) return;
-  street.wanted = aim;
-  if (!aligned(street.current, aim)) wake();
+  street.wanted = {
+   heading: aim.heading + street.offset.heading,
+   pitch: THREE.MathUtils.clamp(aim.pitch + street.offset.pitch, -1.3, 1.48)
+  };
+  if (!aligned(street.current, street.wanted)) wake();
  },
  () => {
   if (!street) return;
-  const {raised} = street;
+  const {x, z} = street.point;
+  clearWalking();
   street = undefined;
   camera.near = 1;
   camera.updateProjectionMatrix();
   if (touring()) return;
-  // Blend the viewing angles, so looking away from the map's north-facing
-  // view cannot send the target through the camera as it pulls back.
-  const flight = startFlight('', raised, true);
+  const flight = startFlight(
+   '',
+   frameLocation(x, z, true, (e, s) => ground.height(e, s)),
+   true
+  );
   const from = new THREE.Spherical().setFromVector3(flight.targetFrom.clone().sub(flight.from));
   const to = new THREE.Spherical().setFromVector3(flight.targetTo.clone().sub(flight.to));
   const turn = to.theta - from.theta;
@@ -683,45 +717,45 @@ forgetLocation = locationControl(
   flight.returnAngles = {from, to};
   controls.enabled = !fly;
   wake();
- },
- () => ({x: controls.target.x, z: controls.target.z})
-);
-let drag: {id: number; x: number; y: number} | undefined;
-renderer.domElement.addEventListener('pointerdown', e => {
- if (!street?.manual || drag) {
-  if (street) {
-   e.stopImmediatePropagation();
-   // A map touch exits GPS. In Look around, keep following the compass
-   // or the first dragging finger even when another finger touches down.
-   if (!street.gps && e.pointerType === 'touch') return;
-  }
-  drag = undefined;
-  forgetLocation!();
-  return;
  }
- renderer.domElement.setPointerCapture(e.pointerId);
- drag = {id: e.pointerId, x: e.clientX, y: e.clientY};
-});
-renderer.domElement.addEventListener('pointermove', e => {
- if (!street?.manual || drag?.id !== e.pointerId) return;
- street.wanted.heading -= (e.clientX - drag.x) * 0.006;
- street.wanted.pitch = THREE.MathUtils.clamp(street.wanted.pitch + (e.clientY - drag.y) * 0.006, -1.3, 1.48);
- drag.x = e.clientX;
- drag.y = e.clientY;
+);
+function streetZoom(factor: number) {
+ if (!street || transition) return;
+ const fov = camera.fov * factor;
+ if (fov > 78) return forgetLocation?.();
+ camera.fov = Math.max(30, fov);
+ camera.updateProjectionMatrix();
  wake();
-});
-renderer.domElement.addEventListener('lostpointercapture', e => {
- if (drag?.id === e.pointerId) drag = undefined;
+}
+const clearWalking = walkingInput(
+ renderer.domElement,
+ () => (transition ? undefined : street),
+ (x, y) => {
+  const hit = surface?.(camera, (x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
+  if (!hit || Math.abs(hit.y - ground.height(hit.x, hit.z)) > 0.1 || hit.distanceTo(camera.position) > 150) return;
+  return {x: hit.x, z: hit.z};
+ },
+ streetZoom,
+ wake
+);
+renderer.domElement.addEventListener('pointerdown', () => {
+ if (!street) forgetLocation!();
 });
 renderer.domElement.addEventListener(
  'wheel',
  e => {
-  if (street) e.stopImmediatePropagation();
-  forgetLocation!();
+  if (!street) return forgetLocation!();
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  streetZoom(Math.exp(THREE.MathUtils.clamp(e.deltaY * (e.deltaMode ? 0.04 : 0.002), -0.3, 0.3)));
  },
- {passive: true}
+ {passive: false}
 );
 window.addEventListener('keydown', e => {
+ if (street) {
+  if (e.key === 'Escape' && e.target === renderer.domElement) forgetLocation!();
+  return;
+ }
  if (
   !['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) &&
   !(e.target as HTMLElement).matches('input,select,textarea,button')
@@ -740,7 +774,7 @@ const currentView = () => ({
 });
 shareView(currentView, () => {
  if (historical) return;
- const spot = street?.point ?? forgetLocation?.offered();
+ const spot = street?.point;
  return spot && spotHash(spot);
 });
 const {settingsPanel, settingsButton} = settingsTabs();
@@ -873,6 +907,11 @@ document.addEventListener('fullscreenchange', () => {
 const keys = new Set<string>();
 window.addEventListener('keydown', e => {
  if ((e.target as HTMLElement).matches('input,select,textarea')) return;
+ if (street && (document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey)) return;
+ if (street && /^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code)) {
+  e.preventDefault();
+  wake();
+ }
  keys.add(e.code);
  if (e.code === 'KeyH' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey)
   setHidden(!document.body.classList.contains('ui-hidden'));
@@ -940,7 +979,20 @@ const map = mapNavigation(
  () => {
   transition = undefined;
  },
- wake
+ wake,
+ heading => {
+  const {x, z} = camera.position;
+  if (
+   !historical &&
+   !fly &&
+   !street &&
+   !touring() &&
+   inModel(x, z) &&
+   ground.roofs?.floor(x, z) === -Infinity &&
+   ground.height(x, z) > 0.1
+  )
+   forgetLocation?.begin({x, z, bearing: (heading * 180) / Math.PI}, {quiet: true, exact: true});
+ }
 );
 window.addEventListener('resize', () => {
  camera.aspect = innerWidth / innerHeight;
@@ -1298,7 +1350,6 @@ function animate(now: number) {
   request = 0;
   return;
  }
- forgetLocation?.near(camera.position.distanceTo(controls.target) < 300);
  // Ambient motion needs fewer redraws than orbit or flight.
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
  const running = lively() && layers.activity.visible;
@@ -1370,6 +1421,11 @@ function animate(now: number) {
  }
  if (street) {
   if (!transition) {
+   if (advance(street, keys, ground, dt)) {
+    const {x, z} = street.point;
+    camera.position.set(x, ground.height(x, z) + 1.6, z);
+    wake();
+   }
    if (follow(street.current, street.wanted, dt)) wake();
    controls.target.copy(camera.position).addScaledVector(sight(street.current), 10);
    camera.lookAt(controls.target);
@@ -1478,7 +1534,7 @@ function animate(now: number) {
   checkpoint('first-frame');
   startup.finish();
   if (location.hash === '#flight') void flyCity();
-  else if (!historyOpen() && !forgetLocation?.offered()) welcome();
+  else if (!historyOpen() && !street) welcome();
   requestAnimationFrame(() => diagnostics.complete());
  }
  request = 0;
