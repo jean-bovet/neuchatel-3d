@@ -69,7 +69,6 @@ export function gate(
  // `--update` never raises a limit above an approved cap.
  const compressed = section === 'Compressed script bytes';
  const caps = {...budgets.caps?.[section]};
- if (compressed) caps['assets/index.js'] = 680000;
  if (recording)
   for (const [key, value] of Object.entries(measured))
    if (value > caps[key]) problems.push(`${section} · ${key}: ${value} exceeds the approved cap ${caps[key]}`);

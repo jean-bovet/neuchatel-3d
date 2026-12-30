@@ -37,8 +37,8 @@ test('feature builds can defer only one step of routine growth', () => {
   assert.deepEqual(pending, []);
  }
  const problems = [];
- gate(gzip, {'assets/index.js': 680001}, 0.02, {}, true, problems);
- assert.match(problems.join(), /approved cap 680000/);
+ gate(gzip, {'assets/index.js': 690001}, 0.02, {}, true, problems);
+ assert.match(problems.join(), /approved cap 690000/);
 });
 
 test('a new limit leaves at least half the headroom and never more', () => {

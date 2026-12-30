@@ -161,7 +161,7 @@ Know these gaps. Passing `npm test` does not prove a change is cheap.
 
 A check fails above its limit or when a built file has no limit yet. On feature branches run `FEATURE_BRANCH=1 npm run check` and `FEATURE_BRANCH=1 npm test`. Return every “to record at integration” line with the reason for growth. Never commit `perf-budgets.json` on a feature branch.
 
-Only the raw startup script, raw and compressed startup CSS and built What's new JSON may wait, up to one normal rounded headroom step (at most 2% rounded up). These files grow with ordinary additions. Larger jumps, new files, the 680,000-byte compressed startup script ceiling, startup transfer, frame counts and all other limits still fail. CI and plain commands are strict.
+Only the raw startup script, raw and compressed startup CSS and built What's new JSON may wait, up to one normal rounded headroom step (at most 2% rounded up). These files grow with ordinary additions. Larger jumps, new files, the compressed startup script ceiling (an approved cap in `perf-budgets.json`), startup transfer, frame counts and all other limits still fail. CI and plain commands are strict.
 
 First try to make the change smaller. For justified growth the integration owner runs `node scripts/check-budgets.mjs --update` once on the combined normal build, without experiment switches or `FEATURE_BRANCH`. For justified browser changes see [Development notes](development.md) and `node tests/browser/check-performance.mjs --update`. Review the whole diff, including tightening, before committing and rerun strict checks. Never edit numbers by hand.
 
