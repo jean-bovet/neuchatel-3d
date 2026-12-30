@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {coastline} from '../../src/history/shore/coast.ts';
 import {opening} from '../../src/history/streets/early.ts';
+import {bounded, routeEvidence} from '../../src/history/streets/evidence.ts';
 
 const g = JSON.parse(readFileSync(new URL('../../public/data/geography.json', import.meta.url)));
 const observations = [
@@ -77,6 +78,7 @@ test('observation bounds cover whole dry corridors including both edges', () => 
   for (const id of ids) {
    const w = g.roads.find(way => way.id === id);
    assert.equal(opening(w), year);
+   assert.equal(routeEvidence(w), bounded, 'Map or aerial observation for way ' + id);
    assert.equal(opening({...w, id: 0}), undefined);
    const half = widths[w.kind] / 2;
    assert.ok(half && !w.width && !w.bridge);
