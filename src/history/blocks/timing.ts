@@ -25,11 +25,32 @@ const landmarks: Record<string, number> = {
  '6F677A00': 1853, // Terreaux nord
  '3157AE60': 1868, // Promenade
  '29CE5D1D': 1884, // Musée des Beaux-Arts
+ A1974A12: 1886, // Académie, Premier-Mars 26
  '1C975425': 1893, // Terreaux sud
  '6AF6CE4B': 1896, // Hôtel des Postes
  C7349254: 1914, // Parcs
  CC85CE45: 1936 // Station
 };
+
+// Scene transitions, not exact construction dates. See docs/history-dates.md.
+// Level 1 covers site and period evidence. A lower bound alone stays illustrative.
+const sites: Record<string, [number, number, 0 | 1]> = {
+ '5553B41E': [1719, 1720, 1], // Upper granary, later altered
+ '88F6E65A': [1855, 1856, 1], // Terreaux 7
+ BC66B244: [1898, 1905, 1], // Hôpital 2
+ F528C715: [1904, 1905, 1], // Faubourg de l’Hôpital 13
+ '2CFCB142': [1900, 1905, 1], // Occupied frontage at the Terreaux corner
+ DF068DD9: [1900, 1905, 1],
+ '093E6F91': [1957, 1959, 1], // Promenade Sud
+ '196428F6': [1859, 1871, 1], // Providence complex
+ '9C41C291': [1930, 1931, 1], // After the Desor group retires
+ '3330D657': [1971, 1976, 0] // After demolition of the Clinique du Crêt
+};
+// Permits to the 1905 plan, rue des Beaux-Arts.
+for (const id of ['70890BBB', '3B747521']) sites[id] = [1892, 1905, 1];
+for (const id of ['48ACCF85', '72E65E2A', 'ED34B382', '35BBB7B0']) sites[id] = [1894, 1905, 1];
+sites['491B8AF8'] = [1893, 1905, 1];
+sites.A33A6F6D = [1889, 1905, 1];
 
 // Approximate occupied centre and the line of Faubourg de l'Hôpital.
 function settled(x: number, z: number) {
@@ -57,7 +78,14 @@ export function timelines(records: BuildingRecord[], dates: number[], formed: Sa
   let level = date > 13 ? 2 : date ? 1 : 0;
   let start = 1848,
    finish = 1849;
-  if (date === 0 && /^ID_(A6268BFB|8ADE609D)/.test(id)) {
+  const site = sites[key];
+  if (id === 'ID_' && registered === 0) {
+   // One composite record spans three sites. Wait for Promenade Sud, the last support.
+   start = 1959;
+   finish = 1960;
+  } else if (site && registered <= 1) {
+   [start, finish, level] = site;
+  } else if (date === 0 && /^ID_(A6268BFB|8ADE609D)/.test(id)) {
    level = 2;
    start = 2004;
    finish = 2007;
