@@ -79,16 +79,28 @@ import './app/cityFlight.css';
 
 declare global {
  interface Window {
-  cityStartup: {step(name: string): void; finish(): void; fail(): void};
+  cityStartup: {step(name: string): void; part(fraction: number): void; finish(): void; fail(): void};
  }
 }
 const startup = window.cityStartup;
 let firstFrame = true;
+let painted = 0;
+async function paint() {
+ await new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+ painted = performance.now();
+}
 // Let the browser paint the new label before synchronous geometry work.
 async function stage(name: string, key: string) {
  checkpoint(key);
  startup.step(t(name));
- await new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+ await paint();
+}
+// Progress inside a long step, from 0 to 1. A repaint waits for the next
+// frame, which slows the step: the screen is refreshed a few times a second,
+// not at every call.
+async function progress(fraction: number) {
+ startup.part(fraction);
+ if (performance.now() - painted > 300) await paint();
 }
 checkpoint('graphics');
 startup.step(t('Starting graphics'));
@@ -298,9 +310,11 @@ async function init() {
   camera.lookAt(controls.target);
   if (scene.environment && !renderer.getContext().isContextLost())
    pipeline.prewarm([buildings.group, inView([landscape])]);
+  // The measured city is about two fifths of this step, the places the rest.
+  await progress(0.4);
   const prepared = await architecture();
   const placesStart = performance.now();
-  const fittings = createPlaces(
+  const fittings = await createPlaces(
    geography,
    layers.buildings,
    layers.roads,
@@ -319,7 +333,8 @@ async function init() {
    },
    phone,
    () => transition?.to,
-   route
+   route,
+   built => progress(0.4 + 0.6 * built)
   );
   performance.measure('city-places', {start: placesStart});
   const finishingStart = performance.now();
@@ -423,6 +438,10 @@ async function init() {
    pipeline.prewarm([inView([water, layers.roads, layers.vegetation])]);
   watchFirstDraw(renderer.getContext());
   await stage('Compiling shaders and drawing the city', 'draw');
+  // The first frame itself, and what only it asks for, is the last tenth.
+  // A device keeps the shaders it prepared: a return visit draws at once,
+  // as it always did. The first visit shows how far its long wait is.
+  if (freshShaders || !drawnBefore()) await drawInParts(progress);
   renderer.shadowMap.needsUpdate = true;
   ready = true;
   live.disabled = false;
@@ -1303,7 +1322,72 @@ function inView(roots: THREE.Object3D[]) {
  group.traverse = visit => meshes.forEach(visit);
  return group;
 }
-function renderCity(now: number, scripted = false, requested = true) {
+function drawnBefore() {
+ try {
+  return localStorage.getItem('city-drawn') === '1';
+ } catch {
+  return false;
+ }
+}
+/** On a first visit most of the wait is the first frame: the device prepares
+ * each material at its first draw, where the page can neither see nor share
+ * the work. Draw the first view a few materials at a time behind the loading
+ * screen instead, so the page can show how far it is. The work is the same.
+ * A return visit, where the device kept what it prepared, draws the first
+ * part quickly and leaves the rest to the first frame, as before. */
+async function drawInParts(report: (drawn: number) => Promise<void>) {
+ const gl = renderer.getContext();
+ // Without its sky the city is lit differently: nothing is prepared twice.
+ if (gl.isContextLost() || !scene.environment) return;
+ const parts = new Map<THREE.Material, THREE.Mesh[]>(),
+  masks = new Map<THREE.Mesh, number>();
+ // A mesh on no layer is drawn by no pass, whatever shows or hides it.
+ inView([scene]).traverse(o => {
+  const mesh = o as THREE.Mesh,
+   material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  if (!material || !mesh.layers.mask) return;
+  if (!parts.has(material)) parts.set(material, []);
+  parts.get(material)!.push(mesh);
+  masks.set(mesh, mesh.layers.mask);
+  mesh.layers.mask = 0;
+ });
+ const waiting = [...parts.values()],
+  total = waiting.length,
+  pixel = new Uint8Array(4);
+ // The first part is the sky, the lake and the screen effects alone. They
+ // are counted as a quarter of the work, as measured on one computer.
+ let size = 0,
+  part: THREE.Mesh[] = [];
+ firstDrawFrame();
+ try {
+  while (!gl.isContextLost()) {
+   const start = performance.now();
+   // Each part is drawn alone: the parts before it would only cost again.
+   for (const mesh of part) mesh.layers.mask = 0;
+   part = waiting.splice(0, size).flat();
+   for (const mesh of part) mesh.layers.mask = masks.get(mesh)!;
+   // The first frame draws the last part, with all the others.
+   if (!waiting.length) break;
+   renderer.shadowMap.needsUpdate = true;
+   renderCity(start, true, true, size > 0);
+   // A draw returns before the device has done its work: wait for it.
+   gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+   const took = performance.now() - start;
+   // Half a second is far more than these few draws take once prepared.
+   if (!size && took < 500) break;
+   // Each part also draws the sky, the lake and the screen effects again,
+   // so quick parts grow and slow ones shrink. The limits are chosen.
+   if (took < 200) size *= 2;
+   else if (took > 900) size >>= 1;
+   size = Math.max(1, size);
+   await report((1 + (3 * (total - waiting.length)) / total) / 4);
+  }
+ } finally {
+  for (const [mesh, mask] of masks) mesh.layers.mask = mask;
+  pipeline.pause(performance.now());
+ }
+}
+function renderCity(now: number, scripted = false, requested = true, again = false) {
  if (!historical) hillLayers?.(layers.terrain.visible, layers.roads.visible);
  camera.updateMatrixWorld();
  const changed = !previousView.equals(camera.matrixWorld) || !previousProjection.equals(camera.projectionMatrix);
@@ -1338,8 +1422,10 @@ function renderCity(now: number, scripted = false, requested = true) {
    ? movedFar || (!byHand && (!wasMoving || elapsed >= 40))
    : wasMoving || changed || !lively() || now < until || elapsed >= 100);
  wasMoving = navigating;
- if (!historical) sceneDetail?.(camera, moving && !renderer.shadowMap.needsUpdate, quality.value === 'high', moving);
- if (firstFrame) {
+ // A later part of the first draw leaves the view as the first part set it.
+ if (!historical && !again)
+  sceneDetail?.(camera, moving && !renderer.shadowMap.needsUpdate, quality.value === 'high', moving);
+ if (firstFrame && !again) {
   // Queue the first view's shaders together before any draw waits for linking.
   pipeline.prewarm([inView([layers.buildings])]);
  }
@@ -1540,6 +1626,11 @@ function animate(now: number) {
   firstDrawDone();
   checkpoint('first-frame');
   startup.finish();
+  try {
+   localStorage.setItem('city-drawn', '1');
+  } catch {
+   /* Storage is optional. */
+  }
   if (location.hash === '#flight') void flyCity();
   else if (!historyOpen() && !street) welcome();
   requestAnimationFrame(() => diagnostics.complete());
