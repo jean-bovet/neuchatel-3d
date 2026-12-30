@@ -519,6 +519,12 @@ The bore grade interpolates the approaches. The 10 m width, 4.85 m clearance,
 lighting, wall finishes and northeast elevation are approximations.
 The open road continues towards the separate city tunnel.
 
+### Escalier de l’Immobilière
+
+The owner's ground photographs (private) show dark paving at the turn, a high stone retaining wall
+beside the railway steps and a handrail. The wall height, rail profile and colours are estimates.
+The paving continues into the passage at the existing grade. The bank and track bed are unchanged.
+
 ### Casse-Bras railway footbridge
 
 The [walk](https://www.openstreetmap.org/way/32148542), [covered section](https://www.openstreetmap.org/way/387909319)
