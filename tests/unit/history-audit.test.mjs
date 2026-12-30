@@ -1,11 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import {BufferGeometry, Float32BufferAttribute} from 'three';
 import {grid, level, probes, span} from '../../scripts/history-audit-geometry.mjs';
-import {approach, cleared, quay} from '../../src/history/streets/crossings.ts';
+import {approach, cleared, hallesCorner, quay} from '../../src/history/streets/crossings.ts';
 import {links} from '../../src/history/streets/links.ts';
 import {roads} from '../../src/history/waterfront/trace.ts';
 import {network} from '../../src/history/streets/network.ts';
+
+test('the last Halles plot leaves the full early Flandres approach open', () => {
+ const {roads} = JSON.parse(readFileSync(new URL('../../public/data/geography.json', import.meta.url)));
+ const {points, width, kind} = roads.find(r => r.id === 31976948);
+ const half = span({half: width / 2, edge: 0, date: 1700, opened: 1776, kind}, 1842);
+ const [x, z, angle, length, depth] = hallesCorner;
+ const c = Math.cos((angle * Math.PI) / 180),
+  s = Math.sin((angle * Math.PI) / 180);
+ // The southern corner is the nearest point to the straight market approach.
+ const u = x - (c * length) / 2 + (s * depth) / 2,
+  v = z + (s * length) / 2 + (c * depth) / 2;
+ const [a, b] = points[1],
+  dx = points[2][0] - a,
+  dz = points[2][1] - b;
+ const margin = ((u - a) * dz - (v - b) * dx) / Math.hypot(dx, dz) - half;
+ assert.ok(margin > 0.6 && margin < 1);
+ assert.ok((x - 19) * s + (z + 33) * c > (depth + 10) / 2, 'leave the next row clear');
+});
 
 test('width follows archive replacement, formation, temporary links and the modern swap', () => {
  const base = {half: 3, edge: 0, date: 1700, opened: 1776, kind: 'residential'};
