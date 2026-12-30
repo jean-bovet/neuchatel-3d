@@ -2889,14 +2889,20 @@ names it and shows the court, and OpenStreetMap way
 [39664244](https://www.openstreetmap.org/way/39664244) maps it as a public
 pedestrian way, drawn about 1.5 m from the bays. The swissBUILDINGS3D
 shells already leave both bays open, about 2 m wide, with the underside at
-438.1 m LN02. `src/roads/corbetsPass.ts` takes its corners from those wall
+438.14 m LN02. `src/roads/corbetsPass.ts` takes its corners from those wall
 ends and adds the missing lids. A
 [photograph from the alley](https://commons.wikimedia.org/wiki/File:Passage_des_Corbets_-_Neuch%C3%A2tel_-_panoramio.jpg)
 (apollo13, CC BY 3.0) shows the court bay beside the stair turret open,
 without a gate, with a round head: the semicircle under the measured
-underside is an approximation. No photograph of either street bay was
-found, so both keep the surveyed rectangular outline, and whether they are
-closed at night is unknown. The interpreted shop front on Rue du Trésor
+underside is an approximation.
+
+The author's oblique photographs along Rue du Trésor give lower-confidence
+evidence for the frontage only. They show separate semicircular shop openings
+between broad stone piers. The two arches immediately north of the passage
+and their pier widths are estimates fitted to the existing shop spacing.
+The views do not resolve the full entrance, interior or Rue Fleury end.
+Both street bays keep the surveyed rectangular outline, and whether they
+close at night is unknown. The interpreted shop front on Rue du Trésor
 previously covered the surveyed bay with a door and now leaves it open.
 The backing walls 1.3 m behind the surveyed side walls and the second
 ceiling a metre above the lids are not real: they fill the view where the
