@@ -4,6 +4,7 @@ import {checkpoint, performancePanel} from './app/performance';
 import {watchFirstDraw, firstDrawFrame, firstDrawDone, freshShaders, prepareShadersFromScratch} from './app/firstDraw';
 import * as THREE from 'three';
 import {destinations} from './app/destinations';
+import {guide} from './app/guide';
 import {historyOpen, openHistory, onHistoryClose} from './history/history';
 import {timeline} from './history/timeline';
 import {frameLocation, neighbourhoods} from './app/addressSearch';
@@ -650,6 +651,7 @@ destinations(
   return true;
  }
 );
+guide(() => shown);
 // The position stays in memory just long enough to frame it: nothing in the
 // address bar, nothing kept. A later choice or gesture drops a pending
 // request. Until the next named view, a graphics restart must not write this
