@@ -8,9 +8,10 @@ import {readdirSync} from 'node:fs';
 const options = ['check-harbour', 'check-harbour-motion', 'check-phone-skies', 'check-phone-detail-recovery'];
 // These measure or time gestures, so nothing else may run beside them.
 const alone = ['check-map', 'check-performance', 'check-movement-test'];
+// server.mjs, beside them, starts the server of each test on a free port.
 const browser = readdirSync('tests/browser')
  .map(name => name.slice(0, -4))
- .filter(name => !options.includes(name));
+ .filter(name => name.startsWith('check-') && !options.includes(name));
 const file = name => ['tests/browser/' + name + '.mjs'];
 const all = [
  ['unit', ['--experimental-strip-types', '--test', ...readdirSync('tests/unit').map(name => 'tests/unit/' + name)]],
@@ -32,10 +33,12 @@ if (unknown.length) {
 const wanted = ([name]) => !chosen.length || chosen.includes(name);
 
 const results = [];
+// TEST_PORT, for debugging, is the first of a range: each test takes the next number.
+let port = Number(process.env.TEST_PORT);
 function run([name, args]) {
  const start = Date.now();
  return new Promise(resolve => {
-  const child = spawn(process.execPath, args);
+  const child = spawn(process.execPath, args, port ? {env: {...process.env, TEST_PORT: String(port++)}} : {});
   let text = '';
   for (const stream of [child.stdout, child.stderr])
    stream.setEncoding('utf8').on('data', part => {

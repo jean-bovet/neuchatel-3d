@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 import {RedFormat, RGFormat, UnsignedByteType} from 'three';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 import {readFileSync, statSync, mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {
@@ -24,10 +24,8 @@ const devices = {
 // Place Pury stands for the centre: the camera is inside a patch of planted
 // street trees and among the landmarks, which the two distant views are not.
 const views = ['lake', 'panorama', 'pury'];
-// Another checkout can run this check at the same time on a port of its own.
-const port = Number(process.env.PERFORMANCE_PORT) || 4179;
-const origin = 'http://127.0.0.1:' + port;
-const server = await preview({preview: {host: '127.0.0.1', port, strictPort: true}});
+const server = await serve();
+const {origin} = server;
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu', '--enable-precise-memory-info']});
 mkdirSync('test-results', {recursive: true});
 const startup = (budgets.startup ??= {}),

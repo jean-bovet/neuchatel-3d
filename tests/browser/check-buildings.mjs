@@ -1,10 +1,10 @@
 // The camera stays out of buildings: pan, zoom and free flight stop at walls
 // and rest on roofs, while named views keep their exact place.
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 import assert from 'node:assert/strict';
 
-const server = await preview({preview: {host: '127.0.0.1', port: 4195, strictPort: true}});
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  for (const mobile of [false, true]) {
@@ -12,7 +12,7 @@ try {
   const page = await browser.newPage({viewport, isMobile: mobile, hasTouch: mobile});
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('http://127.0.0.1:4195/');
+  await page.goto(server.origin + '/');
   await page.waitForSelector('#startup', {state: 'detached'});
   const rest = () => page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
   await rest();

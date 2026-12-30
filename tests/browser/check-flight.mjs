@@ -2,9 +2,9 @@
 // button and by its link, on a desktop and a phone.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 
-const server = await preview({preview: {host: '127.0.0.1', port: 4231, strictPort: true}});
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 const errors = [];
 const state = page =>
@@ -33,7 +33,7 @@ async function open(phone, locale, options = {}, hash = '') {
  });
  page.setDefaultTimeout(30000);
  page.on('pageerror', e => errors.push(e.message));
- await page.goto('http://127.0.0.1:4231/' + hash);
+ await page.goto(server.origin + '/' + hash);
  await page.waitForFunction(() => window.neuchatel?.ready);
  return page;
 }

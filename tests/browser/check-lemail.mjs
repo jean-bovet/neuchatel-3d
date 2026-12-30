@@ -1,10 +1,10 @@
 // Run after npm run build. Exercise the lightweight phone view with plain data.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 import stages from '../../src/stages.json' with {type: 'json'};
 
-const server = await preview({preview: {host: '127.0.0.1', port: 0}});
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  const page = await browser.newPage({locale: 'fr', hasTouch: true, viewport: {width: 320, height: 690}});

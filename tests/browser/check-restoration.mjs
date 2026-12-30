@@ -3,9 +3,9 @@
 // graphics context reloads the page at the same view.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 
-const server = await preview({preview: {host: '127.0.0.1', port: 4297, strictPort: true}});
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  for (const phone of [true, false]) {
@@ -29,7 +29,7 @@ try {
    assert.deepEqual(errors, [], stage);
    assert.ok(calls > 0, stage + ' drew no frames');
   }
-  await page.goto('http://127.0.0.1:4297/#gare');
+  await page.goto(server.origin + '/#gare');
   await ready();
   await rest();
   await check('Gare');
