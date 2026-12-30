@@ -72,6 +72,85 @@ function roofJoints(k: Kit, panel: Panel) {
   }
 }
 
+function sideFacade(k: Kit, north: number, ground: (x: number, z: number) => number) {
+ const stations = [-0.72, -2.52, -4.32];
+ // The wall is a real side elevation now, with a continuous sill course,
+ // dressed corners and evenly spaced recessed windows above the planting.
+ for (let i = 0; i < 12; i++) {
+  const a = 0.115 - i * 0.48,
+   b = a - 0.48;
+  k.bar([north - 0.025, ground(north, a) - 0.08, a], [north - 0.025, ground(north, b) - 0.08, b], 0.064, 0x9d896d, 4);
+ }
+ k.bar(
+  [north - 0.035, roofHeight(north, 0.115) - 0.13, 0.115],
+  [north - 0.035, roofHeight(north, -5.645) - 0.13, -5.645],
+  0.067,
+  0x8e795e,
+  4
+ );
+ for (const z of [0.03, -5.56]) {
+  const base = ground(north, z) - 0.23;
+  for (let row = 0; row < 7; row++) {
+   const y = base + 0.28 + row * 0.31;
+   if (y > roofHeight(north, z) - 0.34) break;
+   k.at([north - 0.05, y, z], -Math.PI / 2, () => {
+    k.box([0, 0, 0], [0.19, 0.26, 0.105], 0xc0aa83);
+   });
+  }
+ }
+ for (const z of [-1.62, -3.42]) {
+  const base = ground(north, z) - 0.23,
+   top = roofHeight(north, z) - 0.19;
+  k.at([north - 0.035, (base + top) / 2, z], -Math.PI / 2, () => {
+   k.box([0, 0, 0], [0.085, top - base, 0.1], 0xc6b187);
+   k.box([0, -(top - base) / 2, 0.035], [0.15, 0.15, 0.16], 0xb19b73);
+  });
+ }
+ for (const z of stations) {
+  const floor = ground(north, z) - 0.23,
+   ceiling = roofHeight(north, z) - 0.23,
+   height = Math.min(1.04, ceiling - floor - 0.64);
+  if (height < 0.66) continue;
+  const y = floor + (ceiling - floor) * 0.53,
+   w = 0.57;
+  k.at([north - 0.045, y, z], -Math.PI / 2, () => {
+   // Deep stone reveal, shaded glass and fine timber mullions sit in one
+   // plane so the windows belong to the masonry rather than float beside it.
+   k.box([0, 0, 0], [w + 0.29, height + 0.34, 0.12], 0xd3bd91);
+   k.box([0, 0, 0.071], [w + 0.035, height + 0.09, 0.04], 0x514c41);
+   k.box([0, 0, 0.095], [w - 0.025, height - 0.04, 0.035], 0x30434a, 'pane');
+   k.box([0, 0, 0.119], [0.044, height - 0.03, 0.025], 0xb19a75);
+   k.box([0, 0, 0.121], [w - 0.02, 0.045, 0.025], 0xb19a75);
+   k.box([0, -height * 0.18, 0.121], [w - 0.025, 0.034, 0.025], 0xb19a75);
+   k.box([0, -height * 0.59, 0.16], [w + 0.33, 0.11, 0.28], 0xc3ad88);
+   k.box([0, height * 0.5 + 0.1, 0.15], [w + 0.35, 0.12, 0.24], 0xc3ad88);
+   for (const side of [-1, 1]) {
+    const shutter = side * (w * 0.5 + 0.13);
+    k.box([shutter, 0, 0.104], [0.19, height * 0.82, 0.042], 0x596354);
+    for (let row = 0; row < 6; row++)
+     k.box([shutter, (row - 2.5) * height * 0.125, 0.131], [0.165, 0.032, 0.025], 0x77806b);
+   }
+  });
+ }
+ // The surveyed house continues above the café's low zinc connector. Carry
+ // its upper storey across the exposed side with the same aligned casements.
+ for (const z of stations) {
+  const y = 3.72,
+   w = 0.72,
+   h = 1.18;
+  k.at([north - 0.12, y, z], -Math.PI / 2, () => {
+   k.box([0, 0, 0], [w + 0.3, h + 0.35, 0.13], 0xd3bd91);
+   k.box([0, 0, 0.073], [w + 0.04, h + 0.08, 0.04], 0x514c41);
+   k.box([0, 0, 0.096], [w - 0.035, h - 0.04, 0.035], 0x30434a, 'pane');
+   k.box([0, 0, 0.12], [0.045, h - 0.03, 0.025], 0xb19a75);
+   k.box([0, 0, 0.12], [w - 0.02, 0.045, 0.025], 0xb19a75);
+   k.box([0, -h * 0.2, 0.12], [w - 0.025, 0.034, 0.025], 0xb19a75);
+   k.box([0, -h * 0.61, 0.16], [w + 0.34, 0.11, 0.28], 0xc3ad88);
+   k.box([0, h * 0.5 + 0.1, 0.15], [w + 0.37, 0.12, 0.24], 0xc3ad88);
+  });
+ }
+}
+
 export function cafeWing(k: Kit, panel: Panel, x0: number, y0: number, z0: number, yaw: number) {
  const c = Math.cos(yaw),
   s = Math.sin(yaw);
@@ -98,11 +177,12 @@ export function cafeWing(k: Kit, panel: Panel, x0: number, y0: number, z0: numbe
    [north, 0.07, a],
    [north, roofHeight(north, a) - 0.025, a],
    [north, roofHeight(north, b) - 0.025, b],
-   0xa99579
+   0xc6b187
   );
  }
  k.bar([north, 0.075, 0.115], [north, 0.075, -5.645], 0.047, 0x8d806c, 4);
  k.bar([-2.83, ground(north, -1.59), -1.59], [-2.83, roofHeight(north, -1.59), -1.59], 0.027, 0x5c5f57);
+ sideFacade(k, north, ground);
  // The other return terminates inside the surveyed party wall rather than
  // ending over the adjoining yard. This also supports the pink corner.
  const south = 3.15;
