@@ -17,7 +17,8 @@ export function timeline(
  const controls = document.createElement('div');
  controls.id = 'timeline';
  controls.className = 'time';
- controls.innerHTML = `<div class="year-strip"><output for="year"></output>
+ controls.innerHTML = `<div id="history-preparing" role="status"></div>
+ <div class="year-strip"><output for="year"></output>
  <input id="year" aria-label="${t('Year')}" type="range" min="1776" max="${present}" value="${present}" step="1">
  <button type="button" id="history-more" aria-label="${t('History options')}" aria-controls="history-options" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 13l7-7 7 7"/></svg></button></div>
  <div id="history-options" hidden>
@@ -48,6 +49,8 @@ export function timeline(
  more.onclick = () => expand(options.hidden);
  clock.addEventListener('click', () => expand(false));
  const input = controls.querySelector('input')!;
+ const preparing = controls.querySelector<HTMLElement>('#history-preparing')!;
+ const strip = controls.querySelector<HTMLElement>('.year-strip')!;
  const output = controls.querySelector('output')!;
  const status = controls.querySelector('small')!;
  const today = controls.querySelector<HTMLButtonElement>('#today')!;
@@ -78,9 +81,9 @@ export function timeline(
  function labels() {
   const value = year === present ? present : Math.min(present - 1, Math.round(year));
   const modern = year === present;
-  input.disabled = !!pending;
+  if (pending) preparing.textContent = t('Preparing history');
+  else if (preparing.firstChild) preparing.textContent = '';
   for (const button of jumps) {
-   button.disabled = !!pending;
    if (Number(button.textContent) === value) button.setAttribute('aria-current', 'true');
    else button.removeAttribute('aria-current');
   }
@@ -130,6 +133,7 @@ export function timeline(
    const loading = load(task.signal);
    if (loading) {
     pending = task;
+    expand(false);
     labels();
     await loading;
    }
@@ -144,9 +148,12 @@ export function timeline(
    return;
   }
   if (task.signal.aborted) return;
-  pending = undefined;
+  if (pending) {
+   pending = undefined;
+   labels();
+   if (!reduced.matches) strip.animate({opacity: [0, 1]}, 180);
+  }
   if (target !== present) return begin(smooth);
-  labels();
   idle();
  }
  async function seek(value: number, smooth = true) {

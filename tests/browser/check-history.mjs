@@ -53,7 +53,7 @@ try {
   const more = page.locator('#history-more');
   const options = page.locator('#history-options');
   assert.ok(await options.isHidden());
-  const preparing = page.locator('#history-preparing');
+  const preparing = page.locator('#timeline #history-preparing');
   assert.ok(await preparing.isHidden());
   // Hold the lazy import to check feedback and cancellation on the compact strip.
   let resume;
@@ -66,19 +66,24 @@ try {
   });
   await page.click('#history-intro button');
   await preparing.waitFor();
-  assert.equal((await page.locator('#timeline').boundingBox()).height, 54);
-  assert.ok(await year.isDisabled());
+  const panel = page.locator('#timeline');
+  const loadingBox = await panel.boundingBox();
+  assert.equal(loadingBox.height, 54);
+  assert.ok(await year.isHidden());
+  assert.ok(await more.isHidden());
   assert.equal(await year.inputValue(), '2023');
-  assert.ok(await page.locator('.years button').first().isDisabled());
+  assert.ok(await options.isHidden());
   assert.equal(await page.locator('body.in-past').count(), 0);
   assert.equal(await preparing.innerText(), small ? 'Stadt wird vorbereitet' : 'Préparation de la ville');
   await page.click('#history-toggle');
   await preparing.waitFor({state: 'hidden'});
   await page.click('#history-toggle');
   await preparing.waitFor();
-  assert.ok(await year.isDisabled());
+  assert.ok(await year.isHidden());
   resume();
   await preparing.waitFor({state: 'hidden'});
+  assert.deepEqual(await panel.boundingBox(), loadingBox);
+  assert.ok(await year.isVisible());
   assert.ok(await year.isEnabled());
   assert.ok(await page.locator('.years button').first().isEnabled());
   assert.equal(await year.inputValue(), '2023');
@@ -225,7 +230,7 @@ try {
   await page.waitForSelector('#startup', {state: 'detached'});
   await page.click('#history-toggle');
   assert.equal(await page.locator('#history-intro[open]').count(), 0);
-  assert.ok(await year.isVisible());
+  await year.waitFor();
   await page.goto(origin + '#history-1776');
   await page.waitForFunction(
    () => document.querySelector('#year').value === '1776' && document.body.classList.contains('in-past')

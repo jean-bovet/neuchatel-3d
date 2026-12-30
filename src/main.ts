@@ -1130,15 +1130,7 @@ let historical = false;
 let past: Awaited<ReturnType<typeof import('./history/pastCity').pastCity>> | undefined;
 let releasePast = 0;
 let currentLake: THREE.BufferGeometry;
-const preparing = document.createElement('div');
-preparing.id = 'history-preparing';
-preparing.setAttribute('role', 'status');
-document.body.append(preparing);
-function clearPreparing() {
- preparing.textContent = '';
-}
 function idlePast() {
- clearPreparing();
  clearTimeout(releasePast);
  if (!past || historical || years.open) return;
  // Allow a quick reopen without holding unused geometry indefinitely.
@@ -1153,25 +1145,15 @@ function preparePast(signal: AbortSignal) {
  return loadPast(signal);
 }
 async function loadPast(signal: AbortSignal) {
- preparing.textContent = t('Preparing history');
- signal.addEventListener('abort', clearPreparing, {once: true});
- try {
-  // Paint the status before synchronous terrain generation, even with cached data.
-  const paint = new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-  const [{pastCity}] = await Promise.all([import('./history/pastCity'), paint]);
-  signal.throwIfAborted();
-  const city = await pastCity(geography, phone, signal);
-  if (signal.aborted) city.dispose();
-  else past = city;
- } catch (error) {
-  if (!signal.aborted) clearPreparing();
-  throw error;
- } finally {
-  signal.removeEventListener('abort', clearPreparing);
- }
+ // Paint the timeline before synchronous terrain generation, even with cached data.
+ const paint = new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+ const [{pastCity}] = await Promise.all([import('./history/pastCity'), paint]);
+ signal.throwIfAborted();
+ const city = await pastCity(geography, phone, signal);
+ if (signal.aborted) city.dispose();
+ else past = city;
 }
 function showYear(year: number, evidence: boolean) {
- if (year === 2023) clearPreparing();
  if (!past) return;
  const active = year < 2023;
  if (active !== historical) {
@@ -1306,7 +1288,6 @@ function renderCity(now: number, scripted = false, requested = true) {
  reflection.moving = navigating;
  try {
   pipeline.render(moving || years.moving, now);
-  if (historical && preparing.firstChild) clearPreparing();
  } finally {
   reflection.moving = false;
  }
