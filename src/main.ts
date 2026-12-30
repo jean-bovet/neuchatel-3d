@@ -1,14 +1,7 @@
 import {t} from './app/locale';
 import {cityJson} from './data/cityData';
 import {checkpoint, performancePanel} from './app/performance';
-import {
- watchFirstDraw,
- firstDrawFrame,
- firstDrawDone,
- freshShaders,
- prepareShadersFromScratch,
- shadersReady
-} from './app/firstDraw';
+import {watchFirstDraw, firstDrawFrame, firstDrawDone, freshShaders, prepareShadersFromScratch} from './app/firstDraw';
 import * as THREE from 'three';
 import {destinations} from './app/destinations';
 import {historyOpen, openHistory, onHistoryClose} from './history/history';
@@ -441,10 +434,7 @@ async function init() {
   // The first frame itself, and what only it asks for, is the last tenth.
   // A device keeps the shaders it prepared: a return visit draws at once,
   // as it always did. The first visit shows how far its long wait is.
-  if (freshShaders || !drawnBefore()) {
-   await shadersReady(renderer, paint, ready => startup.part(0.1 * ready));
-   await drawInParts(drawn => progress(0.1 + 0.9 * drawn));
-  }
+  if (freshShaders || !drawnBefore()) await drawInParts(progress);
   renderer.shadowMap.needsUpdate = true;
   ready = true;
   live.disabled = false;
@@ -1315,14 +1305,18 @@ async function drawInParts(report: (drawn: number) => Promise<void>) {
   total = waiting.length,
   pixel = new Uint8Array(4);
  // The first part is the sky, the lake and the screen effects alone. They
- // are counted as a sixth of the work, an estimate.
- let size = 0;
+ // are counted as a quarter of the work, as measured on one computer.
+ let size = 0,
+  part: THREE.Mesh[] = [];
  firstDrawFrame();
  try {
   while (!gl.isContextLost()) {
    const start = performance.now();
-   for (const meshes of waiting.splice(0, size)) for (const mesh of meshes) mesh.layers.mask = masks.get(mesh)!;
-   // The first frame draws the last part.
+   // Each part is drawn alone: the parts before it would only cost again.
+   for (const mesh of part) mesh.layers.mask = 0;
+   part = waiting.splice(0, size).flat();
+   for (const mesh of part) mesh.layers.mask = masks.get(mesh)!;
+   // The first frame draws the last part, with all the others.
    if (!waiting.length) break;
    renderer.shadowMap.needsUpdate = true;
    renderCity(start, true, true, size > 0);
@@ -1331,12 +1325,12 @@ async function drawInParts(report: (drawn: number) => Promise<void>) {
    const took = performance.now() - start;
    // Half a second is far more than these few draws take once prepared.
    if (!size && took < 500) break;
-   // Each part draws again what the parts before it showed, so quick parts
-   // grow and slow ones shrink. The limits are chosen, not measured.
-   if (took < 80) size *= 2;
-   else if (took > 400) size >>= 1;
+   // Each part also draws the sky, the lake and the screen effects again,
+   // so quick parts grow and slow ones shrink. The limits are chosen.
+   if (took < 200) size *= 2;
+   else if (took > 900) size >>= 1;
    size = Math.max(1, size);
-   await report((1 + (5 * (total - waiting.length)) / total) / 6);
+   await report((1 + (3 * (total - waiting.length)) / total) / 4);
   }
  } finally {
   for (const [mesh, mask] of masks) mesh.layers.mask = mask;
