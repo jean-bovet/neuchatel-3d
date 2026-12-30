@@ -129,7 +129,7 @@ lines (© OpenStreetMap contributors, ODbL) and the aerial interpretation
 The 803 undated entries in the first three windows above represent **785
 distinct OSM ways**. Eighteen enter two windows. The [reproduction
 test](../tests/unit/time-streets-dating.test.mjs) uses the same vertex
-rule, adds the following IDs back to the undated pool to reconstruct
+rule, adds the IDs from both passes back to the undated pool to reconstruct
 the starting selection and checks the dates and distances.
 
 | Window | Undated before → after | Added ways | Added metres |
@@ -223,6 +223,40 @@ research. They do not prove a street was absent.
    path, cycleway or pedestrian (92), then other uncertain routes (30).
    Look for a dated cadastral plan showing both mouths, steps, yard
    limits and access through buildings before assigning these.
+
+### Second pass on the 204 nearby ways
+
+Keep the first screen above fixed. For each candidate, find the dated
+non-tunnel lines within 9 m after the first pass (`6a7e4ca4`). Check
+shared vertices, including interior ones. Compare directions at segment
+midpoints against the nearest 4 m of the adjacent street. A parallel
+line might be another pavement or it might extend a street beyond its
+end. Read the plain registered images first, then compare the entire
+candidate with the passage between independently visible mouths. The
+1905 and 1918 maps give context but cannot resolve these short links.
+
+Two old town walks qualify. Approximate local picks below are in metres
+east and south. The test checks the ends and lateral fit within 2 m of
+these readings. This tolerance describes agreement with the image,
+not survey accuracy.
+
+- **1935 · 1188025252** extends Rue du Môle (26700046) through the
+  break in the tree rows to the quay walk (1125608208). Follow
+  (57.6, 173) to (58.4, 182.2) on LUBIS 283 and compare 262.
+- **1946 · 980650100** runs from the Chemin de la Sorcière side across
+  Rue des Parcs (170086740) to the Immobilière stairs (373750006).
+  Follow (−329, −371) to (−322.6, −362) on 262 and compare 261.
+  The bound describes the connection, without implying a marked
+  crossing or dating the railway underpass farther south.
+
+Leave 202 nearby ways unresolved. The William-Mayor tree rows obscure
+the fork, the DuPeyrou diagonal could duplicate the perimeter and the
+works continuation crosses a former shed. Seek a quay junction plan,
+garden gate survey and pre-redevelopment works plan respectively.
+
+The two walks add 21.20 m. Undated window counts are now 371, 227 and
+179 (760 distinct ways). Across both passes the cumulative additions
+are 2 ways / 185 m by 1905, 7 / 682 m by 1935 and 25 / 1,689 m by 1946.
 
 ## Streets and rail
 
