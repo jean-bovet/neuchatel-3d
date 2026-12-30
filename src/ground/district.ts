@@ -1,4 +1,4 @@
-import {timber} from '../rendering/patina';
+import {patina, timber} from '../rendering/patina';
 import * as THREE from 'three';
 import {berryShrub, randomSequence, treeRandom} from './planting';
 import {donjonBare} from '../roads/donjonPass';
@@ -615,6 +615,7 @@ export function streetLanterns(g: Geography) {
 
 export function dressHouses(data: District, night: {value: number}) {
  const trim = new Parts();
+ const cafeStone = new Parts();
  const solid = new Parts(),
   slats = new Parts(),
   windows = new Parts(),
@@ -640,7 +641,10 @@ export function dressHouses(data: District, night: {value: number}) {
     color: number,
     batch = solid
    ) {
-    batch.add(new V(p[0] + nz * u + nx * d, p[1] + v, p[2] - nx * u + nz * d), new V(w, h, depth), color, angle);
+    const nearCafe = Math.hypot(p[0] + 121, p[2] + 151) < 36;
+    // Give the local cut limestone its own mineral finish instead of timber grain.
+    const finish = color === stone && nearCafe ? cafeStone : batch;
+    finish.add(new V(p[0] + nz * u + nx * d, p[1] + v, p[2] - nx * u + nz * d), new V(w, h, depth), color, angle);
    }
    for (const p of chart.windows) {
     const tint = random() > 0.55 ? 0x435865 : 0x293c46;
@@ -744,6 +748,13 @@ export function dressHouses(data: District, night: {value: number}) {
   louvers.visible = maximum || distance < (louvers.visible ? 190 : 171);
   frames.count = maximum || distance < (frames.count === full ? 100 : 90) ? full : coarse;
  };
- group.add(frames, windows.build('Casements', box, glass), lit.build('Evening windows', box, glow));
+ const limestone = new THREE.MeshStandardMaterial({roughness: 0.89});
+ limestone.onBeforeCompile = shader => patina(shader, 'cameraPosition-vViewPosition*mat3(viewMatrix)');
+ group.add(
+  frames,
+  cafeStone.build('Limestone trim near the café', box, limestone),
+  windows.build('Casements', box, glass),
+  lit.build('Evening windows', box, glow)
+ );
  return {group, updateTrim};
 }

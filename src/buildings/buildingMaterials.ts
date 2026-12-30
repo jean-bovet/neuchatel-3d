@@ -269,21 +269,24 @@ if(vBuilding.z< -1.5){
   coating=1.-masks.x*masks.w;
   diffuseColor.rgb=rgb;
 }
-// Local lime render around the café: granular aggregate in the plaster,
- // tonal repairs at wall scale and narrow rain streaks below the eaves.
-float cafeWallArea=1.-smoothstep(13.,23.,length(vCityPos.xz-vec2(-121.,-151.)));
+// Limewashed façades around the café and the houses below the stairs.
+float cafeWallArea=1.-smoothstep(26.,48.,length(vCityPos.xz-vec2(-121.,-151.)));
 if(cafeWallArea>0. && vBuilding.z>=-2. && abs(wallN.y)<.35){
  vec2 render=vec2(dot(vCityPos.xz,normalize(vec2(-wallN.z,wallN.x))),vCityPos.y);
- vec2 grains=render*39.;
- float grainDetail=1.-smoothstep(.28,1.15,max(fwidth(grains.x),fwidth(grains.y)));
- float pores=cityHash(floor(grains))-.5;
- float aggregate=cityHash(floor(render*13.+vec2(2.,7.)))-.5;
- float patches=sin(render.x*2.8+sin(render.y*2.1))*sin(render.y*3.9-render.x*.8);
- float streaks=pow(.5+.5*sin(render.x*17.+sin(render.x*7.3)),6.);
- float streakLength=.5+.5*sin(render.y*1.45+sin(render.x*8.));
- float mixAmount=cafeWallArea;
- diffuseColor.rgb*=mix(vec3(1.),vec3(1.035,1.005,.944),mixAmount);
- diffuseColor.rgb*=1.+mixAmount*(grainDetail*(.20*pores+.10*aggregate)+.065*patches-.066*streaks*streakLength);
+ vec2 footprint=fwidth(render);
+ float gritFade=1.-smoothstep(.015,.065,max(footprint.x,footprint.y));
+ float grain=reflectedCloud(render*48.)-.5;
+ float aggregate=reflectedCloud(render*14.)-.5;
+ float lime=reflectedCloud(render*2.3)-.5;
+ float repair=reflectedCloud(render*vec2(.78,.96))-.5;
+ float runoff=reflectedCloud(render*vec2(10.,.62));
+ float rain=smoothstep(.65,.9,runoff)*reflectedCloud(render*vec2(1.4,2.9));
+ float tint=reflectedCloud(floor(vCityPos.xz/6.)+3.);
+ if(vBuilding.z>=0.)tint=fract(vBuilding.z*19.31);
+ vec3 limeTint=mix(vec3(.952,.976,1.012),vec3(1.075,1.026,.921),tint);
+ float amount=cafeWallArea*coating;
+ diffuseColor.rgb*=mix(vec3(1.),limeTint,amount);
+ diffuseColor.rgb*=1.+amount*(gritFade*(.21*grain+.14*aggregate)+.19*lime+.115*repair-.13*rain);
 }
 vec2 turret=vCityPos.xz-vec2(-81.438,-177.983);
 if(dot(turret,turret)<1.40&&vCityPos.y>30.&&vCityPos.y<37.64){
@@ -382,16 +385,26 @@ if(vBuilding.z>=0.&&coverage>0.){
 }
 // Clay roofs near the café have small iron-rich tiles, with a paler
 // rounded lip and occasional weather-darkened pieces between the courses.
-float cafeRoofArea=1.-smoothstep(13.,23.,length(vCityPos.xz-vec2(-121.,-151.)));
+float cafeRoofArea=1.-smoothstep(26.,48.,length(vCityPos.xz-vec2(-121.,-151.)));
 if(vBuilding.z>=0. && cafeRoofArea>0.){
  float ceramic=cafeRoofArea*clay*pitch;
+ float slopeWear=reflectedCloud(vec2(dot(vCityPos,rowAxis)*.85,dot(vCityPos,slopeAxis)*.35));
+ float moss=cafeRoofArea*smoothstep(.65,.86,slopeWear)*pitch;
  float kiln=cityHash(floor(tile)+vec2(7.,21.));
  vec3 terracotta=mix(vec3(.155,.076,.045),vec3(.335,.185,.115),kiln);
  float rounded=1.-smoothstep(.58,.97,length(vec2((f.x-.5)*1.93,(f.y-.42)*1.35)));
  float rim=lip*(.45+.55*rounded);
  float freckle=(cityHash(floor(tile*17.))-.5)*(1.-smoothstep(.08,.28,max(aa.x,aa.y)));
  vec3 aged=terracotta*(1.+detail*(.17*rim-.19*min(joint,1.)+.12*freckle));
- diffuseColor.rgb=mix(diffuseColor.rgb,aged,ceramic*.53);
+ aged*=mix(vec3(1.),vec3(.73,.81,.65),moss*.24);
+ diffuseColor.rgb=mix(diffuseColor.rgb,aged,ceramic*.63);
+ // Low roofs and flashing show folded sheets rather than a clay pattern.
+ float metal=cafeRoofArea*(1.-clay)*(1.-smoothstep(.25,.69,pitch));
+ float strip=dot(vCityPos.xz,vec2(.733,.68))/.49;
+ float fold=1.-smoothstep(.016,.016+fwidth(strip),abs(fract(strip+.5)-.5));
+ float zincWash=reflectedCloud(vCityPos.xz*vec2(.39,1.09));
+ vec3 zincColor=vec3(.131,.148,.145)*(.89+.26*zincWash-.22*fold);
+ diffuseColor.rgb=mix(diffuseColor.rgb,zincColor,metal*.76);
 }
 if(vBuilding.z == -10.){
  vec2 sheet=vCityPos.xz+vec2(122.91,150.61);
@@ -467,7 +480,7 @@ export function createCityMaterial(roof: boolean, night: {value: number}): THREE
   side: THREE.DoubleSide
  });
  const oldTown = roof ? cityPhoto('/data/toits.webp') : null;
- material.customProgramCacheKey = () => `swiss-city-${roof ? 'roof' : 'wall'}-v2`;
+ material.customProgramCacheKey = () => `swiss-city-${roof ? 'roof' : 'wall'}-v3`;
  material.onBeforeCompile = shader => {
   shader.uniforms.uCityNight = night;
   if (roof) {
