@@ -2801,6 +2801,31 @@ eastwards from 103.56 m above the 429 m LN02 datum at the join. Both
 meshes use this local plane with an estimated 7 m half-width and a
 3 m taper. Its weight falls to zero 16 m east and west of the seam.
 
+### Rue des Messeillers at the north-west corner of the centre, 30 December 2026
+
+Service way 56214062 (© OpenStreetMap contributors, ODbL) runs for 29 m
+inside the 20 m band where the core fades out. Bilinear samples of
+[swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)
+© swisstopo, 2021, tile 2560-1205 at 2 m, give 218.10 m above the 429 m
+LN02 datum at local (−984, −994.7) and an approximate 5.4% fall
+eastwards. The ground takes this plane over an estimated 2.2 m
+half-width with a 2.5 m taper, as at Avenue des Alpes. Its weight falls
+to zero 16 m east and west of that point.
+
+### Walls beside Evole, Alpes and Rocher, 30 December 2026
+
+On ways 1426896587, 37884638, 153869147 and 34374795 (© OpenStreetMap
+contributors, ODbL) the 4 m ground spread a wall onto the carriageway,
+and the road rose over it, up to 1.2 m above its surveyed centre heights
+(swissALTI3D © swisstopo, 2019 and 2021, at 2 m). 157 centre heights
+within about 7 m of those axes are lowered by at most 1.25 m, the
+smallest change that keeps the ground at the edge of the carriageway
+within 0.28 m of the surveyed road. Heights within 6 m of another mapped
+way are unchanged, and so is the lower 55 m of 34374795, where the
+surveyed road stands above the straight line between its mapped points. The foot of each wall is therefore approximate, up to
+4 m behind its surveyed place. The author's own photographs show no
+footway on the hill side of Rue de l'Evole before its bridge.
+
 ### Station and hillside streets, 30 December 2026
 
 The local axes are from OpenStreetMap (© OpenStreetMap contributors, ODbL).
