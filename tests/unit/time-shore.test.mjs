@@ -6,6 +6,7 @@ import {createServer} from 'vite';
 import sharp from 'sharp';
 import {maps} from '../../src/history/maps/shore.ts';
 import {coastline, port} from '../../src/history/shore/coast.ts';
+import {network} from '../../src/history/streets/network.ts';
 
 const read = name => JSON.parse(readFileSync('public/data/' + name + '.json'));
 const g = read('geography');
@@ -189,6 +190,27 @@ for (const phone of [false, true])
   assert.ok(top(-32, 75) > 0);
   s.update(1946);
   const initial = pos.array.slice();
+  // Isolate the historic stadium link, including the steep bank at its bend.
+  const path = network(
+   {terrain: g.terrain, roads: g.roads.filter(way => way.id === 56129645)},
+   s.height,
+   s.formed,
+   phone,
+   {value: 1946},
+   s.ground
+  );
+  for (const [x, z] of [
+   [1150, -447],
+   [1174, -458],
+   [1222, -478],
+   [1242, -502],
+   [1210, -580]
+  ]) {
+   const clearance = top(x, z, [path]) - top(x, z, [land]);
+   assert.ok(Math.abs(clearance - 0.065) < 0.001, String([x, z, clearance]));
+  }
+  path.geometry.dispose();
+  path.material.dispose();
   for (const [x, z] of [
    [333, -113],
    [525, -115],

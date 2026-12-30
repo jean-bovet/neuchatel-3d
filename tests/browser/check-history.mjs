@@ -205,7 +205,10 @@ try {
    await atlas.locator('.map-nav button').last().click();
   }
   await atlas.locator('summary').click();
-  assert.ok((await atlas.locator('details a').count()) >= 5);
+  for (const name of ['Novum castellum', 'Merian', 'Berthoud', 'Bujard']) {
+   const link = atlas.locator('details a').filter({hasText: name});
+   assert.match(await link.getAttribute('href'), /^https:\/\//);
+  }
   await page.keyboard.press('Escape');
   await modal.waitFor({state: 'hidden'});
   await page.waitForSelector('.history-host', {state: 'detached'});

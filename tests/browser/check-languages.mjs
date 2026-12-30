@@ -179,7 +179,7 @@ try {
     await page.waitForSelector('#city-history .port1946 canvas');
     await page.click('#city-history .history-head > button');
     await links.locator('a[href="/whats-new.html"]').click();
-    const first = news.locator('li a:not([href^="/#history-"])').first();
+    const first = news.locator('li a:not([href^="/#history-"],[href^="/#year/"])').first();
     await first.waitFor();
     const view = (await first.getAttribute('href')).slice(2);
     await first.click();

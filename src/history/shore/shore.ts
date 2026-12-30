@@ -187,7 +187,7 @@ export function createShore(g: Geography, phone: boolean) {
   }
   for (const material of materials) material.dispose();
  }
- return {terrain, water, height, formed, update, dispose};
+ return {terrain, ground: geometry, water, height, formed, update, dispose};
 }
 
 function bank(distance: number, h: number) {

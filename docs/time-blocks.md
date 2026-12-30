@@ -33,7 +33,7 @@ The ≈ in the viewer marks an estimated scene even in a year with a dated photo
 - The [museum](https://www.mahn.ch/fr/le-musee-1) opened in 1884. The [City's illustrated account, p. 12](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/presse/Vivre_la_ville/imported/2011/VLV_20no_202.pdf#page=12) dates the dome to 1886–87 and the low wings to 1952 and 1953. Limit the central roof and compress the outer bays of survey 29CE5D1D along its long axis until those dates. Both wings grow together because their order is uncertain. Heights and junctions are illustrative.
 - See [the stations and football ground](history-venues.md) for the two Sablons predecessors, the 1924 expansion, the former stadium, its lighting and terraces, and the 2007 pitch.
 
-The optional colour key shows how surveyed buildings were dated. Turquoise marks documented years, gold marks periods or map evidence, and lavender marks inferred timing. Reconstructed structures outside the survey keep their original colours. The key describes timing evidence only. It cannot confirm the shape of a historical roof.
+The optional colour key shows how surveyed buildings and the [lost buildings](history-lost.md) were dated. Turquoise marks documented years, gold marks periods or map evidence, and lavender marks inferred timing. Separate venue and port batches keep their original colours. The key describes timing evidence only. It cannot confirm the shape of a historical roof.
 
 ## Neuchâtel in Baedeker, 1905
 
@@ -66,4 +66,4 @@ Intersect each rotated rectangle with the projected survey polygons from the age
 
 Seat the hipped wings at the supplied ground level at their centres. With no earlier identification, stagger their appearance from 1920–1938 (or later if the land forms later), reaching full height in 1946. Ease them down from 1946 to 2023, ending wing 21 by 1997 and landing sheds 22 and 23 by 1960 before the quay retreats. Construction and removal dates, uses and historical heights are unknown.
 
-The [Maladière reconstructions](history-lost.md) add ten volumes across time, including the Desor estate, riding hall, gasworks and former school. Their silhouettes and removal dates are estimates. Most other demolished structures remain absent.
+The [Maladière reconstructions](history-lost.md) add eleven volumes across time, including the Desor estate, riding hall, gasworks and former school. Their silhouettes and removal dates are estimates. Most other demolished structures remain absent.

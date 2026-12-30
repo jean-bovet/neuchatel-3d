@@ -22,7 +22,7 @@ export async function pastCity(g: Geography, phone: boolean, signal: AbortSignal
   group.clear();
  }
  try {
-  streets = await createStreets(g, shore.height, shore.formed, phone, signal);
+  streets = await createStreets(g, shore.height, shore.formed, phone, signal, undefined, shore.ground);
   blocks = await createBlocks(g, shore.height, shore.formed, phone, signal);
   signal.throwIfAborted();
   const parts = {

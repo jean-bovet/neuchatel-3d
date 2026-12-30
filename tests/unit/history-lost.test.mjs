@@ -3,6 +3,8 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import {lost} from '../../src/history/blocks/lost.ts';
+import {port} from '../../src/history/blocks/port.ts';
+import {timelines} from '../../src/history/blocks/timing.ts';
 import {coastline} from '../../src/history/shore/coast.ts';
 
 const {formed} = coastline(JSON.parse(readFileSync('public/data/geography.json')).water);
@@ -13,7 +15,9 @@ const roofs = lost(height, formed, true);
 test('lost walls and roofs use the same pivots, times and seams on a slope', () => {
  const shared = new Set();
  for (const geometry of [walls, roofs]) {
-  const {position, color, timeline, facadeKind} = geometry.attributes;
+  const {position, color, timeline, facadeKind, sourceLevel} = geometry.attributes;
+  assert.equal(sourceLevel.count, position.count);
+  assert.deepEqual(new Set(sourceLevel.array), new Set([1, 2, 3]));
   assert.equal(timeline.itemSize, 4);
   assert.equal(timeline.count, position.count);
   assert.equal(color.count, position.count);
@@ -32,7 +36,7 @@ test('lost walls and roofs use the same pivots, times and seams on a slope', () 
    assert.deepEqual(span, new THREE.Vector4().fromBufferAttribute(timeline, i - (i % 3)));
    const normal = new THREE.Vector3().fromBufferAttribute(geometry.attributes.normal, i);
    assert.ok(normal.length() > 0.99);
-   const seam = [...vertex, ...span].join(',');
+   const seam = [...vertex, ...span, sourceLevel.getX(i)].join(',');
    if (geometry === walls) shared.add(seam);
    else {
     assert.ok(normal.y > 0);
@@ -75,11 +79,72 @@ test('the estate precedes the hall, tank pairs give way to singles and the schoo
  const counts = [1816, 1817, 1850, 1859, 1905, 1914, 1918, 1928, 1930, 1946, 1967, 2010, 2023];
  assert.deepEqual(
   counts.map(y => active(y).length),
-  [0, 2, 2, 3, 7, 8, 8, 7, 4, 4, 1, 0, 0]
+  [0, 2, 3, 4, 9, 9, 9, 9, 6, 7, 1, 0, 0]
  );
- assert.deepEqual(active(1850), [Math.fround(height(923, -525)), Math.fround(height(937, -514))]);
+ assert.deepEqual(active(1850), [height(470, -48), height(923, -525), height(937, -514)].map(Math.fround));
  assert.deepEqual(active(2009), [Math.fround(height(1363, -851))]);
  for (const roof of [false, true]) {
   assert.equal(lost(height, () => 1946, roof).attributes.position.count, 0);
+ }
+});
+
+test('new phases have dry corners and clear concurrent roof projections in either playback direction', () => {
+ const {buildings, meshes} = JSON.parse(readFileSync('public/data/buildings-manifest.json'));
+ const dates = JSON.parse(readFileSync('public/data/time-blocks.json'));
+ const spans = timelines(buildings, dates, formed);
+ const bytes = readFileSync('public/data/buildings.bin');
+ const {offset, count} = meshes.roofs.positions;
+ const survey = new THREE.BufferAttribute(new Float32Array(bytes.buffer, bytes.byteOffset + offset, count), 3);
+ const {position, timeline, sourceLevel} = roofs.attributes;
+ const harbour = port(height, formed, true).attributes;
+ function triangle(p, i) {
+  return [0, 1, 2].map(j => new THREE.Vector2(p.getX(i + j), p.getZ(i + j)));
+ }
+ function separated(a, b) {
+  return a.some((point, i) => {
+   const edge = a[(i + 1) % 3].clone().sub(point);
+   const project = v => edge.cross(v.clone().sub(point));
+   return (
+    Math.max(...a.map(project)) <= Math.min(...b.map(project)) ||
+    Math.max(...b.map(project)) <= Math.min(...a.map(project))
+   );
+  });
+ }
+ for (const [x, z, first, end, level] of [
+  [27, 57, 1902, 1912, 3],
+  [470, -48, 1842, 1890, 3],
+  [500, -53, 1890, 1956, 2],
+  [1256, -725, 1918, 1967, 2],
+  [1227, -719, 1935, 1967, 2]
+ ]) {
+  const pivot = Math.fround(height(x, z));
+  const start = first - 1;
+  let seen = false;
+  for (let i = 0; i < position.count; i += 3) {
+   if (timeline.getX(i) !== pivot) continue;
+   seen = true;
+   assert.deepEqual([...timeline.array.slice(i * 4, i * 4 + 4)], [pivot, start, first, end]);
+   assert.equal(sourceLevel.getX(i), level);
+   const a = triangle(position, i);
+   for (const v of a) assert.ok(formed(v.x, v.y) <= start);
+   function clears(p, j, id) {
+    const b = triangle(p, j);
+    assert.ok(separated(a, b) || separated(b, a), `${x},${z} intersects ${id}`);
+   }
+   buildings.forEach(({id, bounds: b, meshes: {roofs: r}}, k) => {
+    if (spans[k][1] >= end || b[0] > x + 20 || b[3] < x - 20 || b[2] > z + 20 || b[5] < z - 20) return;
+    for (let j = r.firstVertex; j < r.firstVertex + r.vertexCount; j += 3) clears(survey, j, id);
+   });
+   for (const {position: p, timeline: t} of [roofs.attributes, harbour]) {
+    for (let j = 0; j < p.count; j += 3) {
+     const from = t.getY(j),
+      full = t.getZ(j);
+     if (p === position && t.getX(j) === pivot) continue;
+     if (from > full ? full >= end || from <= start : from >= end || (t.getW(j) && t.getW(j) <= start)) continue;
+     clears(p, j, t.getX(j));
+    }
+   }
+  }
+  assert.ok(seen);
  }
 });

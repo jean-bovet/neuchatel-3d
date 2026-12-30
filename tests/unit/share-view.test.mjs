@@ -1,6 +1,7 @@
 // Run with node --test tests/unit/share-view.test.mjs. No browser: the page
 // address is a stand-in.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createServer} from 'vite';
 
@@ -13,6 +14,15 @@ const server = await createServer({
  optimizeDeps: {noDiscovery: true}
 });
 const {viewLink, readView} = await server.ssrLoadModule('/src/app/shareView.ts').finally(() => server.close());
+
+test('historical news opens the specified year and camera', () => {
+ for (const {view} of JSON.parse(readFileSync('public/whats-new.json', 'utf8'))) {
+  if (!view.startsWith('year/')) continue;
+  const shot = readView('#' + view);
+  assert.ok(shot?.year, view);
+  assert.equal(new URL(viewLink(shot)).hash, '#' + view);
+ }
+});
 
 const view = {
  position: [265, 150, 370],

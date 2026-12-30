@@ -61,5 +61,9 @@ test('every entry has a short name in four languages', () => {
 
 test('every entry opens an existing view', () => {
  assert.ok(builtIn.includes('roofs') && builtIn.includes('panorama'));
- for (const {view, en} of entries) assert.ok(views.has(view), en + ' links to the unknown view ' + view);
+ // Dated camera links are parsed and round-tripped in share-view.test.mjs.
+ for (const {view, en} of entries) {
+  if (view.startsWith('year/')) continue;
+  assert.ok(views.has(view), en + ' links to the unknown view ' + view);
+ }
 });

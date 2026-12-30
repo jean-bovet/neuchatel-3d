@@ -3,6 +3,10 @@
 type Link = [number, number, number, ...[number, number][]];
 // Anchor way, first observation, end of transition, centreline.
 export const links: Link[] = [
+ // Coulon through today's pavement break at Beaux-Arts (1905 plan).
+ [27350417, 1905, 2023, [757, -313], [759, -305]],
+ // HIST 1946: lakeside walk and east passage at the old pitch.
+ [56129645, 1946, 2005, [1126, -437], [1247, -490], [1201, -603]],
  // Complete the Petites-Boucheries and Pont-Neuf approaches until the
  // diversion. Join the lower faubourg across the later civic junction.
  [31131506, 1776, 1843, [-21, -202], [-4, -211]],

@@ -58,7 +58,8 @@ export function network(
  height: Field,
  formed: Field,
  phone: boolean,
- year: THREE.IUniform<number>
+ year: THREE.IUniform<number>,
+ ground?: THREE.BufferGeometry
 ) {
  const positions: number[] = [],
   timing: number[] = [],
@@ -155,7 +156,58 @@ export function network(
    draw({kind: 'footway', width: 6, points: [port([u, v]), port([a, b])]}, from, 1865);
  }
  for (const [id, from, until, ...points] of links) {
-  if (ids.has(id)) draw({kind: 'residential', points}, from, until);
+  if (!ids.has(id)) continue;
+  // At the stadium the survey falls several metres across the width of the
+  // path. Clip the two strips to the rendered triangles on this stable bank.
+  if (ground && id === 56129645) {
+   for (let i = 1; i < points.length; i++) {
+    const [x, z] = points[i - 1],
+     [u, v] = points[i];
+    const len = Math.hypot(u - x, v - z),
+     c = (u - x) / len,
+     s = (v - z) / len;
+    const pos = ground.getAttribute('position'),
+     index = ground.index!;
+    const half = widths.residential / 2;
+    for (let j = 0; j < index.count; j += 3) {
+     const a = index.getX(j);
+     if (Math.abs(pos.getX(a) - x) > len + 34 || Math.abs(pos.getZ(a) - z) > len + 34) continue;
+     // Local x is chainage and z is signed distance from the centreline.
+     let polygon = [a, index.getX(j + 1), index.getX(j + 2)].map(k => {
+      const dx = pos.getX(k) - x,
+       dz = pos.getZ(k) - z;
+      return new THREE.Vector3(dx * c + dz * s, pos.getY(k), dz * c - dx * s);
+     });
+     for (const [axis, sign, limit] of [
+      ['x', -1, i === 1 ? 0 : half],
+      ['x', 1, len],
+      ['z', -1, half],
+      ['z', 1, half]
+     ] as const) {
+      if (!polygon.length) break;
+      const clipped: THREE.Vector3[] = [];
+      let p = polygon.at(-1)!;
+      for (const q of polygon) {
+       const b = sign * p[axis] - limit,
+        d = sign * q[axis] - limit;
+       if (b > 0 !== d > 0) clipped.push(p.clone().lerp(q, b / (b - d)));
+       if (d <= 0) clipped.push(q);
+       p = q;
+      }
+      polygon = clipped;
+     }
+     if (polygon.length < 3) continue;
+     const first = positions.length / 3;
+     for (const p of polygon) {
+      positions.push(x + p.x * c - p.z * s, p.y + 0.065, z + p.x * s + p.z * c);
+      timing.push(formed(positions.at(-3)!, positions.at(-1)!), -until);
+      openings.push(from - 1775);
+      surface.push(p.z, p.x, half, 0);
+     }
+     for (let k = 2; k < polygon.length; k++) indices.push(first, first + k - 1, first + k);
+    }
+   }
+  } else draw({kind: 'residential', points}, from, until);
  }
  for (const way of g.railFeatures ?? []) draw({...way, kind: 'rail'});
  for (const [width, ...points] of roads) draw({kind: 'archive', width, points: points.map(port)});
