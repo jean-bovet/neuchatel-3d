@@ -12,7 +12,7 @@ export function sunToggle(timeInput: HTMLInputElement) {
  const sunOpen = () => sunButton.getAttribute('aria-expanded') === 'true';
  const closeSun = () => sunButton.setAttribute('aria-expanded', 'false');
  sunButton.onclick = () => {
-  document.querySelector('#history-toggle')?.setAttribute('aria-expanded', 'false');
+  document.querySelector<HTMLButtonElement>('#history-toggle[aria-expanded=true]')?.click();
   sunButton.setAttribute('aria-expanded', String(!sunOpen()));
  };
  document.addEventListener('pointerdown', e => {
