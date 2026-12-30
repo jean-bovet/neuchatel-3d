@@ -107,6 +107,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   '© collaboratori di OpenStreetMap'
  ],
  'Sky: Poly Haven': ['Ciel : Poly Haven', 'Himmel: Poly Haven', 'Cielo: Poly Haven'],
+ Guide: ['Guide', 'Stadtführer', 'Guida'],
  'Data credits': ['Crédits', 'Quellen', 'Crediti'],
  'Source code': ['Code source', 'Quellcode', 'Codice sorgente'],
  'Data & credits': ['Données et crédits', 'Daten und Quellen', 'Dati e crediti'],
