@@ -182,7 +182,8 @@ export function terreaux(g: Geography) {
   -62,
   -534,
   388,
-  380,
+  // End at z = −182, where the Hôtel-de-Ville sheet takes over at the zebra.
+  352,
   [26202777, 26202778, 31130852, 35681660, 46734952, 46734953, 839313330],
   // Draw the Oratoire footway under the apron rather than through the zebra.
   [129994885, 1149092671, 1149092672, 1149092673, 1149101058, 1149417968, 1314736917, 1539025063],
