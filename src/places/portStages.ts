@@ -28,6 +28,15 @@ export function portStage(k: Kit, index: number, length: number) {
  k.box([0.66, 4, -1.49], [0.14, 0.87, 1.19], 0x155277);
  for (let j = 0; j <= index; j++) k.box([0.66, 4, -1.49 + (j - index / 2) * 0.22], [0.16, 0.52, 0.115], cream);
  k.fine(local => {
+  // Third pier waiting area. Estimated runs between the piles, well
+  // inland of the steamer gangway at 33 m and outside the cleats.
+  if (index === 2)
+   for (const z of [-1.68, 1.68])
+    for (const start of [11, 18]) {
+     const grey = 0x879498;
+     for (const y of [0.77, 1.76]) local.box([start + 2, y, z], [4.05, 0.064, 0.065], grey);
+     for (let j = 0; j <= 20; j++) local.box([start + j / 5, 1.22, z], [0.045, 1.06, 0.045], grey);
+    }
   for (let j = 0; j < 29; j++) {
    const t = (j + 0.5) / 29;
    local.add(new T.BoxGeometry(0.051, 0.021, 2.87).rotateZ(angle), [run * t, 1.95 - rise * t, 0], cream);

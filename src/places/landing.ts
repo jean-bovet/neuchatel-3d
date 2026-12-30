@@ -152,6 +152,15 @@ export function landing(k: Kit) {
     }
    }
   });
+ // Town face of B69BA9AE. Reduce the painted lake scene to two colour bands.
+ front(k, [348.717, -59.067], [361.268, -67.365], L => {
+  k.box([L / 2, 2.54, 0.04], [L, 1.42, 0.1], 0x467497);
+  k.box([L / 2, 4.17, 0.04], [L, 1.84, 0.1], ivory);
+  for (const x of [0.5, 6]) {
+   k.post([x, 5.43, 0.16], 0.052, 0.04, 7.1, iron, 6);
+   k.box([x + 0.4, 7.65, 0.16], [0.8, 2.4, 0.04], x < 1 ? 0x305374 : ivory);
+  }
+ });
  for (const [a, b, c, d] of [
   [359.2, -56.9, 347.7, -49.3],
   [364.7, -62.1, 358.5, -58],

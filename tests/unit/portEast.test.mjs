@@ -3,6 +3,31 @@ import test from 'node:test';
 import {DoubleSide, Group, Mesh, MeshBasicMaterial, Raycaster, Vector3} from 'three';
 import {createServer} from 'vite';
 
+test('passenger guards flank the waiting area and leave the steamer gangway open', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
+  const {portStage} = await server.ssrLoadModule('/src/places/portStages.ts');
+  const kit = new Kit({});
+  portStage(kit, 2, Math.hypot(27.5, 41.6) - 10.57);
+  const mesh = new Mesh(kit.close.batches.solid.build(), new MeshBasicMaterial({side: DoubleSide}));
+  const hits = (x, side) => new Raycaster(new Vector3(x, 1.3, 0), new Vector3(0, 0, side)).intersectObject(mesh);
+  for (const side of [-1, 1]) {
+   for (const x of [12, 20]) {
+    const distance = hits(x, side)[0].distance;
+    assert.ok(distance > 1.55 && distance < 1.75);
+   }
+   for (let x = 32; x <= 34; x += 0.1) assert.equal(hits(x, side).length, 0);
+  }
+ } finally {
+  await server.close();
+ }
+});
+
 test('both quay rows keep separate, upright crowns at both leaf detail levels', async () => {
  const server = await createServer({
   configFile: false,
