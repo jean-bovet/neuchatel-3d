@@ -86,7 +86,7 @@ After building, `scripts/record-flight.mjs` records a fixed flight: along the qu
 node scripts/record-flight.mjs --watch
 node scripts/record-flight.mjs --out ~/Movies/neuchatel.mp4
 node scripts/record-flight.mjs --out ~/Movies/neuchatel-tall.mp4 --size 1080x1920
-node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --eye 265,150,370 --target 15,15,-15 --fov 46 --hour 15.5 --date 2026-06-21
+node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --eye 300,188,442 --target -15,5,-75 --fov 40 --hour 15.5 --date 2026-06-21
 ```
 
 `--watch` plays the flight in a browser window at its real speed, to judge the route before recording. The last command renders the link preview image, and `--place chateau` renders one of the viewer's own places instead. Each frame carries the data credits, and the video ends on a card with the full source statement.

@@ -4,7 +4,7 @@ Explore the waterfront and old town of Neuchâtel, Switzerland, in your browser.
 
 **[neuchatel-3d.ch](https://neuchatel-3d.ch/)**
 
-[![Neuchâtel seen from above the lake: the quays, the old town and the Château](docs/neuchatel.jpg)](https://neuchatel-3d.ch/#v1/265,150,370,15,15,-15,46,15.5,2026-06-21,clear)
+[![Neuchâtel seen from above the lake: the quays, the old town and the Château](docs/neuchatel.jpg)](https://neuchatel-3d.ch/)
 
 © swisstopo · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Regional elevation sources](public/data/REGIONAL_CREDITS.txt) · Skies by [Poly Haven](public/assets/README.md)
 
