@@ -4,6 +4,8 @@ import test from 'node:test';
 import {
  address,
  languages,
+ largePicture,
+ largeSize,
  nameOf,
  pages,
  pictureSize,
@@ -51,10 +53,26 @@ test('every view exists, with its picture', () => {
  assert.deepEqual(builtIn, ['lake', 'roofs', 'chateau', 'collegiale', 'port']);
  for (const place of places) {
   assert.equal(views.get(place.id)?.length, 3, place.id + ' has no target');
-  const data = readFileSync(`public/places/${place.id}.webp`);
-  // Lossy WebP: the size is in the first frame header.
-  assert.equal(data.toString('latin1', 12, 16), 'VP8 ');
-  assert.deepEqual([data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff], pictureSize(place.id));
+  // The small picture of Places and the list, and the one twice its size of the place's own page.
+  for (const [path, size] of [
+   [`/places/${place.id}.webp`, pictureSize(place.id)],
+   [largePicture(place.id), largeSize(place.id)]
+  ]) {
+   const data = readFileSync('public' + path);
+   // Lossy WebP. A small one has its size in the first frame header. A large one, written by the
+   // browser, starts with a header that carries the size and is followed by a colour profile.
+   const kind = data.toString('latin1', 12, 16);
+   assert.equal(kind, path.includes('/large/') ? 'VP8X' : 'VP8 ', path);
+   assert.deepEqual(
+    kind === 'VP8X'
+     ? [1 + data.readUIntLE(24, 3), 1 + data.readUIntLE(27, 3)]
+     : [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff],
+    size,
+    path
+   );
+   // No transparency and no animation: flags 0x10 and 0x02 of the extended header.
+   if (kind === 'VP8X') assert.equal(data[20] & 0x12, 0, path);
+  }
  }
 });
 
@@ -157,11 +175,16 @@ test('a place page has its picture, one button to the view and structured data',
   for (const place of places) {
    const page = html(lang, place),
     name = nameOf(place, lang),
-    [width, height] = pictureSize(place.id);
+    [width, height] = largeSize(place.id),
+    large = largePicture(place.id);
    assert.ok(page.includes(`<title>${name} ${ui[lang].in3d} · Neuchâtel 3D</title>`));
    assert.ok(page.includes(`<h1>${name}</h1>`));
+   assert.ok(page.includes(`<img src="${large}" width="${width}" height="${height}" alt="${place.alt[lang]}">`));
+   // The link preview is the same picture, with its size.
    assert.ok(
-    page.includes(`<img src="/places/${place.id}.webp" width="${width}" height="${height}" alt="${place.alt[lang]}">`)
+    page.includes(
+     `<meta property="og:image" content="${site + large}"><meta property="og:image:width" content="${width}"><meta property="og:image:height" content="${height}">`
+    )
    );
    assert.deepEqual(attribute(page, /<a class="b" href="([^"]+)">/g), ['/#' + place.id]);
    assert.ok(page.includes(`>${ui[lang].open}</a>`));
@@ -175,7 +198,7 @@ test('a place page has its picture, one button to the view and structured data',
    assert.equal(attraction.name, name);
    assert.equal(attraction.description, place.lead[lang]);
    assert.equal(attraction.url, site + address(lang, place));
-   assert.equal(attraction.image, `${site}/places/${place.id}.webp`);
+   assert.equal(attraction.image, site + large);
    // The waterfront has no single map point: its view looks at the castle hill.
    if (place.id === 'lake') assert.equal(attraction.geo, undefined);
    else assert.deepEqual([attraction.geo.latitude, attraction.geo.longitude], position(place.id));

@@ -15,6 +15,7 @@ import {short, shots} from './film-shots.mjs';
 //   node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --eye 265,150,370 --target 15,15,-15 --fov 46 --hour 15.5 --date 2026-06-21
 //   node scripts/record-flight.mjs --still docs/chateau.jpg --size 960x600 --place chateau
 //   node scripts/record-flight.mjs --still view.jpg --eye 437,50,-313 --target 402,8,-358 --fov 56
+//   node scripts/record-flight.mjs --still public/places/large/chateau.webp --size 960x720 --place chateau --hour 14 --date 2026-06-21 --quality 0.78
 //   node scripts/record-flight.mjs --sheet /tmp/flight --size 640x360
 //   node scripts/record-flight.mjs --reel --out ~/Movies/neuchatel-reel.mp4
 //   node scripts/record-flight.mjs --watch
@@ -359,6 +360,11 @@ try {
     async ({progress, card, intro, name, label, type, settle, regional, step, hour, quality, place, view}) => {
      const pause = ms => new Promise(done => setTimeout(done, ms));
      if (place) {
+      if (hour != null) {
+       const time = document.querySelector('#time');
+       time.value = String(hour);
+       time.dispatchEvent(new Event('input', {bubbles: true}));
+      }
       // Let the viewer fly to its own view of the place and come to rest.
       neuchatel.goTo(place);
       for (let i = 0; i < 40; i++) {
@@ -397,11 +403,11 @@ try {
     await capture(at, {
      settle: view ? 14 : 8,
      intro: reel ? 1 : 0,
-     quality: 0.86,
+     quality: +option('quality', 0.86),
      place,
      view,
      hour: stillHour ? +stillHour : undefined,
-     type: /\.png$/.test(still) ? 'image/png' : 'image/jpeg'
+     type: 'image/' + (still.match(/\.(png|webp)$/)?.[1] ?? 'jpeg')
     }),
     'base64'
    );
