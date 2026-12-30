@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {periods} from '../../src/history/blocks/periods.ts';
 import {timelines} from '../../src/history/blocks/timing.ts';
+import {coastline} from '../../src/history/shore/coast.ts';
 
 const read = name => JSON.parse(readFileSync('public/data/' + name + '.json'));
 const {buildings} = read('buildings-manifest');
@@ -75,4 +76,38 @@ test('confidence follows supports even before their parent and leaves timings un
   assert.equal(levels[i], confidence[j]);
   assert.deepEqual(times[i].slice(1), spans[j].slice(1));
  });
+});
+
+test('inventory sites follow the actual shore and keep replacements separate from predecessors', () => {
+ const {formed} = coastline(read('geography').water);
+ const levels = [];
+ const actual = timelines(roofs, dates, formed, levels);
+ const site = key => {
+  const i = index(key);
+  assert.ok(i >= 0, key);
+  return [...actual[i].slice(1), levels[i]];
+ };
+ assert.deepEqual(site('5553B41E'), [1719, 1720, 1]);
+ assert.deepEqual(site('88F6E65A'), [1855, 1856, 1]);
+ assert.deepEqual(site('BC66B244'), [1898, 1905, 1]);
+ assert.deepEqual(site('F528C715'), [1904, 1905, 1]);
+ for (const key of ['2CFCB142', 'DF068DD9']) assert.deepEqual(site(key), [1900, 1905, 1]);
+ assert.deepEqual(site('A1974A12'), [1885, 1886, 2]);
+ assert.deepEqual(site('093E6F91'), [1957, 1959, 1]);
+ const composite = roofs.findIndex(b => b.id === 'ID_');
+ assert.equal(roofs[composite].meshes.walls.vertexCount, 183);
+ assert.equal(roofs[composite].meshes.roofs.vertexCount, 339);
+ assert.equal(levels[composite], 0);
+ for (const key of ['093E6F91', '28218C26', 'E9E4A5C1']) assert.ok(actual[composite][1] >= site(key)[1]);
+ assert.deepEqual(site('196428F6'), [1859, 1871, 1]);
+ assert.deepEqual(site('9C41C291'), [1930, 1931, 1]);
+ assert.deepEqual(site('3330D657'), [1971, 1976, 0]);
+ for (const key of ['70890BBB', '3B747521', '48ACCF85', '491B8AF8', 'A33A6F6D', '72E65E2A', 'ED34B382', '35BBB7B0']) {
+  const [start, end, level] = site(key);
+  assert.ok(start >= 1889 && start <= 1894 && end === 1905 && level === 1, key);
+ }
+ const corner = roofs[index('2CFCB142')];
+ assert.deepEqual(timelines([corner], [1970], dry)[0].slice(1), [1969, 1970]);
+ assert.deepEqual(timelines([corner], [0], () => 1910, levels)[0].slice(1), [1910, 1911]);
+ assert.deepEqual(levels, [0]);
 });
