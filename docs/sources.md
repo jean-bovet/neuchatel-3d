@@ -2815,6 +2815,35 @@ outer edge. These transverse sections, the station ramp mouth at the kerb
 and the Charles-Knapp stair setback are estimates. The rail decks and
 underpass levels retain their existing geometry.
 
+On Chemin des Pavés (34373845) the same 2 m tile 2560-1205 puts the east
+bank 0.8 to 2.0 m above the carriageway, 4 m from the axis, from 386 to
+421 m along the way, near local (−344, −796). SWISSIMAGE 2023 (© swisstopo)
+shows no footway on that side under the trees. The east footway is left
+out over this length. Both ends are estimates.
+
+On Rue Charles-Knapp (1023642656) the five mapped nodes held the road up to
+1.1 m above tile 2561-1205 at the bend near local (159, −922). Three more
+heights on the same axis, 66, 96 and 110 m along the way, follow bilinear
+samples of the 2 m tile: 117.57, 114.25 and 113.87 m above the 429 m datum.
+The carriageway is now at most 0.35 m above the survey there, lift included.
+
+At the Serre and Rousseau corner the surveyed walls of the building
+between local x 377 and 397 (swissBUILDINGS3D, © swisstopo) start at
+27.11 m, the level of the service lane 1458273908. Seven 4 m grid heights
+at x 382 to 394, z −482 and −478, now hold 26.5 to 27.1 m, so the ground
+meets the drawn façade level with the lane. The 0.5 m swissALTI3D 2021
+tile 2561-1204 shows a terrace near 29.85 m, 2 to 3 m wide, in front of
+that wall, above a bank or wall 2.8 to 3.4 m high near z −477. The 4 m
+grid cannot hold it without covering the drawn ground floor or the lane:
+the flat foot is an approximation.
+
+North of Rue des Sablons (24960004, 113470164, 113470163) the 0.5 m tile
+2561-1205 is level with the street out to about 5 m from the axis, then
+rises 2 to 5 m to the railway within 1 m. Five grid heights inside the
+drawn walk, at (82, −538), (90, −542), (98, −546), (114, −554) and
+(190, −594), come down 0.15 to 0.74 m to that level. The wall itself is
+not drawn: the grid still spreads the bank over the 4 m behind the walk.
+
 ### Stairs and lanes above the centre, 29 December 2026
 
 Recorbe, Gratte-Semelle, Pierre-qui-Roule, Saint-Jean, Sorcière, Immobilière,
