@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {defineConfig, parseAst} from 'vite';
@@ -76,6 +77,49 @@ export default defineConfig({
    }
   },
   {
+   // No viewer path starts a WebXR session. Pin the entire module so both
+   // the manager inventory and its renderer call sites must be re-audited.
+   name: 'unused-three-xr',
+   apply: 'build',
+   enforce: 'pre',
+   buildEnd(error) {
+    if (!error && !Array.from(this.getModuleIds()).some(id => id.endsWith('/three/build/three.module.js')))
+     throw Error('Three XR audit could not find three.module.js. Repeat the audit.');
+   },
+   transform(source, id) {
+    if (!id.endsWith('/three/build/three.module.js')) return;
+    const {version} = JSON.parse(readFileSync(join(dirname(id), '../package.json'), 'utf8'));
+    if (version !== '0.182.0') throw Error(`Three XR audit requires 0.182.0, found ${version}. Repeat the audit.`);
+    const digest = createHash('sha256').update(source.replaceAll('\r\n', '\n')).digest('hex');
+    if (digest !== 'd835eab0b3bca3fdfd51e2ce7d06911f4a089b08db73cc3cd70fe5e3005a623f')
+     throw Error('Three XR manager or renderer source changed. Repeat the audit.');
+    const manager = parseAst(source).body.find(
+     node => node.type === 'ClassDeclaration' && node.id.name === 'WebXRManager'
+    );
+    // Keep all three inactive cameras. Their UUIDs consume random numbers
+    // before GTAO seeds its noise texture, even without an XR session.
+    return (
+     source.slice(0, manager.body.start) +
+     `{
+     constructor() {
+      super();
+      new PerspectiveCamera();
+      new PerspectiveCamera();
+      const camera = new ArrayCamera();
+      this.getCamera = () => camera;
+     }
+     cameraAutoUpdate = true;
+     enabled = false;
+     isPresenting = false;
+     getEnvironmentBlendMode() {}
+     setAnimationLoop() {}
+     dispose() {}
+    }` +
+     source.slice(manager.end)
+    );
+   }
+  },
+  {
    // Keep the survey and paint table readable in development. In the bundle
    // store hundredths in base 36, preserving each row's optional columns.
    name: 'compact-crossings',
@@ -117,6 +161,42 @@ export default defineConfig({
       return {id,...(areas[index] ? {area:areas[index]} : {}),name,eye:[+x,+y,+z],target:[+a,+b,+c],
        fov:+fov,hour:+hour,...(stage ? {stage:+stage} : {})}
      })`;
+   }
+  },
+  {
+   // Pack literal translations by language after Vite strips the types.
+   // Leave the imported neighbourhood messages and lookup logic in place.
+   name: 'compact-messages',
+   apply: 'build',
+   enforce: 'post',
+   transform(source, id) {
+    if (!id.endsWith('/src/app/locale.ts')) return;
+    const table = parseAst(source)
+     .body.flatMap(node => node.declaration?.declarations ?? [])
+     .find(node => node.id.name === 'messages')?.init;
+    const [spread, ...entries] = table?.properties ?? [];
+    if (spread?.type !== 'SpreadElement' || !entries.length) throw Error('Unexpected messages table');
+    const rows = entries.map(entry => {
+     const key = entry.key?.type === 'Identifier' ? entry.key.name : entry.key?.value;
+     const row = [key, ...(entry.value?.elements ?? []).map(item => item?.value)];
+     if (
+      entry.computed ||
+      key === '__proto__' ||
+      row.length !== 4 ||
+      row.some(value => typeof value !== 'string' || value.includes('|'))
+     )
+      throw Error('Cannot pack message exactly: ' + key);
+     return row;
+    });
+    const columns = rows[0].map((_, i) => rows.map(row => row[i]).join('|'));
+    return (
+     source.slice(0, entries[0].start) +
+     `...(() => {
+      const [keys, fr, de, it] = ${JSON.stringify(columns)}.map(column => column.split('|'));
+      return Object.fromEntries(keys.map((key,i) => [key,[fr[i],de[i],it[i]]]));
+     })()` +
+     source.slice(entries.at(-1).end)
+    );
    }
   },
   {
