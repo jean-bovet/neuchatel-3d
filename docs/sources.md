@@ -1133,7 +1133,7 @@ The [Banque Cantonale at Place Pury](http://127.0.0.1:5173/#bcn) follows the swi
 `scripts/place-pages.json`. A text makes two kinds of statement only. What the model shows and from which data
 is taken from this file, the [place notes](places) and the place's code. What is said about the real place comes
 from the public pages below, read on 29 December 2026 and checked again in a text audit on 30 December 2026.
-The entries draw on the historical sources below. The pictures are renders of the model, from `public/places`,
+The entries draw on the historical sources below. The pictures are renders of the model, from `public/places` and `public/places/large`,
 described in LICENSES.md. For municipal text, see the city's [rights notice](https://www.neuchatelville.ch/mentions-legales-et-protection-des-donnees):
 the city reserves reproduction, so the texts state facts in our own words and order, and a sentence that follows
 a city page closely is rewritten. The Historical Dictionary of Switzerland publishes its texts under CC BY-SA.
