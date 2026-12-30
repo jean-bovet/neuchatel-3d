@@ -10,6 +10,7 @@ const builtIn = [...source.matchAll(/(?:^\s*|[{,]\s*)(\w+):\s*\{\s*position:\s*\
 const views = new Set([
  ...read('src/stages.json').map(place => place.id),
  ...builtIn,
+ 'pury360',
  'lesparcs',
  'lesvalangines',
  'flight'

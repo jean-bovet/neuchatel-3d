@@ -1,6 +1,7 @@
 .era-transition{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #history-preparing:empty{display:none}
-#history-preparing{position:fixed;z-index:4;top:38%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 18px;background:#10272df5;border:1px solid #eed4a350;border-radius:24px;box-shadow:0 4px 18px #07161955;color:#fff4da;font:500 15px/1.35 system-ui;pointer-events:none}
+#history-preparing{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin-left:-6px;color:#fff4da;font:500 15px/1.35 system-ui}
+#history-preparing:not(:empty)+.year-strip{display:none}
 #history-preparing::before{content:'';width:15px;height:15px;border-radius:50%;border:2px solid #eed4a355;border-top-color:#eed4a3;animation:history-spin .85s linear infinite}
 @keyframes history-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#history-preparing::before{animation:none}}
@@ -20,8 +21,6 @@
  .controls #browse-places,.controls #sun-toggle,#history-toggle{padding:0 9px}
 }
 @media(max-width:455px){
- .controls:has(#look-around:not([hidden])) #sun-toggle span,
- .controls:has(#look-around:not([hidden])) #history-toggle b{display:none}
  .controls #sun-toggle{min-width:46px;justify-content:center}
 }
 @media(max-width:389px){

@@ -12,12 +12,15 @@ import {short, shots} from './film-shots.mjs';
 //
 //   node scripts/record-flight.mjs --out ~/Movies/neuchatel.mp4
 //   node scripts/record-flight.mjs --out ~/Movies/neuchatel-tall.mp4 --size 1080x1920
-//   node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --eye 265,150,370 --target 15,15,-15 --fov 46 --hour 15.5 --date 2026-06-21
+//   node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --eye 300,188,442 --target -15,5,-75 --fov 40 --hour 15.5 --date 2026-06-21
 //   node scripts/record-flight.mjs --still docs/chateau.jpg --size 960x600 --place chateau
 //   node scripts/record-flight.mjs --still view.jpg --eye 437,50,-313 --target 402,8,-358 --fov 56
 //   node scripts/record-flight.mjs --sheet /tmp/flight --size 640x360
 //   node scripts/record-flight.mjs --reel --out ~/Movies/neuchatel-reel.mp4
 //   node scripts/record-flight.mjs --watch
+//
+// A still of a place is drawn at the hour the viewer gives that place, or at
+// --hour when it is given.
 //
 // --watch opens a browser window and plays the flight over and over at its
 // real speed, to judge the route before recording. Close the window to stop.
@@ -359,8 +362,17 @@ try {
     async ({progress, card, intro, name, label, type, settle, regional, step, hour, quality, place, view}) => {
      const pause = ms => new Promise(done => setTimeout(done, ms));
      if (place) {
-      // Let the viewer fly to its own view of the place and come to rest.
-      neuchatel.goTo(place);
+      // Open the place by its address, as a visitor does: the viewer sets the
+      // place's own hour, flies to its view and comes to rest.
+      const known = [...document.querySelector('#landmark').options].map(o => o.value).filter(Boolean);
+      if (!known.includes(place)) throw new Error(`No place "${place}". Choose one of: ${known.join(', ')}`);
+      location.hash = place;
+      await pause(80);
+      if (hour !== undefined) {
+       const time = document.querySelector('#time');
+       time.value = String(hour);
+       time.dispatchEvent(new Event('input', {bubbles: true}));
+      }
       for (let i = 0; i < 40; i++) {
        flight.draw(100);
        await pause(80);
