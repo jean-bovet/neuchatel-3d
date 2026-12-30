@@ -2746,6 +2746,15 @@ Its taper and the Orangerie path limit are visual fits to the model.
 Léopold-Robert retains the model’s two-metre walk. These fits leave the
 shoreline, quay levels and terrain grid unchanged.
 
+A second pass on 37299405 adjusts seven dry grid points along the inland
+edge of the ramp using the same tile and datum. The fit uses the section
+from (301, −36.81) to (327, −54.52) and the smoothed core profile from
+`fit-road-grades.py`. At x = 322 m the bank moves down 25 cm and the
+crest up 20 cm to preserve the interpolated bench height at (320.9, −55.6).
+The other bench supports stay fixed. The wall position remains approximate.
+The first mapped segment uses at most 1.1 m between sections to follow
+the diagonal bank. The water mask and boarding platforms are unchanged.
+
 ### Bercles and the streets above the old town
 
 Heights along Rue and Escalier des Bercles, Râteau, Neubourg and Fausses-Brayes

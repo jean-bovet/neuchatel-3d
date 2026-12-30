@@ -228,11 +228,11 @@ also extend beyond the extract.
 - [x] Quai Louis-Perrier · 2000 Neuchâtel · 11 mapped · Matched the bridge and cleared the asphalt on the western approach. The way from the Évole steps now runs through the open drive of the old brewery ([note](../places/perrierPass.md), #132).
 - [ ] Quai Léopold-Robert · 2000 Neuchâtel · 3 mapped · Reviewed the asphalt footways and resampled the two-metre walk on 373752986 to clear the ground near the east end. Check the side slope by the trees and both end connections.
 - [x] Quai Max-Petitpierre · 2000 Neuchâtel · 8 mapped · Levelled both carriageways west of the centre.
-- [ ] Quai Ostervald · 2000 Neuchâtel · 1 mapped · Fitted the paved slope and beach from the Beau-Rivage to the Utopie entrance (1125608208). Reviewed the east walks mapped as Osterwald. Verify the change of level by the steps and the green patches on the upper slab.
+- [ ] Quai Ostervald · 2000 Neuchâtel · 1 mapped · Fitted the paved slope and beach from the Beau-Rivage to the Utopie entrance (1125608208). The apparent green patches on the east slab are foreground leaves. Verify where steps 1125608203 meet the upper and lower walks and whether the wall opens at (320, 47).
 - [ ] Quai Philippe-Godet · 2000 Neuchâtel · 12 mapped · Checked the lane by the tracks and matched 51622182 to the fixed tram-side sheet. Check the city-side footway, paint and deck elevation at the change in width and follow the waterfront to the far junction.
 - [x] Quai Philippe-Suchard · 2000 Neuchâtel · 2 mapped · Followed the survey on the western end as well, and levelled the hump on the main road beside it. 4 m are still just over 0.5 m off.
 - [x] Quai Robert-Comtesse · 2000 Neuchâtel · 3 mapped · Followed the survey on the eastern street. Looked at the whole quay, within 0.4 m of the survey. The first 40 m lie in the centre and join it without a step.
-- [ ] Quai du Port · 2000 Neuchâtel · 3 mapped · Fitted asphalt ways 37299405 and 113470165 above the bank where four-metre terrain probes reached 35.4% and 68%. Check the steep inland edge at (312, −44), lower platform gap, kiosk end and surface of 1125608205.
+- [ ] Quai du Port · 2000 Neuchâtel · 3 mapped · Fitted the inland bank under ramp 37299405 and kept the lower lane on 113470165. Check the retaining edge, measure the boarding platform gap beside the kiosk at (395, −91) and confirm the finish on 1125608205.
 - [ ] Rosemont · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route Louis-Perrenoud · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Route de Boudevilliers · 2042 Valangin · 5 mapped · Outside the model. Nothing to check.
