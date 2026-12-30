@@ -3,6 +3,7 @@ import type {Geography} from '../data/geography';
 import {type Kit, type P, type XY, iron, glass} from './shared/kit';
 import {front} from './shared/craft';
 import {registerLamp} from '../rendering/cityLight';
+import {treeRandom} from '../ground/planting';
 
 // Quays of the port, read from SWISSIMAGE (2023) in the viewer's LV95
 // frame. The lane beside the water lies three metres below the street. The
@@ -252,8 +253,14 @@ const cabins = (k: Kit, a: XY, b: XY, n: number, z: number) =>
 
 /** Two rows of young poplars above the wall. Planted with the city's trees, so they follow the seasons. */
 export function quayPoplars(k: Kit) {
- // The shared trees have no columnar form: the crown width is interpreted, to give about seven metres of height.
- for (const d of [18.2, 25.3]) for (let i = 0; i < 10; i++) k.trees.push([...at(7.5 + i * 4.62, d), 2.3]);
+ // Estimated crown radii for the younger, columnar trees.
+ for (const d of [18.2, 25.3])
+  for (let i = 0; i < 10; i++) {
+   const p = at(7.5 + i * 4.62, d);
+   // The waterside row stands on the raised pavement, above the terrain grid.
+   if (d === 18.2) k.trees.push([...p, 1.1 + treeRandom(...p)() * 0.3, 2, 0, street]);
+   else k.tree(...p, 1.1, 0.3, 2);
+  }
 }
 
 /** The painted cabins below the wall. */

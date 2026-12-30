@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
-import {defineConfig} from 'vite';
+import {dirname, join} from 'node:path';
+import {defineConfig, parseAst} from 'vite';
 import sharp from 'sharp';
 
 // Preserve directive lines and the leading/trailing newlines used by Three's includes.
@@ -29,6 +30,51 @@ export default defineConfig({
  // removing one reloads every open development page.
  server: {watch: {ignored: ['**/.claude/**']}},
  plugins: [
+  {
+   // The viewer never imports or exports Three scenes as JSON. This includes
+   // implicit toJSON calls during cloning. Recheck with instrumented methods
+   // before extending this list or updating Three (issue #195).
+   name: 'unused-three-json',
+   apply: 'build',
+   enforce: 'pre',
+   buildEnd(error) {
+    if (!error && !Array.from(this.getModuleIds()).some(id => id.endsWith('/three/build/three.core.js')))
+     throw Error('Three JSON audit could not find three.core.js. Check the Three version and repeat the audit.');
+   },
+   transform(source, id) {
+    if (!id.endsWith('/three/build/three.core.js')) return;
+    const {version} = JSON.parse(readFileSync(join(dirname(id), '../package.json'), 'utf8'));
+    if (version !== '0.182.0') throw Error(`Three JSON audit requires 0.182.0, found ${version}. Repeat the audit.`);
+    const both = `Box3 Sphere Curve EllipseCurve CatmullRomCurve3 CubicBezierCurve CubicBezierCurve3
+     LineCurve LineCurve3 QuadraticBezierCurve QuadraticBezierCurve3 SplineCurve CurvePath Path Shape`;
+    const exports = `Quaternion Source Texture Object3D Color Material BufferAttribute BufferGeometry ShaderMaterial
+     PerspectiveCamera FogExp2 Scene LOD InstancedBufferAttribute DepthTexture ExtrudeGeometry ShapeGeometry
+     TubeGeometry Light HemisphereLight LightShadow OrthographicCamera DirectionalLight InstancedBufferGeometry`;
+    const factories = `BoxGeometry CircleGeometry CylinderGeometry ConeGeometry PolyhedronGeometry DodecahedronGeometry
+     ExtrudeGeometry IcosahedronGeometry LatheGeometry OctahedronGeometry PlaneGeometry RingGeometry ShapeGeometry
+     SphereGeometry TorusGeometry TubeGeometry`;
+    const audited = new Set([
+     ...`${both} ${exports}`.split(/\s+/).map(name => name + '.toJSON'),
+     ...both.split(/\s+/).map(name => name + '.fromJSON'),
+     ...factories.split(/\s+/).map(name => name + '.static.fromJSON')
+    ]);
+    const cuts = [];
+    let total = 0;
+    for (const node of parseAst(source).body) {
+     if (node.type !== 'ClassDeclaration') continue;
+     for (const method of node.body.body) {
+      if (method.type !== 'MethodDefinition' || !['toJSON', 'fromJSON'].includes(method.key.name)) continue;
+      total++;
+      const key = node.id.name + (method.static ? '.static.' : '.') + method.key.name;
+      if (audited.delete(key)) cuts.push(method);
+     }
+    }
+    if (total !== 86 || cuts.length !== 70 || audited.size)
+     throw Error(`Three JSON audit expected 70 of 86 methods, matched ${cuts.length} of ${total}. Repeat the audit.`);
+    for (const {start, end} of cuts.reverse()) source = source.slice(0, start) + source.slice(end);
+    return source;
+   }
+  },
   {
    // Keep the survey and paint table readable in development. In the bundle
    // store hundredths in base 36, preserving each row's optional columns.
