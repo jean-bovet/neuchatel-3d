@@ -31,6 +31,7 @@ import {puryOpening, puryPath, puryPaths} from '../roads/puryPass';
 import {stationOpening} from '../roads/stationPass';
 import {sablonsCut, sablonsGrade, sablonsJoin, sablonsPath} from '../roads/sablonsPass';
 import {prebarreauPathCut, prebarreauPathGrade, prebarreauPathSkip} from '../roads/prebarreauPath';
+import {ecluseCut} from '../moving/ecluseRoute';
 import {gradeUniversity, universityOpening, universityPath} from '../roads/universityPass';
 import {favargeCut} from '../roads/favargePath';
 import {cadollesWall} from '../roads/cadolles';
@@ -269,6 +270,7 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
     if (t === g.coreTerrain && immobiliereCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     if (t === g.coreTerrain && sablonsCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     if (t === g.coreTerrain && prebarreauPathCut(t.minX + col * dx, t.minZ + row * dz)) continue;
+    if (t === g.coreTerrain && ecluseCut(t.minX + col * dx, t.minZ + row * dz)) continue;
     const a = row * t.columns + col,
      b = a + t.columns;
     triangle(a, b, a + 1);
