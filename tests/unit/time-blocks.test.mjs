@@ -89,7 +89,9 @@ test('survey order, exact years and broad periods agree with the age map', () =>
   else assert.ok(end <= 2023);
   if (d > 1946) assert.deepEqual([start, end], [d - 1, d]);
   if (period === 1 || period === 2 || d === 1946) assert.ok(end <= 1946);
-  if (d >= 3 && d <= 13) assert.ok(start >= Math.max(1946, ends[d - 1]) && end <= ends[d] && end - start >= 2);
+  // The Pury site represents a predecessor visible in the 1935 and 1946 aerials.
+  if (id.startsWith('ID_A668447E')) assert.deepEqual([period, start, end], [13, 1911, 1912]);
+  else if (d >= 3 && d <= 13) assert.ok(start >= Math.max(1946, ends[d - 1]) && end <= ends[d] && end - start >= 2);
  });
  assert.throws(() => timelines(buildings, dates.slice(1), dry));
 });

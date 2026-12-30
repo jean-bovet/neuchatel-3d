@@ -24,6 +24,32 @@ const copy = {
 };
 const sheets: Sheet[] = [...shore, ...streets, ...blocks].sort((a, b) => parseInt(a.year, 10) - parseInt(b.year, 10));
 
+const sources = [
+ ['https://imagesdupatrimoine.ch/notices/la-premiere-mention-ecrite-de-neuchatel/', '1011 · Novum castellum'],
+ ['https://imagesdupatrimoine.ch/notices/premiere-vue-connue-de-neuchatel/', '1642 · Matthäus Merian'],
+ [
+  'https://collections.mahn.ch/fr/notice/h-1151-plan-de-la-ville-et-faubourg-de-neuchatel-pris-a-vol-d-oiseau-dans-la-hauteur-du-cote-de-serrieres-75969903-6ffd-4c0c-80bb-dcc599d40a77',
+  '1769 · Jean-Jacques Berthoud'
+ ],
+ [
+  'https://books.ub.uni-heidelberg.de/propylaeum/catalog/view/1281/2203/106912',
+  '1776 · Colin / 1922 · Bujard, fig. 1'
+ ],
+ ['https://www.montmollin.ch/pub/genealogie/Reynier.pdf#page=32', 'David Colin · 1776 · Place des Halles (PDF)'],
+ ['https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf#page=42', 'David Colin · 1776 · Promenade DuPeyrou (PDF)'],
+ ['https://www.swisstopo.admin.ch/fr/carte-historique', 'swisstopo · Cartes historiques'],
+ ['https://www.housing-stat.ch/fr/data/supply/public.html', 'OFS · RegBL'],
+ [
+  'https://imagesdupatrimoine.ch/notices/le-port-de-neuchatel-avant-la-correction-des-eaux-du-jura/',
+  'Images du patrimoine · Le port'
+ ],
+ [
+  'https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/Sortir_et_decouvrir/Livre_millenaire_jelmini_-_Complet.pdf',
+  'Jean-Pierre Jelmini · Neuchâtel (PDF)'
+ ],
+ ['https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf', 'Claire Piguet · INSA (PDF)']
+];
+
 export function mount(host: HTMLElement, lang: Language, signal: AbortSignal) {
  if (!sheets.length) throw Error('No maps');
  const [back, next, traces, source, missing, fit] = copy[lang];
@@ -40,13 +66,7 @@ export function mount(host: HTMLElement, lang: Language, signal: AbortSignal) {
  <div aria-live="polite"><h3></h3><p></p><small></small><a target="_blank" rel="noopener noreferrer">${source} ↗</a></div>
  <div class="map-list"></div>
  <details><summary>${references}</summary>
- <a href="https://www.montmollin.ch/pub/genealogie/Reynier.pdf#page=32" target="_blank" rel="noopener noreferrer">David Colin · 1776 · Place des Halles (PDF) ↗</a>
- <a href="https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf#page=42" target="_blank" rel="noopener noreferrer">David Colin · 1776 · Promenade DuPeyrou (PDF) ↗</a>
- <a href="https://www.swisstopo.admin.ch/fr/carte-historique" target="_blank" rel="noopener noreferrer">swisstopo · Cartes historiques ↗</a>
- <a href="https://www.housing-stat.ch/fr/data/supply/public.html" target="_blank" rel="noopener noreferrer">OFS · RegBL ↗</a>
- <a href="https://imagesdupatrimoine.ch/notices/le-port-de-neuchatel-avant-la-correction-des-eaux-du-jura/" target="_blank" rel="noopener noreferrer">Images du patrimoine · Le port ↗</a>
- <a href="https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/Sortir_et_decouvrir/Livre_millenaire_jelmini_-_Complet.pdf" target="_blank" rel="noopener noreferrer">Jean-Pierre Jelmini · Neuchâtel (PDF) ↗</a>
- <a href="https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf" target="_blank" rel="noopener noreferrer">Claire Piguet · INSA (PDF) ↗</a>
+ ${sources.map(([url, label]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}
  </details></div></div>`;
  const panel = host.querySelector<HTMLElement>('.map-paper')!;
  const paper = host.querySelector<HTMLElement>('.map-print')!;

@@ -132,10 +132,10 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Vor 1850 · Sehr unsicher',
   'Prima del 1850 · Molto incerto'
  ],
- 'Colour surveyed buildings by source': [
-  'Colorer les bâtiments relevés selon la source',
-  'Vermessene Gebäude nach Quelle färben',
-  'Colora gli edifici rilevati per fonte'
+ 'Colour buildings by date evidence': [
+  'Colorer les bâtiments selon la source de datation',
+  'Gebäude nach Datierungsquelle färben',
+  'Colora gli edifici per fonte di datazione'
  ],
  'Documented year': ['Année attestée', 'Belegtes Jahr', 'Anno attestato'],
  'Period or map': ['Période ou carte', 'Zeitraum oder Karte', 'Periodo o mappa'],
