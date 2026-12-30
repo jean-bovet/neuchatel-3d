@@ -646,6 +646,7 @@ destinations(
   if (districtHours[id]) setDistrictHour(id);
   shown = id;
   monumentMenu.value = id;
+  history.replaceState(null, '', location.pathname + location.search + '#' + id);
   return true;
  }
 );
