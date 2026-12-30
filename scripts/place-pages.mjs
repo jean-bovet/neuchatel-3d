@@ -93,19 +93,21 @@ export function placePage(place, lang, views = targets()) {
  const copy = ui[lang],
   name = nameOf(place, lang),
   url = site + address(lang, place),
-  image = `/places/${place.id}.webp`,
-  [latitude, longitude] = position(place.id, views);
+  image = `/places/${place.id}.webp`;
  const item = (position, name, item) => ({'@type': 'ListItem', position, name, item});
+ // A place is a plain Place unless its entry names a closer type. One with "geo": false has no
+ // single map point (the waterfront, whose view looks at the castle hill), so none is written.
+ const [latitude, longitude] = place.geo === false ? [] : position(place.id, views);
  const data = {
   '@context': 'https://schema.org',
   '@graph': [
    {
-    '@type': 'TouristAttraction',
+    '@type': place.type ?? 'Place',
     name,
     description: place.lead[lang],
     url,
     image: site + image,
-    geo: {'@type': 'GeoCoordinates', latitude, longitude}
+    ...(latitude && {geo: {'@type': 'GeoCoordinates', latitude, longitude}})
    },
    {
     '@type': 'BreadcrumbList',
@@ -123,7 +125,7 @@ export function placePage(place, lang, views = targets()) {
   top(lang, place, address(lang), copy.all) +
   `\n<h1>${safe(name)}</h1>\n<main class="p${wide.includes(place.id) ? '' : ' s'}">${picture(place, place.alt[lang], true)}\n` +
   `<div><p>${safe(place.text[lang])}</p>\n<a class="b" href="/#${place.id}">${copy.open}</a></div></main>\n` +
-  `<h2>${copy.nearby}</h2>\n<ul>` +
+  `<h2>${copy.others}</h2>\n<ul>` +
   place.near
    .map(id => places.find(other => other.id === id))
    .map(other => `<li><a href="${address(lang, other)}">${safe(nameOf(other, lang))}</a>`)

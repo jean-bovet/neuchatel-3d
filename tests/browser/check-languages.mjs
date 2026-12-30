@@ -9,10 +9,10 @@ const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu
 mkdirSync('test-results/languages', {recursive: true});
 try {
  for (const [lang, title, places, search, source, settings] of [
-  ['de', 'die Stadt in 3D im Browser', 'Orte', 'Westportal', 'Quellcode', 'Einstellungen'],
-  ['fr', 'la ville en 3D dans votre navigateur', 'Lieux', 'Portail ouest', 'Code source', 'Réglages'],
-  ['it', 'la città in 3D nel browser', 'Luoghi', 'Portale ovest', 'Codice sorgente', 'Impostazioni'],
-  ['en', 'the city in 3D in your browser', 'Places', 'West portal', 'Source code', 'Settings']
+  ['de', 'Die Stadt im Browser erkunden', 'Orte', 'Westportal', 'Quellcode', 'Einstellungen'],
+  ['fr', 'Explorez la ville dans votre navigateur', 'Lieux', 'Portail ouest', 'Code source', 'Réglages'],
+  ['it', 'Esplora la città nel browser', 'Luoghi', 'Portale ovest', 'Codice sorgente', 'Impostazioni'],
+  ['en', 'Explore the city in your browser', 'Places', 'West portal', 'Source code', 'Settings']
  ]) {
   const page = await browser.newPage({
    viewport: {width: 320, height: 690},

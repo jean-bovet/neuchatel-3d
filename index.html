@@ -1,14 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152a31"><title>Neuchâtel 3D · the city in 3D in your browser</title>
-<meta name="description" content="Explore Neuchâtel, Switzerland, in 3D in your browser: the waterfront, the old town and the Château, built from Swiss survey data, with changing light.">
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152a31"><title>Neuchâtel 3D · Explore the city in your browser</title>
+<meta name="description" content="Explore the waterfront, old town and Château of Neuchâtel, Switzerland, as the light changes in a 3D model based on Swiss survey data.">
 <link rel="canonical" href="https://neuchatel-3d.ch/"><link rel="alternate" hreflang="x-default" href="https://neuchatel-3d.ch/">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Neuchâtel 3D"><meta property="og:url" content="https://neuchatel-3d.ch/">
 <meta property="og:title" content="Neuchâtel 3D · Explore the city in your browser">
-<meta property="og:description" content="Explore Neuchâtel, Switzerland, in 3D in your browser: the waterfront, the old town and the Château, built from Swiss survey data, with changing light.">
+<meta property="og:description" content="Explore the waterfront, old town and Château of Neuchâtel, Switzerland, as the light changes in a 3D model based on Swiss survey data.">
 <meta property="og:image" content="https://neuchatel-3d.ch/share.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Neuchâtel rendered in 3D, seen from above the lake: the quays, the old town and the Château">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Neuchâtel 3D","url":"https://neuchatel-3d.ch/","inLanguage":["en","fr","de","it"]},{"@type":"WebApplication","name":"Neuchâtel 3D","url":"https://neuchatel-3d.ch/","description":"Explore Neuchâtel, Switzerland, in 3D in your browser: the waterfront, the old town and the Château, built from Swiss survey data, with changing light.","inLanguage":["en","fr","de","it"],"browserRequirements":"Requires JavaScript and WebGL 2","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CHF"},"author":{"@type":"Person","name":"Jean Bovet","url":"https://jean-bovet.ch/"},"contributor":{"@type":"Person","name":"Noam Bovet"},"license":"https://neuchatel-3d.ch/NOTICES.txt","isBasedOn":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/jean-bovet/neuchatel-3d","license":"https://spdx.org/licenses/MIT"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Neuchâtel 3D","url":"https://neuchatel-3d.ch/","inLanguage":["en","fr","de","it"]},{"@type":"WebApplication","name":"Neuchâtel 3D","url":"https://neuchatel-3d.ch/","description":"Explore the waterfront, old town and Château of Neuchâtel, Switzerland, as the light changes in a 3D model based on Swiss survey data.","inLanguage":["en","fr","de","it"],"browserRequirements":"Requires JavaScript and WebGL 2","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CHF"},"author":{"@type":"Person","name":"Jean Bovet","url":"https://jean-bovet.ch/"},"contributor":{"@type":"Person","name":"Noam Bovet"},"license":"https://neuchatel-3d.ch/NOTICES.txt","isBasedOn":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/jean-bovet/neuchatel-3d","license":"https://spdx.org/licenses/MIT"}}]}</script>
 </head><body>
 <style>
  #startup{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 130%,#326368,transparent 75%),#11282f;color:#f7f4e9;font:14px system-ui,sans-serif}
@@ -32,7 +32,7 @@
  <p id="network-warning" role="status" hidden>This HTTP connection is unencrypted and may slow Safari. Use HTTPS or open localhost on the computer running the viewer.</p>
  <p hidden id="delay"></p><button hidden id="retry">Try again</button>
  <noscript><style>#phase,#startup progress{display:none}</style>
- <p>Neuchâtel 3D shows the waterfront, the old town and the Château of Neuchâtel, Switzerland, in 3D, built from Swiss survey data. It runs in English, French, German and Italian. The viewer needs JavaScript and WebGL 2.</p>
+ <p>This 3D model of Neuchâtel, Switzerland, uses Swiss survey data to show the waterfront, old town and Château. It runs in English, French, German and Italian. The viewer needs JavaScript and WebGL 2.</p>
  <p><a href="/en/">Places in Neuchâtel</a><br><a href="/fr/" lang="fr">Lieux de Neuchâtel</a><br><a href="/de/" lang="de">Orte in Neuchâtel</a><br><a href="/it/" lang="it">Luoghi di Neuchâtel</a><br><a href="/credits.html">Data credits</a><br><a href="/whats-new.html">What’s new</a></p></noscript>
 </section></div>
 <div id="app" inert></div>
@@ -49,7 +49,7 @@
  const copy={
   en:{
    title:"Lake & stone",
-   page:"the city in 3D in your browser",
+   page:"Explore the city in your browser",
    country:"Switzerland",
    loading:"Loading the viewer",
    progress:"City loading steps",
@@ -60,7 +60,7 @@
   },
   fr:{
    title:"Lac et pierre",
-   page:"la ville en 3D dans votre navigateur",
+   page:"Explorez la ville dans votre navigateur",
    country:"Suisse",
    loading:"Chargement de la visite",
    progress:"Étapes du chargement de la ville",
@@ -71,7 +71,7 @@
   },
   de:{
    title:"See und Stein",
-   page:"die Stadt in 3D im Browser",
+   page:"Die Stadt im Browser erkunden",
    country:"Schweiz",
    loading:"Ansicht wird geladen",
    progress:"Ladefortschritt der Stadt",
@@ -82,7 +82,7 @@
   },
   it:{
    title:"Lago e pietra",
-   page:"la città in 3D nel browser",
+   page:"Esplora la città nel browser",
    country:"Svizzera",
    loading:"Caricamento della vista",
    progress:"Fasi di caricamento della città",

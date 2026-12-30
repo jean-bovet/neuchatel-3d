@@ -142,6 +142,17 @@ test('each page names its language, its own address and the same page in the oth
 
 test('a place page has its picture, one button to the view and structured data', () => {
  const views = targets();
+ const landmark = 'LandmarksOrHistoricalBuildings';
+ const types = {
+  chateau: landmark,
+  collegiale: landmark,
+  ville: landmark,
+  dupeyrou: landmark,
+  mah: 'Museum',
+  gare: 'TrainStation',
+  stade: 'StadiumOrArena',
+  tourchaumont: 'TouristAttraction'
+ };
  for (const lang of languages)
   for (const place of places) {
    const page = html(lang, place),
@@ -158,12 +169,16 @@ test('a place page has its picture, one button to the view and structured data',
    const blocks = attribute(page, /<script type="application\/ld\+json">([^]*?)<\/script>/g);
    assert.equal(blocks.length, 1);
    const [attraction, crumbs] = JSON.parse(blocks[0])['@graph'];
-   assert.equal(attraction['@type'], 'TouristAttraction');
+   // A plain Place, unless the entry names a closer type: a station or a bus square is no tourist attraction.
+   assert.equal(attraction['@type'], types[place.id] ?? 'Place');
+   assert.ok(page.includes(`<h2>${ui[lang].others}</h2>`));
    assert.equal(attraction.name, name);
    assert.equal(attraction.description, place.lead[lang]);
    assert.equal(attraction.url, site + address(lang, place));
    assert.equal(attraction.image, `${site}/places/${place.id}.webp`);
-   assert.deepEqual([attraction.geo.latitude, attraction.geo.longitude], position(place.id));
+   // The waterfront has no single map point: its view looks at the castle hill.
+   if (place.id === 'lake') assert.equal(attraction.geo, undefined);
+   else assert.deepEqual([attraction.geo.latitude, attraction.geo.longitude], position(place.id));
    assert.equal(crumbs['@type'], 'BreadcrumbList');
    assert.deepEqual(
     crumbs.itemListElement.map(entry => [entry.position, entry.item]),
