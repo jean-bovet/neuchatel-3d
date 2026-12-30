@@ -111,18 +111,19 @@ const mesh = hallesPass(),
  faces = [];
 for (let i = 0; i < corner.count; i += 4)
  faces.push([0, 1, 2, 3].map(j => [corner.getX(i + j), corner.getY(i + j), corner.getZ(i + j)]));
-// The floor is the lowest level quad: its height over a point, by its two triangles.
-const [fa, fb, fc, fd] = faces.find(q => q.slice(0, 4).every(p => Math.abs(p[1] - hallesLevels[0]) < 0.03));
+// Find the floor panels, excluding the skin two centimetres below them.
+const floors = faces.filter(q => q.every(p => p[1] >= hallesLevels[0] - 0.001 && p[1] <= hallesLevels[1] + 0.001));
 function drawn(x, z) {
- for (const [p, q, r] of [
-  [fa, fb, fc],
-  [fa, fc, fd]
- ]) {
-  const det = (q[2] - r[2]) * (p[0] - r[0]) + (r[0] - q[0]) * (p[2] - r[2]),
-   u = ((q[2] - r[2]) * (x - r[0]) + (r[0] - q[0]) * (z - r[2])) / det,
-   v = ((r[2] - p[2]) * (x - r[0]) + (p[0] - r[0]) * (z - r[2])) / det;
-  if (u >= -1e-9 && v >= -1e-9 && u + v <= 1 + 1e-9) return u * p[1] + v * q[1] + (1 - u - v) * r[1];
- }
+ for (const [fa, fb, fc, fd] of floors)
+  for (const [p, q, r] of [
+   [fa, fb, fc],
+   [fa, fc, fd]
+  ]) {
+   const det = (q[2] - r[2]) * (p[0] - r[0]) + (r[0] - q[0]) * (p[2] - r[2]),
+    u = ((q[2] - r[2]) * (x - r[0]) + (r[0] - q[0]) * (z - r[2])) / det,
+    v = ((r[2] - p[2]) * (x - r[0]) + (p[0] - r[0]) * (z - r[2])) / det;
+   if (u >= -1e-9 && v >= -1e-9 && u + v <= 1 + 1e-9) return u * p[1] + v * q[1] + (1 - u - v) * r[1];
+  }
 }
 const eye = (s, w, h) => {
  const [x, z] = spot(s, w);
@@ -428,8 +429,9 @@ test('the wall shader leaves out exactly what the camera rule calls open', () =>
 
 test('the lining stays inside the southern house, under the first floor, clear of the walking space', () => {
  assert.equal(mesh.name, 'Passage des Halles');
- assert.equal(faces.length, 10);
- assert.equal(mesh.geometry.getIndex().count, 60);
+ assert.equal(floors.length, 4);
+ assert.equal(faces.length, 33);
+ assert.equal(mesh.geometry.getIndex().count, faces.length * 6);
  for (const quad of faces)
   for (const [x, y, z] of quad.slice(0, 4)) {
    const s = (x - centre[0][0]) * ux + (z - centre[0][1]) * uz,
