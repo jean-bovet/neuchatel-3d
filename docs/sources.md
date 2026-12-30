@@ -3737,12 +3737,20 @@ below the surveyed eaves. [Upper route](https://www.openstreetmap.org/way/273582
 · [Lower route](https://www.openstreetmap.org/way/498101388) (© OpenStreetMap contributors)
 · [Stair photograph at night](https://www.photos-neuch.net/Neuch/nocturne_7.html).
 
-The upper stair treads meet the retaining wall at the entry bend. The café
-beside the flight is an illustrative layout fitted to the forecourt in the
-annotated view. Jointed limestone paving, cane café chairs and tray service
-use modeled details and the existing resident rigs. The upper
-garden keeps its existing planting beds and seating within continuous turf.
-The Swiss flag uses a canted hoist fixed to a wall arm and a lower stay.
+At the upper landing of Escalier du Château, the Café de la Collégiale
+balcony joins the mapped kerb and stops outside the fitted stair treads.
+The contributor’s wide street view sets the relative size of the balcony,
+stair entrance, adjoining house and roofline. The perimeter is approximately
+51 m², fitted to the swisstopo building shell and local levels. The south
+edge stops before the adjoining roof, and the retaining skirt follows the
+surveyed ground. The footprint, roof trims, glazing, rail spacing and
+furnishings are estimates from the photographs. The two close views inform the pink stucco, zinc
+standing seams, scalloped shingles, brass frames and warm glazing. Rounded
+cobbles and folded canvas are original procedural materials and geometry.
+The existing residents supply four seated guests and two tray-carrying
+servers. The terrace opposite retains lawn and adds ivory parasols over
+the seating. The reference photographs stay outside the site and source
+download.
 
 ## Pedestrians
 

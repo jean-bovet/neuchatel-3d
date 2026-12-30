@@ -2,10 +2,8 @@ import * as T from 'three';
 import {type Kit, cream, iron, glass, oak, stone} from './shared/kit';
 import {front} from './shared/craft';
 import {banner} from './shared/flags';
-import {stairCafe} from './stairCafe';
 
 export function southGarden(k: Kit) {
- stairCafe(k);
  // Facets 4 and 14 meet at the short arcade overlooking the walled garden.
  front(k, [-118.1, -176.3], [-132.8, -173.7], L => {
   for (const y of [39.68, 51.63]) k.box([L / 2, y, 0.16], [L, 0.24, 0.46], stone);
@@ -25,7 +23,7 @@ export function southGarden(k: Kit) {
   // Both ends of the hoist sleeve follow the canted pole and its lower stay.
   const hinge: [number, number, number] = [5.97, 45.62, 0.18];
   const hoist: [number, number, number] = [6.14, 46.21, 1.6];
-  const rise = new T.Vector3(-0.252 * Math.cos(0.27), 0.968, -0.252 * Math.sin(0.27));
+  const rise = new T.Vector3(-0.24287, 0.968, -0.06722);
   const top = new T.Vector3(...hoist).addScaledVector(rise, 0.81);
   const foot = new T.Vector3(...hoist).addScaledVector(rise, -0.81);
   k.box(hinge, [0.19, 0.34, 0.39], iron);

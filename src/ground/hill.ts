@@ -14,7 +14,7 @@ import {
  type HillFlight,
  type StairSection
 } from './chateauStairs';
-import {stairCafeFloor} from '../places/stairCafe';
+import {stairCafeFloor} from '../places/stairCafeLayout';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 import {donjonGrade} from '../roads/donjonPass';
@@ -137,7 +137,10 @@ function construction(data: Hill, fitted: Map<number, StairSection[]>, lanterns:
   const path = route(curb);
   for (let i = 0; i < path.length - 1; i++)
    // The survey path runs on under the castle gate. Its kerb stops at the wall.
-   if (!collegialeClear((path[i].x + path[i + 1].x) / 2, (path[i].z + path[i + 1].z) / 2))
+   if (
+    !stairCafeFloor(path[i].x + 0.22, path[i].z) &&
+    !collegialeClear((path[i].x + path[i + 1].x) / 2, (path[i].z + path[i + 1].z) / 2)
+   )
     slab(path, i, 0.23, path[i].y + 0.105, path[i + 1].y + 0.105, 0.32, cap, rock);
  }
  for (const wall of data.walls) {
@@ -201,7 +204,11 @@ function construction(data: Hill, fitted: Map<number, StairSection[]>, lanterns:
      const from = borderA.clone().lerp(rimA, 0.67),
       to = borderB.clone().lerp(rimB, 0.67);
      roundBar(from.clone().setY(aa.y + 1.01), to.clone().setY(bb.y + 1.01), 0.023);
-     if (i % 3 === 0) roundBar(from, from.clone().setY(aa.y + 1.01), 0.018);
+     const bars = edge === 'houses' && f.id === 27358278 && i < 10 ? 4 : Number(i % 3 === 0);
+     for (let j = 0; j < bars; j++) {
+      const p = from.clone().lerp(to, j / bars);
+      roundBar(p, p.clone().add(new V(0, 0.785, 0)), bars === 4 ? 0.012 : 0.018);
+     }
      if (i === rows.length - 2) roundBar(to, to.clone().setY(bb.y + 1.01), 0.018);
     }
    }
@@ -402,9 +409,7 @@ export function prepareHill(
   lanterns.map(({shade}) => shade)
  );
  const stair = chateauStairSurface(fitted);
- const {terrain, roads, setLayers} = hillGround(data, map, data.retainingEdge, light, (x, z, height) =>
-  Math.min(stair.cut(x, z, height), (stairCafeFloor(x, z) ?? Infinity) - 0.055)
- );
+ const {terrain, roads, setLayers} = hillGround(data, map, data.retainingEdge, light, stair.cut);
  const group = new THREE.Group();
  group.name = 'Castle hill';
  group.add(roads, construction(data, fitted, lanterns), hochbergTerraces());

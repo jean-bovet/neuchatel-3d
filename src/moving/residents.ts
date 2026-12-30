@@ -1,4 +1,4 @@
-import {cafeFloor, cafePeople} from '../places/stairCafeLayout';
+import {cafeHeight, cafePeople} from '../places/stairCafeLayout';
 import {models, person, casting, plant} from './residentRig';
 export {models, person, casting, plant};
 import type {crowdBatch} from './crowdBatch';
@@ -354,7 +354,7 @@ export function crowd(g: Geography, walls: Float32Array) {
   const p = walker(people.length, 1);
   p.cafe = true;
   p.group = conversations.length;
-  p.point.set(x, cafeFloor, z);
+  p.point.set(x, cafeHeight(z), z);
   p.heading.set(Math.sin(yaw), 0, Math.cos(yaw));
   p.blend = 1;
   p.gesture = -1;
@@ -884,7 +884,13 @@ export async function residents(
     actor.updatePose(T.MathUtils.smoothstep(38 - Math.sqrt(p.distance), 0, 5));
     mesh.position.y = plant(
      actor,
-     p.cafe ? () => cafeFloor : p.seat ? (x, z) => Math.max(p.seat - 0.522, floor(x, z)) : p.group >= 10 ? quay : floor,
+     p.cafe
+      ? (_x, z) => cafeHeight(z)
+      : p.seat
+        ? (x, z) => Math.max(p.seat - 0.522, floor(x, z))
+        : p.group >= 10
+          ? quay
+          : floor,
      (!!fall && fall.t > 0 && fall.t < 4) || (action >= 0 && action < 6 && amount > 0.42)
     );
     if (p.seat) mesh.position.y = Math.max(mesh.position.y, p.seat + 0.105 - actor.height * actor.model.pivots[2].y);
@@ -925,7 +931,7 @@ export async function residents(
    crowdDraws.add(actor, level);
    const batch = contacts[p.slot >> 6];
    shadow.position.copy(mesh.position);
-   if (p.seat) shadow.position.copy(p.point).setY(p.cafe ? cafeFloor : p.seat - 0.522);
+   if (p.seat) shadow.position.copy(p.point).setY(p.cafe ? p.point.y : p.seat - 0.522);
    shadow.position.y += 0.004;
    shadow.scale.set(0.27 * p.presence, 1, 0.38 * p.presence);
    shadow.updateMatrix();

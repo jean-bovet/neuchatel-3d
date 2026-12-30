@@ -7,6 +7,7 @@ import {cityImagery} from './centreImagery';
 import {groundCover} from './green';
 import {hochbergFanSetts} from '../rendering/hochbergFinishes';
 import {terraceSubgrade} from './hochbergTerraces';
+import {stairCafeFloor} from '../places/stairCafeLayout';
 
 // Material IDs are stored in a lossless, south-up mask.
 // The relief and paving share vertices so that no ribbons float at junctions.
@@ -22,11 +23,11 @@ export function hillGround(
  geo.translate(t.minX + t.width / 2, 0, t.minZ + t.depth / 2);
  const pos = geo.attributes.position;
  for (let i = 0; i < pos.count; i++) {
-  pos.setY(i, t.heights[i] - 429);
   // Bring the adjacent high and low rows inside the 35 cm surveyed shell.
   // Otherwise the diagonal of each half-metre cell protrudes through stone.
   const x = pos.getX(i),
    z = pos.getZ(i);
+  pos.setY(i, Math.min(t.heights[i] - 429, (stairCafeFloor(x, z) ?? Infinity) - 0.07));
   const k = edge.findIndex(p => p[0] >= x);
   if (k <= 0) continue;
   const [a, b] = edge[k - 1],

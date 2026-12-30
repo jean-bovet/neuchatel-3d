@@ -3,20 +3,15 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import * as T from 'three';
 import {chateauStairSurface, fitChateauStairs, treadLevel} from '../../src/ground/chateauStairs.ts';
-
+import {cafeHeight, cafePeople, cafeTables, stairCafeFloor} from '../../src/places/stairCafeLayout.ts';
 const json = path => JSON.parse(readFileSync(new URL('../../public/data/' + path, import.meta.url), 'utf8'));
 
-test('the fitted Château stairs join at the turn and clear the surveyed house walls and eaves', () => {
- const flight = fitChateauStairs(json('hill.json').flights);
- const upper = flight.get(27358278),
-  lower = flight.get(498101388);
- assert.deepEqual(upper.at(-1), lower[0]);
- const ground = chateauStairSurface(flight);
+function surveyMeshes(filter, types) {
  const manifest = json('buildings-manifest.json');
  const binary = readFileSync(new URL('../../public/data/buildings.bin', import.meta.url));
  const meshes = [];
- for (const b of manifest.buildings.filter(b => /^ID_(1E977585|92D1257E|A52F4B9C|FED5AA95)/.test(b.id))) {
-  for (const name of ['walls', 'roofs']) {
+ for (const b of manifest.buildings.filter(b => filter.test(b.id))) {
+  for (const name of types) {
    const {firstVertex, vertexCount} = b.meshes[name];
    const offset = manifest.meshes[name].positions.offset + firstVertex * 12;
    const coordinates = Array.from({length: vertexCount * 3}, (_, i) => binary.readFloatLE(offset + i * 4));
@@ -28,6 +23,16 @@ test('the fitted Château stairs join at the turn and clear the surveyed house w
    meshes.push(mesh);
   }
  }
+ return meshes;
+}
+
+test('the fitted Château stairs join at the turn and clear the surveyed house walls and eaves', () => {
+ const flight = fitChateauStairs(json('hill.json').flights);
+ const upper = flight.get(27358278),
+  lower = flight.get(498101388);
+ assert.deepEqual(upper.at(-1), lower[0]);
+ const ground = chateauStairSurface(flight);
+ const meshes = surveyMeshes(/^ID_(1E977585|92D1257E|A52F4B9C|FED5AA95)/, ['walls', 'roofs']);
  for (const [id, rows] of flight) {
   for (let i = 0; i < rows.length - 1; i++) {
    const a = rows[i],
@@ -49,5 +54,43 @@ test('the fitted Château stairs join at the turn and clear the surveyed house w
     }
    }
   }
+ }
+});
+
+test('the café balcony meets the upper landing and keeps its furniture off the stair flight', () => {
+ const fitted = fitChateauStairs(json('hill.json').flights);
+ const first = fitted.get(27358278);
+ const ground = chateauStairSurface(fitted);
+ const [start] = first;
+ const atRail = stairCafeFloor(start.houses.x, start.houses.z + 0.1);
+ assert.ok(Number.isFinite(atRail));
+ assert.ok(Math.abs(treadLevel(start, first[1]) - atRail) < 0.04);
+
+ for (const row of first) {
+  for (const fraction of [0.04, 0.5, 0.96]) {
+   const point = row.rampart.clone().lerp(row.houses, fraction);
+   assert.equal(stairCafeFloor(point.x, point.z), undefined);
+  }
+ }
+ // The lower neighbouring roof must never enter the deck or its rail.
+ const roofs = surveyMeshes(/^ID_(1E977585|F9C734E0)/, ['roofs']);
+ const down = new T.Vector3(0, -1, 0);
+ for (let x = -130.4; x < -121.5; x += 0.12) {
+  for (let z = -154.85; z < -146; z += 0.12) {
+   const level = stairCafeFloor(x, z);
+   if (level === undefined) continue;
+   const ray = new T.Raycaster(new T.Vector3(x, level + 1.16, z), down, 0, 1.36);
+   assert.equal(ray.intersectObjects(roofs).length, 0, `Roof crosses balcony near ${x}, ${z}`);
+  }
+ }
+ for (const [x, z, yaw] of cafeTables) {
+  for (const sign of [-1, 1]) {
+   const along = sign * 0.94;
+   assert.notEqual(stairCafeFloor(x + along * Math.sin(yaw), z + along * Math.cos(yaw)), undefined);
+  }
+ }
+ for (const [x, z] of [...cafeTables, ...cafePeople()]) {
+  assert.equal(stairCafeFloor(x, z), cafeHeight(z));
+  assert.equal(ground.floor(x, z), undefined);
  }
 });
