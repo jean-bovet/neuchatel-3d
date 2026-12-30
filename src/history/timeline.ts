@@ -9,7 +9,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // A drag tracks the pointer. A jump travels through the intervening years
 // after the model is ready, so first-use decoding never consumes the trip.
 export function timeline(
- load: (signal: AbortSignal) => Promise<void>,
+ load: (signal: AbortSignal) => Promise<void> | void,
+ idle: () => void,
  draw: (year: number, evidence: boolean) => void,
  stopFlight: () => void
 ) {
@@ -27,7 +28,17 @@ export function timeline(
  <div class="era"><button type="button" id="today">${t('Today')}</button>
  <button type="button" id="browse-history" aria-haspopup="dialog">${t('Historical sources')}</button></div></div>`;
  controls.querySelector<HTMLButtonElement>('#browse-history')!.onclick = () => openHistory();
- const clock = historyButton(controls);
+ const clock = historyButton(controls, opened, closed);
+ function opened() {
+  if (year === present && target === present && !pending) void prepare(false);
+ }
+ function closed() {
+  if (year !== present || target !== present) return;
+  pending?.abort();
+  pending = undefined;
+  labels();
+  idle();
+ }
  const more = controls.querySelector<HTMLButtonElement>('#history-more')!;
  const options = controls.querySelector<HTMLElement>('#history-options')!;
  function expand(open: boolean) {
@@ -67,7 +78,9 @@ export function timeline(
  function labels() {
   const value = year === present ? present : Math.min(present - 1, Math.round(year));
   const modern = year === present;
+  input.disabled = !!pending;
   for (const button of jumps) {
+   button.disabled = !!pending;
    if (Number(button.textContent) === value) button.setAttribute('aria-current', 'true');
    else button.removeAttribute('aria-current');
   }
@@ -79,7 +92,7 @@ export function timeline(
   clock.setAttribute('aria-label', modern ? t('History') : t('History') + ' · ' + estimate + ' ' + value);
   input.setAttribute('aria-valuetext', modern ? t('Today') : String(value) + ' · ' + estimate);
   evidence.disabled = modern;
-  today.disabled = modern && !pending && target === present;
+  today.disabled = modern && target === present;
   status.textContent = pending
    ? ''
    : modern
@@ -111,6 +124,31 @@ export function timeline(
   if (duration) frame = requestAnimationFrame(step);
   else step(previous);
  }
+ async function prepare(smooth: boolean) {
+  const task = new AbortController();
+  try {
+   const loading = load(task.signal);
+   if (loading) {
+    pending = task;
+    labels();
+    await loading;
+   }
+  } catch (error) {
+   if (task.signal.aborted) return;
+   console.error('Historical city unavailable', error);
+   pending = undefined;
+   target = present;
+   labels();
+   status.textContent = t('History unavailable. Try again.');
+   expand(true);
+   return;
+  }
+  if (task.signal.aborted) return;
+  pending = undefined;
+  if (target !== present) return begin(smooth);
+  labels();
+  idle();
+ }
  async function seek(value: number, smooth = true) {
   if (!Number.isInteger(value) || value < 1776 || value > present) return;
   target = value;
@@ -125,23 +163,7 @@ export function timeline(
    return;
   }
   if (pending) return;
-  if (year === present) {
-   const task = (pending = new AbortController());
-   labels();
-   try {
-    await load(task.signal);
-   } catch (error) {
-    if (task.signal.aborted) return;
-    console.error('Historical city unavailable', error);
-    pending = undefined;
-    labels();
-    status.textContent = t('History unavailable. Try again.');
-    expand(true);
-    return;
-   }
-   if (task.signal.aborted) return;
-   pending = undefined;
-  }
+  if (year === present) return prepare(smooth);
   begin(smooth);
  }
  input.onpointerdown = () => {
@@ -161,6 +183,9 @@ export function timeline(
  labels();
  return {
   seek,
+  get open() {
+   return clock.getAttribute('aria-expanded') === 'true';
+  },
   get year() {
    return year;
   },

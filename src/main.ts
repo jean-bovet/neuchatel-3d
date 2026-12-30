@@ -163,7 +163,7 @@ const postalTime = postalClock();
 const stationTime = stationClock();
 const towerClocks = [...basilicaClocks(), diesseClock(), cellarClock()];
 const sunButton = sunToggle(timeInput);
-const years = timeline(preparePast, showYear, () => {
+const years = timeline(preparePast, idlePast, showYear, () => {
  bird?.yield();
  transition = undefined;
  map.reset();
@@ -1137,9 +1137,22 @@ document.body.append(preparing);
 function clearPreparing() {
  preparing.textContent = '';
 }
-async function preparePast(signal: AbortSignal) {
+function idlePast() {
+ clearPreparing();
+ clearTimeout(releasePast);
+ if (!past || historical || years.open) return;
+ // Allow a quick reopen without holding unused geometry indefinitely.
+ releasePast = window.setTimeout(() => {
+  past?.dispose();
+  past = undefined;
+ }, 20000);
+}
+function preparePast(signal: AbortSignal) {
  clearTimeout(releasePast);
  if (past) return;
+ return loadPast(signal);
+}
+async function loadPast(signal: AbortSignal) {
  preparing.textContent = t('Preparing history');
  signal.addEventListener('abort', clearPreparing, {once: true});
  try {
@@ -1183,6 +1196,7 @@ function showYear(year: number, evidence: boolean) {
   live.disabled = active;
   document.body.classList.toggle('in-past', active);
   if (active) {
+   clearTimeout(releasePast);
    currentLake = water.geometry;
    water.geometry = past.lake;
    scene.add(past.group);
@@ -1190,11 +1204,7 @@ function showYear(year: number, evidence: boolean) {
    water.geometry = currentLake;
    past.group.removeFromParent();
    reflection.fov = 0;
-   // Keep the geometry briefly so a scrub across Today can reverse instantly.
-   releasePast = window.setTimeout(() => {
-    past?.dispose();
-    past = undefined;
-   }, 20000);
+   idlePast();
   }
   document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach(input => {
    const name = input.dataset.layer!;

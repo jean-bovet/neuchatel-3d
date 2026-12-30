@@ -50,11 +50,9 @@ try {
   await page.click('#history-toggle');
   await page.waitForSelector('#history-intro[open]');
   assert.equal(await page.locator('#history-intro a').count(), 2);
-  await page.click('#history-intro button');
   const more = page.locator('#history-more');
   const options = page.locator('#history-options');
   assert.ok(await options.isHidden());
-  assert.equal((await page.locator('#timeline').boundingBox()).height, 54);
   const preparing = page.locator('#history-preparing');
   assert.ok(await preparing.isHidden());
   // Hold the lazy import to check feedback and cancellation on the compact strip.
@@ -66,12 +64,25 @@ try {
    await wait;
    await route.continue();
   });
-  await year.press('ArrowLeft');
+  await page.click('#history-intro button');
   await preparing.waitFor();
+  assert.equal((await page.locator('#timeline').boundingBox()).height, 54);
+  assert.ok(await year.isDisabled());
+  assert.equal(await year.inputValue(), '2023');
+  assert.ok(await page.locator('.years button').first().isDisabled());
+  assert.equal(await page.locator('body.in-past').count(), 0);
   assert.equal(await preparing.innerText(), small ? 'Stadt wird vorbereitet' : 'Préparation de la ville');
-  await year.press('End');
+  await page.click('#history-toggle');
   await preparing.waitFor({state: 'hidden'});
+  await page.click('#history-toggle');
+  await preparing.waitFor();
+  assert.ok(await year.isDisabled());
   resume();
+  await preparing.waitFor({state: 'hidden'});
+  assert.ok(await year.isEnabled());
+  assert.ok(await page.locator('.years button').first().isEnabled());
+  assert.equal(await year.inputValue(), '2023');
+  assert.deepEqual(await pose(), initial);
   await more.click();
   assert.ok(await options.isVisible());
   const evidence = page.locator('#evidence');
@@ -87,6 +98,8 @@ try {
   assert.ok(await year.isHidden());
   await page.click('#history-toggle');
   assert.equal(await page.locator('#history-intro[open]').count(), 0);
+  assert.ok(await preparing.isHidden());
+  assert.ok(await year.isEnabled());
   await more.click();
   await page.click('#history-info');
   await page.waitForSelector('#history-intro[open]');
