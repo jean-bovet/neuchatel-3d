@@ -46,7 +46,8 @@ export function destinations(
  menu: HTMLSelectElement,
  locate: (x: number, z: number, wide: boolean, id?: string) => void,
  overview: (id: string) => void,
- shown: () => string
+ shown: () => string,
+ walk: (id: string) => boolean
 ) {
  const names = new Map<string, string>(overviews.map(([id, name]) => [id, t(name)]));
  const originals = new Map<string, string>();
@@ -57,6 +58,7 @@ export function destinations(
    names.set(opt.value, opt.text);
   }
  function choose(id: string) {
+  if (landmarks.some(([key]) => key === id) && walk(id)) return;
   if (Array.from(menu.options).some(o => o.value === id)) {
    menu.value = id;
    menu.dispatchEvent(new Event('change'));

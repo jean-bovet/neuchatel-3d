@@ -332,8 +332,8 @@ export function donjonPass(ground: Pick<CameraGround, 'height'>, face: Face) {
   }
   indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
  };
- const plaster = 0xada188,
-  tread = 0x86826f,
+ const plaster = 0xffedce,
+  tread = 0xb9ad99,
   up = ([x, z]: XY, y: number): Point => [x, y, z];
  // Both walls pushed out by the hollow, mitred at the bends. The ends stop
  // short of the outer walls.
@@ -362,17 +362,41 @@ export function donjonPass(ground: Pick<CameraGround, 'height'>, face: Face) {
   return i && i < sections.length - 1 ? q : {...q, s: slanted(m, 0, -0.1), n: slanted(m, m.width, -0.1)};
  });
  // Daylight falls off from the mouths.
- const light = [1, 0.7, 0.6, 0.72, 0.88, 0.9, 1];
+ const light = [1, 0.84, 0.78, 0.94, 1, 1, 1];
  for (let i = 1; i < sections.length; i++) {
   const p = shell[i - 1],
    q = shell[i],
    shade = [light[i - 1], light[i], light[i], light[i - 1]];
   eye = [(p.s[0] + q.n[0]) / 2, (p.floor[0] + q.floor[1]) / 2 + 1.5, (p.s[1] + q.n[1]) / 2];
   const floors = [p.floor[0], q.floor[0], q.floor[1], p.floor[1]];
+  // Estimated cross arch at the second bend. Keep the bases against the walls.
+  const across = (t: number, h: number): Point => up([mix(q.s[0], q.n[0], t), mix(q.s[1], q.n[1], t)], q.floor[0] + h);
+  if (i === 2) {
+   const arc = (t: number) => across(t, 1.82 + 1.95 * Math.sqrt(t * (1 - t)));
+   for (let j = 0; j < chords; j++) {
+    const a = j / chords,
+     b = (j + 1) / chords;
+    face(arc(a), arc(b), across(b, ceiling), across(a, ceiling), new Color(plaster));
+   }
+   for (const a of [0, 1]) {
+    const b = a ? 0.96 : 0.04;
+    face(across(a, 0), across(b, 0), arc(b), arc(a), new Color(0xb39974));
+   }
+  }
+  if (i === 1 || i === 3) {
+   for (const [r, y, h, c] of [
+    [0.012, 2.94, 3.1, 0x33291e],
+    [0.09, 2.88, 2.94, 0x453d32],
+    [0.06, 2.66, 2.88, 0xffdf93],
+    [0.07, 2.61, 2.66, 0x453d32]
+   ]) {
+    face(across(0.5 - r, y), across(0.5 + r, y), across(0.5 + r, h), across(0.5 - r, h), new Color(c));
+   }
+  }
   for (const h of [0, ceiling])
    quad(
     [p.s, q.s, q.n, p.n].map((c, j) => up(c, floors[j] + h)),
-    h ? 0x9b9585 : tread,
+    h ? plaster : tread,
     shade
    );
   // The same two levels carried on behind the walls, and a lid.
@@ -551,7 +575,7 @@ export function donjonPass(ground: Pick<CameraGround, 'height'>, face: Face) {
   // is left then is warm: a 2014 photograph shows the arches lit from inside.
   const day = Math.min(1, (sky?.intensity ?? 1.1) / 1.1),
    dark = (1 - day) / 0.74;
-  mesh.material.color.setRGB(day ** 2.6 + 0.17 * dark, day ** 2.6 + 0.13 * dark, day ** 2.6 + 0.085 * dark);
+  mesh.material.color.setRGB(day + 0.17 * dark, day + 0.13 * dark, day + 0.085 * dark);
  };
  return mesh;
 }

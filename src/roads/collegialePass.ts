@@ -217,7 +217,7 @@ export const collegialeOpening = `if(abs(vCityPos.x+138.2)<6.&&abs(vCityPos.z+19
 `;
 
 const glow = ({at, along, into}: Front, depth: number, also = '') =>
- `{vec2 v=railStone.xz-vec2(${f(at[0])},${f(at[1])});float d=dot(v,vec2(${f(into[0])},${f(into[1])}));if(abs(dot(v,vec2(${f(along[0])},${f(along[1])})))<2.&&d>-.1&&d<${f(depth + 0.01)}&&(vColor.r>.23${also}))lit=1.-.65*smoothstep(0.,${f(depth)},d);}`;
+ `{vec2 v=railStone.xz-vec2(${f(at[0])},${f(at[1])});float d=dot(v,vec2(${f(into[0])},${f(into[1])}));if(abs(dot(v,vec2(${f(along[0])},${f(along[1])})))<${also ? '2.4' : '2.'}&&d>-.1&&d<${f(depth + 0.01)}&&(vColor.r>.23${also}))lit=1.-.65*smoothstep(0.,${f(depth)},d);}`;
 /** The castle's evening light on the dressed stones of both openings and on the shut leaves, fading inwards. Zero by day. */
 export const collegialeGlow = `if(abs(railStone.x+138.2)<6.&&abs(railStone.z+192.3)<6.&&railStone.y>43.&&railStone.y<48.){float lit=0.;
 ${glow(west, deep, `||d>.6&&d<${f(leaves + 0.03)}&&railStone.y>${f(foot.west + 0.06)}`)}
@@ -299,6 +299,9 @@ export function collegialePass(
  // The portal, seen from the forecourt.
  eye = w(0, -6, 1.6);
  const rims = [orders[0] + 0.1, ...orders].map(r => rim(doorHead, r, door.spring, 7));
+ // Colour only the gatehouse masonry immediately outside each dressed ring.
+ const ashlar = new Color(0xd9be89);
+ panel(w, rims[0], 2.38, 4.45, -0.03, ashlar);
  ring(w, rims[1], rims[0], -0.03, joint);
  eye = w(0, -0.1, 1.6);
  rims.slice(1).forEach((line, i) => {
@@ -330,13 +333,9 @@ export function collegialePass(
  const low = rim(archHead, arch.half, arch.spring, 6),
   point = rim(innerHead, inner.half, inner.spring, 6);
  eye = e(0, -6, 1.6);
- ring(
-  e,
-  low,
-  low.map(([u, h], i) => [i ? u * 1.17 : u + 0.2, i > 1 ? h + 0.24 : i ? h + 0.1 : h]),
-  -0.03,
-  stone
- );
+ const surround = low.map(([u, h], i): Spot => [i ? u * 1.17 : u + 0.2, i > 1 ? h + 0.24 : i ? h + 0.1 : h]);
+ ring(e, low, surround, -0.03, stone);
+ panel(e, surround, 1.95, 3.55, -0.03, ashlar);
  ring(e, point, low, recess, stone);
  eye = e(0, 0.2, 1.6);
  soffit(e, low, -0.03, recess, joint);
