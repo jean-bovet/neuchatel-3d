@@ -2782,6 +2782,13 @@ The 1.56 m clear width, roughly 16 cm rises and transition to shallow
 connecting walks are estimates. Individual treads and landing limits are
 below the resolution of this survey.
 
+On Chemin de la Sorcière (214802701), the author’s own photograph shows
+a paved stretch beside a stone retaining wall below the upper steps.
+The breaks at local z = −436 and −443 m are estimates from the change of
+slope in tile 2560-1204. Four grid heights at x = −350 m, z = −446 to −434 m
+approximate the lower walk beside the existing raised Comba-Borel road.
+The eastern grid column stays fixed to preserve the adjoining path.
+
 ### Waterfront road joins, 29 December 2026
 
 Quai du Port service ways 37299405 and 113470165 use the project OpenStreetMap
@@ -2792,6 +2799,33 @@ The Philippe-Godet join follows the existing sheet over the tram cutting.
 Its taper and the Orangerie path limit are visual fits to the model.
 Léopold-Robert retains the model’s two-metre walk. These fits leave the
 shoreline, quay levels and terrain grid unchanged.
+
+A second pass on 37299405 adjusts seven dry grid points along the inland
+edge of the ramp using the same tile and datum. The fit uses the section
+from (301, −36.81) to (327, −54.52) and the smoothed core profile from
+`fit-road-grades.py`. At x = 322 m the bank moves down 25 cm and the
+crest up 20 cm to preserve the interpolated bench height at (320.9, −55.6).
+The other bench supports stay fixed. The wall position remains approximate.
+The first mapped segment uses at most 1.1 m between sections to follow
+the diagonal bank. The water mask and boarding platforms are unchanged.
+
+At the north turn of way 113470165, the author’s photographs and the same
+2021 tile show a lower apron at about 1.8–2.0 m above the lake. Six dry
+grid points from x = 414 to 426 m at z = −110 and −106 m approximate the
+apron and the join to the existing 1.75 m quay. The point at (434, −110)
+uses the quay’s 1.30 m clearance level beneath the raised street slab.
+It represents the hidden support surface, not the surveyed upper street.
+
+At the Serre and Rousseau corner (30616644 and 27653227), the same tile
+shows the lower terrace near 29.8 m at z = −479 m. Two 4 m grid supports
+at (382, −482) and (386, −482) interpolate the bank down towards that
+terrace where the surveyed upper slope extended through the model façade.
+These are estimated support heights. The street profiles stay fixed.
+
+At Rue de l’Hôtel-de-Ville, SWISSIMAGE 2023 shows an open junction with
+four zebra crossings. The Terreaux sheet ends at the nearest grid line
+north of the junction (z = −182 m). The existing junction supplies the
+rest of OSM way 46734952 and the end of footway 1314736917.
 
 ### Bercles and the streets above the old town
 

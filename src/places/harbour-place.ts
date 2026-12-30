@@ -261,6 +261,13 @@ export function harbour(k: Kit) {
  harbourTrees(k);
  breakwater(k);
  portEast(k);
+ // Scattered moorings off the cabin row, clear of the passenger fairway.
+ front(k, [468.3, -28.5], [424.1, -95.2], () => {
+  for (const u of [7, 31, 56, 73]) {
+   k.at([u, 0, 2 + (u % 3)], 0, () => hull(k, 5.2, 1.85, u === 31, 0.2, 0, u % 2 ? 0xd9cfb4 : 0x2f55a4));
+  }
+  for (let u = 4; u < 80; u += 9) k.post([u, 0.14, 11], 0.32, 0.18, 0.45, 0xe75c18, 8);
+ });
 }
 export function harbourTrees(k: Kit) {
  k.trees.push([464, 61, 3.4], [625, 29, 3.6], [640, 24, 4.1]);
@@ -351,7 +358,7 @@ function marina(k: Kit, simple: boolean) {
      // Keep the same seeded sequence in the full and phone batches.
      const paint = k.random(),
       roof = k.random(),
-      mast = k.random() < (ramp && u < 16 ? 0 : i >= 5 && i <= 8 ? 0.21 : 0.4),
+      mast = k.random() < (ramp && u < 16 ? 0 : i >= 5 && i <= 7 ? 0.55 : 0.4),
       wrap = k.random() < covered && !busy,
       tone = k.random();
      if (free) continue;

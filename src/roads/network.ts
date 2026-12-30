@@ -534,7 +534,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    const [x, z] = road.points[i];
    const count = Math.ceil(
     span /
-     (road.id === 117527569
+     // The inland bank cuts diagonally across the Quai du Port ramp.
+     (road.id === 117527569 || (road.id === 37299405 && i === 1)
       ? 1.1
       : serviceBank
         ? 1.45
