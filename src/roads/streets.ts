@@ -419,9 +419,25 @@ export function mappedSheet(
 // pavement on approaches where the asphalt belongs to another sheet.
 export function pavingPlan(g: Geography) {
  const roads = g.roads.map(r => {
-  // Keep the existing two-metre walk on Léopold-Robert. Explicit
-  // width samples the crest across the path as well as along it.
-  if (r.id === 373752986) return {...r, width: 2};
+  // The eastern return of Donjon crosses three sharp folds between
+  // the longer paving rows. Keep a station at each crest.
+  if (r.id === 43138813) {
+   const points = r.points.slice();
+   points.splice(10, 0, [-198.77, -233.31]);
+   points.splice(9, 0, [-200.91, -213.39]);
+   points.splice(8, 0, [-211.04, -207.39]);
+   return {...r, points, width: 2};
+  }
+  // Stop the hillside path at the outside edge of the Serre bend.
+  if (r.id === 32522230) return {...r, points: [r.points[0], [372.75, -479.04]], width: 2};
+  // Keep the two-metre walks on Léopold-Robert, Recorbe, Immobilière,
+  // Donjon, Max-Meuron and Chèvres. An explicit width samples the crest
+  // across each path as well as along it.
+  if (
+   r.kind === 'footway' &&
+   [373752986, 33282434, 1237788727, 1237788728, 1095297780, 114540669, 32018573, 111648395].includes(r.id!)
+  )
+   return {...r, width: 2};
   // The last leg of Rue du Château already has a continuous sett apron.
   if (r.id === 26480453) return {...r, points: r.points.slice(0, -1)};
   return r.pavingEnd ? {...r, points: [...r.points.slice(0, -1), r.pavingEnd]} : r;

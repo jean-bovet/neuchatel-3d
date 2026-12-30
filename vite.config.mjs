@@ -30,6 +30,25 @@ export default defineConfig({
  server: {watch: {ignored: ['**/.claude/**']}},
  plugins: [
   {
+   // Keep the survey and paint table readable in development. In the bundle
+   // store hundredths in base 36, preserving each row's optional columns.
+   name: 'compact-crossings',
+   apply: 'build',
+   enforce: 'pre',
+   transform(source, id) {
+    if (!id.endsWith('/src/roads/crossingData.ts')) return;
+    const rows = JSON.parse(source.slice(source.indexOf('=') + 1).replace(/;\s*$/, ''));
+    const encode = value => {
+     const n = Math.round(value * 100);
+     if (!Number.isSafeInteger(n) || !Object.is(value, n / 100))
+      throw Error('Crossing value cannot be stored exactly: ' + value);
+     return Object.is(n, -0) ? '-0' : n.toString(36);
+    };
+    const packed = rows.map(row => row.map(encode).join(',')).join(';');
+    return `export const zebras = "${packed}".split(';').map(row => row.split(',').map(n => parseInt(n, 36) / 100));`;
+   }
+  },
+  {
    // Keep the editable camera records in stages.json. Ship the column names
    // once for the whole table, retaining absent optional fields.
    name: 'compact-camera-list',
