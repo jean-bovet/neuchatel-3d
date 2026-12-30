@@ -59,7 +59,9 @@ export function ecluseGrade(t: {minX: number; minZ: number; columns: number; hei
   t.heights[at(x, z)] = 429 + h;
  };
  const span = (z: number) => level(-98, z, (t.heights[at(west, z)] + t.heights[at(east, z)]) / 2 - 429);
- for (const z of [-358, -514, -666, -670, -674]) span(z);
+ // Also the row in front of the loop tunnel: Chemin de la Boine lies on the
+ // ground and would sag into the mouth.
+ for (const z of [-358, -458, -510, -514, -594, -666, -670, -674]) span(z);
  for (const z of [-346, -714, -718, -722, -726]) {
   const bed = place(start[1] - z).y - 0.2 - (z < -714 ? 0.3 : 0);
   for (const x of [west, -98, east]) if (z >= -714 || t.heights[at(x, z)] - 429 > bed) level(x, z, bed);
