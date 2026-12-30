@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type {Sample} from './timing.ts';
+import {hallesCorner} from '../streets/crossings.ts';
 
 type Point = [number, number, number];
 type Form = 'house' | 'hall' | 'tank' | 'shed' | 'school' | 'gate' | 'mazel';
@@ -15,7 +16,7 @@ const volumes: Volume[] = [
  [20, -78, -7, 17, 10, 11, 4, 1775, 1843, 'house'],
  [20, -42, -6, 21, 6, 10, 3, 1775, 1843, 'house'],
  [19, -33, -6, 22, 10, 12, 4, 1775, 1843, 'house'],
- [18, -22, -6, 22, 10, 11, 4, 1775, 1843, 'house'],
+ [...hallesCorner, 11, 4, 1775, 1843, 'house'],
  [27, 57, 66, 8, 3.5, 3, 1.5, 1902, 1912, 'house', 3],
  [470, -48, -57.6, 7, 4, 2.7, 1, 1842, 1890, 'shed', 3],
  [500, -53, 32.4, 28, 6, 3.5, 1.5, 1890, 1956, 'shed', 2],
