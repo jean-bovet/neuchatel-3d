@@ -8,6 +8,7 @@ import lanes from './lanes.json';
 import {walkWidth} from './paths';
 import {prebarreauPathClear} from './prebarreauPath';
 import {hotelJunction} from '../places/hotelrue-place';
+import {street} from './street';
 import {centreSurfaces} from './centralRoads';
 import {type Kit, iron, cream} from '../places/shared/kit';
 
@@ -61,14 +62,10 @@ function streetDistrict(
     c.beginPath();
     // At Bercles the bank starts just north of the mapped axis. Keep
     // the carriageway on the surveyed shelf, below the separate walk.
-    if (road.id === 31130852 && width < 8) {
-     if (width > 1) c.lineWidth = width - 1.6;
-     for (const [x, z] of road.points.slice(0, 4)) c.lineTo(x, z);
-     c.lineTo(50, -290.6);
-     c.lineTo(9.3, -307);
-     c.lineTo(-25.45, -319.76);
-     c.lineTo(-43.7, -327.74);
-    } else for (const [x, z] of road.points) c.lineTo(x, z);
+    const shelf = street[road.id!]?.s;
+    const trim = shelf && width < 8;
+    if (trim && width > 1) c.lineWidth = width - 1.6;
+    for (const [x, z] of trim ? [...road.points.slice(0, 4), ...shelf] : road.points) c.lineTo(x, z);
     c.stroke();
     c.lineWidth = width;
    }
@@ -86,7 +83,7 @@ function streetDistrict(
  stroke(lanes, 6.63, '#666968');
  // Close the triangular gap under the skew end of the Oratoire strip.
  // The corners follow its 4.2 m cross section and the Bercles tangent.
- const bercles = lanes.includes(31130852);
+ const bercles = lanes.some(id => street[id]?.s);
  if (bercles) {
   c.fillStyle = '#666968';
   c.beginPath();
@@ -160,7 +157,7 @@ function streetDistrict(
 // edge in world metres along the same two tangents as the asphalt above.
 // Pull it in where the ground rises above the local centreline fit.
 // Only the paint moves, leaving the surveyed vertices in place.
-const bankEdge = `
+const bankEdge = /* glsl */ `
 {
  vec2 q=roadXZ-vec2(9.3,-307.);
  float y=cameraPosition.y-dot(viewMatrix[1].xyz,vViewPosition);
@@ -227,7 +224,8 @@ export function centralStreets(g: Geography) {
  const paths = selected.map(r => {
   // The two service lanes keep their painted shoulders. The network
   // supplies the surveyed running surface above the steep bank.
-  if (r.id !== 37299405 && r.id !== 113470165) g.surfaceAreaIds?.add(r.id!);
+  const rule = street[r.id!];
+  if (!rule?.P) g.surfaceAreaIds?.add(r.id!);
   const count = (lanes as Record<number, number>)[r.id!] ?? 0;
   const walk = /footway|cycleway|pedestrian/.test(r.kind);
   const stone = walkWidth(r);
@@ -245,8 +243,8 @@ export function centralStreets(g: Geography) {
            ? 5.9
            : 7.5;
   // The quays below the walls draw their own lanes (portEast.ts).
-  const points = r.id === 113470165 ? r.points.slice(0, 4) : r.id === 1125608205 ? r.points.slice(0, 2) : r.points;
-  return {id: r.id, points, width, count, walk, stone};
+  const points = r.points.slice(0, rule?.c);
+  return {bars: rule?.b, points, width, count, walk, stone};
  });
  function line(points: number[][], w: number, c: string, offset = 0) {
   ctx.lineWidth = w;
@@ -320,30 +318,9 @@ export function centralStreets(g: Geography) {
   '#626568'
  );
  ctx.setLineDash([0.57, 0.53]);
- for (const {id, points, count} of paths) {
+ for (const {bars, points, count} of paths) {
   if (count !== -1) continue;
-  // Five complete bars inside the 5.9 m carriageway, normal to its axis.
-  // Only the paint is clipped. The footway continues across both kerbs.
-  if (id === 1288320595)
-   line(
-    [
-     [383.0, -188.29],
-     [378.8, -185.43]
-    ],
-    3.45,
-    '#efca52'
-   );
-  // Leave a break before the angled crossing on the Numa-Droz apron.
-  else if (id === 57830177)
-   line(
-    [
-     [215.1, -49.99],
-     [209.97, -49.42]
-    ],
-    3.45,
-    '#efca52'
-   );
-  else line(points, 3.45, '#efca52');
+  line(bars ?? points, 3.45, '#efca52');
  }
  ctx.setLineDash([]);
  for (const [a, b, c, d] of [
@@ -420,27 +397,10 @@ export function mappedSheet(
 // pavement on approaches where the asphalt belongs to another sheet.
 export function pavingPlan(g: Geography) {
  const roads = g.roads.map(r => {
-  // The eastern return of Donjon crosses three sharp folds between
-  // the longer paving rows. Keep a station at each crest.
-  if (r.id === 43138813) {
-   const points = r.points.slice();
-   points.splice(10, 0, [-198.77, -233.31]);
-   points.splice(9, 0, [-200.91, -213.39]);
-   points.splice(8, 0, [-211.04, -207.39]);
-   return {...r, points, width: 2};
-  }
-  // Stop the hillside path at the outside edge of the Serre bend.
-  if (r.id === 32522230) return {...r, points: [r.points[0], [372.75, -479.04]], width: 2};
-  // Keep the two-metre walks on Léopold-Robert, Recorbe, Immobilière,
-  // Donjon, Max-Meuron and Chèvres. An explicit width samples the crest
-  // across each path as well as along it.
-  if (
-   r.kind === 'footway' &&
-   [373752986, 33282434, 1237788727, 1237788728, 1095297780, 114540669, 32018573, 111648395].includes(r.id!)
-  )
-   return {...r, width: 2};
-  // The last leg of Rue du Château already has a continuous sett apron.
-  if (r.id === 26480453) return {...r, points: r.points.slice(0, -1)};
+  const rule = street[r.id!];
+  if (rule?.p) return rule.p(r, r.points);
+  // An explicit width samples each crest across the walk as well as along it.
+  if (rule?.w && r.kind === 'footway') return {...r, width: 2};
   return r.pavingEnd ? {...r, points: [...r.points.slice(0, -1), r.pavingEnd]} : r;
  });
  return {...g, roads};
