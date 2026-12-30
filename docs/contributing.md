@@ -435,7 +435,7 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 
 ## What's new
 
-`public/whats-new.json` is the list behind the What's new page, which opens from the viewer beside Data credits. It is written by hand, newest first.
+`public/whats-new.json` is the list behind the What's new page, which opens from the viewer beside Data credits. It is written by hand, newest first. In both this list and `src/stages.json`, prepend one complete object per line with its trailing comma. Keep the last row in place so concurrent additions merge cleanly. Check dates after merging because Git keeps both sets of rows in merge order.
 
 - One entry per place or visible improvement: the date it landed on `main` and a name in English, French, German and Italian. Several entries may share a date.
 - A name only, 30 characters at most, so it stays on one line on a phone: "Chaumont funicular", not a sentence. The view does the explaining.
