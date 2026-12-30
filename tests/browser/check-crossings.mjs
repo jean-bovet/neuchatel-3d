@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 
 const source = readFileSync('src/roads/crossingData.ts', 'utf8');
 const rows = JSON.parse(
@@ -14,7 +14,7 @@ const rows = JSON.parse(
 );
 assert.ok(rows.length > 300);
 assert.equal(new Set(rows.map(([x, z]) => x + ',' + z)).size, rows.length);
-const server = await preview({build: {outDir: process.argv[2] ?? 'dist'}, preview: {host: '127.0.0.1', port: 0}});
+const server = await serve({build: {outDir: process.argv[2] ?? 'dist'}});
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  const page = await browser.newPage({viewport: {width: 960, height: 640}});

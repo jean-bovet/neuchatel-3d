@@ -1,13 +1,10 @@
 // Probe meaningful camera changes independently of the scripted P1 route.
 import assert from 'node:assert/strict';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 import {chromium} from 'playwright';
 import {resolve} from 'node:path';
 
-const server = await preview({
- build: {outDir: resolve(process.argv[2] ?? 'dist')},
- preview: {host: '127.0.0.1', port: 5397, strictPort: true}
-});
+const server = await serve({build: {outDir: resolve(process.argv[2] ?? 'dist')}});
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 const failures = [];
 // A probe build accepts all three pauses. A normal pilot always uses 150 ms.
@@ -25,7 +22,7 @@ try {
    page.on('request', r => {
     if (/harbour-.*pack/.test(r.url())) requests++;
    });
-   await page.goto('http://127.0.0.1:5397/?portPause=' + pause + '#gare');
+   await page.goto(server.origin + '/?portPause=' + pause + '#gare');
    await page.waitForFunction(
     () =>
      window.neuchatel?.ready &&

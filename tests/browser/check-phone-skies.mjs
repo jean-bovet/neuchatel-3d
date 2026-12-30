@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {FloatType} from 'three';
 import sharp from 'sharp';
@@ -35,7 +35,7 @@ for (const name of skies) {
  assert.ok(error / energy < 0.05, name);
 }
 
-const server = await preview({preview: {host: '127.0.0.1', port: 0}});
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  for (const recovery of [false, true]) {
