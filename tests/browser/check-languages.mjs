@@ -46,6 +46,18 @@ try {
   assert.equal(await page.innerText('#browse-places'), places);
   const links = page.locator('.project-links');
   assert.equal(await links.locator('a').last().innerText(), source);
+  // The Guide link leads to the list of places, and to the page of a place once it is shown.
+  const guide = links.locator('a').first();
+  assert.equal(await guide.innerText(), {fr: 'Guide', de: 'Stadtführer', it: 'Guida', en: 'Guide'}[lang]);
+  assert.equal(await guide.getAttribute('href'), `/${lang}/`);
+  await page.evaluate(() => {
+   location.hash = '#chateau';
+  });
+  await page.waitForFunction(() => document.querySelector('#landmark').value === 'chateau');
+  await guide.focus();
+  assert.equal(await guide.getAttribute('href'), `/${lang}/chateau/`);
+  await guide.blur();
+  assert.ok(await links.evaluate(row => row.getBoundingClientRect().height < 30), lang + ' links wrap');
   for (const colorScheme of ['light', 'dark']) {
    await page.emulateMedia({colorScheme});
    await page.setViewportSize({width: colorScheme === 'light' ? 320 : 375, height: 690});
@@ -134,7 +146,7 @@ try {
    assert.ok(await page.locator('[data-place="portal"]').isVisible());
    await page.fill('#destinations input', '');
    await page.click('#places-close');
-   await links.locator('a').first().click();
+   await links.locator('a[href="/credits.html"]').click();
    const frame = page.frameLocator('#credits-dialog iframe');
    await frame.locator('#regional').filter({hasText: 'TINITALY'}).waitFor();
    assert.equal(await frame.locator('html').getAttribute('lang'), lang);
@@ -142,7 +154,7 @@ try {
    assert.ok(await frame.locator('body').evaluate(b => b.scrollWidth <= b.clientWidth));
    await shot(colorScheme + '-credits');
    await page.click('#credits-dialog button');
-   await links.locator('a').nth(1).click();
+   await links.locator('a[href="/whats-new.html"]').click();
    const news = page.frameLocator('#news-dialog iframe');
    await news.locator('li').first().waitFor();
    assert.equal(
@@ -166,7 +178,7 @@ try {
     await news.locator('a[href="/#history-waterfront"]').click();
     await page.waitForSelector('#city-history .port1946 canvas');
     await page.click('#city-history .history-head > button');
-    await links.locator('a').nth(1).click();
+    await links.locator('a[href="/whats-new.html"]').click();
     const first = news.locator('li a:not([href^="/#history-"])').first();
     await first.waitFor();
     const view = (await first.getAttribute('href')).slice(2);
