@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit, cream, iron, glass, oak} from './shared/kit';
+import {type Kit, cream, glass, oak} from './shared/kit';
 import {front, sash} from './shared/craft';
 
 const timber = 0xce9b63,
@@ -51,8 +51,8 @@ export function dames(k: Kit) {
  });
 }
 
-// Plan station 0433BF. Only the upper approach is represented. Approximate
-// the local grade with the sampled terrain and keep the stepped car parked.
+// Plan station 0433BF, its track side. The line and its cars are in
+// src/moving/ecluse.ts.
 export function funiculaire(k: Kit) {
  front(k, [-93.55, -715.54], [-100.35, -715.42], L => {
   k.box([L / 2, 123, 0.13], [L, 7.86, 0.35], 0xe4ca98);
@@ -62,35 +62,4 @@ export function funiculaire(k: Kit) {
   for (const x of [0.64, L - 0.64]) sash(k, x, 122.21, 0.34, 0.79, 2.02);
   for (let i = 0; i < 5; i++) sash(k, ((i + 0.5) * L) / 5, 125.71, 0.34, 0.86, 1.13);
  });
- const level = (z: number) => 120.24 - (z + 715) * 0.33;
- const x = -96.94;
- for (let i = 0; i < 40; i++) {
-  const z = -715.5 + i * 0.74,
-   y = level(z);
-  k.box([x, y - 0.27, z], [2.13, 0.21, 0.24], oak);
-  k.add(new T.BoxGeometry(3.85, 0.68, 0.79).rotateX(0.319), [x, y - 0.67, z], 0x938b7e);
- }
- for (const s of [-1, 1]) {
-  const u = x + s * 0.57;
-  k.bar([u, level(-715.5), -715.5], [u, level(-686.5), -686.5], 0.081, iron, 6);
-  const edge = x + s * 1.88;
-  for (let i = 0; i <= 15; i++) {
-   const z = -715.5 + 1.9 * i;
-   k.post([edge, level(z) + 0.36, z], 0.037, 0.037, 1.36, iron, 6);
-  }
-  k.bar([edge, level(-715.5) + 1, -715.5], [edge, level(-687) + 1, -687], 0.056, green);
- }
- for (let j = 0; j < 4; j++) {
-  const z = -713.51 + j * 2.13,
-   y = level(z);
-  k.box([x, y + 1.84, z], [2.57, 2.86, 2.15], 0xe7e6da);
-  k.box([x, y + 0.91, z], [2.61, 0.79, 2.19], 0x799c38);
-  k.box([x, y + 2.17, z], [2.63, 1.51, 1.91], glass, 'pane');
-  k.box([x, y + 3.31, z], [2.73, 0.17, 2.27], iron);
-  if (j === 3) {
-   k.box([x, y + 2.17, z + 1.09], [2.35, 1.55, 0.09], glass, 'pane');
-   k.box([x, y + 2.17, z + 1.16], [0.069, 1.58, 0.09], iron);
-   for (const s of [-1, 1]) k.box([x + s * 0.94, y + 0.98, z + 1.12], [0.23, 0.16, 0.069], cream, 'lamp');
-  }
- }
 }
