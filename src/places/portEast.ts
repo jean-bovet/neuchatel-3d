@@ -324,7 +324,12 @@ export function portEast(k: Kit) {
  shelter(k);
  quayRow(k);
  // Grey walkway beside the slipway.
- front(k, [575.5, -64.4], [568.2, -74], L => k.box([L / 2, 0.5, 0], [L, 0.35, 2.3], 0x8b9295));
+ front(k, [575.5, -64.4], [568.2, -74], L => {
+  k.box([L / 2, 0.5, 0], [L, 0.35, 2.3], 0x8b9295);
+  for (const x of [1, L - 1]) k.post([x, 0.5, 1.1], 0.12, 0.12, 2.2, iron, 8);
+ });
+ // Narrow metal strip set into the lakeside coping.
+ front(k, [657.4, -16.2], [604, -75.9], L => k.box([L / 2, 2.07, -0.5], [L, 0.07, 0.1], iron));
  for (const u of [0.14, 0.38, 0.62, 0.86]) {
   const [x, z] = [598 + u * 58, -81 + u * 64];
   k.lamp(x + 1, 2.05, z - 0.9, 4.2);

@@ -11,15 +11,25 @@ export function beaulac(k: Kit) {
   [528.33, -47.67, 502.34, -30.57, 10],
   [550.54, -65.28, 526.94, -49.8, 9],
   [499.1, -29.51, 489.8, -43.65, 5],
-  // Town side and east end, interpreted with the same grid.
+  // The town side uses the lake grid. The east end has two banks of windows.
   [488.4, -45.7, 541.3, -80.5, 18],
-  [541.3, -80.5, 552.5, -63.5, 5]
+  [541.3, -80.5, 552.5, -63.5, 9]
  ]) {
   const lake = n > 5 && a > 500,
    end = a < 499.2 && n === 5; // Glazed stair shafts between white panels.
   front(k, [a, b], [c, d], L => {
    const w = L / n;
    k.box([L / 2, 14.21, 0.13], [L, 24.03, 0.37], steel);
+   if (b === -80.5) {
+    k.box([L / 2, 12.1, 0.38], [L, 19.8, 0.35], 0xcec9bf);
+    for (let i = 0; i < n; i++)
+     if (i !== 4) {
+      for (let j = 0; j < 6; j++) k.box([(i + 0.5) * w, 4.2 + j * 3.2, 0.57], [1.36, 1.6, 0.09], glass, 'pane');
+      if (i < 3 || i > 5) k.box([(i + 0.5) * w, 24.6, 0.36], [w - 0.12, 2.65, 0.12], 0x436478, 'pane');
+     }
+    k.box([L / 2, 26.26, 0.44], [L + 0.38, 0.24, 1.53], white);
+    return;
+   }
    for (let i = 0; i < n; i++) {
     const x = w * (i + 0.5);
     for (let j = 0; j < 7 && !end; j++) {
@@ -51,7 +61,9 @@ export function beaulac(k: Kit) {
     k.box([i * w, 24.65, 0.55], [0.095, 2.81, 0.24], white);
    }
    for (let i = 0; i <= 5; i++) k.box([L / 2, 6.29 + 3.37 * i, 0.54], [L, 0.174, 0.88], white);
-   k.box([L / 2, 6.19, 1.19], [L, 0.31, 2.56], steel);
+   // Extend the canopy over the restaurant deck on the western lake front.
+   const canopy = n === 10;
+   k.box([L / 2, 6.19, canopy ? 2.5 : 1.19], [L, 0.31, canopy ? 5.2 : 2.56], steel);
    k.box([L / 2, 3.47, 1.52], [L, 0.25, 3.88], 0x999484);
    // Continuous quay below the glazing, across the coarse shoreline mesh.
    if (lake) {
@@ -59,6 +71,7 @@ export function beaulac(k: Kit) {
     k.box([L / 2, 3.12, 2.65], [L + 0.24, 0.24, 6.12], 0xcabda7);
     for (let i = 0; i < n; i++) {
      const x = w * (i + 0.5);
+     if (canopy) k.box([x, 4.66, 5], [0.09, 2.84, 0.09], steel);
      k.box([x, 3.74, 5.49], [w, 0.059, 0.061], steel);
      k.box([x, 3.46, 5.49], [0.059, 0.63, 0.061], steel);
      k.box([x, 1.86, 5.67], [0.24, 1.47, 0.21], 0x48423b);
