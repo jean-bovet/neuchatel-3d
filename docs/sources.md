@@ -2836,6 +2836,14 @@ slope in tile 2560-1204. Four grid heights at x = −350 m, z = −446 to −434
 approximate the lower walk beside the existing raised Comba-Borel road.
 The eastern grid column stays fixed to preserve the adjoining path.
 
+Ruelle DuPeyrou (106943613, 30 December 2026) carries a `width` of 4.6 m,
+as the old town lanes do. Perpendicular sections every 2 m through the
+swissBUILDINGS3D walls give 3.3 to 4.3 m between the façades, with the
+mapped line 1.3 to 2.5 m from the eastern wall and 1.8 to 2.1 m from the
+western one. The single value hides up to 1 m of asphalt under the eastern
+façade and leaves at most 0.2 m open over the last 4 m at Avenue DuPeyrou.
+The width across the two yards is not measured.
+
 ### Waterfront road joins, 29 December 2026
 
 Quai du Port service ways 37299405 and 113470165 use the project OpenStreetMap

@@ -109,7 +109,7 @@ also extend beyond the extract.
 - [x] Chemin de la Papeterie · 2000 Neuchâtel · 1 mapped · Followed the surveyed grade along the whole lane and levelled the kerbs. Lowered the edge that stood over the corner of Rue des Battieux.
 - [ ] Chemin de la Recorbe · 2000 Neuchâtel · 7 mapped · Joined three short flights to the two walks and restored the top connection to 33282437. Verify the riser counts and sloping upper landing.
 - [ ] Chemin de la Seigneurie · 2067 Chaumont · 2 mapped · Outside the model. Nothing to check.
-- [ ] Chemin de la Sorcière · 2000 Neuchâtel · 1 mapped · Restored the paved run below the top flight on 214802701 and lowered the bank under the Comba-Borel wall. Check the top risers and wall setback at z = −443, still about 1.4 m high.
+- [ ] Chemin de la Sorcière · 2000 Neuchâtel · 1 mapped · Restored the paved run below the top flight on 214802701 and lowered the bank under the Comba-Borel wall. Remaining: from z = −440 to −446 the walk is still 1.1 to 1.3 m above the survey. The real walk is a trench 4 m wide between two walls, and the two columns of the 4 m ground stand exactly on those walls (x = −350 and −346). The western one is already at the floor. Lowering the eastern one would turn the terrace beside it (473054200) into a 62% bank, so it stays. This needs ground finer than 4 m or drawn walls, not another fit. Check the top risers and wall setback on site.
 - [x] Chemin de la Source · 2000 Neuchâtel · 1 mapped · Reduced the tilt at the forest edge.
 - [ ] Chemin de la Torrée · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
 - [ ] Chemin de la Tour · 2067 Chaumont · 0 mapped · Outside the model. Nothing to check.
@@ -444,9 +444,9 @@ also extend beyond the extract.
 - [ ] Rue à Jean · 2035 Corcelles NE · 0 mapped · Outside the model. Nothing to check.
 - [ ] Ruelle Bellevaux · 2000 Neuchâtel · 1 mapped · Checked both ends. The asphalt is continuous. Verify the sharp grade change at the bend.
 - [x] Ruelle Bonhomme · 2000 Neuchâtel · 1 mapped · Followed the survey on the whole path, now at the foot of the Rue de Maillefer wall, and on the steps above it. The first 2 m at the foot of the steps are 1.4 m off a survey cell on the wall.
-- [ ] Ruelle Breton · 2000 Neuchâtel · 3 mapped · The paving meets the square. Verify the northern entrance and the turn beside the façade.
-- [ ] Ruelle DuPeyrou · 2000 Neuchâtel · 1 mapped · 106943613 is mapped asphalt without a footway. The narrow strip is continuous between the two aprons. Both views show an opening on one side. Verify finish and façade clearance.
-- [ ] Ruelle Dublé · 2000 Neuchâtel · 1 mapped · Checked the stone strip at both ends. Confirm the transition to the commercial street.
+- [ ] Ruelle Breton · 2000 Neuchâtel · 3 mapped · The paving meets the square. The northern entrance and the turn are paved from wall to wall, within 0.1 m of the survey; the narrow stretch is 1.4 to 2.3 m between the surveyed walls. Remaining: at the southern end (105, −157) a surveyed façade closes the lane, so the way in from the south is not open. It needs a covered passage, with its height checked on site.
+- [x] Ruelle DuPeyrou · 2000 Neuchâtel · 1 mapped · 106943613 is mapped asphalt without a footway. The lane is now 4.6 m wide and reaches both façades (3.3 to 4.3 m apart on the surveyed walls); the 3.4 m strip left up to 0.8 m of bare ground on one side. Within 0.2 m of the survey along the centre line. The width across the two yards is not measured.
+- [x] Ruelle Dublé · 2000 Neuchâtel · 1 mapped · Checked the stone strip at both ends and along the lane. It is paved from wall to wall (4.2 to 4.4 m between the surveyed walls) and within 0.1 m of the survey. The setts end on a line at both streets.
 - [x] Ruelle Vaucher · 2000 Neuchâtel · 5 mapped · Improved all five sections and the bends between them.
 - [ ] Ruelle William-Mayor · 2000 Neuchâtel · 4 mapped · Checked the splitter and crossing approaches. Verify the paint and alignment at the skew junction.
 - [ ] Ruelle de l'Immobilière · 2000 Neuchâtel · 1 mapped · Resampled the garden walk at the stair junction. Check the edge beside the houses and the upper landing.
