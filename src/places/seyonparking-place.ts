@@ -55,7 +55,7 @@ function draw(k: Kit) {
 
 // Interpreted: open parking decks behind concrete parapets, 2.75 m apart,
 // parallel to the surveyed eaves, which fall 2.3 m from west to east.
-function decks(k: Kit, far = false) {
+function decks(k: Kit) {
  along(k, half(outer, 1, 9, 12), (L, at, [x, z]) => {
   // The slope covers the curved ends; the gallery covers the street front.
   const centre = Math.min(span, Math.max(0, x)),
@@ -67,10 +67,11 @@ function decks(k: Kit, far = false) {
   k.box([L / 2, eaves - 0.4, 0.13], [L + 0.12, 0.8, 0.3], pale);
   for (let y = eaves - 0.8; y - 1 > foot; y -= 2.75) {
    k.box([L / 2, y - 0.5, 0.04], [L + 0.06, 1, 0.1], dark);
-   if (far) continue;
    const low = Math.max(foot, y - 2.75);
-   k.box([L / 2, (y - 1 + low) / 2, 0.11], [L + 0.1, y - 1 - low, 0.26], concrete);
-   k.fine(near => near.box([0, y - 0.5, 0.11], [0.34, 1, 0.24], concrete));
+   k.fine(near => {
+    near.box([L / 2, (y - 1 + low) / 2, 0.11], [L + 0.1, y - 1 - low, 0.26], concrete);
+    near.box([0, y - 0.5, 0.11], [0.34, 1, 0.24], concrete);
+   });
   }
  });
 }
@@ -177,8 +178,6 @@ function block(k: Kit) {
 
 export const place: Place = {
  draw,
- // From afar a phone shows the surveyed shell with the rows of open decks.
- far: k => k.at([west[0], 0, west[1]], -0.259, () => decks(k, true)),
  // The four-metre raster runs a bank from the street up the front of the
  // building. Bring the forecourt and the gallery down to the street.
  grade(g) {

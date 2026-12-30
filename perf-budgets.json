@@ -339,8 +339,8 @@
     "assets/historic-surfaces.json.pack",
     "assets/hochberg-gabd.jpg",
     "assets/hochberg-terraces.mesh.json",
-    "assets/index.js",
     "assets/index.css",
+    "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
     "assets/roulant.json.pack",
@@ -391,8 +391,8 @@
     "assets/hill.json.pack",
     "assets/historic-surfaces.json.pack",
     "assets/hochberg-terraces.mesh.json",
-    "assets/index.js",
     "assets/index.css",
+    "assets/index.js",
     "assets/kloppenheim_06_puresky_2k.hdr",
     "assets/landmarks.json.pack",
     "assets/residents.js",
@@ -447,8 +447,8 @@
   "desktop": {
    "lake": {
     "drawCalls": 1020,
-    "triangles": 12345000,
-    "geometries": 410,
+    "triangles": 12368364,
+    "geometries": 430,
     "textures": 76,
     "programs": 98,
     "geometryBytes": 368608448,
@@ -465,7 +465,7 @@
    },
    "pury": {
     "drawCalls": 880,
-    "triangles": 11400000,
+    "triangles": 11800000,
     "geometries": 700,
     "textures": 100,
     "programs": 112,
@@ -495,7 +495,7 @@
    "pury": {
     "drawCalls": 380,
     "triangles": 6000000,
-    "geometries": 320,
+    "geometries": 335,
     "textures": 70,
     "programs": 98,
     "geometryBytes": 245000000,
