@@ -334,8 +334,8 @@ shallow recess. A pointed arch stands at its back, about 2.0 m wide and 2.6 m hi
 or lamp. The recess on the courtyard is drawn 0.18 m deep, without the stone feet of its jambs. The room inside is not visible in any photograph found: its 3.1 m width, flat 3.6 m ceiling and plain masonry
 are assumptions, as is the way the leaves rest against it. Shut, the leaves show the posts, rails, small door, grille and
 notice box of the 2007 and 2013 photographs, scaled against the doorway to about 0.1 m. Nails and hinges are left out,
-and their inner side is plain. The survey walls around
-the gate keep their earlier pale finish, although the photographs show yellow Hauterive stone.
+and their inner side is plain. The owner's ground photographs (private) show yellow stone around both arches.
+The tint and extent of this masonry are estimates. The adjoining wings retain their pale finish.
 After dark the dressed stones of both openings and the shut leaves take the same light as the castle's other dressed stones, fading inwards;
 the room between them stays dim. This lighting is interpreted.
 The panels behind the lining are not real: they fill the view where the camera's near plane cuts a wall.
