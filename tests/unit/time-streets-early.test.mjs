@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {coastline} from '../../src/history/shore/coast.ts';
 import {opening} from '../../src/history/streets/early.ts';
 import {links} from '../../src/history/streets/links.ts';
 import {createStreets} from '../../src/history/streets/streets.ts';
@@ -19,8 +20,8 @@ test('rail arrives in stages on a subset of the measured corridors', () => {
  ]) {
   assert.equal(years[rail.findIndex(w => w.id === id)], year);
  }
- assert.equal(years.filter(y => y === 1946).length, 15);
- assert.equal(years.filter(y => y === undefined).length, 145);
+ assert.equal(years.filter(y => y === 1946).length, 17);
+ assert.equal(years.filter(y => y === undefined).length, 143);
  for (const [name, year] of [
   ['Rue du Seyon', 1850],
   ['Avenue de la Gare', 1859],
@@ -34,6 +35,37 @@ test('rail arrives in stages on a subset of the measured corridors', () => {
  }
  assert.equal(opening({kind: 'service', name: 'Place de la Gare'}), undefined);
  assert.equal(opening({kind: 'residential'}), undefined);
+});
+
+test('quay, town plan and aerial additions wait for land and skirt the former pitch', () => {
+ const g = JSON.parse(readFileSync(new URL('../../public/data/geography.json', import.meta.url)));
+ const {formed} = coastline(g.water);
+ const ways = [...g.roads, ...g.railFeatures.map(w => ({...w, kind: 'rail'}))];
+ const angle = (22 * Math.PI) / 180;
+ for (const [year, ...ids] of [
+  [1850, 39750461],
+  [1905, 27350417, 1007358191, 34374797],
+  [1946, 190903466, 132076362, 132076363, 56129645, 32113624, 1052497422]
+ ]) {
+  for (const id of ids) {
+   const way = ways.find(w => w.id === id);
+   assert.equal(opening(way), year);
+   for (const point of way.points) assert.ok(formed(...point) < year);
+  }
+ }
+ const [, start, end, ...path] = links.find(([id]) => id === 56129645);
+ assert.deepEqual([start, end], [1946, 2005]);
+ for (const [i, [x, z]] of path.slice(1).entries()) {
+  const [a, b] = path[i];
+  for (let t = 0; t <= 100; t++) {
+   const east = a + ((x - a) * t) / 100;
+   const south = b + ((z - b) * t) / 100;
+   assert.ok(formed(east, south) < 1926);
+   const u = (east - 1168) * Math.cos(angle) - (south + 513) * Math.sin(angle);
+   const v = (east - 1168) * Math.sin(angle) + (south + 513) * Math.cos(angle);
+   assert.ok(u > 57 + 3 || v > 44.5 + 3);
+  }
+ }
 });
 
 test('undated roads and extra tracks wait until after the aerial', async () => {
@@ -118,9 +150,9 @@ test('mapped corridors connect through historical junctions and the station', ()
  for (const [year, streets, tracks] of [
   [1776, 52, 0],
   [1830, 58, 0],
-  [1850, 131, 0],
-  [1905, 347, 82],
-  [1946, 427, 97]
+  [1850, 132, 0],
+  [1905, 351, 82],
+  [1946, 435, 99]
  ]) {
   const mapped = byYear(roads, year);
   assert.equal(mapped.length, streets);
