@@ -21,7 +21,7 @@ import {keepArray, releaseArraysAfterUpload} from './rendering/releaseCopies';
 import {graphicsLost} from './app/switches';
 import {loadDistricts} from './data/geography';
 import {loadHill, prepareHill} from './ground/hill';
-import {createPlaces, sites, gradePlaces} from './places';
+import {createPlaces, sites, gradePlaces, type Route} from './places';
 import {phone} from './app/phone';
 import {prepareArchitecture} from './places/shared/prepare';
 import {godetSurface} from './places/godet-place';
@@ -62,7 +62,6 @@ import {savePhoto} from './app/savePhoto';
 import {openFeedback} from './app/feedback';
 import {newVersion} from './app/newVersion';
 import {welcome} from './app/welcome';
-import {cityTour} from './app/cityTour';
 import {createDaylight} from './rendering/daylight';
 import {swissHour} from './rendering/solar';
 import {lakeReflection} from './rendering/lakeReflection';
@@ -70,6 +69,7 @@ import {createDistantTerrain} from './ground/distantTerrain';
 import {createHistoricSurfaces, type HistoricSurface} from './ground/historicSurfaces';
 import './app/style.css';
 import './app/settings.css';
+import './app/cityFlight.css';
 
 declare global {
  interface Window {
@@ -133,6 +133,8 @@ const reflection = lakeReflection(water, camera, () => phone && quality.value ==
 const layers: Record<string, THREE.Object3D> = {water};
 let geography: Geography;
 let ready = false;
+// The streets the bird's flight passes next (app/cityFlight.ts).
+const route: Route = {ready: true, hurry: true};
 const pipeline = createRenderPipeline(renderer, scene, camera, {
  excludeFromAO: () => [
   water,
@@ -159,7 +161,7 @@ const postalTime = postalClock();
 const stationTime = stationClock();
 const towerClocks = [...basilicaClocks(), diesseClock(), cellarClock()];
 const sunButton = sunToggle(timeInput);
-const {updateSun, updateShadowExtent} = createDaylight({
+const {updateSun, updateShadowExtent, turnTo, turning} = createDaylight({
  scene,
  renderer,
  pipeline,
@@ -175,8 +177,8 @@ const {updateSun, updateShadowExtent} = createDaylight({
  weather,
  clocks: [postalTime, ...towerClocks, stationTime]
 });
-timeInput.oninput = updateSun;
-dateInput.onchange = updateSun;
+timeInput.oninput = () => updateSun();
+dateInput.onchange = () => updateSun();
 const seasonSelect = document.querySelector<HTMLSelectElement>('#season')!;
 document.querySelector<HTMLButtonElement>('#season-toggle')!.onclick = () => {
  seasonSelect.selectedIndex = (seasonSelect.selectedIndex + 1) % 4;
@@ -190,7 +192,7 @@ seasonSelect.onchange = event => {
  updateSun();
  wake();
 };
-weather.onchange = updateSun;
+weather.onchange = () => updateSun();
 updateSun();
 const ground = new CameraGround();
 let updateCourts: ((eye: THREE.Vector3, travelling: boolean) => void) | undefined;
@@ -304,7 +306,8 @@ async function init() {
     wake();
    },
    phone,
-   () => transition?.to
+   () => transition?.to,
+   route
   );
   performance.measure('city-places', {start: placesStart});
   const finishingStart = performance.now();
@@ -366,7 +369,7 @@ async function init() {
     mesh.visible = distance < 1350;
     mesh.geometry.setDrawRange(0, distance < 180 ? Infinity : mesh.geometry.index!.count * 0.8);
    }
-   fittings(camera, maximum, moving, tourInput.checked ? '' : transition?.name, inMotion);
+   fittings(camera, maximum, moving, touring() ? '' : transition?.name, inMotion);
   };
   seasonalSurface(layers.roads, true);
   seasonalSurface(layers.buildings);
@@ -431,7 +434,8 @@ async function init() {
     !street &&
     !map.quickZoom &&
     layers.buildings.visible &&
-    !tourInput.checked &&
+    !touring() &&
+    !bird?.touched &&
     !document.body.classList.contains('ui-hidden'),
    (x, y) => {
     const id = picker.pick(camera, x, y);
@@ -474,6 +478,10 @@ function setDistrictHour(key: string) {
 function previewMonument() {
  if (!ready) return;
  const key = location.hash.slice(1);
+ if (key === 'flight') {
+  if (!firstFrame) void flyCity();
+  return;
+ }
  const spot = readSpot(location.hash);
  if (spot) {
   if (spot === pury) {
@@ -554,7 +562,7 @@ function goTo(name: string, v = views[name], fromLocation = false) {
  const story = walks?.view(name);
  map.reset();
  wake();
- tourInput.checked = false;
+ bird?.yield();
  controls.enabled = !fly;
  startFlight(name, v, !!story);
  shown = name;
@@ -650,7 +658,7 @@ forgetLocation = locationControl(
   street = undefined;
   camera.near = 1;
   camera.updateProjectionMatrix();
-  if (tourInput.checked) return;
+  if (touring()) return;
   // Blend the viewing angles, so looking away from the map's north-facing
   // view cannot send the target through the camera as it pulls back.
   const flight = startFlight('', raised, true);
@@ -659,7 +667,7 @@ forgetLocation = locationControl(
   const turn = to.theta - from.theta;
   to.theta = from.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
   flight.returnAngles = {from, to};
-  controls.enabled = !fly && !tourInput.checked;
+  controls.enabled = !fly;
   wake();
  },
  () => ({x: controls.target.x, z: controls.target.z})
@@ -706,7 +714,7 @@ window.addEventListener('keydown', e => {
  )
   forgetLocation!();
 });
-for (const id of ['#navigation', '#tour']) document.querySelector(id)!.addEventListener('change', forgetLocation);
+document.querySelector('#navigation')!.addEventListener('change', forgetLocation);
 const currentView = () => ({
  position: camera.position.toArray(),
  target: controls.target.toArray(),
@@ -795,13 +803,13 @@ document.querySelector<HTMLSelectElement>('#navigation')!.onchange = e => {
  document.querySelector<HTMLElement>('.hint')!.textContent = fly
   ? t('Drag to look · W/A/S/D to fly · Q/E to descend or rise · H to hide')
   : t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide');
- controls.enabled = !fly && !tourInput.checked;
+ controls.enabled = !fly && !touring();
  pointers.clear();
 };
 canvas.tabIndex = 0;
 canvas.addEventListener('pointerdown', e => {
  canvas.focus();
- if (street || !fly || tourInput.checked || e.button !== 0 || pointers.size >= 2) return;
+ if (street || !fly || touring() || e.button !== 0 || pointers.size >= 2) return;
  canvas.setPointerCapture(e.pointerId);
  pointers.set(e.pointerId, new THREE.Vector2(e.clientX, e.clientY));
 });
@@ -810,7 +818,7 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const
 window.addEventListener('blur', () => pointers.clear());
 canvas.addEventListener('pointermove', e => {
  const previous = pointers.get(e.pointerId);
- if (!previous || tourInput.checked) return;
+ if (!previous || touring()) return;
  transition = undefined;
  const dx = e.clientX - previous.x,
   dy = e.clientY - previous.y;
@@ -927,18 +935,61 @@ const velocity = new THREE.Vector3();
 const flyDirection = new THREE.Vector3(),
  flyRight = new THREE.Vector3(),
  flyDesired = new THREE.Vector3();
-const tourInput = document.querySelector<HTMLInputElement>('#tour')!;
-const tour = cityTour(camera, controls.target);
-tourInput.onchange = () => {
- map.reset();
- pointers.clear();
- controls.enabled = !fly && !tourInput.checked;
- if (!tourInput.checked) return;
- walks?.pause();
- cancelPick?.();
- tour.start();
- transition = undefined;
-};
+// The film's flight through the seasons, loaded when someone asks for it.
+let bird: ReturnType<typeof import('./app/cityFlight').cityFlight> | undefined;
+function touring() {
+ return !!bird?.flying;
+}
+async function flyCity() {
+ if (!ready || touring()) return;
+ try {
+  const {cityFlight} = await import('./app/cityFlight');
+  bird ??= cityFlight({
+   camera,
+   target: controls.target,
+   scene: () => ({date: dateInput.value || defaultDate, hour: +timeInput.value, weather: weather.value}),
+   show(scene, settled) {
+    dateInput.value = scene.date;
+    timeInput.value = String(scene.hour);
+    weather.value = scene.weather;
+    updateSun(settled);
+   },
+   turn(scene, seconds) {
+    const from = dateInput.value;
+    dateInput.value = scene.date;
+    timeInput.value = String(scene.hour);
+    weather.value = scene.weather;
+    turnTo(from, seconds);
+    wake();
+   },
+   prepare(ahead, hurry = false) {
+    route.ahead = ahead;
+    route.hurry = hurry;
+    route.ready = !phone || !ahead;
+   },
+   prepared: () => route.ready,
+   release(free) {
+    if (!free) {
+     forgetLocation?.();
+     walks?.pause();
+     cancelPick?.();
+     map.reset();
+     pointers.clear();
+     transition = undefined;
+     monumentMenu.value = '';
+     history.replaceState(null, '', location.pathname + location.search);
+    } else settledPivot.copy(controls.target);
+    controls.enabled = free && !fly;
+   },
+   wake
+  });
+  bird.start();
+ } catch (error) {
+  console.error('The flight is unavailable', error);
+  newVersion();
+ }
+}
+document.querySelector<HTMLButtonElement>('#fly-city')!.onclick = flyCity;
 const diagnostics = performancePanel(
  settingsPanel.querySelector<HTMLElement>('#performance')!,
  renderer,
@@ -1106,7 +1157,7 @@ function renderCity(now: number, scripted = false, requested = true) {
  // Flights and jumps settle on their first still frame, as before.
  if (input && !scripted) lastManual = now;
  const holding = !firstFrame && !input && now - lastManual < settleDelay;
- const moving = (!firstFrame && (!!transition || tourInput.checked || input)) || holding;
+ const moving = (!firstFrame && (!!transition || touring() || input)) || holding;
  const navigating = moving && quality.value !== 'high';
  updateShadowExtent(now, navigating);
  // Nothing new to show: leave the last moving frame on screen.
@@ -1150,14 +1201,14 @@ function animate(now: number) {
   return;
  }
  forgetLocation?.near(camera.position.distanceTo(controls.target) < 300);
- // Ambient motion needs fewer redraws than orbit, flight or a camera tour.
+ // Ambient motion needs fewer redraws than orbit or flight.
  // Keep the deadline relative to the previous tick on 60, 90 and 120 Hz panels.
  const running = lively() && layers.activity.visible;
  const ambientOnly =
   lively() &&
   now >= until &&
   !transition &&
-  !tourInput.checked &&
+  !touring() &&
   !(fly && (keys.size || velocity.lengthSq() > 0.001)) &&
   quality.value !== 'high';
  if (ambientOnly) {
@@ -1194,7 +1245,7 @@ function animate(now: number) {
   ['autobus', 'flaneurs', 'arret', 'pedalier', 'courses', 'regate', 'rame', 'voitures', 'virageauto'].includes(
    transition.name
   );
- const scripted = !!transition || tourInput.checked;
+ const scripted = !!transition || touring();
  if (transition) {
   const f = THREE.MathUtils.clamp((now - transition.start) / 2200, 0, 1),
    s = transition.returnAngles ? f * f * (3 - 2 * f) : f * f * f * (10 + f * (6 * f - 15));
@@ -1225,7 +1276,7 @@ function animate(now: number) {
    controls.target.copy(camera.position).addScaledVector(sight(street.current), 10);
    camera.lookAt(controls.target);
   }
- } else if (fly && !transition && !tourInput.checked) {
+ } else if (fly && !transition && !touring()) {
   const direction = camera.getWorldDirection(flyDirection);
   const right = flyRight.crossVectors(direction, camera.up).normalize(),
    desired = flyDesired.set(0, 0, 0);
@@ -1240,7 +1291,7 @@ function animate(now: number) {
   velocity.lerp(desired, 1 - Math.exp(-dt * 4));
   camera.position.addScaledVector(velocity, dt);
   controls.target.copy(camera.position).addScaledVector(direction, 100);
- } else if (!fly && !tourInput.checked) {
+ } else if (!fly && !touring()) {
   velocity.set(0, 0, 0);
   if (!transition) map.update(now, dt);
   // Keep upward-looking street presets stable when the user takes over.
@@ -1263,12 +1314,15 @@ function animate(now: number) {
    liftPivot();
   pivotLastFrame.copy(controls.target);
  }
- if (tourInput.checked) tour.pose(now);
+ bird?.update(dt);
+ if (turning(dt)) wake();
  // The map's own moves are constrained as they happen. Flight moves here.
  // Ease down to eye height without the orbit camera's extra ground clearance.
  const lift = street
   ? Math.max(0, ground.height(camera.position.x, camera.position.z) + 1.6 - camera.position.y)
-  : ground.constrain(camera.position, scripted, !fly);
+  : bird?.flying
+    ? 0 // Its route clears every roof.
+    : ground.constrain(camera.position, scripted, !fly);
  if (street) camera.position.y += lift;
  else {
   // Inside Passage Marval the walls are 0.4 m away: a metre would cut them open.
@@ -1280,12 +1334,13 @@ function animate(now: number) {
   }
  }
  updateCourts?.(camera.position, !!transition);
- if (lift > 0 || (!street && ground.blocked)) {
+ if (lift > 0 || (!street && !bird?.flying && ground.blocked)) {
   if (fly && !scripted) {
    controls.target.y += lift;
    if (lift > 0 && velocity.y < 0) velocity.y = 0;
   } else camera.lookAt(controls.target);
  }
+ bird?.level(dt);
  map.sync();
  if (arriving) until = now;
  activity?.update(
@@ -1323,11 +1378,12 @@ function animate(now: number) {
   firstDrawDone();
   checkpoint('first-frame');
   startup.finish();
-  if (!forgetLocation?.offered()) welcome();
+  if (location.hash === '#flight') void flyCity();
+  else if (!forgetLocation?.offered()) welcome();
   requestAnimationFrame(() => diagnostics.complete());
  }
  request = 0;
- const moving = transition || tourInput.checked || (fly && (keys.size || velocity.lengthSq() > 0.001));
+ const moving = transition || touring() || (fly && (keys.size || velocity.lengthSq() > 0.001));
  // Orbit damping can invalidate the view during controls.update(). After a
  // reduced frame, always draw the settled view once before going to sleep.
  if (moving || lively() || dirty || movingFrame) {

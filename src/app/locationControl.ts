@@ -100,7 +100,7 @@ export function locationControl(
  button.setAttribute('aria-label', button.title);
  button.innerHTML =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
- document.querySelector('#browse-places')!.after(button);
+ document.querySelector('#fly-city')!.after(button);
  const look = document.createElement('button');
  look.id = 'look-around';
  look.innerHTML =

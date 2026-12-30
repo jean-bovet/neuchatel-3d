@@ -28,7 +28,6 @@ export function buildPage() {
 <label>${t('Date')}<input id="date" type="date" value="2026-06-21" aria-label="${t('Swiss date')}"></label>
 <label>${t('Navigation')}<select id="navigation"><option value="orbit">${t('Map')}</option><option value="fly">${t('Free flight')}</option></select></label>
 <label>${t('Atmosphere')}<select id="weather"><option value="clear">${t('Clear')}</option><option value="haze">${t('Lake haze')}</option><option value="overcast">${t('Overcast')}</option></select></label>
-<label><span>${t('Automatic tour')}</span><input type="checkbox" id="tour"></label>
 <label><span>${t('Fullscreen')}</span><input type="checkbox" id="fullscreen"></label><p></p></section>
 <section id="pane-graphics" role="tabpanel" aria-labelledby="tab-graphics" hidden><label>${t('Quality')}<select id="quality"><option value="high">Ultra</option><option value="balanced" selected>${t('Balanced')}</option><option value="low">${t('Battery Saver')}</option></select></label>
 <span class="tag">${t('Layers')}</span>${['Terrain', 'Buildings', 'Roads', 'Water', 'Vegetation', 'Activity'].map(n => `<label><span>${t(n)}</span><input type="checkbox" data-layer="${n.toLowerCase()}" checked></label>`).join('')}
@@ -40,7 +39,7 @@ export function buildPage() {
   ]
    .map(([n, data]) => `<label><span>${t(n)}</span><input type="checkbox" data-${data}" checked></label>`)
    .join('')}</section>
-<section id="performance" role="tabpanel" aria-labelledby="tab-performance" hidden></section></aside><section class="controls"><div class="row"><div class="view-actions"><div class="time"><label for="time">${t('Sun')}</label>
+<section id="performance" role="tabpanel" aria-labelledby="tab-performance" hidden></section></aside><section class="controls"><div class="row"><div class="view-actions"><button id="fly-city" aria-label="${t('Fly over the city')}" title="${t('Fly over the city')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c4-3 8-2 10 4 2-6 6-7 10-4-4 0-6 2-7 5-1 2-2 3-3 3s-2-1-3-3c-1-3-3-5-7-5Z" fill="currentColor"/></svg></button><div class="time"><label for="time">${t('Sun')}</label>
 <input type="range" id="time" min="6" max="20.5" step=".05" value="17"><output id="clock">17:00</output></div></div></div><div class="divider"></div><div class="row"><span class="hint">${t('Drag to move · Scroll to zoom · Option-drag to rotate or tilt · H to hide')}</span></div></section><div class="status" id="status">${t('Loading geographic data')}</div>`;
  document
   .querySelector('#app')!

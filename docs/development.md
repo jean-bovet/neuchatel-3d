@@ -90,3 +90,13 @@ node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --eye 26
 ```
 
 `--watch` plays the flight in a browser window at its real speed, to judge the route before recording. The last command renders the link preview image, and `--place chateau` renders one of the viewer's own places instead. Each frame carries the data credits, and the video ends on a card with the full source statement.
+
+A longer landscape film and a tall Short each show one flight through the four seasons. `scripts/film-shots.mjs` describes both. The film follows `src/app/birdRoute.ts`, the route visitors can also fly in the viewer, and `src/app/birdFlight.ts` turns its timed waypoints into a smooth path that leans into its turns. The scripts need Node.js 22.18 or later to read them. Record each season as its own clip, then dissolve the clips into one video. They share the clock of the flight, so the picture lines up. Two clips can be recorded at once with different `--port` numbers. `--reel` keeps the text of a tall clip clear of the controls that video apps draw over it.
+
+```sh
+node scripts/record-flight.mjs --film bird-spring --sheet /tmp/spring --size 640x360
+node scripts/record-flight.mjs --film bird-spring --size 3840x2160 --crf 14 --out ~/Movies/clips/bird-spring.mp4
+node scripts/join-film.mjs ~/Movies/clips ~/Movies/neuchatel-film.mp4
+node scripts/record-flight.mjs --film short-spring --reel --size 1080x1920 --out ~/Movies/clips/short-spring.mp4
+node scripts/join-film.mjs --short ~/Movies/clips ~/Movies/neuchatel-short.mp4
+```

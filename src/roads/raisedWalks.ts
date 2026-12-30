@@ -11,13 +11,28 @@ export function walkRim({rim}: Road, i: number, t: number) {
  return rim?.[i] === undefined ? -Infinity : rim[i - 1] + t * (rim[i] - rim[i - 1]);
 }
 
-// Start, direction, first level, rise and half width of each such leg.
-const legs: number[][] = [];
+// Start, direction, first level, rise and half width of each such leg, listed in
+// every square of the plan it can cover. A crowd asks thousands of times a frame.
+const legs = new Map<number, number[][]>();
+const square = 16;
+const cell = (i: number, j: number) => i * 65536 + j;
+const row = (v: number) => Math.floor(v / square);
+export function addWalk(leg: number[]) {
+ const [x, z, dx, dz, , , width] = leg;
+ for (let i = row(Math.min(x, x + dx) - width); i <= row(Math.max(x, x + dx) + width); i++)
+  for (let j = row(Math.min(z, z + dz) - width); j <= row(Math.max(z, z + dz) + width); j++) {
+   const here = legs.get(cell(i, j));
+   if (here) here.push(leg);
+   else legs.set(cell(i, j), [leg]);
+  }
+}
 
 // Walkers and the camera stand on the footway, not on the bank under it.
 export function walkFloor(x: number, z: number, ground: number) {
+ const near = legs.get(cell(row(x), row(z)));
+ if (!near) return ground;
  let floor = ground;
- for (const [a, b, dx, dz, y, rise, width] of legs) {
+ for (const [a, b, dx, dz, y, rise, width] of near) {
   const t = ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz);
   if (t >= 0 && t <= 1 && Math.hypot(x - a - t * dx, z - b - t * dz) <= width) floor = Math.max(floor, y + t * rise);
  }
@@ -74,7 +89,7 @@ export function walkBanks(
  style: typeof pathStyle,
  offset: typeof roadOffsets
 ) {
- legs.length = 0;
+ legs.clear();
  // There the street's own coping would lie along the middle of both paths. Past
  // x 1740 the pavement and the second path part.
  const doubled = ([x, z]: number[]) => Math.abs(x - 1664.7) < 75.2 && Math.abs(z + 1314) < 33.4;
@@ -120,7 +135,7 @@ export function walkBanks(
     // Leave the edge open where the stairs above Belleroche join these two.
     open = i === 1 && (road.id === 386334772 || road.id === 386334773) ? 1.1 / length : 0,
     n = Math.ceil(length / 4);
-   legs.push([x, z, dx, dz, road.rim![i - 1], road.rim![i] - road.rim![i - 1], width]);
+   addWalk([x, z, dx, dz, road.rim![i - 1], road.rim![i] - road.rim![i - 1], width]);
    // This leg runs under the street by the Mulets bridge, whose own face closes it.
    if (road.id === 1482507489 && i === 2) continue;
    for (const s of [-1, 1]) {
