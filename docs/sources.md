@@ -3754,9 +3754,8 @@ is filled by a zinc-roofed connecting wing fitted to the rendered
 swissBUILDINGS3D shell (`ID_1E977585-5B16-4725-BCD0-63404166CAC8`).
 The roof valleys and continuous masonry plinth are interpretations of the
 annotated view. Sections of the plinth follow the Swiss elevation model.
-The stair-side elevation has a fitted stone base, dressed corner blocks,
-recessed casements and a continuous eaves course. Its finish and window spacing
-are illustrative and follow the neighbouring castle façades. The dense shrubs
+The surveyed stair-side elevation remains the source for that wall and its
+openings; no additional façade or window geometry is overlaid there. The dense shrubs
 around its stair-side wall are illustrative. The lower slope
 retains its shrub bed, and
 the landing verge is grass up to the mapped paving. The upper lawn has
