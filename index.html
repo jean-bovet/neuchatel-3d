@@ -119,16 +119,14 @@
   if(event.target===window||event.target instanceof HTMLScriptElement)fail()
  }
  window.addEventListener('error',error,true)
- // The share of the loading time each step usually takes, in percent: the
- // viewer's own script, then the steps the viewer names, in order. The last,
- // the shaders, is short on a return visit and by far the longest on a first.
+ // Each step's usual share of the wait, in percent: this script, then the
+ // viewer's steps in order. Shaders, the last, are long on a first visit.
  const shares=[3,2,8,16,8,14,6,3,40]
  let index=0,before=0,shown=0
- // Progress inside the current step, from 0 to 1. The figure never goes back,
- // and reaches 100 only when the city is drawn.
+ // Progress inside a step, from 0 to 1. The figure never goes back.
  function part(fraction){
   if(done)return
-  const value=Math.min(99,Math.round(before+(shares[index]||0)*Math.min(1,fraction)))
+  const value=Math.min(99,Math.round(before+shares[index]*fraction))
   if(value<=shown)return
   shown=bar.value=value
   get('percent').textContent=value+'%'
@@ -145,7 +143,7 @@
   step(name){
    if(done)return
    waiting()
-   before+=shares[index++]||0
+   before+=shares[index++]
    get('phase').textContent=name
    part(0)
   },
