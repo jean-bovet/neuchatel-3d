@@ -52,4 +52,8 @@ test('Both openings retain pedestrian clearance under the uncut railway crest', 
   assert.ok(positions.getY(i + 4) < 47.5);
  }
  assert.equal(faces.filter(([a, b, c]) => a[1] === b[1] && Math.abs(c[1] - a[1] - 1.99 / 12) < 0.001).length, 12);
+ // The rail stays on the retaining-wall side, leaving the centre clear.
+ const rail = faces.filter(face => face[4].getHex() === 0x393e40).flatMap(face => face.slice(0, 4));
+ assert.ok(rail.length && Math.max(...rail.map(p => p[1])) - Math.min(...rail.map(p => p[1])) > 2.3);
+ for (const [x, , z] of rail) assert.ok((x + 313.03) * 0.497 + (z + 319.73) * 0.868 < -0.7);
 });

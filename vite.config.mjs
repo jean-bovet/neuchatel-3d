@@ -49,8 +49,7 @@ export default defineConfig({
    }
   },
   {
-   // Keep the editable camera records in stages.json. Ship the column names
-   // once for the whole table, retaining absent optional fields.
+   // Group similar values for gzip. Empty stage and area index -1 mean absent.
    name: 'compact-camera-list',
    apply: 'build',
    enforce: 'post',
@@ -59,15 +58,19 @@ export default defineConfig({
     const views = JSON.parse(readFileSync(id, 'utf8'));
     const areas = [...new Set(views.map(v => v.area).filter(a => a != null))];
     const rows = views.map(v => {
-     const row = [v.id, v.name, v.eye, v.target, v.fov, v.hour];
-     if (v.area != null || v.stage != null) row.push(areas.indexOf(v.area));
-     if (v.stage != null) row.push(v.stage);
+     const row = [v.id, v.name, ...v.eye, ...v.target, v.fov, v.hour, areas.indexOf(v.area), v.stage ?? ''];
+     if (row.length !== 12 || row.some(x => /[|;]/.test(x) || Object.is(x, -0)))
+      throw Error('Cannot pack camera exactly: ' + v.id);
      return row;
     });
+    const columns = rows[0].map((_, i) => rows.map(row => row[i]).join('|')).join(';');
     return `const areas = ${JSON.stringify(areas)};
-     export default ${JSON.stringify(rows)}.map(([id,name,eye,target,fov,hour,index,stage]) => {
-     const area = areas[index];
-     return ({id,...(area == null ? {} : {area}),name,eye,target,fov,hour,...(stage == null ? {} : {stage})})})`;
+     const columns = ${JSON.stringify(columns)}.split(';').map(column => column.split('|'));
+     export default columns[0].map((id,k) => {
+      const [,name,x,y,z,a,b,c,fov,hour,index,stage] = columns.map(column => column[k]);
+      return {id,...(areas[index] ? {area:areas[index]} : {}),name,eye:[+x,+y,+z],target:[+a,+b,+c],
+       fov:+fov,hour:+hour,...(stage ? {stage:+stage} : {})}
+     })`;
    }
   },
   {
