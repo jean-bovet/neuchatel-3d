@@ -399,6 +399,10 @@ export function prepareHill(
  data.heights = Array.from(new Uint16Array(buffer), y => 429 + y / 1000);
  donjonGrade(data);
  gradeHochberg(data, district);
+ for (let i = 0; i < 8; i++) {
+  district.shrubs.push([-121 + i * 0.82, -153.84 - i * 0.1 + (i % 2) * 0.3, 0.78 - i * 0.05, 3]);
+  if (i < 4) district.shrubs.push([-121.08 + i * 0.81, -152.94 - i * 0.25, 0.68 - i * 0.05, 3]);
+ }
  g.hill = data;
  for (const id of data.replaced) g.surfaceAreaIds!.add(id);
  const fitted = fitChateauStairs(data.flights);

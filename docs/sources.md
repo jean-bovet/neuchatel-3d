@@ -3747,9 +3747,13 @@ surveyed ground. The footprint, roof trims, glazing, rail spacing and
 furnishings are estimates from the photographs. The two close views inform the pink stucco, zinc
 standing seams, scalloped shingles, brass frames and warm glazing. Rounded
 cobbles and folded canvas are original procedural materials and geometry.
-The existing residents supply four seated guests and two tray-carrying
-servers. The terrace opposite retains lawn and adds ivory parasols over
-the seating. The reference photographs stay outside the site and source
+Two groups of four café guests and two servers exchange every five minutes
+of Live activity, using routes from Rue de la Collégiale. The terrace has
+seven tables and iron rails fitted to the marked edges. The enclosed café
+annex and roof flashing are inferred from the surveyed adjoining roof and
+the supplied views. The stair-side slope has an illustrative shrub bed and
+the landing verge is grass up to the mapped paving. The upper lawn has
+ivory parasols over the seating. The reference photographs stay outside the site and source
 download.
 
 ## Pedestrians

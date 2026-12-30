@@ -383,8 +383,8 @@ export async function createPlaces(
   const {x, z} = camera.position;
   if (!cafe && Math.hypot(x + 125, z + 151) < 145) {
    cafe = import('./stairCafe')
-    .then(({stairCafe}) => {
-     buildings.add(stairCafe(g, night, pool));
+    .then(async ({stairCafe}) => {
+     buildings.add(await stairCafe(g, night, pool));
      refresh();
     })
     .catch(console.warn);

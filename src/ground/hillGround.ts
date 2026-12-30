@@ -176,19 +176,16 @@ export function hillGround(
      diffuseColor.rgb=turf(lawn,p,length(fwidth(p)),1.);
     }
     // Bring the turf to the foot of the west return and keep gravel inside the landing.
-    vec2 bank=vHill.xz-vec2(-122.953,-163.166);
-    vec2 margin=vec2(dot(bank,vec2(.324,.946)),dot(bank,vec2(-.946,.324)));
-    float run=smoothstep(-.2,.27,margin.x)*(1.-smoothstep(2.91,3.78,margin.x));
-    float turfEdge=smoothstep(-.23,-.03,margin.y)*(1.-smoothstep(1.27,1.88,margin.y));
-    float inner=1.-smoothstep(.37,.61,abs(margin.y+.61));
+    float garden=step(id,30.)*smoothstep(-126.59,-126.43,vHill.x)*(1.-smoothstep(-121.7,-121.51,vHill.x))*
+     smoothstep(-162.5,-162.22,vHill.z)*(1.-smoothstep(-157.88,-157.72,vHill.z));
     float gravelEdge=(1.-smoothstep(.32,.60,abs(vHill.z+160.37)))*
      smoothstep(-122.,-121.61,vHill.x)*(1.-smoothstep(-118.95,-117.95,vHill.x))*(1.-step(37.24,vHill.y));
-    float corner=max(run*max(turfEdge,inner),gravelEdge);
+    float corner=max(garden,gravelEdge);
     if(corner>0.){
      float pixel=length(fwidth(vHill.xz));
      vec3 turfColor=turf(vec3(.077,.14,.04),vHill.xz,pixel,0.);
      vec3 gravel=looseGround(vec3(.32,.289,.228),vHill.xz,pixel,1.);
-     diffuseColor.rgb=mix(diffuseColor.rgb,mix(gravel,turfColor,turfEdge),corner);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(gravel,turfColor,smoothstep(0.,.25,garden)),corner);
     }
    `
     )

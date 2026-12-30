@@ -1,4 +1,4 @@
-import {cafeHeight, cafePeople} from '../places/stairCafeLayout';
+import {cafeMotion, stairCafeFloor} from '../places/stairCafeLayout';
 import {models, person, casting, plant} from './residentRig';
 export {models, person, casting, plant};
 import type {crowdBatch} from './crowdBatch';
@@ -350,17 +350,6 @@ export function crowd(g: Geography, walls: Float32Array) {
   const centre = t.minX < 550 && t.maxX > -550 && t.minZ < 250 && t.maxZ > -550;
   add(t, Math.ceil(t.length / (centre ? 28 : 68)));
  }
- for (const [x, z, yaw, seat] of cafePeople()) {
-  const p = walker(people.length, 1);
-  p.cafe = true;
-  p.group = conversations.length;
-  p.point.set(x, cafeHeight(z), z);
-  p.heading.set(Math.sin(yaw), 0, Math.cos(yaw));
-  p.blend = 1;
-  p.gesture = -1;
-  p.seat = seat;
-  people.push(p);
- }
  // Reserve the standing footprint in front of a bench throughout the sit.
  let index = 0;
  for (const [x, z, u, v, seat] of g.furniture ?? []) {
@@ -380,6 +369,14 @@ export function crowd(g: Geography, walls: Float32Array) {
   p.gesture = -1;
   people.push(p);
  }
+ for (let member = 0; member < 12; member++) {
+  const p = walker(people.length, 1);
+  p.cafe = true;
+  p.group = conversations.length;
+  p.member = member;
+  p.gesture = -1;
+  people.push(p);
+ }
  const up = new T.Vector3(0, 1, 0);
  const ahead = new T.Vector3(),
   behind = new T.Vector3();
@@ -394,7 +391,9 @@ export function crowd(g: Geography, walls: Float32Array) {
    (eye.x < track.minX - 150 || eye.x > track.maxX + 150 || eye.z < track.minZ - 150 || eye.z > track.maxZ + 150)
   )
    return;
-  if (p === guest) {
+  if (p.cafe) {
+   if (!cafeMotion.step?.(p.member, time, p)) return;
+  } else if (p === guest) {
    if (!event) return;
    point.set(event.x, 0, event.z);
    heading.set(Math.sin(event.facing), 0, Math.cos(event.facing));
@@ -435,7 +434,7 @@ export function crowd(g: Geography, walls: Float32Array) {
     p.curve!.getTangentAt(u, heading);
    }
   }
-  if (!p.cafe) point.y = sampleHeight(g, point.x, point.z, true);
+  point.y = (p.cafe ? stairCafeFloor(point.x, point.z) : undefined) ?? sampleHeight(g, point.x, point.z, true);
   p.distance = point.distanceToSquared(eye);
   if (p.distance < 145 ** 2) near.push(p);
  }
@@ -805,12 +804,12 @@ export async function residents(
      amount = 0;
     if (p.seat) {
      const cycle = (time + p.id * 7.13) % 26;
-     amount = p.cafe ? 1 : T.MathUtils.smoothstep(Math.min(cycle, 21 - cycle), 0, 1.95);
+     amount = p.cafe ? blend : T.MathUtils.smoothstep(Math.min(cycle, 21 - cycle), 0, 1.95);
      look = 0.24 * Math.sin(time * 0.69 + p.id);
     } else if (p.cafe) {
      rest = (time + p.id * 3.2) % 10;
      action = 42;
-     amount = 0.88 + 0.12 * Math.sin(rest * 0.628);
+     amount = blend * (0.88 + 0.12 * Math.sin(rest * 0.628));
      look = 0.25 * Math.sin(time * 0.53 + p.id);
     } else if (p.group >= 0) {
      const phase = time * 1.8 + p.group;
@@ -843,7 +842,7 @@ export async function residents(
       }
      }
     }
-    const walking = p.id > 0 && p.group < 0;
+    const walking = p.id > 0 && (p.group < 0 || (p.cafe && !blend));
     if (walking && blend > 0 && gesture !== 3 && p.action >= 0) {
      action = p.action;
      amount = blend;
@@ -853,7 +852,7 @@ export async function residents(
     }
     stride(
      actor,
-     walking ? p.gait : p.travel,
+     walking && !p.cafe ? p.gait : p.travel,
      p.speed,
      p.id,
      blend,
@@ -885,7 +884,7 @@ export async function residents(
     mesh.position.y = plant(
      actor,
      p.cafe
-      ? (_x, z) => cafeHeight(z)
+      ? (x, z) => stairCafeFloor(x, z) ?? floor(x, z)
       : p.seat
         ? (x, z) => Math.max(p.seat - 0.522, floor(x, z))
         : p.group >= 10

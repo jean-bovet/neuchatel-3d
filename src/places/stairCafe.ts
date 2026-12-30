@@ -4,7 +4,7 @@ import {litGround, registerLamp} from '../rendering/cityLight';
 import {terraceHeight} from '../ground/terraceHeight';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 import {Kit, type P, type PlaceFinishes} from './shared/kit';
-import {cafeHeight, cafeOutline, cafeTables} from './stairCafeLayout';
+import {cafeHeight, cafeMotion, cafeOutline, cafeTables} from './stairCafeLayout';
 
 const iron = 0x242927;
 const zinc = 0x575f5b;
@@ -113,8 +113,8 @@ function metalRoof(k: Kit, left: number, right: number, front: number, rear: num
  const middle = (front + rear) / 2;
  const a: P = [left, eave, front],
   b: P = [right, eave, front],
-  c: P = [right, eave, rear],
-  d: P = [left, eave, rear],
+  c: P = [right, eave + 0.13, rear],
+  d: P = [left, eave + 0.13, rear],
   r: P = [left + 0.61, eave + rise, middle],
   s: P = [right - 0.61, eave + rise, middle];
  panel(k, a, b, s, r, zinc);
@@ -137,7 +137,11 @@ function metalRoof(k: Kit, left: number, right: number, front: number, rear: num
   const t = i / 9;
   const x = left + (right - left) * t;
   const ridge = r[0] + (s[0] - r[0]) * t;
-  for (const z of [front, rear]) k.bar([x, eave + 0.014, z], [ridge, eave + rise + 0.014, middle], 0.011, 0x4c5554, 4);
+  for (const [z, heel] of [
+   [front, eave],
+   [rear, eave + 0.13]
+  ])
+   k.bar([x, heel + 0.014, z], [ridge, eave + rise + 0.014, middle], 0.011, 0x4c5554, 4);
  }
  k.box([(left + right) / 2, eave - 0.082, front - 0.036], [right - left, 0.15, 0.17], iron);
 }
@@ -229,10 +233,11 @@ function frontage(k: Kit, night: {value: number}) {
    k.box([0.84, 1.115, 0.2], [1.64, 0.038, 0.035], 0x594441);
    k.box([0.19, 0.815, 0.198], [0.14, 0.37, 0.086], 0x685040);
    lettering(k);
-   k.box([1.89, 0.55, -0.018], [0.38, 1.1, 0.43], 0xaaa69d);
-   k.box([1.89, 1.11, -0.018], [0.42, 0.04, 0.46], sill);
   });
-  metalRoof(k, -0.29, 3.47, 0.35, -2.15, 2.49, 0.57);
+  // Close the café shell up to the lapped junction with the surveyed annex.
+  for (const u of [0.04, 3.08]) k.box([u, 1.235, -0.53], [0.14, 2.47, 1.15], plaster);
+  k.box([1.56, 1.3, -1.11], [3.14, 2.6, 0.13], plaster);
+  metalRoof(k, -0.29, 3.47, 0.35, -1.17, 2.49, 0.57);
   // Copper-toned scalloped tiles beneath the adjoining lower zinc roof.
   const shingle = new T.Shape();
   shingle.moveTo(-0.108, 0.104);
@@ -243,6 +248,10 @@ function frontage(k: Kit, night: {value: number}) {
   const colors = [0xae6e50, 0xa77557, 0x945e48, 0xbd8762, 0xa18a70, 0xb67858, 0x96785d];
   k.at([-0.03, 0, -0.12], -0.03, () => {
    k.box([-1.38, 1.1, -0.04], [2.77, 2.2, 0.24], 0x8f7460);
+   k.box([-1.38, 1.21, -1.58], [2.77, 2.42, 0.15], 0xa99579);
+   panel(k, [-2.79, 0.035, -1.66], [-2.79, 0.035, 0.115], [-2.79, 2.205, 0.115], [-2.79, 2.457, -1.66], 0xa99579);
+   k.box([-1.38, 0.11, -0.8], [2.78, 0.26, 1.77], 0x848077);
+   k.bar([-2.83, 0.14, -1.59], [-2.83, 2.46, -1.59], 0.03, 0x5c5f57);
    for (let row = 0; row < 12; row++)
     for (let col = 0; col < 13; col++) {
      const x = -0.108 - col * 0.213 - (row % 2) * 0.106;
@@ -271,34 +280,6 @@ function parasol(k: Kit, x: number, z: number, radius: number, y = cafeHeight(z)
  k.at([x, y, z], 0, () => {
   k.post([0, 1.19, 0], 0.031, 0.026, 2.38, 0x71675d, 8);
   k.post([0, 0.056, 0], 0.235, 0.18, 0.112, iron, 8);
-  if (radius < 0.5) {
-   const profile = [
-    [0.045, 0.05],
-    [0.11, 0.38],
-    [0.142, 1.57],
-    [0.158, 1.84],
-    [0.064, 2.18],
-    [0.013, 2.27]
-   ];
-   const cloth = new T.LatheGeometry(
-    profile.map(([r, h]) => new T.Vector2(r, h)),
-    18
-   );
-   const p = cloth.attributes.position;
-   for (let i = 0; i < p.count; i++) {
-    const a = Math.atan2(p.getX(i), p.getZ(i)),
-     v = p.getY(i);
-    const fold = 1 + 0.11 * Math.sin(a * 6 + v * 1.45) + 0.09 * Math.sin(a * 11 - v * 5);
-    p.setXYZ(i, p.getX(i) * fold + 0.029 * Math.sin(v * 2.51), v, p.getZ(i) * fold);
-   }
-   cloth.computeVertexNormals();
-   const cover = new T.Mesh(cloth, new T.MeshStandardMaterial({color: 0xd8d2c2, roughness: 0.94}));
-   cover.castShadow = true;
-   cover.receiveShadow = true;
-   k.attach(cover, [0, 0, 0]);
-   k.post([0.006, 1.03, 0], 0.133, 0.135, 0.035, 0xc7c2b3);
-   return;
-  }
   const corner = (i: number): P => [radius * Math.cos((i * Math.PI) / 4), 2.13, radius * Math.sin((i * Math.PI) / 4)];
   const vertices: number[] = [],
    colors: number[] = [];
@@ -380,12 +361,7 @@ function furniture(k: Kit) {
     });
    }
   });
- for (const [x, z, r] of [
-  [-126.85, -147.2, 1.49],
-  [-125.16, -152.41, 0.12],
-  [-128.03, -148.77, 0.12]
- ])
-  parasol(k, x, z, r);
+ parasol(k, -127.02, -147.36, 1.49);
  // The opposite lawn terrace has smaller ivory parasols over the existing seating.
  for (const [x, z] of [
   [-126.12, -166.97],
@@ -423,10 +399,6 @@ function streetEdge(k: Kit) {
    );
   }
  }
- k.at([-126.11, cafeHeight(-146.37), -146.37], -0.19, () => {
-  k.box([0, 0.22, 0], [1.62, 0.44, 0.37], 0x929390);
-  k.box([0, 0.46, 0], [1.69, 0.058, 0.42], 0xa7a8a4);
- });
 }
 
 function rails(k: Kit) {
@@ -437,11 +409,23 @@ function rails(k: Kit) {
   ],
   [
    [-121.72, -154.76],
-   [-121.78, -151.0]
+   [-121.78, -150.84]
   ],
   [
-   [-123.74, -147.66],
-   [-125.54, -146.15]
+   [-121.78, -150.84],
+   [-122.45, -149.65]
+  ],
+  [
+   [-124.49, -146.96],
+   [-125.54, -146.13]
+  ],
+  [
+   [-125.54, -146.13],
+   [-127.03, -146.23]
+  ],
+  [
+   [-127.03, -146.23],
+   [-130.28, -146.71]
   ]
  ];
  for (const [[x, z], [u, v]] of segments) {
@@ -457,25 +441,6 @@ function rails(k: Kit) {
     b = z + (v - z) * t,
     c = cafeHeight(b);
    k.bar([a, c + 0.106, b], [a, c + 0.98, b], i % 7 === 0 ? 0.021 : 0.011, iron, 4);
-  }
- }
- const leaves = new T.IcosahedronGeometry(1);
- for (const [x, z] of [
-  [-121.82, -152.37],
-  [-124.78, -146.81]
- ]) {
-  const y = cafeHeight(z);
-  for (let i = 0; i < 63; i++) {
-   const a = k.random(),
-    b = k.random(),
-    c = k.random();
-   k.add(
-    leaves,
-    [x + (a - 0.5) * 0.52, y + 0.24 + c * 0.73, z + (b - 0.5) * 1.36],
-    [0x3d5131, 0x526839, 0x677745, 0x39492d][i % 4],
-    'leaves',
-    [0.08 + a * 0.1, 0.065 + b * 0.095, 0.09 + c * 0.09]
-   );
   }
  }
  const x = -125.61,
@@ -495,9 +460,21 @@ function rails(k: Kit) {
  });
 }
 
-export function stairCafe(g: Geography, night: {value: number}, pool: PlaceFinishes) {
+export async function stairCafe(g: Geography, night: {value: number}, pool: PlaceFinishes) {
  const kit = new Kit(g);
  frontage(kit, night);
+ // Fit small clay ridge rolls and a drip edge to the adjacent measured roof.
+ for (let i = 0; i < 11; i++)
+  kit.bar(
+   [-120.4 + i * 0.267, 41.525, -148.77 + i * 0.268],
+   [-120.4 + (i + 1) * 0.267, 41.525, -148.77 + (i + 1) * 0.268],
+   0.051,
+   i % 3 ? 0x755646 : 0x806454,
+   8
+  );
+ kit.bar([-122.9, 40.94, -148.53], [-119.3, 40.94, -144.9], 0.034, 0x524b41);
+ const {cafeStep} = await import('./cafeVisits');
+ cafeMotion.step = cafeStep;
  furniture(kit);
  rails(kit);
  streetEdge(kit);

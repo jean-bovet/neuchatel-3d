@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import * as T from 'three';
 import {chateauStairSurface, fitChateauStairs, treadLevel} from '../../src/ground/chateauStairs.ts';
-import {cafeHeight, cafePeople, cafeTables, stairCafeFloor} from '../../src/places/stairCafeLayout.ts';
+import {cafeHeight, cafeTables, stairCafeFloor} from '../../src/places/stairCafeLayout.ts';
+import {cafeStep} from '../../src/places/cafeVisits.ts';
 const json = path => JSON.parse(readFileSync(new URL('../../public/data/' + path, import.meta.url), 'utf8'));
 
 function surveyMeshes(filter, types) {
@@ -89,8 +90,39 @@ test('the café balcony meets the upper landing and keeps its furniture off the 
    assert.notEqual(stairCafeFloor(x + along * Math.sin(yaw), z + along * Math.cos(yaw)), undefined);
   }
  }
- for (const [x, z] of [...cafeTables, ...cafePeople()]) {
+ for (const [x, z] of cafeTables) {
   assert.equal(stairCafeFloor(x, z), cafeHeight(z));
   assert.equal(ground.floor(x, z), undefined);
+ }
+});
+
+test('every five live minutes café staff and customers exchange with a new group', () => {
+ const actor = {point: new T.Vector3(), heading: new T.Vector3(), blend: 0, seat: 0, travel: 0, pace: 0};
+ for (let i = 0; i < 6; i++) {
+  assert.ok(cafeStep(i, 0, actor));
+  assert.equal(actor.blend, 1);
+  assert.equal(stairCafeFloor(actor.point.x, actor.point.z), cafeHeight(actor.point.z));
+  assert.equal(cafeStep(i + 6, 0, actor), false);
+  assert.ok(cafeStep(i, 301 + i * 1.65, actor));
+  assert.equal(actor.blend, 0);
+  assert.equal(actor.seat, 0);
+  assert.ok(cafeStep(i + 6, 320 + i * 1.65, actor));
+  assert.equal(cafeStep(i, 350, actor), false);
+  assert.ok(cafeStep(i + 6, 350, actor));
+  assert.equal(actor.blend, 1);
+  assert.ok(cafeStep(i, 650, actor));
+  assert.equal(cafeStep(i + 6, 650, actor), false);
+ }
+ for (let member = 0; member < 12; member++) {
+  for (let time = 300; time < 337; time += 0.125) {
+   if (!cafeStep(member, time, actor) || actor.blend) continue;
+   for (const [x, z, yaw] of cafeTables) {
+    const dx = actor.point.x - x,
+     dz = actor.point.z - z;
+    const u = dx * Math.cos(yaw) - dz * Math.sin(yaw),
+     v = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    assert.ok(Math.abs(u) >= 0.54 || Math.abs(v) >= 0.49, 'A walking route crosses a table');
+   }
+  }
  }
 });

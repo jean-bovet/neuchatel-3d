@@ -1,3 +1,5 @@
+import type {Vector3} from 'three';
+
 // The west edge follows the mapped street kerb. The eastern edge is fitted to
 // the café frontage and railings in the contributor's wide reference view.
 export const cafeOutline = [
@@ -27,23 +29,26 @@ export function stairCafeFloor(x: number, z: number) {
 }
 
 export const cafeTables = [
- [-124.9, -153.4, 1.5],
+ [-125, -153.9, 1.571],
  [-124.8, -148.4, 0.17],
- [-122.8, -153, 1.4],
- [-123.9, -151.1, 0.2],
- [-126.5, -150.9, 0.2],
+ [-122.8, -153.85, 1.571],
+ [-123.95, -151.1, 1.571],
+ [-126.6, -151.1, 1.571],
  [-126.8, -148.8, 0.05],
  [-126.8, -146.9, 1.5]
 ];
 
-export function cafePeople() {
- const patrons = cafeTables.slice(0, 2).flatMap(([x, z, yaw]) =>
-  [-1, 1].map(side => {
-   // Leave room for the pose to shift the pelvis back onto the chair.
-   const along = side * 0.35;
-   const footZ = z + along * Math.cos(yaw);
-   return [x + along * Math.sin(yaw), footZ, yaw + (side > 0 ? Math.PI : 0), cafeHeight(footZ) + 0.48];
-  })
- );
- return [...patrons, [-124, -149.1, -1.2, 0], [-125.5, -150.1, 0.3, 0]];
-}
+export const cafeMotion: {
+ step?: (
+  member: number,
+  time: number,
+  actor: {
+   point: Vector3;
+   heading: Vector3;
+   blend: number;
+   seat: number;
+   travel: number;
+   pace: number;
+  }
+ ) => boolean;
+} = {};
