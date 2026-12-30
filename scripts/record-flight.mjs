@@ -15,6 +15,7 @@ import {short, shots} from './film-shots.mjs';
 //   node scripts/record-flight.mjs --still public/share.jpg --size 1200x630 --eye 300,188,442 --target -15,5,-75 --fov 40 --hour 15.5 --date 2026-06-21
 //   node scripts/record-flight.mjs --still docs/chateau.jpg --size 960x600 --place chateau
 //   node scripts/record-flight.mjs --still view.jpg --eye 437,50,-313 --target 402,8,-358 --fov 56
+//   node scripts/record-flight.mjs --still public/places/large/chateau.webp --size 960x720 --place chateau --date 2026-06-21 --quality 0.78
 //   node scripts/record-flight.mjs --sheet /tmp/flight --size 640x360
 //   node scripts/record-flight.mjs --reel --out ~/Movies/neuchatel-reel.mp4
 //   node scripts/record-flight.mjs --watch
@@ -364,7 +365,10 @@ try {
      if (place) {
       // Open the place by its address, as a visitor does: the viewer sets the
       // place's own hour, flies to its view and comes to rest.
+      // The views built into the viewer (src/app/views.ts) are not in its list and have no
+      // hour of their own: give them one with --hour.
       const known = [...document.querySelector('#landmark').options].map(o => o.value).filter(Boolean);
+      known.push(...['lake', 'roofs', 'port', 'panorama', 'alps', 'chaumont'].filter(id => !known.includes(id)));
       if (!known.includes(place)) throw new Error(`No place "${place}". Choose one of: ${known.join(', ')}`);
       location.hash = place;
       await pause(80);
@@ -405,15 +409,20 @@ try {
 
   if (still) {
    mkdirSync(dirname(resolve(still)), {recursive: true});
+   if (place) {
+    // A place's hour may need another sky. Open it once, wait for the download, then draw.
+    await capture(at, {place, hour: stillHour ? +stillHour : undefined});
+    await page.waitForLoadState('networkidle', {timeout: 120000});
+   }
    const data = Buffer.from(
     await capture(at, {
      settle: view ? 14 : 8,
      intro: reel ? 1 : 0,
-     quality: 0.86,
+     quality: +option('quality', 0.86),
      place,
      view,
      hour: stillHour ? +stillHour : undefined,
-     type: /\.png$/.test(still) ? 'image/png' : 'image/jpeg'
+     type: 'image/' + (still.match(/\.(png|webp)$/)?.[1] ?? 'jpeg')
     }),
     'base64'
    );
