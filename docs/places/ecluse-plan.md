@@ -18,7 +18,7 @@ The survey sees the bed in three places: the Écluse station and its short cutti
 
 ## Cuttings and tunnels
 
-The model's ground has one point every 4 m and cannot hold a cutting 3 m wide. Three strips of it, 8 m wide, are replaced by the bed, the two walls and the banks. The top of each bank is the survey 3 m from the track, every 2 m.
+The model's ground has one point every 4 m and cannot hold a cutting 3 m wide. Three strips of it, 8 m wide, are replaced by the bed, the two walls and the banks. The top of each bank is the survey 3 m from the track, every 4 m.
 
 | | From | To | In the model |
 | --- | ---: | ---: | --- |
@@ -38,7 +38,7 @@ Nine measured tree crowns reach a cutting. Their centres are moved aside in the 
 
 ## Stations and halts
 
-- **Écluse.** The surveyed pavilion stands as it was. The berth behind it has a platform and a tiled lean-to roof, after the photographs. The three arches, the clock and the sign of the pavilion are not drawn.
+- **Écluse.** The surveyed pavilion stands as it was. The berth behind it has a tiled lean-to roof, after the photographs. Its platform, hidden under that roof, is not drawn. The three arches, the clock and the sign of the pavilion are not drawn.
 - **Boine and Côte.** Both platforms are on the east side, in steps, behind platform doors. The grey shelter at Boine is approximate: no clear photograph of it was found. At Côte the surveyed building is the shelter, and a steel beam crosses the track.
 - **Plan.** The track side of the station keeps its arch. The street side is the surveyed building.
 

@@ -1,8 +1,10 @@
-import {banks, heading, length, levels, start} from './ecluseLine.ts';
+import {banks, heading, length, rise, start} from './ecluseLine.ts';
 
 // The Écluse–Plan funicular. Distances d are in plan from the buffer at
 // Écluse. See docs/places/ecluse-plan.md.
 export {length};
+let height = 0;
+const levels = rise.map(step => (height += step) / 100);
 
 /** The head of the rail, d metres up the line and `aside` metres east of it. */
 export function place(d: number, aside = 0) {
@@ -43,10 +45,10 @@ export const half = (d: number, side: number) =>
 /** The top of the west (-1) or east (1) bank of a cutting, three metres from the track. */
 export function bank(d: number, side: number) {
  const row = banks.filter(b => b[0] <= d + 3).pop() ?? banks[0],
-  u = Math.max(0, Math.min((row.length - 3) / 2 - 0.001, (d - row[0]) / 2)),
+  u = Math.max(0, Math.min((row.length - 3) / 2 - 0.001, (d - row[0]) / 4)),
   i = Math.floor(u),
   k = 1 + 2 * i + (side > 0 ? 1 : 0);
- return row[k] + (u - i) * (row[k + 2] - row[k]);
+ return (row[k] + (u - i) * (row[k + 2] - row[k])) / 10;
 }
 
 // Under the Petit-Catéchisme bridge and at the covered end of each cutting,

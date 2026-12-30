@@ -215,7 +215,6 @@ function shapes(g: Geography) {
  });
  // The berth at Écluse stands under a tiled lean-to roof between rock faces.
  slab(1, 9.5, -2.4, 2.6, 4.1, 4.3, 0x8a6a58);
- for (let d = 2; d < 9; d += 2.3) slab(d, d + 2.3, 1.15, 2.6, -0.2, 0.75 + slope(d) * 1.15, concrete);
 
  const shape = new T.BufferGeometry();
  shape.setAttribute('position', new T.Float32BufferAttribute(position, 3));

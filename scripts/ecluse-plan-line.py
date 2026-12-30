@@ -73,13 +73,14 @@ top = known[-1]
 bed[top+1:] = bed[top]+(s[top+1:]-s[top])*(bed[top]-bed[top-8])/8
 rail = bed+.2  # The head of the rail stands over the bed.
 
-# The top of each bank, three metres from the track, every two metres.
+# The top of each bank, three metres from the track, at each row of the
+# model's 4 m ground that a cutting replaces (cuttings in ecluseRoute.ts).
 banks = []
-for start, end in [(5.5, 15.5)]+OPEN[1:]:
-    row = [round(start, 1)]
-    for d in np.arange(start, end+.01, 2):
+for start, end in [(5.92, 14), (117.92, 170), (253.92, 374)]:
+    row = [start]
+    for d in np.arange(start, end+.01, 4):
         for side in (-1, 1):
-            row.append(round(float(np.median([ground(d, side*o) for o in (2.5, 3, 3.5)])), 1))
+            row.append(round(10*float(np.median([ground(d, side*o) for o in (2.5, 3, 3.5)]))))
     banks.append(row)
 
 origin = a-np.array([2561200, 1204500])
@@ -89,11 +90,11 @@ export const start = [{origin[0]:.2f}, {-origin[1]:.2f}];
 /** East and south for each metre along the line. */
 export const heading = [{along[0]:.5f}, {-along[1]:.5f}];
 export const length = {length:.1f};
-/** The head of the rail, every four metres, and one step past the end. */
-export const levels = [
- {', '.join(f'{v:.2f}' for v in rail[::4])}
+/** The head of the rail in centimetres, then its rise over each next four metres, to one step past the end. */
+export const rise = [
+ {', '.join(str(int(v)) for v in np.diff(np.round(rail[::4]*100), prepend=0))}
 ];
-/** Each cutting: where it starts, then the top of its west and east bank every two metres. */
+/** Each cutting: where it starts, then the top of its west and east bank every four metres, in decimetres. */
 export const banks = [
 {chr(10).join(' ' + json.dumps(row) + ',' for row in banks).rstrip(',')}
 ];
