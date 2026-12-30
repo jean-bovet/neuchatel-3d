@@ -17,6 +17,18 @@ const views = new Set([
 ]);
 for (const mode of ['aerial', 'ages', 'waterfront', 'maps', '1776']) views.add('history-' + mode);
 
+test('each improvement appears once and occupies one complete line for union merges', () => {
+ const lines = readFileSync('public/whats-new.json', 'utf8').trimEnd().split('\n');
+ const seen = new Set();
+ assert.equal(lines.length, entries.length + 2);
+ for (const [i, entry] of entries.entries()) {
+  const key = entry.view + ' · ' + entry.en;
+  assert.ok(!seen.has(key), 'Repeated improvement: ' + key);
+  seen.add(key);
+  assert.equal(lines[i + 1], JSON.stringify(entry) + (i === entries.length - 1 ? '' : ','));
+ }
+});
+
 test('the list is dated, newest first and never in the future', () => {
  assert.ok(entries.length > 0);
  const today = new Date().toISOString().slice(0, 10);
