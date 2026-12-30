@@ -219,6 +219,32 @@ export function universityPass(ground: Pick<CameraGround, 'height'>, face: Face)
  const concrete = 0xc9c6bd,
   cap = 0xd6d3ca,
   steel = 0x8d9296;
+ // Fun'ambule, OSM 1204640516, squared to the avenue. Estimated heights and doors.
+ const base = ground.height(700, -399),
+  plum = 0x825961,
+  dark = 0x343338;
+ const slab = (a: number, b: number, c: number, d: number, y: number, h: number, tint: number) => {
+  const p = [
+   [a, c],
+   [a, d],
+   [b, d],
+   [b, c]
+  ];
+  for (let i = 0; i < 4; i++) up(face, p[i], p[(i + 1) % 4], base + y, base + h, tint);
+  flat(face, p, base + h, tint);
+  if (tint === dark) flat(face, p.reverse(), base + y, tint);
+ };
+ // Stop the main block short of the entrance to leave a recessed lift door.
+ slab(2.25, 7.28, -40.21, -38, -0.65, 3.65, plum);
+ slab(2.62, 4.87, -38, -37.46, -0.65, 3.4, plum);
+ slab(1.85, 2.25, -40.21, -40.01, -0.2, 2.28, plum);
+ slab(1.85, 2.25, -38.2, -38, -0.2, 2.28, plum);
+ slab(1.85, 2.25, -40.21, -38, 2.4, 3.65, plum);
+ slab(1.28, 2.25, -40.21, -38, 2.28, 2.4, dark);
+ up(face, [2.24, -40.01], [2.24, -38.2], base - 0.2, base + 2.28, dark);
+ // Keep the metal below the shared shader's threshold for stone joints.
+ for (const v of [-39.84, -39.08]) up(face, [2.21, v], [2.21, v + 0.72], base - 0.2, base + 2.14, 0x82898d);
+ up(face, [6.75, -40.24], [5.75, -40.24], base - 0.2, base + 2.15, dark);
  // Interpreted railing: posts about 1.6 m apart under two rails.
  function rail(a: Plan, b: Plan, y: number, k = y) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]),
