@@ -155,6 +155,42 @@ export default defineConfig({
    }
   },
   {
+   // Pack literal translations by language after Vite strips the types.
+   // Leave the imported neighbourhood messages and lookup logic in place.
+   name: 'compact-messages',
+   apply: 'build',
+   enforce: 'post',
+   transform(source, id) {
+    if (!id.endsWith('/src/app/locale.ts')) return;
+    const table = parseAst(source)
+     .body.flatMap(node => node.declaration?.declarations ?? [])
+     .find(node => node.id.name === 'messages')?.init;
+    const [spread, ...entries] = table?.properties ?? [];
+    if (spread?.type !== 'SpreadElement' || !entries.length) throw Error('Unexpected messages table');
+    const rows = entries.map(entry => {
+     const key = entry.key?.type === 'Identifier' ? entry.key.name : entry.key?.value;
+     const row = [key, ...(entry.value?.elements ?? []).map(item => item?.value)];
+     if (
+      entry.computed ||
+      key === '__proto__' ||
+      row.length !== 4 ||
+      row.some(value => typeof value !== 'string' || value.includes('|'))
+     )
+      throw Error('Cannot pack message exactly: ' + key);
+     return row;
+    });
+    const columns = rows[0].map((_, i) => rows.map(row => row[i]).join('|'));
+    return (
+     source.slice(0, entries[0].start) +
+     `...(() => {
+      const [keys, fr, de, it] = ${JSON.stringify(columns)}.map(column => column.split('|'));
+      return Object.fromEntries(keys.map((key,i) => [key,[fr[i],de[i],it[i]]]));
+     })()` +
+     source.slice(entries.at(-1).end)
+    );
+   }
+  },
+  {
    // Vite emits workers before tree shaking, even from a disabled branch.
    name: 'optional-phone-detail',
    apply: 'build',
