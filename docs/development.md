@@ -40,6 +40,8 @@ npm run preview
 
 `npm test` runs up to three groups at a time, then isolates map gestures, performance and movement. It prints a summary and continues after a failure. A named selection such as `npm test -- check-find check-walks` is a focused run.
 
+Every browser test starts its own server through `tests/browser/server.mjs`, on a free port chosen by the system. Several checkouts can therefore run `npm test`, `npm run verify` and `npm run test:options` on one computer at the same time. To choose the port while debugging, set `TEST_PORT`: `TEST_PORT=4300 node tests/browser/check-find.mjs`. With `npm test` it is the first of a range, and each test takes the next number. A test fails when its chosen port is busy. It never uses a server that another run left behind.
+
 The tests load the production viewer with compressed and fallback data and check the downloadable source and credits. Serve `dist/` at the root of a domain. Paths such as `/data/` assume a root deployment.
 
 `npm test` also guards performance against the limits in `perf-budgets.json`. It checks the size of every built file and image, the files a desktop and a phone download at startup, and the draw calls, triangles, geometry and texture counts of a settled frame on two fixed views. It prints startup times and memory for information only, because they vary by machine. The browser checks need a GPU, so run `npm test` locally before merging to `main`. The Pages workflow repeats the size check alone.

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 
-const server = await preview({preview: {host: '127.0.0.1', port: 4181, strictPort: true}});
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  const page = await browser.newPage({
@@ -17,7 +17,7 @@ try {
  const look = page.locator('#locate');
  const position = () => page.evaluate(() => neuchatel.camera.position.toArray());
  const sky = () => neuchatel.controls.target.y - neuchatel.camera.position.y > 9.94;
- await page.goto('http://127.0.0.1:4181/#pury360');
+ await page.goto(server.origin + '/#pury360');
  await page.waitForSelector('#startup', {state: 'detached'});
  for (const sensor of [false, true]) {
   await page.evaluate(sensor => {

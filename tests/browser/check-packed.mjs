@@ -1,6 +1,7 @@
 import {chromium} from 'playwright';
 import {Vector3} from 'three';
-import {createServer, preview} from 'vite';
+import {createServer} from 'vite';
+import {serve} from './server.mjs';
 import {readFileSync, readdirSync} from 'node:fs';
 import {stable} from '../../scripts/budgets.mjs';
 import {gzipSync} from 'node:zlib';
@@ -32,7 +33,7 @@ assert.ok(preparedPlaces.length >= 80, 'A baked place is gone. Lower this number
 const paths = JSON.parse(readFileSync('src/data/packed.json', 'utf8'));
 const assets = readdirSync('dist/assets');
 const packPath = name => '/assets/' + assets.find(f => stable('assets/' + f) === 'assets/' + name + '.pack');
-const server = await preview({preview: {host: '127.0.0.1', port: 4178, strictPort: true}});
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  const notices = readFileSync('dist/NOTICES.txt', 'utf8');
@@ -60,7 +61,7 @@ try {
    requested.add(new URL(r.url()).pathname);
   });
   if (!pack) await page.addInitScript(() => Object.defineProperty(window, 'DecompressionStream', {value: undefined}));
-  await page.goto('http://127.0.0.1:4178/' + (pack ? '' : '?performance=1') + '#chateau');
+  await page.goto(server.origin + '/' + (pack ? '' : '?performance=1') + '#chateau');
   await page.waitForSelector('#startup', {state: 'detached'});
   assert.equal(await page.inputValue('#quality'), 'balanced', 'desktop keeps its full default rendering');
   assert.ok(
@@ -680,7 +681,7 @@ try {
    () => neuchatel.camera.position.y >= 2 && document.querySelector('#status').textContent.includes('At rest')
   );
   assert.deepEqual(await page.evaluate(() => neuchatel.camera.quaternion.toArray()), heading);
-  await page.goto('http://127.0.0.1:4178/credits.html');
+  await page.goto(server.origin + '/credits.html');
   await page.waitForFunction(() => document.querySelector('#regional').textContent.includes('TINITALY'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({path: 'test-results/credits-' + colorScheme + '.png', fullPage: true});
@@ -715,7 +716,7 @@ try {
    body: readFileSync('dist' + packPath('buildings.bin')).subarray(0, -8)
   })
  );
- await recovery.goto('http://127.0.0.1:4178/');
+ await recovery.goto(server.origin + '/');
  await recovery.waitForSelector('#startup', {state: 'detached'});
  assert.equal(await recovery.inputValue('#quality'), 'balanced');
  assert.ok(phoneAssets.some(path => /\/ground-.*\.pack$/.test(path)));

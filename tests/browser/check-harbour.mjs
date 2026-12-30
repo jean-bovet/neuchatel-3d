@@ -1,15 +1,12 @@
 // VITE_PORT_PILOT=1 npm run build, then run under the shared GPU lock.
 import assert from 'node:assert/strict';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 import {chromium} from 'playwright';
 import {resolve} from 'node:path';
 
 const [, , directory = 'dist', gallery, mode = 'pilot'] = process.argv;
 const pilot = mode !== 'baseline';
-const server = await preview({
- build: {outDir: resolve(directory)},
- preview: {host: '127.0.0.1', port: 5398, strictPort: true}
-});
+const server = await serve({build: {outDir: resolve(directory)}});
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  for (const phone of [false, true]) {
@@ -37,7 +34,7 @@ try {
    }
   });
   page.on('pageerror', error => errors.push(error.message));
-  const open = id => page.goto('http://127.0.0.1:5398/#' + id);
+  const open = id => page.goto(server.origin + '/#' + id);
   const go = id => page.evaluate(id => neuchatel.goTo(id), id);
   const rest = async () => {
    await page.waitForFunction(

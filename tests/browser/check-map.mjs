@@ -1,9 +1,9 @@
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 
-const server = await preview({preview: {host: '127.0.0.1', port: 4186, strictPort: true}});
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 mkdirSync('test-results', {recursive: true});
 try {
@@ -23,7 +23,7 @@ try {
     };
    });
   const rest = () => page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
-  await page.goto('http://127.0.0.1:4186/');
+  await page.goto(server.origin + '/');
   await page.waitForSelector('#startup', {state: 'detached'});
   await rest();
   // The gestures below are measured over the open water of the waterfront view.

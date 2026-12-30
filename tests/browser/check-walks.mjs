@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
-import {createServer} from 'vite';
+import {develop} from './server.mjs';
 
 const stages = JSON.parse(readFileSync('src/stages.json', 'utf8'));
 const town = ['puryest', 'seyonbas', 'hallesouest', 'ruechateau'];
 const schools = ['latin', 'promenade', 'terreaux'];
 if (stages.some(s => s.id === 'parcs')) schools.push('parcs');
-const server = await createServer({server: {host: '127.0.0.1', port: 4193, strictPort: true}});
-await server.listen();
+const server = await develop();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  for (const locale of ['en', 'de', 'fr', 'it']) {
@@ -18,7 +17,7 @@ try {
   page.on('response', r => {
    if (r.status() >= 400) errors.push(r.url());
   });
-  await page.goto('http://127.0.0.1:4193/', {waitUntil: 'domcontentloaded'});
+  await page.goto(server.origin + '/', {waitUntil: 'domcontentloaded'});
   await page.waitForSelector('#startup', {state: 'detached'});
   const panel = page.locator('#walks'),
    buttons = panel.locator('button');
