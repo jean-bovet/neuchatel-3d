@@ -200,8 +200,10 @@ The swisstopo height service (LN02) reads
 [434.6 m](https://api3.geo.admin.ch/rest/services/height?easting=2561236.3&northing=1204538.8) at the street, so the floor is level.
 Both mouths stand on the swissBUILDINGS3D street walls of the southern house. Interpreted from the two
 photographs: the 2.0 m and 2.7 m widths, the 2.7 m and 2.8 m crowns, the piers beside them, the straight
-29 m run, its 2.95 m flat ceiling, the lights, the plain walls and the house-number plates. The shops that
-line the real passage are not drawn. The surveyed party wall bows up to 0.25 m into the straight run and is
+29 m run, its 2.95 m flat ceiling, the lights and the house-number plates. The owner's ground photographs (private)
+show a light first bay at the square, stone reveals, a wood soffit and a glazed shop return. The depth of the bay,
+pane spacing and reflected light are estimates. The rest of the lining remains plain.
+The surveyed party wall bows up to 0.25 m into the straight run and is
 left out there, below the ceiling only. One illustrative lamp post on the square moved 3.4 m south, out of the way in.
 
 ### Lift tunnel of the Tour des Prisons
@@ -273,11 +275,18 @@ The three arches stand on the swissBUILDINGS3D walls. Their places and sizes wer
 each camera to the surveyed corners, to about 0.3 m: 2.55 m wide with the crown 2.6 m above the sill in the west, 2.05 m and
 2.4 m in the east, 3.2 m and 2.9 m onto the street. The sills follow the paving drawn outside, up to 0.5 m above the readings.
 Interpreted: the line of the two inner walls, the flat ceiling 3.1 m above the floor, the even slope of the floor, walls
-0.85 m thick, the height of the rock and all colours. The lamps inside are not drawn: at night the walls have a dim warm tone, an estimate after the evening photograph. Left out
-because it could not be placed: a small dark opening further west in the street wall, and a cross arch seen faintly inside.
+0.85 m thick, the height of the rock and all colours. The owner's ground photographs (private) show pale plaster,
+stone bases, a transverse arch and hanging lanterns. The arch position at the second bend, its curve, lantern spacing
+and the brightness of the paving are estimates. A small dark opening further west could not be placed.
 The door previously drawn in the street wall and the windows drawn over the western and eastern arches were illustrative and
 are gone. Behind the walls stand a second pair of walls and a plastered slope. They are not real: they fill the view where the
 camera's near plane cuts a wall.
+
+### Hôtel du Faucon, Rue de l’Hôpital 20
+
+The owner's ground photographs (private) show a stone balcony above the arched entrance.
+The slab width, projection, bracket spacing and height relative to the first-floor sills are estimates.
+The photographs do not establish the finish inside the vault.
 
 ### Arcades du Faubourg de l’Hôpital
 
@@ -331,8 +340,8 @@ shallow recess. A pointed arch stands at its back, about 2.0 m wide and 2.6 m hi
 or lamp. The recess on the courtyard is drawn 0.18 m deep, without the stone feet of its jambs. The room inside is not visible in any photograph found: its 3.1 m width, flat 3.6 m ceiling and plain masonry
 are assumptions, as is the way the leaves rest against it. Shut, the leaves show the posts, rails, small door, grille and
 notice box of the 2007 and 2013 photographs, scaled against the doorway to about 0.1 m. Nails and hinges are left out,
-and their inner side is plain. The survey walls around
-the gate keep their earlier pale finish, although the photographs show yellow Hauterive stone.
+and their inner side is plain. The owner's ground photographs (private) show yellow stone around both arches.
+The tint and extent of this masonry are estimates. The adjoining wings retain their pale finish.
 After dark the dressed stones of both openings and the shut leaves take the same light as the castle's other dressed stones, fading inwards;
 the room between them stays dim. This lighting is interpreted.
 The panels behind the lining are not real: they fill the view where the camera's near plane cuts a wall.
@@ -509,6 +518,12 @@ shows a flat concrete deck, a low median and daylight through the passage.
 The bore grade interpolates the approaches. The 10 m width, 4.85 m clearance,
 lighting, wall finishes and northeast elevation are approximations.
 The open road continues towards the separate city tunnel.
+
+### Escalier de l’Immobilière
+
+The owner's ground photographs (private) show dark paving at the turn, a high stone retaining wall
+beside the railway steps and a handrail. The wall height, rail profile and colours are estimates.
+The paving continues into the passage at the existing grade. The bank and track bed are unchanged.
 
 ### Casse-Bras railway footbridge
 

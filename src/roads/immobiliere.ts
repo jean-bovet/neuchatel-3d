@@ -55,8 +55,9 @@ export function immobiliere(ground: Pick<CameraGround, 'height'>, face: Face) {
  const positions: number[] = [],
   colors: number[] = [],
   indices: number[] = [];
- const stone = new Color(0xa79d8c),
-  path = new Color(0xbab2a4),
+ const paving = 0x625f59,
+  stone = new Color(0x8e887c),
+  path = new Color(paving),
   bank = new Color(0x496642);
  const lining: Face = (a, b, c, d, tint) => {
   const i = positions.length / 3;
@@ -65,7 +66,7 @@ export function immobiliere(ground: Pick<CameraGround, 'height'>, face: Face) {
   indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
  };
  for (const [w, h, q, k, c] of [
-  [-1, 0, 1, 0, 0x5f5850],
+  [-1, 0, 1, 0, paving],
   [-1, 2.65, 1, 2.65, 0x37332d],
   ...[-1, 1].flatMap(w => [
    [w, 0, w, 0.24, 0x504b44],
@@ -127,7 +128,16 @@ export function immobiliere(ground: Pick<CameraGround, 'height'>, face: Face) {
  ] as const) {
   const outer = ([x, , z]: Point): Point => [x + side * 0.3, 44.75, z + side * 0.52];
   wall(outer(a), outer(b), 47.84, 47.13);
-  face(level(a, 47.85), b, level(outer(b), 47.13), level(outer(a), 47.84), stone);
+  const h = side < 0 ? 49.25 : 47.85,
+   k = side < 0 ? 49.55 : b[1];
+  if (side < 0) {
+   // Raise only the downhill-facing masonry, leaving the terrain seam in place.
+   wall(level(a, 47.85), b, h, k);
+   wall(level(outer(b), 47.13), level(outer(a), 47.84), k, h);
+   wall(b, level(outer(b), 47.13), k);
+   wall(level(outer(a), 47.84), level(a, 47.85), h);
+  }
+  face(level(a, h), level(b, k), level(outer(b), k - 0.01), level(outer(a), h - 0.01), stone);
  }
  const top = (p: Point) => level(p, 47.85);
  fan(top(left), rim(-314, -314), rim(-318, -314), rim(-318, -318), top(back));
@@ -137,6 +147,19 @@ export function immobiliere(ground: Pick<CameraGround, 'height'>, face: Face) {
  fan(end, rim(-298, -330), rim(-298, -326), rim(-298, -322), top(right));
  fan(top(right), rim(-298, -322), rim(-298, -318), rim(-298, -314), rim(-302, -314), rim(-306, -314), rim(-310, -314));
  const step = (t: number, h: number) => [level(mix(right, end, t), h), level(mix(turn, far, t), h)];
+ // The rail follows the landing and then the pitch of the stair, clear of the wall.
+ const iron = new Color(0x393e40);
+ const rail = (t: number, h: number, w = 0.06) => {
+  const [a, b] = step(t, stair(t) + h);
+  return mix(b, a, w);
+ };
+ for (let j = 0; j < 8; j++) {
+  const t = j / 8,
+   next = (j + 1) / 8;
+  face(rail(t, 0.9), rail(next, 0.9), rail(next, 0.96), rail(t, 0.96), iron);
+  face(rail(t, 0.96), rail(next, 0.96), rail(next, 0.96, 0.03), rail(t, 0.96, 0.03), iron);
+  for (const s of j === 7 ? [t, next] : [t]) face(rail(s, 0.9, 0), rail(s, 0.9), rail(s, 0.96), rail(s, 0.96, 0), iron);
+ }
  for (let i = 0; i < 13; i++) {
   const t = i ? 0.5 + (i - 1) / 24 : 0,
    next = 0.5 + i / 24;
@@ -145,7 +168,7 @@ export function immobiliere(ground: Pick<CameraGround, 'height'>, face: Face) {
   const [m, n] = step(t, stair(next));
   if (i) face(l, r, n, m, stone);
   // A narrow nose makes each drop readable when descending.
-  if (i) face(m, n, mix(n, k, 0.09), mix(m, j, 0.09), gravel);
+  if (i) face(m, n, mix(n, k, 0.09), mix(m, j, 0.09), stone);
   face(i ? mix(m, j, 0.09) : l, i ? mix(n, k, 0.09) : r, k, j, path);
  }
  return tunnelMesh('Immobilière', positions, colors, indices);

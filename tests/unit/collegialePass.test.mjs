@@ -265,7 +265,7 @@ test('after dark the stones of both openings take the castle light and the room 
   const [x, y, z] = [0, 1, 2].map(k => quad.reduce((sum, p) => sum + p[k] / 4, 0)),
    value = light(x, y, z, tints[i]),
    [[u, d], [v, e]] = [west, east].map(front => local(front, [x, z]));
-  const portal = (d < 0.75 && d > -0.1 && Math.abs(u) < 2) || (e < 0.45 && e > -0.1 && Math.abs(v) < 2);
+  const portal = (d < 0.75 && d > -0.1 && Math.abs(u) < 2.4) || (e < 0.45 && e > -0.1 && Math.abs(v) < 2);
   // Setts, timber and iron are darker than any dressed stone.
   if (portal && tints[i] > 0.23) {
    assert.ok(value > 0.34, `dark stone at ${x}, ${y}, ${z}`);

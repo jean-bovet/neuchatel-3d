@@ -182,6 +182,22 @@ export function poteauxPass(_ground: unknown, face: Face) {
   );
  }
 
+ // A shallow slab and four tapering stone brackets under the first-floor sills.
+ for (const w of [0, -2.85, -1.46, 1.46, 2.85]) {
+  const r = w ? 0.12 : 3.25;
+  const section = (side: number) =>
+   [
+    [0, 3.88],
+    [w ? -0.86 : -1.04, 3.88],
+    [w ? -0.86 : -1.04, w ? 3.61 : 4.08],
+    [0, w ? 3.08 : 4.08]
+   ].map(([s, h]) => poteauxAt(s, w + side * r, h));
+  const a = section(-1),
+   b = section(1);
+  for (const p of [a, b]) face(p[0], p[1], p[2], p[3], stone);
+  for (let i = w ? 1 : 0; i < 3; i++) face(a[i], b[i], b[i + 1], a[i + 1], i === 1 ? stone : shade);
+ }
+
  // Paving, plaster walls and vault, darker towards the door.
  const end = poteauxLength;
  lining(
