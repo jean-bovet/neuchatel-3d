@@ -99,10 +99,11 @@ async function stage(name: string, key: string) {
  await paint();
 }
 // Progress inside a long step, from 0 to 1. A repaint waits for the next
-// frame, so the screen is refreshed only after some work, not at every call.
+// frame, which slows the step: the screen is refreshed a few times a second,
+// not at every call.
 async function progress(fraction: number) {
  startup.part(fraction);
- if (performance.now() - painted > 160) await paint();
+ if (performance.now() - painted > 300) await paint();
 }
 checkpoint('graphics');
 startup.step(t('Starting graphics'));
@@ -433,7 +434,8 @@ async function init() {
    }
   pipeline.sceneChanged();
   // Queue the rest of the first view too: a draw waits for each missing program.
-  if (scene.environment && !renderer.getContext().isContextLost()) pipeline.prewarm([inView([scene])]);
+  if (scene.environment && !renderer.getContext().isContextLost())
+   pipeline.prewarm([inView([water, layers.roads, layers.vegetation])]);
   watchFirstDraw(renderer.getContext());
   await stage('Compiling shaders and drawing the city', 'draw');
   // The first frame itself, and what only it asks for, is the last tenth.
@@ -1323,7 +1325,7 @@ async function drawInParts(report: (drawn: number) => Promise<void>) {
    // The first frame draws the last part.
    if (!waiting.length) break;
    renderer.shadowMap.needsUpdate = true;
-   renderCity(start, true);
+   renderCity(start, true, true, size > 0);
    // A draw returns before the device has done its work: wait for it.
    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
    const took = performance.now() - start;
@@ -1341,7 +1343,7 @@ async function drawInParts(report: (drawn: number) => Promise<void>) {
   pipeline.pause(performance.now());
  }
 }
-function renderCity(now: number, scripted = false, requested = true) {
+function renderCity(now: number, scripted = false, requested = true, again = false) {
  if (!historical) hillLayers?.(layers.terrain.visible, layers.roads.visible);
  camera.updateMatrixWorld();
  const changed = !previousView.equals(camera.matrixWorld) || !previousProjection.equals(camera.projectionMatrix);
@@ -1376,8 +1378,10 @@ function renderCity(now: number, scripted = false, requested = true) {
    ? movedFar || (!byHand && (!wasMoving || elapsed >= 40))
    : wasMoving || changed || !lively() || now < until || elapsed >= 100);
  wasMoving = navigating;
- if (!historical) sceneDetail?.(camera, moving && !renderer.shadowMap.needsUpdate, quality.value === 'high', moving);
- if (firstFrame) {
+ // A later part of the first draw leaves the view as the first part set it.
+ if (!historical && !again)
+  sceneDetail?.(camera, moving && !renderer.shadowMap.needsUpdate, quality.value === 'high', moving);
+ if (firstFrame && !again) {
   // Queue the first view's shaders together before any draw waits for linking.
   pipeline.prewarm([inView([layers.buildings])]);
  }
