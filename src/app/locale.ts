@@ -164,6 +164,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  ],
  Aerials: ['Vues aériennes', 'Luftbilder', 'Foto aeree'],
  Maps: ['Cartes', 'Karten', 'Mappe'],
+ 'Before 1776': ['Avant 1776', 'Vor 1776', 'Prima del 1776'],
  'Building ages': ['Âge du bâti', 'Baualter', 'Età degli edifici'],
  'Port 1946': ['Port 1946', 'Hafen 1946', 'Porto 1946'],
  'Loading view': ['Chargement de la vue', 'Ansicht wird geladen', 'Caricamento della vista'],

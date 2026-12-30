@@ -177,7 +177,7 @@ try {
   assert.equal(await slider.inputValue(), '0');
   assert.ok(count > 24 && count <= 28);
   const modes = modal.locator('.history-head [role=group] button');
-  assert.equal(await modes.count(), 3);
+  assert.equal(await modes.count(), 4);
   await modes.nth(1).click();
   await modal.locator('.neu-ages canvas').waitFor();
   assert.equal(await modal.locator('.age-key span').count(), 6);

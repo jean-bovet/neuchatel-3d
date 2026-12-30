@@ -50,6 +50,12 @@ try {
      .evaluate(img => img.decode());
     await shot(baseline ? 'before' : 'maps');
     if (!baseline) {
+     assert.ok(
+      await modes.evaluateAll(buttons =>
+       buttons.every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth)
+      ),
+      locale + ' source buttons fit the viewport'
+     );
      await modes.nth(3).focus();
      await page.keyboard.press('Enter');
      await panel.waitFor();
