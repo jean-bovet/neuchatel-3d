@@ -140,9 +140,11 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
   survey.setAttribute('timeline', timeline);
   for (const geometry of batches) {
    if (!geometry.getAttribute('position').count) continue;
-   // Zero leaves reconstructed structures outside the survey legend.
-   const sources = geometry === survey ? levels : new Uint8Array(geometry.getAttribute('position').count);
-   geometry.setAttribute('sourceLevel', new THREE.BufferAttribute(sources, 1));
+   // Lost buildings carry their own evidence. Unclassified batches keep their materials.
+   if (!geometry.hasAttribute('sourceLevel')) {
+    const sources = geometry === survey ? levels : new Uint8Array(geometry.getAttribute('position').count);
+    geometry.setAttribute('sourceLevel', new THREE.BufferAttribute(sources, 1));
+   }
    geometry.computeVertexNormals();
    const mesh = new THREE.Mesh(geometry, material);
    mesh.castShadow = !phone;
