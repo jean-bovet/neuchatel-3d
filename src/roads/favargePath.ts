@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -160,3 +161,11 @@ export function favargePath(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return tunnelMesh('Passage de la Favarge', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [18, favargeFloor],
+ deck: [4, favargeDeck],
+ approach: [0, favargeApproach],
+ portal: [0, ({open, minZ}) => open && (minZ === -1810 || minZ === -1790), favargeCut],
+ draw: [14, favargePath, 200]
+};

@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, DoubleSide, MeshBasicMaterial, MeshNormalMaterial, type Scene} from 'three';
 import {tunnelMesh} from './tunnelMesh.ts';
 
@@ -339,3 +340,9 @@ export function poteauxPass(_ground: unknown, face: Face) {
  };
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [12, poteauxFloor],
+ keep: [2, poteauxKeep],
+ draw: [7, poteauxPass, poteauxReach]
+};

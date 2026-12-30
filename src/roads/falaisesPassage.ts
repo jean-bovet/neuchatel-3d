@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import {unit} from '../ground/streetGrades.ts';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -218,3 +219,9 @@ export function falaisesPassage(ground: CameraGround, face: Face) {
  }
  return tunnelMesh('Nid-du-Crô · Falaises', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [44, falaisesFloor],
+ portal: [8, ({minX, minZ}) => minX === falaisesPatch.minX && minZ === falaisesPatch.minZ, falaisesCut],
+ draw: [33, falaisesPassage, 300]
+};

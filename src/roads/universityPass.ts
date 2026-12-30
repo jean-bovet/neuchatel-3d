@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, MeshNormalMaterial, NoBlending, type Object3D} from 'three';
 import type {TerrainGrid} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -324,3 +325,11 @@ export function universityPass(ground: Pick<CameraGround, 'height'>, face: Face)
  mesh.geometry.computeVertexNormals();
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [17, universityFloor],
+ opening: [23, universityOpening],
+ grade: [4, gradeUniversity],
+ skip: [3, universityPath],
+ draw: [13, universityPass, 200]
+};

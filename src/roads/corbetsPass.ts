@@ -1,3 +1,5 @@
+import type {Passage} from './passages';
+import {passageKeep} from './passageOutline.ts';
 import {Color} from 'three';
 
 type Point = [number, number, number];
@@ -114,3 +116,12 @@ export function corbetsPass(face: Face) {
  for (const side of [0, 1])
   for (let i = 0; i < 6; i++) face(at(side ? b : a), arc(side, i), arc(side, i + 1), at(side ? b : a), plaster);
 }
+
+export const passage: Passage = {
+ floor: [8, corbetsFloor],
+ keep: [
+  7,
+  [passageKeep(corbetsWest, [2, 5], () => corbetsHead - 0.3), passageKeep(corbetsEast, [1, 3], () => corbetsHead - 0.3)]
+ ],
+ structure: [8, ({face}) => corbetsPass(face)]
+};

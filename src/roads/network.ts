@@ -12,49 +12,18 @@ import {crossingRamp} from './crossings';
 import {centreKerbs} from './centreKerbs';
 import {street, type Street} from './street';
 import {centreGaps, centreApproach} from './centralRoads';
-import {cocoApproach} from './champCoco';
-import {estApproach} from './tunnelEst';
-import {monruzApproach} from './monruz';
+import {parts} from './passages';
 import {passRibbon} from './monruzPass';
-import {slipApproach} from './monruzSlip';
-import {rampApproach} from './champCocoRamps';
-import {vauseyonApproach} from './vauseyon';
 import {easeVauseyon} from './vauseyonJoins';
 import {landing, landingWalk} from './suchiezSteps';
-import {roulantApproach} from './portRoulant';
-import {ouestApproach} from './tunnelOuest';
-import {nidApproach} from './nidRamp';
-import {falaisesApproach as falaisesWestApproach} from './falaisesWest';
-import {serrieresApproach} from './serrieresTunnel';
-import {seyonApproach} from './seyon';
-import {jeanrenaudApproach} from './jeanrenaud';
 import {falaisesSlab} from './falaisesPassage';
-import {favargeApproach} from './favargePath';
-import {materHautApproach} from './materHautPath';
 import {undividedEast, noWalkEast, onMazelSheet, littoral} from './eastRoads';
 import {eastKerbs} from './eastKerbs';
 import {laneRuns} from './laneRuns';
 import {protectedWest, customWest, westApproach, sampleBridgeBank, tivoliLink, tivoliSection} from './westRoads';
 
 type Road = Geography['roads'][number];
-const approaches = [
- favargeApproach,
- materHautApproach,
- estApproach,
- monruzApproach,
- slipApproach,
- jeanrenaudApproach,
- seyonApproach,
- serrieresApproach,
- roulantApproach,
- ouestApproach,
- nidApproach,
- falaisesWestApproach,
- vauseyonApproach,
- cocoApproach,
- rampApproach,
- centreApproach
-];
+const approaches = [...parts('approach'), centreApproach];
 function tunnelApproach(road: Road) {
  for (const trim of approaches) road = trim(road);
  return road;

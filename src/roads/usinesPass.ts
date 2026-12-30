@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, type HemisphereLight} from 'three';
 import {passageKeep} from './passageOutline.ts';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -316,3 +317,10 @@ export function usinesPass(face: Face) {
  };
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [29, usinesPassFloor],
+ keep: [9, usinesPassKeep],
+ opening: [16, usinesPassGround],
+ draw: [25, (_, face) => usinesPass(face), 1200]
+};

@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import {tunnelMesh} from './tunnelMesh.ts';
 import type {Geography} from '../data/geography';
@@ -137,3 +138,10 @@ export function portRoulant(ground: CameraGround, face: Face) {
  }
  return tunnelMesh('Port-Roulant', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [33, roulantFloor],
+ opening: [4, roulantOpening],
+ approach: [8, roulantApproach],
+ structure: [6, ({group, ground, face}) => group.add(portRoulant(ground, face))]
+};

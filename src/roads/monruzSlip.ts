@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -130,3 +131,11 @@ export function monruzSlip(g: Geography, ground: CameraGround, face: Face) {
  }
  return lining.mesh();
 }
+
+export const passage: Passage = {
+ floor: [5, slipFloor],
+ opening: [8, slipOpening],
+ approach: [4, slipApproach],
+ draw: [4, (ground, face, g) => monruzSlip(g, ground, face), 300],
+ details: {slip: slipBank}
+};

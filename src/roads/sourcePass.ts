@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {roadOffsets} from './rail.ts';
@@ -150,3 +151,10 @@ export function sourcePass(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return tunnelMesh('Chemin de la Source', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [28, sourceFloor],
+ opening: [14, sourceOpening],
+ gap: [8, (road, i) => sourcePath(road.id, i)],
+ draw: [24, sourcePass, 200]
+};

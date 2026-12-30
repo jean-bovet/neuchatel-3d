@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 
@@ -132,3 +133,9 @@ export function meuronPass(ground: Ground, face: Face) {
   }
  });
 }
+
+export const passage: Passage = {
+ floor: [11, meuronFloor],
+ keep: [1, meuronKeep],
+ structure: [10, ({ground, face}) => meuronPass(ground, face)]
+};

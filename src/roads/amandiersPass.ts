@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, DoubleSide, MeshBasicMaterial, MeshNormalMaterial, type Scene} from 'three';
 import {passageKeep} from './passageOutline.ts';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -209,3 +210,10 @@ export function amandiersPass(_ground: unknown, face: Face) {
  };
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [10, amandiersFloor],
+ keep: [8, amandiersKeep],
+ opening: [15, amandiersOpening],
+ draw: [8, amandiersPass, amandiersReach]
+};
