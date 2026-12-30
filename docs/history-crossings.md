@@ -13,7 +13,7 @@ node scripts/history-audit.mjs --phone > "$out/phone.json"
 node --experimental-strip-types --test tests/unit/history-audit.test.mjs
 ```
 
-Add `--check` to either audit **after wiring the corrections** to fail on renewed intersections along the adjusted port traces and eastern link or with lost buildings on the five affected access ways. It checks that each route still has samples. Run both modes after edits to roads, blocks or banks. Inspect the rest of the output too. An empty intersection list alone would not demonstrate continuity.
+Add `--check` to either audit **after wiring the corrections** to fail on renewed intersections along the adjusted port traces and eastern link or with lost buildings on Flandres and the five affected access ways. It checks that each route still has samples. Run both modes after edits to roads, blocks or banks. Inspect the rest of the output too. An empty intersection list alone would not demonstrate continuity.
 
 The [runner](../scripts/history-audit.mjs) loads packaged source data in memory through Vite, tags generated index ranges and runs the viewer’s own shore, street and building constructors. No server port or external imagery is needed. Keep the range markers in sync with the network loops and the [width and height formulas](../scripts/history-audit-geometry.mjs) in sync with their shaders.
 
@@ -62,6 +62,22 @@ The source and reuse notes in [LICENSES](../LICENSES.md) apply, including © swi
 ### Exceptions and remaining checks
 
 - The Passerelle de l’Utopie (40703845) spans 29.42 m from 1990.5. Eight Seyon axis rows meet built decks before 1843. A side sample of 31131506 lies below river level. No other exposed river axis crossing appeared. Separate landings had no flagged axis. Inspect near-shore samples before changing any mask.
-- Non-bridge lake axis flags are small. Desktop path 1125471814 reaches 0.70 m near the west terrain edge. Phone 1125604097 reaches 0.95 m near (−487,197), both from 1946.5. Phone 1150676313 reaches 0.57 m only at 1964.5 near (1190,−362). Retain for closer bank inspection.
 - Paths 579951161, 579951159 and 579951157 run beneath open survey canopies 45434185, 2DC1AAEB and D1130148 at the station. The [estimated platform](history-venues.md) is different. Its 4 m extension covers 53.98 m and 10.73 m of tracks 32113640 and 1219093736 during 1923.5–1935.5. In the station frame the nearest axis is around −15.3 m. A trial extension from −11.5 to −13.3 m (1.8 m wide) clears the 1.85 m track half-width and removes both rows. This is a fit to the model only.
-- Review 233137841 / 9AA4140B (Espace de l’Europe, 140.10 m from 2008.5), 35567691 / 7B756C8C (rail, 49.99 m from 1946.5) and 31976948 / inferred Halles row (4.69 m through 1842.5) before inferring errors. No general roof mask or automatic redating.
+
+### Six follow-up checks · 31 December 2026
+
+The totals above precede this pass. With the platform trial and Halles adjustment, desktop has 444 axis rows (1257 including sides) and emulated phone 443 (1261 including sides). Only the two Flandres rows disappear on each device in this pass. Phone axis and combined side overlaps there fall from 5.00 and 10.94 m to zero. Compare the indicated years on both devices. Heights below are scene metres.
+
+**31976948, Rue de Flandres — real obstruction, corrected.** In 1776 and 1842 the southern market building visibly consumes most of the approach at its southwest corner. The [published Colin detail, p. 32](https://www.montmollin.ch/pub/genealogie/Reynier.pdf#page=32) shows narrow plots and open market space. It cannot fix the last corner to a metre. Preserve the [street and crossing](history-1776-streets.md) and adjust only the [inferred group](history-1776-buildings.md) within the existing size estimates. Use 17 × 7 m at (20, −24) instead of 22 × 10 m at (18, −22), keeping the −6° orientation, height and retirement. Project the southwest corner on the normal to the segment from (4.91, −21.36) to (26.52, −8.79) and subtract half the 4.96 m early street width. The signed clearance changes from −4.41 to +0.71 m. The adjacent row stays 0.35 m clear. The 4.69 m desktop axis overlap and 10.16 m combined side overlap disappear. The building is gone at 1843 in either version.
+
+**233137841, Espace de l’Europe — likely false as a through route.** The 140.10 m axis flag against 9AA4140B starts in 2008.5. This is a closed 38-point pedestrian outline starting and ending at (944.74, −875.87). It follows the recesses of the building. Of the 438.30 m sampled on desktop, 192.99 m lie within 1 m of a projected wall segment of that building. Compare the [square survey notes](sources.md) and look down from (1003, 208, −835) in 2022. The visible paving borders the façade. Treating every edge as a street is approximate, but removing the loop would erase exposed paving too.
+
+**35567691, rail — real wall contact, historical entrance uncertain.** From 1946.5 the entire 59.99 m spur lies under 7B756C8C, split between 49.99 m of roof and 10.00 m of low clearance. In 2022 look from (1616, 68, −1280) towards (1647, 54, −1298). The track meets the windowed end wall at the joint with 1150956397 and stops inside the shell, with no exit on the far side. The [modern renderer](../src/roads/rail.ts) omits this spur. Hiding just the interior would leave the visible approach against the wall. Retain the flag pending evidence of a portal, track use and dates.
+
+| Bank probe | Classification and visual check |
+| --- | --- |
+| 1125471814, desktop, 1946.5 onward | Real 0.70 m overhang at the west mesh cut. In 2022 the 1.60 m path ends over a small wedge of water near (−2987.66, 1406.37). Road y 1.771, bank 0.014, water 0.05. The phone cut stops earlier. |
+| 1125604097, phone, 1946.5 onward | Real 0.95 m axis contact at (−487.33, 197.37). Road y 1.777, bank −0.023. The 2022 view shows a small triangular bite under the edge of a continuous walk. The desktop bank supports it. |
+| 1150676313, phone, 1964.5 only | Likely false as a visible crossing. At (1190.18, −361.66) the bank is −0.035 and the 0.57 m axis sample has just 0.000014 m of drawn width. At the paused midpoint there is no discernible stair across water. At 1964 the width is zero and at 1965 the bank is dry. |
+
+Keep all three bank flags. They depend on the device mesh or a fleeting blend. Moving a mapped path, suppressing a strip or changing the reclamation date would require evidence beyond this interpolation error. A future terrain refinement can check these exact points without changing the chronology.

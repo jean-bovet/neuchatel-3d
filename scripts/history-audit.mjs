@@ -223,11 +223,12 @@ try {
  );
  if (process.argv.includes('--check')) {
   const regressions = rows.filter(({id}) =>
-   /^(archive:|link:26198069:1850\/)|^(51571978|1082406434|1245038653|995325065|948721162)\/lost:/.test(id)
+   /^(archive:|link:26198069:1850\/)|^(31976948|51571978|1082406434|1245038653|995325065|948721162)\/lost:/.test(id)
   );
   const sampled = new Set(points.map(p => p.way.id));
   for (const id of [
    'link:26198069:1850',
+   31976948,
    51571978,
    1082406434,
    1245038653,

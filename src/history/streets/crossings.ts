@@ -1,5 +1,9 @@
 import {roads, type Point} from '../waterfront/trace.ts';
 
+// Southernmost inferred market group. Leave the full early width of
+// Flandres open to the bridge. Same local frame and tuple order as lost.ts.
+export const hallesCorner = [20, -24, -6, 17, 7] as const;
+
 // Fit the independent 1946 sketch to the survey and predecessor roofs
 // present on the slider. Key by the original first quay coordinate.
 // Illustrative gaps and bends, not new observations. See docs/history-crossings.md.
