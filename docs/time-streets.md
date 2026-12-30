@@ -124,6 +124,106 @@ No raster added. [Existing terms](../LICENSES.md) apply to the mapped
 lines (© OpenStreetMap contributors, ODbL) and the aerial interpretation
 (© swisstopo, free reuse with attribution).
 
+## Three-window follow-up · 31 December 2026
+
+The 803 undated entries in the first three windows above represent **785
+distinct OSM ways**. Eighteen enter two windows. The [reproduction
+test](../tests/unit/time-streets-dating.test.mjs) uses the same vertex
+rule, adds the following IDs back to the undated pool to reconstruct
+the starting selection and checks the dates and distances.
+
+| Window | Undated before → after | Added ways | Added metres |
+| --- | ---: | ---: | ---: |
+| Old town | 381 → 373 | 8 | 445 |
+| Port to Crêt | 237 → 227 | 10 | 680 |
+| Maladière | 185 → 179 | 6 | 636 |
+| Distinct | 785 → 762 | 23 | 1,668 |
+
+Sum the lengths of **whole** lines in plan before masks, rounding only
+the result. The 92 m walk 33282302 enters both eastern windows. Count
+it once across the study. Cumulative gains are 2 ways / 185 m by 1905,
+6 / 672 m by 1935 and 23 / 1,668 m by 1946. Earlier years through 1904
+and the modern endpoint are unchanged. The 1946 group inherits the
+illustrative 1926–46 transition. An image bounds the existence of a
+corridor. It cannot establish the age of today's paving, stairs,
+traffic rules, access rights or lane widths.
+
+### Repeat the reading
+
+Use the [registered 1905 plate](time-blocks.md#neuchâtel-in-baedeker-1905)
+and [1918 sheet 309](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=ch.swisstopo.hiks-siegfried&STYLES=&SRS=EPSG:2056&BBOX=2560600,1204100,2563000,1205500&WIDTH=2400&HEIGHT=1400&FORMAT=image/png&TIME=1918)
+for the block pattern and coast. In the latter, pixel (u, v) gives
+(u − 600, v − 1000) m. The atlas generalises small passages. Check the
+full trace against the [dated LUBIS orthophotos](history-lost.md)
+000-321-280 and 283 (16 August 1935), 262 and 263 (9 May 1946) and
+the overlapping western [261](https://data.geo.admin.ch/ch.swisstopo.lubis-luftbilder_schwarzweiss/lubis-luftbilder_schwarzweiss_000-321-261/lubis-luftbilder_schwarzweiss_000-321-261_op_2056.tif)
+from the same May flight. The [catalogue entry](https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.lubis-luftbilder_schwarzweiss/items/lubis-luftbilder_schwarzweiss_000-321-261)
+gives the date and asset links. Substitute the other frame numbers to
+check them. Consulted 30 December 2026. Atlas and aerials © swisstopo,
+[reuse with credit](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices).
+No new imagery distributed. Current lines © OpenStreetMap contributors,
+[ODbL](../LICENSES.md). The owner's modern photo index cannot date them.
+
+For each vertex project (x, z) to (2561200 + x, 1204500 − z) in LV95.
+Subtract the GeoTIFF west edge from easting and northing from the north
+edge, then divide both by 0.25 m to get column and row from the top
+left. Ignore black margins. Alternate the plain image and the line
+overlay, comparing both ends, bends and the side of each block. Allow
+several metres for displacement, especially near roofs and frame edges.
+Use a single representative line where several follow the same avenue.
+Keep a way unresolved if only part matches. Check shore emergence along
+each accepted segment at intervals of at most 1 m, including both edges.
+On both device meshes the projected strips clear the surveyed roof
+triangles by at least 0.60 m. This measures model clearance only.
+
+### Observations
+
+- **1905** · Between the blocks north of Quai du Mont-Blanc follow
+  today's Oriette (35431604) from (−196,−42) south to the promenade.
+  Below the projecting block west of the pier follow Quai Ostervald
+  (1125608208) from (−3,183) east to (109,180). Compare frame 283.
+- **1935** · In 280 follow Edouard-Desor and Charles-Edouard-Guillaume
+  (32538643, 32538647) down either side of the red church block, then
+  the tree-lined quay towards the pitch (56129663). The last line
+  represents the broad corridor along the rows. Omit the parallel
+  paths. Farther north, 43860911 links the streets on either side of
+  the works from (1147,−658) to (1177,−592). Compare 262 and 263.
+- **1946 west** · In 261 and 262 keep the straight William-Mayor
+  approach (865754595, 43922516), stopping before the modern fork.
+  Look for the curving passages at Gratte-Semelle (272460662) and
+  Chèvres (111648395), then the descent and short turn north of the
+  tracks at Immobilière (373750006, 111648398). Leave the crossing
+  and southern flight unresolved.
+- **1946 centre and east** · In 262 follow the DuPeyrou garden ring
+  near (396,−366), perimeter and radial paths (1036979080–82 and
+  1036979084–87). Omit 1036979083 where the palace end touches a
+  surveyed roof. Along the outer edge of the Beaux-Arts planting,
+  follow 45898875, 363766837 and 33282302 from (587,−110) to
+  (879,−305). The port blend attenuates the western tip. In 263 use
+  the straight passage beside the industrial roofs towards the old
+  harbour (948727032). Stop at (1405,−706), short of the basin.
+
+### Remaining work
+
+To repeat the screen on the starting data, use the undated IDs from
+commit `d88a3d07`, deduplicate and remove the 23 observations. Assign
+the first applicable reason below. These flags prioritise further
+research. They do not prove a street was absent.
+
+1. Model land year at least 1946 anywhere on the centre line (63).
+   Sample each segment in equal steps of at most 1 m, including ends.
+2. Positive length under projected modern roof triangles rounded to
+   0.01 m (88). A covered passage needs independent evidence.
+3. Maximum sampled [port depth](../src/history/streets/network.ts)
+   rounded to metres at least 14 (77). Check the separate port traces.
+4. At least 80% of length, rounded to whole percent, within 9 m of
+   any already dated non-tunnel road in the starting data (204).
+   Inspect parallel pavements and junction splits first.
+5. Shorter than 25 m (138), then service or steps (70), then footway,
+   path, cycleway or pedestrian (92), then other uncertain routes (30).
+   Look for a dated cadastral plan showing both mouths, steps, yard
+   limits and access through buildings before assigning these.
+
 ## Streets and rail
 
 The early port uses the 14 street traces and the interpreted garden and avenue rows of the [1946 waterfront](history-waterfront.md). These derive from SWISSIMAGE HIST 1946 © swisstopo. For a point (u, v), with c and s the cosine and sine of 32.4°, the local coordinates are x = 120 + cu + sv and z = −15 − su + cv. This includes the approximate 8 m east and 3 m south correction. Alignment can differ by several metres. No historical imagery is downloaded for these layers. The owner's modern photo index was checked for coverage. It cannot date the historical street layout.
