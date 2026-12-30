@@ -1,7 +1,51 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3} from 'three';
+import {DoubleSide, Group, Mesh, MeshBasicMaterial, Raycaster, Vector3} from 'three';
 import {createServer} from 'vite';
+
+test('both quay rows keep separate, upright crowns at both leaf detail levels', async () => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ try {
+  const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
+  const {quayPoplars} = await server.ssrLoadModule('/src/places/portEast.ts');
+  const {districtPlanting} = await server.ssrLoadModule('/src/ground/district.ts');
+  const g = {hill: {minX: 400, minZ: -150, width: 100, depth: 100, rows: 2, columns: 2, heights: [434, 434, 434, 434]}};
+  const kit = new Kit(g);
+  quayPoplars(kit);
+  assert.equal(kit.trees.length, 20);
+  const {cells, emitters, fruit} = districtPlanting({trees: kit.trees, shrubs: []}, g);
+  const group = new Group();
+  fruit.build(group);
+  assert.equal(group.children.length, 0);
+  assert.equal(emitters.length, 20);
+  const [{leaves, blades, wood, twigs, crowns}] = cells.values();
+  assert.equal(crowns.length, 20);
+  assert.equal(wood.matrices.length, 20 * 16);
+  assert.ok(twigs.matrices.length > 0);
+  for (const [i, [x, y, z, h, r]] of emitters.entries()) {
+   assert.deepEqual(kit.trees[i].slice(0, 4), [x, z, r, 2]);
+   if (i < 10) assert.ok(Math.abs(y - 4.89) < 0.001);
+   assert.ok(h >= 8 && h <= 10 && r >= 1.1 && r <= 1.4);
+   if (i % 10) assert.ok(Math.abs(Math.hypot(x - emitters[i - 1][0], z - emitters[i - 1][2]) - 4.62) < 0.001);
+   const [, , , start, end] = crowns[i];
+   assert.equal(end - start, 19);
+   for (let j = start; j < end; j++) {
+    const center = new Vector3().setFromMatrixPosition(leaves.matrices[j]);
+    assert.deepEqual(new Vector3().setFromMatrixPosition(blades.matrices[j]), center);
+    const level = (center.y - y) / h;
+    if (j === start) assert.ok(Math.abs(level - 0.3) < 0.01);
+    if (j === end - 1) assert.ok(Math.abs(level - 0.95) < 0.02);
+    assert.ok(Math.hypot(center.x - x, center.z - z) < r * (level > 0.9 ? 0.35 : 0.7));
+   }
+  }
+ } finally {
+  await server.close();
+ }
+});
 
 test('the north return stair climbs from the lower lane to the street in walkable rises', async () => {
  const server = await createServer({
