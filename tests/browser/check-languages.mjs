@@ -3,8 +3,8 @@ import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 
-const origin = 'http://127.0.0.1:4183';
-const server = await preview({preview: {host: '127.0.0.1', port: 4183, strictPort: true}});
+const server = await preview({preview: {host: '127.0.0.1', port: 0}});
+const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 mkdirSync('test-results/languages', {recursive: true});
 try {
@@ -172,10 +172,14 @@ try {
     const view = (await first.getAttribute('href')).slice(2);
     await first.click();
     await page.waitForSelector('#news-dialog', {state: 'hidden'});
-    assert.equal(new URL(page.url()).hash, '#' + view);
+    if (view !== 'pury360') assert.equal(new URL(page.url()).hash, '#' + view);
     // The flight starts. Built-in views such as Old town are not in the menu: Places
     // marks its picture instead.
-    if (view === 'flight') {
+    if (view === 'pury360') {
+     await page.waitForSelector('#locate[aria-pressed=true]');
+     await page.waitForFunction(() => neuchatel.camera.near === 0.1 && neuchatel.camera.fov === 65);
+     await page.click('#locate');
+    } else if (view === 'flight') {
      await page.waitForFunction(
       () =>
        document.body.classList.contains('flying') && !document.querySelector('#flight-veil').classList.contains('on')

@@ -142,7 +142,7 @@ export function locationControl(
   sensor?.abort();
   sensor = latest = undefined;
  }
- function listen(initial?: Aim) {
+ function listen(initial?: Aim, prompt = true) {
   const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
    requestPermission?: () => Promise<string>;
   };
@@ -166,7 +166,7 @@ export function locationControl(
   }
   // Shared links and zoom can start without a permission gesture.
   if (!api.requestPermission) start();
-  else if (navigator.userActivation.isActive)
+  else if (prompt && navigator.userActivation.isActive)
    void api
     .requestPermission()
     .then(result => {
@@ -195,11 +195,11 @@ export function locationControl(
   active = false;
   show();
  }
- function begin(spot: Spot & {bearing?: number}, quiet = false, exact = false) {
+ function begin(spot: Spot & {bearing?: number}, {quiet = false, exact = false, prompt = true} = {}) {
   const initial = {heading: ((spot.bearing ?? 0) * Math.PI) / 180, pitch: 0};
   reset();
   active = go(spot.x, spot.z, undefined, undefined, initial, exact);
-  if (active) listen(initial);
+  if (active) listen(initial, prompt);
   show(active ? (phone ? 'motion' : 'manual') : quiet ? undefined : 'empty');
   return active;
  }

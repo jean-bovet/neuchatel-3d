@@ -498,7 +498,10 @@ function previewMonument() {
  const spot = readSpot(location.hash);
  if (spot) {
   if (spot === pury) setDistrictHour('pury');
-  forgetLocation?.begin(spot, false, spot !== pury);
+  if (forgetLocation?.begin(spot, {exact: spot !== pury, prompt: false}) && spot === pury) {
+   shown = 'pury';
+   monumentMenu.value = 'pury';
+  }
   return;
  }
  const shared = readView(
@@ -639,9 +642,10 @@ destinations(
       : id === 'pury'
         ? pury
         : approach && {...approach, bearing: (Math.atan2(x - approach.x, approach.z - z) * 180) / Math.PI};
-  if (!spot || !forgetLocation?.begin(spot, true, true)) return false;
+  if (!spot || !forgetLocation?.begin(spot, {quiet: true, exact: true})) return false;
   if (districtHours[id]) setDistrictHour(id);
   shown = id;
+  monumentMenu.value = id;
   return true;
  }
 );
@@ -748,7 +752,7 @@ renderer.domElement.addEventListener(
 );
 window.addEventListener('keydown', e => {
  if (street) {
-  if (e.key === 'Escape' && !document.querySelector('dialog[open]')) forgetLocation!();
+  if (e.key === 'Escape' && e.target === renderer.domElement) forgetLocation!();
   return;
  }
  if (
@@ -986,7 +990,7 @@ const map = mapNavigation(
    ground.roofs?.floor(x, z) === -Infinity &&
    ground.height(x, z) > 0.1
   )
-   forgetLocation?.begin({x, z, bearing: (heading * 180) / Math.PI}, true, true);
+   forgetLocation?.begin({x, z, bearing: (heading * 180) / Math.PI}, {quiet: true, exact: true});
  }
 );
 window.addEventListener('resize', () => {
