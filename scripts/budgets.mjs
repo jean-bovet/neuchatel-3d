@@ -5,6 +5,8 @@ import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 const path = 'perf-budgets.json';
 export const budgets = JSON.parse(readFileSync(path, 'utf8'));
 export const update = process.argv.includes('--update');
+const feature = process.env.FEATURE_BRANCH === '1' && !process.env.CI;
+if (feature && update) throw Error('Record budgets on the combined build, without FEATURE_BRANCH');
 export const phoneSkies = process.env.VITE_PHONE_SKIES === '1';
 export const phoneDetail = process.env.VITE_PHONE_DETAIL === '1';
 export const detailScript = 'assets/phoneWorker.js';
@@ -38,7 +40,8 @@ if (
 )
  throw Error('Rebuild without VITE_PHONE_DETAIL before updating default budgets');
 
-const failures = [],
+const pending = [],
+ failures = [],
  loose = [];
 // Only the two daytime panoramas change on first load. Night stays on demand.
 export function phoneSkyStartup(standard) {
@@ -54,9 +57,19 @@ export function unexpectedDownloads(names, expected, strict) {
  return problems;
 }
 /** Compare measured values with their limits, or record new limits. */
-export function gate(section, measured, headroom, limits = {}, recording = update, problems = failures) {
+export function gate(
+ section,
+ measured,
+ headroom,
+ limits = {},
+ recording = update,
+ problems = failures,
+ defer = feature ? pending : null
+) {
  // `--update` never raises a limit above an approved cap.
- const caps = budgets.caps?.[section] ?? {};
+ const compressed = section === 'Compressed script bytes';
+ const caps = {...budgets.caps?.[section]};
+ if (compressed) caps['assets/index.js'] = 680000;
  if (recording)
   for (const [key, value] of Object.entries(measured))
    if (value > caps[key]) problems.push(`${section} · ${key}: ${value} exceeds the approved cap ${caps[key]}`);
@@ -67,9 +80,14 @@ export function gate(section, measured, headroom, limits = {}, recording = updat
  for (const [key, value] of Object.entries(measured)) {
   const limit = key in caps && key in limits ? Math.min(limits[key], caps[key]) : limits[key];
   if (limit === undefined) problems.push(`${section} · ${key}: ${value} has no budget`);
-  else if (value > limit)
-   problems.push(`${section} · ${key}: ${value} exceeds ${limit} (+${(100 * (value / limit - 1)).toFixed(1)} %)`);
-  else if (value < limit * 0.9) loose.push(`${section} · ${key}: ${value} is well under ${limit}`);
+  else if (value > limit) {
+   // Only routine growth within one normal recording step can wait.
+   const routine = compressed
+    ? key === 'assets/index.css'
+    : section === 'Built file bytes' && ['assets/index.js', 'assets/index.css', 'whats-new.json'].includes(key);
+   const list = defer && routine && !(key in caps) && value <= withHeadroom(limit, headroom) ? defer : problems;
+   list.push(`${section} · ${key}: ${value} exceeds ${limit} (+${(100 * (value / limit - 1)).toFixed(1)} %)`);
+  } else if (value < limit * 0.9) loose.push(`${section} · ${key}: ${value} is well under ${limit}`);
  }
  for (const key of Object.keys(limits))
   if (!(key in measured)) loose.push(`${section} · ${key}: budgeted but no longer present`);
@@ -116,6 +134,7 @@ export function gateLandmarks(triangles, old = {}, recording = update, problems 
  return JSON.stringify(limits) === JSON.stringify(old.limits) ? old : {limits, counts};
 }
 export function report(name) {
+ for (const line of pending) console.log('to record at integration ·', line);
  if (update && !failures.length) {
   save();
   console.log(name, 'budgets recorded in', path);
@@ -132,5 +151,5 @@ export function report(name) {
    `${failures.length} budget failure(s). Fix the regression, or record a justified new limit with --update.`
   );
   process.exitCode = 1;
- } else console.log(name, 'within budget');
+ } else if (!pending.length) console.log(name, 'within budget');
 }

@@ -157,9 +157,11 @@ Know these gaps. Passing `npm test` does not prove a change is cheap.
 
 ## When a limit must move
 
-A check fails above its limit, or when a built file has no limit yet. First try to make the change smaller. If the growth is justified, record new limits as [Development notes](development.md) describe: `node scripts/check-budgets.mjs --update` or `node tests/browser/check-performance.mjs --update`. Never edit a number by hand.
+A check fails above its limit or when a built file has no limit yet. On feature branches run `FEATURE_BRANCH=1 npm run check` and `FEATURE_BRANCH=1 npm test`. Return every “to record at integration” line with the reason for growth. Never commit `perf-budgets.json` on a feature branch.
 
-`--update` rewrites only the limits that fail or have become loose, and writes round numbers, so two branches that grow the same file usually record the same line. If they still conflict, take either side, build the merged branch and run `--update` again. Run it on a normal build of your branch, without experiment switches, and read the whole diff of `perf-budgets.json` before committing. A limit that moved for a reason you cannot explain is a finding, not noise.
+Only the raw startup script, raw and compressed startup CSS and built What's new JSON may wait, up to one normal rounded headroom step (at most 2% rounded up). These files grow with ordinary additions. Larger jumps, new files, the 680,000-byte compressed startup script ceiling, startup transfer, frame counts and all other limits still fail. CI and plain commands are strict.
+
+First try to make the change smaller. For justified growth the integration owner runs `node scripts/check-budgets.mjs --update` once on the combined normal build, without experiment switches or `FEATURE_BRANCH`. For justified browser changes see [Development notes](development.md) and `node tests/browser/check-performance.mjs --update`. Review the whole diff, including tightening, before committing and rerun strict checks. Never edit numbers by hand.
 
 Say why in the commit, in one line that names what grew and what stayed the same, for example "Allow measured paving and bridge download sizes within unchanged frame limits". When your change makes something smaller, tighten the limit the same way in the same commit.
 
@@ -441,7 +443,7 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 - `view` is the id of the view that shows it best. The whole line opens it, so every entry needs one.
 - Official place names stay as they are. German uses Swiss spelling, as in the viewer.
 - `tests/unit/whats-new.test.mjs`, part of `npm test`, checks the order, the four languages and the view ids. `check-languages` opens the page at 320 px.
-- The file has a size limit in `perf-budgets.json` like every built file. Raise it by hand when the list outgrows it.
+- Report growth under [the integration rule](#when-a-limit-must-move). A fixed limit also catches unexpected growth in the list.
 
 ## Source data
 

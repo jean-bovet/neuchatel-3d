@@ -2,6 +2,45 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {budgets, withHeadroom, nextLimit, gate, gateLandmarks, landmarkTriangles} from '../../scripts/budgets.mjs';
 
+test('feature builds can defer only one step of routine growth', () => {
+ const bytes = 'Built file bytes',
+  gzip = 'Compressed script bytes';
+ for (const [section, key] of [
+  [bytes, 'assets/index.js'],
+  [bytes, 'assets/index.css'],
+  [bytes, 'whats-new.json'],
+  [gzip, 'assets/index.css']
+ ]) {
+  const problems = [],
+   pending = [],
+   limits = {[key]: 10000};
+  gate(section, {[key]: 10200}, 0.02, limits, false, problems, pending);
+  assert.equal(pending.length, 1);
+  assert.deepEqual(problems, []);
+  gate(section, {[key]: 10201}, 0.02, limits, false, problems, pending);
+  gate(section, {[key]: 10001}, 0.02, limits, false, problems, null);
+  assert.equal(problems.length, 2);
+  assert.equal(limits[key], 10000);
+ }
+ for (const [section, key] of [
+  [gzip, 'assets/index.js'],
+  [bytes, 'data/geography.json'],
+  [bytes, '(total)'],
+  ['Startup', 'bytes'],
+  ['Render', 'calls'],
+  ['Render', 'triangles']
+ ]) {
+  const problems = [],
+   pending = [];
+  gate(section, {[key]: 680001}, 0.02, {[key]: 680000}, false, problems, pending);
+  assert.equal(problems.length, 1);
+  assert.deepEqual(pending, []);
+ }
+ const problems = [];
+ gate(gzip, {'assets/index.js': 680001}, 0.02, {}, true, problems);
+ assert.match(problems.join(), /approved cap 680000/);
+});
+
 test('a new limit leaves at least half the headroom and never more', () => {
  for (const share of [0.02, 0.05])
   for (let value = 1; value < 2e8; value = Math.ceil(value * 1.013)) {
