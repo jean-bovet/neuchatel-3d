@@ -269,6 +269,22 @@ if(vBuilding.z< -1.5){
   coating=1.-masks.x*masks.w;
   diffuseColor.rgb=rgb;
 }
+// Local lime render around the café: granular aggregate in the plaster,
+ // tonal repairs at wall scale and narrow rain streaks below the eaves.
+float cafeWallArea=1.-smoothstep(13.,23.,length(vCityPos.xz-vec2(-121.,-151.)));
+if(cafeWallArea>0. && vBuilding.z>=-2. && abs(wallN.y)<.35){
+ vec2 render=vec2(dot(vCityPos.xz,normalize(vec2(-wallN.z,wallN.x))),vCityPos.y);
+ vec2 grains=render*39.;
+ float grainDetail=1.-smoothstep(.28,1.15,max(fwidth(grains.x),fwidth(grains.y)));
+ float pores=cityHash(floor(grains))-.5;
+ float aggregate=cityHash(floor(render*13.+vec2(2.,7.)))-.5;
+ float patches=sin(render.x*2.8+sin(render.y*2.1))*sin(render.y*3.9-render.x*.8);
+ float streaks=pow(.5+.5*sin(render.x*17.+sin(render.x*7.3)),6.);
+ float streakLength=.5+.5*sin(render.y*1.45+sin(render.x*8.));
+ float mixAmount=cafeWallArea;
+ diffuseColor.rgb*=mix(vec3(1.),vec3(1.035,1.005,.944),mixAmount);
+ diffuseColor.rgb*=1.+mixAmount*(grainDetail*(.20*pores+.10*aggregate)+.065*patches-.066*streaks*streakLength);
+}
 vec2 turret=vCityPos.xz-vec2(-81.438,-177.983);
 if(dot(turret,turret)<1.40&&vCityPos.y>30.&&vCityPos.y<37.64){
  vec3 n=normalize(vCityNormal);
@@ -363,6 +379,24 @@ if(vBuilding.z>=0.&&coverage>0.){
  vec3 base=diffuseColor.rgb;
  vec3 result=mix(base,dot(base,weights)*clamp(tone,.52,1.54),.48);
  diffuseColor.rgb=mix(base,result*mix(1.,relief,.47+.09*core),coverage);
+}
+// Clay roofs near the café have small iron-rich tiles, with a paler
+// rounded lip and occasional weather-darkened pieces between the courses.
+float cafeRoofArea=1.-smoothstep(13.,23.,length(vCityPos.xz-vec2(-121.,-151.)));
+if(vBuilding.z>=0. && cafeRoofArea>0.){
+ float ceramic=cafeRoofArea*clay*pitch;
+ float kiln=cityHash(floor(tile)+vec2(7.,21.));
+ vec3 terracotta=mix(vec3(.155,.076,.045),vec3(.335,.185,.115),kiln);
+ float rounded=1.-smoothstep(.58,.97,length(vec2((f.x-.5)*1.93,(f.y-.42)*1.35)));
+ float rim=lip*(.45+.55*rounded);
+ float freckle=(cityHash(floor(tile*17.))-.5)*(1.-smoothstep(.08,.28,max(aa.x,aa.y)));
+ vec3 aged=terracotta*(1.+detail*(.17*rim-.19*min(joint,1.)+.12*freckle));
+ diffuseColor.rgb=mix(diffuseColor.rgb,aged,ceramic*.53);
+}
+if(vBuilding.z == -10.){
+ vec2 sheet=vCityPos.xz+vec2(122.91,150.61);
+ float weather=sin(dot(sheet,vec2(.83,.11))) * sin(dot(sheet,vec2(.16,1.12)));
+ diffuseColor.rgb*=1.+.065*weather;
 }
 // The freestanding Hochberg tourelle has six glazed faces on the measured
 // roof. Fit a chevron to each facet, narrowing the panels towards the apex.

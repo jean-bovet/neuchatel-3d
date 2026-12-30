@@ -3757,6 +3757,8 @@ triangle of the swissBUILDINGS3D shell
 vertices at the remaining clay roofs. The original triangles remain visible until
 the café loads. The zinc finish continues across the adjoining low survey
 pitches, with seams spaced 0.32 m apart across both surfaces. The generated windows at the buried party walls are omitted.
+Nearby surveyed houses use illustrative weathered clay tiles and granular
+lime render based on the visible finishes in the reference views.
 The matching standing seams, zinc flashing, and pink stucco returns are
 interpretations of the annotated views. The stair wall follows the Swiss
 elevation model. The taller, denser shrubs along it are illustrative. The lower slope
