@@ -73,7 +73,7 @@ test('an update keeps a limit that holds, raises one that fails and tightens a l
 
 test('an update stops at an approved cap and every limit respects its cap', () => {
  assert.equal(nextLimit(3345000, 0.02, 3342000, 3368097), 3368097);
- const limits = {'Built file bytes': budgets.build.bytes};
+ const limits = {'Built file bytes': budgets.build.bytes, 'Compressed script bytes': budgets.build.gzip};
  for (const [device, views] of Object.entries(budgets.render))
   for (const [view, counts] of Object.entries(views)) limits[`Render · ${device} · ${view}`] = counts;
  for (const [section, caps] of Object.entries(budgets.caps))
