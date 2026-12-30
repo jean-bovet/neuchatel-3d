@@ -7,10 +7,10 @@ import {opening} from '../../src/history/streets/early.ts';
 const g = JSON.parse(readFileSync(new URL('../../public/data/geography.json', import.meta.url)));
 const observations = [
  [1905, 185, 35431604, 1125608208],
- [1935, 487, 32538643, 32538647, 43860911, 56129663],
+ [1935, 497, 32538643, 32538647, 43860911, 56129663, 1188025252],
  [
-  1946, 996, 43922516, 865754595, 111648395, 111648398, 373750006, 272460662, 45898875, 363766837, 33282302, 1036979080,
-  1036979081, 1036979082, 1036979084, 1036979085, 1036979086, 1036979087, 948727032
+  1946, 1007, 43922516, 865754595, 111648395, 111648398, 373750006, 272460662, 45898875, 363766837, 33282302,
+  1036979080, 1036979081, 1036979082, 1036979084, 1036979085, 1036979086, 1036979087, 948727032, 980650100
  ]
 ];
 
@@ -18,7 +18,7 @@ test('the three street windows overlap and each retains unresolved ways', () => 
  const added = new Set(observations.flatMap(row => row.slice(2)));
  const unique = new Set();
  for (const [left, top, right, bottom, total, before, after] of [
-  [-450, -500, 220, 220, 525, 381, 373],
+  [-450, -500, 220, 220, 525, 381, 371],
   [220, -500, 840, 220, 284, 237, 227],
   [840, -800, 1450, 0, 212, 185, 179]
  ]) {
@@ -35,12 +35,37 @@ test('the three street windows overlap and each retains unresolved ways', () => 
   for (const w of candidates) unique.add(w.id);
  }
  assert.equal(unique.size, 785);
- assert.equal(added.size, 23);
+ assert.equal(added.size, 25);
  for (const id of added) assert.ok(unique.has(id));
  // Junction forks, garden access under a roof, parallel walks and later fill.
  for (const id of [865754585, 865754591, 1036979083, 785146795, 106943610, 785171820, 32538930]) {
   assert.ok(unique.has(id));
   assert.equal(opening(g.roads.find(w => w.id === id)), undefined);
+ }
+});
+
+test('short links follow the registered openings and meet the dated roads at shared vertices', () => {
+ const way = id => g.roads.find(w => w.id === id);
+ // Approximate local picks on frames 283 and 262, independent of the OSM vertices.
+ for (const [id, a, b, x, z, u, v] of [
+  [1188025252, 26700046, 1125608208, 57.6, 173, 58.4, 182.2],
+  [980650100, 170086740, 373750006, -329, -371, -322.6, -362]
+ ]) {
+  const {points} = way(id);
+  for (const road of [a, b]) {
+   assert.ok(opening(way(road)) <= opening(way(id)));
+   assert.ok(way(road).points.some(([e, s]) => points.some(([p, q]) => p === e && q === s)));
+  }
+  const [first, last] = [points[0], points.at(-1)];
+  assert.ok(Math.hypot(first[0] - x, first[1] - z) < 2);
+  assert.ok(Math.hypot(last[0] - u, last[1] - v) < 2);
+  for (const [p, q] of points) {
+   const t = (q - z) / (v - z);
+   assert.ok(Math.abs(p - (x + t * (u - x))) < 2);
+  }
+ }
+ for (const id of [111648400, 47800796, 203326959, 1594044799, 1007350548]) {
+  assert.equal(opening(way(id)), undefined);
  }
 });
 

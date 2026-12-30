@@ -283,9 +283,10 @@ export function opening({kind, name = '', id = 0}: {kind: string; name?: string;
  // Quay walk on Ostervald, then Coulon and Petit-Catéchisme in Baedeker.
  if (id === 39750461) return 1850;
  if ([27350417, 1007358191, 34374797, 35431604, 1125608208].includes(id)) return 1905;
- // LUBIS 16 August 1935: two cross streets, the works access and the quay.
- if ([32538643, 32538647, 43860911, 56129663].includes(id)) return 1935;
- if (may1946.has(id)) return 1946;
+ // LUBIS 16 August 1935: two cross streets, works access, quay and the Môle walk.
+ if ([32538643, 32538647, 43860911, 56129663, 1188025252].includes(id)) return 1935;
+ // Short connection across Parcs between the two hillside passages.
+ if (id === 980650100 || may1946.has(id)) return 1946;
  // HIST 1946: Breguet and the west side of the old Maladière pitch.
  if ([190903466, 132076362, 132076363, 56129645].includes(id)) return 1946;
  if ([26203789, 31976950, 1535184436, 57691587, 1349270853, 266377644].includes(id)) return 1850;
