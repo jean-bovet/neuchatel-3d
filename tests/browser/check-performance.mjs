@@ -24,8 +24,10 @@ const devices = {
 // Place Pury stands for the centre: the camera is inside a patch of planted
 // street trees and among the landmarks, which the two distant views are not.
 const views = ['lake', 'panorama', 'pury'];
-const origin = 'http://127.0.0.1:4179';
-const server = await preview({preview: {host: '127.0.0.1', port: 4179, strictPort: true}});
+// Another checkout can run this check at the same time on a port of its own.
+const port = Number(process.env.PERFORMANCE_PORT) || 4179;
+const origin = 'http://127.0.0.1:' + port;
+const server = await preview({preview: {host: '127.0.0.1', port, strictPort: true}});
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu', '--enable-precise-memory-info']});
 mkdirSync('test-results', {recursive: true});
 const startup = (budgets.startup ??= {}),
@@ -56,6 +58,19 @@ try {
     quiet = (await frame()) === before ? quiet + 1 : 0;
    }
   };
+  // Arrive at a view at once. The frames of a flight fall where the clock puts
+  // them, so what they glimpse in passing, and upload for good, differs from
+  // run to run. A flight that began a minute ago ends on its first frame.
+  const arrive = view =>
+   page.evaluate(name => {
+    const now = performance.now;
+    performance.now = () => now.call(performance) - 60000;
+    try {
+     neuchatel.goTo(name);
+    } finally {
+     delete performance.now;
+    }
+   }, view);
   await page.goto(origin + '/');
   await page.waitForSelector('#startup', {state: 'detached'});
   assert.equal(await page.inputValue('#quality'), 'balanced');
@@ -156,7 +171,7 @@ try {
   );
 
   for (const view of views) {
-   await page.evaluate(name => neuchatel.goTo(name), view);
+   await arrive(view);
    await page.waitForTimeout(200);
    await settle();
    const counts = await page.evaluate(() => {
@@ -211,7 +226,7 @@ try {
   }
 
   // The saved photo must contain the rendered city, not an empty canvas.
-  await page.evaluate(() => neuchatel.goTo('lake'));
+  await arrive('lake');
   await page.waitForTimeout(200);
   await settle();
   const download = page.waitForEvent('download');
