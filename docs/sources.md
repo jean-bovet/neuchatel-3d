@@ -2768,6 +2768,11 @@ at (382, −482) and (386, −482) interpolate the bank down towards that
 terrace where the surveyed upper slope extended through the model façade.
 These are estimated support heights. The street profiles stay fixed.
 
+At Rue de l’Hôtel-de-Ville, SWISSIMAGE 2023 shows an open junction with
+four zebra crossings. The Terreaux sheet ends at the nearest grid line
+north of the junction (z = −182 m). The existing junction supplies the
+rest of OSM way 46734952 and the end of footway 1314736917.
+
 ### Bercles and the streets above the old town
 
 Heights along Rue and Escalier des Bercles, Râteau, Neubourg and Fausses-Brayes

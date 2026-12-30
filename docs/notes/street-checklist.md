@@ -328,7 +328,7 @@ also extend beyond the extract.
 - [x] Rue de l'Eglise · 2000 Neuchâtel · 0 mapped · Looked at the whole street towards the church: level, within 0.3 m of the survey. Mapped as Rue de l'Église, just east of the centre.
 - [ ] Rue de l'Evole · 2000 Neuchâtel · 5 mapped · Levelled both pavements from Port-Roulant and refitted the two approaches inside the centre. Check the bank near (−1007, 378) and the deck levels at both ends of bridge 43141411 (−563, 108 and −551, 97), where the survey follows the ground below. Removed the 17 cm step at (−1213, 504). The steps at (−1049, 402) descend beside the wall with three landings to the roof walkway and outside stair to the car park.
 - [ ] Rue de l'Hôpital · 2000 Neuchâtel · 2 mapped · Matched bands and channels west to Croix-du-Marché. Check Grand-Rue, Trésor and the eastern asphalt transition.
-- [ ] Rue de l'Hôtel-de-Ville · 2000 Neuchâtel · 6 mapped · All six axes are covered. Check the semicircular apron overlapping the zebra.
+- [ ] Rue de l'Hôtel-de-Ville · 2000 Neuchâtel · 6 mapped · All six axes are covered. Removed the Terreaux apron over the crossings. Check the raised rectangular asphalt join from Hôpital at (178, −172).
 - [x] Rue de l'Observatoire · 2000 Neuchâtel · 3 mapped · Matched the approach to Avenue du Mail.
 - [x] Rue de l'Orangerie · 2000 Neuchâtel · 1 mapped · Checked clearance between the two building fronts.
 - [x] Rue de l'Oratoire · 2000 Neuchâtel · 1 mapped · Supported the lane at the junction.
