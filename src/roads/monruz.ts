@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -243,3 +244,17 @@ export function monruz(g: Geography, ground: CameraGround, face: Face) {
  tube(ramp, 0, 43145603);
  return tunnelMesh('A5 Falaises – Monruz', pos, rgb, idx);
 }
+
+export const passage: Passage = {
+ floor: [3, monruzFloor],
+ opening: [6, monruzOpening],
+ approach: [3, monruzApproach],
+ bank: [
+  0,
+  (cut, points) => {
+   if (cut.open && cut.minX > 1900) monruzBank(points);
+  }
+ ],
+ draw: [2, (ground, face, g) => monruz(g, ground, face), 650],
+ details: {outerBank: monruzBank}
+};

@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import {tunnelMesh} from './tunnelMesh.ts';
 import type {Geography, TerrainGrid} from '../data/geography';
@@ -165,3 +166,12 @@ export function champCoco(ground: CameraGround, face: Face) {
  }
  return tunnelMesh('Champ-Coco', vertices, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [1, cocoFloor],
+ approach: [13, cocoApproach],
+ grade: [0, gradeCoco],
+ cut: [4, 'core', cocoCut],
+ surface: [1, [35431614]],
+ structure: [4, ({group, ground, face}) => group.add(champCoco(ground, face))]
+};

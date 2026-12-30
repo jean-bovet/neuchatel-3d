@@ -1,6 +1,7 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import type {CameraGround} from '../ground/cameraGround';
-import {boreLength as length, borePoint as at, prebarreau} from './rail';
+import {boreLength as length, borePoint as at, prebarreau, tunnelFloor} from './rail';
 
 type Point = [number, number, number];
 type Face = (a: Point, b: Point, c: Point, d: Point, tint: T.Color) => void;
@@ -133,3 +134,9 @@ export function prebarreauTunnel(ground: CameraGround, face: Face) {
  mesh.name = 'Tunnel de Prébarreau';
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [0, tunnelFloor],
+ structure: [0, ({group, ground, face}) => group.add(prebarreauTunnel(ground, face))],
+ details: {mouths: prebarreau}
+};

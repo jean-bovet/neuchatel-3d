@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -252,3 +253,9 @@ export function stationPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  cross(face, stepsEnd, -57.6, N1, rim(stepsEnd, N1) - 0.3, street + 1, rail);
  return tunnelMesh('Gare · Passage', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [14, stationFloor],
+ opening: [11, stationOpening],
+ draw: [10, stationPass, 200]
+};

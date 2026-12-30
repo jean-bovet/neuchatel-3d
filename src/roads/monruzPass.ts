@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -158,3 +159,11 @@ export function monruzPass(g: Geography, ground: CameraGround, face: Face) {
  }
  return tunnelMesh('A5 · Monruz passage', pos, rgb, idx);
 }
+
+export const passage: Passage = {
+ floor: [4, passFloor],
+ deck: [3, passDeck],
+ opening: [7, passOpening],
+ draw: [3, (ground, face, g) => monruzPass(g, ground, face), 350],
+ details: {ribbon: passRibbon}
+};

@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, type HemisphereLight, ShapeUtils, Triangle, Vector2, Vector3} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {passageKeep, within} from './passageOutline.ts';
@@ -499,3 +500,10 @@ export function perrierPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  };
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [43, perrierFloor],
+ keep: [10, perrierKeeps],
+ opening: [22, perrierGround],
+ draw: [37, perrierPass, 1200]
+};
