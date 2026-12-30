@@ -165,13 +165,15 @@ export function network(
     from === 1812 || from === 1820 ? illustrative : bounded
    );
  }
- for (const [id, from, until, ...points] of links) {
+ for (const [id, from, until, ...path] of links) {
   if (!ids.has(id)) continue;
+  const points = approach(id, from, path);
   // Map-backed approaches and passages, otherwise estimated junction fills.
   const level = [27350417, 56129645, 26198069, 240451942].includes(id) && from !== 1901 ? bounded : illustrative;
-  // At the stadium the survey falls several metres across the width of the
-  // path. Clip the two strips to the rendered triangles on this stable bank.
-  if (ground && id === 56129645) {
+  // Clip to the rendered terrain on the steep stadium bank and Desor hill.
+  // Sampling only at strip vertices can bury a bend on the coarser phone mesh.
+  const drape = id === 56129645 || id === 26198069;
+  if (ground && drape) {
    for (let i = 1; i < points.length; i++) {
     const [x, z] = points[i - 1],
      [u, v] = points[i];
@@ -220,7 +222,7 @@ export function network(
      for (let k = 2; k < polygon.length; k++) indices.push(first, first + k - 1, first + k);
     }
    }
-  } else draw({kind: 'residential', points: approach(id, from, points)}, from, until, level);
+  } else draw({kind: 'residential', points}, from, until, level);
  }
  for (const way of g.railFeatures ?? []) draw({...way, kind: 'rail'});
  for (const [width, ...points] of quay) draw({kind: 'archive', width, points: points.map(port)});

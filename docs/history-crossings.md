@@ -28,13 +28,15 @@ Count distinct sampled route IDs and total projected axis length before annual w
 
 | Window | Routes before → after | Tracks | Metres before → after |
 | --- | ---: | ---: | ---: |
-| Whole terrain | 4702 → 4702 | 241 | 449807 → 449671 |
+| Whole terrain | 4702 → 4702 | 241 | 449807 → 449695 |
 | Old town | 213 → 213 | 0 | 9050 → 9062 |
 | Port | 267 → 266 | 0 | 12700 → 12540 |
-| Maladière | 325 → 325 | 17 | 20951 → 20964 |
+| Maladière | 325 → 325 | 17 | 20951 → 20988 |
 | Station | 378 → 378 | 81 | 22333 → 22333 |
 
-The renderer skips 125 tunnel road records and five tunnel tracks. The phone mesh covers 4700 routes including 241 tracks over 449603 m after adjustment. Different strip subdivision changes the shore cuts. The revised meshes give 1648648 desktop and 1617987 phone probes.
+The renderer skips 125 tunnel road records and five tunnel tracks. The phone mesh covers 4700 routes including 241 tracks over 449627 m after adjustment. Different strip subdivision changes the shore cuts. The revised meshes give 1648726 desktop and 1618023 phone probes.
+
+At the Desor estate the phone terrain hid part of the approach in 1850. Fit each strip to the rendered triangles as at the stadium. The totals count the 3 m overlaps at eight bends in this link, adding 24 m of sampled strip without lengthening the mapped road. The audit checks clearance at the western bend in 1850. All 501 desktop and 465 phone probes there lie within 1 mm of the intended 65 mm rendering offset.
 
 The street adjustments remove 30 axis rows in the roof class on both devices, from 284 to 254 on desktop and 277 to 247 on phone. With the platform trial below, all classes together fall from 492 to 445 axis rows on desktop and 492 to 444 on phone. Including side probes gives 1353 → 1259 and 1356 → 1263 respectively, with no new row IDs. These counts include exceptions and repeated classifications. The cases below give peak desktop axis metres before the changes. All fall to zero. Ranges describe sampled conflicts, including fades.
 

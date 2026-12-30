@@ -28,8 +28,8 @@ const server = await createServer({
  const size = widths[kind];`
       )
       .replace(
-       'if (ground && id === 56129645) {',
-       `if (ground && id === 56129645) {
+       'if (ground && drape) {',
+       `if (ground && drape) {
  ranges.push({first:indices.length,id:'link:'+id+':'+from,kind:'residential'});`
       )
       .replace("else draw({kind: 'residential',", "else draw({name:'link:'+id+':'+from,kind: 'residential',");
@@ -125,7 +125,8 @@ try {
    (p.roofs ??= []).push(roof);
   });
  }
- const candidates = points.filter(p => p.lake || p.river || p.roofs);
+ const desor = points.filter(p => p.way.id === 'link:26198069:1850' && p.x < 956);
+ const candidates = points.filter(p => p.lake || p.river || p.roofs || p.way.id === 'link:26198069:1850');
  grid(candidates)(shore.ground, (p, a, y) => {
   p.ground = y;
  });
@@ -163,6 +164,12 @@ try {
  const years = Array.from({length: 494}, (_, i) => 1776 + i / 2).concat(2022.99, 2023);
  for (const year of years) {
   shore.update(year);
+  if (year === 1850 && process.argv.includes('--check')) {
+   const gap = desor.map(p => p.y - p.ground?.());
+   if (!gap.length || !gap.every(h => h > 0.06 && h < 0.07))
+    throw Error('Desor road clearance in metres: ' + Math.min(...gap) + ' to ' + Math.max(...gap));
+   console.error('Desor clearance', gap.length, Math.min(...gap), Math.max(...gap));
+  }
   for (const p of candidates) {
    const width = 2 * span(p, year);
    if (width <= 2 * p.offset) continue;
