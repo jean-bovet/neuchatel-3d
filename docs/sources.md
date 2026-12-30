@@ -308,6 +308,18 @@ towards the shops. The mapped ways east of the passage,
 [1151956549](https://www.openstreetmap.org/way/1151956549), are not opened: no located photograph
 shows an arcade there.
 
+### Université · Fun’ambule surface lift
+
+[OpenStreetMap way 1204640516](https://www.openstreetmap.org/way/1204640516/history/2)
+(version 2, 1 November 2026, © OpenStreetMap contributors, ODbL) gives the single storey,
+flat roof and eight corners. The WGS84 nodes projected to LV95 (EPSG:2056) are squared to
+the avenue within 5 cm, including the 2.25 × 0.54 m projection. The roof orientation agrees
+with [the station aerial](places/universityPass.md) (SWISSIMAGE, © swisstopo).
+The author's own photographs inform the plum finish, recessed metal doors, projecting lintel
+and side door. Door positions and the 3.65 m height above the existing swissALTI3D terrain
+at the entrance are estimates. Only the surface building is drawn, with no shaft or connection
+to the subway.
+
 ### Château gatehouse
 
 The mapped link [114541530](https://www.openstreetmap.org/way/114541530) (`tunnel=yes`,
