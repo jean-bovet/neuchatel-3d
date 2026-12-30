@@ -3,7 +3,8 @@ import type {Geography} from '../../data/geography';
 import {opening} from './early.ts';
 import {bounded, illustrative, routeEvidence} from './evidence.ts';
 import {links} from './links.ts';
-import {roads, type Point} from '../waterfront/trace.ts';
+import {approach, cleared, quay} from './crossings.ts';
+import type {Point} from '../waterfront/trace.ts';
 
 export type Field = (x: number, z: number) => number;
 type Way = Geography['roads'][number];
@@ -118,7 +119,7 @@ export function network(
     const scale = 1 / Math.max(1, 1 + m.x * n.x + m.z * n.z);
     const w = typeof lane === 'number' ? lane : (lane?.find(([from, to]) => from <= d && to >= d)?.[2] ?? size);
     const first = positions.length / 3;
-    let date = deckDate || formed(px, pz);
+    let date = deckDate || Math.max(formed(px, pz), cleared(id, px, pz));
     for (let k = 0; k <= columns; k++) {
      const across = w * (k / columns - 0.5);
      const u = px + (m.x + n.x) * scale * across,
@@ -219,10 +220,10 @@ export function network(
      for (let k = 2; k < polygon.length; k++) indices.push(first, first + k - 1, first + k);
     }
    }
-  } else draw({kind: 'residential', points}, from, until, level);
+  } else draw({kind: 'residential', points: approach(id, from, points)}, from, until, level);
  }
  for (const way of g.railFeatures ?? []) draw({...way, kind: 'rail'});
- for (const [width, ...points] of roads) draw({kind: 'archive', width, points: points.map(port)});
+ for (const [width, ...points] of quay) draw({kind: 'archive', width, points: points.map(port)});
  const geometry = new THREE.BufferGeometry();
  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
  geometry.setAttribute('timing', new THREE.Float32BufferAttribute(timing, 2));
