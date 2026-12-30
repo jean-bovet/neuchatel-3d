@@ -19,7 +19,7 @@ const flights: Record<number, string> = {
  27157859: '---',
  356065470: '-',
  356065471: '-',
- 214802701: '++',
+ 214802701: '++=+',
  111648397: '=++=',
  373750006: '+++'
 };
@@ -35,8 +35,11 @@ export function centreSteps(
 ) {
  const {positions, colors, edges, indices} = batch;
  if (!g.surfaceAreaIds) return;
- for (const {id, kind, points} of g.roads) {
+ for (const {id, kind, points: axis} of g.roads) {
   if (kind !== 'steps' || !id || !flights[id]) continue;
+  // Sorcière has a paved run below the top flight. Estimated breaks
+  // on the mapped axis from the 2 m survey and the view downhill.
+  const points = id === 214802701 ? [axis[0], axis[1], [-346.62, -436], [-347.14, -443], axis[2]] : axis;
   g.surfaceAreaIds.add(id);
   const offsets = roadOffsets(points, 0.78);
   let distance = 0;
@@ -69,7 +72,9 @@ export function centreSteps(
     // The high bank can cover an outer edge. Keep the centre close
     // to the surveyed walk, particularly above the rail portal.
     const centre = ground.height(x, z);
-    const margin = Math.min(0.15, 0.15 * length * Math.min(t, 1 - t));
+    // The inserted breaks are inside the walk, not junctions. Keep
+    // the paving clear of the bank across both sides of each break.
+    const margin = id === 214802701 && z < -432 && z > -446 ? 0.32 : Math.min(0.15, 0.15 * length * Math.min(t, 1 - t));
     const h = Math.max(centre, Math.min(centre + margin, Math.max(left, right))) + 0.065;
     return {x, z, u, v, h, left, right};
    }
