@@ -3748,9 +3748,9 @@ furnishings are estimates from the photographs. The two close views inform the p
 standing seams, scalloped shingles, brass frames and warm glazing. Rounded
 cobbles and folded canvas are original procedural materials and geometry.
 Two groups of four café guests exchange every five minutes of Live activity,
-using the Rue de la Collégiale entrance. Staff service rounds start and end
-at the café doorway. Eight tables and the open and folded parasols are fitted
-to the marked locations. The pink sign wall meets the deck on a solid base. A single standing seam
+using the Rue de la Collégiale entrance. Staff pass through an open glazed door on their service rounds and wait
+inside the café between rounds. Eight tables and the
+remaining open and folded parasols are fitted to the marked locations. The pink sign wall meets the deck on a solid base. A single standing seam
 roof spans the café frontage and connecting wing.
 Its rear slope replaces fourteen low roof triangles and one projecting wall
 triangle of the swissBUILDINGS3D shell
@@ -3766,7 +3766,8 @@ interpretations of the annotated views. The stair wall follows the Swiss
 elevation model. The taller, denser shrubs along it are illustrative. The lower slope
 retains its shrub bed, and
 the landing verge is grass up to the mapped paving. The upper lawn has ivory parasols, masonry fence piers, and a grass-jointed
-landing. The stairhead and café kerb blend into the surveyed sidewalk. The reference photographs stay outside the site and source
+landing. The stairhead meets the surveyed sidewalk. The granite café sill is shaded
+in the deck surface so it stays flush with the cobbles. The reference photographs stay outside the site and source
 download.
 
 ## Pedestrians

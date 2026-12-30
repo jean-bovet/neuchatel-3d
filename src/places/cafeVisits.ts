@@ -11,7 +11,7 @@ const spots = cafeTables.slice(0, 2).flatMap(([x, z, yaw]) =>
 );
 // Staff start and finish each service round inside the doorway.
 const staffPath: Point[] = [
- [-123.13, -148.32],
+ [-122.48, -148.3],
  [-123.65, -148.33],
  [-123.98, -149.15],
  [-124.55, -149.29]
@@ -34,7 +34,7 @@ function serve(member: number, time: number, actor: Parameters<typeof cafeStep>[
  actor.seat = 0;
  actor.travel = cycle * 0.92;
  actor.pace = 0.92;
- return step > 0.55;
+ return step > 0.39;
 }
 
 const street: Point = [-132.5, -151.6];

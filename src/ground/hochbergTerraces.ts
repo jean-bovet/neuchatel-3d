@@ -499,7 +499,9 @@ function upperIronwork(group: T.Group) {
     `#include <color_fragment>
    vec2 p=vApron*vec2(1.52,.74);
    float ragged=clumps(p*16.);
-   float growth=smoothstep(.32,.72,p.y+(ragged-.5)*.19);
+   float growth=smoothstep(.24,.66,p.y+(ragged-.5)*.24);
+   // Expose the actual lawn between individual gravel clusters.
+   if(p.y>.31 && growth>grain(floor(p*42.))+.52)discard;
    vec3 stoneColor=diffuseColor.rgb*(.91+.17*clumps(p*12.));
    diffuseColor.rgb=mix(stoneColor,turf(vec3(.13,.22,.061),p,length(fwidth(p)),.2),growth);`
    );

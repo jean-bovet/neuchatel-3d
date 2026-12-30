@@ -37,6 +37,34 @@ vec2 pebble(vec2 p){
 }
 `;
 
+// The dressed sill is cut into the balcony surface. Keep the same outline
+// for the rendered border and the terrace floor instead of layering a curb.
+const streetSill = cafeOutline.slice(7).concat([cafeOutline[0]]);
+const sillGLSL =
+ streetSill
+  .slice(1)
+  .map(([x, z], i) => {
+   const [u, v] = streetSill[i];
+   return `edge=nearSill(p,vec2(${u.toFixed(3)},${v.toFixed(3)}),vec2(${x.toFixed(3)},${z.toFixed(3)}),edge);`;
+  })
+  .join('\n') +
+ `
+`;
+const balconyBorder = `
+vec2 nearSill(vec2 p,vec2 a,vec2 b,vec2 best){
+ vec2 span=b-a;
+ float lengthAlong=length(span);
+ float t=clamp(dot(p-a,span)/dot(span,span),0.,1.);
+ float gap=distance(p,a+t*span);
+ return gap<best.x?vec2(gap,t*lengthAlong):best;
+}
+vec2 streetSillAt(vec2 p){
+ vec2 edge=vec2(99.,0.);
+ ${sillGLSL}
+ return edge;
+}
+`;
+
 function balcony(g: Geography, night: {value: number}) {
  // Short perimeter segments let the foundation follow the surveyed slope.
  const boundary = cafeOutline.flatMap(([x, z], i) => {
@@ -65,6 +93,7 @@ function balcony(g: Geography, night: {value: number}) {
   shader.fragmentShader =
    'uniform float cafeDusk;\n' +
    stoneShade +
+   balconyBorder +
    shader.fragmentShader
     .replace(
      '#include <emissivemap_fragment>',
@@ -84,7 +113,13 @@ function balcony(g: Geography, night: {value: number}) {
      vec3 quartz=mix(vec3(.078,.069,.061),vec3(.31,.252,.191),cells.y);
      quartz=mix(quartz,vec3(.179,.203,.211),smoothstep(.47,.67,cells.y)*.57);
      vec3 surface=mix(vec3(.07,.057,.043),quartz*(.88+.17*cells.x+.24*grain),cells.x);
-     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.196,.172,.145),surface,1.-smoothstep(.044,.16,length(fwidth(stoneXZ)))),facing);
+     vec2 sill=streetSillAt(stoneXZ);
+     float foot=length(fwidth(stoneXZ));
+     float border=1.-smoothstep(.255,.29+foot,sill.x);
+     float joint=1.-smoothstep(.013,.036+foot,abs(fract(sill.y/.64+.5)-.5));
+     vec3 granite=vec3(.32,.305,.27)*(.94+.19*grain-.15*joint);
+     surface=mix(surface,granite,border);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.196,.172,.145),surface,1.-smoothstep(.044,.16,foot)),facing);
      vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
      float height=.0056*sqrt(cells.x)+.0007*grain;
      vec3 ru=cross(dy,normal),rv=cross(normal,dx);
@@ -175,18 +210,27 @@ function frontage(k: Kit, night: {value: number}, wing: typeof cafeWing) {
   ]) {
    for (const side of [-1, 1]) k.box([x + (side * w) / 2, bottom + h / 2, -0.012], [0.065, h + 0.089, 0.17], brass);
    k.box([x, bottom + h, -0.012], [w + 0.09, 0.07, 0.17], brass);
-   k.attach(new T.Mesh(new T.PlaneGeometry(w - 0.053, h - 0.058), glass), [x, bottom + h / 2, -0.074]);
    if (bottom > 0.3) {
+    k.attach(new T.Mesh(new T.PlaneGeometry(w - 0.053, h - 0.058), glass), [x, bottom + h / 2, -0.074]);
     k.box([x, bottom + h / 2, -0.017], [0.054, h, 0.09], brass);
     k.box([x, bottom + 0.033, -0.017], [w, 0.058, 0.09], brass);
     k.box([x, bottom + 0.57, -0.051], [w, 0.028, 0.028], 0x7c765f);
     k.box([x - 0.261, bottom + 0.22, -0.072], [0.35, 0.272, 0.014], 0x524537);
     k.box([x + 0.295, bottom + 0.83, -0.074], [0.082, 0.27, 0.02], 0x766645);
    } else {
-    k.box([x, 0.225, -0.033], [w, 0.366, 0.089], 0x77776a);
-    k.bar([x + 0.424, 0.75, 0.015], [x + 0.424, 1.12, 0.015], 0.021, 0x302823);
-    k.box([x, 1.44, -0.064], [0.45, 0.186, 0.012], 0xb3b7a9);
-    k.box([x, 0.023, 0.16], [w, 0.047, 0.38], 0xa49b84);
+    // Fold the glazed leaf inside so the staff route has a real opening.
+    k.at([x + w / 2 - 0.035, 0.03, -0.07], -Math.PI / 2, () => {
+     const leaf = w - 0.09;
+     k.box([-leaf / 2, 0.195, 0], [leaf, 0.39, 0.06], 0x77776a);
+     for (const u of [-leaf + 0.024, -0.024]) k.box([u, 1.02, 0], [0.048, 2.04, 0.06], brass);
+     k.box([-leaf / 2, 2.014, 0], [leaf, 0.055, 0.06], brass);
+     k.attach(new T.Mesh(new T.PlaneGeometry(leaf - 0.072, 1.61), glass), [-leaf / 2, 1.2, 0.008]);
+     k.bar([-leaf + 0.14, 0.76, 0.044], [-leaf + 0.14, 1.12, 0.044], 0.018, 0x302823);
+    });
+    k.box([x, -0.009, -0.45], [w, 0.052, 1.19], 0x85705e);
+    k.box([x, 0.02, 0.14], [w + 0.13, 0.055, 0.44], 0xa49b84);
+    k.box([x - 0.35, 0.91, -1.04], [0.43, 0.98, 0.22], 0x605148);
+    k.box([x - 0.35, 1.42, -1.04], [0.49, 0.055, 0.28], 0xa49681);
    }
   }
   // The low sign wall turns back with the balcony edge beside the adjoining roof.
@@ -340,9 +384,10 @@ function furniture(k: Kit) {
  parasol(k, -127.02, -147.36, 1.49);
  parasol(k, -125.88, -152.05, 1.12);
  closedParasol(k, -124.32, -150.35);
- closedParasol(k, -127.73, -148.18);
- const upperParasol = terraceHeight(-120.95, -172.96);
- if (upperParasol !== undefined) closedParasol(k, -120.95, -172.96, upperParasol);
+ const lawnParasolX = -122.42,
+  lawnParasolZ = -173.18;
+ const upperParasol = terraceHeight(lawnParasolX, lawnParasolZ);
+ if (upperParasol !== undefined) closedParasol(k, lawnParasolX, lawnParasolZ, upperParasol);
 
  // The opposite lawn terrace has smaller ivory parasols over the existing seating.
  for (const [x, z] of [
@@ -352,40 +397,6 @@ function furniture(k: Kit) {
  ]) {
   const y = terraceHeight(x, z);
   if (y !== undefined) parasol(k, x, z, 1.28, y + 0.026);
- }
-}
-
-function streetEdge(k: Kit) {
- const street = cafeOutline.slice(7).concat([cafeOutline[0]]);
- for (let i = 1; i < street.length; i++) {
-  const [x, z] = street[i - 1],
-   [u, v] = street[i];
-  const dx = u - x,
-   dz = v - z,
-   width = Math.hypot(dx, dz);
-  const n = Math.ceil(width / 0.71);
-  const corner = (t: number, inward: number): P => {
-   const b = z + dz * t + (dx * inward) / width;
-   const a = x + dx * t - (dz * inward) / width;
-   const deck = cafeHeight(b);
-   // Blend the outer sett row into the sidewalk while seating the inner
-   // course on the café deck to avoid a second projecting lip.
-   const paved = sampleHeight(k.g, a, b, true);
-   const level = T.MathUtils.lerp(T.MathUtils.clamp(paved, deck - 0.1, deck + 0.04), deck, inward / 0.29);
-   return [a, level + 0.014, b];
-  };
-  for (let j = 0; j < n; j++) {
-   const first = (j + 0.009) / n,
-    last = (j + 0.991) / n;
-   panel(
-    k,
-    corner(first, 0.018),
-    corner(first, 0.29),
-    corner(last, 0.29),
-    corner(last, 0.018),
-    j % 3 ? sill : 0xa5a09a
-   );
-  }
  }
 }
 
@@ -455,7 +466,6 @@ export async function stairCafe(g: Geography, night: {value: number}, pool: Plac
  cafeMotion.step = cafeStep;
  furniture(kit);
  rails(kit);
- streetEdge(kit);
  const group = kit.build('Café de la Collégiale', night, pool);
  group.add(balcony(g, night));
  return group;
