@@ -11,7 +11,7 @@
     "predev": "node scripts/attribution.mjs && node scripts/prepare-details.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc && vite build",
-    "postbuild": "node scripts/pack-data.mjs",
+    "postbuild": "node scripts/pack-data.mjs && node scripts/place-pages.mjs && node scripts/sitemap.mjs",
     "prebuild": "node scripts/attribution.mjs && node scripts/prepare-details.mjs && node scripts/pack-data.mjs --prepare",
     "test": "node tests/run.mjs",
     "test:unit": "node --experimental-strip-types --test \"tests/unit/*.test.mjs\"",

@@ -31,6 +31,7 @@ function dimensions(name, data) {
  throw Error('Cannot read the dimensions of ' + name);
 }
 
+const placePages = '(place pages)';
 const bytes = {},
  gzip = {},
  pixels = {};
@@ -39,6 +40,13 @@ for (const entry of readdirSync('dist', {recursive: true}).sort()) {
  if (!lstatSync('dist/' + path).isFile()) continue;
  const name = stable(path),
   data = readFileSync('dist/' + path);
+ // The place pages come from one template, so they share one limit.
+ // tests/unit/place-pages.test.mjs limits each page.
+ if (/^(en|fr|de|it)\/.*\.html$/.test(name)) {
+  bytes[placePages] = (bytes[placePages] ?? 0) + data.length;
+  gzip[placePages] = (gzip[placePages] ?? 0) + compress(data).length;
+  continue;
+ }
  if (name in bytes) fail('Two built files share the name ' + name);
  bytes[name] = data.length;
  // Static hosts compress text responses. Data packs are measured as stored.
