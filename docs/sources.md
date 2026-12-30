@@ -282,6 +282,12 @@ The door previously drawn in the street wall and the windows drawn over the west
 are gone. Behind the walls stand a second pair of walls and a plastered slope. They are not real: they fill the view where the
 camera's near plane cuts a wall.
 
+### Hôtel du Faucon, Rue de l’Hôpital 20
+
+The owner's ground photographs (private) show a stone balcony above the arched entrance.
+The slab width, projection, bracket spacing and height relative to the first-floor sills are estimates.
+The photographs do not establish the finish inside the vault.
+
 ### Arcades du Faubourg de l’Hôpital
 
 The pavement runs under Faubourg de l’Hôpital 1, 3 and 5, from the Hôtel de Ville corner to
