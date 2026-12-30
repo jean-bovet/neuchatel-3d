@@ -98,6 +98,30 @@ export function watchFirstDraw(gl: WebGLRenderingContext | WebGL2RenderingContex
   for (const undo of wrapped) undo();
  };
 }
+/** Wait until the shader programs already asked for are ready, reporting
+ * the share that is, from 0 to 1. Most browsers prepare them in the
+ * background and can say so without waiting. Elsewhere every program reports
+ * ready at once and the first frame prepares them, as it also does when none
+ * has come ready for a while. */
+export async function shadersReady(
+ renderer: {info: {programs: unknown[] | null}; getContext(): {isContextLost(): boolean}},
+ nextFrame: () => Promise<void>,
+ report: (ready: number) => void
+) {
+ const programs = (renderer.info.programs ?? []) as {isReady(): boolean}[];
+ let last = -1,
+  since = performance.now();
+ while (programs.length && !renderer.getContext().isContextLost()) {
+  const ready = programs.filter(program => program.isReady()).length;
+  report(ready / programs.length);
+  if (ready === programs.length) break;
+  if (ready !== last) {
+   last = ready;
+   since = performance.now();
+  } else if (performance.now() - since > 8000) break;
+  await nextFrame();
+ }
+}
 /** The first frame starts: what came before was preparation and waiting. */
 export function firstDrawFrame() {
  if (!restore || frame) return;

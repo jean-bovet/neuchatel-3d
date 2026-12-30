@@ -15,6 +15,9 @@
  #startup section{width:min(82vw,360px);padding:24px 0}
  #startup h1{font:normal 44px Georgia,serif;margin:8px 0 28px;color:inherit;letter-spacing:normal}
  #startup small{letter-spacing:.18em;color:#edd7a0;font-size:10px}
+ #startup .phase{display:flex;align-items:baseline;gap:12px}
+ #startup #phase{flex:1}
+ #startup #percent{font-variant-numeric:tabular-nums;color:#edd7a0}
  #startup progress{display:block;appearance:none;width:100%;height:5px;border:none;border-radius:5px;overflow:hidden;background:#ffffff26;margin:12px 0}
  #startup progress::-webkit-progress-bar{background:transparent}
  #startup progress::-webkit-progress-value{background:#eccd8c}
@@ -27,11 +30,11 @@
 <div id="startup"><section>
  <small>SWITZERLAND · LAKE &amp; STONE</small>
  <h1>Neuchâtel</h1>
- <div role="status" id="phase">Loading the viewer</div>
- <progress aria-label="City loading steps" max="9" value="0"></progress>
+ <div class="phase"><div role="status" id="phase">Loading the viewer</div><span id="percent" aria-hidden="true">0%</span></div>
+ <progress aria-label="City loading steps" max="100" value="0"></progress>
  <p id="network-warning" role="status" hidden>This HTTP connection is unencrypted and may slow Safari. Use HTTPS or open localhost on the computer running the viewer.</p>
  <p hidden id="delay"></p><button hidden id="retry">Try again</button>
- <noscript><style>#phase,#startup progress{display:none}</style>
+ <noscript><style>#startup .phase,#startup progress{display:none}</style>
  <p>This 3D model of Neuchâtel, Switzerland, uses Swiss survey data to show the waterfront, old town and Château. It runs in English, French, German and Italian. The viewer needs JavaScript and WebGL 2.</p>
  <p><a href="/en/">Places in Neuchâtel</a><br><a href="/fr/" lang="fr">Lieux de Neuchâtel</a><br><a href="/de/" lang="de">Orte in Neuchâtel</a><br><a href="/it/" lang="it">Luoghi di Neuchâtel</a><br><a href="/credits.html">Data credits</a><br><a href="/whats-new.html">What’s new</a></p></noscript>
 </section></div>
@@ -117,15 +120,35 @@
   if(event.target===window||event.target instanceof HTMLScriptElement)fail()
  }
  window.addEventListener('error',error,true)
+ // The share of the loading time each step usually takes, in percent: the
+ // viewer's own script, then the steps the viewer names, in order. The last,
+ // the shaders, is short on a return visit and by far the longest on a first.
+ const shares=[3,2,8,16,8,14,6,3,40]
+ let index=0,before=0,shown=0
+ // Progress inside the current step, from 0 to 1. The figure never goes back,
+ // and reaches 100 only when the city is drawn.
+ function part(fraction){
+  if(done)return
+  const value=Math.min(99,Math.round(before+(shares[index]||0)*Math.min(1,fraction)))
+  if(value<=shown)return
+  shown=bar.value=value
+  get('percent').textContent=value+'%'
+  waiting()
+ }
+ function waiting(){
+  clearTimeout(timer)
+  timer=setTimeout(showDelay,15000)
+  note.hidden=retry.hidden=true
+ }
  window.cityStartup={
   fail,
+  part,
   step(name){
    if(done)return
-   clearTimeout(timer)
-   timer=setTimeout(showDelay,15000)
-   note.hidden=retry.hidden=true
-   bar.value++
+   waiting()
+   before+=shares[index++]||0
    get('phase').textContent=name
+   part(0)
   },
   finish(){
    if(done)return
