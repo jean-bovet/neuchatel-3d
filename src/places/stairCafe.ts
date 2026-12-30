@@ -5,6 +5,7 @@ import {terraceHeight} from '../ground/terraceHeight';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 import {Kit, type P, type PlaceFinishes} from './shared/kit';
 import {cafeHeight, cafeMotion, cafeOutline, cafeTables} from './stairCafeLayout';
+import type {cafeWing} from './stairCafeWing';
 
 const iron = 0x242927;
 const zinc = 0x575f5b;
@@ -109,12 +110,12 @@ function panel(k: Kit, a: P, b: P, c: P, d: P, color: number) {
  k.add(shape, [0, 0, 0], color);
 }
 
-function metalRoof(k: Kit, left: number, right: number, front: number, rear: number, eave: number, rise: number) {
- const middle = (front + rear) / 2;
+function metalRoof(k: Kit, left: number, right: number, front: number, eave: number, rise: number) {
+ const middle = -0.84;
  const a: P = [left, eave, front],
   b: P = [right, eave, front],
-  c: P = [right, eave + 0.13, rear],
-  d: P = [left, eave + 0.13, rear],
+  c: P = [right, eave + 0.085, -2.78],
+  d: P = [left, eave + 0.085, -2.78],
   r: P = [left + 0.61, eave + rise, middle],
   s: P = [right - 0.61, eave + rise, middle];
  panel(k, a, b, s, r, zinc);
@@ -139,7 +140,7 @@ function metalRoof(k: Kit, left: number, right: number, front: number, rear: num
   const ridge = r[0] + (s[0] - r[0]) * t;
   for (const [z, heel] of [
    [front, eave],
-   [rear, eave + 0.13]
+   [d[2] + (c[2] - d[2]) * t, d[1] + (c[1] - d[1]) * t]
   ])
    k.bar([x, heel + 0.014, z], [ridge, eave + rise + 0.014, middle], 0.011, 0x4c5554, 4);
  }
@@ -188,7 +189,7 @@ function cafeGlass(night: {value: number}) {
  return glass;
 }
 
-function frontage(k: Kit, night: {value: number}) {
+function frontage(k: Kit, night: {value: number}, wing: typeof cafeWing) {
  const glass = cafeGlass(night);
  const wallX = -122.91,
   wallZ = -150.61,
@@ -235,9 +236,10 @@ function frontage(k: Kit, night: {value: number}) {
    lettering(k);
   });
   // Close the café shell up to the lapped junction with the surveyed annex.
-  for (const u of [0.04, 3.08]) k.box([u, 1.235, -0.53], [0.14, 2.47, 1.15], plaster);
+  k.box([0.04, 1.235, -0.53], [0.14, 2.47, 1.15], plaster);
   k.box([1.56, 1.3, -1.11], [3.14, 2.6, 0.13], plaster);
-  metalRoof(k, -0.29, 3.47, 0.35, -1.17, 2.49, 0.57);
+  metalRoof(k, -0.29, 3.47, 0.35, 2.49, 0.57);
+  wing(k, panel, wallX, y, wallZ, -1.69);
   // Copper-toned scalloped tiles beneath the adjoining lower zinc roof.
   const shingle = new T.Shape();
   shingle.moveTo(-0.108, 0.104);
@@ -248,10 +250,7 @@ function frontage(k: Kit, night: {value: number}) {
   const colors = [0xae6e50, 0xa77557, 0x945e48, 0xbd8762, 0xa18a70, 0xb67858, 0x96785d];
   k.at([-0.03, 0, -0.12], -0.03, () => {
    k.box([-1.38, 1.1, -0.04], [2.77, 2.2, 0.24], 0x8f7460);
-   k.box([-1.38, 1.21, -1.58], [2.77, 2.42, 0.15], 0xa99579);
-   panel(k, [-2.79, 0.035, -1.66], [-2.79, 0.035, 0.115], [-2.79, 2.205, 0.115], [-2.79, 2.457, -1.66], 0xa99579);
    k.box([-1.38, 0.11, -0.8], [2.78, 0.26, 1.77], 0x848077);
-   k.bar([-2.83, 0.14, -1.59], [-2.83, 2.46, -1.59], 0.03, 0x5c5f57);
    for (let row = 0; row < 12; row++)
     for (let col = 0; col < 13; col++) {
      const x = -0.108 - col * 0.213 - (row % 2) * 0.106;
@@ -261,11 +260,6 @@ function frontage(k: Kit, night: {value: number}) {
       colors[(col * 11 + row * 17 + Math.floor(k.random() * 9)) % colors.length]
      );
     }
-   panel(k, [-2.92, 2.18, 0.31], [0.17, 2.18, 0.31], [0.17, 2.47, -1.7], [-2.92, 2.47, -1.7], zinc);
-   for (let i = 0; i < 10; i++) {
-    const x = -2.81 + i * 0.335;
-    k.bar([x, 2.19, 0.28], [x, 2.48, -1.7], 0.012, 0x545c56, 4);
-   }
    k.box([-1.52, 2.46, -0.69], [0.57, 0.07, 0.57], 0x484948);
    k.box([-1.52, 2.505, -0.69], [0.44, 0.039, 0.43], 0x2e4551, 'glass');
   });
@@ -462,7 +456,8 @@ function rails(k: Kit) {
 
 export async function stairCafe(g: Geography, night: {value: number}, pool: PlaceFinishes) {
  const kit = new Kit(g);
- frontage(kit, night);
+ const [{cafeStep}, {cafeWing}] = await Promise.all([import('./cafeVisits'), import('./stairCafeWing')]);
+ frontage(kit, night, cafeWing);
  // Fit small clay ridge rolls and a drip edge to the adjacent measured roof.
  for (let i = 0; i < 11; i++)
   kit.bar(
@@ -473,7 +468,6 @@ export async function stairCafe(g: Geography, night: {value: number}, pool: Plac
    8
   );
  kit.bar([-122.9, 40.94, -148.53], [-119.3, 40.94, -144.9], 0.034, 0x524b41);
- const {cafeStep} = await import('./cafeVisits');
  cafeMotion.step = cafeStep;
  furniture(kit);
  rails(kit);

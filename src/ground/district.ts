@@ -643,8 +643,12 @@ export function dressHouses(data: District, night: {value: number}) {
     batch.add(new V(p[0] + nz * u + nx * d, p[1] + v, p[2] - nx * u + nz * d), new V(w, h, depth), color, angle);
    }
    for (const p of chart.windows) {
+    const tint = random() > 0.55 ? 0x435865 : 0x293c46;
+    const pane = random() > 0.63 ? lit : windows;
+    // This opening now sits inside the café's south party wall.
+    if (p[0] === -121.351 && p[2] === -147.658) continue;
     part(p, 0, 0.88, 0.036, 1.26, 1.89, 0.06, 0x554733);
-    part(p, 0, 0.88, 0.077, 1.05, 1.72, 0.04, random() > 0.55 ? 0x435865 : 0x293c46, random() > 0.63 ? lit : windows);
+    part(p, 0, 0.88, 0.077, 1.05, 1.72, 0.04, tint, pane);
     part(p, 0, -0.045, 0.196, 1.54, 0.102, 0.415, stone);
     part(p, 0, -0.144, 0.122, 1.39, 0.096, 0.267, 0xb49c75);
     part(p, 0, 1.84, 0.147, 1.46, 0.184, 0.31, stone);
