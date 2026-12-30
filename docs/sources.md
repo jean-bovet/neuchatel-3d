@@ -2728,6 +2728,13 @@ The 1.56 m clear width, roughly 16 cm rises and transition to shallow
 connecting walks are estimates. Individual treads and landing limits are
 below the resolution of this survey.
 
+On Chemin de la Sorcière (214802701), the author’s own photograph shows
+a paved stretch beside a stone retaining wall below the upper steps.
+The breaks at local z = −436 and −443 m are estimates from the change of
+slope in tile 2560-1204. Four grid heights at x = −350 m, z = −446 to −434 m
+approximate the lower walk beside the existing raised Comba-Borel road.
+The eastern grid column stays fixed to preserve the adjoining path.
+
 ### Waterfront road joins, 29 December 2026
 
 Quai du Port service ways 37299405 and 113470165 use the project OpenStreetMap
