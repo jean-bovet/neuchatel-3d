@@ -157,6 +157,7 @@
  {"id":"patinoires","area":"town","name":"Patinoires du Littoral","eye":[1257,16,-321],"target":[1227,10,-384],"fov":55,"hour":12,"stage":225},
  {"id":"funiculaire","area":"town","name":"Funiculaire Écluse–Plan","eye":[-97,128,-690],"target":[-97,121,-716],"fov":50,"hour":13,"stage":226},
  {"id":"funiboine","area":"town","name":"Funiculaire Écluse–Plan · Boine","eye":[-70,113,-410],"target":[-98,53,-472],"fov":28,"hour":13},
+ {"id":"seyonparking","area":"town","name":"Parking du Seyon","eye":[-124,50,-326],"target":[-66,16,-350],"fov":50,"hour":13},
  {"id":"funiecluse","area":"town","name":"Funiculaire Écluse–Plan · Écluse","eye":[-97,24,-316],"target":[-99,15,-350],"fov":50,"hour":13},
  {"id":"pury13","area":"old","name":"Place Pury 13","eye":[37,7.8,96],"target":[36,9.25,105],"fov":58,"hour":10,"stage":207},
  {"id":"mole","area":"old","name":"Place Pury · Môle","eye":[54,11,87],"target":[69,12,103],"fov":54,"hour":10,"stage":208},

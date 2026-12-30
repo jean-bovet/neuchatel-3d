@@ -1115,6 +1115,7 @@ Each note records the measurements, interpretations and references for one place
 - [Collège du Mail](places/le-mail.md)
 - [Le Port](places/le-port.md) — SWISSIMAGE (2023, © swisstopo) for the two east quay rows, the owner's ground photographs for the poplars' upright form. Heights and crown widths are estimates.
 - [Les Parcs and Valangines](places/les-parcs.md)
+- [Parking du Seyon](places/parking-seyon.md)
 - [Place Pury](places/place-pury.md)
 - [Rue du Tertre foot passage](places/tertrePass.md)
 - [Serrières](places/serrieres.md)

@@ -128,6 +128,36 @@ export function loadBuildings(
     const color = new THREE.Color(building.id.startsWith('ID_A737FE') ? 0x68928e : 0x758288);
     for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, color.r, color.g, color.b);
    }
+   // Parking du Seyon: concrete decks, a gravel band and a walk, a planted
+   // terrace, and two floors with a stair drum at each end.
+   if (building.id.startsWith('ID_906B8C')) {
+    seed.fill(-2, range.firstVertex, end);
+    const paint = g.getAttribute('color'),
+     tone = new THREE.Color();
+    for (let i = range.firstVertex; i < end; i += 3) {
+     const x = (position.getX(i) + position.getX(i + 1) + position.getX(i + 2)) / 3 + 68.26,
+      z = (position.getZ(i) + position.getZ(i + 1) + position.getZ(i + 2)) / 3 + 360.95,
+      y = [position.getY(i), position.getY(i + 1), position.getY(i + 2)];
+     const a = 0.9666 * x + 0.2561 * z,
+      top = Math.max(...y);
+     tone.set(
+      roof
+       ? top > 37
+        ? 0xb9b8b2
+        : top > 36
+          ? 0xa5674a
+          : top > 30.4
+            ? 0x6f8a45
+            : Math.hypot(0.9666 * z - 0.2561 * x, a - Math.min(29.71, Math.max(0, a))) > 12.4
+              ? 0x4f5354
+              : 0x8b9095
+       : Math.min(...y) > 30.4 && Math.abs(a - 14.85) < 12.4
+         ? 0xcdc7b9
+         : 0x9d978b
+     );
+     for (let j = i; j < i + 3; j++) paint.setXYZ(j, tone.r, tone.g, tone.b);
+    }
+   }
    if (roof && building.id.startsWith('ID_BF5F17')) seed.fill(-4, range.firstVertex, end);
    if (building.id.startsWith('ID_0932BD')) seed.fill(roof ? -7 : -9, range.firstVertex, end);
    if (roof && /^ID_(A7E2E4|C609B7|1AD7C9|2DCE24|DD62AC|DFB3DB|11A6F6|D1D33A)/.test(building.id))
