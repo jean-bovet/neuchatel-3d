@@ -192,14 +192,34 @@ export function hallesPass() {
  // Every face is wound to look into the walking space: the contact
  // shading pass draws fronts only, and would shade the houses behind a back.
  const run = (side: number, h0: number, far: number, h1: number, tint: number, back = 0, flip = side === far) => {
-  const i = positions.length / 3,
-   {r, g, b} = new Color(tint),
-   quad = [at(0, side, h0, back), at(1, side, h0, back), at(1, far, h1, back), at(0, far, h1, back)];
-  // As written, a wall looks south and a level face looks down.
-  if (flip ? side : h0 <= 0) quad.reverse();
-  positions.push(...quad.flat());
-  for (let j = 0; j < 4; j++) colors.push(r, g, b);
-  indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  const start = at(0, side, h0, back),
+   end = at(1, side, h0, back),
+   top = at(0, far, h1, back),
+   last = at(1, far, h1, back);
+  // Interpolate along the surveyed edges, including the skew of both thresholds.
+  const point = (a: Point, b: Point, t: number) => a.map((v, j) => mix(v, b[j], t));
+  const panel = (a: number, b: number, c: number) => {
+   const i = positions.length / 3,
+    color = new Color(c),
+    quad = [point(start, end, a), point(start, end, b), point(top, last, b), point(top, last, a)];
+   // As written, a wall looks south and a level face looks down.
+   if (flip ? side : h0 <= 0) quad.reverse();
+   positions.push(...quad.flat());
+   for (let j = 0; j < 4; j++) colors.push(color.r, color.g, color.b);
+   indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  };
+  if (back) return panel(0, 1, tint);
+  const bay = !flip ? (h0 ? 0xba885a : 0xe2d4bb) : h0 ? 0xffebca : 0xb99e77;
+  panel(0, 0.025, flip ? 0xcab18a : bay);
+  if (side && h0) {
+   for (let j = 0; j < 3; j++) {
+    const a = 0.025 + j * 0.04;
+    panel(a, a + 0.004, 0x43372a);
+    panel(a + 0.004, a + 0.04, j === 1 ? 0x8a9c9e : 0x60787f);
+   }
+  } else panel(0.025, 0.145, bay);
+  panel(0.145, 0.16, flip ? 0xcab18a : bay);
+  panel(0.16, 1, tint);
  };
  run(0, 0, 1, 0, 0x47463f);
  // Its edge under the skins below, for the same reason as theirs.

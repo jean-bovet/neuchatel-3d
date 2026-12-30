@@ -37,6 +37,18 @@ test('the pages are the fourteen pictures of Places, each in four languages', ()
  }
 });
 
+test('the Guide link of the viewer knows the address of every page', () => {
+ const source = readFileSync('src/app/guide.ts', 'utf8');
+ const known = [...source.match(/const slugs[^{]*\{([^]*?)\n\};/)[1].matchAll(/(\w+): '([^']+)'/g)].map(m => [
+  m[1],
+  m[2]
+ ]);
+ assert.deepEqual(
+  known,
+  places.map(place => [place.id, place.slug])
+ );
+});
+
 test('slugs are unique, lower-case ASCII with hyphens', () => {
  const slugs = places.map(place => place.slug);
  assert.equal(new Set(slugs).size, slugs.length);
