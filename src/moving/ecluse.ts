@@ -30,9 +30,10 @@ function shapes(g: Geography) {
  const position: number[] = [],
   color: number[] = [],
   tint = new T.Color();
- const face = (a: P, b: P, c: P, d: P, hue: number) => {
+ // Seen from its front, a face runs anticlockwise. `turn` shows its other side.
+ const face = (a: P, b: P, c: P, d: P, hue: number, turn = false) => {
   tint.setHex(hue);
-  for (const p of [a, b, c, a, c, d]) {
+  for (const p of turn ? [a, c, b, a, d, c] : [a, b, c, a, c, d]) {
    position.push(...p);
    color.push(tint.r, tint.g, tint.b);
   }
@@ -78,7 +79,7 @@ function shapes(g: Geography) {
    ];
   };
   const stops = [c.from, c.to].filter(d => d > first + 0.1 && d < last - 0.1);
-  for (let d = first; d < last + 0.01; d += 2) stops.push(Math.min(d, last));
+  for (let d = first; d < last + 0.01; d += 4) stops.push(Math.min(d, last));
   const rows = stops
    .sort((a, b) => a - b)
    .flatMap(d =>
@@ -90,18 +91,23 @@ function shapes(g: Geography) {
     ).map((k, _, both) => ({points: section(d, k, both.length > 1), covered: k}))
    );
   for (let i = 1; i < rows.length; i++)
-   for (let j = 0; j < 5; j++)
+   for (let j = 0; j < 5; j++) {
+    const [a, b] = [rows[i - 1].points[j], rows[i - 1].points[j + 1]],
+     [k, l] = [rows[i].points[j], rows[i].points[j + 1]];
     face(
-     rows[i - 1].points[j],
-     rows[i - 1].points[j + 1],
-     rows[i].points[j + 1],
-     rows[i].points[j],
+     a,
+     b,
+     l,
+     k,
      j % 4 === 0 || (rows[i - 1].covered && rows[i].covered)
       ? green
       : j === 2 && !rows[i - 1].covered && !rows[i].covered
         ? concrete
-        : rock
+        : rock,
+     // Where the track runs above the ground beside it, the wall faces outwards.
+     j === 1 ? a[1] + k[1] < b[1] + l[1] : j === 3 && a[1] + k[1] > b[1] + l[1]
     );
+   }
   // A dark arch stands for each tunnel: the cars pass behind it.
   for (const [d, out] of [
    [c.from, -1],
@@ -115,8 +121,8 @@ function shapes(g: Geography) {
       const a = (Math.PI * i) / 8;
       return [x - reach * Math.cos(a), y + spring + reach * 0.8 * Math.sin(a), z + out * back];
      });
-     face([x - reach, y - 0.2, z + out * back], [x + reach, y - 0.2, z + out * back], rim[8], rim[0], hue);
-     for (let i = 1; i < 8; i++) face(rim[0], rim[i], rim[i + 1], rim[i + 1], hue);
+     face([x - reach, y - 0.2, z + out * back], [x + reach, y - 0.2, z + out * back], rim[8], rim[0], hue, out < 0);
+     for (let i = 1; i < 8; i++) face(rim[0], rim[i + 1], rim[i], rim[i], hue, out < 0);
     };
    arch(r + 0.35, 2.6, 0.04, 0xb5ad98);
    arch(r, 2.5, 0.08, dark);
@@ -135,11 +141,13 @@ function shapes(g: Geography) {
  const under = ([x, y, z]: P, by: number): P => [x, y - by, z];
  face(deck[0][0], deck[0][1], deck[1][1], deck[1][0], concrete);
  face(under(deck[0][1], 0.7), under(deck[0][0], 0.7), under(deck[1][0], 0.7), under(deck[1][1], 0.7), 0x77766f);
- for (const [a, b] of deck) {
-  face(under(a, 0.7), under(b, 0.7), b, a, concrete);
-  face(under(a, -1), under(b, -1), under(b, -1.06), under(a, -1.06), steel);
-  face(a, b, under(b, -0.3), under(a, -0.3), concrete);
- }
+ deck.forEach(([a, b], north) => {
+  face(under(a, 0.7), under(b, 0.7), b, a, concrete, !!north);
+  for (const turn of [false, true]) {
+   face(under(a, -1.06), under(b, -1.06), under(b, -1), under(a, -1), steel, turn);
+   face(a, b, under(b, -0.3), under(a, -0.3), concrete, turn);
+  }
+ });
 
  // The rails, the cable and the service stair on the east side, wherever the
  // track is in the open and a few metres into each tunnel.
@@ -148,8 +156,9 @@ function shapes(g: Geography) {
   [112, 178],
   [249, length]
  ])
-  for (let d = from; d < to; d += 4) {
-   const e = Math.min(to, d + 4);
+  for (let d = from, e = d; d < to; d = e) {
+   // The heights bend little: eight metres at a time, four around the turnout.
+   e = Math.min(to, d + (d >= 152 && d < 180 ? 4 : 8));
    for (const s of d >= 156 && d < 178 ? [-1, 1] : [0]) {
     const [u, v] = [d, e].map(t => s * loopSide(t));
     for (const r of [-0.53, 0, 0.53]) {
@@ -169,7 +178,26 @@ function shapes(g: Geography) {
      }
     }
    }
-   if (d < 156 || d >= 172) slab(d, e, half(d, 1) - 0.55, half(d, 1), -0.2, 0.02, 0xb9b8b0);
+  }
+ for (const [from, to] of [
+  [10, 18],
+  [118, 124.5],
+  [137.5, 156],
+  [265.5, 372]
+ ])
+  for (let d = from; d < to; d += 8) {
+   const e = Math.min(to, d + 8);
+   const [a, b, c, k] = [
+    [d, 1.05],
+    [d, 1.6],
+    [e, 1.6],
+    [e, 1.05]
+   ].map(([t, o]): P => {
+    const p = place(t, o);
+    return [p.x, p.y + 0.02, p.z];
+   });
+   face(a, b, c, k, 0xb9b8b0);
+   face(under(a, 0.22), a, k, under(k, 0.22), 0xb9b8b0);
   }
 
  // Boine and Côte: a platform in steps on the east side, behind platform
@@ -221,13 +249,13 @@ function cabin(k: Kit) {
 }
 
 export function ecluseFunicular(g: Geography, roads: T.Object3D, activity: T.Object3D) {
- const track = new T.Mesh(shapes(g), new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide}));
+ const material = new T.MeshLambertMaterial({vertexColors: true}),
+  track = new T.Mesh(shapes(g), material);
  track.name = 'Écluse – Plan';
  roads.add(track);
  const k = new Kit(g);
  cabin(k);
  const shape = k.batches.solid.build()!,
-  material = new T.MeshLambertMaterial({vertexColors: true}),
   yaw = new T.Matrix4().makeRotationY(Math.atan2(-heading[0], -heading[1])),
   cars = [401, 402].map(number => {
    const car = new T.Mesh(shape, material);
