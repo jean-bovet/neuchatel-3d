@@ -3,56 +3,12 @@ import {packColors, smoothNormals} from '../rendering/vertexStorage';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
 import {bellerocheLanding, clearance, hiddenTunnel, muletsBox, openPassage, stationAngle, type Section} from './rail';
-import {prebarreauTunnel} from './prebarreau';
-import {falaisesPassage} from './falaisesPassage';
-import {lineRailBores} from './railBores';
-import {champCoco} from './champCoco';
-import {tunnelEst} from './tunnelEst';
-import {monruz} from './monruz';
-import {monruzPass} from './monruzPass';
-import {monruzSlip} from './monruzSlip';
-import {champCocoRamps} from './champCocoRamps';
-import {immobiliere} from './immobiliere';
-import {corbetsPass} from './corbetsPass';
-import {collegialeGlow, collegialePass, collegialeShut} from './collegialePass';
+import {details, ordered, parts} from './passages';
 import {buildingNight} from '../rendering/evening';
-import {hallesPass} from './hallesPass';
-import {donjonPass, donjonReach} from './donjonPass';
-import {amandiersPass, amandiersReach} from './amandiersPass';
-import {meuronPass} from './meuronPass';
-import {poteauxPass, poteauxReach} from './poteauxPass';
-import {puryPass} from './puryPass';
-import {stationPass} from './stationPass';
-import {sablonsPass} from './sablonsPass';
-import {prebarreauPath} from './prebarreauPath';
-import {universityPass} from './universityPass';
-import {favargePath} from './favargePath';
-import {casseBrasPass} from './casseBrasPass';
-import {poudrieresPass} from './poudrieresPass';
-import {saarsPass} from './saarsPass';
-import {mailleferPass} from './mailleferPass';
-import {bouvierPass} from './bouvierPass';
-import {hippAbutments, hippPass} from './hippPass';
-import {marvalPass} from './marvalPass';
-import {ravinesPass} from './ravinesPass';
-import {martenetPass} from './martenetPass';
-import {sourcePass} from './sourcePass';
-import {usinesPass} from './usinesPass';
-import {chablePass} from './chablePass';
-import {chateauEvolePass, evoleRock, evoleStone} from './chateauEvolePass';
-import {tertrePass} from './tertrePass';
-import {vauseyon} from './vauseyon';
-import {portRoulant} from './portRoulant';
-import {tunnelOuest} from './tunnelOuest';
-import {nidRamp} from './nidRamp';
-import {falaises as falaisesWest} from './falaisesWest';
-import {serrieresTunnel, serrieresWall} from './serrieresTunnel';
-import {seyon} from './seyon';
-import {jeanrenaud} from './jeanrenaud';
-import {perrierPass} from './perrierPass';
-import {lineGibet} from './gibet';
 import {groundCover} from '../ground/green';
-import {champreveyres} from './champreveyres';
+
+const drawStructures = parts('structure');
+const drawings = ordered('draw');
 
 type Point = [number, number, number];
 type Way = {id: number; points: number[][]};
@@ -107,7 +63,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
  }
  const corner = (p: Section, s: number, h: number): Point => [p.x + s * p.nx, p.y + h, p.z + s * p.nz];
  function span(a: Section, b: Section) {
-  hippAbutments(a, b, face);
+  details.abutments(a, b, face);
   line(contact(a), contact(b));
   // Keep both running edges readable where the two sleeper textures
   // overlap at a turnout, including the converging frog.
@@ -259,62 +215,11 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   }
  }
  function finish() {
-  group.add(prebarreauTunnel(ground, face));
-  lineRailBores(face, arch, iron, lining);
-  champreveyres(ground, face, arch, iron, lining);
-  lineGibet(face, arch, stone, lining, new T.Color(0x161619), new T.Color(0x7f905f), ground);
-  group.add(champCoco(ground, face));
-  group.add(vauseyon(ground, face));
-  group.add(portRoulant(ground, face));
-  serrieresWall(ground, face);
-  corbetsPass(face);
-  collegialePass(ground, face, into(folded), into(shut));
-  meuronPass(ground, face);
-  const interiors = [
-   // The long Est box reaches across town. Keep the buried lining
-   // nearby only; the exposed approaches and portals stay in structures.
-   [tunnelEst(g, ground, face), 420],
-   [tunnelOuest(ground, face), 550],
-   [monruz(g, ground, face), 650],
-   [monruzPass(g, ground, face), 350],
-   [monruzSlip(g, ground, face), 300],
-   [champCocoRamps(ground, face), 400],
-   [immobiliere(ground, face), 200],
-   [poteauxPass(ground, face), poteauxReach],
-   [amandiersPass(ground, face), amandiersReach],
-   [puryPass(ground, face), 240],
-   [stationPass(ground, face), 200],
-   [sablonsPass(ground, face), 200],
-   [prebarreauPath(ground, face), 200],
-   [universityPass(ground, face), 200],
-   [favargePath(ground, face), 200],
-   [casseBrasPass(ground, face), 200],
-   [poudrieresPass(ground, face), 200],
-   [saarsPass(ground, face), 200],
-   [mailleferPass(ground, face), 200],
-   [bouvierPass(ground, face), 200],
-   [hippPass(ground, face), 200],
-   [marvalPass(face), 200],
-   [ravinesPass(ground, face), 200],
-   [martenetPass(ground, face), 1200],
-   [sourcePass(ground, face), 200],
-   // As far as the opening in the house wall can be made out.
-   [usinesPass(face), 1200],
-   [chablePass(ground, face), 200],
-   [tertrePass(ground, face), 1000],
-   [nidRamp(ground, face), 400],
-   [falaisesWest(ground, face), 400],
-   [serrieresTunnel(g, ground, face), 600],
-   [seyon(ground, face), 900],
-   [jeanrenaud(ground, face), 300],
-   [falaisesPassage(ground, face), 300],
-   // As far as the two openings in the houses can be made out.
-   [hallesPass(), 1200],
-   [chateauEvolePass(ground, face, into(close)), 500],
-   [donjonPass(ground, face), donjonReach],
-   // As far as its two mouths can be made out: the walls stay open in them.
-   [perrierPass(ground, face), 1200]
-  ] as const;
+  const context = {group, ground, face, arch, iron, lining, stone, folded: into(folded), shut: into(shut)};
+  for (const draw of drawStructures) draw(context);
+  // Keep buried linings nearby only. The exposed approaches stay in structures.
+  const near = into(close);
+  const interiors = drawings.map(([, make, distance]) => [make(ground, face, g, near), distance] as const);
   for (const [mesh] of interiors) {
    mesh.geometry.computeBoundingBox();
    group.add(mesh);
@@ -653,16 +558,16 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
     varying + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrailStone=position;');
    shader.fragmentShader =
     groundCover +
-    evoleRock +
+    details.rock +
     varying +
     'uniform float uEvening;\n' +
     shader.fragmentShader
-     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + collegialeGlow)
+     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + details.glow)
      .replace(
       '#include <color_fragment>',
       `
     #include <color_fragment>
-    ${evoleStone}if(vColor.g>vColor.r*1.2 && railStone.x < -2000.){
+    ${details.stone}if(vColor.g>vColor.r*1.2 && railStone.x < -2000.){
      diffuseColor.rgb=turf(diffuseColor.rgb,railStone.xz,length(fwidth(railStone.xz)),0.);
     }else if(vColor.r>.23 && abs(normalize(cross(dFdx(railStone),dFdy(railStone))).y)<.6){
      float row=railStone.y/.37, col=dot(railStone.xz,vec2(.91,.47))+mod(floor(row),2.)*.5;
@@ -694,7 +599,7 @@ export function railDetails(g: Geography & {railFeatures?: Way[]}, ground: Camer
   });
   return (eye: T.Vector3) => {
    for (const [mesh, distance] of interiors) mesh.visible = mesh.geometry.boundingBox!.distanceToPoint(eye) < distance;
-   const away = collegialeShut(eye);
+   const away = details.closed(eye);
    geo.setDrawRange(away ? folded.length : 0, index.length + (away ? shut : folded).length);
    entrance.visible = small.boundingBox!.distanceToPoint(eye) < 300;
    for (const mesh of chunks) mesh.visible = mesh.geometry.boundingBox!.distanceToPoint(eye) < 420;

@@ -10,68 +10,29 @@ import {walkBanks} from './raisedWalks';
 import {pathStyle} from './paths';
 import {crossingRamp} from './crossings';
 import {centreKerbs} from './centreKerbs';
-import {centreGaps, centreApproach, onPourtalesSheet, centreSetbacks} from './centralRoads';
-import {cocoApproach} from './champCoco';
-import {estApproach} from './tunnelEst';
-import {monruzApproach} from './monruz';
+import {street, type Street} from './street';
+import {centreGaps, centreApproach} from './centralRoads';
+import {parts} from './passages';
 import {passRibbon} from './monruzPass';
-import {slipApproach} from './monruzSlip';
-import {rampApproach} from './champCocoRamps';
-import {vauseyonApproach} from './vauseyon';
 import {easeVauseyon} from './vauseyonJoins';
 import {landing, landingWalk} from './suchiezSteps';
-import {roulantApproach} from './portRoulant';
-import {ouestApproach} from './tunnelOuest';
-import {nidApproach} from './nidRamp';
-import {falaisesApproach as falaisesWestApproach} from './falaisesWest';
-import {serrieresApproach} from './serrieresTunnel';
-import {seyonApproach} from './seyon';
-import {jeanrenaudApproach} from './jeanrenaud';
 import {falaisesSlab} from './falaisesPassage';
-import {favargeApproach} from './favargePath';
-import {materHautApproach} from './materHautPath';
 import {undividedEast, noWalkEast, onMazelSheet, littoral} from './eastRoads';
 import {eastKerbs} from './eastKerbs';
 import {laneRuns} from './laneRuns';
 import {protectedWest, customWest, westApproach, sampleBridgeBank, tivoliLink, tivoliSection} from './westRoads';
 
 type Road = Geography['roads'][number];
-const approaches = [
- favargeApproach,
- materHautApproach,
- estApproach,
- monruzApproach,
- slipApproach,
- jeanrenaudApproach,
- seyonApproach,
- serrieresApproach,
- roulantApproach,
- ouestApproach,
- nidApproach,
- falaisesWestApproach,
- vauseyonApproach,
- cocoApproach,
- rampApproach,
- centreApproach
-];
+const approaches = [...parts('approach'), centreApproach];
 function tunnelApproach(road: Road) {
  for (const trim of approaches) road = trim(road);
  return road;
 }
 
-// Surveyed roads that step down 16 to 22 cm onto a painted sheet, clear of any
-// junction, with the southern limit of the easing. The south end of Chemin de
-// Bel-Air (33487161) meets the sheet inside a junction, eased in `joins`.
-const sheetJoins = new Map([
- [35536365, Infinity], // Rue de Pain-Blanc
- [35567627, Infinity], // Chemin de Chantemerle
- [35966961, Infinity], // East of Bellevaux
- [33487161, -980]
-]);
-
 type Arm = {angle: number; way: Way; at: number; dir: number};
 type Way = {
  road: Road;
+ rule: Street;
  width: number;
  walk: number;
  paint: boolean;
@@ -139,24 +100,6 @@ function sample(w: Way, d: number): Point {
  };
 }
 
-// The painted sheets lie 1.8 cm above their ground, the network 11.5 or 18 cm.
-// These streets start 3 cm above it where they leave the sheet, with their
-// kerbs level with its own, and climb to the height of the network over 8 m.
-const joins: Record<string, number[]> = {
- roulant: [40705398, 30573024, 44680234, 44680235, 1593990708, 374018698],
- serrieres: [157637741, 157637743, 158080365, 35535518],
- bellevaux: [33487161, 39727171, 1589223028]
-};
-// Rue des Battieux is the network's own again above the Tivoli bridge. The
-// join of Rue des Troncs in Peseux, on the far side of the sheet, stays as it is.
-// At Bellevaux only the junction of Bel-Air with the west end of the avenue is
-// eased here: the avenue's other joins stay as they are.
-const apart = (id: number, p: Point) =>
- (id === 157637741 && p.z > 800) ||
- (id === 157637743 && p.x < -2100) ||
- (id === 33487161 && p.z <= -980) ||
- (id === 39727171 && p.x > 1330);
-
 function side(p: Point, s: number): Point {
  return {
   x: p.x + s * p.nx,
@@ -184,10 +127,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   radii = new Map<string, number>();
  const paving = new Pavements();
  // Carry both approaches to the Tivoli abutment above the valley floor.
- const excluded = (r: Road, x: number, z: number) =>
+ // Unset coordinate limits compare false. Only apply limits on the ways that provide them.
+ const excluded = ({road: r, rule}: Way, x: number, z: number) =>
   (r.id === 157637741 && z > 825) || (r.id === 32795606 && z < 875) || r.id === tivoliLink
    ? false
-   : onPourtalesSheet(r.id!, z) || (!protectedWest.has(r.id!) && g.districts?.some(t => inside(t, x, z, 3)));
+   : z < rule.h! || (!protectedWest.has(r.id!) && g.districts?.some(t => inside(t, x, z, 3)));
  for (const source of g.roads) {
   if (passRibbon(source)) continue;
   // The shared Parcs slab already covers the final segment. Avoid
@@ -247,6 +191,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   const paint =
    major && id !== 865754595 && !closed && !centreGaps.has(id) && !undividedEast.has(id) && !protectedWest.has(id);
   const way: Way = {
+   rule: street[id] ?? {},
    road,
    width,
    walk,
@@ -289,13 +234,13 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  // of a cross-section. Look each one up once and share it between them.
  const level = (p: Point) => (p.level ??= y(p.x, p.z) - 0.115 * (p.ease ?? 0));
  // Few streets ease onto a sheet. Find theirs once, not at every point of the city.
- const eased = new Map(g.districts?.flatMap(t => (joins[t.name] ?? []).map(id => [id, t] as const)));
+ const sheets = new Map(g.districts?.map(t => [t.name, t]));
  const station = (w: Way, d: number) => {
   const p = sample(w, d),
-   t = eased.get(w.road.id!);
-  if (t && !apart(w.road.id!, p)) {
+   t = sheets.get(w.rule.d!);
+  if (t && !w.rule.a?.(p.x, p.z)) {
    // The drive beside Rue de Tivoli takes 4 m: the ground outside comes closer to it.
-   const run = w.road.id === 1593990708 ? 4 : 8;
+   const run = w.rule.r ?? 8;
    p.ease = Math.max(0, Math.min(1, (toEdge(t, p.x, p.z) - 3) / run + 1));
    if (p.rim !== undefined) p.rim -= 0.115 * p.ease;
   }
@@ -315,9 +260,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
  // A sheet follows its ground, a little below the survey. Let a surveyed road
  // come down to that ground with the easing.
  const settle = (w: Way, p: Point) => {
-  if (!p.ease || p.rim === undefined || !sheetJoins.has(w.road.id!)) return p;
+  if (!p.ease || p.rim === undefined || w.rule.z === undefined) return p;
   // Bel-Air south crosses the edge at a slant: its north side arrives earlier.
-  const south = w.road.id === 33487161 && p.z > -980;
+  const south = p.z > w.rule.z;
   p.rim -= Math.max(0, surface(p) - level(p)) * Math.min(1, p.ease * (south ? 1.3 : 1));
   return p;
  };
@@ -364,7 +309,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   if (!arms.length) continue;
   const first = arms[0],
    center = settle(first.way, station(first.way, first.at));
-  if (excluded(first.way.road, center.x, center.z)) continue;
+  if (excluded(first.way, center.x, center.z)) continue;
   // The Stand footpath continues straight from the end of the service
   // lane. A junction setback here leaves 1.7 m of grass between them.
   if (arms.length === 1 && first.way.road.id === 1589182577 && first.at === 0) continue;
@@ -473,77 +418,30 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   }
  }
  for (const w of ways.values()) {
-  const {road, dist, breaks, gaps} = w;
-  // The forest track above Chemin Gabriel meets the north kerb 5.54 m
-  // along the loop, measured where their two offset edges intersect.
-  if (road.id === 967355127) {
-   breaks.add(5.54);
-   w.cuts[0].push([0, 5.54]);
-  }
-  // SWISSIMAGE shows no kerb in the last 4.6 m of Rue de la Coquemène, where
-  // the terrace above Serrières harbour opens onto the asphalt (553052871).
-  if (road.id === 35535518) {
-   const mouth = dist.at(-1)! - 4.6;
-   breaks.add(mouth);
-   w.cuts[1].push([mouth, dist.at(-1)!]);
-  }
-  // Nor across Passage du Temple, over the first 6 m of Rue Guillaume-Farel.
-  if (road.id === 32795606) {
-   breaks.add(6);
-   w.cuts[1].push([0, 6]);
-  }
-  // Rue Martenet has no pavement at the foot of the wall under Chemin-Vieux.
-  if (road.id === 44680235) {
-   breaks.add(222);
-   w.cuts[0].push([222, dist.at(-1)!]);
-  }
-  // Where the wall ends the two streets run together without one.
-  if (road.id === 44680234) w.cuts[1].push([282, dist.at(-1)!]);
-  // The yard of Belleroche is open to the lane on the ledge.
-  if (road.id === 386334777) {
-   breaks.add(2.8);
-   for (const cuts of w.cuts) cuts.push([2.8, dist.at(-1)!]);
-  }
-  const steps = road.id === 1333517363;
+  const {road, rule, dist, breaks, gaps} = w;
+  const id = road.id!,
+   length = dist.at(-1)!;
+  const {W: wall, S: seam, X: section, P: port, z: south, B: serviceBank} = rule;
+  const steps = id === 1333517363;
+  const open = (a: number, b: number, side?: number) => {
+   if (!wall) breaks.add(a).add(b);
+   for (const list of side === undefined ? w.cuts : [w.cuts[side]]) list.push([a, b]);
+  };
+  rule.k?.(open, length, breaks);
   if (steps) for (const [d] of landing) breaks.add(d);
-  // The bank above Maujobia creases between two sections here.
-  if (road.id === 44680663) breaks.add(321);
-  if (road.id === 157637741) breaks.add(366.7);
   const inLane = (d: number) => !!w.lanes?.some(([a, b]) => d > a && d < b);
   // The paired carriageways above the Falaises tunnel cross a steep
   // terrain seam. Sample both halves and keep the old strip clearance.
-  const crease = road.id === 40189254 || road.id === 706206931 || littoral.has(road.id!);
-  // Recorbe, Gratte-Semelle and both Tertre lanes cross diagonal terrain creases.
-  const serviceBank = road.id === 33282437 || road.id === 94403168 || road.id === 90926373 || road.id === 117527569;
-  const ridge =
-   road.id === 26699603 || crease || road.id === 26211758 || road.id === 1589223028 || road.id === 36136021;
-  const hillside =
-   road.rim?.length === road.points.length ||
-   road.id === 736304491 || // Rue du Stand over the crest at Trembley.
-   road.id === 1315428528 ||
-   road.id === 35479273 ||
-   road.id === 27157858 ||
-   road.id === 37884642 ||
-   road.id === 49508397;
-  const lift = road.id !== 26699603 && (ridge || hillside) ? 0.065 : 0;
-  // At Mont-Riant and Mail the diagonal edge cuts through a steep bank.
-  // Use the same cross-sections as a bridge abutment just around the join.
-  const seam = road.id === 374020233 ? -1110 : road.id === 974776889 ? -830 : undefined;
+  const ridge = rule.R || littoral.has(id);
+  const hillside = road.rim?.length === road.points.length || rule.H;
+  const lift = !rule.low && (ridge || hillside) ? 0.065 : 0;
   for (let i = 1; i < dist.length; i++) {
    const span = dist[i] - dist[i - 1];
    const [x, z] = road.points[i];
    const count = Math.ceil(
     span /
      // The inland bank cuts diagonally across the Quai du Port ramp.
-     (road.id === 117527569 || (road.id === 37299405 && i === 1)
-      ? 1.1
-      : serviceBank
-        ? 1.45
-        : ridge
-          ? 1.8
-          : Math.abs(x) < 1100 && Math.abs(z) < 1000
-            ? 2.6
-            : 4.6)
+     (i <= rule.F! ? 1.1 : serviceBank ? 1.45 : ridge ? 1.8 : Math.abs(x) < 1100 && Math.abs(z) < 1000 ? 2.6 : 4.6)
    );
    for (let j = 0; j < count; j++) {
     const d = dist[i - 1] + (span * j) / count;
@@ -556,16 +454,9 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     }
    }
   }
-  centreSetbacks(road.id!, dist.at(-1)!, w.cuts, breaks);
-  // Sample the crest on the first Grands-Pins bend without changing its rim.
-  if (road.id === 31739258) for (let d = 9; d <= 17; d += 0.5) breaks.add(d);
-  if (road.id === 32017342) gaps.push(1);
-  if (road.id === 32275867) gaps.push(dist.at(-1)!);
-  // Follow the toe of the Stand bank as it turns into the service lane.
-  if (road.id === 51870994) for (let d = 1; d <= 15; d++) breaks.add(dist.at(-1)! - d);
-  const bank = sampleBridgeBank(road.id!, dist.at(-1)!, breaks);
+  rule.j?.(open, length, breaks, gaps);
+  const bank = sampleBridgeBank(id, length, breaks);
   const samples = [...breaks].sort((a, b) => a - b).map(d => station(w, d));
-  const south = sheetJoins.get(road.id!);
   if (south !== undefined && road.rim?.length === road.points.length)
    for (const p of samples) {
     if (p.z > south) continue;
@@ -577,8 +468,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
       q.ease = ease;
      }
    }
-  easeVauseyon(road.id!, samples, flank, surface, ground, w.cuts);
-  if (road.id === 51622182) {
+  easeVauseyon(id, samples, flank, surface, ground, w.cuts);
+  if (id === 51622182) {
    // Match the existing Godet sheet over the rail cutting. The outer
    // edge is higher than the approach, especially beside the tram.
    for (const p of samples) {
@@ -591,7 +482,6 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     }
    }
   }
-  const port = road.id === 37299405 || road.id === 113470165;
   if (port) {
    // Ease the asphalt towards the painted approaches on both sides.
    for (const p of samples) {
@@ -601,7 +491,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   }
   // Across the fork the wider approach meets a straight, raised section
   // without a crown. Extend that same line to both edges of the approach.
-  if (road.id === 51870994 && ways.has(36914255)) {
+  if (id === 51870994 && ways.has(36914255)) {
    const upper = ways.get(36914255)!;
    const start = sample(upper, 0),
     end = samples.at(-1)!,
@@ -634,7 +524,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     const held = Math.min(edge - rise, surface(p) - 0.115 + 0.8, p.rim + 1.5);
     // The centre comes down to the ground again where a painted sheet starts.
     // Chemin de la Papeterie lets go sooner: its downhill edge stood 26 cm over the corner.
-    const ease = Math.min(1, (p.ease ?? 0) * (road.id === 158080365 ? 2 : 1));
+    const ease = Math.min(1, (p.ease ?? 0) * (rule.e ?? 1));
     p.rim = south === undefined ? held + (p.rim - held) * ease : held;
    }
    // Limit the added height from both approaches. Preserve survey
@@ -650,9 +540,8 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    for (const p of samples) if (p.ease) for (const q of [p, flank(p, 1), flank(p, -1)]) settle(w, q);
   }
   // The lane 86914149 needs its centre to meet the crown of Chemin des Ravières.
-  const middle =
-   ridge || road.id === 86914149 || (w.width > 2.1 && !(undividedEast.has(road.id!) && noWalkEast.has(road.id!)));
-  const usable = (p: Point, q: Point) => q.d - p.d > 0.01 && !excluded(road, (p.x + q.x) / 2, (p.z + q.z) / 2);
+  const middle = ridge || id === 86914149 || (w.width > 2.1 && !(undividedEast.has(id) && noWalkEast.has(id)));
+  const usable = (p: Point, q: Point) => q.d - p.d > 0.01 && !excluded(w, (p.x + q.x) / 2, (p.z + q.z) / 2);
   // On planar ground the side vertices already describe the crown.
   // Share each row across both spans so transitions never leave a crack.
   // Keep the centre on Matile where the downhill kerb changes grade.
@@ -663,16 +552,16 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    (middle &&
     (w.paint ||
      ridge ||
-     road.id === 374364465 || // Avenue Fornachon has no paint but keeps its centre.
-     (road.id === 32904657 && Math.abs(p.x - 742) < 11) ||
+     id === 374364465 || // Avenue Fornachon has no paint but keeps its centre.
+     rule.m?.(p.x) ||
      Math.abs(level(p) - (level(flank(p, 1)) + level(flank(p, -1))) / 2) > 0.015));
   let last = -1,
    painted = false,
    previousCrown = false,
    bankRow = -1;
   // Ease the common end of the Pommier ribbon and kerbs under the setts.
-  if (road.id === 24959531) {
-   const end = sample(w, dist.at(-1)!);
+  if (id === 24959531) {
+   const end = sample(w, length);
    end.rim = undefined;
    end.ease = 0.65;
    samples[samples.length - 1] = end;
@@ -681,32 +570,28 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
    const p = samples[i - 1],
     q = samples[i];
    // The ground dips between Avenue de Bellevaux and the south end of Bel-Air.
-   const dip = road.id === 39727171 && !!(p.ease || q.ease);
+   const dip = id === 39727171 && !!(p.ease || q.ease);
    if (!usable(p, q)) {
     last = bankRow = -1;
     continue;
    }
-   audit?.(road.id!, 'network', q.d - p.d, p.d);
+   audit?.(id, 'network', q.d - p.d, p.d);
    // Place de la Fontaine turns back sharply at its exit. The exit and the
    // rounded corner already pave these two metres, where the strip would fold.
-   if (road.id === 374364468 && p.d >= dist[5] && q.d <= dist[6]) {
+   if (id === 374364468 && p.d >= dist[5] && q.d <= dist[6]) {
     last = bankRow = -1;
     continue;
    }
-   const paint =
-    w.paint && !onMazelSheet(road.id!, (p.x + q.x) / 2) && !gaps.some(d => Math.abs((p.d + q.d) / 2 - d) < 5);
+   const paint = w.paint && !onMazelSheet(id, (p.x + q.x) / 2) && !gaps.some(d => Math.abs((p.d + q.d) / 2 - d) < 5);
    // The banks also cut diagonally across the lanes. Sample across
    // those few metres at the same spacing as along the road.
    if (
     serviceBank ||
-    (bank !== undefined && Math.abs((p.d + q.d) / 2 - bank) < (road.id === 36136125 ? 60 : 14)) ||
+    (bank !== undefined && Math.abs((p.d + q.d) / 2 - bank) < (id === 36136125 ? 60 : 14)) ||
     (seam !== undefined && Math.abs((p.z + q.z) / 2 - seam) < 7) ||
-    (road.id === 49508397 && Math.abs(p.x - 557) < 10) ||
-    (road.id === 32148543 && Math.abs(p.x + 713) < 8) ||
-    (road.id === 1315428528 && Math.abs(p.x + 682) < 9) ||
-    (road.id === 35479273 && Math.abs(p.x - 1070) < 9) ||
+    (section && Math.abs(p.x - section[0]) < section[1]) ||
     // Rue Martenet beside the end of Chemin-Vieux, which stands 0.4 m higher.
-    (road.id === 44680235 && p.x > -1592) ||
+    p.x > rule.x! ||
     dip
    ) {
     // The narrow service lanes need fewer samples than the bridge banks.
@@ -716,8 +601,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      const first = positions.length / 3;
      // The last downhill shoulder at Recorbe and the Tertre service
      // bend need the same clearance as other hillside ribbons.
-     const clearance =
-      (road.id === 33282437 && p.x < 576) || (road.id === 90926373 && p.x < 185) ? 0.065 : hillside ? lift : 0;
+     const clearance = (id === 33282437 && p.x < 576) || (id === 90926373 && p.x < 185) ? 0.065 : hillside ? lift : 0;
      for (let j = half; j >= -half; j--) {
       const q = side(p, j / half),
        t = Math.abs(j) / half;
@@ -731,7 +615,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
      }
      return first;
     };
-    const a = bankRow < 0 || painted !== paint ? row(p, road.id === 44680235) : bankRow,
+    const a = bankRow < 0 || painted !== paint ? row(p, !!rule.x) : bankRow,
      b = row(q);
     for (let j = 0; j < 2 * half; j++) indices.push(a + j, b + j, a + j + 1, b + j, b + j + 1, a + j + 1);
     bankRow = b;
@@ -766,11 +650,11 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
   for (const s of [-1, 1]) {
    const cuts = w.cuts[s > 0 ? 1 : 0];
    // The last bend joins the Prébarreau bridge, painted on the Écluse sheet.
-   if (road.id === 65537902) cuts.push([dist.at(-1)! - (s < 0 ? 13 : 6), dist.at(-1)!]);
+   if (id === 65537902) cuts.push([length - (s < 0 ? 13 : 6), length]);
    // Bel-Air and Bellevaux merge almost parallel across the inset edge.
    // Leave the shared throat free of facing kerbs on both approaches.
-   if (road.id === 33487161 && s < 0) cuts.push([dist.at(-1)! - 14, dist.at(-1)!]);
-   if (road.id === 39727171 && s > 0) {
+   if (id === 33487161 && s < 0) cuts.push([length - 14, length]);
+   if (id === 39727171 && s > 0) {
     const at = dist[road.points.findIndex(([x, z]) => x === 1307.43 && z === -919.98)];
     if (at !== undefined) cuts.push([at - 13, at + 1]);
    }
@@ -780,18 +664,18 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     const p = samples[i - 1],
      q = samples[i],
      d = (p.d + q.d) / 2;
-    if (!usable(p, q) || onMazelSheet(road.id!, (p.x + q.x) / 2) || cuts.some(([a, b]) => d >= a && d <= b)) {
+    if (!usable(p, q) || onMazelSheet(id, (p.x + q.x) / 2) || cuts.some(([a, b]) => d >= a && d <= b)) {
      paving.breakPath();
      connected = false;
      continue;
     }
-    if (!w.walk || (road.id === 86127843 && d > dist.at(-2)!) || inLane(d)) {
+    if (!w.walk || (id === 86127843 && d > dist.at(-2)!) || inLane(d)) {
      const edge = (p: Point) => {
       const a = flank(p, s),
        h = surface(a),
        drop = falaisesSlab(a.x, a.z) ? 0 : h - ground.height(a.x, a.z),
        // The cap of the wall under Chemin-Vieux keeps its full width where the lane narrows.
-       full = road.id === 44680234 ? Math.hypot(a.nx, a.nz) : w.width;
+       full = wall ? Math.hypot(a.nx, a.nz) : w.width;
       return [a.x, a.z, h, a.d, a.nx / full, a.nz / full, drop];
      };
      const a = edge(p),
@@ -803,7 +687,7 @@ export function network(g: Geography, ground: CameraGround, batch: Batch, audit?
     }
     const walk = (p: Point) => {
      // Carry the existing kerb back to the paths on the Sablons apron.
-     if (road.id === 625276406 && s < 0) return w.walk + Math.max(0, Math.min(2.2, p.x - 393, 411 - p.x));
+     if (id === 625276406 && s < 0) return w.walk + Math.max(0, Math.min(2.2, p.x - 393, 411 - p.x));
      return steps && s > 0 ? landingWalk(p.d) : w.walk;
     };
     if (!connected) {

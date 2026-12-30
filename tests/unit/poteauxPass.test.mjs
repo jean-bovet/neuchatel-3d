@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {registerHooks} from 'node:module';
-import test from 'node:test';
+import {createServer} from 'vite';
+import test, {after} from 'node:test';
 import {BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, Raycaster, Vector3} from 'three';
 import {
  poteauxAt,
@@ -10,6 +10,7 @@ import {
  poteauxKeep,
  poteauxLength,
  poteauxOpening,
+ passage,
  poteauxPass,
  poteauxReach,
  poteauxSpring
@@ -158,7 +159,7 @@ test('Only the bay is cut from the surveyed street front, below the first floor'
  const [ox, oz, ux, uz, half, nx, nz, depth, spring, square, reach] = n;
  // Beyond the reach of the lining the wall is whole again.
  assert.ok(reach < poteauxReach && reach > 150);
- assert.match(readFileSync('src/roads/railDetails.ts', 'utf8'), /\[poteauxPass\(ground, face\), poteauxReach\]/);
+ assert.deepEqual(passage.draw.slice(1), [poteauxPass, poteauxReach]);
  assert.match(poteauxOpening, /distance\(cameraPosition,vCityPos\)</);
  assert.deepEqual([half, depth, square], [poteauxHalf, 0.3, poteauxHalf ** 2]);
  assert.ok(Math.abs(nx - uz) < 1e-9 && Math.abs(nz + ux) < 1e-9);
@@ -313,20 +314,16 @@ test('A long step out goes through the mouth, and a step from behind or above ne
  }
 });
 
+const server = await createServer({
+ configFile: false,
+ appType: 'custom',
+ server: {middlewareMode: true, ws: false, watch: null},
+ optimizeDeps: {noDiscovery: true}
+});
+after(() => server.close());
 test('The city wall check goes on from the porch, with the real roofs', async () => {
- // The app's own modules leave out the file extension.
- registerHooks({
-  resolve(name, context, next) {
-   try {
-    return next(name, context);
-   } catch (error) {
-    if (name.startsWith('.')) return next(`${name}.ts`, context);
-    throw error;
-   }
-  }
- });
- const {CameraGround} = await import('../../src/ground/cameraGround.ts');
- const {RoofMap} = await import('../../src/ground/roofMap.ts');
+ const {CameraGround} = await server.ssrLoadModule('/src/ground/cameraGround.ts');
+ const {RoofMap} = await server.ssrLoadModule('/src/ground/roofMap.ts');
  const manifest = JSON.parse(readFileSync('public/data/buildings-manifest.json')),
   file = readFileSync('public/data/buildings.bin');
  const {offset, count} = manifest.meshes.roofs.positions;

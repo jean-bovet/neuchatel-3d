@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -173,3 +174,10 @@ export function immobiliere(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return tunnelMesh('Immobilière', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [7, immobiliereFloor],
+ skip: [0, immobilierePath],
+ cut: [6, 'core', immobiliereCut],
+ draw: [6, immobiliere, 200]
+};

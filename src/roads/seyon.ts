@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import {tunnelMesh} from './tunnelMesh.ts';
 import type {Geography} from '../data/geography';
@@ -215,3 +216,16 @@ export function seyon(ground: {height: (x: number, z: number) => number}, face: 
  }
  return tunnelMesh('Gorges du Seyon', vertices, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [39, seyonFloor],
+ approach: [6, seyonApproach],
+ bank: [
+  2,
+  (cut, points) => {
+   if (cut.open) seyonBanks(points);
+  }
+ ],
+ draw: [31, seyon, 900],
+ details: {channel: seyonCut}
+};

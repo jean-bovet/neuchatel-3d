@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -200,3 +201,11 @@ export function poudrieresPass(ground: Pick<CameraGround, 'height'>, face: Face)
  }
  return tunnelMesh('Poudrières', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [20, poudrieresFloor],
+ skip: [5, id => id === 1093026657],
+ gap: [5, ({id}, i) => id === 32018399 && i > 1],
+ cut: [2, 'vauseyon', poudrieresCut],
+ draw: [16, poudrieresPass, 200]
+};

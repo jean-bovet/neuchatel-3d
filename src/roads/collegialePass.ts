@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import {afterDark} from '../rendering/evening.ts';
 import {passageKeep} from './passageOutline.ts';
@@ -147,9 +148,9 @@ const jamb = (side: number): Spot => {
 };
 // After dark the way is two: the portal before the leaves, and the passage behind them.
 const portal = [spot(west, -door.half, front), ...walk.slice(1, 7), spot(west, door.half, front)],
- passage = [jamb(1), ...walk.slice(8), jamb(-1)],
+ innerWalk = [jamb(1), ...walk.slice(8), jamb(-1)],
  holdPortal = passageKeep(portal, [2, 3, 4], top),
- holdPassage = passageKeep(passage, [3], top);
+ holdPassage = passageKeep(innerWalk, [3], top);
 type Eye = {x: number; y: number; z: number};
 /** Whether both leaves are shut. They wait for an eye that stands in the doorway. */
 export function collegialeShut({x, y, z}: Eye) {
@@ -299,9 +300,15 @@ export function collegialePass(
  // The portal, seen from the forecourt.
  eye = w(0, -6, 1.6);
  const rims = [orders[0] + 0.1, ...orders].map(r => rim(doorHead, r, door.spring, 7));
- // Colour only the gatehouse masonry immediately outside each dressed ring.
- const ashlar = new Color(0xd9be89);
- panel(w, rims[0], 2.38, 4.45, -0.03, ashlar);
+ // Two courses following the arch, paling towards the plaster.
+ const ashlar = (at: At, line: Spot[]) => {
+  for (const tint of [0xd9be89, 0xe6d6b6]) {
+   const outer = line.map(([u, h]): Spot => [u * 1.09, h * 1.045]);
+   ring(at, line, outer, -0.03, new Color(tint));
+   line = outer;
+  }
+ };
+ ashlar(w, rims[0]);
  ring(w, rims[1], rims[0], -0.03, joint);
  eye = w(0, -0.1, 1.6);
  rims.slice(1).forEach((line, i) => {
@@ -335,7 +342,7 @@ export function collegialePass(
  eye = e(0, -6, 1.6);
  const surround = low.map(([u, h], i): Spot => [i ? u * 1.17 : u + 0.2, i > 1 ? h + 0.24 : i ? h + 0.1 : h]);
  ring(e, low, surround, -0.03, stone);
- panel(e, surround, 1.95, 3.55, -0.03, ashlar);
+ ashlar(e, surround);
  ring(e, point, low, recess, stone);
  eye = e(0, 0.2, 1.6);
  soffit(e, low, -0.03, recess, joint);
@@ -470,3 +477,10 @@ export function collegialePass(
   board(at(1), -0.34, -0.22, 1, 1.1, seam);
  }
 }
+
+export const passage: Passage = {
+ floor: [9, collegialeFloor],
+ keep: [5, collegialeKeep],
+ structure: [9, ({ground, face, folded, shut}) => collegialePass(ground, face, folded, shut)],
+ details: {glow: collegialeGlow, closed: collegialeShut}
+};

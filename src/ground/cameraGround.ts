@@ -3,126 +3,24 @@ import type {TerrainGrid} from '../data/geography';
 import {keepArray} from '../rendering/releaseCopies';
 import {stripHeight} from './funicularHill.ts';
 import type {RoofMap} from './roofMap';
-import {tunnelFloor as prebarreauFloor} from '../roads/rail';
-import {cocoFloor} from '../roads/champCoco';
-import {estFloor} from '../roads/tunnelEst';
-import {monruzFloor} from '../roads/monruz';
-import {passDeck, passFloor} from '../roads/monruzPass';
-import {slipFloor} from '../roads/monruzSlip';
-import {rampFloor} from '../roads/champCocoRamps';
-import {immobiliereFloor} from '../roads/immobiliere';
-import {corbetsEast, corbetsFloor, corbetsHead, corbetsWest} from '../roads/corbetsPass';
-import {collegialeFloor, collegialeKeep} from '../roads/collegialePass';
-import {passageKeep} from '../roads/passageOutline';
-import {amandiersFloor, amandiersKeep} from '../roads/amandiersPass';
-import {meuronFloor, meuronKeep} from '../roads/meuronPass';
-import {poteauxFloor, poteauxKeep} from '../roads/poteauxPass';
-import {puryFloor} from '../roads/puryPass';
-import {stationFloor} from '../roads/stationPass';
-import {sablonsDeck, sablonsFloor} from '../roads/sablonsPass';
-import {prebarreauPathFloor} from '../roads/prebarreauPath';
-import {universityFloor} from '../roads/universityPass';
-import {favargeDeck, favargeFloor} from '../roads/favargePath';
-import {casseBrasFloor} from '../roads/casseBrasPass';
-import {poudrieresFloor} from '../roads/poudrieresPass';
-import {saarsDeck, saarsFloor} from '../roads/saarsPass';
-import {mailleferFloor} from '../roads/mailleferPass';
-import {bouvierDeck, bouvierFloor} from '../roads/bouvierPass';
-import {hippDeck, hippFloor} from '../roads/hippPass';
-import {marvalFloor, marvalKeep} from '../roads/marvalPass';
-import {ravinesFloor} from '../roads/ravinesPass';
-import {martenetDeck, martenetFloor, martenetKeep} from '../roads/martenetPass';
-import {sourceFloor} from '../roads/sourcePass';
-import {usinesPassFloor, usinesPassKeep} from '../roads/usinesPass';
-import {chableFloor, chableDeck} from '../roads/chablePass';
-import {chateauEvoleFloor, chateauEvoleKeep} from '../roads/chateauEvolePass';
-import {seyonFloor} from '../roads/seyon';
 import {walkFloor} from '../roads/raisedWalks';
-import {serrieresFloor} from '../roads/serrieresTunnel';
-import {jeanrenaudFloor} from '../roads/jeanrenaud';
-import {roulantFloor} from '../roads/portRoulant';
-import {ouestFloor, ouestLid} from '../roads/tunnelOuest';
-import {nidFloor, nidDeck} from '../roads/nidRamp';
-import {falaisesDeck, falaisesFloor as westFloor} from '../roads/falaisesWest';
-import {tertreDeck, tertreFloor, tertreKeep} from '../roads/tertrePass';
-import {vauseyonFloor} from '../roads/vauseyon';
 import {croixStreet} from '../places/croixLevels';
-import {falaisesFloor} from '../roads/falaisesPassage';
-import {hallesPassFloor, hallesPassKeep} from '../roads/hallesPass';
-import {donjonFloor, donjonKeep} from '../roads/donjonPass';
-import {perrierFloor, perrierKeeps} from '../roads/perrierPass';
+import {details, parts} from '../roads/passages';
 
-export const tunnelFloor = (x: number, y: number, z: number) =>
- prebarreauFloor(x, y, z) ??
- cocoFloor(x, y, z) ??
- estFloor(x, y, z) ??
- monruzFloor(x, y, z) ??
- passFloor(x, y, z) ??
- slipFloor(x, y, z) ??
- rampFloor(x, y, z) ??
- immobiliereFloor(x, y, z) ??
- corbetsFloor(x, y, z) ??
- collegialeFloor(x, y, z) ??
- amandiersFloor(x, y, z) ??
- meuronFloor(x, y, z) ??
- poteauxFloor(x, y, z) ??
- puryFloor(x, y, z) ??
- stationFloor(x, y, z) ??
- sablonsFloor(x, y, z) ??
- prebarreauPathFloor(x, y, z) ??
- universityFloor(x, y, z) ??
- favargeFloor(x, y, z) ??
- casseBrasFloor(x, y, z) ??
- poudrieresFloor(x, y, z) ??
- saarsFloor(x, y, z) ??
- mailleferFloor(x, y, z) ??
- bouvierFloor(x, y, z) ??
- hippFloor(x, y, z) ??
- marvalFloor(x, y, z) ??
- ravinesFloor(x, y, z) ??
- martenetFloor(x, y, z) ??
- sourceFloor(x, y, z) ??
- usinesPassFloor(x, y, z) ??
- chableFloor(x, y, z) ??
- tertreFloor(x, y, z) ??
- vauseyonFloor(x, y, z) ??
- roulantFloor(x, y, z) ??
- ouestFloor(x, y, z) ??
- nidFloor(x, y, z) ??
- westFloor(x, y, z) ??
- serrieresFloor(x, y, z) ??
- jeanrenaudFloor(x, y, z) ??
- seyonFloor(x, y, z) ??
- hallesPassFloor(x, y, z) ??
- chateauEvoleFloor(x, y, z) ??
- donjonFloor(x, y, z) ??
- perrierFloor(x, y, z) ??
- falaisesFloor(x, y, z);
+const floors = parts('floor');
+const decks = parts('deck');
+const minimums = parts('minimum');
 
-// Each covered way through a building may keep a hand-moved camera off its
-// walls, by changing the point it is given: see `passageKeep`. One line per
-// passage. Poses it must leave alone are passed on with `free`, for a keep
-// that remembers where the camera was. Under soil no roof stops a step through
-// the wall, and it looks free: `handY`, the height a hand-made move started
-// from, is there for every such move and for no scripted one. `goalX` and
-// `goalZ` are where the move was going before the roof check changed it.
-type Keep = (p: Point, free: boolean, placed: boolean, handY?: number, goalX?: number, goalZ?: number) => unknown;
-const keeps: Keep[] = [
- marvalKeep,
- meuronKeep,
- poteauxKeep,
- hallesPassKeep,
- donjonKeep,
- collegialeKeep,
- chateauEvoleKeep,
- passageKeep(corbetsWest, [2, 5], () => corbetsHead - 0.3),
- passageKeep(corbetsEast, [1, 3], () => corbetsHead - 0.3),
- amandiersKeep,
- usinesPassKeep,
- ...perrierKeeps,
- (p, _, placed, handY) => tertreKeep(p, handY === undefined, placed),
- martenetKeep
-];
+export function tunnelFloor(x: number, y: number, z: number) {
+ for (const floor of floors) {
+  const h = floor(x, y, z);
+  if (h !== undefined) return h;
+ }
+}
+
+// A keep can move the camera away from walls and remember its last pose.
+// Hand moves supply the starting height and the goal before the roof check.
+const keeps = parts('keep').flat();
 
 const covered = (x: number, y: number, z: number) => tunnelFloor(x, y, z) !== undefined;
 
@@ -230,28 +128,21 @@ export class CameraGround {
      ? xyz[top] * (1 - a - b) + xyz[top + 3] * a + xyz[bottom] * b
      : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a);
    // Surface streets and footways follow the lid over the lower carriageway.
-   return Math.max(
-    ouestLid(x, z, h),
-    croixStreet(x, z) ?? h,
-    tertreDeck(x, z) ?? h,
-    vauseyonFloor(x, undefined, z) ?? h,
-    nidDeck(x, z) ?? h,
-    passDeck(x, z) ?? h,
-    favargeDeck(x, z) ?? h,
-    saarsDeck(x, z) ?? h,
-    sablonsDeck(x, z) ?? h
-   );
+   let surface = Math.max(details.lid(x, z, h), croixStreet(x, z) ?? h);
+   for (const deck of decks) surface = Math.max(surface, deck(x, z) ?? h);
+   return surface;
   }
   return 0;
  }
 
  // Lowest camera height allowed over this spot.
  minimum(x: number, z: number) {
-  return Math.max(
-   2,
-   walkFloor(x, z, this.height(x, z)) + 1.8,
-   (hippDeck(x, z) ?? martenetDeck(x, z) ?? falaisesDeck(x, z) ?? bouvierDeck(x, z) ?? chableDeck(x, z) ?? 0) + 1.8
-  );
+  const walk = walkFloor(x, z, this.height(x, z)) + 1.8;
+  for (const deck of minimums) {
+   const h = deck(x, z);
+   if (h !== undefined) return Math.max(2, walk, h + 1.8);
+  }
+  return Math.max(2, walk);
  }
 
  // Once per destination, bend an obstructed path over the ridge instead of

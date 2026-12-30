@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -164,3 +165,11 @@ export function falaises(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return lining.mesh();
 }
+
+export const passage: Passage = {
+ floor: [36, falaisesFloor],
+ minimum: [2, falaisesDeck],
+ opening: [10, falaisesOpening],
+ approach: [11, falaisesApproach],
+ draw: [29, falaises, 400]
+};

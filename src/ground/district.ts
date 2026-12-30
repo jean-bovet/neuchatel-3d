@@ -83,40 +83,41 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
   wood.add(a.clone().lerp(b, 0.5), new V(r, v.length() + Math.min(r * 0.7, v.length() * 0.1), r), 0x76604a, q);
  }
  for (const tree of data.trees) {
-  const [x, z, radius, form] = tree;
+  // A raised planting surface can follow the optional variant number.
+  const [x, z, radius, form, , surface] = tree;
   const random = treeRandom(...tree);
   const {leaves, wood, blades, twigs, crowns} = cell(x, z);
   const firstBlade = blades.matrices.length,
    firstTwig = twigs.matrices.length;
   const r = Math.hypot(x + 122.77, z + 168.6) < 0.3 ? 0.93 : radius;
-  const broad = form === 1;
-  const base = new V(x, (terraceHeight(x, z) ?? sampleHeight(g, x, z, true)) - 0.04, z);
-  const h = 2.7 + r * ((broad ? 1.71 : 1.47) + random() * 0.72);
+  const broad = form === 1,
+   columnar = form === 2;
+  const base = new V(x, (surface ?? terraceHeight(x, z) ?? sampleHeight(g, x, z, true)) - 0.04, z);
+  const h = columnar ? 8 + 2 * random() : 2.7 + r * ((broad ? 1.71 : 1.47) + random() * 0.72);
   emitters.push([x, base.y, z, h, r]);
-  const stem = base.clone().add(new V(0.18, h * 0.41, -0.12));
-  const knee = base
-   .clone()
-   .lerp(stem, 0.55)
-   .add(new V(0.09, 0.02, -0.05));
+  const upright = (fraction: number) => new V(0, h * fraction, 0);
+  const stem = base.clone().add(columnar ? upright(0.41) : new V(0.18, h * 0.41, -0.12));
+  const knee = base.clone().lerp(stem, 0.55);
+  if (!columnar) knee.add(new V(0.09, 0.02, -0.05));
   branch(wood, base, knee, r * 0.076);
   branch(wood, knee, stem, r * 0.043);
-  const leader = stem.clone().add(new V(-0.15, h * 0.26, 0.12));
+  const leader = stem.clone().add(columnar ? upright(0.26) : new V(-0.15, h * 0.26, 0.12));
   branch(wood, stem, leader, r * 0.024);
-  branch(wood, leader, leader.clone().add(new V(0.12, h * 0.19, -0.07)), r * 0.011);
-  // Five staggered scaffold limbs support the actual clusters. The visible
-  // bare crown is open, rounded and progressively divided into fine forks.
+  branch(wood, leader, leader.clone().add(columnar ? upright(0.29) : new V(0.12, h * 0.19, -0.07)), r * 0.011);
+  // Six staggered limbs rise more steeply alongside a columnar leader.
   const scaffold = Array.from({length: 6}, (_, j) => {
    const a = (j * Math.PI) / 3 + x * 0.27;
    const root = knee.clone().lerp(stem, 0.51 + 0.075 * j);
    const elbow = root.clone().add(new V(Math.cos(a) * r * 0.25, h * (0.105 + 0.014 * j), Math.sin(a) * r * 0.25));
-   const tip = elbow
-    .clone()
-    .add(new V(Math.cos(a + 0.15) * r * 0.32, h * (0.12 + 0.006 * j), Math.sin(a + 0.15) * r * 0.32));
+   const tip = columnar
+    ? elbow.clone().add(new V(Math.cos(a) * r * 0.17, h * (0.21 + 0.018 * j), Math.sin(a) * r * 0.17))
+    : elbow.clone().add(new V(Math.cos(a + 0.15) * r * 0.32, h * (0.12 + 0.006 * j), Math.sin(a + 0.15) * r * 0.32));
    branch(wood, root, elbow, r * (0.03 - 0.002 * j));
    branch(wood, elbow, tip, r * (0.017 - 0.001 * j));
    return {a, elbow, tip};
   });
-  const fruitTree = (x > -133 && x < -99 && z > -182 && z < -148) || (r < 3.3 && Math.sin(x * 0.91 + z * 0.58) > 0.76);
+  const fruitTree =
+   !columnar && ((x > -133 && x < -99 && z > -182 && z < -148) || (r < 3.3 && Math.sin(x * 0.91 + z * 0.58) > 0.76));
   const citrus = fruitTree && x > -133 && z > -182 && Math.sin(x * 0.62 + z * 0.26) > 0.18;
   const hue = (broad ? 0.166 : 0.205) + random() * 0.067;
   const aspect = 1 + 0.21 * Math.sin(x * 0.83 + z);
@@ -126,18 +127,23 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
     t = i / 19;
    const lobe = Math.sin(3 * a + x * 0.4) + 0.55 * Math.cos(5 * a - z * 0.55);
    const spread = r * ((broad ? 0.59 : 0.48) + random() * 0.34 + 0.12 * lobe) * Math.sqrt(1 - t * t);
-   const end = base
-    .clone()
-    .add(
-     new V(
-      Math.cos(a) * spread * aspect + lean * t,
-      h * 0.69 + ((t - 0.5) * (broad ? 1.06 : 1.42) + 0.122 * lobe) * r,
-      (Math.sin(a) * spread) / aspect
-     )
-    );
+   const end = columnar
+    ? base.clone().add(new V(Math.cos(a) * spread * 0.68, h * (0.3 + 0.68 * t), Math.sin(a) * spread * 0.68))
+    : base
+       .clone()
+       .add(
+        new V(
+         Math.cos(a) * spread * aspect + lean * t,
+         h * 0.69 + ((t - 0.5) * (broad ? 1.06 : 1.42) + 0.122 * lobe) * r,
+         (Math.sin(a) * spread) / aspect
+        )
+       );
    const bough = scaffold.reduce((best, item) => (Math.cos(item.a - a) > Math.cos(best.a - a) ? item : best));
-   const fork =
-    t > 0.78 ? stem.clone().lerp(leader, 0.8) : bough.elbow.clone().lerp(bough.tip, 0.43 + 0.22 * Math.sin(i * 2.4));
+   const fork = columnar
+    ? base.clone().add(upright(0.21 + 0.59 * t))
+    : t > 0.78
+      ? stem.clone().lerp(leader, 0.8)
+      : bough.elbow.clone().lerp(bough.tip, 0.43 + 0.22 * Math.sin(i * 2.4));
    const joint = fork
     .clone()
     .lerp(end, 0.52)
@@ -196,15 +202,17 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
     );
    }
    // Outer layer of individually folded source leaves, not rounded foliage balls.
+   const width = columnar ? size * (0.96 - 0.31 * t * t) : size;
+   const height = columnar ? size * 1.85 : size;
    blades.add(
     end,
-    new V(size * 1.17, size * 1.03, size * 1.12),
+    new V(width * 1.17, height * 1.03, width * 1.12),
     new THREE.Color().setHSL(hue + 0.012, 0.48, 0.22 + t * 0.072),
     a
    );
    leaves.add(
     end,
-    new V(size * 1.13, size * (1.03 + 0.16 * lobe), size),
+    new V(width * 1.13, height * (1.03 + 0.16 * lobe), width),
     new THREE.Color().setHSL(
      hue + random() * 0.018 - 0.029 * t,
      0.39 + random() * 0.18,

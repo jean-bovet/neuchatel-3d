@@ -14,8 +14,12 @@ import {
 
 const {roads} = JSON.parse(readFileSync('public/data/geography.json'));
 const way = id => roads.find(r => r.id === id).points;
-const faces = [];
-const mesh = universityPass({height: () => 4.4}, (...p) => faces.push(p));
+const faces = [],
+ lift = [];
+const mesh = universityPass({height: () => 4.4}, (...p) => {
+ const [x, , z] = p[0];
+ ((x - 719.94) * 0.546 + (z + 365.41) * 0.838 < -37 ? lift : faces).push(p);
+});
 // Metres along the avenue and across it from the node below the south stair.
 const at = (u, y, v) => new Vector3(719.94 + u * 0.838 + v * 0.546, y, -365.41 - u * 0.546 + v * 0.838);
 function sample(points, visit) {
@@ -139,6 +143,31 @@ test('Openings, exposed faces and replaced paths match the cuts', () => {
   [85876747, 823217741, 865754566]
  );
  assert.equal(universityPath(), false);
+});
+
+test('Fun’ambule entrance stays above the subway and clear of the stair and surface routes', () => {
+ const points = lift.flatMap(q => q.slice(0, 4));
+ for (const [x, y, z] of points) {
+  assert.ok(y >= 3.75 && y <= 8.06);
+  assert.ok(!universityOpen(x, z, 3));
+ }
+ for (const [x, z] of [
+  [699.545, -400.067],
+  [701.701, -398.208],
+  [703.572, -399.463],
+  [704.059, -403.096]
+ ])
+  assert.ok(points.some(([a, , b]) => Math.hypot(a - x, b - z) < 0.08));
+ const front = points.filter(([, y]) => y > 6.6);
+ assert.ok(front.some(([x, , z]) => Math.hypot(x - 698.95, z + 399.79) < 0.15));
+ for (const road of roads) {
+  if (road.tunnel || !road.points.some(([x, z]) => Math.hypot(x - 702, z + 400) < 40)) continue;
+  sample(road.points, (x, z) => {
+   const u = (x - 719.94) * 0.838 - (z + 365.41) * 0.546,
+    v = (x - 719.94) * 0.546 + (z + 365.41) * 0.838;
+   assert.ok(u < -0.72 || u > 9.28 || v < -42.24 || v > -35.46, String(road.id));
+  });
+ }
 });
 
 test('The contact shading pass cuts the paving sheet over the same openings', () => {

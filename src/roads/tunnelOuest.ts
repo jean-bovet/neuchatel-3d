@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import {tunnelMesh} from './tunnelMesh.ts';
 import type {Geography} from '../data/geography';
@@ -318,3 +319,12 @@ export function tunnelOuest(ground: CameraGround, face: Face) {
  });
  return lining.mesh();
 }
+
+export const passage: Passage = {
+ floor: [34, ouestFloor],
+ opening: [5, ouestOpening],
+ approach: [9, ouestApproach],
+ surface: [0, [1343526363]],
+ draw: [1, tunnelOuest, 550],
+ details: {lid: ouestLid}
+};

@@ -6,6 +6,8 @@ Every agent, including each child session, must follow [the shared workflow](doc
 
 - Track changes in GitHub issues. Find or create the relevant issue before implementation, link milestone commits to it, and update its checklist as work progresses. Keep it open while review or integration is pending. Record verification and remaining work without attaching private materials.
 
+- When a change alters what the viewer shows, post matched before and after views to Jean's review board with `review-board post` rather than showing them only in the conversation, then act on the verdicts it sends back. See [Showing Jean](docs/contributing.md#the-path-of-a-change); `review-board --help` lists the options. Skip this where the command is not installed.
+
 - Start work from a branch of `main`. Keep changes focused and make local milestone commits. Never commit directly to `main`. Merge into `main` only when Jean explicitly asks to land.
 - Obtain Jean's explicit permission before pushing, tagging a release, publishing, deploying or changing DNS. Never push all branches or mirror a repository.
 - Check the author and committer with `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`. Use a repository-local GitHub no-reply email. Keep personal addresses, machine paths and signing details out of public history.

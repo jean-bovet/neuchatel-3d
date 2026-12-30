@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import type {TerrainGrid} from '../data/geography';
@@ -168,3 +169,13 @@ export function sablonsPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  mesh.geometry.computeVertexNormals();
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [15, sablonsFloor],
+ deck: [6, sablonsDeck],
+ grade: [2, sablonsGrade],
+ skip: [1, sablonsPath],
+ cut: [7, 'core', sablonsCut],
+ join: [0, sablonsJoin],
+ draw: [11, sablonsPass, 200]
+};

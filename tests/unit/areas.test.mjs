@@ -19,7 +19,10 @@ test('Places opens on fourteen views, and each has its picture', () => {
  assert.equal(ids.length, 14);
  const known = [...rows.map(row => row.id), ...areas.flatMap(area => area.ids)];
  for (const id of ids) assert.ok(known.includes(id), 'No view named ' + id);
- assert.deepEqual(readdirSync('public/places').sort(), ids.map(id => id + '.webp').sort());
+ // The same fourteen twice: the small pictures of Places, and the large ones of the place pages.
+ const pictures = ids.map(id => id + '.webp').sort();
+ assert.deepEqual(readdirSync('public/places').sort(), [...pictures, 'large'].sort());
+ assert.deepEqual(readdirSync('public/places/large').sort(), pictures);
 });
 
 test('Places has five areas with distinct keys', () => {

@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import {tunnelMesh} from './tunnelMesh.ts';
@@ -187,3 +188,12 @@ export function saarsPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return tunnelMesh('Saars', positions, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [21, saarsFloor],
+ gap: [0, ({id}, i) => i === 1 && (id === 363768362 || id === 743713292)],
+ deck: [5, saarsDeck],
+ portal: [1, ({open, minZ}) => open && minZ >= -770 && minZ <= -710, saarsCut],
+ draw: [17, saarsPass, 200],
+ details: {cycle: (id, x, h) => (id === 363766834 ? saarsCycle(x, h) : h)}
+};
