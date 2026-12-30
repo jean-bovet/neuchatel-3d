@@ -46,14 +46,22 @@ function sharedRoof(k: Kit, panel: Panel) {
   .setIndex(triangles.flat());
  roof.computeVertexNormals();
  k.add(roof, [0, 0, 0], zinc);
- for (const [a, b] of [
-  [frontLeft, frontRight],
-  [frontLeft, ridgeLeft],
-  [frontRight, ridgeRight],
-  [ridgeLeft, rearEdge[rearEdge.length - 1]],
-  [ridgeRight, rearEdge[0]]
- ])
-  k.bar(a, b, 0.033, 0x404946, 4);
+ // Wrap the exposed edge in a deep folded fascia with a visible underside.
+ const fascia = (a: P, b: P) => {
+  const drop = ([x, y, z]: P): P => [x, y - 0.145, z];
+  panel(k, b, a, drop(a), drop(b), 0x465651);
+  const dx = b[0] - a[0],
+   dz = b[2] - a[2];
+  const width = Math.hypot(dx, dz) / 0.13;
+  const inset = ([x, y, z]: P): P => [x + dz / width, y - 0.145, z - dx / width];
+  panel(k, drop(b), drop(a), inset(a), inset(b), 0x414b46);
+  k.bar(a, b, 0.023, 0x485654, 4);
+ };
+ fascia(frontLeft, frontRight);
+ fascia(frontRight, ridgeRight);
+ fascia(ridgeRight, rearEdge[0]);
+ fascia(rearEdge[rearEdge.length - 1], ridgeLeft);
+ fascia(ridgeLeft, frontLeft);
  k.bar(ridgeLeft, ridgeRight, 0.035, 0x48524e);
  k.box([(left + right) / 2, eave - 0.075, front - 0.05], [right - left, 0.15, 0.16], 0x404946);
  // Run each seam along the actual roof faces, including across changes in pitch.
@@ -122,7 +130,7 @@ export function cafeWing(k: Kit, panel: Panel, x0: number, y0: number, z0: numbe
  const ground = (x: number, z: number) => sampleHeight(k.g, x0 + x * c + z * s, z0 - x * s + z * c, true) - y0;
  const roofAt = sharedRoof(k, panel);
  const north = -2.79;
- const plaster = 0xdb9e96;
+ const plaster = 0xd8998c;
  // Follow both verges back to the surveyed returns. The wall is set in from
  // the fascia and the pink stucco continues down to the sloping planting bed.
  const sideWalls = [

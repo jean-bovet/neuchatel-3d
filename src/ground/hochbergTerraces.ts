@@ -465,6 +465,49 @@ function upperIronwork(group: T.Group) {
  curb([41.3177, -7.2265], [44.2, -12.976]);
  curb([44.856, -14.212], [47.2617, -18.4264]);
  curb([49.78, -17.09], [51.65, -16.1], 4.476, 0.15, 0.23);
+ // Close the exposed return below the upper rail at the stair opening.
+ curb([49.78, -17.09], [51.65, -16.1], 2.984, 2.99, 0.27);
+ const stairLeft = [51.65, -16.1],
+  stairRight = [53.18, -15.3];
+ for (const end of [stairLeft, stairRight]) {
+  const pier = new T.BoxGeometry(0.35, 1.13, 0.35);
+  pier.rotateY(-0.48).translate(...point(end, 5.025).toArray());
+  coping.push(pier);
+  const capstone = new T.BoxGeometry(0.4, 0.085, 0.4);
+  capstone.rotateY(-0.48).translate(...point(end, 5.63).toArray());
+  coping.push(capstone);
+ }
+ // A grass-jointed apron meets the top stair at lawn level.
+ const apron = new T.PlaneGeometry(1.52, 0.74, 14, 7);
+ const pos = apron.attributes.position;
+ for (let i = 0; i < pos.count; i++) {
+  const u = pos.getX(i),
+   v = pos.getY(i) + 0.34;
+  pos.setXYZ(i, ...world(52.415 + 0.886 * u - 0.464 * v, -15.7 + 0.464 * u + 0.886 * v, 4.537 - 0.021 * v));
+ }
+ apron.computeVertexNormals();
+ const stone = new T.MeshStandardMaterial({color: 0xc5b69a, roughness: 0.92, side: T.DoubleSide});
+ stone.onBeforeCompile = shader => {
+  shader.vertexShader =
+   'varying vec2 vApron;\n' +
+   shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvApron=uv;');
+  shader.fragmentShader =
+   groundCover +
+   'varying vec2 vApron;\n' +
+   shader.fragmentShader.replace(
+    '#include <color_fragment>',
+    `#include <color_fragment>
+   vec2 p=vApron*vec2(1.52,.74);
+   float ragged=clumps(p*16.);
+   float growth=smoothstep(.32,.72,p.y+(ragged-.5)*.19);
+   vec3 stoneColor=diffuseColor.rgb*(.91+.17*clumps(p*12.));
+   diffuseColor.rgb=mix(stoneColor,turf(vec3(.13,.22,.061),p,length(fwidth(p)),.2),growth);`
+   );
+ };
+ const entrance = new T.Mesh(apron, stone);
+ entrance.name = 'Grass-jointed upper stair landing';
+ entrance.receiveShadow = true;
+ group.add(entrance);
  const cap = mergeGeometries(coping, false);
  if (cap) {
   const m = new T.Mesh(cap, new T.MeshStandardMaterial({color: 0xb8ab91, roughness: 0.92}));

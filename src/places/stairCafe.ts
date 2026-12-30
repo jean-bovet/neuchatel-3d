@@ -8,7 +8,7 @@ import {cafeHeight, cafeMotion, cafeOutline, cafeTables} from './stairCafeLayout
 import type {cafeWing} from './stairCafeWing';
 
 const iron = 0x242927;
-const plaster = 0xdb9e96;
+const plaster = 0xd8998c;
 const sill = 0x96918a;
 const linen = 0xe9e5d8;
 const brass = 0x9f8b64;
@@ -192,6 +192,8 @@ function frontage(k: Kit, night: {value: number}, wing: typeof cafeWing) {
   // The low sign wall turns back with the balcony edge beside the adjoining roof.
   k.at([3.13, 0, 0.115], -1.05, () => {
    k.box([0.86, 0.695, -0.035], [1.74, 1.39, 0.45], plaster);
+   // The low wall extends into its foundation at the sloping deck.
+   k.box([0.86, -0.21, -0.035], [1.74, 0.42, 0.45], plaster);
    k.box([0.86, 1.418, -0.035], [1.79, 0.078, 0.51], sill);
    k.box([0.84, 1.115, 0.2], [1.64, 0.038, 0.035], 0x594441);
    k.box([0.19, 0.815, 0.198], [0.14, 0.37, 0.086], 0x685040);
@@ -284,6 +286,27 @@ function parasol(k: Kit, x: number, z: number, radius: number, y = cafeHeight(z)
  });
 }
 
+function closedParasol(k: Kit, x: number, z: number, y = cafeHeight(z)) {
+ k.at([x, y, z], 0, () => {
+  k.post([0, 0.048, 0], 0.15, 0.15, 0.096, iron, 10);
+  k.post([0, 1.06, 0], 0.023, 0.023, 2.12, 0x74695b, 8);
+  const profile = [
+   [0.035, 0.65],
+   [0.13, 0.83],
+   [0.115, 1.04],
+   [0.074, 1.46],
+   [0.037, 1.9],
+   [0.012, 2.05]
+  ];
+  const cloth = new T.LatheGeometry(
+   profile.map(([r, h]) => new T.Vector2(r, h)),
+   12
+  );
+  k.add(cloth, [0, 0, 0], linen);
+  k.post([0, 1.08, 0], 0.114, 0.114, 0.05, 0x968e80, 12);
+ });
+}
+
 function furniture(k: Kit) {
  for (const [x, z, yaw] of cafeTables)
   k.at([x, cafeHeight(z), z], yaw, () => {
@@ -315,6 +338,12 @@ function furniture(k: Kit) {
    }
   });
  parasol(k, -127.02, -147.36, 1.49);
+ parasol(k, -125.88, -152.05, 1.12);
+ closedParasol(k, -124.32, -150.35);
+ closedParasol(k, -127.73, -148.18);
+ const upperParasol = terraceHeight(-120.95, -172.96);
+ if (upperParasol !== undefined) closedParasol(k, -120.95, -172.96, upperParasol);
+
  // The opposite lawn terrace has smaller ivory parasols over the existing seating.
  for (const [x, z] of [
   [-126.12, -166.97],
@@ -337,7 +366,13 @@ function streetEdge(k: Kit) {
   const n = Math.ceil(width / 0.71);
   const corner = (t: number, inward: number): P => {
    const b = z + dz * t + (dx * inward) / width;
-   return [x + dx * t - (dz * inward) / width, cafeHeight(b) + 0.008, b];
+   const a = x + dx * t - (dz * inward) / width;
+   const deck = cafeHeight(b);
+   // Blend the outer sett row into the sidewalk while seating the inner
+   // course on the café deck to avoid a second projecting lip.
+   const paved = sampleHeight(k.g, a, b, true);
+   const level = T.MathUtils.lerp(T.MathUtils.clamp(paved, deck - 0.1, deck + 0.04), deck, inward / 0.29);
+   return [a, level + 0.014, b];
   };
   for (let j = 0; j < n; j++) {
    const first = (j + 0.009) / n,

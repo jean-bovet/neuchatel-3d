@@ -706,7 +706,9 @@ export function dressHouses(data: District, night: {value: number}) {
    solid.add(new V(x + 0.93 * nx, y + 0.12, z + 0.93 * nz), new V(0.06, 0.89, 0.065), wood, angle);
    solid.add(new V(x + 0.93 * nx, y - 0.36, z + 0.93 * nz), new V(1.16, 0.1, 0.29), stone, angle);
    const pitch = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.15, angle, 0, 'YXZ'));
-   solid.add(new V(x, y + 0.77, z), new V(1.5, 0.145, 2.22), 0x744533, pitch);
+   const cafeAnnex =
+    house.id === 'ID_1E977585-5B16-4725-BCD0-63404166CAC8' && Math.hypot(x + 114.402, z + 144.759) < 0.4;
+   solid.add(new V(x, y + 0.77, z), new V(1.5, cafeAnnex ? 0.18 : 0.145, 2.22), cafeAnnex ? 0x596664 : 0x744533, pitch);
   }
  }
  const group = new THREE.Group(),

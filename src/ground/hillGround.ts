@@ -159,7 +159,11 @@ export function hillGround(
     vec2 street=min(vHill.xz-vec2(-175.,-184.),vec2(-125.,-144.)-vHill.xz);
     float fan=smoothstep(0.,3.,min(street.x,street.y));
     if(pavement&&road&&id>=50.&&fan>0.){
-     diffuseColor.rgb=mix(diffuseColor.rgb,hochbergSetts(p),fan);
+     vec3 setts=hochbergSetts(p);
+     float cafeEdge=1.-smoothstep(1.2,5.4,distance(vHill.xz,vec2(-129.,-150.5)));
+     // Muted warm granite matches the apron at the terrace entrance.
+     setts=mix(setts,setts*vec3(.91,.94,.95),cafeEdge*.72);
+     diffuseColor.rgb=mix(diffuseColor.rgb,setts,fan);
      // Recessed iron drain in the setts near the foot of the bend.
      vec2 drain=mat2(.529,.849,-.849,.529)*(vHill.xz-vec2(-131.92,-164.98));
      vec2 q=abs(drain);

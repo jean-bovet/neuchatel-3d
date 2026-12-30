@@ -9,7 +9,33 @@ const spots = cafeTables.slice(0, 2).flatMap(([x, z, yaw]) =>
   return [x + dx, z + dz, yaw + (side > 0 ? Math.PI : 0), cafeHeight(z + dz) + 0.48];
  })
 );
-spots.push([-124, -149.1, -1.2, 0], [-125.5, -150.1, 0.3, 0]);
+// Staff start and finish each service round inside the doorway.
+const staffPath: Point[] = [
+ [-123.13, -148.32],
+ [-123.65, -148.33],
+ [-123.98, -149.15],
+ [-124.55, -149.29]
+];
+function serve(member: number, time: number, actor: Parameters<typeof cafeStep>[2]) {
+ const onDuty = member >= 6 === (Math.floor(time / 300) % 2 === 1);
+ const cycle = (time + ((member % 6) - 4) * 24) % 58;
+ if (!onDuty || cycle >= 12) return false;
+ const step = Math.max(0, Math.min(3, cycle < 4.5 ? cycle / 1.5 : (12 - cycle) / 1.5));
+ const leg = Math.min(2, Math.floor(step));
+ const t = step - leg;
+ const [x, z] = staffPath[leg],
+  [u, v] = staffPath[leg + 1];
+ actor.point.set(x + (u - x) * t, 0, z + (v - z) * t);
+ actor.heading
+  .set(u - x, 0, v - z)
+  .normalize()
+  .multiplyScalar(cycle > 7.5 ? -1 : 1);
+ actor.blend = step === 3 ? 1 : 0;
+ actor.seat = 0;
+ actor.travel = cycle * 0.92;
+ actor.pace = 0.92;
+ return step > 0.55;
+}
 
 const street: Point = [-132.5, -151.6];
 const threshold: Point = [-128.85, -150.31];
@@ -19,11 +45,8 @@ const routes: Point[][] = [
  [street, threshold, north, [-125.79, -152.5], [-125.72, -153.34]],
  [street, threshold, north, [-124.81, -152.37], [-124.26, -153.34]],
  [street, threshold, middle, [-125.48, -149.25]],
- [street, threshold, middle, [-125.46, -148.04], [-125.37, -147.65]],
- [street, threshold, middle, [-125.04, -149.7]],
- [street, threshold, middle]
+ [street, threshold, middle, [-125.46, -148.04], [-125.37, -147.65]]
 ];
-for (let i = 4; i < routes.length; i++) routes[i].push([spots[i][0], spots[i][1]]);
 
 const lengths = routes.map(route => {
  let total = 0;
@@ -41,6 +64,7 @@ export function cafeStep(
  actor: {point: Vector3; heading: Vector3; blend: number; seat: number; travel: number; pace: number}
 ) {
  const index = member % 6;
+ if (index >= spots.length) return serve(member, time, actor);
  const route = routes[index],
   length = lengths[index],
   distance = length[length.length - 1];

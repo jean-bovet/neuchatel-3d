@@ -334,8 +334,9 @@ export function loadBuildings(
    // Continue the café's zinc finish over the attached low survey pitches.
    if (roof && building.id === 'ID_1E977585-5B16-4725-BCD0-63404166CAC8' && range.vertexCount === 435)
     for (const [offset, count] of [
-     [309, 30],
-     [366, 18]
+     [309, 36],
+     [357, 27],
+     [402, 12]
     ])
      seed.fill(-10, range.firstVertex + offset, range.firstVertex + offset + count);
    // The Beaux-Arts garden row has pale standing-seam and weathered metal roofs.

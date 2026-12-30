@@ -157,6 +157,18 @@ function construction(data: Hill, fitted: Map<number, StairSection[]>, lanterns:
  for (const f of data.flights) {
   const rows = fitted.get(f.id);
   if (rows) {
+   if (f.id === 27358278) {
+    const [a, b] = rows;
+    const top = treadLevel(a, b);
+    const towardStreet = a.rampart.clone().sub(b.rampart).setY(0).normalize();
+    const left = a.rampart.clone().setY(top);
+    const right = a.houses.clone().setY(top);
+    const approach = (p: THREE.Vector3) => {
+     const q = p.clone().addScaledVector(towardStreet, 0.43);
+     return q.setY(THREE.MathUtils.clamp(sampleGrid(data, q.x, q.z), top - 0.12, top + 0.045) + 0.012);
+    };
+    block(approach(left), approach(right), right, left, 0.11, wornTread, rock);
+   }
    for (let i = 0; i < rows.length - 1; i++) {
     const a = rows[i],
      b = rows[i + 1];
