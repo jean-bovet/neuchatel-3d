@@ -19,6 +19,9 @@ import {short, shots} from './film-shots.mjs';
 //   node scripts/record-flight.mjs --reel --out ~/Movies/neuchatel-reel.mp4
 //   node scripts/record-flight.mjs --watch
 //
+// A still of a place is drawn at the hour the viewer gives that place, or at
+// --hour when it is given.
+//
 // --watch opens a browser window and plays the flight over and over at its
 // real speed, to judge the route before recording. Close the window to stop.
 //
@@ -359,8 +362,17 @@ try {
     async ({progress, card, intro, name, label, type, settle, regional, step, hour, quality, place, view}) => {
      const pause = ms => new Promise(done => setTimeout(done, ms));
      if (place) {
-      // Let the viewer fly to its own view of the place and come to rest.
-      neuchatel.goTo(place);
+      // Open the place by its address, as a visitor does: the viewer sets the
+      // place's own hour, flies to its view and comes to rest.
+      const known = [...document.querySelector('#landmark').options].map(o => o.value).filter(Boolean);
+      if (!known.includes(place)) throw new Error(`No place "${place}". Choose one of: ${known.join(', ')}`);
+      location.hash = place;
+      await pause(80);
+      if (hour !== undefined) {
+       const time = document.querySelector('#time');
+       time.value = String(hour);
+       time.dispatchEvent(new Event('input', {bubbles: true}));
+      }
       for (let i = 0; i < 40; i++) {
        flight.draw(100);
        await pause(80);
