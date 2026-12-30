@@ -169,6 +169,34 @@ const server = await createServer({
 after(() => server.close());
 const {CameraGround, tunnelFloor} = await server.ssrLoadModule('/src/ground/cameraGround.ts');
 const {RoofMap} = await server.ssrLoadModule('/src/ground/roofMap.ts');
+
+test('Trésor shop heads round off north of the clear rectangular passage', async () => {
+ const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
+ const {tresor} = await server.ssrLoadModule('/src/places/marketLanes.ts');
+ const kit = new Kit({});
+ kit.height = ground;
+ tresor(kit);
+ const fronts = ['solid', 'pane', 'glass'].map(
+  key => new Mesh(kit.batches[key].build(), new MeshBasicMaterial({side: DoubleSide}))
+ );
+ // Look straight into the frontage from the street, measuring north from the south corner.
+ const length = Math.hypot(2.49, 19.33);
+ const at = (u, y, depth) => [
+  3.68 + (19.33 * depth - 2.49 * u) / length,
+  y,
+  -108.57 - (19.33 * u + 2.49 * depth) / length
+ ];
+ for (const u of [1, 1.8, 2.65]) assert.ok(!hit(at(u, 9.05, 1), at(u, 9.05, -0.1), ...fronts));
+ for (const j of [1, 2, 3]) {
+  const u = ((j + 0.5) * length) / 7;
+  const [x, , z] = at(u, 0, 0);
+  const y = ground(x, z) + 0.32 + 3;
+  const glazed = offset => !!hit(at(u + offset, y, 1.6), at(u + offset, y, 0.48), ...fronts);
+  assert.ok(glazed(0));
+  for (const side of [-1, 1]) assert.equal(glazed(side), j === 3);
+ }
+});
+
 const city = new CameraGround();
 {
  const {columns, rows, minX, minZ, heights} = grid,

@@ -164,7 +164,7 @@
    "share.jpg": 260000,
    "sitemap.xml": 33200,
    "whats-new.html": 4220,
-   "whats-new.json": 40600,
+   "whats-new.json": 41400,
    "(total)": 112000000
   },
   "gzip": {
@@ -517,7 +517,7 @@
    "panorama": {
     "drawCalls": 600,
     "triangles": 6500000,
-    "geometries": 285,
+    "geometries": 270,
     "textures": 70,
     "programs": 98,
     "geometryBytes": 224000000,
@@ -526,7 +526,7 @@
    "pury": {
     "drawCalls": 380,
     "triangles": 6000000,
-    "geometries": 335,
+    "geometries": 310,
     "textures": 70,
     "programs": 98,
     "geometryBytes": 245000000,

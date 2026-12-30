@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {type Kit, cream, iron, oak} from './shared/kit';
+import {type Kit, iron, oak} from './shared/kit';
 import {front} from './shared/craft';
 
 const linen = 0xffefd0,
@@ -17,6 +17,14 @@ function table(k: Kit, x: number, y: number, z: number, colour: number) {
  }
 }
 
+function shade(k: Kit, colour: number) {
+ k.post([0, 1.4, 0], 0.053, 0.043, 2.8, oak, 7);
+ k.post([0, 2.52, 0], 1.96, 0.14, 0.64, colour, 10);
+ k.post([0, 2.13, 0], 1.96, 1.96, 0.15, colour, 10);
+ k.post([0, 2.05, 0], 0.17, 0.12, 0.19, linen, 8, 'lamp');
+ for (const z of [-0.84, 0.84]) table(k, 0, 0, z, green);
+}
+
 // A low timber platform beside the western footpath. The water side
 // remains open for through traffic between the first two piers.
 function terrace(k: Kit) {
@@ -27,14 +35,7 @@ function terrace(k: Kit) {
   for (let j = 0; j < 8; j++)
    k.add(new T.IcosahedronGeometry(0.31, 0), [s * 7, 2.94, j * 0.39 - 1.56], j % 2 ? 0x638044 : 0x45603a);
  }
- for (let i = -1; i <= 1; i++) {
-  const x = i * 4.4;
-  k.post([x, 3.72, -0.26], 0.053, 0.043, 2.87, oak, 7);
-  k.post([x, 4.84, -0.26], 1.96, 0.14, 0.64, i ? linen : coral, 10);
-  k.post([x, 4.45, -0.26], 1.96, 1.96, 0.15, i ? coral : linen, 10);
-  k.post([x, 4.37, -0.26], 0.17, 0.12, 0.19, linen, 8, 'lamp');
-  for (const z of [-1.06, 0.62]) table(k, x, 2.315, z, green);
- }
+ for (const x of [-4.4, 0, 4.4]) k.at([x, 2.315, -0.2], 0, () => shade(k, iron));
 }
 
 // Wrap the ticket pavilion with a boardwalk on piles. Leave a continuous
@@ -55,24 +56,24 @@ function pavilion(k: Kit) {
   for (const x of [0, length]) k.box([x, h, 2.16], [0.07, 0.072, 3.8], iron);
  }
  for (const x of [0, length]) k.post([x, 2.39, 0.26], 0.049, 0.049, 1.02, iron, 6);
- for (const x of [4.6, 7.45, 12.15, 15]) {
-  table(k, x, 1.915, 1.35, coral);
-  k.post([x, 4.28, 1.94], 0.155, 0.13, 0.24, linen, 8, 'lamp');
- }
- // Canvas bays leave the middle open at the ticket windows.
- for (const x of [6, 13.6]) {
-  for (let j = -5; j <= 5; j++) {
-   const c = j % 2 ? green : linen;
-   k.add(new T.BoxGeometry(0.54, 0.092, 1.82).rotateX(0.24), [x + j * 0.538, 4.47, 1.68], c);
-   k.box([x + j * 0.538, 4.15, 2.55], [0.54, 0.24, 0.075], c);
-  }
-  for (const s of [-1, 1]) k.bar([x + s * 2.89, 3.66, 0.37], [x + s * 2.89, 4.19, 2.5], 0.046, green);
- }
+ for (const x of [4.6, 7.45, 12.15, 15]) table(k, x, 1.915, 1.35, coral);
 }
 
 export function portQuay(k: Kit) {
- front(k, [340.1, -44], [312.6, -25], () => k.at([20.4, 0, -4.04], 0, () => terrace(k)));
+ front(k, [340.1, -44], [312.6, -25], () => {
+  k.at([17.6, 0, -3.6], 0, () => terrace(k));
+  k.at([3.1, 1.86, -2.5], 0, () => shade(k, iron));
+ });
  front(k, [359.2, -56.9], [347.7, -49.3], () => k.at([-2.9, 0, 0], 0, () => pavilion(k)));
+ // Estimated summer layout beside the ticket office, short of the third ramp.
+ front(k, [361.3, -67.4], [364.7, -62.1], () => {
+  k.box([3.1, 1.59, 2.6], [7.8, 0.58, 5.2], oak);
+  for (const x of [1, 5.1]) {
+   k.at([x, 1.88, 3.55], 0, () => shade(k, 0xfffdf7));
+   k.box([x, 2.24, 1.33], [1.38, 0.72, 0.7], oak);
+   for (const d of [-0.36, 0.36]) k.add(new T.IcosahedronGeometry(0.48, 1), [x + d, 2.86, 1.33], 0x45603a, 'leaves');
+  }
+ });
  // Footway and service-road ends in the local OSM extract. Grade each
  // approach from the surveyed inland end down to the boarding sill.
  for (const [a, b] of [

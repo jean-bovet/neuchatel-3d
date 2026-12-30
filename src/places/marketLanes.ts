@@ -12,7 +12,8 @@ function shops(k: Kit, walls: number[][], offset: number, coqLane = false) {
  for (const [i, wall] of walls.entries()) {
   // A sixth value is the measured head of a passage in the first bay, the
   // seventh its near jamb in metres: the survey leaves that bay open.
-  const [a, b, c, d, top, head, jamb] = wall,
+  // The last value counts round shop bays immediately beyond the passage.
+  const [a, b, c, d, top, head, jamb, arches = 0] = wall,
    style = (i + offset) % 5,
    wood = trim[style];
   sidewalk(k, wall, 1.16, 0.32, 0xb2a797);
@@ -44,10 +45,11 @@ function shops(k: Kit, walls: number[][], offset: number, coqLane = false) {
      if (f === floors - 1) k.box([x, h + 1.16, 0.53], [1.62, 0.136, 0.43], cream);
     }
     if (head && !j) continue;
-    const door = j === (style % 2 ? 0 : n - 1),
-     width = door ? Math.min(1.68, w - 0.31) : w - 0.34;
+    const round = j > 0 && j <= arches,
+     door = j === (style % 2 ? 0 : n - 1),
+     width = door ? Math.min(1.68, w - 0.31) : w - (round ? 0.68 : 0.34);
     k.box([x, y + 1.37, 0.36], [w, 4.19, 0.21], stone);
-    if (style === 2 || style === 4) {
+    if (round || style === 2 || style === 4) {
      k.arch(x, y - 0.05, 0.49, width, 3.24, false, door ? oak : glass);
     } else {
      k.box([x, y + 1.57, 0.49], [width + 0.09, 3.23, 0.2], wood);
@@ -81,7 +83,7 @@ function shops(k: Kit, walls: number[][], offset: number, coqLane = false) {
       }
      });
     }
-    if (!door && (style === 0 || style === 3)) {
+    if (!round && !door && (style === 0 || style === 3)) {
      k.add(new T.BoxGeometry(w - 0.08, 0.08, 1.07).rotateX(0.32), [x, y + 3.1, 1.04], wood);
      k.box([x, y + 2.85, 1.53], [w - 0.08, 0.21, 0.08], wood);
      for (let r = -2; r <= 2; r++) k.box([x + (r * w) / 5, y + 2.76, 1.578], [w * 0.17, 0.043, 0.013], cream);
@@ -156,7 +158,8 @@ export function tresor(k: Kit) {
    [11.58, -91.85, 10.88, -99.91, 20.59],
    [10.84, -76.34, 11.94, -87.85, 21.02],
    [9.6, -62.94, 10.39, -71.57, 24.09],
-   [1.19, -127.9, 3.68, -108.57, 17.62, 9.144, 0.83],
+   // Corbets: estimated pair of round shops and broad piers north of the surveyed bay.
+   [1.19, -127.9, 3.68, -108.57, 17.62, 9.144, 0.83, 2],
    [3.68, -108.57, 5.11, -96.2, 17.78]
   ],
   1
