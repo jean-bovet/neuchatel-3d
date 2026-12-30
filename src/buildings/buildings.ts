@@ -457,14 +457,18 @@ export function loadBuildings(
   geometry[key] = g;
   const city = new THREE.BufferGeometry();
   for (const [name, attribute] of Object.entries(g.attributes)) city.setAttribute(name, attribute);
-  city.setIndex(
-   cityIndices(
-    position,
-    landmarkData.landmarks.map(l => l.meshes[key]),
-    ground,
-    !roof
-   )
-  );
+  const excluded = landmarkData.landmarks.map(landmark => landmark.meshes[key]);
+  const cafeFaces: MeshRange[] = [];
+  const survey = data.buildings.find(building => building.id === 'ID_1E977585-5B16-4725-BCD0-63404166CAC8');
+  // The café takes ownership of these faces in the bundled survey mesh. Keep
+  // them visible until the replacement has loaded.
+  if (roof && survey?.meshes.roofs.vertexCount === 435) {
+   const first = survey.meshes.roofs.firstVertex;
+   cafeFaces.push({firstVertex: first + 273, vertexCount: 36}, {firstVertex: first + 396, vertexCount: 6});
+  }
+  if (!roof && survey?.meshes.walls.vertexCount === 753)
+   cafeFaces.push({firstVertex: survey.meshes.walls.firstVertex + 18, vertexCount: 3});
+  city.setIndex(cityIndices(position, [...excluded, ...cafeFaces], ground, !roof));
   const mesh = new THREE.Mesh(city, createCityMaterial(roof, buildingNight));
   mesh.name = `city-${key}`;
   if (!roof) {
@@ -477,6 +481,17 @@ export function loadBuildings(
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);
+  if (cafeFaces.length) {
+   const fallback = new THREE.BufferGeometry();
+   for (const [name, attribute] of Object.entries(g.attributes)) fallback.setAttribute(name, attribute);
+   fallback.setIndex(
+    cafeFaces.flatMap(({firstVertex, vertexCount}) => Array.from({length: vertexCount}, (_, i) => firstVertex + i))
+   );
+   const annex = new THREE.Mesh(fallback, mesh.material);
+   annex.name = 'Survey café shell';
+   annex.castShadow = annex.receiveShadow = true;
+   group.add(annex);
+  }
  }
  const landmarks = performance.now();
  performance.measure('city-shells', {start, end: landmarks});

@@ -417,16 +417,6 @@ export async function stairCafe(g: Geography, night: {value: number}, pool: Plac
  const kit = new Kit(g);
  const [{cafeStep}, {cafeWing}] = await Promise.all([import('./cafeVisits'), import('./stairCafeWing')]);
  frontage(kit, night, cafeWing);
- // Fit small clay ridge rolls and a drip edge to the adjacent measured roof.
- for (let i = 0; i < 11; i++)
-  kit.bar(
-   [-120.4 + i * 0.267, 41.525, -148.77 + i * 0.268],
-   [-120.4 + (i + 1) * 0.267, 41.525, -148.77 + (i + 1) * 0.268],
-   0.051,
-   i % 3 ? 0x755646 : 0x806454,
-   8
-  );
- kit.bar([-122.9, 40.94, -148.53], [-119.3, 40.94, -144.9], 0.034, 0x524b41);
  cafeMotion.step = cafeStep;
  furniture(kit);
  rails(kit);

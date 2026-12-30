@@ -3751,8 +3751,12 @@ Two groups of four café guests and two servers exchange every five minutes
 of Live activity, using routes from Rue de la Collégiale. The terrace has
 seven tables and iron rails fitted to the marked edges. A single standing seam
 roof spans the café frontage and connecting wing.
-Its rear slope extends to the rendered swissBUILDINGS3D shell
-(`ID_1E977585-5B16-4725-BCD0-63404166CAC8`). The shared fascia, stucco returns,
+Its rear slope replaces fourteen low roof triangles and one projecting wall
+triangle of the swissBUILDINGS3D shell
+(`ID_1E977585-5B16-4725-BCD0-63404166CAC8`) and uses the surveyed boundary
+vertices at the remaining clay roofs. The original triangles remain visible until
+the café loads. The generated windows at the buried party walls are omitted.
+The shared fascia, stucco returns,
 and dressed corners are interpretations of the annotated views. The wing's
 masonry base follows the Swiss elevation model. The dense shrubs
 around its stair-side wall are illustrative. The lower slope

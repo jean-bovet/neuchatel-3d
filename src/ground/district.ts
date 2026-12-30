@@ -645,8 +645,8 @@ export function dressHouses(data: District, night: {value: number}) {
    for (const p of chart.windows) {
     const tint = random() > 0.55 ? 0x435865 : 0x293c46;
     const pane = random() > 0.63 ? lit : windows;
-    // This opening now sits inside the café's south party wall.
-    if (p[0] === -121.351 && p[2] === -147.658) continue;
+    // The café's party walls cover these generated bays on the old shell.
+    if ((p[0] === -121.351 && p[2] === -147.658) || (p[0] === -117.624 && p[2] === -152.443)) continue;
     part(p, 0, 0.88, 0.036, 1.26, 1.89, 0.06, 0x554733);
     part(p, 0, 0.88, 0.077, 1.05, 1.72, 0.04, tint, pane);
     part(p, 0, -0.045, 0.196, 1.54, 0.102, 0.415, stone);

@@ -385,6 +385,7 @@ export async function createPlaces(
    cafe = import('./stairCafe')
     .then(async ({stairCafe}) => {
      buildings.add(await stairCafe(g, night, pool));
+     for (const mesh of buildings.getObjectsByProperty('name', 'Survey café shell')) mesh.removeFromParent();
      refresh();
     })
     .catch(console.warn);

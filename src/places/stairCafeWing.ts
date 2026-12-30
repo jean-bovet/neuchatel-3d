@@ -7,54 +7,58 @@ import {type Kit, type P} from './shared/kit';
 
 type Panel = (k: Kit, a: P, b: P, c: P, d: P, color: number) => void;
 
-// The roof spans the café and the stair-side wing in one piece. The skewed
-// back edge laps the surveyed clay roof, following its footprint at the join.
+// This edge follows the exposed boundary of the replaced survey roof faces.
+// Points are in café coordinates, with heights relative to the entrance.
 const left = -2.99;
 const right = 3.44;
 const front = 0.36;
 const ridge = -0.96;
-const back = [
- [right, -2.78],
- [0.17, -2.78],
- [-1.03, -3.31],
- [left, -5.78]
-] as const;
+const rearEdge: P[] = [
+ [5.2416, 2.4347, -4.2767],
+ [4.6954, 2.7937, -5.5155],
+ [4.105, 3.0196, -5.9796],
+ [3.5333, 2.7937, -6.4308],
+ [2.4964, 2.5076, -6.6037],
+ [-0.3228, 2.5076, -8.8252],
+ [-2.249, 2.2597, -6.7525],
+ [-3.1687, 2.1536, -5.9383]
+];
 const zinc = 0x575f5b;
 const eave = 2.48;
-const peak = 3.04;
+const peak = 3.26;
 const roofHeight = (z: number) => peak - Math.abs(z - ridge) * (z >= ridge ? (peak - eave) / (front - ridge) : 0.205);
 
 function sharedRoof(k: Kit, panel: Panel) {
  const roofPoint = (x: number, z: number, lift = 0): P => [x, roofHeight(z) + lift, z];
- panel(k, roofPoint(left, front), roofPoint(right, front), roofPoint(right, ridge), roofPoint(left, ridge), zinc);
- const rearPlan = [[left, ridge], [right, ridge], ...back];
- const rear = new T.ShapeGeometry(new T.Shape(rearPlan.map(([x, z]) => new T.Vector2(x, -z))));
- const positions = rear.attributes.position;
- for (let i = 0; i < positions.count; i++) {
-  const z = -positions.getY(i);
-  positions.setXYZ(i, ...roofPoint(positions.getX(i), z));
- }
- rear.computeVertexNormals();
- k.add(rear, [0, 0, 0], zinc);
+ const frontLeft = roofPoint(left, front);
+ const frontRight = roofPoint(right, front);
+ const ridgeLeft = roofPoint(left, ridge);
+ const ridgeRight = roofPoint(right, ridge);
+ panel(k, frontLeft, frontRight, ridgeRight, ridgeLeft, zinc);
 
- const edge: Array<readonly [number, number]> = [[left, front], [right, front], [right, ridge], ...back, [left, ridge]];
- for (let i = 0; i < edge.length; i++) {
-  const [x, z] = edge[i];
-  const [nextX, nextZ] = edge[(i + 1) % edge.length];
-  k.bar(roofPoint(x, z), roofPoint(nextX, nextZ), 0.033, 0x404946, 4);
- }
- k.bar(roofPoint(left, ridge), roofPoint(right, ridge), 0.035, 0x48524e);
+ // One rear surface replaces the overlapping survey facets. Its outer edge
+ // shares their original boundary vertices where it meets the older roofs.
+ const rear = [ridgeLeft, ridgeRight, ...rearEdge];
+ const outline = rear.map(([x, , z]) => new T.Vector2(x, -z));
+ const triangles = T.ShapeUtils.triangulateShape(outline, []);
+ const roof = new T.BufferGeometry()
+  .setAttribute('position', new T.Float32BufferAttribute(rear.flat(), 3))
+  .setIndex(triangles.flat());
+ roof.computeVertexNormals();
+ k.add(roof, [0, 0, 0], zinc);
+ for (const [a, b] of [
+  [frontLeft, frontRight],
+  [frontLeft, ridgeLeft],
+  [frontRight, ridgeRight],
+  [ridgeLeft, rearEdge[rearEdge.length - 1]],
+  [ridgeRight, rearEdge[0]]
+ ])
+  k.bar(a, b, 0.033, 0x404946, 4);
+ k.bar(ridgeLeft, ridgeRight, 0.035, 0x48524e);
  k.box([(left + right) / 2, eave - 0.075, front - 0.05], [right - left, 0.15, 0.16], 0x404946);
- for (let x = left + 0.24; x < right - 0.1; x += 0.32) {
-  const end =
-   x >= back[1][0]
-    ? back[0][1]
-    : x >= back[2][0]
-      ? T.MathUtils.mapLinear(x, back[2][0], back[1][0], back[2][1], back[1][1])
-      : T.MathUtils.mapLinear(x, back[3][0], back[2][0], back[3][1], back[2][1]);
+ for (let x = left + 0.24; x < right - 0.1; x += 0.32)
   k.bar(roofPoint(x, front, 0.015), roofPoint(x, ridge, 0.015), 0.008, 0x424d49, 4);
-  k.bar(roofPoint(x, ridge, 0.015), roofPoint(x, end, 0.015), 0.008, 0x424d49, 4);
- }
+
  const skylightZ = -0.29;
  const skylight = new T.Group();
  for (const [width, height, depth, y, color] of [
@@ -70,26 +74,51 @@ function sharedRoof(k: Kit, panel: Panel) {
  }
  skylight.rotation.x = Math.atan((peak - eave) / (front - ridge));
  k.attach(skylight, roofPoint(-1.54, skylightZ, 0.058));
+
+ // The wall heads follow the same triangulated surface as the zinc.
+ const weights = new T.Vector2();
+ const point = new T.Vector2();
+ return (x: number, z: number) => {
+  if (z >= ridge) return roofHeight(z);
+  point.set(x, -z);
+  for (const [a, b, c] of triangles) {
+   const u = outline[a],
+    v = outline[b],
+    w = outline[c];
+   const det = (v.y - w.y) * (u.x - w.x) + (w.x - v.x) * (u.y - w.y);
+   weights.set(
+    ((v.y - w.y) * (point.x - w.x) + (w.x - v.x) * (point.y - w.y)) / det,
+    ((w.y - u.y) * (point.x - w.x) + (u.x - w.x) * (point.y - w.y)) / det
+   );
+   const last = 1 - weights.x - weights.y;
+   if (Math.min(weights.x, weights.y, last) >= -0.0001)
+    return rear[a][1] * weights.x + rear[b][1] * weights.y + rear[c][1] * last;
+  }
+  return roofHeight(z);
+ };
 }
 
 export function cafeWing(k: Kit, panel: Panel, x0: number, y0: number, z0: number, yaw: number) {
  const c = Math.cos(yaw),
   s = Math.sin(yaw);
  const ground = (x: number, z: number) => sampleHeight(k.g, x0 + x * c + z * s, z0 - x * s + z * c, true) - y0;
- sharedRoof(k, panel);
+ const roofAt = sharedRoof(k, panel);
  const north = -2.79;
  // Enclose the entire wing down to the terrain. Above the stone base the
  // stucco returns around both ends and meets the fascia without a gap.
- const plaster = 0xdba69b;
+ const plaster = 0xdb9e96;
+ const stairVerge = (z: number) =>
+  z >= ridge ? roofHeight(z) : T.MathUtils.mapLinear(z, ridge, -5.9383, peak, 2.1536);
  const wall: Array<readonly [number, number]> = [
   [3.16, 0.075],
   [3.16, ridge],
-  ...back.slice(0, -1),
-  [north, -5.60],
+  [3.92, -2.6],
+  [north, -5.6],
   [north, ridge],
   [north, 0.075]
  ];
  for (let i = 1; i < wall.length; i++) {
+  if (i === 3) continue; // The adjoining survey shell closes this rear span.
   const [ax, az] = wall[i - 1];
   const [bx, bz] = wall[i];
   const steps = Math.ceil(Math.hypot(ax - bx, az - bz) / 0.4);
@@ -100,13 +129,13 @@ export function cafeWing(k: Kit, panel: Panel, x0: number, y0: number, z0: numbe
    const v = T.MathUtils.lerp(az, bz, (j + 1) / steps);
    const base = 0.14;
    panel(k, [x, ground(x, z) - 0.23, z], [u, ground(u, v) - 0.23, v], [u, base, v], [x, base, z], 0xa59078);
-   panel(k, [x, base, z], [u, base, v], [u, roofHeight(v) - 0.045, v], [x, roofHeight(z) - 0.045, z], plaster);
+   panel(k, [x, base, z], [u, base, v], [u, roofAt(u, v) - 0.045, v], [x, roofAt(x, z) - 0.045, z], plaster);
   }
  }
  // Carry the façade courses around the stair-side corner.
- k.bar([north - 0.015, 0.15, 0.075], [north - 0.015, 0.15, -5.68], 0.046, 0xa59078, 4);
+ k.bar([north - 0.015, 0.15, 0.075], [north - 0.015, 0.15, -5.6], 0.046, 0xa59078, 4);
  k.bar([north - 0.025, roofHeight(0.075) - 0.12, 0.075], [north - 0.025, peak - 0.12, ridge], 0.029, 0x5a554b, 4);
- k.bar([north - 0.025, peak - 0.12, ridge], [north - 0.025, roofHeight(-5.68) - 0.12, -5.68], 0.029, 0x5a554b, 4);
+ k.bar([north - 0.025, peak - 0.12, ridge], [north - 0.025, stairVerge(-5.6) - 0.12, -5.6], 0.029, 0x5a554b, 4);
  for (const [x, z] of [
   [north, 0.075],
   [3.155, 0.065]
