@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {Geography} from '../../data/geography';
 import {opening} from './early.ts';
+import {bounded, illustrative, routeEvidence} from './evidence.ts';
 import {links} from './links.ts';
 import {roads, type Point} from '../waterfront/trace.ts';
 
@@ -59,15 +60,17 @@ export function network(
  formed: Field,
  phone: boolean,
  year: THREE.IUniform<number>,
- ground?: THREE.BufferGeometry
+ ground?: THREE.BufferGeometry,
+ evidence = new THREE.Uniform(false)
 ) {
  const positions: number[] = [],
   timing: number[] = [],
   openings: number[] = [],
+  levels: number[] = [],
   surface: number[] = [],
   indices: number[] = [];
  const {minX, minZ, width, depth} = g.terrain;
- function draw(way: Way, observed = opening(way), until = 0) {
+ function draw(way: Way, observed = opening(way), until = 0, level = routeEvidence(way, observed)) {
   const {kind, points, bridge, tunnel, width: lane, id} = way;
   const size = widths[kind];
   if (!size || tunnel || points.length < 2) return;
@@ -136,6 +139,7 @@ export function network(
     const edge = until ? -until : archive ? 1 : rail ? 0 : THREE.MathUtils.smoothstep(inPort(px, pz), 0, 14);
     for (let k = 0; k <= columns; k++) {
      openings.push(ready);
+     levels.push(level);
      timing.push(previous < 0 ? date : Math.max(date, previousDate), edge);
      if (k && previous >= 0 && date <= 2023) {
       const p = previous + k,
@@ -153,10 +157,17 @@ export function network(
  const ids = new Set(g.roads.map(w => w.id));
  if (ids.has(26699583)) {
   for (const [from, u, v, a, b] of promenade)
-   draw({kind: 'footway', width: 6, points: [port([u, v]), port([a, b])]}, from, 1865);
+   draw(
+    {kind: 'footway', width: 6, points: [port([u, v]), port([a, b])]},
+    from,
+    1865,
+    from === 1812 || from === 1820 ? illustrative : bounded
+   );
  }
  for (const [id, from, until, ...points] of links) {
   if (!ids.has(id)) continue;
+  // Map-backed approaches and passages, otherwise estimated junction fills.
+  const level = [27350417, 56129645, 26198069, 240451942].includes(id) && from !== 1901 ? bounded : illustrative;
   // At the stadium the survey falls several metres across the width of the
   // path. Clip the two strips to the rendered triangles on this stable bank.
   if (ground && id === 56129645) {
@@ -202,12 +213,13 @@ export function network(
       positions.push(x + p.x * c - p.z * s, p.y + 0.065, z + p.x * s + p.z * c);
       timing.push(formed(positions.at(-3)!, positions.at(-1)!), -until);
       openings.push(from - 1775);
+      levels.push(level);
       surface.push(p.z, p.x, half, 0);
      }
      for (let k = 2; k < polygon.length; k++) indices.push(first, first + k - 1, first + k);
     }
    }
-  } else draw({kind: 'residential', points}, from, until);
+  } else draw({kind: 'residential', points}, from, until, level);
  }
  for (const way of g.railFeatures ?? []) draw({...way, kind: 'rail'});
  for (const [width, ...points] of roads) draw({kind: 'archive', width, points: points.map(port)});
@@ -215,20 +227,24 @@ export function network(
  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
  geometry.setAttribute('timing', new THREE.Float32BufferAttribute(timing, 2));
  geometry.setAttribute('opened', new THREE.Uint8BufferAttribute(openings, 1));
+ geometry.setAttribute('routeLevel', new THREE.Uint8BufferAttribute(levels, 1));
  geometry.setAttribute('surface', new THREE.Float32BufferAttribute(surface, 4));
  geometry.setIndex(indices);
  geometry.computeVertexNormals();
  const material = new THREE.MeshLambertMaterial({polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2});
  material.onBeforeCompile = shader => {
   shader.uniforms.streetYear = year;
+  shader.uniforms.showEvidence = evidence;
+  shader.uniforms.keyColors = {value: [0xcb99df, 0xf2bc61, 0x64d5da].map(hex => new THREE.Color(hex))};
   shader.vertexShader =
+   'attribute float routeLevel; uniform vec3 keyColors[3]; varying vec3 routeColor;\n' +
    'attribute vec4 surface; attribute vec2 timing; attribute float opened; varying vec4 way; varying vec3 dates;\n' +
    shader.vertexShader.replace(
     '#include <begin_vertex>',
-    '#include <begin_vertex>\nway=surface; dates=vec3(timing,1775.+opened);'
+    '#include <begin_vertex>\nway=surface; dates=vec3(timing,1775.+opened); routeColor=keyColors[int(routeLevel)];'
    );
   shader.fragmentShader =
-   'uniform float streetYear; varying vec4 way; varying vec3 dates;\n' +
+   'uniform float streetYear; uniform bool showEvidence; varying vec3 routeColor; varying vec4 way; varying vec3 dates;\n' +
    shader.fragmentShader.replace(
     '#include <color_fragment>',
     `
@@ -262,6 +278,11 @@ export function network(
    } else {
     float verge=smoothstep(span-.72-aa,span-.72+aa,r);
     diffuseColor.rgb=mix(asphalt,paving,way.w>.5? .85 : .68*verge);
+   }
+   if (showEvidence) {
+    // Keep the lit relief and margins, with a small colour floor at dusk.
+    diffuseColor.rgb=routeColor*(.32+diffuseColor.g);
+    totalEmissiveRadiance+=.12*routeColor;
    }
   `
    );
