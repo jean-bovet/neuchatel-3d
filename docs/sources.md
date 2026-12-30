@@ -2910,6 +2910,12 @@ At Rue de l’Hôtel-de-Ville, SWISSIMAGE 2023 shows an open junction with
 four zebra crossings. The Terreaux sheet ends at the nearest grid line
 north of the junction (z = −182 m). The existing junction supplies the
 rest of OSM way 46734952 and the end of footway 1314736917.
+The same image, consulted on 30 December 2026, shows plain asphalt across
+the junction up to its east kerb near local (183, −172), with the eastern
+crossing just beyond. The raised carriageway of Faubourg de l'Hôpital starts
+there and no longer at the mapped node in the middle of the junction. Its
+6 cm lift at the kerb and the 18 m rise to the Faubourg are estimates. The
+height of the real kerb was not measured.
 
 ### Bercles and the streets above the old town
 
@@ -2930,6 +2936,19 @@ channel ends and kerb cut follow the existing stair foot, fountain and last
 asphalt section, with an estimated 16 cm overlap. Crossing paint on
 1288320595 and 57830177 is trimmed to the modelled asphalt and the adjacent
 Numa-Droz markings. These limits are estimates from the existing geometry.
+
+On Rue de l'Oratoire (31128857) the [0.5 m tile of the same survey](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1204/swissalti3d_2021_2561-1204_0.5_2056_5728.tif)
+shows the lane 6 m wide and the park terrace east of it held by a wall about
+3 m high, 3.3 m from the axis between 14 and 36 m along it. The 4 m grid had
+spread that wall over the lane, which was drawn up to 1.1 m too high.
+Twenty-two grid heights between local x = 10 and 30 m, z = −302 and −278 m
+now fit bilinear samples every 0.5 m across the lane, the footway above it
+(1149092671), the Bercles carriageway and Rue du Râteau by least squares.
+No height rises above the survey at its own grid point. The lane carries four
+more surveyed heights between its mapped ends, medians across 2 m. The
+terrace edge is drawn as a grass bank up to 4 m east of the real wall: the
+grid cannot hold a vertical face. The author's own photographs confirm the
+level park with its railing above the lane. The wall itself is not modelled.
 
 ### Passage des Corbets
 
