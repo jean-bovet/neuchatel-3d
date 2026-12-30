@@ -24,8 +24,8 @@ export function timeline(
  <div id="history-options" hidden>
  <div class="years">${[1776, 1830, 1850, 1905, 1946, 1960, 1970].map(y => `<button type="button">${y}</button>`).join('')}</div>
  <small role="status"></small>
- <button type="button" id="evidence" aria-pressed="false" aria-controls="evidence-key">${t('Colour buildings by date evidence')}</button>
- <div id="evidence-key" hidden><span>${t('Documented year')}</span><span>${t('Period or map')}</span><span>${t('Inferred')}</span></div>
+ <button type="button" id="evidence" aria-pressed="false" aria-controls="evidence-key">${t('Dating evidence for buildings, roads and rail')}</button>
+ <div id="evidence-key" hidden><span>${t('Documented start')}</span><span>${t('Period or map')}</span><span>${t('Estimated or undated')}</span></div>
  <div class="era"><button type="button" id="today">${t('Today')}</button>
  <button type="button" id="browse-history" aria-haspopup="dialog">${t('Historical sources')}</button></div></div>`;
  controls.querySelector<HTMLButtonElement>('#browse-history')!.onclick = () => openHistory();
