@@ -69,6 +69,17 @@ try {
      const {x, y, z} = camera.position;
      return camera.near === 0.1 && Math.abs(y - ground.height(x, z) - 1.6) < 0.001;
     });
+    // The view eases in for a moment after reaching eye height: compare once it rests.
+    await page.waitForFunction(
+     () => {
+      const pose = [...neuchatel.camera.position.toArray(), ...neuchatel.controls.target.toArray()];
+      const last = window.lastPose;
+      window.lastPose = pose;
+      return !!last && pose.every((n, i) => Math.abs(n - last[i]) < 1e-6);
+     },
+     null,
+     {polling: 200}
+    );
     streetView = await page.evaluate(() => [
      ...neuchatel.camera.position.toArray(),
      ...neuchatel.controls.target.toArray()
