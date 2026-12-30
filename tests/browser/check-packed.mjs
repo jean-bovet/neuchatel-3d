@@ -1,5 +1,5 @@
 import {chromium} from 'playwright';
-import {CatmullRomCurve3, Vector3} from 'three';
+import {Vector3} from 'three';
 import {createServer, preview} from 'vite';
 import {readFileSync, readdirSync} from 'node:fs';
 import {stable} from '../../scripts/budgets.mjs';
@@ -76,7 +76,7 @@ try {
   assert.equal(await page.locator('#network-warning').count(), 0, 'localhost is a secure context');
   assert.equal(await page.locator('#continuous').count(), 0);
   assert.equal(await page.isChecked('#live-activity'), false);
-  assert.equal(await page.isChecked('#tour'), false);
+  assert.ok(await page.isVisible('#fly-city'));
   assert.ok(
    await page.evaluate(() => {
     let complete = true;
@@ -736,31 +736,6 @@ try {
  await recovery.waitForFunction(() => neuchatel.layers.water.userData.shorelineReady);
  assert.deepEqual(await recovery.evaluate(lakeDepths), [12, 2097152, 28, 203], 'Fallback retains surveyed depths');
  assert.equal(await recovery.evaluate(() => neuchatel.layers.buildings.userData.count), cases[0][0]);
- await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
- // Advance one frame to Port, three of the five legs from the phone's opening view by waypoint.
- const path = new CatmullRomCurve3(
-  [
-   [27, 50, 278],
-   [80, 20, 400],
-   [353, 130, 76],
-   [950, 150, 460],
-   [-800, 1150, -1700]
-  ].map(p => new Vector3(...p)),
-  true
- );
- const portTime = (120000 * path.getLengths(200)[120]) / path.getLength();
- const port = await recovery.evaluate(async elapsed => {
-  const raf = window.requestAnimationFrame;
-  const start = performance.now();
-  window.requestAnimationFrame = callback => raf(() => callback(start + elapsed));
-  document.querySelector('#tour').click();
-  await new Promise(resolve => raf(resolve));
-  window.requestAnimationFrame = raf;
-  return [neuchatel.camera.position.toArray(), neuchatel.controls.target.toArray()];
- }, portTime);
- assert.ok(new Vector3(...port[0]).distanceTo(path.points[3]) < 1);
- assert.ok(new Vector3(...port[1]).distanceTo(new Vector3(300, 15, -40)) < 1);
- await recovery.evaluate(() => document.querySelector('#tour').click());
  await recovery.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
  for (const colorScheme of ['light', 'dark']) {
   await recovery.emulateMedia({colorScheme});

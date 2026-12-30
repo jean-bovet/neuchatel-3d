@@ -139,19 +139,15 @@ try {
     await title.waitFor({timeout: 3000});
     await check('promenade');
    }
-   await page.click('#more');
-   await page.click('#settings');
-   await page.check('#tour');
-   await page.click('#more');
+   // The flight over the city closes the card, and a chosen view stops the flight.
+   await page.click('#fly-city');
+   await page.waitForSelector('body.flying');
    assert.equal(await title.count(), 0);
-   const start = await page.evaluate(() => neuchatel.camera.position.toArray());
-   await page.waitForFunction(
-    start => neuchatel.camera.position.distanceTo(neuchatel.camera.position.clone().fromArray(start)) > 1,
-    start
-   );
+   await page.waitForSelector('#flight-place.on');
    await page.evaluate(() => neuchatel.goTo('promenade'));
    await check('promenade');
-   assert.equal(await page.isChecked('#tour'), false);
+   assert.ok(await page.isVisible('#flight-resume'));
+   await page.click('#flight-bar button:last-child');
    await page.click('#browse-places');
    await page.click('.place-tile[data-place="lake"]');
    assert.equal(await title.count(), 0);

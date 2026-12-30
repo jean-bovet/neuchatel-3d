@@ -204,7 +204,8 @@ export function walk(
  h = 0.23,
  finish: 'solid' | 'asphalt' = 'solid',
  spacing = 1.2,
- minLevel = -Infinity
+ minLevel = -Infinity,
+ apron = false
 ) {
  // Share the cross section at each bend to avoid triangular holes between strips.
  if (Array.isArray(width) && width.length !== path.length) throw Error('Expected one width per path point');
@@ -224,6 +225,9 @@ export function walk(
   const span = typeof width === 'number' ? width : width[i];
   return n.multiplyScalar((0.5 * span) / Math.max(0.5, n.dot(b)));
  });
+ // Square the station apron to the kerb below the bridge. Keep its
+ // uphill section and ease the first five metres to the network lift.
+ if (apron) offsets[0].set(-0.35, 4.45);
  // Estimated end of the Château setts against the stair foot and
  // fountain. Keep the existing paving lift on the sampled hill.
  const chateau = points.length === 5 && points[0].x === -35.73 && points[4].x === -80.94;
@@ -256,7 +260,8 @@ export function walk(
     q.y += (end - south) * Math.min(1, t * 6) * (p.getY(j) + 0.5);
    }
    const {x, y: z} = q;
-   p.setXYZ(j, x, Math.max(minLevel, k.height(x, z)) + h, z);
+   const lift = apron && i === 1 ? T.MathUtils.lerp(0.115, h, t) : h;
+   p.setXYZ(j, x, Math.max(minLevel, k.height(x, z)) + lift, z);
   }
   geometry.computeVertexNormals();
   k.pavement.add(geometry, [0, 0, 0], c, finish);

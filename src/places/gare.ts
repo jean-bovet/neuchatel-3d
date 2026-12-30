@@ -269,7 +269,8 @@ export function montee(k: Kit) {
  const lane = (d: number, a: number, b: number, w: number, color: number, h: number) => {
   walk(k, [ramp(a, d), ramp(b, d)], w, color, h, 'asphalt', 0.85);
  };
- lane(0, 0, 117, 8.2, 0x5d6163, 0.29);
+ // Start inside the east kerb and ease the apron onto the lower street.
+ walk(k, [ramp(2.5, 0), ramp(8, 0), ramp(117, 0)], 8.2, 0x5d6163, 0.29, 'asphalt', 0.85, -Infinity, true);
  lane(-6.38, 7, 117, 4.65, 0xada697, 0.34);
  lane(-6.92, 22, 60, 2.72, 0xada697, 0.41);
  lane(5, 5, 117, 1.93, 0xbfb5a6, 0.34);

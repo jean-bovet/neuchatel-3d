@@ -59,7 +59,6 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  Clear: ['Dégagé', 'Klar', 'Sereno'],
  'Lake haze': ['Brume sur le lac', 'Seedunst', 'Foschia sul lago'],
  Overcast: ['Couvert', 'Bedeckt', 'Coperto'],
- 'Automatic tour': ['Visite automatique', 'Automatischer Rundgang', 'Tour automatico'],
  Fullscreen: ['Plein écran', 'Vollbild', 'Schermo intero'],
  Terrain: ['Relief', 'Gelände', 'Terreno'],
  Buildings: ['Bâtiments', 'Gebäude', 'Edifici'],
@@ -69,6 +68,22 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  Waterfront: ['Rives', 'Seeufer', 'Lungolago'],
  'Old town': ['Vieille ville', 'Altstadt', 'Città vecchia'],
  Port: ['Port', 'Hafen', 'Porto'],
+ 'Fly over the city': ['Survoler la ville', 'Über die Stadt fliegen', 'Sorvola la città'],
+ 'Preparing the flight': ['Préparation du vol', 'Flug wird vorbereitet', 'Preparazione del volo'],
+ 'Continue the flight': ['Reprendre le vol', 'Weiterfliegen', 'Continua il volo'],
+ End: ['Terminer', 'Beenden', 'Termina'],
+ 'Touch the city to look around': [
+  'Touchez la ville pour regarder autour de vous',
+  'Stadt berühren, um sich umzusehen',
+  'Tocca la città per guardarti intorno'
+ ],
+ 'Click the city to look around': [
+  'Cliquez sur la ville pour regarder autour de vous',
+  'In die Stadt klicken, um sich umzusehen',
+  'Fai clic sulla città per guardarti intorno'
+ ],
+ 'The harbour': ['Le port', 'Der Hafen', 'Il porto'],
+ 'Collégiale and Château': ['La Collégiale et le Château', 'Stiftskirche und Schloss', 'Collegiata e Castello'],
  Boarding: ['Embarquement', 'Einstieg', 'Imbarco'],
  'Paddle steamer': ['Bateau à vapeur', 'Raddampfer', 'Battello a vapore'],
  'Quayside tables': ['Terrasses du quai', 'Terrassen am Kai', 'Terrazze sul molo'],

@@ -140,9 +140,10 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
   return request;
  }
  let lastDirection = new THREE.Vector3(0, 1, 0),
-  lastOvercast = false,
+  lastOvercast = -1,
   lastMist = -1;
- function update(direction: THREE.Vector3, overcast: boolean) {
+ // `overcast` runs from 0, clear, to 1.
+ function update(direction: THREE.Vector3, overcast: number) {
   if (renderer.getContext().isContextLost()) return;
   if (environmentTarget && lastMist === mist.value && lastOvercast === overcast && lastDirection.equals(direction))
    return;
@@ -183,10 +184,10 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
   scene.background = null;
   fallback.visible = false;
   mesh.visible = true;
-  uniforms.cloud.value = overcast ? 1 : 0;
+  uniforms.cloud.value = overcast;
   nightB.value = to === 2;
   sunward.value.copy(direction).normalize();
-  dusk.value = sunsetMix * (1 - nightMix) * (overcast ? 0.22 : 1);
+  dusk.value = sunsetMix * (1 - nightMix) * (1 - 0.78 * overcast);
   uniforms.a.value = maps[from];
   uniforms.b.value = maps[to];
   uniforms.blend.value = mix;
@@ -194,12 +195,12 @@ export function photographicSky(scene: THREE.Scene, fallback: THREE.Object3D, re
   uniforms.offsetA.value = (sunAngles[from] - azimuth) / (Math.PI * 2);
   uniforms.offsetB.value = (sunAngles[to] - azimuth) / (Math.PI * 2);
   uniforms.intensity.value =
-   THREE.MathUtils.lerp(overcast ? 0.48 : 0.8, 0.25, nightMix) * (1 - 0.49 * sunsetMix * (1 - nightMix));
+   THREE.MathUtils.lerp(0.8 - 0.32 * overcast, 0.25, nightMix) * (1 - 0.49 * sunsetMix * (1 - nightMix));
   const previous = environmentTarget;
   environmentTarget = pmrem.fromScene(lightingScene, 0, 1, 100000, {size: 128});
   scene.environment = environmentTarget.texture;
   scene.environmentRotation.set(0, 0, 0);
-  scene.environmentIntensity = THREE.MathUtils.lerp(overcast ? 0.52 : 0.41, 0.16, nightMix);
+  scene.environmentIntensity = THREE.MathUtils.lerp(0.41 + 0.11 * overcast, 0.16, nightMix);
   previous?.dispose();
  }
  return {update, mesh, veil, mist};

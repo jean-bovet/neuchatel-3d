@@ -4,10 +4,16 @@ import test from 'node:test';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const entries = read('public/whats-new.json');
-// Views built into the viewer, beside the named places.
+// Views built into the viewer, beside the named places. `flight` starts the flight.
 const source = readFileSync('src/app/views.ts', 'utf8');
 const builtIn = [...source.matchAll(/(?:^\s*|[{,]\s*)(\w+):\s*\{\s*position:\s*\[/gm)].map(match => match[1]);
-const views = new Set([...read('src/stages.json').map(place => place.id), ...builtIn, 'lesparcs', 'lesvalangines']);
+const views = new Set([
+ ...read('src/stages.json').map(place => place.id),
+ ...builtIn,
+ 'lesparcs',
+ 'lesvalangines',
+ 'flight'
+]);
 
 test('the list is dated, newest first and never in the future', () => {
  assert.ok(entries.length > 0);
