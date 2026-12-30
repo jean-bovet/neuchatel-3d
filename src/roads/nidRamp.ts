@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import * as T from 'three';
 import type {Geography} from '../data/geography';
 import type {CameraGround} from '../ground/cameraGround';
@@ -187,3 +188,11 @@ export function nidRamp(ground: Pick<CameraGround, 'height'>, face: Face) {
  smoothNormals(mesh.geometry);
  return mesh;
 }
+
+export const passage: Passage = {
+ floor: [35, nidFloor],
+ deck: [2, nidDeck],
+ opening: [9, nidOpening],
+ approach: [10, nidApproach],
+ draw: [28, nidRamp, 400]
+};

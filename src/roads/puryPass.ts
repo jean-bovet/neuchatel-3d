@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {Color, ShapeUtils, Vector2} from 'three';
 import type {CameraGround} from '../ground/cameraGround';
 import type {TerrainGrid} from '../data/geography';
@@ -185,3 +186,11 @@ export function puryPass(ground: Pick<CameraGround, 'height'>, face: Face) {
  }
  return tunnelMesh('Place Pury', vertices, colors, indices);
 }
+
+export const passage: Passage = {
+ floor: [13, puryFloor],
+ opening: [18, puryOpening],
+ gap: [1, (road, i) => puryPath(road.id, i)],
+ surface: [3, puryPaths],
+ draw: [9, puryPass, 240]
+};

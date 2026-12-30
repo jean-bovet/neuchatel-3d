@@ -9,6 +9,7 @@ import {
  amandiersHalf,
  amandiersLength,
  amandiersOpening,
+ passage,
  amandiersPass,
  amandiersReach
 } from '../../src/roads/amandiersPass.ts';
@@ -161,7 +162,7 @@ test('Only the ground between the walls is left out, and never beyond the drawn 
  assert.ok(south >= amandiersHalf && south <= 2.5);
  assert.ok(s >= 0 && s < 0.3 && e <= amandiersLength && e > amandiersLength - 0.3);
  assert.ok(reach < amandiersReach);
- assert.match(readFileSync('src/roads/railDetails.ts', 'utf8'), /amandiersPass\(ground, face\), amandiersReach\]/);
+ assert.deepEqual(passage.draw.slice(1), [amandiersPass, amandiersReach]);
  // Every open corner has paving over it.
  for (const u of [s, e]) for (const v of [-2.0, 0, 2.0]) assert.ok(first(at(u, v, 41), at(u, v, 37)).point.y > 38.1);
 });

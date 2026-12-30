@@ -3,6 +3,9 @@
   "Built file bytes": {
    "data/geography.json": 3368097
   },
+  "Compressed script bytes": {
+   "assets/index.js": 690000
+  },
   "Render · desktop · lake": {
    "triangles": 12368364
   },
@@ -17,7 +20,7 @@
  "build": {
   "bytes": {
    "404.html": 1720,
-   "NOTICES.txt": 15800,
+   "NOTICES.txt": 16100,
    "apple-touch-icon.png": 1870,
    "assets/README.md": 1857,
    "assets/aerial.js": 3820,
@@ -136,6 +139,20 @@
    "places/gare.webp": 26000,
    "places/halles.webp": 33600,
    "places/lake.webp": 47100,
+   "places/large/chateau.webp": 174000,
+   "places/large/collegiale.webp": 173000,
+   "places/large/dupeyrou.webp": 188000,
+   "places/large/galets.webp": 143000,
+   "places/large/gare.webp": 96500,
+   "places/large/halles.webp": 108000,
+   "places/large/lake.webp": 204000,
+   "places/large/mah.webp": 158000,
+   "places/large/port.webp": 126000,
+   "places/large/pury.webp": 154000,
+   "places/large/roofs.webp": 338000,
+   "places/large/stade.webp": 152000,
+   "places/large/tourchaumont.webp": 50200,
+   "places/large/ville.webp": 88000,
    "places/mah.webp": 37600,
    "places/port.webp": 33600,
    "places/pury.webp": 39600,
@@ -148,7 +165,7 @@
    "sitemap.xml": 33200,
    "whats-new.html": 4220,
    "whats-new.json": 39100,
-   "(total)": 110000000
+   "(total)": 112000000
   },
   "gzip": {
    "404.html": 990,
@@ -221,6 +238,20 @@
    "places/gare.webp": 172800,
    "places/halles.webp": 172800,
    "places/lake.webp": 345600,
+   "places/large/chateau.webp": 691200,
+   "places/large/collegiale.webp": 691200,
+   "places/large/dupeyrou.webp": 691200,
+   "places/large/galets.webp": 691200,
+   "places/large/gare.webp": 691200,
+   "places/large/halles.webp": 691200,
+   "places/large/lake.webp": 1382400,
+   "places/large/mah.webp": 691200,
+   "places/large/port.webp": 691200,
+   "places/large/pury.webp": 691200,
+   "places/large/roofs.webp": 1382400,
+   "places/large/stade.webp": 691200,
+   "places/large/tourchaumont.webp": 691200,
+   "places/large/ville.webp": 691200,
    "places/mah.webp": 172800,
    "places/port.webp": 172800,
    "places/pury.webp": 172800,

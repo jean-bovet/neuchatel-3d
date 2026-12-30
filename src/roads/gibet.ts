@@ -1,4 +1,5 @@
-import type {Color} from 'three';
+import type {Passage} from './passages';
+import {Color} from 'three';
 import {gibet} from './rail';
 
 type Point = [number, number, number];
@@ -91,3 +92,12 @@ export function lineGibet(
   for (const s of [-1, 1]) strip(s * 2.8, -0.12, s * 2.8, 0.35, a, b, stone);
  }
 }
+
+export const passage: Passage = {
+ opening: [1, gibetOpening],
+ structure: [
+  3,
+  ({ground, face, arch, lining, stone}) =>
+   lineGibet(face, arch, stone, lining, new Color(0x161619), new Color(0x7f905f), ground)
+ ]
+};

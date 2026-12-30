@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import {railBores} from './rail';
 import type {Color} from 'three';
 
@@ -53,3 +54,9 @@ export function lineRailBores(face: Face, portal: Portal, lining: Color, ballast
   vault(strip, width);
  }
 }
+
+export const passage: Passage = {
+ opening: [0, railOpenings],
+ structure: [1, ({face, arch, iron, lining}) => lineRailBores(face, arch, iron, lining)],
+ details: {crown: railCrown}
+};

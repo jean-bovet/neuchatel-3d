@@ -12,6 +12,10 @@ export const {ui, places} = read('scripts/place-pages.json');
 // The pictures of Places: 480 by 360 pixels, and the first two twice as wide.
 const wide = ['lake', 'roofs'];
 export const pictureSize = id => [wide.includes(id) ? 960 : 480, 360];
+// A place page and its link preview show the same view at twice the size, from public/places/large.
+// The list page and the viewer keep the small ones.
+export const largeSize = id => pictureSize(id).map(side => side * 2);
+export const largePicture = id => `/places/large/${id}.webp`;
 
 /** LV95 to WGS84 with swisstopo's published approximate formulas (about 1 m): [latitude, longitude]. */
 export function wgs84(east, north) {
@@ -84,16 +88,16 @@ const top = (lang, place, back, label) =>
 const footer = lang =>
  `<footer>© swisstopo · FOEN/BAFU · <a href="https://www.openstreetmap.org/copyright">${ui[lang].osm}</a> · ${ui[lang].sky}<br><a href="/credits.html">${ui[lang].credits}</a></footer>\n</body></html>\n`;
 // A card of the list names its place beside the picture, so its picture needs no words of its own.
-const picture = (place, alt, eager) => {
- const [width, height] = pictureSize(place.id);
- return `<img src="/places/${place.id}.webp" width="${width}" height="${height}" alt="${safe(alt)}"${eager ? '' : ' loading="lazy"'}>`;
+const picture = (place, alt, eager, large) => {
+ const [width, height] = (large ? largeSize : pictureSize)(place.id);
+ return `<img src="${large ? largePicture(place.id) : `/places/${place.id}.webp`}" width="${width}" height="${height}" alt="${safe(alt)}"${eager ? '' : ' loading="lazy"'}>`;
 };
 
 export function placePage(place, lang, views = targets()) {
  const copy = ui[lang],
   name = nameOf(place, lang),
   url = site + address(lang, place),
-  image = `/places/${place.id}.webp`;
+  image = largePicture(place.id);
  const item = (position, name, item) => ({'@type': 'ListItem', position, name, item});
  // A place is a plain Place unless its entry names a closer type. One with "geo": false has no
  // single map point (the waterfront, whose view looks at the castle hill), so none is written.
@@ -120,10 +124,10 @@ export function placePage(place, lang, views = targets()) {
   ]
  };
  return (
-  head(lang, place, `${name} ${copy.in3d} · Neuchâtel 3D`, place.lead[lang], image, pictureSize(place.id)) +
+  head(lang, place, `${name} ${copy.in3d} · Neuchâtel 3D`, place.lead[lang], image, largeSize(place.id)) +
   `\n<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script></head>\n<body>\n` +
   top(lang, place, address(lang), copy.all) +
-  `\n<h1>${safe(name)}</h1>\n<main class="p${wide.includes(place.id) ? '' : ' s'}">${picture(place, place.alt[lang], true)}\n` +
+  `\n<h1>${safe(name)}</h1>\n<main class="p${wide.includes(place.id) ? '' : ' s'}">${picture(place, place.alt[lang], true, true)}\n` +
   `<div><p>${safe(place.text[lang])}</p>\n<a class="b" href="/#${place.id}">${copy.open}</a></div></main>\n` +
   `<h2>${copy.others}</h2>\n<ul>` +
   place.near

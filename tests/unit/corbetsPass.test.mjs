@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {registerHooks} from 'node:module';
-import test from 'node:test';
+import {createServer} from 'vite';
+import test, {after} from 'node:test';
 import {BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, Raycaster, Vector3} from 'three';
 import {corbetsEast, corbetsFloor, corbetsHead, corbetsPass, corbetsWest} from '../../src/roads/corbetsPass.ts';
 
@@ -160,11 +160,15 @@ test('The camera floor follows the graded ground and leaves the roofs alone', ()
 });
 
 // The camera as the app moves it, over the real ground and under the real roofs.
-registerHooks({
- resolve: (name, context, next) => next(/^\.{1,2}\/.*\/[a-zA-Z]+$/.test(name) ? `${name}.ts` : name, context)
+const server = await createServer({
+ configFile: false,
+ appType: 'custom',
+ server: {middlewareMode: true, ws: false, watch: null},
+ optimizeDeps: {noDiscovery: true}
 });
-const {CameraGround, tunnelFloor} = await import('../../src/ground/cameraGround.ts');
-const {RoofMap} = await import('../../src/ground/roofMap.ts');
+after(() => server.close());
+const {CameraGround, tunnelFloor} = await server.ssrLoadModule('/src/ground/cameraGround.ts');
+const {RoofMap} = await server.ssrLoadModule('/src/ground/roofMap.ts');
 const city = new CameraGround();
 {
  const {columns, rows, minX, minZ, heights} = grid,

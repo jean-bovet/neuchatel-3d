@@ -133,6 +133,19 @@ const first = (o, d, list, skip = () => false) => {
  return best;
 };
 
+test('the warm surround follows both arches, leaving plaster above the jambs', () => {
+ for (const [front, width, y] of [
+  [west, 2.15, 47],
+  [east, 1.53, 46.58]
+ ])
+  for (const u of [-width, width]) {
+   const [x, z] = spot(front, u, -1);
+   const depth = h => first([x, h, z], [front.into[0], 0, front.into[1]], lining);
+   assert.ok(depth(44) < 1);
+   assert.ok(depth(y) > 1);
+  }
+});
+
 test('both openings are cut in the surveyed castle walls and nowhere else', () => {
  for (const [front, half, head, base] of [
   [west, 1.85, u => doorHead(u, 1.85), 43.2],

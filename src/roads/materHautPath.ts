@@ -1,3 +1,4 @@
+import type {Passage} from './passages';
 import type {Geography} from '../data/geography';
 
 type Road = Geography['roads'][number];
@@ -17,3 +18,9 @@ export const materHautApproach = (r: Road) =>
 // last piece on either side lies on the bank below the deck, and is not drawn.
 export const materHautGap = (r: Road, i: number) =>
  (r.id === 751101565 && i === r.points.length - 1) || (r.id === 1187017139 && i < 3);
+
+export const passage: Passage = {
+ approach: [1, materHautApproach],
+ gap: [2, materHautGap],
+ details: {exposed: materHautPath}
+};

@@ -18,7 +18,7 @@ test('editing district and landmark planting preserves every other branch, crown
   const small = [20, 15, 2];
   const variable = [32, 12, 2, 0.5];
   const other = [41, 14, 3, 1];
-  const original = [district, first, variable, second, small];
+  const original = [district, first, variable, second, small, [20, 15, 1.25, 2]];
   function build(rows) {
    const k = new Kit(g);
    for (const row of rows) {

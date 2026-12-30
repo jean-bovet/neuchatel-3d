@@ -1,2 +1,5 @@
 # Two branches that add notes at the same spot both keep their lines.
 docs/sources.md merge=union
+# Prepend complete rows including the comma. Keep the final row in place.
+public/whats-new.json merge=union
+src/stages.json merge=union

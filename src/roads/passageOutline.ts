@@ -14,7 +14,7 @@ export const within = (outline: Spot[], x: number, z: number) =>
  * either direction. `mouths` lists its open sides, side i running from corner
  * i to the next: use the real façade lines, however oblique. The camera slides
  * along the other sides, `room` metres off. From `top` upwards the outline does
- * not apply. The function returned goes into `keeps` in `cameraGround.ts` and
+ * not apply. The function returned goes into the passage's `keep` entry and
  * tells whether it moved the camera.
  */
 export function passageKeep(outline: Spot[], mouths: number[], top: (x: number, z: number) => number, room = 0.4) {
