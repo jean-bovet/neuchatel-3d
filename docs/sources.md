@@ -200,8 +200,10 @@ The swisstopo height service (LN02) reads
 [434.6 m](https://api3.geo.admin.ch/rest/services/height?easting=2561236.3&northing=1204538.8) at the street, so the floor is level.
 Both mouths stand on the swissBUILDINGS3D street walls of the southern house. Interpreted from the two
 photographs: the 2.0 m and 2.7 m widths, the 2.7 m and 2.8 m crowns, the piers beside them, the straight
-29 m run, its 2.95 m flat ceiling, the lights, the plain walls and the house-number plates. The shops that
-line the real passage are not drawn. The surveyed party wall bows up to 0.25 m into the straight run and is
+29 m run, its 2.95 m flat ceiling, the lights and the house-number plates. The owner's ground photographs (private)
+show a light first bay at the square, stone reveals, a wood soffit and a glazed shop return. The depth of the bay,
+pane spacing and reflected light are estimates. The rest of the lining remains plain.
+The surveyed party wall bows up to 0.25 m into the straight run and is
 left out there, below the ceiling only. One illustrative lamp post on the square moved 3.4 m south, out of the way in.
 
 ### Lift tunnel of the Tour des Prisons
