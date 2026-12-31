@@ -63,8 +63,10 @@ export function citySteps(g: Geography, ground: CameraGround, p: Pavements, radi
    let a = pts[i - 1],
     b = pts[i];
    const h = (x: number, z: number) => sampleHeight(g, x, z) + 0.18;
-   // On a wall the ground below says nothing about which end is higher.
-   if (!evole && !road.rim && h(a[0], a[1]) > h(b[0], b[1])) [a, b] = [b, a];
+   // On a wall the ground below says nothing about which end is higher: its
+   // own levels do, where a measured flight comes down in the mapped direction.
+   const down = road.rim && road.rim[i - 1] > road.rim[i] && road.flights?.some(([k]) => k === i);
+   if (down || (!evole && !road.rim && h(a[0], a[1]) > h(b[0], b[1]))) [a, b] = [b, a];
    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
    const start = (radii.get(String(a)) ?? 0) + 0.85,
     end = length - (radii.get(String(b)) ?? 0) - 0.85;
