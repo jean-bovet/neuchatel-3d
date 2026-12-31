@@ -3060,8 +3060,18 @@ show the covered cuts. The
 [cantonal booklet](https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf)
 describes a high point between two low approaches. The model estimates
 430.15 m LN02 at the west lip from the 430.1 m south approach samples
-and 430.65 m at the east lip below the descending approach (431.9 m
-on the 20 m grid at LV95 2 559 350 / 1 203 470). The road dips to
+and 431.43 m at the shared east lip. The 31 December 2026
+[swissTLM3D audit](#road-and-railway-heights-december-2026) gives
+431.447 m north (CFBBF7A7) and 431.417 m south (1145809F), interpolated
+at the nearest axis points 4.06 and 3.64 m from the model mouths.
+At 3–5 m outside, bilinear samples of swissALTI3D 2021 (0.5 m,
+2559-1203, © swisstopo) give 431.24–431.29 m north and 431.66–431.73 m
+south. Use the rounded mean axis level for both paved joins, without
+adding the asphalt lift again. The first 56 m inside descend at an
+estimated 4.25% along local x. Outside, keep the first two grid intervals
+level and limit the rise of the bank under the roads to 4.5% until
+the existing grid takes over. See [the fit at Serrières](places/serrieres.md#a5-east-portals).
+The road dips to
 429.05 m under the low eastern cover and rises to about 435.3 m
 near mid-bore. The profile, rectangular brows, 9.1 m transverse
 openings and 5.05 m clearance are approximations. No face photograph

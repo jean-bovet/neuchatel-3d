@@ -12,7 +12,8 @@ const step = 20 / 7;
 // with separate returns to the OSM endpoints (© OpenStreetMap contributors).
 const ends = [
  {x: -2870 - step, s: -1, n: 1250 + step, rows: 10, y: 1.15, z: [1258.3, 1272.74], slope: [-0.44, -0.36]},
- {x: -1850 - 3 * step, s: 1, n: 1010, rows: 8, y: 1.65, z: [1014.91, 1025.44], slope: [0.17, 0.16]}
+ // Common pavement between the two swissTLM3D axes (431.447 and 431.417 m LN02).
+ {x: -1850 - 3 * step, s: 1, n: 1010, rows: 8, y: 2.43, z: [1014.91, 1025.44], slope: [0.17, 0.16]}
 ];
 const half = 4.55,
  clear = 5.05;
@@ -25,13 +26,20 @@ export function gradeSerrieres(p: Float32Array) {
    z = p[i + 2];
   for (const e of ends) {
    const d = (x - e.x) * e.s;
-   if (d < -43 || d > (e.s < 0 ? 39 : 8) || (e.s > 0 && z < 1010)) continue;
+   if (d < -43 || d > 39 || (e.s > 0 && z < 1010)) continue;
    const a = Math.min(...e.z.map((c, j) => Math.abs(z - c - (x - e.x) * e.slope[j])));
    if (d < 0.01) {
     if (a < 6.5 || (Math.abs(d) < 0.01 && z >= e.n && z < e.n + step * e.rows + 0.01))
      p[i + 1] = Math.max(p[i + 1], e.s > 0 && d > -0.01 ? 11.65 - (z - e.n) / 20 : e.y + clear + 0.55);
+   } else if (e.s > 0) {
+    // Keep both east joins level for two grid intervals. Cut the bank
+    // mixed into the approach until the original road takes over.
+    if (a < 6.5 && (z > e.n || d < 6 || a < 5.4)) {
+     const bed = e.y - 0.115;
+     p[i + 1] = d < 6 ? bed : Math.min(p[i + 1], bed + (d - 2 * step) * 0.045);
+    }
    } else if (a < 5.4 || (d < 4 && z > e.n + 1 && z < e.n + step * e.rows - 1)) {
-    const f = Math.min(1, (d - step) / (e.s < 0 ? 36 : 8));
+    const f = Math.min(1, (d - step) / 36);
     p[i + 1] = (1 - f) * (e.y - 0.115) + f * p[i + 1];
    }
   }
@@ -66,9 +74,10 @@ export function serrieresApproach(r: Geography['roads'][number]) {
 
 // The canton's longitudinal section shows a summit between low points
 // at both portals. Approximate its height and the covered approach grades.
+const toe = ends[1].x - 56;
 const level = (x: number) => {
  const d = ends[1].x - x;
- if (d < 40) return ends[1].y - d * 0.04;
+ if (x > toe) return ends[1].y - Math.max(0, d) * 0.0425;
  const t = Math.max(0, (d - 135) / (ends[1].x - ends[0].x - 135));
  return 0.05 + 1.1 * t + 5.7 * Math.sin(Math.PI * t) ** 2;
 };
@@ -84,7 +93,11 @@ export function serrieresFloor(x: number, y: number, z: number) {
   const [a, b] = axis[i - 1],
    [c, d] = axis[i];
   const t = (x - a) / (c - a);
-  if (Math.abs(z - b - t * (d - b)) < half) return level(a) + t * (level(c) - level(a));
+  if (Math.abs(z - b - t * (d - b)) < half) {
+   // Outside the east lip the camera returns to the terrain under the asphalt.
+   if (x > ends[1].x) return h - ((x - ends[1].x) * 0.115) / 5;
+   return level(a) + t * (level(c) - level(a));
+  }
  }
 }
 
@@ -124,7 +137,7 @@ export function serrieresWall(ground: Pick<CameraGround, 'height'>, face: Face) 
   for (let k = 0; k < 3; k++) {
    const [a, b, c, d] = [rows[i][k], rows[i][k + 1], rows[i - 1][k + 1], rows[i - 1][k]];
    // The lintels of the openings carry the wall.
-   const foot = ([x, y, z]: Point): Point => [x, i === 4 && k > 1 ? 7.1 : y, z];
+   const foot = ([x, y, z]: Point): Point => [x, i === 4 && k > 1 ? ends[1].y + clear + 0.4 : y, z];
    face(a, foot(b), foot(c), d, tints[k]);
   }
  // A return into the bank before the steps, down to just above the concrete
@@ -205,6 +218,12 @@ export function serrieresTunnel(g: Pick<Geography, 'roads'>, ground: Pick<Camera
    if (k) axis.push(p);
    else axis.unshift(p);
   }
+  // Insert the toe on the existing OSM segment so the drawn deck reaches
+  // the low point before the two roads overlap across the full vault.
+  const i = axis.findIndex(p => p[0] > toe);
+  const [a, b] = axis[i - 1],
+   [c, d] = axis[i];
+  axis.splice(i, 0, [toe, b + ((toe - a) * (d - b)) / (c - a)]);
   return axis;
  });
  for (const axis of axes)

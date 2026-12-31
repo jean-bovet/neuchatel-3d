@@ -14,6 +14,27 @@ Coordinates are local metres east and south of LV95 E 2,561,200 N 1,204,500. Add
 - The two pavements at the top of Rue Guillaume-Farel start in the open near (−1944, 879), where the lane between the houses ends. A plain wall closes the start of each. Its finish and thickness are approximate.
 - The walk beside the railway follows 169825402, with west access along 1104427597 and 169825395. Its north alignment and approximate clear width follow the [City’s 2021 proposal, sections 3.3–3.7](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/votre_commune/CG_NEO/CG_NEO_rapports_objets/21-025_Rapport_concernant_une_demande_de_credit_pour_le_remplacement_de_la_passerelle_attenante_au_viaduc_ferroviaire_de_Serrieres.pdf). Brackets, stair flights and landings are schematic. The proposal does not establish the current as-built layout.
 
+## A5 east portals
+
+At x = −1858.57, z = 1014.91 and 1025.44, the [road axis and terrain samples](../sources.md#road-and-railway-heights-december-2026)
+support a common 431.43 m LN02 pavement. This averages the two swissTLM3D
+2026-02 axes (431.447 and 431.417 m) and lies between the exposed
+swissALTI3D 2021 samples 3–5 m outside (431.24–431.29 and 431.66–431.73 m).
+The 5 m asphalt joins stay level. The camera blends out the 115 mm paving
+lift over those joins. The first two ground intervals (5.71 m) sit just
+under the asphalt. Within 6.5 m of the projected approaches the following
+grid rows are trimmed to a 4.5% rise for up to 39 m from the lip, leaving
+the bank beside the Quai Jeanrenaud in place. These are estimates.
+
+The east lintels rise with the pavement. The wall overlaps them by 6 cm
+while its crest and the paths stay put. A straight 4.25% descent along x
+reaches the existing 429.05 m low section 56 m inside, with one extra
+point per OpenStreetMap alignment. The profile is inferred. The two check
+points 4.22 and 7.02 m inside are outside the upper roadway. Their new
+levels are 431.25 and 431.13 m. The actual crossing still requires over
+0.65 m between the A5 vault and the Quai Jeanrenaud pavement. The western
+approach, summit and west portals retain their earlier profiles.
+
 ## Local grading and checks
 
 The 20 m terrain grid spans both banks. Sixteen support elevations in the valley are adjusted in memory before blending the Serrières tile. The 2 m inset is trimmed within 10 m of the open channel. This affects terrain, camera floor and ground-following details in the same cells. The source grids remain unchanged.
