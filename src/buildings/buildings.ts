@@ -158,6 +158,63 @@ export function loadBuildings(
      for (let j = i; j < i + 3; j++) paint.setXYZ(j, tone.r, tone.g, tone.b);
     }
    }
+   // La Case à Chocs, the former Müller brewery: a white hall on the quay,
+   // the anthracite theatre wing, the pink block on Évole and a rendered
+   // house, under gravel, slate and tile. See docs/places/case-a-chocs.md.
+   if (building.id.startsWith('ID_700EBF')) {
+    seed.fill(-2, range.firstVertex, end);
+    const paint = g.getAttribute('color'),
+     tone = new THREE.Color();
+    for (let i = range.firstVertex; i < end; i += 3) {
+     const x = (position.getX(i) + position.getX(i + 1) + position.getX(i + 2)) / 3,
+      z = (position.getZ(i) + position.getZ(i + 1) + position.getZ(i + 2)) / 3,
+      y = [position.getY(i), position.getY(i + 1), position.getY(i + 2)];
+     const top = Math.max(...y),
+      low = Math.min(...y),
+      flat = top - low < 0.05;
+     // Metres east along the quay front and in from it; along and across
+     // the pink block; and west of the theatre's party wall.
+     const a = 0.834 * (x + 509.09) - 0.551 * (z - 135.35),
+      c = -0.551 * (x + 509.09) - 0.834 * (z - 135.35),
+      p = 0.707 * (x + 536.3 + z - 108.8),
+      q = 0.707 * (z - 108.8 - x - 536.3),
+      theatre = 0.763 * (x + 508.34) - 0.647 * (z - 134.85) < 0.6;
+     const block = Math.abs(p) < 13.8 && q > -10.9 && q < 11.8,
+      house = q < -10.6 && p < 0;
+     tone.set(
+      roof
+       ? top > 20.5 || (flat && top > 17)
+        ? 0x4c5560
+        : top > 15
+          ? flat
+           ? 0x636667
+           : 0x8b5e4a
+          : top > 10.5 && !flat
+            ? 0x5a5f66
+            : top < 8
+              ? 0x9a968c
+              : top > 11.5
+                ? 0x6c6f72
+                : 0x5f6263
+       : block && top > 10.5
+         ? 0xdc8f80
+         : house && top > 10.5
+           ? 0xd8cdb4
+           : top > 12.5 && c < 14 && a > -3.5
+             ? 0xe4e2da
+             : theatre
+               ? top < 8
+                ? 0xb9b4a6
+                : low > 7.5 && top < 11.2
+                  ? 0x703630
+                  : 0x4b4e52
+               : c < 1 && a > 0
+                 ? 0xe4e2da
+                 : 0xd3cbb8
+     );
+     for (let j = i; j < i + 3; j++) paint.setXYZ(j, tone.r, tone.g, tone.b);
+    }
+   }
    if (roof && building.id.startsWith('ID_BF5F17')) seed.fill(-4, range.firstVertex, end);
    if (building.id.startsWith('ID_0932BD')) seed.fill(roof ? -7 : -9, range.firstVertex, end);
    if (roof && /^ID_(A7E2E4|C609B7|1AD7C9|2DCE24|DD62AC|DFB3DB|11A6F6|D1D33A)/.test(building.id))
