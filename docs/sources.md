@@ -489,6 +489,39 @@ height and compensate the next delta (424, −43 becomes 399, −18 in
 decimetres above the lake). This keeps 467.1 m at 10 m and all later
 samples. The [passage notes](places/gare.md#chemin-du-châble) describe
 the estimated flights, landings, walls and joins.
+### Ravines-Dessus to Pierre-de-Vingle railway passage
+
+Plan from [OpenStreetMap](https://www.openstreetmap.org/way/114189053)
+steps 464078255, tunnel 114189053 and footway 114189051. Heights in
+metres LN02 from the swissTLM3D 2026-02 audit extract above, records
+3BC8E324 (underpass), 2664BD13, F00C774B (steps), B2D223E6 and B8B06F10.
+The surveyed axes lie 0.6 to 0.7 m west of the mapped tunnel.
+
+| Place | Local z | Survey | Viewer |
+| --- | ---: | ---: | ---: |
+| Top, at Chemin des Ravines-Dessus | 905.1 | 484.95 | 485.62 |
+| Head of the short flight | 924.57 | 481.01 | 481.01 |
+| Foot of the flight | 928.71 | 479.20 | 479.20 |
+| North mouth | 931.48 | 478.62 | 478.62 |
+| South mouth | 943.64 | 478.19 | 478.19 |
+| Fork | 950.8 | 475.7 | 477.04 |
+| Rails | | 481.84 and 481.91 | 481.5 and 482.0 |
+
+- The covered run falls 0.43 m in 12.4 m, 3.5 %, as surveyed. Until
+  31 December 2026 the mouths stood at 477.60 and 476.40.
+- The top and the fork keep the viewer's 20 m ground, so the mapped paths
+  join without a step. The upper path is one ramp of 24 % against a
+  surveyed 20 %. The south steps drop 1.15 m to the fork level, where the
+  0.5 m swissALTI3D (2021) shows about 1.9 m down to 476.3.
+- The 20 m ground falls from the southern track 2 m before the mouth, to
+  479.3 where the 0.5 m terrain still reads 481.6 to 481.9. An abutment
+  4 m wide holds the bank at 481.1 from the ballast shoulder to a headwall
+  at the south mouth, with two wing walls. The rail bed keeps its level.
+  Two short walls close the 3 m over which its shoulder returns to the
+  ground. All of this masonry is an estimate.
+- Estimates without ground photographs: 2 m width, 2.5 m headroom (the
+  rails leave at most 3.4 m above the floor), eleven and seven risers of
+  about 16.5 cm, wall and paving colours.
 
 ### Monruz service road over the A5
 
