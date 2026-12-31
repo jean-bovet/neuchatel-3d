@@ -23,7 +23,7 @@ test('Rocher keeps both mapped junctions while easing into the shared west arm',
 
 test('Centre bar counts survive crossing regeneration and fit the shared lookup', () => {
  const counted = zebras.filter(row => row.length >= 5);
- assert.equal(counted.length, 63);
+ assert.equal(counted.length, 67);
  assert.deepEqual(
   counted.filter(([x]) => x === 15.75 || x === 23.5).map(([, , u, , n]) => [Math.sign(u), n]),
   [

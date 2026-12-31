@@ -322,7 +322,18 @@ towards the shops. The mapped ways east of the passage,
 [1151956549](https://www.openstreetmap.org/way/1151956549), are not opened: no located photograph
 shows an arcade there.
 
-### Université · Fun’ambule surface lift
+### Université · subway and Fun’ambule surface lift
+
+For the [subway](places/universityPass.md#heights), the 31 December 2026 check used
+[swissTLM3D 2026-02](#road-and-railway-heights-december-2026) road axes at level −2
+and swissALTI3D 2021 (0.5 m tile 2561-1204, bilinear interpolation at pixel centres),
+© swisstopo. Coordinates are LV95, heights LN02 less 429 m in the viewer.
+Axes 8A66362E, 47D31961 and 862FFE15 give the descent from the Coulon portal to
+the 429.05 m corridor. E8E3768C gives the north turn at 431.25 m and 810C06B8
+the south descent. The [mapped ways](places/universityPass.md) and SWISSIMAGE
+govern the openings. Grades, the south landing, stair runs and counts, clearances,
+width changes, paving overlaps and the extension of the level floor through the
+hall are interpretations detailed in the passage notes.
 
 [OpenStreetMap way 1204640516](https://www.openstreetmap.org/way/1204640516/history/2)
 (version 2, 1 November 2026, © OpenStreetMap contributors, ODbL) gives the single storey,
@@ -456,6 +467,105 @@ only 17 m away. Lowering the bore alone would steepen the approach
 from about 13% to 17%. Keep the 4.85 m opening and review the whole
 merge with the adjoining slip before changing that grade.
 
+### Chemin du Châble railway steps
+
+On 31 December 2026 the [road and railway audit](#road-and-railway-heights-december-2026)
+matched [way 49771177](https://www.openstreetmap.org/way/49771177)
+(© OpenStreetMap contributors) to © swisstopo swissTLM3D 2026-02 STRASSE
+`03B93911-4254-49B3-B44E-5940BCB0DF9F`, Chemin du Châble, Unterführung,
+level −2. The LV95 endpoints (2563926.79, 1206452.55) and
+(2563933.89, 1206440.55) are at 471.83 and 468.75 m LN02. Project the
+model mouths onto that segment, clamp to its ends and interpolate height.
+The north and south lips are 0.32 and 0.34 m off axis. Use 471.830 and
+469.324 m for the walking surface, subtracting 429 m for model Y.
+Stairs D13BD856 and 0AF0DC30 share the respective axis ends. The 2021
+swissALTI3D 0.5 m grid mixes cover and ground here (472.585 and 474.760 m),
+but falls to 468.88 m two metres beyond the south lip.
+
+At the first node of [way 49771173](https://www.openstreetmap.org/way/49771173)
+the same projection gives 469.04 m. Round the bed after a nominal 18 cm
+paving allowance to 468.9 m. Before indexing grades, replace the first
+height and compensate the next delta (424, −43 becomes 399, −18 in
+decimetres above the lake). This keeps 467.1 m at 10 m and all later
+samples. The [passage notes](places/gare.md#chemin-du-châble) describe
+the estimated flights, landings, walls and joins.
+### Ravines-Dessus to Pierre-de-Vingle railway passage
+
+Plan from [OpenStreetMap](https://www.openstreetmap.org/way/114189053)
+steps 464078255, tunnel 114189053 and footway 114189051. Heights in
+metres LN02 from the swissTLM3D 2026-02 audit extract above, records
+3BC8E324 (underpass), 2664BD13, F00C774B (steps), B2D223E6 and B8B06F10.
+The surveyed axes lie 0.6 to 0.7 m west of the mapped tunnel.
+
+| Place | Local z | Survey | Viewer |
+| --- | ---: | ---: | ---: |
+| Top, at Chemin des Ravines-Dessus | 905.1 | 484.95 | 485.62 |
+| Head of the short flight | 924.57 | 481.01 | 481.01 |
+| Foot of the flight | 928.71 | 479.20 | 479.20 |
+| North mouth | 931.48 | 478.62 | 478.62 |
+| South mouth | 943.64 | 478.19 | 478.19 |
+| Fork | 950.8 | 475.7 | 477.04 |
+| Rails | | 481.84 and 481.91 | 481.5 and 482.0 |
+
+- The covered run falls 0.43 m in 12.4 m, 3.5 %, as surveyed. Until
+  31 December 2026 the mouths stood at 477.60 and 476.40.
+- The top and the fork keep the viewer's 20 m ground, so the mapped paths
+  join without a step. The upper path is one ramp of 24 % against a
+  surveyed 20 %. The south steps drop 1.15 m to the fork level, where the
+  0.5 m swissALTI3D (2021) shows about 1.9 m down to 476.3.
+- The 20 m ground falls from the southern track 2 m before the mouth, to
+  479.3 where the 0.5 m terrain still reads 481.6 to 481.9. An abutment
+  4 m wide holds the bank at 481.1 from the ballast shoulder to a headwall
+  at the south mouth, with two wing walls. The rail bed keeps its level.
+  Two short walls close the 3 m over which its shoulder returns to the
+  ground. All of this masonry is an estimate.
+- Estimates without ground photographs: 2 m width, 2.5 m headroom (the
+  rails leave at most 3.4 m above the floor), eleven and seven risers of
+  about 16.5 cm, wall and paving colours.
+### Place Pury subway, north incline, 31 December 2026
+
+Heights in metres LN02, positions in local metres (LV95 E − 2,561,200,
+1,204,500 − N). Sources: swissALTI3D 2021 at 0.5 m, tile 2561-1204
+(© swisstopo, EPSG 2056/5728, bilinear at pixel centres), the swissTLM3D
+2026-02 axes of the audit above, and the
+[SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561210,1204395,2561250,1204450&WIDTH=1200&HEIGHT=1650&FORMAT=image/jpeg)
+(viewed 31 December 2026, flight date unknown). The mapped way is
+[OpenStreetMap 26203787](https://www.openstreetmap.org/way/26203787).
+No file is bundled.
+
+- **Measured.** Along the open incline the terrain falls evenly from
+  434.34 at the head (42.48, 56.13) to 432.27 at the portal
+  (32.78, 76.78): 2.07 m over 22.8 m, 9.1 %. The path axis FC427D1 reads
+  432.41 at its end by the portal, and the underpass axis 828EF614
+  (STUFE −2) 432.23 at the nearest point. Beyond the portal the terrain
+  is the top of the planted mound in the photograph: 435.10 to 435.16
+  from 4 to 7 m inside, back to the pavement near 434.3 by 13 m.
+- **Fitted.** The model's open incline now ends at 432.27 instead of the
+  shared floor (430.95), so its grade is 9 % instead of 15 %. The floor
+  carries on down under the cover at the same 9 % and meets the shared
+  floor 14.63 m inside, at the underpass axis's vertex (26.32, 89.92).
+  The 9.1 % grade continued from the portal would reach 430.95 after
+  14.5 m: the vertex is taken as the break for that reason.
+- **Not used.** The underpass axis gives 430.18 at that vertex and 429.99
+  under the road (18.6, 98.11), about a metre below the open feet
+  measured on the terrain at the west stairs (431.12), the east incline
+  (431.16) and the lake landing (431.02). Buried axis heights are not
+  surveyed surfaces. The shared floor stays at 430.95.
+- **Estimated.** The soffit runs parallel to the floor, 2.4 m above it:
+  434.67 at the portal, 433.35 from the break on. The mound top (435.15)
+  leaves 0.48 m for the cover there. No section, slab level or headroom
+  was measured. The rendered 4 m ground is at pavement level around the
+  portal (434.2 to 434.6), below that soffit. The portal is therefore
+  drawn standing out of the ground: a front, two flanks 0.2 m outside
+  the lining and a top tinted as planting, over the first 6 m, and the
+  ground under that top is left out for 4 m. The real mound is wider
+  and rounded. Its shape, the portal's face and the planting on it are
+  not reproduced.
+- **Still open.** No photograph of this portal was found, including in
+  the owner's own index. The other four approaches are unchanged. The
+  lakeside stair head (model 433.49, terrain 433.98) was not part of
+  this refit.
+
 ### Monruz service road over the A5
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563470,1205760,2563770,1206060&WIDTH=1500&HEIGHT=1500&FORMAT=image/jpeg)
@@ -549,7 +659,26 @@ The open road continues towards the separate city tunnel.
 
 The owner's ground photographs (private) show dark paving at the turn, a high stone retaining wall
 beside the railway steps and a handrail. The wall height, rail profile and colours are estimates.
-The paving continues into the passage at the existing grade. The bank and track bed are unchanged.
+
+The walk, bore and stairs follow © OpenStreetMap contributors, ways
+1218245281, [111648400](https://www.openstreetmap.org/way/111648400) and 111648398.
+For the 31 December 2026 fit, use the [swissTLM3D extract](#road-and-railway-heights-december-2026)
+above (© swisstopo, LV95 / LN02). The named underpass 1F1ADBFD runs from
+473.85 m north to 471.93 m south. Its endpoints are 0.49 and 0.37 m from the mapped
+mouths. The adjoining axes 6FA0E1FA and 9AA2697F confirm the turn and the descent
+toward the service lane. Interpolating the four nearest pixel centres in
+[swissALTI3D 2021, 2560-1204, 0.5 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2560-1204/swissalti3d_2021_2560-1204_0.5_2056_5728.tif)
+gives 473.87 and 472.20 m. The 2 m grid gives 472.76 m south, likely including the bank.
+
+Keep the north landing at 473.75 m and estimate the south lip at 472.15 m
+between the axis and fine terrain. Assume a straight 11.3% rise, 2 m width and
+3.15 to 2.65 m clearance below the unchanged soffit and railway. The south approach fans out to the
+existing lane, with 7 cm paving allowance at the terrain join. The north flight
+simplifies the surveyed switchback. Allow a shallow 40 cm rise, twelve equal
+risers over the next 1.99 m of rise and about 1.1 m of flat paving at 476.14 m
+to turn onto way 373750006. The camera follows a smooth incline over the treads
+and rejoins the existing ground on the next flight. These transitions, the wall
+and handrail ends and the extent of paving are estimates.
 
 ### Casse-Bras railway footbridge
 
@@ -650,6 +779,23 @@ two parallel pedestrian links (1169604174 and 1169604176). Their mapped
 ends set the skew of the reconstructed deck. The cut follows an estimated
 2.3% incline between the 4 m survey samples beyond the portals. The deck
 and abutments are inferred from the existing station track elevations.
+
+### Gare, passage sous-voies
+
+The open north court of the station subway was refitted on 31 December
+2026 to [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)
+at 0.5 m (2021, tile 2561-1205, © swisstopo, EPSG 2056/5728), sampled
+bilinearly at pixel centres. It gives the landing at 475.6 m, the ramp
+top at 479.1 m and the 42 street steps as three flights with landings at
+477.8 and 480.1 m up to 482.2 m. swissTLM3D 2026-02 confirms the head
+(stair axis EEB0C3FD, 482.14 m). Its 475.05 m underground vertices are
+not followed: they are hidden from the air and contradict the measured
+landing 3 m away. Approximations: the head landing is extended 1.4 m to
+the modelled pavement, because the 2 m terrain smooths the wall, and
+the split into three flights of fourteen risers is inferred. The
+platform tops of the island accesses belong to the platforms and are
+unchanged. The table and the open points are in the
+[place note](places/gare.md#height-check-31-december-2026).
 
 ### Rue de Grise-Pierre and Chemin de la Caille
 
@@ -1125,6 +1271,7 @@ Each note records the measurements, interpretations and references for one place
 - [Covered drive at Rue des Amandiers 2](places/amandiersPass.md)
 - [Bellevaux roads](places/bellevaux.md)
 - [Gare de Neuchâtel](places/gare.md)
+- [La Case à Chocs](places/case-a-chocs.md). swissBUILDINGS3D keeps every volume of the former brewery. The pink block's Évole side, the east of the quay front and all window sizes are interpreted.
 - [La Maladière](places/maladiere.md)
 - [Collège du Mail](places/le-mail.md)
 - [Le Port](places/le-port.md) — SWISSIMAGE (2023, © swisstopo) for the two east quay rows, swissBUILDINGS3D for the ticket office wall and the owner's ground photographs for the poplars' upright form, café shade, kiosk colours and passenger railings. Tree dimensions and the layout of the fittings are estimates.
@@ -2801,6 +2948,31 @@ eastwards from 103.56 m above the 429 m LN02 datum at the join. Both
 meshes use this local plane with an estimated 7 m half-width and a
 3 m taper. Its weight falls to zero 16 m east and west of the seam.
 
+### Rue des Messeillers at the north-west corner of the centre, 30 December 2026
+
+Service way 56214062 (© OpenStreetMap contributors, ODbL) runs for 29 m
+inside the 20 m band where the core fades out. Bilinear samples of
+[swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)
+© swisstopo, 2021, tile 2560-1205 at 2 m, give 218.10 m above the 429 m
+LN02 datum at local (−984, −994.7) and an approximate 5.4% fall
+eastwards. The ground takes this plane over an estimated 2.2 m
+half-width with a 2.5 m taper, as at Avenue des Alpes. Its weight falls
+to zero 16 m east and west of that point.
+
+### Walls beside Evole, Alpes and Rocher, 30 December 2026
+
+On ways 1426896587, 37884638, 153869147 and 34374795 (© OpenStreetMap
+contributors, ODbL) the 4 m ground spread a wall onto the carriageway,
+and the road rose over it, up to 1.2 m above its surveyed centre heights
+(swissALTI3D © swisstopo, 2019 and 2021, at 2 m). 157 centre heights
+within about 7 m of those axes are lowered by at most 1.25 m, the
+smallest change that keeps the ground at the edge of the carriageway
+within 0.28 m of the surveyed road. Heights within 6 m of another mapped
+way are unchanged, and so is the lower 55 m of 34374795, where the
+surveyed road stands above the straight line between its mapped points. The foot of each wall is therefore approximate, up to
+4 m behind its surveyed place. The author's own photographs show no
+footway on the hill side of Rue de l'Evole before its bridge.
+
 ### Station and hillside streets, 30 December 2026
 
 The local axes are from OpenStreetMap (© OpenStreetMap contributors, ODbL).
@@ -2814,6 +2986,35 @@ The Sablons footway gets extra weight to keep the railway bank behind its
 outer edge. These transverse sections, the station ramp mouth at the kerb
 and the Charles-Knapp stair setback are estimates. The rail decks and
 underpass levels retain their existing geometry.
+
+On Chemin des Pavés (34373845) the same 2 m tile 2560-1205 puts the east
+bank 0.8 to 2.0 m above the carriageway, 4 m from the axis, from 386 to
+421 m along the way, near local (−344, −796). SWISSIMAGE 2023 (© swisstopo)
+shows no footway on that side under the trees. The east footway is left
+out over this length. Both ends are estimates.
+
+On Rue Charles-Knapp (1023642656) the five mapped nodes held the road up to
+1.1 m above tile 2561-1205 at the bend near local (159, −922). Three more
+heights on the same axis, 66, 96 and 110 m along the way, follow bilinear
+samples of the 2 m tile: 117.57, 114.25 and 113.87 m above the 429 m datum.
+The carriageway is now at most 0.35 m above the survey there, lift included.
+
+At the Serre and Rousseau corner the surveyed walls of the building
+between local x 377 and 397 (swissBUILDINGS3D, © swisstopo) start at
+27.11 m, the level of the service lane 1458273908. Seven 4 m grid heights
+at x 382 to 394, z −482 and −478, now hold 26.5 to 27.1 m, so the ground
+meets the drawn façade level with the lane. The 0.5 m swissALTI3D 2021
+tile 2561-1204 shows a terrace near 29.85 m, 2 to 3 m wide, in front of
+that wall, above a bank or wall 2.8 to 3.4 m high near z −477. The 4 m
+grid cannot hold it without covering the drawn ground floor or the lane:
+the flat foot is an approximation.
+
+North of Rue des Sablons (24960004, 113470164, 113470163) the 0.5 m tile
+2561-1205 is level with the street out to about 5 m from the axis, then
+rises 2 to 5 m to the railway within 1 m. Five grid heights inside the
+drawn walk, at (82, −538), (90, −542), (98, −546), (114, −554) and
+(190, −594), come down 0.15 to 0.74 m to that level. The wall itself is
+not drawn: the grid still spreads the bank over the 4 m behind the walk.
 
 ### Stairs and lanes above the centre, 29 December 2026
 
@@ -2835,6 +3036,14 @@ The breaks at local z = −436 and −443 m are estimates from the change of
 slope in tile 2560-1204. Four grid heights at x = −350 m, z = −446 to −434 m
 approximate the lower walk beside the existing raised Comba-Borel road.
 The eastern grid column stays fixed to preserve the adjoining path.
+
+Ruelle DuPeyrou (106943613, 30 December 2026) carries a `width` of 4.6 m,
+as the old town lanes do. Perpendicular sections every 2 m through the
+swissBUILDINGS3D walls give 3.3 to 4.3 m between the façades, with the
+mapped line 1.3 to 2.5 m from the eastern wall and 1.8 to 2.1 m from the
+western one. The single value hides up to 1 m of asphalt under the eastern
+façade and leaves at most 0.2 m open over the last 4 m at Avenue DuPeyrou.
+The width across the two yards is not measured.
 
 ### Waterfront road joins, 29 December 2026
 
@@ -2873,6 +3082,32 @@ At Rue de l’Hôtel-de-Ville, SWISSIMAGE 2023 shows an open junction with
 four zebra crossings. The Terreaux sheet ends at the nearest grid line
 north of the junction (z = −182 m). The existing junction supplies the
 rest of OSM way 46734952 and the end of footway 1314736917.
+The same image, consulted on 30 and 31 December 2026 through the public
+swisstopo WMS at 10 cm, gives the junction its present shape. Positions are
+local metres, read to about 0.3 m.
+
+- The four crossings, each from kerb to kerb, centre and bars: north
+  (174.5, −179.6), 10 bars over 9.2 m; west (170.25, −171.75), 8 bars over
+  7.9 m; south (179.65, −166.3), 9 bars over 9.9 m; east (185, −172.8),
+  7 bars over 6.6 m. They are rows of `src/roads/crossingData.ts`. The east
+  row replaces the one derived from the mapped node, which was 4.9 m long.
+  The real bars are 2.2 to 3.1 m deep; the model draws all of them 3.2 m.
+- The footway corners: Terreaux west kerb near x = 169.5, turning into Rue de
+  l'Hôpital at (168.3, −176.3); Terreaux east kerb turning along the Faubourg
+  front at (182.3, −177.3); a square footway head at (174.9, −167.6); and the
+  rounded tip of the footway between the street and the parking aisle, at
+  (186.1, −169.3).
+- A pale stone strip closes Rue de l'Hôpital from (166.75, −175.6) to
+  (169.85, −166.5), west of its crossing.
+- Plain asphalt runs from the junction past the eastern crossing. The raised
+  carriageway of Faubourg de l'Hôpital starts east of that crossing, at
+  (188.6, −174), and no longer at the mapped node in the middle of the
+  junction.
+
+Estimates, not measured: the 9 cm face of the corner kerbstones, the 4 cm
+lift where the Faubourg carriageway starts and its 17 m rise, and the dropped
+kerbs at the crossings, which are not drawn. The author's own photographs
+confirm dark asphalt and yellow bars but show no kerb detail.
 
 ### Bercles and the streets above the old town
 
@@ -2893,6 +3128,19 @@ channel ends and kerb cut follow the existing stair foot, fountain and last
 asphalt section, with an estimated 16 cm overlap. Crossing paint on
 1288320595 and 57830177 is trimmed to the modelled asphalt and the adjacent
 Numa-Droz markings. These limits are estimates from the existing geometry.
+
+On Rue de l'Oratoire (31128857) the [0.5 m tile of the same survey](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1204/swissalti3d_2021_2561-1204_0.5_2056_5728.tif)
+shows the lane 6 m wide and the park terrace east of it held by a wall about
+3 m high, 3.3 m from the axis between 14 and 36 m along it. The 4 m grid had
+spread that wall over the lane, which was drawn up to 1.1 m too high.
+Twenty-two grid heights between local x = 10 and 30 m, z = −302 and −278 m
+now fit bilinear samples every 0.5 m across the lane, the footway above it
+(1149092671), the Bercles carriageway and Rue du Râteau by least squares.
+No height rises above the survey at its own grid point. The lane carries four
+more surveyed heights between its mapped ends, medians across 2 m. The
+terrace edge is drawn as a grass bank up to 4 m east of the real wall: the
+grid cannot hold a vertical face. The author's own photographs confirm the
+level park with its railing above the lane. The wall itself is not modelled.
 
 ### Passage des Corbets
 
@@ -3060,8 +3308,18 @@ show the covered cuts. The
 [cantonal booklet](https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf)
 describes a high point between two low approaches. The model estimates
 430.15 m LN02 at the west lip from the 430.1 m south approach samples
-and 430.65 m at the east lip below the descending approach (431.9 m
-on the 20 m grid at LV95 2 559 350 / 1 203 470). The road dips to
+and 431.43 m at the shared east lip. The 31 December 2026
+[swissTLM3D audit](#road-and-railway-heights-december-2026) gives
+431.447 m north (CFBBF7A7) and 431.417 m south (1145809F), interpolated
+at the nearest axis points 4.06 and 3.64 m from the model mouths.
+At 3–5 m outside, bilinear samples of swissALTI3D 2021 (0.5 m,
+2559-1203, © swisstopo) give 431.24–431.29 m north and 431.66–431.73 m
+south. Use the rounded mean axis level for both paved joins, without
+adding the asphalt lift again. The first 56 m inside descend at an
+estimated 4.25% along local x. Outside, keep the first two grid intervals
+level and limit the rise of the bank under the roads to 4.5% until
+the existing grid takes over. See [the fit at Serrières](places/serrieres.md#a5-east-portals).
+The road dips to
 429.05 m under the low eastern cover and rises to about 435.3 m
 near mid-bore. The profile, rectangular brows, 9.1 m transverse
 openings and 5.05 m clearance are approximations. No face photograph
@@ -3422,3 +3680,43 @@ in local metres (LV95 east minus 2561200, 1204500 minus north).
 The author's photographs and SWISSIMAGE (© swisstopo, consulted 29 December, flight date unknown)
 give context only. The grey tone, grain, seal and precise limits are estimates.
 The kerb section and heights are unchanged.
+
+### West quay stair, 31 December 2026
+
+Steps [1125608203](https://www.openstreetmap.org/way/1125608203) (© OpenStreetMap contributors, ODbL)
+are mapped as one 11.4 m line at the foot of the west quay wall of the port.
+A photograph by the author (2015, kept outside the project) shows a straight
+granite flight against that wall, its foot at the north-west end beside the
+boat hire, a landing level with the promenade and people going down beyond it.
+[swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) 2021
+at 2 m (© swisstopo), read along the mapped line, rises from 2.3 to 4.5 m
+above the lake over the first 5 m, stays there for 3 m and falls to 2.2 m
+by 13 m: two flights that meet on a landing. SWISSIMAGE (© swisstopo,
+consulted 31 December 2026) hides the place under a tree.
+The stair is drawn so: two flights of eighteen risers of 16.8 cm and 29 cm
+treads, from the lower quay at 1.9 m to a 1.9 m landing at 4.93 m, the
+levels of the quay and street in `portEast.ts`. Approximations: the line is
+moved 0.85 m inland to stand on the modelled wall, the south foot lies 1.4 m
+past the mapped end, and the riser count, the landing and the whole south
+flight are inferred from the 2 m heights. No railing is drawn. The rule is
+in `waterfrontWays.ts`; `citySteps.ts` now builds a measured flight from its
+foot where the levels fall in the mapped direction.
+
+### Quai Léopold-Robert walk and Faubourg du Lac footways, 31 December 2026
+
+Walk [373752986](https://www.openstreetmap.org/way/373752986) passes a court
+about 2 m lower at local (945, −360). swissALTI3D 2021 at 2 m gives the walk
+4.69 m above the lake at 20 m before its ninth point, 4.58, 4.46, 4.22 and
+4.12 m at every 4 m after it, 3.90 m at that point and 3.78 m at the next,
+read on the inland half, where the drop does not blur the cells. The walk
+keeps those heights (`rim`), with a face to the 4 m ground on the court side.
+The court's own edge, wall and floor are not drawn.
+
+Footways [1516925351](https://www.openstreetmap.org/way/1516925351) and
+[1516181873](https://www.openstreetmap.org/way/1516181873) are mapped 4 to
+5 m from the axis of Faubourg du Lac, on both sides, between local x 617 and
+754. SWISSIMAGE (© swisstopo, consulted 31 December 2026) shows one pavement
+at the kerb on each side as far as (733, −441); trees hide the rest of the
+bend. The street draws those pavements itself, so the two ways are left out
+and path [1516925347](https://www.openstreetmap.org/way/1516925347) is
+continued 6.7 m along the mapped pavement to start on it.

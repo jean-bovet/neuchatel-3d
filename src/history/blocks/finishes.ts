@@ -26,6 +26,16 @@ export const finishVertex = {
 
 // Lay each pattern along the surface: across and up a wall, across and up the
 // slope of a roof. Sizes are metres. Phones skip the grain between the joints.
+// Explanations stay here so they are not sent to the graphics chip:
+// finishCourse  a staggered course, cell index in xy and position within it in zw.
+// 1 plaster     broad uneven washes only.
+// 2 limestone   ashlar courses with staggered joints and a tint per block.
+// 3 timber      upright boards with a shadow at each joint.
+// 4, 5          clay tiles, or thinner and more even slates. Each course shades the next.
+// 6 copper      scales with rounded lower edges.
+// 7 iron        painted and smooth: no pattern.
+// 8 glass       picks up the sky at a glancing angle. No pattern to fade.
+// Last, every pattern integrates to its mean brightness in the distance.
 export const finishFragment = (phone: boolean) => ({
  declare: `varying vec3 blockPoint; varying float blockFinish; uniform bool showEvidence;
 float finishHash(vec2 p){
@@ -38,7 +48,6 @@ float finishGrain(vec2 p){
  f=f*f*(3.-2.*f);
  return mix(mix(finishHash(i),finishHash(i+vec2(1,0)),f.x),mix(finishHash(i+vec2(0,1)),finishHash(i+1.),f.x),f.y)-.5;
 }
-// A staggered course: cell index in xy, position within the cell in zw.
 vec4 finishCourse(vec2 q,vec2 size){
  vec2 c=q/size;
  c.x+=.5*mod(floor(c.y),2.);
@@ -61,11 +70,9 @@ float finishLine(float at,float width,float pixel){
   float shade=1.,mean=1.;
   vec2 size=vec2(1.);
   if(kind==1){
-   // Lime plaster: broad uneven washes only.
    size=vec2(.9);
    ${phone ? '' : 'shade=1.+.07*finishGrain(q*1.1)+.035*finishGrain(q*7.);'}
   }else if(kind==2){
-   // Ashlar courses with staggered joints and a tint per block.
    size=vec2(.95,.38);
    vec4 c=finishCourse(q,size);
    vec2 e=min(c.zw,1.-c.zw)*size;
@@ -73,7 +80,6 @@ float finishLine(float at,float width,float pixel){
    shade=(.955+.09*finishHash(c.xy))*(1.-.24*joint);
    mean=.985;
   }else if(kind==3){
-   // Upright boards with a shadow at each joint.
    size=vec2(.16,1.);
    float board=floor(q.x/size.x),across=fract(q.x/size.x);
    float joint=finishLine(min(across,1.-across)*size.x,.006,px);
@@ -81,7 +87,6 @@ float finishLine(float at,float width,float pixel){
    ${phone ? '' : 'shade*=1.+.09*finishGrain(vec2(q.x*38.,q.y*2.3+board));'}
    mean=.985;
   }else if(kind==4||kind==5){
-   // Clay tiles, or thinner and more even slates. Each course shades the next.
    size=kind==4?vec2(.2,.33):vec2(.3,.24);
    vec4 c=finishCourse(q,size);
    float lap=1.-smoothstep(0.,kind==4?.42:.16,1.-c.w);
@@ -90,7 +95,6 @@ float finishLine(float at,float width,float pixel){
    shade=(1.+(kind==4?.2:.1)*tint)*(1.-(kind==4?.2:.16)*lap)*(1.-.18*gap);
    mean=kind==4?.955:.975;
   }else if(kind==6){
-   // Copper scales with rounded lower edges.
    size=vec2(.3,.26);
    vec4 c=finishCourse(q,size);
    float rim=length(vec2(c.z-.5,1.-c.w)*vec2(1.,.9));
@@ -98,12 +102,10 @@ float finishLine(float at,float width,float pixel){
    shade=(.97+.07*finishHash(c.xy))*(1.-.26*edge)*(1.+.07*(1.-c.w));
    mean=.97;
   }else if(kind==8){
-   // Glass picks up the sky at a glancing angle. No pattern to fade.
    vec3 facing=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
    float glance=1.-abs(dot(facing,normalize(vViewPosition)));
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.75,.8),.08+.34*glance*glance*glance);
   }
-  // Painted iron stays smooth. Patterns integrate to their mean in the distance.
   float near=1.-smoothstep(.22,.55,px/min(size.x,size.y));
   diffuseColor.rgb*=mix(mean,shade,near);
  }

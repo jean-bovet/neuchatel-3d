@@ -8,8 +8,9 @@ type Face = (a: Point, b: Point, c: Point, d: Point, tint: Color) => void;
 
 // © OpenStreetMap contributors, 1505092668 with the platform accesses
 // 579951163–579951167 and 579951157–579951161, the north steps 32078637
-// and ramp 1222102214. Swiss height samples give 475.6 m LN02 on the
-// north landing, 479.1 at the top of the ramp and 482.3 above the steps.
+// and ramp 1222102214. swissALTI3D at 0.5 m (2021, © swisstopo) reads the
+// open court: 475.6 m LN02 on the north landing, 479.1 at the top of the
+// ramp and three flights with landings at 477.8 and 480.1 up to 482.2.
 // The 6 m bore, 2.6 m headroom and wells, parapets and landings are approximate.
 // The hall stairs, the west leg and the Fun'ambule link are indoors and not drawn.
 const angle = Math.atan2(67.3, 135.7), // The station frame of rail.ts.
@@ -41,10 +42,19 @@ const N0 = -56.9,
  south = -0.5;
 const rampEnd = -51.3,
  stairFoot = 2.6,
- stepsFoot = 11.2,
- stepsTop = 28.4,
- stepsEnd = 30.4,
- street = 52.7,
+ ramp = 3.5,
+ // The measured feet and heads of the three street flights of fourteen risers.
+ flights = [
+  [11.3, 15.6],
+  [17.1, 21.6],
+  [22.8, 27]
+ ],
+ stepsFoot = 11.3,
+ stepsTop = 27,
+ stepsEnd = 29.8,
+ // The head landing reaches the modelled pavement, 1.4 m beyond the measured wall.
+ exit = -59,
+ street = 53.2,
  track = 50.14;
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 // Two inferred flights of thirteen risers with a landing between them.
@@ -57,8 +67,8 @@ const access = (i: Island, u: number) =>
 const island = (v: number) => islands.find(i => Math.abs(v - i[0]) <= W);
 const court = (u: number) =>
  u < stairFoot
-  ? floor + 3.7 * clamp((stairFoot - u) / (stairFoot - rampEnd))
-  : floor + (street - floor) * clamp((u - stepsFoot) / (stepsTop - stepsFoot));
+  ? floor + ramp * clamp((stairFoot - u) / (stairFoot - rampEnd))
+  : floor + ((street - floor) / 3) * flights.reduce((s, [a, b]) => s + clamp((u - a) / (b - a)), 0);
 
 /** Mapped steps and ramps that this module draws instead of the network. */
 export const stationWays = [32078637, 579951157, 579951159, 579951161, 579951163, 579951165, 579951167];
@@ -127,7 +137,7 @@ export function stationFloor(x: number, y: number, z: number) {
  if (x < 465 || x > 590 || z > -690 || z < -770) return;
  const u = C * (x - 540) - S * (z + 694),
   v = S * (x - 540) + C * (z + 694);
- if (u >= rampEnd && u <= stepsEnd && v >= (u > stepsTop ? -57.6 : N0) && v <= N1) return court(u);
+ if (u >= rampEnd && u <= stepsEnd && v >= (u > stepsTop ? exit : N0) && v <= N1) return court(u);
  if (u >= U0 && u <= U1) return v <= south && v >= N1 && (v <= mouth || y < soffit) ? floor : undefined;
  const i = island(v);
  if (i && u >= i[2] && u <= i[4] && (inWell(u, i[0]) || y < lid)) return access(i, u);
@@ -239,18 +249,23 @@ export function stationPass(ground: Pick<CameraGround, 'height'>, face: Face) {
   [U1, 18, N1]
  ])
   slab(face, a, b, c, -52.2, track, track, tint(0x68635e));
- slab(face, rampEnd, stairFoot, N0, N1, floor + 3.7, floor, asphalt);
+ slab(face, rampEnd, stairFoot, N0, N1, floor + ramp, floor, asphalt);
  slab(face, stairFoot, stepsFoot, N0, N1, floor, floor, asphalt);
  slab(face, U0, U1, N1, mouth, floor, floor, asphalt);
- flight(stepsFoot, stepsTop, floor, street, 42, N0, N1);
- slab(face, stepsTop, stepsEnd, -57.6, N1, street, street, tread);
+ flights.forEach(([a, b], i) => {
+  flight(a, b, court(a), court(b), 14, N0, N1);
+  slab(face, b, flights[i + 1]?.[0] ?? b, N0, N1, court(b), court(b), tread);
+ });
+ slab(face, stepsTop, stepsEnd, exit, N1, street, street, tread);
+ // The modelled bank is smoother than the measured wall: skirts close the gap under the head landing.
+ for (const u of [stepsTop, stepsEnd]) cross(face, u, exit, N0, rim(u, N0) - 0.3, street, concrete);
  wall(N0, rampEnd, stepsTop);
  wall(N1, rampEnd, U0);
  wall(N1, U1, stepsEnd);
  const crest = track + 1;
  for (const u of [U0, U1]) cross(face, u, N1, mouth, floor, crest, concrete);
  face(P(U0, mouth, soffit), P(U1, mouth, soffit), P(U1, mouth, crest), P(U0, mouth, crest), concrete);
- cross(face, stepsEnd, -57.6, N1, rim(stepsEnd, N1) - 0.3, street + 1, rail);
+ cross(face, stepsEnd, N0, N1, rim(stepsEnd, N1) - 0.3, street + 1, rail);
  return tunnelMesh('Gare · Passage', positions, colors, indices);
 }
 

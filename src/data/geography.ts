@@ -28,6 +28,13 @@ export async function loadDistricts(
  read = (name: string) => cityJson<TerrainGrid>('/data/' + name + '.json')
 ) {
  channelBed(g.terrain);
+ // Châble: swissTLM3D 2026-02 underpass 03B93911 gives about 469.04 LN02
+ // at the path start. Allow for paving and preserve the 10 m sample onward.
+ const lower = g.roads.find(r => r.id === 49771173)?.grade?.[0];
+ if (lower?.[0] === 0 && lower.length >= 3) {
+  lower[2] += lower[1] - 399;
+  lower[1] = 399;
+ }
  indexGrades(seyonGrades(g.roads));
  g.districts = await Promise.all(
   districtNames.map(async name => {
@@ -93,16 +100,26 @@ export function sampleGrid(t: TerrainGrid, x: number, z: number, rendered = fals
  };
  return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b - ORIGIN[2];
 }
-// Avenue des Alpes crosses the west boundary where the core has zero
-// weight. Use one swissALTI3D profile on both sides of the shared edge.
-// The 7.45% climb follows OSM 170086738. Fade outside its two footways.
-function alpes(x: number, z: number, h: number) {
- if (x < -1006 || x > -974 || z < -325 || z > -270) return h;
- const u = x + 990,
-  v = z + 295.7;
- const across = Math.abs(0.581 * u + 0.814 * v);
- const weight = Math.max(0, Math.min(1, (10 - across) / 3, (16 - Math.abs(u)) / 8));
- return h + weight * (103.56 + 0.0745 * (0.814 * u - 0.581 * v) - h);
+// Two streets cross the west boundary where the core has zero weight.
+// Use one swissALTI3D profile on both sides of the shared edge, and fade it
+// outside the street. A row holds the point on the seam, the unit vector
+// across the street, the height there and the climb eastwards, then the
+// reach of the plane and the width of its taper.
+// Avenue des Alpes (OSM 170086738) climbs 7.45%. Rue des Messeillers
+// (56214062) is a service lane that falls 5.4% eastwards.
+const seams = [
+ [-990, -295.7, 0.581, 0.814, 103.56, 0.0745, 10, 3],
+ [-984, -994.7, -0.423, 0.906, 218.1, -0.054, 4.7, 2.5]
+];
+function seam(x: number, z: number, h: number) {
+ if (x > -1006 && x < -968)
+  for (const [x0, z0, nx, nz, level, climb, reach, taper] of seams) {
+   const u = x - x0,
+    v = z - z0;
+   const weight = Math.max(0, Math.min(1, (reach - Math.abs(nx * u + nz * v)) / taper, (16 - Math.abs(u)) / 8));
+   h += weight * (level + climb * (nz * u - nx * v) - h);
+  }
+ return h;
 }
 
 // Graded ground outside the detailed areas. Along the lines of the 20 m grid
@@ -117,7 +134,7 @@ export function outerHeight(g: Geography, x: number, z: number, rendered: boolea
   const h = trackSquare(u, v)
    ? trackFacet(u, v, (x, z) => sampleGrid(g.terrain, x, z, rendered))
    : sampleGrid(g.terrain, u, v, rendered);
-  return besideTrack(u, v) ? h : alpes(u, v, graded(u, v, h));
+  return besideTrack(u, v) ? h : seam(u, v, graded(u, v, h));
  };
  if (across && (z - 10) % 20) return at(0);
  const u = across ? 0 : 1,
@@ -131,7 +148,7 @@ export function sampleHeight(g: Geography, x: number, z: number, rendered = fals
  const c = g.coreTerrain;
  if (c && toEdge(c, x, z) >= 0) {
   const blend = Math.min(1, toEdge(c, x, z) / 20);
-  return alpes(x, z, sampleGrid(g.terrain, x, z, rendered) * (1 - blend) + sampleGrid(c, x, z, rendered) * blend);
+  return seam(x, z, sampleGrid(g.terrain, x, z, rendered) * (1 - blend) + sampleGrid(c, x, z, rendered) * blend);
  }
  if (g.districts) for (const tile of g.districts) if (inside(tile, x, z)) return sampleGrid(tile, x, z);
  return outerHeight(g, x, z, rendered);
