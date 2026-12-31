@@ -49,7 +49,7 @@ The surveyed city is about five million triangles in one program. [Issue #268](h
 
 | Surveyed city | Desktop | Touch emulation |
 | --- | --- | --- |
-| Finishes compiled in, every surface `plain` | +0.1 to 0.2 ms, 4 to 7% | +0.1 to 0.3 ms, 5 to 20% |
+| Finishes compiled in, every surface `plain` | +0.2 ms, 6 to 8% | +0.1 to 0.2 ms, 5 to 10% |
 | Every wall `limestone` and every roof `tile` | +0.2 to 0.3 ms, 7 to 9% | +0.2 ms, 10% |
 | The same, with the surface position rebuilt in the pixel | +0.1 ms, 3 to 4% | +0.1 ms, 5% |
 | Finish chosen for a whole batch, no value per vertex | no change | no change |
