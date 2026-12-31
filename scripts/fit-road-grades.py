@@ -193,7 +193,7 @@ centres = np.array(centres)
 points = np.concatenate([r['points'] for r in roads])
 low, high = points.min(axis=0) - 40, points.max(axis=0) + 40
 for road in city['roads']:
-    if road['id'] in ids or road['bridge'] or road['tunnel']:
+    if road['id'] in ids or road.get('bridge') or road.get('tunnel'):
         continue
     p = np.array(road['points'])
     if (p.max(axis=0) < low).any() or (p.min(axis=0) > high).any():
