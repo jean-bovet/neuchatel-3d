@@ -5,6 +5,7 @@ import {Kit, limestonePlaces, type Place, type PlaceFinishes, type Maker} from '
 import {gradeStreets} from './bellevaux';
 import type {PreparedPlace} from './shared/architecture';
 import views from '../stages.json';
+import near from './near.json';
 
 import {harbourTrees} from './harbour-place';
 import {harbourPilot} from './harbourPilot';
@@ -33,7 +34,16 @@ const distantFacades: Record<string, Maker> = {};
 // Every place to build: those with a view, then those without.
 export const sites: {id: string; target: number[]}[] = [...places];
 const files = import.meta.glob<Place>('./*-place.ts', {eager: true, import: 'place'});
-for (const file in files) {
+// In production the archive provides all startup geometry for these sites.
+// Keep a placeholder in the same order so the packs and phone selection agree.
+const missing: Place = {draw() {}};
+for (const id of near) {
+ const path = './' + id + '-place.ts';
+ if (import.meta.env.SSR && (!files[path] || Object.keys(files[path]).join() !== 'draw'))
+  throw Error(path + ': only a place with draw alone can load on approach');
+ files[path] ??= missing;
+}
+for (const file of Object.keys(files).sort()) {
  const id = file.slice(2, -9),
   place = (own[id] = files[file]);
  // Only the build runs this check.
@@ -42,6 +52,27 @@ for (const file in files) {
  if (place.target) sites.push({id, target: place.target});
  if (place.far) distantFacades[id] = place.far;
  if (place.limestone) limestonePlaces.push(id);
+}
+// One request per visit, including on failure. The surveyed buildings stand
+// independently of this overlay. A stale tab can still offer the usual reload.
+let loading: Promise<void> | undefined,
+ failed = false;
+async function loadNearby() {
+ // Bound the wait for desktop recovery and guided flights even on a stalled link.
+ let timer: number | undefined;
+ try {
+  const timeout = new Promise<never>((_, reject) => {
+   timer = window.setTimeout(reject, 4000);
+  });
+  const {files} = await Promise.race([import('./nearPlaces'), timeout]);
+  for (const id of near) own[id] = files['./' + id + '-place.ts'];
+ } catch {
+  failed = true;
+  // Already bundled with the viewer. Keep browser-only translations out of SSR.
+  void import('../app/newVersion').then(m => m.newVersion());
+ } finally {
+  clearTimeout(timer);
+ }
 }
 export function makePlace(id: string, g: Geography) {
  const kit = new Kit(g);
@@ -67,6 +98,8 @@ function nearbyPlaces(
  route?: Route
 ) {
  const candidates = sites.filter(site => preparedPlaces.includes(site.id));
+ const radius = 185;
+ const pending = candidates.filter(site => own[site.id] === missing);
  // An overview can sit outside the normal radius, and dense streets can
  // lose their shops to groups retained from the previous camera position.
  const anchors = places
@@ -93,7 +126,7 @@ function nearbyPlaces(
     const distance = Math.hypot(x - u, y - h, z - v);
     return {id, distance: distance - (active.has(id) ? 18 : 0)};
    })
-   .filter(p => p.distance < 185)
+   .filter(p => p.distance < radius)
    .sort((a, b) => a.distance - b.distance)
    .slice(0, 6);
  }
@@ -156,6 +189,18 @@ function nearbyPlaces(
   // near both the present camera and its destination. Manual movement has
   // no known endpoint, so wait for the first stationary frame.
   const fixed = routed();
+  // Begin at departure, before the first stationary frame at the destination.
+  if (!loading && pending.length) {
+   const eye = to ?? camera.position;
+   if (
+    fixed
+     ? fixed.some(p => own[p.id] === missing)
+     : pending.some(({target: [x, y, z]}) => Math.hypot(eye.x - x, eye.y - y, eye.z - z) < radius)
+   )
+    // Even a direct link visits this code during the first draw. Let that
+    // frame finish before starting the request for its destination.
+    loading = new Promise<number>(resolve => requestAnimationFrame(resolve)).then(loadNearby).then(refresh);
+  }
   if (!fixed && (manual || (to && flight !== to))) {
    // A pan (or the last damping frame after arrival) can leave the same
    // site in range. Keep its pending buffers, but never attach in motion.
@@ -167,7 +212,7 @@ function nearbyPlaces(
   flight = to;
   if (moving && !fixed) return;
   const nearest = fixed ?? select(camera.position);
-  if (fixed) route!.ready = fixed.every(p => active.has(p.id));
+  if (fixed) route!.ready = fixed.every(p => active.has(p.id) || (failed && own[p.id] === missing));
   for (const [id, group] of active) {
    if (nearest.some(p => p.id === id)) continue;
    buildings.remove(group);
@@ -192,6 +237,7 @@ function nearbyPlaces(
   if (queued) return;
   let prepared: PreparedPlace | null | undefined;
   const next = wanted.find(p => {
+   if (own[p.id] === missing) return false;
    if (active.has(p.id) || (import.meta.env.VITE_PORT_PILOT === '1' && p.id === 'harbour')) return false;
    prepared = fixed ? undefined : detail?.take(p.id);
    return prepared !== null;
@@ -256,6 +302,8 @@ export async function createPlaces(
  progress?: (built: number) => Promise<void>
 ) {
  const pool: PlaceFinishes = new Map();
+ // Recovery when neither the desktop archive nor the phone ground is available.
+ if (!prepared && near.some(id => own[id] === missing)) await (loading ??= loadNearby());
  let overview: Group | undefined, port: Group | undefined, portFine: Group | undefined;
  if (import.meta.env.VITE_PORT_PILOT !== '1') {
   const kit = new Kit(g);
