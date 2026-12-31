@@ -3087,11 +3087,16 @@ swisstopo WMS at 10 cm, gives the junction its present shape. Positions are
 local metres, read to about 0.3 m.
 
 - The four crossings, each from kerb to kerb, centre and bars: north
-  (174.5, −179.6), 10 bars over 9.2 m; west (170.25, −171.75), 8 bars over
-  7.9 m; south (179.65, −166.3), 9 bars over 9.9 m; east (185, −172.8),
+  (174.5, −179.6), 10 bars over 9.2 m; west (170.06, −171.68), 8 bars over
+  7.9 m; south (179.65, −166.4), 9 bars over 9.9 m; east (185, −172.8),
   7 bars over 6.6 m. They are rows of `src/roads/crossingData.ts`. The east
   row replaces the one derived from the mapped node, which was 4.9 m long.
-  The real bars are 2.2 to 3.1 m deep; the model draws all of them 3.2 m.
+  The yellow paint, measured along each road on the same image, is 2.5 m
+  deep on the north crossing, 2.4 m on the south and 2.6 m on the east. The
+  west one measures 1.9 m where people and shadow leave it visible, and is
+  drawn 2.2 m. A seventh column of the row holds this depth; every other
+  crossing keeps the usual 3.2 m. The west and south rows moved 0.2 and
+  0.1 m to the centre of their paint.
 - The footway corners: Terreaux west kerb near x = 169.5, turning into Rue de
   l'Hôpital at (168.3, −176.3); Terreaux east kerb turning along the Faubourg
   front at (182.3, −177.3); a square footway head at (174.9, −167.6); and the

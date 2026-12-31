@@ -30,7 +30,9 @@ function lookup() {
   data.set([next, next + bars.length, next + bars.length + lines.length], 4 * i);
   // Half-vectors are shorter than 6 m. Pack bar count and gap in
   // decimetres in the two components without changing the CPU ramp.
-  for (const [x, z, u, v, count = 0, gap = 0] of bars) data.set([x, z, u + 16 * count, v + 160 * gap], 4 * next++);
+  // A measured depth rides above the count, in steps of 10 cm.
+  for (const [x, z, u, v, count = 0, gap = 0, depth = 0] of bars)
+   data.set([x, z, u + 16 * (count + 32 * Math.round(10 * depth)), v + 160 * gap], 4 * next++);
   for (const mark of lines) data.set(mark, 4 * next++);
  });
  const texture = new T.DataTexture(data, 64, 64, T.RGBAFormat, T.FloatType);
@@ -93,6 +95,8 @@ export const crossingPaint = `
     if(dot(delta,delta)>42.+(line?dot(mark.zw,mark.zw):0.))continue;
     vec2 code=line?vec2(0.):round(mark.zw/16.);
     mark.zw-=16.*code;
+    float deep=floor(code.x/32.);
+    code.x-=32.*deep;
     float r=length(mark.zw);
     vec2 d=mark.zw/r;
     float u=dot(delta,d),v=dot(delta,vec2(-d.y,d.x));
@@ -109,7 +113,7 @@ export const crossingPaint = `
      rim=max(abs(u)-r,edge);
     }else{
      v=abs(v);
-     rim=max(abs(u)-1.6,v-r);
+     rim=max(abs(u)-(deep>0.?.05*deep:1.6),v-r);
      float bar=abs(mod(v+.4,.8)-.4)-.216;
      if(code.x>0.){
       // Keep the full rim so the road centreline stops at the refuge.

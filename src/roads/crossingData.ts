@@ -3,6 +3,8 @@
 // Preserve hand adjustments when regenerating. Optional fifth column: bars
 // between kerbs or refuges, SWISSIMAGE © swisstopo checked through 2026-12-29.
 // Sixth column: unpainted gap in metres between two equal groups.
+// Seventh column: depth of the bars in metres where measured on the image,
+// in place of the usual 3.2 m.
 // Fit to the modelled asphalt. Pury skews and Rocher spans are estimates.
 export const zebras = [
  [-2972.4, 356.09, -1.5, -1.96],
@@ -204,11 +206,11 @@ export const zebras = [
  [108.6, -648.78, 2.25, -1.03],
  [116.78, -550.38, -2.53, 1.29],
  [160.76, 51.97, -1.37, -2.06],
- [170.25, -171.75, 3.65, -1.45, 8],
- [174.5, -179.57, 0.9, 4.51, 10],
- [179.65, -166.3, 0, 4.95, 9],
+ [170.06, -171.68, 3.65, -1.45, 8, 0, 2.2],
+ [174.5, -179.57, 0.9, 4.51, 10, 0, 2.5],
+ [179.65, -166.4, 0, 4.95, 9, 0, 2.4],
  [180.67, -798.07, 3.23, -0.84, 6],
- [185, -172.8, 3.04, -1.29, 7],
+ [185, -172.8, 3.04, -1.29, 7, 0, 2.6],
  [187.12, -684.97, 2.25, -1.03],
  [197.07, -318.05, -2.62, 2.07],
  [254.95, -818.24, -3.23, 0.84, 7],
