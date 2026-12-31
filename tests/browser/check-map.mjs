@@ -22,7 +22,16 @@ try {
      target: controls.target.toArray()
     };
    });
-  const rest = () => page.waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'));
+  // A view that never rests is a failure of the viewer: say what it was doing.
+  const rest = () =>
+   page
+    .waitForFunction(() => document.querySelector('#status').textContent.includes('At rest'))
+    .catch(async error => {
+     const {range} = await pose();
+     const status = await page.textContent('#status');
+     error.message += `\nThe view did not come to rest: status "${status}", ${range} m from its pivot.`;
+     throw error;
+    });
   await page.goto(server.origin + '/');
   await page.waitForSelector('#startup', {state: 'detached'});
   await rest();
