@@ -202,3 +202,34 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
   assert.ok(seen);
  }
 });
+
+test('surveyed buildings that name a finish exist once and join the finished batch last', async () => {
+ const {surveyFinishes, surveyFinish, lifting} = await import('../../src/history/blocks/surveyFinishes.ts');
+ const {buildings} = JSON.parse(readFileSync('public/data/buildings-manifest.json'));
+ for (const [id, named] of Object.entries(surveyFinishes)) {
+  assert.equal(buildings.filter(b => b.id.startsWith('ID_' + id)).length, 1, id);
+  assert.equal(named.length, 2, id);
+ }
+ assert.equal(surveyFinish('ID_5D78A26F-and-the-rest', false), 'limestone');
+ assert.equal(surveyFinish('ID_5D78A26F-and-the-rest', true), 'tile');
+ assert.equal(surveyFinish('ID_', false), 'plain');
+ assert.equal(surveyFinish('ID_00000000-unknown', true), 'plain');
+ const lifted = lifting();
+ lifted.positions.push(0, 1, 2, 3, 4, 5, 6, 7, 8);
+ lifted.colors.push(...Array(9).fill(0.5));
+ lifted.times.push(...Array(3).fill([4, 1848, 1849, 0]).flat());
+ lifted.levels.push(...Array(3).fill(surface(2, 'plaster')));
+ lifted.facades.push(1, 1, 1);
+ const {position, sourceLevel, timeline, facadeKind} = lost(height, formed, false, undefined, lifted).attributes;
+ const first = walls.attributes.position.count;
+ assert.equal(position.count, first + 3);
+ assert.deepEqual(Array.from(position.array.slice(3 * first)), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+ assert.equal(finishOf(sourceLevel.getX(first)), 'plaster');
+ assert.equal(levelOf(sourceLevel.getX(first)), 2);
+ assert.equal(timeline.getZ(first + 2), 1849);
+ assert.equal(facadeKind.getX(first), 1);
+ assert.equal(
+  lost(height, formed, true, undefined, lifted).attributes.position.count,
+  roofs.attributes.position.count + 3
+ );
+});
