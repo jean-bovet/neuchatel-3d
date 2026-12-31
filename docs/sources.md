@@ -2,6 +2,10 @@
 
 Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
 
+### Playgrounds
+
+The [Jardin anglais and Boine layouts](notes/playgrounds.md) use the existing SWISSIMAGE aerial and swissALTI3D terrain (© swisstopo), with equipment estimated from the author's photographs. The note records the image transform, placement adjustments and limits.
+
 ### Historical reconstruction
 
 The History panel combines [dates for surviving buildings](time-blocks.md), [the changing waterfront](time-shore.md) and [roads, rail and vegetation](time-streets.md). From 1850 to 1946 the port and nearby districts follow historical accounts, with local estimates of the land exposed during the first correction of the Jura waters. The lake plane stays at 429 m LN02. The 1946 and 2023 aerials anchor the later reconstruction. Intermediate frames illustrate change between observations. The historical year is independent of the date used for sunlight.
@@ -1273,6 +1277,7 @@ Each note records the measurements, interpretations and references for one place
 - [Gare de Neuchâtel](places/gare.md)
 - [La Case à Chocs](places/case-a-chocs.md). swissBUILDINGS3D keeps every volume of the former brewery. The pink block's Évole side, the east of the quay front and all window sizes are interpreted.
 - [La Maladière](places/maladiere.md)
+- [Maison du Prussien](places/prussien.md). The surveyed half-hips and terrace remain. The author’s photographs guide the shutters, bandstand and mill wheel. The rail follows the mapped walk.
 - [Collège du Mail](places/le-mail.md)
 - [Le Port](places/le-port.md) — SWISSIMAGE (2023, © swisstopo) for the two east quay rows, swissBUILDINGS3D for the ticket office wall and the owner's ground photographs for the poplars' upright form, café shade, kiosk colours and passenger railings. Tree dimensions and the layout of the fittings are estimates.
 - [Les Parcs and Valangines](places/les-parcs.md)
