@@ -32,6 +32,22 @@ export default defineConfig({
  server: {watch: {ignored: ['**/.claude/**']}},
  plugins: [
   {
+   // Vite needs literal glob patterns. Derive both halves from one list,
+   // leaving the full registry in development and in the archive builder.
+   name: 'near-places',
+   apply: 'build',
+   enforce: 'pre',
+   transform(code, id) {
+    if (!/\/src\/places\/(index|nearPlaces)\.ts$/.test(id)) return;
+    const near = JSON.parse(readFileSync(join(dirname(id), 'near.json'), 'utf8'));
+    const paths = near.map(name => './' + name + '-place.ts');
+    const pattern = id.endsWith('/index.ts') ? ['./*-place.ts', ...paths.map(path => '!' + path)] : paths;
+    const glob = "'./*-place.ts'";
+    if (!code.includes(glob)) throw Error('Missing place registry glob in ' + id);
+    return {code: code.replace(glob, JSON.stringify(pattern)), map: null};
+   }
+  },
+  {
    // The viewer never imports or exports Three scenes as JSON. This includes
    // implicit toJSON calls during cloning. Recheck with instrumented methods
    // before extending this list or updating Three (issue #195).
