@@ -7,6 +7,26 @@ const {roads, railFeatures} = JSON.parse(readFileSync('public/data/geography.jso
 const way = id => roads.find(r => r.id === id).points;
 const floor = ([x, z], y) => immobiliereFloor(x, y, z);
 
+test('Immobilière follows the surveyed bore and hands back to the lane and upper steps', () => {
+ const [south, north] = way(111648400);
+ const mesh = immobiliere({height: () => 42.904}, () => {});
+ const positions = mesh.geometry.getAttribute('position');
+ for (const [point, index, axis, terrain] of [
+  [south, 0, 471.93, 472.203],
+  [north, 2, 473.85, 473.87]
+ ]) {
+  const h = floor(point, 45);
+  assert.ok(Math.abs(h + 429 - axis) < 0.3 && Math.abs(h + 429 - terrain) < 0.3);
+  for (const i of [index, index + 1]) assert.ok(Math.abs(positions.getY(i) - h) < 0.001);
+ }
+ const grade = (floor(north, 45) - floor(south, 45)) / Math.hypot(north[0] - south[0], north[1] - south[1]);
+ assert.ok(grade > 0 && grade < 0.13);
+ assert.ok(Math.abs(floor([-304.65, -298], 45) - 42.904) < 0.001);
+ assert.equal(floor([-313.03, -319.73], 46), floor(north, 46));
+ assert.equal(floor(way(373750006)[0], 49), 47.14);
+ assert.equal(floor([-301.35, -327.57], 49), undefined);
+});
+
 test('Immobilière joins both walking approaches without taking the service road or either rail', () => {
  const route = [1218245281, 111648400, 111648398];
  assert.deepEqual(
@@ -48,7 +68,7 @@ test('Both openings retain pedestrian clearance under the uncut railway crest', 
  const mesh = immobiliere({height: () => 47.9}, (...p) => faces.push(p));
  const positions = mesh.geometry.getAttribute('position');
  for (let i = 0; i < 4; i++) {
-  assert.ok(Math.abs(positions.getY(i + 4) - positions.getY(i) - 2.65) < 0.001);
+  assert.ok(Math.abs(positions.getY(i + 4) - positions.getY(i) - (i < 2 ? 3.15 : 2.65)) < 0.001);
   assert.ok(positions.getY(i + 4) < 47.5);
  }
  assert.equal(faces.filter(([a, b, c]) => a[1] === b[1] && Math.abs(c[1] - a[1] - 1.99 / 12) < 0.001).length, 12);
