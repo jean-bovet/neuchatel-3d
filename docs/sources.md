@@ -3039,6 +3039,20 @@ that lane at the stair foot, (342, −766) and (346, −770), come down 0.40
 and 0.43 m to the surveyed lane, 74.55 and 74.85 m above the 429 m datum:
 the bank lifted the carriageway 0.45 m there. The walls themselves are not
 drawn, and the width is an estimate.
+### Escalier du Château, 31 December 2026
+
+The two upper ways (© OpenStreetMap contributors, 27358278 and 498101388) were one even ramp each.
+[swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) © swisstopo, 2021, 2 m, read through
+the swisstopo profile service along the axis and 0.5 and 1 m to each side, keeps the street level for 4.6 m,
+falls to 31.9 m above the lake datum of the model at the first bend, stays level along the next leg (5.4 m),
+falls to 28.95 m at the following bend, and stays near 28.9 m to the end of the way and 2.2 m into the lower
+one. The owner's ground photographs (private, October 2026) show the same order: a long flight beside the
+castle wall with a sett ramp between steps and wall, a sett landing, a shorter flight and a long sett landing.
+
+`scripts/prepare-hill.py` cuts the flights there and keeps the mapped riser totals (59 = 41 + 18, and 43).
+Estimates: the split of the 59 risers, the exact ends of each landing, the 1.8 m ramp width (the gap to the
+surveyed wall), all widths and the sett colour. The photographs suggest one more short landing inside the
+18-riser flight, which a 2 m survey cannot place; it is left out. The two lowest flights are unchanged.
 
 ### Stairs and lanes above the centre, 29 December 2026
 

@@ -104,26 +104,69 @@ for key,width in streets.items():
         grade(line,levels,width+(3.1 if key in (31695806,374180938) else 0),1.4)
 
 # Widths and individual rises are inferred. Counts and handrails are mapped.
+# The two upper ways of the Escalier du Château are not one even ramp. Their
+# flights and landings are cut at metres along the mapped way, read from
+# swissALTI3D 2021 (2 m) and checked on the author's own photographs (October
+# 2026): a long flight, a landing at the bend, a shorter flight and a long
+# landing across the join of the two ways. The mapped riser totals are kept
+# (59 = 41 + 18, and 43). The photographs suggest one more short landing in
+# the 18-riser flight, which the survey cannot place: it is left out.
+from shapely.ops import substring
+upper,lower=(sh.LineString(roads[k]['points']) for k in (27358278,498101388))
+# The first riser is 4.6 m from the mapped end, which lies in the street
+# above: the survey keeps the street level until there.
+top=4.6
+# The landing at the bend is the whole middle leg of the upper way.
+bend,turn,foot=(upper.project(sh.Point(p)) for p in upper.coords[2:5])
+cuts={27358278:[(top,bend,38.73,31.9,41),(turn,foot,31.85,28.95,18)],
+      498101388:[(2.2,lower.length,28.85,21.51,43)]}
 flights=[]
+landings=[]
+def piece(line,a,b):
+    return [[round(x,2),round(z,2)] for x,z in substring(line,a,b).coords]
+def landing(parts):
+    # Parts are (line, from, to, width, level at from, level at to), end to end.
+    pts,widths,levels=[],[],[]
+    for line,a,b,width,start,end in parts:
+        sub=piece(line,a,b)
+        run=sh.LineString(sub)
+        for p in sub[1 if pts else 0:]:
+            pts.append(p)
+            widths.append(width)
+            levels.append(round(start+(end-start)*run.project(sh.Point(p),normalized=True),2))
+    grade(sh.LineString(pts),levels,max(widths)+.55,1.45,.13)
+    # One row per point: east, south, width and level.
+    landings.append(dict(points=[[*p,w,y] for p,w,y in zip(pts,widths,levels)]))
+# Beside the long flight a sett ramp fills the 1.8 m between the steps and the
+# castle wall (photographs; the width is the gap left by the surveyed wall).
+# It starts 1.4 m down the flight, below the wall corner at the street.
+rampTop=round(38.73+(31.9-38.73)*(6-top)/(bend-top),2)
+ramp=[[x,round(z-2.375,2)] for x,z in piece(upper,6,bend)]
+rampLevels=[round(rampTop+(31.9-rampTop)*i,2) for i in sh.line_locate_point(sh.LineString(ramp),sh.points(ramp),normalized=True)]
+grade(sh.LineString(ramp),rampLevels,1.8,.5)
+landings.append(dict(points=[[*p,1.8,y] for p,y in zip(ramp,rampLevels)],plain=1))
+# Landings first: the round end of a graded line reaches past it, and a
+# flight must keep its own slope to its last riser.
+landing([(upper,bend,turn,2.95,31.9,31.85)])
+landing([(upper,foot,upper.length,2.95,28.95,28.9),(lower,0,2.2,2.48,28.9,28.85)])
 for key,width,start,end in [
-    (27358278,2.95,38.73,28.62),(498101388,2.48,28.62,21.51),
+    (27358278,2.95,38.73,28.9),(498101388,2.48,28.9,21.51),
     (498101389,2.24,21.51,20.51),(1436510440,2.24,20.51,19.85),
     (31584708,3.98,43.35,37.84),(31584711,3.38,37.54,33.98),
     (31695280,2.3,43.04,43.35),(31695281,2.27,43.04,43.35),
     (31695282,1.84,42.75,43.35),(31695283,2.1,44.96,43.35),
     (31695284,2.24,44.16,43.35)]:
-    pts=roads[key]['points']
-    line=sh.LineString(pts)
-    # OSM routable ways meet at the road centre, beyond the physical stair.
-    # Leave the carriageway and sidewalk clear at the upper landing.
-    if key==27358278:
-        pts=[list(line.interpolate(3.45).coords[0]),*pts[1:]]
-        line=sh.LineString(pts)
-    levels=[start+(end-start)*line.project(sh.Point(p),normalized=True) for p in pts]
-    grade(line,levels,width+(.98 if key==27358278 else .55),1.45,.13)
-    flights.append(dict(id=key,points=pts,width=width,start=start,end=end,
-                        count=int(tags[key]['step_count']),rail=tags[key].get('handrail')=='yes'))
-assert sum(f['count'] for f in flights[:4])==112
+    line=sh.LineString(roads[key]['points'])
+    for a,b,top,low,count in cuts.get(key,[(0,line.length,start,end,int(tags[key]['step_count']))]):
+        pts=piece(line,a,b)
+        run=sh.LineString(pts)
+        levels=[top+(low-top)*run.project(sh.Point(p),normalized=True) for p in pts]
+        grade(run,levels,width+(.98 if key==27358278 else .55),1.45,.13)
+        flights.append(dict(id=key,points=pts,width=width,start=top,end=low,
+                            count=count,rail=tags[key].get('handrail')=='yes'))
+for key in cuts:
+    assert sum(f['count'] for f in flights if f['id']==key)==int(tags[key]['step_count'])
+assert sum(f['count'] for f in flights if f['id'] in (27358278,498101388,498101389,1436510440))==112
 core=read(out/'terrain-core.json')['terrain']
 base=np.array(core['heights']).reshape(core['rows'],core['columns'])
 edge=np.minimum.reduce([x-x0,z-z0,x0+w-x,z0+h-z])
@@ -155,8 +198,8 @@ for line in sh.get_parts(street.boundary.difference(square.buffer(.25)).differen
     if line.length>1:
         curbs.append(np.round(sh.segmentize(line,1).coords,3).tolist())
 meta=dict(minX=x0,minZ=z0,width=w,depth=h,columns=x.shape[1],rows=x.shape[0],
-          walls=walls,flights=flights,curbs=curbs,streets=streets,retainingEdge=wall.tolist(),
-          replaced=[*streets,1434667369,1434667370,1434667371,*[f['id'] for f in flights],44027183,31566423],
+          walls=walls,flights=flights,landings=landings,curbs=curbs,streets=streets,retainingEdge=wall.tolist(),
+          replaced=[*streets,1434667369,1434667370,1434667371,*dict.fromkeys(f['id'] for f in flights),44027183,31566423],
           source='© OpenStreetMap contributors (ODbL), © swisstopo swissALTI3D. Render heights relative to 429 m LN02 in millimetres.')
 (out/'hill.json').write_text(json.dumps(meta,separators=(',',':')))
-print(len(walls),'walls,',len(flights),'flights,',sum(f['count'] for f in flights),'steps,',len(curbs),'curb runs')
+print(len(walls),'walls,',len(flights),'flights,',len(landings),'landings,',sum(f['count'] for f in flights),'steps,',len(curbs),'curb runs')
