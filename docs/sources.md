@@ -549,7 +549,26 @@ The open road continues towards the separate city tunnel.
 
 The owner's ground photographs (private) show dark paving at the turn, a high stone retaining wall
 beside the railway steps and a handrail. The wall height, rail profile and colours are estimates.
-The paving continues into the passage at the existing grade. The bank and track bed are unchanged.
+
+The walk, bore and stairs follow © OpenStreetMap contributors, ways
+1218245281, [111648400](https://www.openstreetmap.org/way/111648400) and 111648398.
+For the 31 December 2026 fit, use the [swissTLM3D extract](#road-and-railway-heights-december-2026)
+above (© swisstopo, LV95 / LN02). The named underpass 1F1ADBFD runs from
+473.85 m north to 471.93 m south. Its endpoints are 0.49 and 0.37 m from the mapped
+mouths. The adjoining axes 6FA0E1FA and 9AA2697F confirm the turn and the descent
+toward the service lane. Interpolating the four nearest pixel centres in
+[swissALTI3D 2021, 2560-1204, 0.5 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2560-1204/swissalti3d_2021_2560-1204_0.5_2056_5728.tif)
+gives 473.87 and 472.20 m. The 2 m grid gives 472.76 m south, likely including the bank.
+
+Keep the north landing at 473.75 m and estimate the south lip at 472.15 m
+between the axis and fine terrain. Assume a straight 11.3% rise, 2 m width and
+3.15 to 2.65 m clearance below the unchanged soffit and railway. The south approach fans out to the
+existing lane, with 7 cm paving allowance at the terrain join. The north flight
+simplifies the surveyed switchback. Allow a shallow 40 cm rise, twelve equal
+risers over the next 1.99 m of rise and about 1.1 m of flat paving at 476.14 m
+to turn onto way 373750006. The camera follows a smooth incline over the treads
+and rejoins the existing ground on the next flight. These transitions, the wall
+and handrail ends and the extent of paving are estimates.
 
 ### Casse-Bras railway footbridge
 
