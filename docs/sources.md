@@ -3016,6 +3016,30 @@ drawn walk, at (82, −538), (90, −542), (98, −546), (114, −554) and
 (190, −594), come down 0.15 to 0.74 m to that level. The wall itself is
 not drawn: the grid still spreads the bank over the 4 m behind the walk.
 
+On Rue Arnold-Guyot (41226265) the 0.5 m swissALTI3D 2021 tile 2560-1205
+(© swisstopo) and SWISSIMAGE (© swisstopo) show that the mapped axis runs
+along the foot of a garden wall on the hill side from local (−271, −559)
+to (−252, −568). The carriageway lies 1 to 3 m south of it and climbs
+evenly, 13% at most; the 34.8% step drawn until 31 December 2026 was the
+end of that wall. Eighteen 4 m grid heights within 4 m of the axis,
+between (−278, −554) and (−246, −574), now hold the mean of the survey 1 to
+3 m south of the axis at their station: 15 come down 0.14 to 0.73 m and 3
+go up 0.15 to 0.42 m. The hill-side footway is left out from 166 to 196 m
+along the way, where the wall stands on it. Both ends are estimates, and
+so is the foot of the bank, which the 4 m grid draws 3 to 4 m behind the
+wall. The wall on the downhill side, 1.0 to 1.5 m high and 3.5 to 4 m from
+the axis between (−270, −556) and (−262, −560), is not drawn.
+
+The upper Chemin des Grands-Pins (31739258) runs between two garden walls
+from 11 to 47 m along the way: the same survey (tile 2561-1205 at 0.5 m)
+leaves 3.75 to 5.75 m between them, 4.75 m at the median. The way carries
+a run of 4.5 m there (`width`), so it is drawn that wide and without
+pavements; `scripts/lane-widths.py` keeps the run. Two grid heights inside
+that lane at the stair foot, (342, −766) and (346, −770), come down 0.40
+and 0.43 m to the surveyed lane, 74.55 and 74.85 m above the 429 m datum:
+the bank lifted the carriageway 0.45 m there. The walls themselves are not
+drawn, and the width is an estimate.
+
 ### Stairs and lanes above the centre, 29 December 2026
 
 Recorbe, Gratte-Semelle, Pierre-qui-Roule, Saint-Jean, Sorcière, Immobilière,
