@@ -31,12 +31,17 @@ test('Centre bar counts survive crossing regeneration and fit the shared lookup'
    [-1, 6]
   ]
  );
- for (const [x, z, u, v, count = 0, gap = 0] of zebras) {
+ for (const [x, z, u, v, count = 0, gap = 0, depth = 0] of zebras) {
   const radius = Math.hypot(u, v);
   assert.ok(radius > 0 && radius <= 6);
-  const packed = Math.fround(16 * count + u);
-  assert.equal(Math.round(packed / 16) || 0, count);
-  assert.ok(Math.abs(packed - count * 16 - u) < 0.001);
+  // A measured depth is packed above the count, in steps of 10 cm.
+  assert.ok(depth === 0 || (depth >= 1 && depth <= 3.1 && count > 0 && count < 32));
+  const deep = Math.round(10 * depth);
+  const packed = Math.fround(16 * (count + 32 * deep) + u);
+  const code = Math.round(packed / 16) || 0;
+  assert.equal(Math.floor(code / 32), deep);
+  assert.equal(code - 32 * deep, count);
+  assert.ok(Math.abs(packed - code * 16 - u) < 0.002);
   const south = Math.fround(160 * gap + v);
   assert.equal(Math.round(south / 16) || 0, 10 * gap);
   assert.ok(Math.abs(south - 160 * gap - v) < 0.001);

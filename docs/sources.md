@@ -2,6 +2,10 @@
 
 Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
 
+### Playgrounds
+
+The [Jardin anglais and Boine layouts](notes/playgrounds.md) use the existing SWISSIMAGE aerial and swissALTI3D terrain (© swisstopo), with equipment estimated from the author's photographs. The note records the image transform, placement adjustments and limits.
+
 ### Historical reconstruction
 
 The History panel combines [dates for surviving buildings](time-blocks.md), [the changing waterfront](time-shore.md) and [roads, rail and vegetation](time-streets.md). From 1850 to 1946 the port and nearby districts follow historical accounts, with local estimates of the land exposed during the first correction of the Jura waters. The lake plane stays at 429 m LN02. The 1946 and 2023 aerials anchor the later reconstruction. Intermediate frames illustrate change between observations. The historical year is independent of the date used for sunlight.
@@ -1271,8 +1275,13 @@ Each note records the measurements, interpretations and references for one place
 - [Covered drive at Rue des Amandiers 2](places/amandiersPass.md)
 - [Bellevaux roads](places/bellevaux.md)
 - [Gare de Neuchâtel](places/gare.md)
+- [Mémorial Bourbaki et 1914-18](places/bourbaki.md). The mapped point and the author's photographs of the step, plinth and plaques. The height of the stele and the side it faces are interpreted.
+- [Bloc erratique de Pierre-à-Bot](places/bloc-erratique.md). Its top is the swissALTI3D 0.5 m surface (2021, © swisstopo), sampled in fourteen directions; the note gives the steps. The undercut of its south-west end is interpreted.
+- [The Évole chimney](places/evole-chimney.md). swissBUILDINGS3D keeps its axis, width and top. The wider foot is read off SWISSIMAGE; joints and aerials are estimates.
+- [Thermes romains de Serrières](places/thermes-serrieres.md). SWISSIMAGE for the plan of the garden, the author's photograph for the wall and the panel. No Roman wall is drawn, because none is shown on site; heights are estimates.
 - [La Case à Chocs](places/case-a-chocs.md). swissBUILDINGS3D keeps every volume of the former brewery. The pink block's Évole side, the east of the quay front and all window sizes are interpreted.
 - [La Maladière](places/maladiere.md)
+- [Maison du Prussien](places/prussien.md). The surveyed half-hips and terrace remain. The author’s photographs guide the shutters, bandstand and mill wheel. The rail follows the mapped walk.
 - [Collège du Mail](places/le-mail.md)
 - [Le Port](places/le-port.md) — SWISSIMAGE (2023, © swisstopo) for the two east quay rows, swissBUILDINGS3D for the ticket office wall and the owner's ground photographs for the poplars' upright form, café shade, kiosk colours and passenger railings. Tree dimensions and the layout of the fittings are estimates.
 - [Les Parcs and Valangines](places/les-parcs.md)
@@ -3016,6 +3025,44 @@ drawn walk, at (82, −538), (90, −542), (98, −546), (114, −554) and
 (190, −594), come down 0.15 to 0.74 m to that level. The wall itself is
 not drawn: the grid still spreads the bank over the 4 m behind the walk.
 
+On Rue Arnold-Guyot (41226265) the 0.5 m swissALTI3D 2021 tile 2560-1205
+(© swisstopo) and SWISSIMAGE (© swisstopo) show that the mapped axis runs
+along the foot of a garden wall on the hill side from local (−271, −559)
+to (−252, −568). The carriageway lies 1 to 3 m south of it and climbs
+evenly, 13% at most; the 34.8% step drawn until 31 December 2026 was the
+end of that wall. Eighteen 4 m grid heights within 4 m of the axis,
+between (−278, −554) and (−246, −574), now hold the mean of the survey 1 to
+3 m south of the axis at their station: 15 come down 0.14 to 0.73 m and 3
+go up 0.15 to 0.42 m. The hill-side footway is left out from 166 to 196 m
+along the way, where the wall stands on it. Both ends are estimates, and
+so is the foot of the bank, which the 4 m grid draws 3 to 4 m behind the
+wall. The wall on the downhill side, 1.0 to 1.5 m high and 3.5 to 4 m from
+the axis between (−270, −556) and (−262, −560), is not drawn.
+
+The upper Chemin des Grands-Pins (31739258) runs between two garden walls
+from 11 to 47 m along the way: the same survey (tile 2561-1205 at 0.5 m)
+leaves 3.75 to 5.75 m between them, 4.75 m at the median. The way carries
+a run of 4.5 m there (`width`), so it is drawn that wide and without
+pavements; `scripts/lane-widths.py` keeps the run. Two grid heights inside
+that lane at the stair foot, (342, −766) and (346, −770), come down 0.40
+and 0.43 m to the surveyed lane, 74.55 and 74.85 m above the 429 m datum:
+the bank lifted the carriageway 0.45 m there. The walls themselves are not
+drawn, and the width is an estimate.
+### Escalier du Château, 31 December 2026
+
+The two upper ways (© OpenStreetMap contributors, 27358278 and 498101388) were one even ramp each.
+[swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) © swisstopo, 2021, 2 m, read through
+the swisstopo profile service along the axis and 0.5 and 1 m to each side, keeps the street level for 4.6 m,
+falls to 31.9 m above the lake datum of the model at the first bend, stays level along the next leg (5.4 m),
+falls to 28.95 m at the following bend, and stays near 28.9 m to the end of the way and 2.2 m into the lower
+one. The owner's ground photographs (private, October 2026) show the same order: a long flight beside the
+castle wall with a sett ramp between steps and wall, a sett landing, a shorter flight and a long sett landing.
+
+`scripts/prepare-hill.py` cuts the flights there and keeps the mapped riser totals (59 = 41 + 18, and 43).
+Estimates: the split of the 59 risers, the exact ends of each landing, the 1.8 m ramp width (the gap to the
+surveyed wall), all widths and the sett colour. The photographs suggest one more short landing inside the
+18-riser flight, which a 2 m survey cannot place; it is left out. The two lowest flights are unchanged.
+
 ### Stairs and lanes above the centre, 29 December 2026
 
 Recorbe, Gratte-Semelle, Pierre-qui-Roule, Saint-Jean, Sorcière, Immobilière,
@@ -3087,11 +3134,16 @@ swisstopo WMS at 10 cm, gives the junction its present shape. Positions are
 local metres, read to about 0.3 m.
 
 - The four crossings, each from kerb to kerb, centre and bars: north
-  (174.5, −179.6), 10 bars over 9.2 m; west (170.25, −171.75), 8 bars over
-  7.9 m; south (179.65, −166.3), 9 bars over 9.9 m; east (185, −172.8),
+  (174.5, −179.6), 10 bars over 9.2 m; west (170.06, −171.68), 8 bars over
+  7.9 m; south (179.65, −166.4), 9 bars over 9.9 m; east (185, −172.8),
   7 bars over 6.6 m. They are rows of `src/roads/crossingData.ts`. The east
   row replaces the one derived from the mapped node, which was 4.9 m long.
-  The real bars are 2.2 to 3.1 m deep; the model draws all of them 3.2 m.
+  The yellow paint, measured along each road on the same image, is 2.5 m
+  deep on the north crossing, 2.4 m on the south and 2.6 m on the east. The
+  west one measures 1.9 m where people and shadow leave it visible, and is
+  drawn 2.2 m. A seventh column of the row holds this depth; every other
+  crossing keeps the usual 3.2 m. The west and south rows moved 0.2 and
+  0.1 m to the centre of their paint.
 - The footway corners: Terreaux west kerb near x = 169.5, turning into Rue de
   l'Hôpital at (168.3, −176.3); Terreaux east kerb turning along the Faubourg
   front at (182.3, −177.3); a square footway head at (174.9, −167.6); and the
@@ -3103,10 +3155,24 @@ local metres, read to about 0.3 m.
   carriageway of Faubourg de l'Hôpital starts east of that crossing, at
   (188.6, −174), and no longer at the mapped node in the middle of the
   junction.
+- South arm, added on 31 December 2026: two lanes, with dashes between them
+  and a solid white line on the parking side, from (183, −161.6) to
+  (206.5, −100); a white bar closing the first parking bay at z = −162; and
+  three painted words in the northbound lane, at (181.3, −161.3),
+  (182.3, −158.3) and (183.2, −155.2). The author's own photographs of 2017
+  give the northern word as BUS. The other two are not legible and are not
+  drawn. Six lane arrows of the earlier sheet, which the image does not
+  show, are removed. No stop line is visible on any arm (Terreaux lies in
+  shadow). The two arrows that the image shows are in the parking aisle east
+  of the junction, which the model still paves.
+- The first third of the raised Faubourg carriageway takes the grey of the
+  junction sheet and the next third a grey between the two, so that no edge
+  shows where it starts.
 
 Estimates, not measured: the 9 cm face of the corner kerbstones, the 4 cm
-lift where the Faubourg carriageway starts and its 17 m rise, and the dropped
-kerbs at the crossings, which are not drawn. The author's own photographs
+lift where the Faubourg carriageway starts and its 17 m rise, the size and
+stroke of the BUS letters, and the dropped kerbs at the crossings, which are
+not drawn. The author's own photographs
 confirm dark asphalt and yellow bars but show no kerb detail.
 
 ### Bercles and the streets above the old town

@@ -158,6 +158,13 @@ export function loadBuildings(
      for (let j = i; j < i + 3; j++) paint.setXYZ(j, tone.r, tone.g, tone.b);
     }
    }
+   // Maison du Prussien. Keep the surveyed hips and the low terrace.
+   if (building.id.startsWith('ID_207AB8AA')) {
+    seed.fill(-2, range.firstVertex, end);
+    const paint = g.getAttribute('color'),
+     tone = new THREE.Color(roof ? 0x765348 : 0xeadfc5);
+    for (let i = range.firstVertex; i < end; i++) paint.setXYZ(i, tone.r, tone.g, tone.b);
+   }
    // La Case à Chocs, the former Müller brewery: a white hall on the quay,
    // the anthracite theatre wing, the pink block on Évole and a rendered
    // house, under gravel, slate and tile. See docs/places/case-a-chocs.md.
@@ -214,6 +221,13 @@ export function loadBuildings(
      );
      for (let j = i; j < i + 3; j++) paint.setXYZ(j, tone.r, tone.g, tone.b);
     }
+   }
+   // The Évole chimney is a white shaft with no windows, also where a phone
+   // draws it without its detail. See docs/places/evole-chimney.md.
+   if (building.id.startsWith('ID_D1686C5A')) {
+    seed.fill(-2, range.firstVertex, end);
+    const white = new THREE.Color(0xe6e4dc);
+    for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, white.r, white.g, white.b);
    }
    if (roof && building.id.startsWith('ID_BF5F17')) seed.fill(-4, range.firstVertex, end);
    if (building.id.startsWith('ID_0932BD')) seed.fill(roof ? -7 : -9, range.firstVertex, end);

@@ -4,6 +4,19 @@ import {parcsMessages} from './parcsMessages';
 // place names) pass through unchanged. Startup chooses the document language.
 export const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
  ...parcsMessages,
+ Forecourt: ['Parvis', 'Vorplatz', 'Piazzale'],
+ 'Bourbaki memorial': ['Mémorial Bourbaki', 'Bourbaki-Denkmal', 'Monumento Bourbaki'],
+ 'Pierre-à-Bot boulder': [
+  'Bloc erratique de Pierre-à-Bot',
+  'Findling von Pierre-à-Bot',
+  'Masso erratico di Pierre-à-Bot'
+ ],
+ 'Évole chimney': ['Cheminée de l’Évole', 'Hochkamin an der Évole', 'Ciminiera dell’Évole'],
+ 'Roman baths of Serrières': [
+  'Thermes romains de Serrières',
+  'Römische Thermen von Serrières',
+  'Terme romane di Serrières'
+ ],
  'Main entrance': ['Entrée principale', 'Haupteingang', 'Ingresso principale'],
  'Starting graphics': ['Initialisation graphique', 'Grafik wird gestartet', 'Avvio della grafica'],
  'Loading and decoding city data': [

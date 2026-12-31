@@ -115,10 +115,11 @@ export function hotelJunction(c: CanvasRenderingContext2D) {
  line('M194 -109L201 -91L206 -74', 0.29, kerb);
  line('M185 -166L188 -158L196 -137', 2.75, '#777879');
  line('M185 -166L188 -158L196 -137', 0.14, white, [0.4, 0.57]);
+ // The solid parking-side line is in centreJunctions.ts.
  for (const n of [1.6, -1.6]) {
   c.save();
   c.translate(n, -0.36 * n);
-  line('M180.8 -164L191 -137 M194 -129L204 -101', 0.16, white, [2.8, 3.7]);
+  if (n < 0) line('M180.8 -164L191 -137 M194 -129L204 -101', 0.16, white, [2.8, 3.7]);
   line('M205 -98L209 -82', 0.15, white);
   c.restore();
  }
@@ -145,20 +146,6 @@ export function hotelJunction(c: CanvasRenderingContext2D) {
  line('M200 -116L207.4 -95.8', 0.19, white);
  area('M206.7 -94.7L209.9 -86.3L211.8 -87Z', '#b26350');
  line('M206.7 -94.7L209.9 -86.3L211.8 -87Z', 0.21, white);
- for (const [x, z] of [
-  [182, -154],
-  [185, -155],
-  [188, -156],
-  [199, -105],
-  [202, -106],
-  [205, -107]
- ]) {
-  c.save();
-  c.translate(x, z);
-  c.rotate(-0.35 + (x === 188 || x === 205 ? 0 : Math.PI));
-  line('M0 1.6V-1.4 M-.44 -.43L0 -1.5L.44 -.43', 0.22, white);
-  c.restore();
- }
  c.restore();
 }
 

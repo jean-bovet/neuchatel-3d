@@ -1,4 +1,9 @@
 [
+ {"id":"prussien","area":"wide","name":"Maison du Prussien · Forecourt","eye":[-1338,61,67],"target":[-1370,56,76],"fov":50,"hour":10},
+ {"id":"bourbaki","area":"town","name":"Bourbaki memorial","eye":[1642.5,40.6,-916],"target":[1638.9,40.9,-925.8],"fov":50,"hour":14},
+ {"id":"blocerratique","area":"town","name":"Pierre-à-Bot boulder","eye":[-1362,277.6,-1451],"target":[-1366.5,281,-1468],"fov":55,"hour":14},
+ {"id":"evolechimney","area":"town","name":"Évole chimney","eye":[-888,22.2,331],"target":[-919.2,30,357.3],"fov":55,"hour":14},
+ {"id":"thermes","area":"town","name":"Roman baths of Serrières","eye":[-1766,12,913.5],"target":[-1752,7.2,928],"fov":55,"hour":14},
  {"id":"casechocs","area":"town","name":"La Case à Chocs","eye":[-462,48,172],"target":[-512,10,115],"fov":50,"hour":14},
  {"id":"caseentree","area":"town","name":"La Case à Chocs · Main entrance","eye":[-496.5,6.3,146.5],"target":[-505.3,7.4,132],"fov":60,"hour":12},
  {"id":"muletsbridge","area":"town","name":"Mulets bridge","eye":[1922,49,-1356],"target":[1897,45,-1340],"fov":50,"hour":14},
