@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 import sharp from 'sharp';
 
-const server = await preview({preview: {host: '127.0.0.1', port: 0}});
+const server = await serve();
 const origin = server.resolvedUrls.local[0];
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {

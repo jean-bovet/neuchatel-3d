@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 import stages from '../../src/stages.json' with {type: 'json'};
 
 const gallery = process.argv[2];
 if (gallery) mkdirSync(gallery, {recursive: true});
-const server = await preview({preview: {host: '127.0.0.1', port: 0}});
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  for (const lang of ['en', 'fr', 'de', 'it']) {

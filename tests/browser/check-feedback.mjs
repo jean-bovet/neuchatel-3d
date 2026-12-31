@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 
 const relay = 'https://feedback-1006428293128.europe-west6.run.app/';
-const server = await preview({preview: {host: '127.0.0.1', port: 0}});
+const server = await serve();
 const origin = new URL(server.resolvedUrls.local[0]).origin;
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 mkdirSync('test-results/feedback', {recursive: true});

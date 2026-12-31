@@ -4,11 +4,11 @@
 import assert from 'node:assert/strict';
 import {mkdirSync, readdirSync} from 'node:fs';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 
 assert.ok(!readdirSync('dist/assets').some(name => name.startsWith('feedback')), 'the form has its own file');
-const origin = 'http://127.0.0.1:4191';
-const server = await preview({preview: {host: '127.0.0.1', port: 4191, strictPort: true}});
+const server = await serve();
+const {origin} = server;
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 mkdirSync('test-results/new-version', {recursive: true});
 try {
