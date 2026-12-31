@@ -207,12 +207,13 @@ test('surveyed buildings that name a finish exist once and join the finished bat
  const {surveyFinishes, surveyFinish, lifting} = await import('../../src/history/blocks/surveyFinishes.ts');
  const {buildings} = JSON.parse(readFileSync('public/data/buildings-manifest.json'));
  for (const [id, named] of Object.entries(surveyFinishes)) {
-  assert.equal(buildings.filter(b => b.id.startsWith(id)).length, 1, id);
-  assert.ok(named.walls || named.roofs, id);
+  assert.equal(buildings.filter(b => b.id.startsWith('ID_' + id)).length, 1, id);
+  assert.equal(named.length, 2, id);
  }
- assert.equal(surveyFinish('ID_5D78A26F-and-the-rest', 'walls'), 'limestone');
- assert.equal(surveyFinish('ID_', 'walls'), 'plain');
- assert.equal(surveyFinish('ID_00000000-unknown', 'roofs'), 'plain');
+ assert.equal(surveyFinish('ID_5D78A26F-and-the-rest', false), 'limestone');
+ assert.equal(surveyFinish('ID_5D78A26F-and-the-rest', true), 'tile');
+ assert.equal(surveyFinish('ID_', false), 'plain');
+ assert.equal(surveyFinish('ID_00000000-unknown', true), 'plain');
  const lifted = lifting();
  lifted.positions.push(0, 1, 2, 3, 4, 5, 6, 7, 8);
  lifted.colors.push(...Array(9).fill(0.5));

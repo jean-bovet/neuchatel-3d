@@ -168,7 +168,7 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
    if (id.startsWith('ID_EA00076D')) facade?.fill(2, firstVertex, firstVertex + vertexCount);
    // A building that names a finish moves to the batch that draws finishes.
    // Its surveyed copy never appears.
-   const finish = surveyFinish(id, key);
+   const finish = surveyFinish(id, roof);
    if (finish !== 'plain')
     for (let j = firstVertex; j < firstVertex + vertexCount; j++) {
      lifted.positions.push(position.getX(j), position.getY(j), position.getZ(j));
