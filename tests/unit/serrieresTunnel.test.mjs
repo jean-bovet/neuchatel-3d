@@ -23,8 +23,8 @@ test('Each portal closes the corners above the lanes and keeps the lanes clear',
  for (const [x, y, z, sign] of [
   [-2870 - 20 / 7, 1.15, 1258.3, -1],
   [-2870 - 20 / 7, 1.15, 1272.74, -1],
-  [-1850 - 60 / 7, 1.65, 1014.91, 1],
-  [-1850 - 60 / 7, 1.65, 1025.44, 1]
+  [-1850 - 60 / 7, 2.43, 1014.91, 1],
+  [-1850 - 60 / 7, 2.43, 1025.44, 1]
  ])
   for (const side of [-1, 1]) {
    const hit = (u, h) =>
@@ -66,6 +66,27 @@ test('Both A5 decks climb to a summit, clear the roof and bend out of sight', ()
  }
 });
 
+test('Both east lips meet the measured pavement and descend to the same low point', () => {
+ const east = -1850 - 60 / 7;
+ for (const [z, survey, slope] of [
+  [1014.91, 431.447, 0.17],
+  [1025.44, 431.417, 0.16]
+ ]) {
+  const deck = d => serrieresFloor(east + d, 3, z + slope * d);
+  assert.ok(Math.abs(deck(0) + 429 - survey) < 0.02);
+  assert.ok(Math.abs(deck(-56) - 0.05) < 0.001);
+  for (let d = -56; d < 5; d += 0.25) assert.ok(Math.abs(deck(d + 0.25) - deck(d)) < 0.011);
+  // The first two grid rows carry the five metre join. The camera
+  // leaves the cut at the underlying ground level of the open road.
+  for (let i = 1; i <= 12; i++) {
+   const d = (i * 20) / 7;
+   const p = new Float32Array([east + d, 4, z + slope * d]);
+   gradeSerrieres(p);
+   assert.ok(Math.abs(p[1] - deck(5) - Math.max(0, d - 40 / 7) * 0.045) < 0.001);
+  }
+ }
+});
+
 test('The crest supports the path and the upper level at Quai Jeanrenaud stays independent', () => {
  for (const [x, z] of [
   [-1862.79, 1014.05],
@@ -73,7 +94,7 @@ test('The crest supports the path and the upper level at Quai Jeanrenaud stays i
   [-1933.46, 998.27]
  ]) {
   const floor = serrieresFloor(x, 2, z);
-  assert.ok(floor >= 0.05 && floor < 1.65);
+  assert.ok(floor >= 0.05 && floor < 2.43);
   assert.equal(serrieresFloor(x, 10, z), undefined);
  }
  assert.equal(serrieresApproach(road(317253539)), road(317253539));
