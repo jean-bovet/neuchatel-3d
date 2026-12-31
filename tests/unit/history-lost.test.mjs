@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import {lost} from '../../src/history/blocks/lost.ts';
+import {puryPavilion} from '../../src/buildings/puryPavilion.ts';
 import {port} from '../../src/history/blocks/port.ts';
 import {timelines} from '../../src/history/blocks/timing.ts';
 import {coastline} from '../../src/history/shore/coast.ts';
@@ -11,6 +12,41 @@ const {formed} = coastline(JSON.parse(readFileSync('public/data/geography.json')
 const height = (x, z) => (x + 0.3 * z) / 10;
 const walls = lost(height, formed, false);
 const roofs = lost(height, formed, true);
+
+test('Pury changes site once and the crest follows the surveyed pavilion without modern signage', () => {
+ const {buildings} = JSON.parse(readFileSync('public/data/buildings-manifest.json'));
+ const dates = JSON.parse(readFileSync('public/data/time-blocks.json'));
+ const index = buildings.findIndex(b => b.id.startsWith('ID_A668447E'));
+ const span = timelines(buildings, dates, formed)[index];
+ const {timeline, position, sourceLevel, facadeKind} = lost(height, formed, false, span).attributes;
+ const first = walls.attributes.position.count;
+ assert.ok(position.count > first);
+ let top = 0;
+ for (let i = first; i < position.count; i++) {
+  assert.deepEqual(Array.from(timeline.array.slice(4 * i, 4 * i + 4)), [Math.fround(span[0]), 1911, 1912, 0]);
+  assert.equal(sourceLevel.getX(i), 3);
+  assert.equal(facadeKind.getX(i), 0);
+  top = Math.max(top, position.getY(i));
+ }
+ assert.ok(top > 11 && top < 11.5);
+ for (const year of [1901, 1902, 1911, 1912, 1946, 1911, 1901]) {
+  const sites = new Set();
+  for (let i = 0; i < position.count; i++) {
+   const start = timeline.getZ(i),
+    end = timeline.getW(i);
+   if ((start === 1902 || start === 1912) && year >= start && (!end || year < end)) sites.add(start);
+  }
+  assert.deepEqual([...sites], year < 1902 ? [] : [year < 1912 ? 1902 : 1912]);
+ }
+ for (const today of [false, true]) {
+  const colours = new Set();
+  puryPavilion((c, ...points) => {
+   colours.add(c);
+   assert.ok(points.flat().every(Number.isFinite));
+  }, today);
+  assert.equal(colours.has(0x239aba), today);
+ }
+});
 
 test('lost walls and roofs use the same pivots, times and seams on a slope', () => {
  const shared = new Set();
