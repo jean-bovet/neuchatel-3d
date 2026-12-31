@@ -1192,6 +1192,7 @@ Each note records the measurements, interpretations and references for one place
 - [Covered drive at Rue des Amandiers 2](places/amandiersPass.md)
 - [Bellevaux roads](places/bellevaux.md)
 - [Gare de Neuchâtel](places/gare.md)
+- [La Case à Chocs](places/case-a-chocs.md). swissBUILDINGS3D keeps every volume of the former brewery. The pink block's Évole side, the east of the quay front and all window sizes are interpreted.
 - [La Maladière](places/maladiere.md)
 - [Collège du Mail](places/le-mail.md)
 - [Le Port](places/le-port.md) — SWISSIMAGE (2023, © swisstopo) for the two east quay rows, swissBUILDINGS3D for the ticket office wall and the owner's ground photographs for the poplars' upright form, café shade, kiosk colours and passenger railings. Tree dimensions and the layout of the fittings are estimates.
