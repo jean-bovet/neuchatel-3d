@@ -1,5 +1,5 @@
 import {cityJson} from './cityData';
-import {graded, hasWall, indexGrades, refineCell} from '../ground/streetGrades';
+import {graded, hasWall, indexGrades} from '../ground/streetGrades';
 import {besideTrack, trackFacet, trackSquare} from '../ground/chansonsTrack';
 import {seyonGrades} from '../roads/seyon';
 import {tunnelsBench} from '../ground/tunnelsBench';
@@ -36,8 +36,6 @@ export async function loadDistricts(
   lower[1] = 399;
  }
  indexGrades(seyonGrades(g.roads));
- // The two squares east of the centre that carry the terrace of Espace Tilo-Frey.
- for (const z of [-390, -370]) refineCell(1010, z);
  g.districts = await Promise.all(
   districtNames.map(async name => {
    const tile = await read(name);
@@ -109,26 +107,16 @@ export function sampleGrid(t: TerrainGrid, x: number, z: number, rendered = fals
 // reach of the plane and the width of its taper.
 // Avenue des Alpes (OSM 170086738) climbs 7.45%. Rue des Messeillers
 // (56214062) is a service lane that falls 5.4% eastwards.
-// At the east boundary the terrace of Espace Tilo-Frey lies level at
-// 432.8 m, beside a sunken court that the 20 m grid averages into it. The
-// last value is how far east of the point the plane reaches: the terrace
-// stops at the edge of the court, two metres past the boundary.
 const seams = [
- [-990, -295.7, 0.581, 0.814, 103.56, 0.0745, 10, 3, 16],
- [-984, -994.7, -0.423, 0.906, 218.1, -0.054, 4.7, 2.5, 16],
- [1003, -369, 0, 1, 3.82, 0, 14, 5, 9],
- [1003, -382, 0, 1, 3.85, 0, 6, 3, 24],
- [1003, -357, 0, 1, 3.8, 0, 4.5, 3, 22]
+ [-990, -295.7, 0.581, 0.814, 103.56, 0.0745, 10, 3],
+ [-984, -994.7, -0.423, 0.906, 218.1, -0.054, 4.7, 2.5]
 ];
 function seam(x: number, z: number, h: number) {
- if (x < -968 ? x > -1006 : x > 987 && x < 1027)
-  for (const [x0, z0, nx, nz, level, climb, reach, taper, east] of seams) {
+ if (x > -1006 && x < -968)
+  for (const [x0, z0, nx, nz, level, climb, reach, taper] of seams) {
    const u = x - x0,
     v = z - z0;
-   const weight = Math.max(
-    0,
-    Math.min(1, (reach - Math.abs(nx * u + nz * v)) / taper, (16 + u) / 8, (2 * (east - u)) / east)
-   );
+   const weight = Math.max(0, Math.min(1, (reach - Math.abs(nx * u + nz * v)) / taper, (16 - Math.abs(u)) / 8));
    h += weight * (level + climb * (nz * u - nx * v) - h);
   }
  return h;
