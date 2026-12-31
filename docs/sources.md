@@ -3699,3 +3699,43 @@ in local metres (LV95 east minus 2561200, 1204500 minus north).
 The author's photographs and SWISSIMAGE (© swisstopo, consulted 29 December, flight date unknown)
 give context only. The grey tone, grain, seal and precise limits are estimates.
 The kerb section and heights are unchanged.
+
+### West quay stair, 31 December 2026
+
+Steps [1125608203](https://www.openstreetmap.org/way/1125608203) (© OpenStreetMap contributors, ODbL)
+are mapped as one 11.4 m line at the foot of the west quay wall of the port.
+A photograph by the author (2015, kept outside the project) shows a straight
+granite flight against that wall, its foot at the north-west end beside the
+boat hire, a landing level with the promenade and people going down beyond it.
+[swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) 2021
+at 2 m (© swisstopo), read along the mapped line, rises from 2.3 to 4.5 m
+above the lake over the first 5 m, stays there for 3 m and falls to 2.2 m
+by 13 m: two flights that meet on a landing. SWISSIMAGE (© swisstopo,
+consulted 31 December 2026) hides the place under a tree.
+The stair is drawn so: two flights of eighteen risers of 16.8 cm and 29 cm
+treads, from the lower quay at 1.9 m to a 1.9 m landing at 4.93 m, the
+levels of the quay and street in `portEast.ts`. Approximations: the line is
+moved 0.85 m inland to stand on the modelled wall, the south foot lies 1.4 m
+past the mapped end, and the riser count, the landing and the whole south
+flight are inferred from the 2 m heights. No railing is drawn. The rule is
+in `waterfrontWays.ts`; `citySteps.ts` now builds a measured flight from its
+foot where the levels fall in the mapped direction.
+
+### Quai Léopold-Robert walk and Faubourg du Lac footways, 31 December 2026
+
+Walk [373752986](https://www.openstreetmap.org/way/373752986) passes a court
+about 2 m lower at local (945, −360). swissALTI3D 2021 at 2 m gives the walk
+4.69 m above the lake at 20 m before its ninth point, 4.58, 4.46, 4.22 and
+4.12 m at every 4 m after it, 3.90 m at that point and 3.78 m at the next,
+read on the inland half, where the drop does not blur the cells. The walk
+keeps those heights (`rim`), with a face to the 4 m ground on the court side.
+The court's own edge, wall and floor are not drawn.
+
+Footways [1516925351](https://www.openstreetmap.org/way/1516925351) and
+[1516181873](https://www.openstreetmap.org/way/1516181873) are mapped 4 to
+5 m from the axis of Faubourg du Lac, on both sides, between local x 617 and
+754. SWISSIMAGE (© swisstopo, consulted 31 December 2026) shows one pavement
+at the kerb on each side as far as (733, −441); trees hide the rest of the
+bend. The street draws those pavements itself, so the two ways are left out
+and path [1516925347](https://www.openstreetmap.org/way/1516925347) is
+continued 6.7 m along the mapped pavement to start on it.

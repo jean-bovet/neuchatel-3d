@@ -15,7 +15,7 @@ const views = new Set([
  'lesvalangines',
  'flight'
 ]);
-for (const mode of ['aerial', 'ages', 'waterfront', 'maps', '1776']) views.add('history-' + mode);
+for (const mode of ['aerial', 'ages', 'waterfront', 'maps', 'early', '1776']) views.add('history-' + mode);
 
 test('each improvement appears once and occupies one complete line for union merges', () => {
  const lines = readFileSync('public/whats-new.json', 'utf8').trimEnd().split('\n');

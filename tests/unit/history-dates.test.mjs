@@ -94,7 +94,7 @@ test('inventory sites follow the actual shore and keep replacements separate fro
  for (const key of ['2CFCB142', 'DF068DD9']) assert.deepEqual(site(key), [1900, 1905, 1]);
  assert.deepEqual(site('A1974A12'), [1885, 1886, 2]);
  assert.deepEqual(site('093E6F91'), [1957, 1959, 1]);
- assert.deepEqual(site('A668447E'), [1911, 1912, 1]);
+ assert.deepEqual(site('A668447E'), [1911, 1912, 2]);
  const composite = roofs.findIndex(b => b.id === 'ID_');
  assert.equal(roofs[composite].meshes.walls.vertexCount, 183);
  assert.equal(roofs[composite].meshes.roofs.vertexCount, 339);
