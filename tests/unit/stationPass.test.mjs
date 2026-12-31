@@ -41,9 +41,33 @@ test('The station subway stays level under the tracks and reaches every platform
   if (!(stationFloor(points[0][0], 48, points[0][1]) < 46.8)) points.reverse();
   assert.ok(Math.abs(walk(points, 46.6) - 50.915) < 0.1, String(id));
  }
- assert.ok(Math.abs(walk(way(32078637), 46.6) - 52.7) < 0.01);
- const top = walk(way(1222102214).slice(0, 2), 46.6, 0.3);
- assert.ok(top > 50.2 && top < 50.4, String(top));
+ assert.ok(Math.abs(walk(way(32078637), 46.6) - 53.2) < 0.01);
+ assert.ok(Math.abs(walk(way(1222102214).slice(0, 2), 46.6) - 50.1) < 0.01);
+});
+
+test('The street steps and the ramp follow the measured court', () => {
+ const angle = Math.atan2(67.3, 135.7),
+  at = (u, v) => [540 + Math.cos(angle) * u + Math.sin(angle) * v, -694 - Math.sin(angle) * u + Math.cos(angle) * v],
+  floor = (u, v = -55.3) => stationFloor(at(u, v)[0], 0, at(u, v)[1]) + 429;
+ // swissALTI3D 0.5 m, 2021, metres LN02 along the court: station, height.
+ for (const [u, h] of [
+  [-48, 478.97],
+  [-30, 477.72],
+  [-10, 476.42],
+  [2, 475.61],
+  [10.6, 475.61],
+  [13.4, 476.6],
+  [16.6, 477.82],
+  [19.4, 479.03],
+  [22.2, 480.09],
+  [25, 481.27],
+  [28.2, 482.21]
+ ])
+  assert.ok(Math.abs(floor(u) - h) < 0.2, u + ' at ' + floor(u) + ' against ' + h);
+ // The head landing carries on to the pavement and stops there.
+ assert.ok(Math.abs(floor(28.4, -58.9) - 482.2) < 0.001);
+ assert.equal(stationFloor(...[at(28.4, -59.1)[0], 0, at(28.4, -59.1)[1]]), undefined);
+ assert.equal(stationFloor(...[at(26, -57.5)[0], 0, at(26, -57.5)[1]]), undefined);
 });
 
 test('Trains and surface cameras stay above the bore', () => {

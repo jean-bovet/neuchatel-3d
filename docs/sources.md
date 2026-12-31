@@ -737,6 +737,23 @@ ends set the skew of the reconstructed deck. The cut follows an estimated
 2.3% incline between the 4 m survey samples beyond the portals. The deck
 and abutments are inferred from the existing station track elevations.
 
+### Gare, passage sous-voies
+
+The open north court of the station subway was refitted on 31 December
+2026 to [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)
+at 0.5 m (2021, tile 2561-1205, © swisstopo, EPSG 2056/5728), sampled
+bilinearly at pixel centres. It gives the landing at 475.6 m, the ramp
+top at 479.1 m and the 42 street steps as three flights with landings at
+477.8 and 480.1 m up to 482.2 m. swissTLM3D 2026-02 confirms the head
+(stair axis EEB0C3FD, 482.14 m). Its 475.05 m underground vertices are
+not followed: they are hidden from the air and contradict the measured
+landing 3 m away. Approximations: the head landing is extended 1.4 m to
+the modelled pavement, because the 2 m terrain smooths the wall, and
+the split into three flights of fourteen risers is inferred. The
+platform tops of the island accesses belong to the platforms and are
+unchanged. The table and the open points are in the
+[place note](places/gare.md#height-check-31-december-2026).
+
 ### Rue de Grise-Pierre and Chemin de la Caille
 
 On 2026-12-23 the [federal height service](https://docs.geo.admin.ch/access-data/get-point-height.html)
