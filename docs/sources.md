@@ -3016,6 +3016,21 @@ drawn walk, at (82, −538), (90, −542), (98, −546), (114, −554) and
 (190, −594), come down 0.15 to 0.74 m to that level. The wall itself is
 not drawn: the grid still spreads the bank over the 4 m behind the walk.
 
+### Escalier du Château, 31 December 2026
+
+The two upper ways (© OpenStreetMap contributors, 27358278 and 498101388) were one even ramp each.
+[swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) © swisstopo, 2021, 2 m, read through
+the swisstopo profile service along the axis and 0.5 and 1 m to each side, keeps the street level for 4.6 m,
+falls to 31.9 m above the lake datum of the model at the first bend, stays level along the next leg (5.4 m),
+falls to 28.95 m at the following bend, and stays near 28.9 m to the end of the way and 2.2 m into the lower
+one. The owner's ground photographs (private, October 2026) show the same order: a long flight beside the
+castle wall with a sett ramp between steps and wall, a sett landing, a shorter flight and a long sett landing.
+
+`scripts/prepare-hill.py` cuts the flights there and keeps the mapped riser totals (59 = 41 + 18, and 43).
+Estimates: the split of the 59 risers, the exact ends of each landing, the 1.8 m ramp width (the gap to the
+surveyed wall), all widths and the sett colour. The photographs suggest one more short landing inside the
+18-riser flight, which a 2 m survey cannot place; it is left out. The two lowest flights are unchanged.
+
 ### Stairs and lanes above the centre, 29 December 2026
 
 Recorbe, Gratte-Semelle, Pierre-qui-Roule, Saint-Jean, Sorcière, Immobilière,
@@ -3087,11 +3102,16 @@ swisstopo WMS at 10 cm, gives the junction its present shape. Positions are
 local metres, read to about 0.3 m.
 
 - The four crossings, each from kerb to kerb, centre and bars: north
-  (174.5, −179.6), 10 bars over 9.2 m; west (170.25, −171.75), 8 bars over
-  7.9 m; south (179.65, −166.3), 9 bars over 9.9 m; east (185, −172.8),
+  (174.5, −179.6), 10 bars over 9.2 m; west (170.06, −171.68), 8 bars over
+  7.9 m; south (179.65, −166.4), 9 bars over 9.9 m; east (185, −172.8),
   7 bars over 6.6 m. They are rows of `src/roads/crossingData.ts`. The east
   row replaces the one derived from the mapped node, which was 4.9 m long.
-  The real bars are 2.2 to 3.1 m deep; the model draws all of them 3.2 m.
+  The yellow paint, measured along each road on the same image, is 2.5 m
+  deep on the north crossing, 2.4 m on the south and 2.6 m on the east. The
+  west one measures 1.9 m where people and shadow leave it visible, and is
+  drawn 2.2 m. A seventh column of the row holds this depth; every other
+  crossing keeps the usual 3.2 m. The west and south rows moved 0.2 and
+  0.1 m to the centre of their paint.
 - The footway corners: Terreaux west kerb near x = 169.5, turning into Rue de
   l'Hôpital at (168.3, −176.3); Terreaux east kerb turning along the Faubourg
   front at (182.3, −177.3); a square footway head at (174.9, −167.6); and the
@@ -3103,10 +3123,24 @@ local metres, read to about 0.3 m.
   carriageway of Faubourg de l'Hôpital starts east of that crossing, at
   (188.6, −174), and no longer at the mapped node in the middle of the
   junction.
+- South arm, added on 31 December 2026: two lanes, with dashes between them
+  and a solid white line on the parking side, from (183, −161.6) to
+  (206.5, −100); a white bar closing the first parking bay at z = −162; and
+  three painted words in the northbound lane, at (181.3, −161.3),
+  (182.3, −158.3) and (183.2, −155.2). The author's own photographs of 2017
+  give the northern word as BUS. The other two are not legible and are not
+  drawn. Six lane arrows of the earlier sheet, which the image does not
+  show, are removed. No stop line is visible on any arm (Terreaux lies in
+  shadow). The two arrows that the image shows are in the parking aisle east
+  of the junction, which the model still paves.
+- The first third of the raised Faubourg carriageway takes the grey of the
+  junction sheet and the next third a grey between the two, so that no edge
+  shows where it starts.
 
 Estimates, not measured: the 9 cm face of the corner kerbstones, the 4 cm
-lift where the Faubourg carriageway starts and its 17 m rise, and the dropped
-kerbs at the crossings, which are not drawn. The author's own photographs
+lift where the Faubourg carriageway starts and its 17 m rise, the size and
+stroke of the BUS letters, and the dropped kerbs at the crossings, which are
+not drawn. The author's own photographs
 confirm dark asphalt and yellow bars but show no kerb detail.
 
 ### Bercles and the streets above the old town
