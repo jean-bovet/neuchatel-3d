@@ -442,6 +442,29 @@ only 17 m away. Lowering the bore alone would steepen the approach
 from about 13% to 17%. Keep the 4.85 m opening and review the whole
 merge with the adjoining slip before changing that grade.
 
+### Chemin du Châble railway steps
+
+On 31 December 2026 the [road and railway audit](#road-and-railway-heights-december-2026)
+matched [way 49771177](https://www.openstreetmap.org/way/49771177)
+(© OpenStreetMap contributors) to © swisstopo swissTLM3D 2026-02 STRASSE
+`03B93911-4254-49B3-B44E-5940BCB0DF9F`, Chemin du Châble, Unterführung,
+level −2. The LV95 endpoints (2563926.79, 1206452.55) and
+(2563933.89, 1206440.55) are at 471.83 and 468.75 m LN02. Project the
+model mouths onto that segment, clamp to its ends and interpolate height.
+The north and south lips are 0.32 and 0.34 m off axis. Use 471.830 and
+469.324 m for the walking surface, subtracting 429 m for model Y.
+Stairs D13BD856 and 0AF0DC30 share the respective axis ends. The 2021
+swissALTI3D 0.5 m grid mixes cover and ground here (472.585 and 474.760 m),
+but falls to 468.88 m two metres beyond the south lip.
+
+At the first node of [way 49771173](https://www.openstreetmap.org/way/49771173)
+the same projection gives 469.04 m. Round the bed after a nominal 18 cm
+paving allowance to 468.9 m. Before indexing grades, replace the first
+height and compensate the next delta (424, −43 becomes 399, −18 in
+decimetres above the lake). This keeps 467.1 m at 10 m and all later
+samples. The [passage notes](places/gare.md#chemin-du-châble) describe
+the estimated flights, landings, walls and joins.
+
 ### Monruz service road over the A5
 
 The [SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2563470,1205760,2563770,1206060&WIDTH=1500&HEIGHT=1500&FORMAT=image/jpeg)

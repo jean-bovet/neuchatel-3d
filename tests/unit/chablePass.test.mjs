@@ -2,11 +2,27 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {Ray, Vector3} from 'three';
+import {createServer} from 'vite';
 import {chableCut, chableFloor, chableDeck, chablePass} from '../../src/roads/chablePass.ts';
 
 const {roads, railFeatures} = JSON.parse(readFileSync('public/data/geography.json'));
 const way = id => roads.find(r => r.id === id);
 const [[x, z], [a, b]] = way(49771177).points;
+
+function topHit(eye, faces) {
+ const ray = new Ray(eye, new Vector3(0, -1, 0));
+ let hit = -Infinity;
+ for (const [p, q, r, t] of faces) {
+  for (const [l, m, n] of [
+   [p, q, r],
+   [p, r, t]
+  ]) {
+   const point = ray.intersectTriangle(new Vector3(...l), new Vector3(...m), new Vector3(...n), false, new Vector3());
+   if (point) hit = Math.max(hit, point.y);
+  }
+ }
+ return hit;
+}
 
 test('Châble follows both approaches downhill and leaves both bridge ways above the lining', () => {
  const upper = way(1353881836),
@@ -26,7 +42,9 @@ test('Châble follows both approaches downhill and leaves both bridge ways above
    h = next;
   }
  }
- assert.ok(Math.abs(h - lower.grade[0][1] / 10 - 0.18) < 0.001);
+ assert.ok(Math.abs(h - 40.08) < 0.001);
+ assert.equal(chableFloor(x, 44.6, z), 42.83);
+ assert.ok(Math.abs(chableFloor(2732.86, 44.6, -1942.96) - 40.324) < 0.002);
  for (const id of [1150954568, 1150954570]) {
   const points = railFeatures.find(r => r.id === id).points;
   let overlap = 0;
@@ -56,7 +74,7 @@ test('Châble cut catches merged cells, retains its rim and clears the stair lan
   {
    height: (x, z) => {
     edges.add([x, z].join());
-    return z > -1942 ? 42.4 : 44.5;
+    return z > -1942 ? 39.9 : 44.5;
    }
   },
   (...f) => faces.push(f)
@@ -68,24 +86,80 @@ test('Châble cut catches merged cells, retains its rim and clears the stair lan
   assert.ok(y < 46.6 - 0.68);
   assert.ok(y - chableFloor(pos.getX(i), 44.6, pos.getZ(i)) > 2.48);
  }
- assert.equal(faces.filter(([p, q, r]) => p[1] === q[1] && Math.abs(p[1] - r[1] - 0.16) < 1e-5).length, 8);
+ assert.equal(faces.filter(([p, q, r]) => p[1] === q[1] && Math.abs(p[1] - r[1] - 0.181) < 1e-5).length, 10);
  // A bank triangle used to slice into the west edge of the upper flight.
  const axis = new Vector3(a - x, 0, b - z).normalize();
  for (const side of [-0.9, 0, 0.9]) {
   for (let s = -2.54; s < 0; s += 0.05) {
    const eye = new Vector3(x + axis.z * side, 45.15, z - axis.x * side).addScaledVector(axis, s);
-   const ray = new Ray(eye, new Vector3(0, -1, 0));
-   let hit = -Infinity;
-   for (const [p, q, r, t] of faces) {
-    for (const [l, m, n] of [
-     [p, q, r],
-     [p, r, t]
-    ]) {
-     const point = ray.intersectTriangle(new Vector3(...l), new Vector3(...m), new Vector3(...n), false, new Vector3());
-     if (point) hit = Math.max(hit, point.y);
-    }
-   }
-   assert.ok(Math.abs(hit - chableFloor(eye.x, eye.y, eye.z)) <= 0.161);
+   const hit = topHit(eye, faces);
+   assert.ok(Math.abs(hit - chableFloor(eye.x, eye.y, eye.z)) <= 0.182);
   }
+ }
+});
+
+test('Châble grades the lower ribbon without moving later samples or overlapping the next fitted stairs', async t => {
+ const server = await createServer({
+  configFile: false,
+  server: {middlewareMode: true, ws: false, watch: null},
+  optimizeDeps: {noDiscovery: true}
+ });
+ t.after(() => server.close());
+ const load = name => server.ssrLoadModule('/src/' + name + '.ts');
+ const {loadDistricts, sampleHeight} = await load('data/geography');
+ const {CameraGround} = await load('ground/cameraGround');
+ const {groundCuts} = await load('ground/groundCuts');
+ const {cutPositions} = await load('roads/rail');
+ const {citySteps} = await load('roads/citySteps');
+ const read = name => JSON.parse(readFileSync('public/data/' + name + '.json'));
+ const g = read('geography');
+ await loadDistricts(g, read);
+ g.coreTerrain = read('terrain-core').terrain;
+ const road = g.roads.find(r => r.id === 49771173);
+ assert.deepEqual(road.grade, [[0, 399, -18, -24, -25, -21, -20]]);
+ const ground = new CameraGround();
+ for (const cut of groundCuts(g))
+  if (
+   cut.open &&
+   cut.minX <= 2760 &&
+   cut.minX + cut.width >= 2710 &&
+   cut.minZ <= -1900 &&
+   cut.minZ + cut.depth >= -1960
+  )
+   ground.add(cut, cutPositions(cut, ground));
+ const steps = [];
+ citySteps(
+  {...g, roads: [road]},
+  ground,
+  {
+   breakPath() {},
+   add(x, y, z) {
+    steps.push(Math.hypot(x - a, z - b));
+   }
+  },
+  new Map()
+ );
+ assert.ok(Math.min(...steps) > 8 && Math.min(...steps) < 9);
+ const faces = [];
+ const mesh = chablePass(ground, (...f) => faces.push(f));
+ const pos = mesh.geometry.getAttribute('position');
+ for (let i = 0; i < pos.count; i += 4)
+  faces.push([0, 1, 2, 3].map(j => new Vector3().fromBufferAttribute(pos, i + j).toArray()));
+ const axis = new Vector3(a - x, 0, b - z).normalize();
+ for (const side of [-0.9, 0, 0.9])
+  for (let s = 0.01; s < 12.85; s += 0.05) {
+   const eye = new Vector3(x + axis.z * side, 45, z - axis.x * side).addScaledVector(axis, s);
+   const h = chableFloor(eye.x, eye.y, eye.z);
+   assert.ok(Math.abs(topHit(eye, faces) - h) < 0.181, `station ${s} offset ${side}`);
+  }
+ for (let d = 0.025; d < 8; d += 0.05) {
+  const east = a + 0.48834 * d,
+   south = b + 0.872653 * d;
+  const path = sampleHeight(g, east, south) + 0.18;
+  assert.ok(Math.abs(path - (40.08 - 0.18 * d)) < 0.015, `${d} ${path}`);
+  assert.ok(path > ground.height(east, south) && path - ground.height(east, south) < 0.26);
+  if (d < 0.81) continue;
+  const tread = topHit(new Vector3(east, 43, south), faces);
+  assert.ok(tread >= path && tread < path + 0.18);
  }
 });
