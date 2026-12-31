@@ -57,6 +57,10 @@ export const station: Streets = {
  // on the east side here. No footway fits below it (estimate from the
  // 2 m survey and the aerial image; the ends are approximate).
  34373845: {k: open => open(386, 421, 1)},
+ // Arnold-Guyot: the mapped axis runs along the foot of the garden wall on
+ // the hill side here, so no footway fits (0.5 m survey and aerial image;
+ // the ends are approximate).
+ 41226265: {k: open => open(166, 196, 0)},
  32522230: {p: (r, p) => ({...r, points: [p[0], [372.75, -479.04]], width: 2})}, // Serre
  26211758: {R: true}, // Fahys
  49508397: {H: true, X: [557, 10]}, // Côte
