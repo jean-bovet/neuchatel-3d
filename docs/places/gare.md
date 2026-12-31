@@ -41,10 +41,67 @@ on the north landing, [479.1 m](https://api3.geo.admin.ch/rest/services/height?e
 at the top of the ramp, [482.3 m](https://api3.geo.admin.ch/rest/services/height?easting=2561740.9&northing=1205256.2)
 above the steps and [479.5 m](https://api3.geo.admin.ch/rest/services/height?easting=2561732.32&northing=1205225.37)
 on the platforms. The floor is level at 475.6 m, 4.3 m below the
-modelled platform top, which fits 26 risers of 0.166 m. The street
-steps end at 481.7 m, where the modelled verge meets them, with 42
-risers of 0.145 m. The ramp ends at 479.3 m on the modelled verge, 0.2 m
-above the sample.
+modelled platform top, which fits 26 risers of 0.166 m.
+
+### Height check, 31 December 2026
+
+The open court was read again on swissALTI3D at 0.5 m (2021 tiles
+2561-1205, © swisstopo, EPSG 2056/5728, bilinear at pixel centres), along
+the station frame of `stationPass.ts` (u along the platforms from the
+bore, metres LN02):
+
+| Place | Measured | Before | Now |
+| --- | ---: | ---: | ---: |
+| Landing, u 2 to 11 | 475.60 to 475.63 | 475.6 | 475.6 |
+| Ramp, u −10, −30, −48 | 476.42, 477.72, 478.97 | 476.47, 477.84, 479.07 | 476.42, 477.72, 478.89 |
+| Ramp top, u −50 to −52 | 479.05 to 479.13 | 479.3 | 479.1 |
+| First landing, u 15.7 to 17.1 | 477.8 | none (477.4 on the flight) | 477.8 |
+| Second landing, u 21.7 to 22.8 | 480.1 | none (479.5 on the flight) | 480.0 |
+| Head of the steps, u 27 to 29.5 | 482.15 to 482.26 | 481.7 | 482.2 |
+
+The street steps are therefore three flights of fourteen risers of
+0.157 m with two landings, not one flight of 42 risers of 0.145 m, and
+their feet and heads follow the measured breaks (11.3, 15.6, 17.1,
+21.6, 22.8 and 27.0 m). The ramp top now meets the modelled ground,
+which reads 479.07 to 479.09 m there: the earlier 0.2 m step is gone.
+The swissTLM3D stair axis (482.14 m) and the height sample above (482.3 m)
+agree with the new head.
+
+Approximations. The modelled bank north of the head comes from the 2 m
+terrain and only reaches 482.2 m about 1.4 m beyond the measured wall
+(across −58.7 instead of −57.2). The head landing is drawn 2.1 m deep,
+to across −59.0, so that it meets the modelled pavement without a dip,
+with a skirt on each side. The flights keep the mapped centreline and
+the 3.2 m court width. The 14-14-14 split of the 42 mapped steps is
+inferred from the three equal rises.
+
+Left as they are, with the reason:
+
+- **Floor under the tracks, 475.6 m.** swissTLM3D gives 475.05 m at
+  every underground vertex (axes 06DE9401, 36B12AC2, 51F5255B and the
+  island branches) but 475.49 m at its own junction in the open court,
+  3 m away, where the terrain reads 475.60 m. Those vertices cannot be
+  seen from the air, and a 0.5 m drop within 3 m of the portal is not a
+  believable grade beside a 6.6 % ramp. The floor stays level with the
+  measured landing. A section of the subway or a level taken inside
+  would settle it.
+- **South end.** The real passage continues as stairs to the hall
+  (axis E472CFE0, 475.05 to 479.57 m). It is indoors and not drawn, so
+  the bore still ends at a wall.
+- **Island ramps and stairs, 479.915 m.** Their tops are the platform
+  decks of `garePlatforms.ts`, not heights of the passage. The 479.15 to
+  479.42 m read on the swissTLM3D ramp axes lie under the roofs. On the
+  uncovered platform ends the 0.5 m terrain reads 479.55 to 479.84 m on
+  the first two islands (model 0.1 to 0.35 m high), 479.37 to 479.50 m
+  on the third (model about 0.45 m high) and 478.9 to 479.1 m on the
+  ballast (model 479.135 m). Lowering one ramp top alone would leave a
+  step at the deck. A correction belongs to the platforms: one deck
+  height per island, with the roof posts, benches, edge lines and both
+  accesses moved together.
+- **Walking onto a platform.** The camera ground does not know the
+  raised decks: at the head of each island stair and ramp the eye drops
+  about 0.5 m onto the track grade (0.8 m back up). This was so before
+  and is a matter for the platforms too.
 
 The mapped stair feet and ramp feet put the bore walls about 6 m apart.
 That width, the 2.6 m headroom, the 2.6 m wells, the two flights with
