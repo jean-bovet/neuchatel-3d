@@ -985,14 +985,16 @@ function groundDistance(origin: THREE.Vector3, direction: THREE.Vector3, buildin
 // end inside the slope. When the line of sight meets the ground before the pivot,
 // pull the pivot forward to that point. It stays on the view axis, so the picture
 // does not move. A pivot above the ground (on a roof or a tower) is kept.
-const viewAxis = new THREE.Vector3(),
+// Keep the navigation limit before mapNavigation gives the controls rounding room.
+const minPivotDistance = controls.minDistance,
+ viewAxis = new THREE.Vector3(),
  settledPivot = controls.target.clone(),
  pivotLastFrame = controls.target.clone();
 function liftPivot() {
  camera.getWorldDirection(viewAxis);
  const ground = groundDistance(camera.position, viewAxis);
  if (ground !== undefined && ground < camera.position.distanceTo(controls.target))
-  controls.target.copy(camera.position).addScaledVector(viewAxis, Math.max(controls.minDistance, ground));
+  controls.target.copy(camera.position).addScaledVector(viewAxis, Math.max(minPivotDistance, ground));
  settledPivot.copy(controls.target);
 }
 const map = mapNavigation(
