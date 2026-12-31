@@ -21,30 +21,23 @@ export function southGarden(k: Kit) {
   }
   k.bar([0.221, 39.75, 0.335], [0.221, 51.77, 0.335], 0.076, iron);
   const mount = new T.Vector3(5.99, 45.22, 0.18);
-  const hoist = new T.Vector3(6.18, 46.16, 1.46);
+  const poleCenter = new T.Vector3(6.106, 46.16, 1.46);
   const yaw = -0.19;
-  const rise = new T.Vector3(-0.135 * Math.cos(yaw), 1, 0.135 * Math.sin(yaw));
-  const rope = hoist.clone().add(new T.Vector3(-0.074, 0, 0));
-  const top = rope.clone().addScaledVector(rise, 0.83);
-  const foot = rope.clone().addScaledVector(rise, -1.11);
+  const width = 1.49,
+   height = 1.42;
+  const lean = (0.135 * width) / height;
+  const rise = new T.Vector3(-lean * Math.cos(yaw), 1, lean * Math.sin(yaw));
+  const top = poleCenter.clone().addScaledVector(rise, 0.83);
+  const foot = poleCenter.clone().addScaledVector(rise, -1.11);
+  // The shader shears the hoist along the same vector as the pole. Let
+  // the cloth overlap the pole radius slightly so daylight cannot show.
+  const hoist = poleCenter.clone().addScaledVector(new T.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), 0.024);
   const silver = 0xc0c6c6;
   k.box(mount.toArray(), [0.16, 0.24, 0.12], 0x777e7b);
   k.bar(mount.toArray(), top.toArray(), 0.023, silver);
   k.bar(foot.toArray(), top.toArray(), 0.032, silver);
   k.add(new T.SphereGeometry(0.052, 12, 8), top.toArray(), 0xd4d8d5);
-  for (const y of [0.69, -0.69]) {
-   const clip = hoist.clone().addScaledVector(rise, y);
-   k.bar(
-    clip
-     .clone()
-     .add(new T.Vector3(-0.066, 0, 0))
-     .toArray(),
-    clip.toArray(),
-    0.009,
-    silver
-   );
-  }
-  k.attach(banner(1.49, 1.42, true), hoist.toArray(), yaw);
+  k.attach(banner(width, height, true), hoist.toArray(), yaw);
  });
  front(k, [-115.4, -169.6], [-118.1, -176.3], L => {
   // Leave the lower window open between the four runs of stone cladding.

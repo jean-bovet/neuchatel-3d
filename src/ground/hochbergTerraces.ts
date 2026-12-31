@@ -471,10 +471,38 @@ function upperIronwork(group: T.Group) {
   stairRight = [53.18, -15.3];
  const corner = [49.78, -17.09],
   rampart = [50.68, -18.48];
- curb(corner, stairLeft, 2.984, 2.99, 0.48);
- curb(rampart, corner, 2.984, 2.99, 0.48);
- curb(corner, stairLeft, 4.515, 0.15, 0.59);
- curb(rampart, corner, 4.515, 0.15, 0.59);
+ // Both wall legs share a mitred corner. The coping overhang follows
+ // the same outline, with its far end seated into the existing stone.
+ const wallAxis = [rampart, corner, stairLeft].map(([x, z]) => new T.Vector2(x, z));
+ const wallReturn = (width: number, bottom: number, top: number) => {
+  const [a, b, c] = wallAxis;
+  const perpendicular = (p: T.Vector2, q: T.Vector2) => new T.Vector2(p.y - q.y, q.x - p.x).normalize();
+  const start = perpendicular(a, b),
+   end = perpendicular(b, c);
+  const middle = start.clone().add(end).normalize();
+  middle.divideScalar(Math.max(0.5, middle.dot(start)));
+  const offset = [start, middle, end].map(v => v.multiplyScalar(width / 2));
+  const edge = [1, -1].flatMap(side => {
+   const vertices = wallAxis.map((v, i) => v.clone().addScaledVector(offset[i], side));
+   return side > 0 ? vertices : vertices.reverse();
+  });
+  const mesh = new T.ExtrudeGeometry(new T.Shape(edge), {depth: top - bottom, bevelEnabled: false});
+  mesh.rotateX(-Math.PI / 2).translate(ox, datum + bottom, oz);
+  coping.push(mesh);
+ };
+ wallReturn(0.56, 1.48, 4.48);
+ wallReturn(0.65, 4.48, 4.59);
+ // A single fitted infill closes the pocket between the old rampart
+ // corner, the new plinth and the side of the stair.
+ const pocket = new T.Shape([
+  new T.Vector2(49.78, -17.09),
+  new T.Vector2(50.56, -18.09),
+  new T.Vector2(51.17, -17.65),
+  new T.Vector2(51.65, -16.1)
+ ]);
+ const infill = new T.ExtrudeGeometry(pocket, {depth: 3.08, bevelEnabled: false});
+ infill.rotateX(-Math.PI / 2).translate(ox, datum + 1.48, oz);
+ coping.push(infill);
  // Loft chamfered limestone courses. The broader base, carved neck and
  // weathered cap all share the same eight-sided section.
  const pier = (end: number[]) => {
@@ -732,6 +760,7 @@ export function hochbergTerraces() {
   streetJoin: 0xb1a99b
  };
  for (const [kind, {p, i}] of Object.entries(source.groups)) {
+  if (kind === 'sidewalk' || kind === 'streetJoin') continue;
   const position = new Float32Array(p.length);
   for (let j = 0; j < p.length; j += 3) position.set(world(p[j], p[j + 1], p[j + 2]), j);
   const geo = new T.BufferGeometry()

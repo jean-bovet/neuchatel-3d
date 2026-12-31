@@ -6,7 +6,7 @@ import {shadeGround} from '../rendering/hillLight';
 import {cityImagery} from './centreImagery';
 import {groundCover} from './green';
 import {hochbergFanSetts} from '../rendering/hochbergFinishes';
-import {terraceSubgrade} from './hochbergTerraces';
+import {terraceSubgrade, terraceHeight} from './hochbergTerraces';
 import {stairCafeFloor} from '../places/stairCafeLayout';
 
 // Approximate paved envelope traced in SWISSIMAGE at the Griffon junction.
@@ -176,7 +176,10 @@ export function hillGround(
    fz
   );
   const edge = x === -138 || x === -78 || z === -186 || z === -154;
-  xyz.push(x, edge ? height : stairCut(x, z, terraceSubgrade(x, z, height)), z);
+  const onLawnSidewalk = x < -128.3 && x > -136.8 && z < -162.1 && z > -177.6;
+  const sidewalk = onLawnSidewalk ? terraceHeight(x, z) : undefined;
+  const surface = sidewalk !== undefined ? Math.max(height, sidewalk - 0.025) : terraceSubgrade(x, z, height);
+  xyz.push(x, edge ? height : stairCut(x, z, surface), z);
   tex.push(u / (t.columns - 1), 1 - v / (t.rows - 1));
  }
  const offset = pos.count;
@@ -231,7 +234,7 @@ export function hillGround(
     float bendFade=smoothstep(-178.8,-175.8,bendPoint.y)*(1.-smoothstep(-146.4,-143.7,bendPoint.y));
     vec3 bend=vec3(99.,0.,0.);
     if(bendFade>0. && bendPoint.x> -141. && bendPoint.x< -123.)bend=bendEdge(bendPoint);
-    float bendAmount=bendFade*(1.-smoothstep(1.18,1.32,bend.y));
+    float bendAmount=bendFade*(1.-smoothstep(1.18,1.29,bend.y));
     if(bend.x>5.)bendAmount=0.;
     bool pavement=uShowRoads&&(id>=10.||griffon>0.||bendAmount>.04);
     if(!pavement&&!uShowTerrain)discard;
@@ -304,7 +307,7 @@ export function hillGround(
      vec2 seam=abs(fract(slab+.5)-.5);
      float mortar=1.-min(smoothstep(.024,.055+foot,seam.x),smoothstep(.026,.059+foot,seam.y));
      float tone=stoneRand(floor(slab))-.5;
-     vec3 sidewalk=vec3(.415,.387,.339)*(1.+.075*tone-.13*mortar+.06*fleck);
+     vec3 sidewalk=vec3(.44,.406,.349)*(1.+.073*tone-.20*mortar+.06*fleck);
      float curb=1.-smoothstep(.047,.091+foot,abs(bend.y));
      sidewalk=mix(sidewalk,vec3(.36,.322,.261)*(1.+.1*fleck),curb*.65);
      vec3 road=hochbergSetts(p);

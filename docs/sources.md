@@ -3776,13 +3776,14 @@ The matching standing seams, zinc flashing, and pink stucco returns are
 interpretations of the annotated views. The stair wall follows the Swiss
 elevation model. The taller, denser shrubs along it are illustrative. The lower slope
 retains its shrub bed, and
-the landing verge is grass up to the mapped paving. The upper lawn has ivory parasols, moulded limestone fence piers, a thicker masonry return, and a grass-jointed
+the landing verge is grass up to the mapped paving. The upper lawn has ivory parasols, moulded limestone fence piers, a mitred masonry return, and a grass-jointed
 landing. The stairhead meets the surveyed sidewalk. The granite café sill is shaded
 in the deck surface so it stays flush with the cobbles. The neighbouring
 sidewalk bands follow smoothed survey kerb lines with a continuous slab
-course through the bend. The bands are shaded in the hill surface. Setts, slab joints, and the stairhead
+course through the bend. The bands are shaded directly in the hill surface. The imported sidewalk
+and connector contribute grade only, removing coincident paving textures. Setts, slab joints, and the stairhead
 transition are illustrative. The Swiss flag takes its cloth, pale metal
-pole, and hoist clips from the supplied reference photograph. The reference photographs stay outside the site and source
+pole and close-fitting hoist from the supplied reference photograph. The reference photographs stay outside the site and source
 download.
 
 ## Pedestrians
