@@ -2935,12 +2935,32 @@ At Rue de l’Hôtel-de-Ville, SWISSIMAGE 2023 shows an open junction with
 four zebra crossings. The Terreaux sheet ends at the nearest grid line
 north of the junction (z = −182 m). The existing junction supplies the
 rest of OSM way 46734952 and the end of footway 1314736917.
-The same image, consulted on 30 December 2026, shows plain asphalt across
-the junction up to its east kerb near local (183, −172), with the eastern
-crossing just beyond. The raised carriageway of Faubourg de l'Hôpital starts
-there and no longer at the mapped node in the middle of the junction. Its
-6 cm lift at the kerb and the 18 m rise to the Faubourg are estimates. The
-height of the real kerb was not measured.
+The same image, consulted on 30 and 31 December 2026 through the public
+swisstopo WMS at 10 cm, gives the junction its present shape. Positions are
+local metres, read to about 0.3 m.
+
+- The four crossings, each from kerb to kerb, centre and bars: north
+  (174.5, −179.6), 10 bars over 9.2 m; west (170.25, −171.75), 8 bars over
+  7.9 m; south (179.65, −166.3), 9 bars over 9.9 m; east (185, −172.8),
+  7 bars over 6.6 m. They are rows of `src/roads/crossingData.ts`. The east
+  row replaces the one derived from the mapped node, which was 4.9 m long.
+  The real bars are 2.2 to 3.1 m deep; the model draws all of them 3.2 m.
+- The footway corners: Terreaux west kerb near x = 169.5, turning into Rue de
+  l'Hôpital at (168.3, −176.3); Terreaux east kerb turning along the Faubourg
+  front at (182.3, −177.3); a square footway head at (174.9, −167.6); and the
+  rounded tip of the footway between the street and the parking aisle, at
+  (186.1, −169.3).
+- A pale stone strip closes Rue de l'Hôpital from (166.75, −175.6) to
+  (169.85, −166.5), west of its crossing.
+- Plain asphalt runs from the junction past the eastern crossing. The raised
+  carriageway of Faubourg de l'Hôpital starts east of that crossing, at
+  (188.6, −174), and no longer at the mapped node in the middle of the
+  junction.
+
+Estimates, not measured: the 9 cm face of the corner kerbstones, the 4 cm
+lift where the Faubourg carriageway starts and its 17 m rise, and the dropped
+kerbs at the crossings, which are not drawn. The author's own photographs
+confirm dark asphalt and yellow bars but show no kerb detail.
 
 ### Bercles and the streets above the old town
 

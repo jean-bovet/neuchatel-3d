@@ -5,8 +5,9 @@ import {walk} from './shared/ground';
 import {hopitalAxis as axis} from '../roads/centralRoads';
 import * as T from 'three';
 
-// Last mapped point of the approach before the raised carriageway.
-const mouth: XY = [187.24, -173.46];
+// On the mapped approach, 1.5 m past its last point 187.24, −173.46:
+// just east of the crossing bars, which stay on the junction asphalt.
+const mouth: XY = [188.64, -173.99];
 
 const lime = [0xe4c794, 0xdcc3a4, 0xcaba93, 0xf0d9b0, 0xbec3ac];
 const shutters = [0x40594a, 0x6a4740, 0x364b55, 0x495844, 0x55463d];
@@ -76,10 +77,10 @@ export function hopital(k: Kit) {
  // The service loop meets this short approach at both ends. Keep the
  // mouths open, including the mapped crossing at the Hôtel-de-Ville end.
  // SWISSIMAGE shows plain junction asphalt up to the east kerb of Rue de
- // l'Hôtel-de-Ville, with the crossing just beyond it. Start there, at the
+ // l'Hôtel-de-Ville, with the crossing just beyond it. The junction sheet
+ // (hotelrue-place.ts) carries both. Start past the crossing, at the
  // level of the junction, and rise to the raised carriageway before the
- // footways begin. The 6 cm lift and the length of the rise are estimates.
- walk(k, [[183.15, -172.47], [184.98, -172.67], mouth], 5.32, 0x686868, 0.06, 'asphalt');
+ // footways begin. The 4 cm lift and the length of the rise are estimates.
  const g = new T.PlaneGeometry(1, 1, 16, 5),
   p = g.attributes.position;
  const dx = axis[0][0] - mouth[0],
@@ -90,10 +91,10 @@ export function hopital(k: Kit) {
    s = p.getY(i) * across;
   const x = mouth[0] + t * dx + s * dz,
    z = mouth[1] + t * dz - s * dx;
-  p.setXYZ(i, x, k.height(x, z) + 0.06 + 0.26 * t, z);
+  p.setXYZ(i, x, k.height(x, z) + 0.04 + 0.28 * t, z);
  }
  g.computeVertexNormals();
- k.pavement.add(g, [0, 0, 0], 0x686868, 'asphalt');
+ k.pavement.add(g, [0, 0, 0], 0x656668, 'asphalt');
  walk(k, axis, 11.4, 0xbfb29d, 0.25, 'asphalt');
  // Continue the three mapped access roads across the wide paving.
  walk(k, [axis[0], [206.13, -173.95]], 3.67, 0x646668, 0.31, 'asphalt');
