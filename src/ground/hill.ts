@@ -23,7 +23,8 @@ interface Hill extends TerrainGrid {
  replaced: number[];
  walls: {id: number; points: Path}[];
  flights: Flight[];
- landings: {points: Path; widths: number[]; levels: number[]; plain?: boolean}[];
+ // Each point is east, south, width and level.
+ landings: {points: Path; plain?: number}[];
  curbs: Path[];
  retainingEdge: Path;
 }
@@ -159,8 +160,8 @@ function construction(data: Hill) {
  // same low side walls. Each end runs 0.4 m under the next tread, a hair
  // lower, to close the wedge where the stair bends. A plain one is the
  // sloping sett ramp beside the steps, with no side walls.
- for (const {points, widths, levels, plain} of data.landings) {
-  const path = points.map(([x, z], i) => new V(x, levels[i], z));
+ for (const {points, plain} of data.landings) {
+  const path = points.map(([x, z, , y]) => new V(x, y, z));
   if (!plain)
    for (const [end, next] of [
     [0, 1],
@@ -168,8 +169,8 @@ function construction(data: Hill) {
    ])
     path[end].add(path[end].clone().sub(path[next]).setY(0).setLength(0.4));
   for (let i = 0; i < path.length - 1; i++) {
-   const w0 = widths[i],
-    w1 = widths[i + 1],
+   const w0 = points[i][2],
+    w1 = points[i + 1][2],
     y0 = path[i].y,
     y1 = path[i + 1].y;
    slab(path, i, w0, y0 + 0.03, y1 + 0.03, 0.57, sett, riser, 0, w1);

@@ -119,11 +119,11 @@ top=4.6
 # The landing at the bend is the whole middle leg of the upper way.
 bend,turn,foot=(upper.project(sh.Point(p)) for p in upper.coords[2:5])
 cuts={27358278:[(top,bend,38.73,31.9,41),(turn,foot,31.85,28.95,18)],
-      498101388:[(2.2,19.5,28.85,21.51,43)]}
+      498101388:[(2.2,lower.length,28.85,21.51,43)]}
 flights=[]
 landings=[]
 def piece(line,a,b):
-    return [[round(x,3),round(z,3)] for x,z in substring(line,a,b).coords]
+    return [[round(x,2),round(z,2)] for x,z in substring(line,a,b).coords]
 def landing(parts):
     # Parts are (line, from, to, width, level at from, level at to), end to end.
     pts,widths,levels=[],[],[]
@@ -133,22 +133,22 @@ def landing(parts):
         for p in sub[1 if pts else 0:]:
             pts.append(p)
             widths.append(width)
-            levels.append(round(start+(end-start)*run.project(sh.Point(p),normalized=True),3))
+            levels.append(round(start+(end-start)*run.project(sh.Point(p),normalized=True),2))
     grade(sh.LineString(pts),levels,max(widths)+.55,1.45,.13)
-    landings.append(dict(points=pts,widths=widths,levels=levels))
+    # One row per point: east, south, width and level.
+    landings.append(dict(points=[[*p,w,y] for p,w,y in zip(pts,widths,levels)]))
 # Beside the long flight a sett ramp fills the 1.8 m between the steps and the
 # castle wall (photographs; the width is the gap left by the surveyed wall).
 # It starts 1.4 m down the flight, below the wall corner at the street.
-rampTop=round(38.73+(31.9-38.73)*(6-top)/(bend-top),3)
-ramp=[[x,round(z-2.375,3)] for x,z in piece(upper,6,bend)]
-rampLevels=[round(rampTop+(31.9-rampTop)*i,3) for i in sh.line_locate_point(sh.LineString(ramp),sh.points(ramp),normalized=True)]
+rampTop=round(38.73+(31.9-38.73)*(6-top)/(bend-top),2)
+ramp=[[x,round(z-2.375,2)] for x,z in piece(upper,6,bend)]
+rampLevels=[round(rampTop+(31.9-rampTop)*i,2) for i in sh.line_locate_point(sh.LineString(ramp),sh.points(ramp),normalized=True)]
 grade(sh.LineString(ramp),rampLevels,1.8,.5)
-landings.append(dict(points=ramp,widths=[1.8]*len(ramp),levels=rampLevels,plain=True))
+landings.append(dict(points=[[*p,1.8,y] for p,y in zip(ramp,rampLevels)],plain=1))
 # Landings first: the round end of a graded line reaches past it, and a
 # flight must keep its own slope to its last riser.
 landing([(upper,bend,turn,2.95,31.9,31.85)])
 landing([(upper,foot,upper.length,2.95,28.95,28.9),(lower,0,2.2,2.48,28.9,28.85)])
-landing([(lower,19.5,lower.length,2.48,21.51,21.51)])
 for key,width,start,end in [
     (27358278,2.95,38.73,28.9),(498101388,2.48,28.9,21.51),
     (498101389,2.24,21.51,20.51),(1436510440,2.24,20.51,19.85),
