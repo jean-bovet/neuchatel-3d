@@ -10,6 +10,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Findling von Pierre-à-Bot',
   'Masso erratico di Pierre-à-Bot'
  ],
+ 'Évole chimney': ['Cheminée de l’Évole', 'Hochkamin an der Évole', 'Ciminiera dell’Évole'],
  'Main entrance': ['Entrée principale', 'Haupteingang', 'Ingresso principale'],
  'Starting graphics': ['Initialisation graphique', 'Grafik wird gestartet', 'Avvio della grafica'],
  'Loading and decoding city data': [

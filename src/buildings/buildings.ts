@@ -215,6 +215,13 @@ export function loadBuildings(
      for (let j = i; j < i + 3; j++) paint.setXYZ(j, tone.r, tone.g, tone.b);
     }
    }
+   // The Évole chimney is a white shaft with no windows, also where a phone
+   // draws it without its detail. See docs/places/evole-chimney.md.
+   if (building.id.startsWith('ID_D1686C5A')) {
+    seed.fill(-2, range.firstVertex, end);
+    const white = new THREE.Color(0xe6e4dc);
+    for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, white.r, white.g, white.b);
+   }
    if (roof && building.id.startsWith('ID_BF5F17')) seed.fill(-4, range.firstVertex, end);
    if (building.id.startsWith('ID_0932BD')) seed.fill(roof ? -7 : -9, range.firstVertex, end);
    if (roof && /^ID_(A7E2E4|C609B7|1AD7C9|2DCE24|DD62AC|DFB3DB|11A6F6|D1D33A)/.test(building.id))
