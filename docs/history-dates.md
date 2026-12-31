@@ -58,7 +58,7 @@ Register unknowns overlap the three evidence columns. Among the 427, illustrativ
 
 ### Identifications and limits
 
-The second [Pury pavilion](history-lost.md) is a site proxy from 1912. The register period for A668447E is 2016–23. The civic account and the 1935 and 1946 aerials support earlier occupancy here, without establishing that the whole present structure dates to 1912.
+The [Place Pury pavilion](history-lost.md#tram-pavilions-at-place-pury) has a documented construction year of 1912. The register period for A668447E remains 2016–23. The evidence colour describes the original pavilion’s date. It does not date later fittings or certify the reconstructed shape.
 
 Compare the official entrances with the projected survey roofs, then check the street side, neighbours and massing. The [1905 plate and fit](time-blocks.md#neuchâtel-in-baedeker-1905) and the [interactive 1946 aerial](history-aerial.md) show occupancy. Pixel references below use the original 2048 × 1364 plate and the registered 1524 × 1016 aerial respectively. At this scale adjacent houses merge. The [scene transitions](../src/history/blocks/timing.ts) interpolate across the stated bounds for playback. Permits, insurance records and dated photographs do not establish completion years. Use gold for these sites, including modern additions to older groups.
 

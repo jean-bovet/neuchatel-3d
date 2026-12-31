@@ -4,7 +4,8 @@ import './history.css';
 const modes = [
  ['aerial', 'Aerials', () => import('./aerial/aerial')],
  ['ages', 'Building ages', () => import('./ages/ages')],
- ['maps', 'Maps', () => import('./maps/gallery')]
+ ['maps', 'Maps', () => import('./maps/gallery')],
+ ['early', 'Before 1776', () => import('./early/early')]
 ] as const;
 const port = () => import('./waterfront/waterfront');
 
