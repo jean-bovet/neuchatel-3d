@@ -29,7 +29,7 @@ The sizes are typical values chosen for legibility, not measurements of any buil
 
 ## Choosing a finish for a surface
 
-Each vertex already carries one byte for the evidence level. The finish shares it: `surface(level, finish)` packs both and the survey costs no extra memory. Surveyed buildings do not name finishes yet. That step follows the Place Pury review.
+Each vertex already carries one byte for the evidence level. The finish shares it: `surface(level, finish)` packs both and the survey costs no extra memory. Surveyed buildings do not name finishes yet. [Cost on surveyed buildings](#cost-on-surveyed-buildings) says how they should.
 
 - A lost building in [lost.ts](../src/history/blocks/lost.ts) sets `finish` before drawing the faces it applies to.
 - A model shared with the present city, such as [the Place Pury pavilion](../src/buildings/puryPavilion.ts), passes a finish with each panel. The present city ignores it.
@@ -42,6 +42,26 @@ A site that needs a material outside this set asks the integration owner in its 
 | --- | --- | --- | --- |
 | Second tram pavilion, Place Pury | from 1912 | `copper` dome, `glass` canopy and bays, `iron` frame, brackets and crest | [INSA figure 204 and the present building](history-lost.md#tram-pavilions-at-place-pury) |
 | First waiting room, Place Pury | 1902–1912 | `timber` walls, `glass` lights and openings, roofs `plain` | Estimate. Figure 203 gives the form, not the materials |
+
+## Cost on surveyed buildings
+
+The surveyed city is about five million triangles in one program. [Issue #268](https://github.com/jean-bovet/neuchatel-3d/issues/268) measured what it costs to give that program the finishes. Quiet frames, one Mac, baseline 2.6 to 3.2 ms on a desktop and 1.8 to 2.0 ms on touch emulation, at Place Pury, in Croix-du-Marché and over the old town roofs:
+
+| Surveyed city | Desktop | Touch emulation |
+| --- | --- | --- |
+| Finishes compiled in, every surface `plain` | +0.1 to 0.2 ms, 4 to 7% | +0.1 to 0.3 ms, 5 to 20% |
+| Every wall `limestone` and every roof `tile` | +0.2 to 0.3 ms, 7 to 9% | +0.2 ms, 10% |
+| The same, with the surface position rebuilt in the pixel | +0.1 ms, 3 to 4% | +0.1 ms, 5% |
+| Finish chosen for a whole batch, no value per vertex | no change | no change |
+
+Draw calls, triangles, memory and downloads were the same in every row. The clock steps by 0.1 ms, so smaller changes do not show.
+
+- **The patterns are not the cost.** A street filled with limestone costs the same as one left plain.
+- **The cost is what each vertex hands to the pixels.** The finishes add four numbers per vertex: three for the place on the surface and one for the finish. Across the whole survey that is the 7 to 10%. Dropping to one number halves it.
+- **A small block: lift it.** Copy the surveyed buildings that name a finish into the batch of lost buildings, which already has the finishes, and hide the originals. The city program stays as it is, so nothing else pays. This suits a block or a district, not the whole city, since every lifted building is stored twice.
+- **The whole city: decide later, with these numbers.** Either rebuild the position in the pixel and carry the finish in a value the walls already send, or sort the survey by finish when the data is built and choose the finish per batch. Both need the physical phone of [issue #207](https://github.com/jean-bovet/neuchatel-3d/issues/207) before a choice.
+
+To repeat it, save two builds and run `node scripts/benchmark-history.mjs BASELINE_DIST CANDIDATE_DIST`. It alternates them in one browser. `HISTORY_VIEWS=Croix,roofs` keeps the views whose names contain one of the words.
 
 ## Measuring
 
