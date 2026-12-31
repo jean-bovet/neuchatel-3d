@@ -116,7 +116,7 @@ The linter only reports likely mistakes, not style. Warnings do not fail the che
 - **Colour by vertex.** Use a colour value, not a new image. Reuse the shared colours in `src/places/shared/kit.ts` where they fit.
 - **Repeat shapes.** The build stores each distinct shape once. Many boxes of one shape cost little. Many slightly different shapes cost a lot.
 - **Keep small parts near-only.** Glazing bars, shutter slats, railings and fittings belong inside `k.fine(...)`. On desktop they are drawn only when the camera is close, except at the highest quality, which shows everything.
-- **Keep code small.** Every landmark and road rule ships in the one main script, and that script is close to its size limit. Prefer a table of numbers and one loop to many hand-written lines.
+- **Keep code small.** Put eligible draw-only landmarks in the [nearby detail file](#landmarks). Road rules and the other landmarks still ship in the main script. Prefer a table of numbers and one loop to many hand-written lines.
 - **Draw each thing once.** Count shared buffers once. Instance repeated objects, as the kerbs and the trees do.
 - **Think of the phone.** A phone downloads less, builds landmark detail only near the camera, and uses half-size road masks. Check that your change still reads there.
 - **Remember the lake.** Anything visible in the reflection is drawn twice.
@@ -169,7 +169,7 @@ Say why in the commit, in one line that names what grew and what stayed the same
 
 ## Landmarks
 
-A landmark is one file that draws detail on top of a surveyed building. The viewer and the build find it by its name, so no list needs a new line. Every landmark is registered this way: `src/places/index.ts` names none of them.
+A landmark is one file that draws detail on top of a surveyed building. The viewer and the build register it automatically by name. A separate list controls which generators the build can leave out of startup.
 
 **Add a landmark**
 
@@ -188,6 +188,12 @@ A landmark is one file that draws detail on top of a surveyed building. The view
 2. Give it a view: one row in `src/stages.json` with the same `id`, and `name`, `eye`, `target`, `fov` and `hour`. The row creates the `#id` link and the menu entry. Add `"area"` to the row so it appears on that area's page: `castle`, `old`, `water`, `town` or `wide`, as listed in `src/app/destinations.ts`. A landmark without a view of its own needs no row. Give it a `target:[x,y,z]` in its file instead, which tells phones where it stands.
 3. Build. The build stops with a message when `place` is missing, when there is neither a view nor a `target`, or when there are both.
 4. Record the reference link and what is interpreted in `docs/sources.md`.
+
+**Nearby detail.** For a new place with only `draw` and a view of its own, add its id in alphabetical order to [near.json](../src/places/near.json) unless it is close to the opening phone view. Keep its drawing helpers in the same file or in modules used only by nearby places. Importing the drawing code elsewhere at startup defeats the saving. The build checks that listed places have no other options. The view, translated labels and id still cost a few bytes in the main script.
+
+Build shapes inside `draw`. Creating geometry at module scope can change the order in which Three uses random numbers for object ids and shading noise. Deferring Palafitte and Nid-du-Crô changed pixels even away from those places.
+
+The desktop archive already contains these shapes. The phone ground pack supplies paving, trees and furniture. A phone requests one shared script on first approach within 185 m of a target, including the destination of a flight. A guided flight uses its existing look-ahead list. The nearest six still build one at a time. If the archive or both phone ground files fail, the viewer requests the script once to rebuild locally. If that request fails or stalls for four seconds, the surveyed city remains. Check `npm test -- check-near-places check-performance check-packed` and compare the packed desktop, archive recovery and phone views before and after.
 
 `place` takes these options. Leave out what you do not need.
 
