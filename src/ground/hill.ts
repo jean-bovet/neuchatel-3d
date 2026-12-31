@@ -23,6 +23,7 @@ interface Hill extends TerrainGrid {
  replaced: number[];
  walls: {id: number; points: Path}[];
  flights: Flight[];
+ landings: {points: Path; widths: number[]; levels: number[]; plain?: boolean}[];
  curbs: Path[];
  retainingEdge: Path;
 }
@@ -52,7 +53,8 @@ function construction(data: Hill) {
   cap = new THREE.Color(0xd2c4aa);
  const riser = new THREE.Color(0x877966),
   iron = new THREE.Color(0x353632);
- const tread = new THREE.Color(0xb0a692);
+ const tread = new THREE.Color(0xb0a692),
+  sett = new THREE.Color(0xa39d90);
  function quad(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, color: THREE.Color) {
   for (const p of [a, b, c, a, c, d]) {
    positions.push(p.x, p.y, p.z);
@@ -70,12 +72,15 @@ function construction(data: Hill) {
   depth: number,
   top: THREE.Color,
   side = top,
-  offset = 0
+  offset = 0,
+  // A landing can narrow from one end to the other.
+  width1 = width,
+  offset1 = offset
  ) {
   const a = section(path, i, offset - width / 2).setY(y0),
    b = section(path, i, offset + width / 2).setY(y0);
-  const c = section(path, i + 1, offset + width / 2).setY(y1),
-   d = section(path, i + 1, offset - width / 2).setY(y1);
+  const c = section(path, i + 1, offset1 + width1 / 2).setY(y1),
+   d = section(path, i + 1, offset1 - width1 / 2).setY(y1);
   const ring = [a, b, c, d],
    bottom = ring.map(p => p.clone().setY(p.y - depth));
   quad(a, b, c, d, top);
@@ -147,6 +152,33 @@ function construction(data: Hill) {
       iron
      );
     }
+   }
+  }
+ }
+ // Sett landings between the flights of the Escalier du Château, with the
+ // same low side walls. Each end runs 0.4 m under the next tread, a hair
+ // lower, to close the wedge where the stair bends. A plain one is the
+ // sloping sett ramp beside the steps, with no side walls.
+ for (const {points, widths, levels, plain} of data.landings) {
+  const path = points.map(([x, z], i) => new V(x, levels[i], z));
+  if (!plain)
+   for (const [end, next] of [
+    [0, 1],
+    [path.length - 1, path.length - 2]
+   ])
+    path[end].add(path[end].clone().sub(path[next]).setY(0).setLength(0.4));
+  for (let i = 0; i < path.length - 1; i++) {
+   const w0 = widths[i],
+    w1 = widths[i + 1],
+    y0 = path[i].y,
+    y1 = path[i + 1].y;
+   slab(path, i, w0, y0 + 0.03, y1 + 0.03, 0.57, sett, riser, 0, w1);
+   if (plain) continue;
+   for (const side of [-1, 1]) {
+    const o0 = side * (w0 / 2 - 0.09),
+     o1 = side * (w1 / 2 - 0.09);
+    slab(path, i, 0.22, y0 + 0.22, y1 + 0.22, 0.85, rock, rock, o0, 0.22, o1);
+    slab(path, i, 0.24, y0 + 0.265, y1 + 0.265, 0.065, cap, rock, o0, 0.24, o1);
    }
   }
  }
