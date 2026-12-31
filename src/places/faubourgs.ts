@@ -81,20 +81,24 @@ export function hopital(k: Kit) {
  // (hotelrue-place.ts) carries both. Start past the crossing, at the
  // level of the junction, and rise to the raised carriageway before the
  // footways begin. The 4 cm lift and the length of the rise are estimates.
- const g = new T.PlaneGeometry(1, 1, 16, 5),
-  p = g.attributes.position;
+ // Three lengths, from the grey of the junction sheet to the grey of
+ // the Faubourg, so that no edge shows where the strip starts.
  const dx = axis[0][0] - mouth[0],
   dz = axis[0][1] - mouth[1],
   across = 5.32 / Math.hypot(dx, dz);
- for (let i = 0; i < p.count; i++) {
-  const t = p.getX(i) + 0.5,
-   s = p.getY(i) * across;
-  const x = mouth[0] + t * dx + s * dz,
-   z = mouth[1] + t * dz - s * dx;
-  p.setXYZ(i, x, k.height(x, z) + 0.04 + 0.28 * t, z);
- }
- g.computeVertexNormals();
- k.pavement.add(g, [0, 0, 0], 0x656668, 'asphalt');
+ [0x636669, 0x646668, 0x656668].forEach((colour, part) => {
+  const g = new T.PlaneGeometry(1, 1, 6, 5),
+   p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+   const t = (p.getX(i) + 0.5 + part) / 3,
+    s = p.getY(i) * across;
+   const x = mouth[0] + t * dx + s * dz,
+    z = mouth[1] + t * dz - s * dx;
+   p.setXYZ(i, x, k.height(x, z) + 0.04 + 0.28 * t, z);
+  }
+  g.computeVertexNormals();
+  k.pavement.add(g, [0, 0, 0], colour, 'asphalt');
+ });
  walk(k, axis, 11.4, 0xbfb29d, 0.25, 'asphalt');
  // Continue the three mapped access roads across the wide paving.
  walk(k, [axis[0], [206.13, -173.95]], 3.67, 0x646668, 0.31, 'asphalt');

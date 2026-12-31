@@ -3103,10 +3103,24 @@ local metres, read to about 0.3 m.
   carriageway of Faubourg de l'Hôpital starts east of that crossing, at
   (188.6, −174), and no longer at the mapped node in the middle of the
   junction.
+- South arm, added on 31 December 2026: two lanes, with dashes between them
+  and a solid white line on the parking side, from (183, −161.6) to
+  (206.5, −100); a white bar closing the first parking bay at z = −162; and
+  three painted words in the northbound lane, at (181.3, −161.3),
+  (182.3, −158.3) and (183.2, −155.2). The author's own photographs of 2017
+  give the northern word as BUS. The other two are not legible and are not
+  drawn. Six lane arrows of the earlier sheet, which the image does not
+  show, are removed. No stop line is visible on any arm (Terreaux lies in
+  shadow). The two arrows that the image shows are in the parking aisle east
+  of the junction, which the model still paves.
+- The first third of the raised Faubourg carriageway takes the grey of the
+  junction sheet and the next third a grey between the two, so that no edge
+  shows where it starts.
 
 Estimates, not measured: the 9 cm face of the corner kerbstones, the 4 cm
-lift where the Faubourg carriageway starts and its 17 m rise, and the dropped
-kerbs at the crossings, which are not drawn. The author's own photographs
+lift where the Faubourg carriageway starts and its 17 m rise, the size and
+stroke of the BUS letters, and the dropped kerbs at the crossings, which are
+not drawn. The author's own photographs
 confirm dark asphalt and yellow bars but show no kerb detail.
 
 ### Bercles and the streets above the old town
