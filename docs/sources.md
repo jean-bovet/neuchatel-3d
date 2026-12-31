@@ -522,6 +522,49 @@ The surveyed axes lie 0.6 to 0.7 m west of the mapped tunnel.
 - Estimates without ground photographs: 2 m width, 2.5 m headroom (the
   rails leave at most 3.4 m above the floor), eleven and seven risers of
   about 16.5 cm, wall and paving colours.
+### Place Pury subway, north incline, 31 December 2026
+
+Heights in metres LN02, positions in local metres (LV95 E − 2,561,200,
+1,204,500 − N). Sources: swissALTI3D 2021 at 0.5 m, tile 2561-1204
+(© swisstopo, EPSG 2056/5728, bilinear at pixel centres), the swissTLM3D
+2026-02 axes of the audit above, and the
+[SWISSIMAGE photograph © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561210,1204395,2561250,1204450&WIDTH=1200&HEIGHT=1650&FORMAT=image/jpeg)
+(viewed 31 December 2026, flight date unknown). The mapped way is
+[OpenStreetMap 26203787](https://www.openstreetmap.org/way/26203787).
+No file is bundled.
+
+- **Measured.** Along the open incline the terrain falls evenly from
+  434.34 at the head (42.48, 56.13) to 432.27 at the portal
+  (32.78, 76.78): 2.07 m over 22.8 m, 9.1 %. The path axis FC427D1 reads
+  432.41 at its end by the portal, and the underpass axis 828EF614
+  (STUFE −2) 432.23 at the nearest point. Beyond the portal the terrain
+  is the top of the planted mound in the photograph: 435.10 to 435.16
+  from 4 to 7 m inside, back to the pavement near 434.3 by 13 m.
+- **Fitted.** The model's open incline now ends at 432.27 instead of the
+  shared floor (430.95), so its grade is 9 % instead of 15 %. The floor
+  carries on down under the cover at the same 9 % and meets the shared
+  floor 14.63 m inside, at the underpass axis's vertex (26.32, 89.92).
+  The 9.1 % grade continued from the portal would reach 430.95 after
+  14.5 m: the vertex is taken as the break for that reason.
+- **Not used.** The underpass axis gives 430.18 at that vertex and 429.99
+  under the road (18.6, 98.11), about a metre below the open feet
+  measured on the terrain at the west stairs (431.12), the east incline
+  (431.16) and the lake landing (431.02). Buried axis heights are not
+  surveyed surfaces. The shared floor stays at 430.95.
+- **Estimated.** The soffit runs parallel to the floor, 2.4 m above it:
+  434.67 at the portal, 433.35 from the break on. The mound top (435.15)
+  leaves 0.48 m for the cover there. No section, slab level or headroom
+  was measured. The rendered 4 m ground is at pavement level around the
+  portal (434.2 to 434.6), below that soffit. The portal is therefore
+  drawn standing out of the ground: a front, two flanks 0.2 m outside
+  the lining and a top tinted as planting, over the first 6 m, and the
+  ground under that top is left out for 4 m. The real mound is wider
+  and rounded. Its shape, the portal's face and the planting on it are
+  not reproduced.
+- **Still open.** No photograph of this portal was found, including in
+  the owner's own index. The other four approaches are unchanged. The
+  lakeside stair head (model 433.49, terrain 433.98) was not part of
+  this refit.
 
 ### Monruz service road over the A5
 
