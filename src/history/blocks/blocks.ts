@@ -23,6 +23,8 @@ function animate(
    ? 'blockGrid=vec3(dot(position.xz,vec2(normal.z,-normal.x)),position.y-timeline.x,facadeKind);'
    : '';
   // Descending spans describe lost port wings. Switch from growth to removal at the photograph.
+  // The optional fourth component is the retirement year of a predecessor.
+  // For the museum, collapse the low annexes to the outer bays and cap the central lantern.
   shader.vertexShader =
    (windows ? grid + 'attribute float facadeKind;\n' : '') +
    `uniform float blockYear;
@@ -36,9 +38,7 @@ function animate(
  vec2 t = timeline.yz;
  if(t.x > t.y) t = vec2(blockYear < 1946. ? t.y : t.x, 1946.);
  float amount = smoothstep(0., 1., (blockYear - t.x) / (t.y - t.x));
- // The optional fourth component is the retirement year of a predecessor.
  if(timeline.w > 1800.) amount *= 1.-smoothstep(timeline.w-1.,timeline.w,blockYear);
- // Collapse the museum's low annexes to the outer bays and cap the central lantern.
  if(timeline.z == 1884. && distance(position.xz,vec2(520.,-121.)) < 60.){
   vec2 axis=vec2(.844,-.536);
   float u=dot(position.xz-vec2(520.,-121.),axis);
@@ -66,6 +66,7 @@ function animate(
      '#include <color_vertex>\nif(showEvidence && sourceLevel>0.) vColor.rgb=keyColors[int(sourceLevel)-1];'
     );
   }
+  // Evenly spaced reveals, glazing and mullions. Integrate to a tint in the distance.
   if (windows)
    shader.fragmentShader =
     grid +
@@ -73,7 +74,6 @@ function animate(
      '#include <color_fragment>',
      `
  #include <color_fragment>
- // Evenly spaced reveals, glazing and mullions. Integrate to a tint in the distance.
  bool church = blockGrid.z > 1.5;
  vec2 uv = blockGrid.xy / (church ? vec2(4.6,9.) : vec2(3.15,3.45));
  vec2 edge = abs(fract(uv)-.5);
@@ -105,6 +105,7 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
  signal.throwIfAborted();
  const confidence: number[] = [];
  const spans = timelines(data.buildings, dates, formed, confidence);
+ const pavilion = data.buildings.findIndex(b => b.id.includes('A668447E'));
  const evidence = new THREE.Uniform(false);
  const buildings = new THREE.Group();
  const year = new THREE.Uniform(2023);
@@ -120,7 +121,7 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
   const survey = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(new Float32Array(buffer, positions.offset, positions.count), 3);
   survey.setAttribute('position', position);
-  const batches = [survey, port(height, formed, roof), lost(height, formed, roof)];
+  const batches = [survey, port(height, formed, roof), lost(height, formed, roof, spans[pavilion])];
   if (roof) batches.push(canopies(data.buildings, spans, position, height));
   survey.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buffer, colors.offset, colors.count), 3, true));
   const timeline = new THREE.BufferAttribute(new Float32Array(positions.count), 3);
@@ -141,7 +142,7 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
     }
    }
    // Leave the ramparts, posts, stadium and mast free of residential windows.
-   if (id.endsWith('-posts') || /^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/.test(id))
+   if (i === pavilion || id.endsWith('-posts') || /^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/.test(id))
     facade?.fill(0, firstVertex, firstVertex + vertexCount);
    if (id.startsWith('ID_EA00076D')) facade?.fill(2, firstVertex, firstVertex + vertexCount);
   });

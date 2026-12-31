@@ -53,14 +53,16 @@ export async function createStreets(
  const year = {value: 1946};
  const roads = new THREE.Group();
  const surface = drape(g, height, phone);
- const ribbons = network(g, surface, formed, phone, year, ground);
+ const evidence = new THREE.Uniform(false);
+ const ribbons = network(g, surface, formed, phone, year, ground, evidence);
  roads.add(ribbons);
  const trees = grove(g, data, surface, formed, phone, year);
  return {
   roads,
   vegetation: trees.group,
-  update(value: number) {
+  update(value: number, showEvidence = false) {
    year.value = value;
+   evidence.value = showEvidence;
   },
   dispose() {
    ribbons.geometry.dispose();

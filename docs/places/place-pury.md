@@ -1,5 +1,7 @@
 # Place Pury
 
+The [tram kiosk](http://127.0.0.1:5173/#pavillon) is Robert Convert’s 1912 pavilion. See [the two buildings and their sources](../history-lost.md#tram-pavilions-at-place-pury) for the earlier waiting room and the limits of the reconstruction.
+
 Start at [the square](http://127.0.0.1:5173/#pury). Compare [the trolleybus](http://127.0.0.1:5173/#transports) and [platform](http://127.0.0.1:5173/#bordures) with [the south arcade](http://127.0.0.1:5173/#pury13). The [east shops](http://127.0.0.1:5173/#puryest) still open the old town walk. The separate [view into Rue du Seyon](http://127.0.0.1:5173/#puryseyon) looks uphill from the first block. Its position keeps the street’s shops within the six nearest detail groups on phones.
 
 ## Survey and interpretation

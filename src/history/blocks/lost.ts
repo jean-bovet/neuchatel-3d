@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import type {Sample} from './timing.ts';
+import type {Sample, Span} from './timing.ts';
+import {puryPavilion} from '../../buildings/puryPavilion.ts';
+import {hallesCorner} from '../streets/crossings.ts';
 
 type Point = [number, number, number];
-type Form = 'house' | 'hall' | 'tank' | 'shed' | 'school' | 'gate' | 'mazel';
+type Form = 'house' | 'hall' | 'tank' | 'shed' | 'school' | 'gate' | 'mazel' | 'shelter';
 
 // Interpreted masses, not parcel boundaries. See docs/history-lost.md for observation windows.
 // Local east, south, degrees north of east, length, depth, eaves, rise, first full year, retirement, form.
@@ -15,8 +17,8 @@ const volumes: Volume[] = [
  [20, -78, -7, 17, 10, 11, 4, 1775, 1843, 'house'],
  [20, -42, -6, 21, 6, 10, 3, 1775, 1843, 'house'],
  [19, -33, -6, 22, 10, 12, 4, 1775, 1843, 'house'],
- [18, -22, -6, 22, 10, 11, 4, 1775, 1843, 'house'],
- [27, 57, 66, 8, 3.5, 3, 1.5, 1902, 1912, 'house', 3],
+ [...hallesCorner, 11, 4, 1775, 1843, 'house'],
+ [27, 57, 66, 8, 3.5, 3, 1.5, 1902, 1912, 'shelter', 3],
  [470, -48, -57.6, 7, 4, 2.7, 1, 1842, 1890, 'shed', 3],
  [500, -53, 32.4, 28, 6, 3.5, 1.5, 1890, 1956, 'shed', 2],
  [923, -525, 54, 17, 14, 10, 4, 1817, 1930, 'house', 3],
@@ -32,12 +34,22 @@ const volumes: Volume[] = [
  [1363, -851, 5, 56, 16, 15, 6, 1914, 2010, 'school', 3]
 ];
 
-export function lost(height: Sample, formed: Sample, roof: boolean): THREE.BufferGeometry {
+export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: Span): THREE.BufferGeometry {
  const positions: number[] = [],
   colors: number[] = [],
   times: number[] = [],
   facades: number[] = [],
   levels: number[] = [];
+ function emit(points: Point[], color: THREE.Color, span: Span, end: number, level: number, openings: boolean) {
+  for (let i = 2; i < points.length; i++)
+   for (const p of [points[0], points[i - 1], points[i]]) {
+    positions.push(...p);
+    times.push(...span, end);
+    levels.push(level);
+    colors.push(color.r, color.g, color.b);
+    if (!roof) facades.push(openings ? 1 : 0);
+   }
+ }
  for (const [x, z, angle, length, depth, eaves, rise, first, end, form, level = 1] of volumes) {
   if (formed(x, z) > first - 1) continue;
   const base = height(x, z),
@@ -54,15 +66,7 @@ export function lost(height: Sample, formed: Sample, roof: boolean): THREE.Buffe
    return [x + c * u + s * v, base + y, z - s * u + c * v];
   }
   function face(...points: Point[]) {
-   for (let i = 2; i < points.length; i++) {
-    for (const p of [points[0], points[i - 1], points[i]]) {
-     positions.push(...p);
-     times.push(base, first - 1, first, end);
-     levels.push(level);
-     colors.push(color.r, color.g, color.b);
-     if (!roof) facades.push(openings ? 1 : 0);
-    }
-   }
+   emit(points, color, [base, first - 1, first], end, level, openings);
   }
   function sides(rim: Point[], bottom: number) {
    for (const [i, a] of rim.entries()) {
@@ -107,6 +111,49 @@ export function lost(height: Sample, formed: Sample, roof: boolean): THREE.Buffe
     face(f, l, a);
    }
   }
+  if (form === 'shelter') {
+   // Prince & Béguin waiting room, after INSA fig. 203. Narrow upper lights
+   // between two flared roofs. Keep the original estimated outer footprint.
+   openings = false;
+   const rim = (w: number, d: number, h: number) => [
+    point(-w, -d, h),
+    point(w, -d, h),
+    point(w, d, h),
+    point(-w, d, h)
+   ];
+   const lower = rim(length / 2, depth / 2, eaves),
+    upper = rim(3.2, 1.21, 4),
+    lights = rim(2.91, 0.86, 3.36);
+   if (roof) {
+    color.setHex(0x53615c);
+    for (const [i, a] of lower.entries()) {
+     const j = (i + 1) % 4;
+     face(a, lights[i], lights[j], lower[j]);
+     face(upper[i], point(0, 0, eaves + rise), upper[j]);
+    }
+   } else {
+    color.setHex(0x43392e);
+    sides(lower, base + 2.88);
+    sides(upper, base + 3.88);
+    color.setHex(0x729090);
+    sides(lights, base + 4);
+    color.setHex(0x916f4d);
+    const walls = rim(3.16, 1.16, 3);
+    sides(walls, floor(walls));
+    color.setHex(0x364e52);
+    // End doors and long-side windows share a vertical panel.
+    function panel(u: number, v: number, du: number, dv: number, sill: number, top: number) {
+     const a = point(u - du, v - dv, sill),
+      b = point(u + du, v + dv, sill);
+     face(a, b, [b[0], base + top, b[2]], [a[0], base + top, a[2]]);
+    }
+    for (const sign of [-1, 1]) {
+     panel(sign * 3.18, 0, 0, 0.65, 0, 2.59);
+     for (let k = -3; k <= 3; k++) panel(0.87 * k, sign * 1.18, 0.36, 0, 0.83, 2.63);
+    }
+   }
+   continue;
+  }
   if (form === 'gate' || form === 'mazel') {
    // Keep an open passage along the street or downstream under the council rooms.
    const gate = form === 'gate',
@@ -145,6 +192,14 @@ export function lost(height: Sample, formed: Sample, roof: boolean): THREE.Buffe
    for (const u of [-22, 0, 22]) wing(u, 0, 10, 18, eaves + 0.4, 4);
    drum(8, 2.5, 26, 5, base + 18);
   }
+ }
+ // Batch the surviving pavilion trim with the other custom walls. It follows
+ // the survey pivot exactly and has no retirement date or residential windows.
+ if (!roof && pavilion) {
+  const tint = new THREE.Color();
+  puryPavilion((colour, ...points) => {
+   emit(points, tint.setHex(colour), pavilion, 0, 3, false);
+  });
  }
  const g = new THREE.BufferGeometry();
  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
