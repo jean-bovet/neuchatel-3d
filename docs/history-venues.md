@@ -23,7 +23,8 @@ and compare 1859, 1883, 1924, 1935 and 1936.
 - **1924**. INSA dates two covered platforms and underground access to this
   stage. Show a wider platform edge along the building as a cue to the
   [1924–36 expansion](https://imagesdupatrimoine.ch/notices/une-nouvelle-gare-pour-neuchatel/).
-  The extra 4 m is estimated. Underground passages and the exact two platform
+  The extra 1.8 m is an estimate that leaves the [mapped track](history-crossings.md) clear.
+  Underground passages and the exact two platform
   layouts are omitted. Existing surveyed canopies keep their own dates.
 - **1936**. Retire the second station and its platform as the surveyed station
   opens. Its main entrance faces west. History uses the survey shell here.

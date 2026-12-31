@@ -43,7 +43,7 @@ export async function pastCity(g: Geography, phone: boolean, signal: AbortSignal
    update(year: number, evidence: boolean) {
     shore.update(year);
     blocks?.update(year, evidence);
-    streets?.update(year);
+    streets?.update(year, evidence);
    }
   };
  } catch (error) {

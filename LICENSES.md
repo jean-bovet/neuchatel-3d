@@ -40,6 +40,10 @@ https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
 
 ## Historical views
 
+[Place Pury](docs/history-lost.md) · V. Callet-Molin, Ville de Neuchâtel (2017) and INSA Neuchâtel, p. 255, fig. 203–204. Original models. No images reproduced.
+
+The [early illustrations](docs/history-early-views.md) are original schematics based on published descriptions and scholarship, including SHAN, MahN H 840, the Galeries de l’histoire guide, Isère 1G11, the Lausanne charter copy, DHS and J. Bujard. No facsimile, museum model or scaled geometry is reproduced. The [route evidence notes](docs/history-road-evidence.md) distinguish dated openings from map observations and inferred alignments.
+
 SWISSIMAGE HIST 1946 © swisstopo supplies the comparison via the [federal tile service](https://www.geo.admin.ch/en/general-terms-of-use-fsdi/) on demand. No historical photographs are bundled. The port plan in src/history/waterfront/trace.ts is an interpretation of this imagery under the [swisstopo terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices). Heights and appearance are illustrative.
 
 The 1850 shoreline uses the [Ostervald survey of 1838–45](https://sitn.ne.ch/geoshop2_api/metadata/carte_ostervald/html/), © 2026 SITN – http://www.ne.ch/sitn. The viewer includes a static excerpt under [SITN general conditions §3.1](https://sitn.ne.ch/web/conditions_utilisation/Conditions_Generales.pdf#page=3). The underlying cantonal dataset is excluded from the source offer. The 1860 Dufour detail © swisstopo is used under the [free geodata terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices).
