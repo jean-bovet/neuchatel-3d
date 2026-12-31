@@ -49,21 +49,62 @@ function sample(points, check, step = 100) {
 }
 const cast = (x, y, z, u, v, w, far = Infinity) =>
  new Raycaster(new Vector3(x, y, z), new Vector3(u, v, w).normalize(), 0, far).intersectObjects(all);
+// The north branch, measured inward from its portal along the mapped way:
+// 432.27 m LN02 there, down to the shared floor 14.63 m inside.
+const portal = [32.78, 76.78],
+ inward = [-0.4017, 0.9158];
+const north = (x, z) => [
+ (x - portal[0]) * inward[0] + (z - portal[1]) * inward[1],
+ (x - portal[0]) * inward[1] - (z - portal[1]) * inward[0]
+];
+const level = (x, z) => {
+ const [d, side] = north(x, z);
+ return Math.abs(side) < 3 && d < 14.63 ? 3.27 - (1.32 * Math.max(d, 0)) / 14.63 : 1.95;
+};
+// The portal's own masonry stands over the first metres of the cover.
+const hooded = (x, z, [d, side] = north(x, z)) => d > -0.1 && d < 6.1 && Math.abs(side) < 1.8;
 
 test('Pury branches share one clear corridor below the surface', () => {
  for (const id of under) {
   const points = roads.find(r => r.id === id).points;
   sample(points, (x, z) => {
-   assert.equal(puryFloor(x, 3.75, z), 1.95, [x, z].join());
+   const floor = level(x, z);
+   assert.ok(Math.abs(puryFloor(x, floor + 1.8, z) - floor) < 0.02, [x, z].join());
    for (const sign of [-1, 1]) {
-    const hit = new Raycaster(new Vector3(x, 3.75, z), new Vector3(0, sign, 0)).intersectObject(lining)[0];
+    const hit = new Raycaster(new Vector3(x, floor + 1.8, z), new Vector3(0, sign, 0)).intersectObject(lining)[0];
     // A mapped mouth can fall on the outside edge of the lining.
     if (!hit) {
      assert.ok([points[0], points.at(-1)].some(([u, v]) => Math.hypot(u - x, v - z) < 0.05));
-    } else assert.ok(Math.abs(hit.point.y - (sign === 1 ? 4.35 : 1.95)) < 0.001);
+    } else assert.ok(Math.abs(hit.point.y - (sign === 1 ? floor + 2.4 : floor)) < 0.02);
    }
   });
  }
+});
+test('The north incline keeps the measured levels, its grade and its headroom', () => {
+ // 0.5 m swissALTI3D: 432.27 at the portal. The shared floor stays at 430.95.
+ assert.ok(Math.abs(puryFloor(32.78 + 0.02 * 0.4017, 9, 76.78 - 0.02 * 0.9158) - 3.27) < 0.01);
+ assert.equal(puryFloor(22.62, 3.75, 99.94), 1.95);
+ let last;
+ for (let d = -22.6; d < 24; d += 0.2) {
+  const x = portal[0] + inward[0] * d,
+   z = portal[1] + inward[1] * d;
+  const floor = puryFloor(x, d < 0 ? 9 : level(x, z) + 1.8, z);
+  // No step anywhere, and never steeper than one in ten.
+  if (last !== undefined) assert.ok(last - floor > -0.001 && last - floor < 0.021, [d, last, floor].join());
+  last = floor;
+  if (d <= 0.2) continue;
+  // Under the cover: 2.4 m to the soffit, and the soffit under the ground or the portal.
+  const up = new Raycaster(new Vector3(x, floor + 1.8, z), new Vector3(0, 1, 0)).intersectObject(lining)[0];
+  assert.ok(Math.abs(up.point.y - floor - 2.4) < 0.02, String(d));
+  assert.equal(puryFloor(x, floor + 2.5, z), undefined);
+  for (const side of [-1.3, 0, 1.3]) {
+   const u = x + inward[1] * side,
+    v = z - inward[0] * side;
+   const top = new Raycaster(new Vector3(u, 30, v), new Vector3(0, -1, 0)).intersectObject(surface)[0]?.point.y;
+   assert.ok(Math.max(top ?? 0, ground.height(u, v)) > level(u, v) + 2.4 + 0.1, [d, side, top].join());
+  }
+ }
+ assert.equal(last, 1.95);
 });
 test('Nothing stands within 1.2 m of a mapped centreline', () => {
  for (const id of under) {
@@ -71,17 +112,18 @@ test('Nothing stands within 1.2 m of a mapped centreline', () => {
   sample(points, (x, z, i) => {
    const u = points[i][0] - points[i - 1][0],
     v = points[i][1] - points[i - 1][1];
-   for (const y of [2.3, 4.1])
+   for (const y of [level(x, z) + 0.35, level(x, z) + 2.15])
     for (const s of [-1, 1]) assert.equal(cast(x, y, z, -v * s, 0, u * s, 1.2).length, 0, [id, x, y, z, s].join());
   });
  }
 });
 test('Sight lines through the junctions stay open across the passage', () => {
- for (const [x, z, u, v] of [
+ // The last number is the climb to the far end.
+ for (const [x, z, u, v, rise = 0] of [
   [-61.41, 106.07, 8.2, 112.06],
   [8.2, 112.06, 22.62, 99.94],
   [4.36, 115.96, 8.2, 112.06],
-  [26, 92.5, 32.78, 76.78],
+  [26, 92.5, 32.78, 76.78, 1.32],
   [22.62, 99.94, 24.16, 111.57]
  ]) {
   const length = Math.hypot(u - x, v - z),
@@ -90,7 +132,7 @@ test('Sight lines through the junctions stay open across the passage', () => {
   for (const offset of [-1.2, -0.6, 0, 0.6, 1.2])
    for (const y of [2.3, 3.75])
     assert.equal(
-     cast(x - b * offset + a * 0.5, y, z + a * offset + b * 0.5, a, 0, b, length - 1).length,
+     cast(x - b * offset + a * 0.5, y, z + a * offset + b * 0.5, a, rise / length, b, length - 1).length,
      0,
      [x, z, offset, y].join()
     );
@@ -104,9 +146,12 @@ test('Only the openings differ from the rendered ground', () => {
    [...part.matchAll(/vec2\(([-\d.]+),([-\d.]+)\),vec2\(([-\d.]+),([-\d.]+)\)/g)].map(m => m.slice(1).map(Number))
   )
   .filter(part => part.length);
- assert.equal(planes.length, 7);
+ // Seven openings, and the ground under the north portal's own top.
+ assert.equal(planes.length, 8);
+ const porch = planes.pop();
  const down = new Raycaster(new Vector3(), new Vector3(0, -1, 0));
- let open = 0;
+ let open = 0,
+  covered = 0;
  for (let x = -74.237; x < 46; x += 0.5)
   for (let z = 54.263; z < 142; z += 0.5) {
    const floor = puryFloor(x, 9, z);
@@ -118,18 +163,27 @@ test('Only the openings differ from the rendered ground', () => {
    );
    down.ray.origin.set(x, 30, z);
    const top = down.intersectObject(surface)[0]?.point.y;
-   // Nothing replaces or covers the terrain, paving and tracks outside.
-   if (floor === undefined) assert.equal(top, undefined, [x, z, top].join());
-   else {
+   // Nothing replaces or covers the terrain, paving and tracks outside,
+   // except the north portal where it stands out of the mound.
+   if (floor === undefined) {
+    if (!hooded(x, z)) assert.equal(top, undefined, [x, z, top].join());
+    // Where the ground is left out under the portal, its top stands above.
+    if (porch.every(([a, b, u, v]) => (x - a) * u + (z - b) * v >= 0)) {
+     assert.ok(hooded(x, z) && top > ground.height(x, z), [x, z, top].join());
+     covered++;
+    }
+   } else {
     // A flight is drawn as level treads, its camera floor as their slope.
     open++;
     assert.ok(Math.abs(top - floor) < 0.3, [x, z, top, floor].join());
    }
   }
  assert.ok(open > 600);
+ assert.ok(covered > 40, String(covered));
  // Each retaining wall ends in a 22 cm kerb on the ground it holds.
  let kerbs = 0;
  for (let i = 0; i < exposed.length; i += 3) {
+  if (hooded(exposed[i], exposed[i + 2])) continue;
   const over = exposed[i + 1] - ground.height(exposed[i], exposed[i + 2]);
   assert.ok(over < 0.02 || Math.abs(over - 0.22) < 0.002, [exposed[i], exposed[i + 2], over].join());
   if (over > 0.1) kerbs++;
@@ -204,7 +258,8 @@ test('Both stairways and three inclines descend to the corridor', () => {
    assert.ok(h <= last && h >= 1.95 && (i === 1 || last - h < 0.05), [u, v, h].join());
    last = h;
   }
-  assert.ok(last < 2.01);
+  // The north incline carries on under its cover from 432.27 m.
+  assert.ok(last < (x > 40 ? 3.31 : 2.01));
  }
 });
 test('The shared files register the footway start and the mast foot', () => {
