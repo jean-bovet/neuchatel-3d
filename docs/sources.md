@@ -2948,6 +2948,31 @@ eastwards from 103.56 m above the 429 m LN02 datum at the join. Both
 meshes use this local plane with an estimated 7 m half-width and a
 3 m taper. Its weight falls to zero 16 m east and west of the seam.
 
+### Rue des Messeillers at the north-west corner of the centre, 30 December 2026
+
+Service way 56214062 (© OpenStreetMap contributors, ODbL) runs for 29 m
+inside the 20 m band where the core fades out. Bilinear samples of
+[swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)
+© swisstopo, 2021, tile 2560-1205 at 2 m, give 218.10 m above the 429 m
+LN02 datum at local (−984, −994.7) and an approximate 5.4% fall
+eastwards. The ground takes this plane over an estimated 2.2 m
+half-width with a 2.5 m taper, as at Avenue des Alpes. Its weight falls
+to zero 16 m east and west of that point.
+
+### Walls beside Evole, Alpes and Rocher, 30 December 2026
+
+On ways 1426896587, 37884638, 153869147 and 34374795 (© OpenStreetMap
+contributors, ODbL) the 4 m ground spread a wall onto the carriageway,
+and the road rose over it, up to 1.2 m above its surveyed centre heights
+(swissALTI3D © swisstopo, 2019 and 2021, at 2 m). 157 centre heights
+within about 7 m of those axes are lowered by at most 1.25 m, the
+smallest change that keeps the ground at the edge of the carriageway
+within 0.28 m of the surveyed road. Heights within 6 m of another mapped
+way are unchanged, and so is the lower 55 m of 34374795, where the
+surveyed road stands above the straight line between its mapped points. The foot of each wall is therefore approximate, up to
+4 m behind its surveyed place. The author's own photographs show no
+footway on the hill side of Rue de l'Evole before its bridge.
+
 ### Station and hillside streets, 30 December 2026
 
 The local axes are from OpenStreetMap (© OpenStreetMap contributors, ODbL).
@@ -2961,6 +2986,35 @@ The Sablons footway gets extra weight to keep the railway bank behind its
 outer edge. These transverse sections, the station ramp mouth at the kerb
 and the Charles-Knapp stair setback are estimates. The rail decks and
 underpass levels retain their existing geometry.
+
+On Chemin des Pavés (34373845) the same 2 m tile 2560-1205 puts the east
+bank 0.8 to 2.0 m above the carriageway, 4 m from the axis, from 386 to
+421 m along the way, near local (−344, −796). SWISSIMAGE 2023 (© swisstopo)
+shows no footway on that side under the trees. The east footway is left
+out over this length. Both ends are estimates.
+
+On Rue Charles-Knapp (1023642656) the five mapped nodes held the road up to
+1.1 m above tile 2561-1205 at the bend near local (159, −922). Three more
+heights on the same axis, 66, 96 and 110 m along the way, follow bilinear
+samples of the 2 m tile: 117.57, 114.25 and 113.87 m above the 429 m datum.
+The carriageway is now at most 0.35 m above the survey there, lift included.
+
+At the Serre and Rousseau corner the surveyed walls of the building
+between local x 377 and 397 (swissBUILDINGS3D, © swisstopo) start at
+27.11 m, the level of the service lane 1458273908. Seven 4 m grid heights
+at x 382 to 394, z −482 and −478, now hold 26.5 to 27.1 m, so the ground
+meets the drawn façade level with the lane. The 0.5 m swissALTI3D 2021
+tile 2561-1204 shows a terrace near 29.85 m, 2 to 3 m wide, in front of
+that wall, above a bank or wall 2.8 to 3.4 m high near z −477. The 4 m
+grid cannot hold it without covering the drawn ground floor or the lane:
+the flat foot is an approximation.
+
+North of Rue des Sablons (24960004, 113470164, 113470163) the 0.5 m tile
+2561-1205 is level with the street out to about 5 m from the axis, then
+rises 2 to 5 m to the railway within 1 m. Five grid heights inside the
+drawn walk, at (82, −538), (90, −542), (98, −546), (114, −554) and
+(190, −594), come down 0.15 to 0.74 m to that level. The wall itself is
+not drawn: the grid still spreads the bank over the 4 m behind the walk.
 
 ### Stairs and lanes above the centre, 29 December 2026
 
@@ -2982,6 +3036,14 @@ The breaks at local z = −436 and −443 m are estimates from the change of
 slope in tile 2560-1204. Four grid heights at x = −350 m, z = −446 to −434 m
 approximate the lower walk beside the existing raised Comba-Borel road.
 The eastern grid column stays fixed to preserve the adjoining path.
+
+Ruelle DuPeyrou (106943613, 30 December 2026) carries a `width` of 4.6 m,
+as the old town lanes do. Perpendicular sections every 2 m through the
+swissBUILDINGS3D walls give 3.3 to 4.3 m between the façades, with the
+mapped line 1.3 to 2.5 m from the eastern wall and 1.8 to 2.1 m from the
+western one. The single value hides up to 1 m of asphalt under the eastern
+façade and leaves at most 0.2 m open over the last 4 m at Avenue DuPeyrou.
+The width across the two yards is not measured.
 
 ### Waterfront road joins, 29 December 2026
 
@@ -3020,6 +3082,32 @@ At Rue de l’Hôtel-de-Ville, SWISSIMAGE 2023 shows an open junction with
 four zebra crossings. The Terreaux sheet ends at the nearest grid line
 north of the junction (z = −182 m). The existing junction supplies the
 rest of OSM way 46734952 and the end of footway 1314736917.
+The same image, consulted on 30 and 31 December 2026 through the public
+swisstopo WMS at 10 cm, gives the junction its present shape. Positions are
+local metres, read to about 0.3 m.
+
+- The four crossings, each from kerb to kerb, centre and bars: north
+  (174.5, −179.6), 10 bars over 9.2 m; west (170.25, −171.75), 8 bars over
+  7.9 m; south (179.65, −166.3), 9 bars over 9.9 m; east (185, −172.8),
+  7 bars over 6.6 m. They are rows of `src/roads/crossingData.ts`. The east
+  row replaces the one derived from the mapped node, which was 4.9 m long.
+  The real bars are 2.2 to 3.1 m deep; the model draws all of them 3.2 m.
+- The footway corners: Terreaux west kerb near x = 169.5, turning into Rue de
+  l'Hôpital at (168.3, −176.3); Terreaux east kerb turning along the Faubourg
+  front at (182.3, −177.3); a square footway head at (174.9, −167.6); and the
+  rounded tip of the footway between the street and the parking aisle, at
+  (186.1, −169.3).
+- A pale stone strip closes Rue de l'Hôpital from (166.75, −175.6) to
+  (169.85, −166.5), west of its crossing.
+- Plain asphalt runs from the junction past the eastern crossing. The raised
+  carriageway of Faubourg de l'Hôpital starts east of that crossing, at
+  (188.6, −174), and no longer at the mapped node in the middle of the
+  junction.
+
+Estimates, not measured: the 9 cm face of the corner kerbstones, the 4 cm
+lift where the Faubourg carriageway starts and its 17 m rise, and the dropped
+kerbs at the crossings, which are not drawn. The author's own photographs
+confirm dark asphalt and yellow bars but show no kerb detail.
 
 ### Bercles and the streets above the old town
 
@@ -3040,6 +3128,19 @@ channel ends and kerb cut follow the existing stair foot, fountain and last
 asphalt section, with an estimated 16 cm overlap. Crossing paint on
 1288320595 and 57830177 is trimmed to the modelled asphalt and the adjacent
 Numa-Droz markings. These limits are estimates from the existing geometry.
+
+On Rue de l'Oratoire (31128857) the [0.5 m tile of the same survey](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1204/swissalti3d_2021_2561-1204_0.5_2056_5728.tif)
+shows the lane 6 m wide and the park terrace east of it held by a wall about
+3 m high, 3.3 m from the axis between 14 and 36 m along it. The 4 m grid had
+spread that wall over the lane, which was drawn up to 1.1 m too high.
+Twenty-two grid heights between local x = 10 and 30 m, z = −302 and −278 m
+now fit bilinear samples every 0.5 m across the lane, the footway above it
+(1149092671), the Bercles carriageway and Rue du Râteau by least squares.
+No height rises above the survey at its own grid point. The lane carries four
+more surveyed heights between its mapped ends, medians across 2 m. The
+terrace edge is drawn as a grass bank up to 4 m east of the real wall: the
+grid cannot hold a vertical face. The author's own photographs confirm the
+level park with its railing above the lane. The wall itself is not modelled.
 
 ### Passage des Corbets
 

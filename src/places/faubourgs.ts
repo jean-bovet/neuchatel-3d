@@ -3,6 +3,11 @@ import {front, sash} from './shared/craft';
 import {surface} from './jardin-place';
 import {walk} from './shared/ground';
 import {hopitalAxis as axis} from '../roads/centralRoads';
+import * as T from 'three';
+
+// On the mapped approach, 1.5 m past its last point 187.24, −173.46:
+// just east of the crossing bars, which stay on the junction asphalt.
+const mouth: XY = [188.64, -173.99];
 
 const lime = [0xe4c794, 0xdcc3a4, 0xcaba93, 0xf0d9b0, 0xbec3ac];
 const shutters = [0x40594a, 0x6a4740, 0x364b55, 0x495844, 0x55463d];
@@ -71,7 +76,25 @@ export function hopital(k: Kit) {
  for (const wall of walls) residence(k, wall);
  // The service loop meets this short approach at both ends. Keep the
  // mouths open, including the mapped crossing at the Hôtel-de-Ville end.
- walk(k, [[178.02, -171.91], [184.98, -172.67], [187.24, -173.46], axis[0]], 5.32, 0x686868, 0.32, 'asphalt');
+ // SWISSIMAGE shows plain junction asphalt up to the east kerb of Rue de
+ // l'Hôtel-de-Ville, with the crossing just beyond it. The junction sheet
+ // (hotelrue-place.ts) carries both. Start past the crossing, at the
+ // level of the junction, and rise to the raised carriageway before the
+ // footways begin. The 4 cm lift and the length of the rise are estimates.
+ const g = new T.PlaneGeometry(1, 1, 16, 5),
+  p = g.attributes.position;
+ const dx = axis[0][0] - mouth[0],
+  dz = axis[0][1] - mouth[1],
+  across = 5.32 / Math.hypot(dx, dz);
+ for (let i = 0; i < p.count; i++) {
+  const t = p.getX(i) + 0.5,
+   s = p.getY(i) * across;
+  const x = mouth[0] + t * dx + s * dz,
+   z = mouth[1] + t * dz - s * dx;
+  p.setXYZ(i, x, k.height(x, z) + 0.04 + 0.28 * t, z);
+ }
+ g.computeVertexNormals();
+ k.pavement.add(g, [0, 0, 0], 0x656668, 'asphalt');
  walk(k, axis, 11.4, 0xbfb29d, 0.25, 'asphalt');
  // Continue the three mapped access roads across the wide paving.
  walk(k, [axis[0], [206.13, -173.95]], 3.67, 0x646668, 0.31, 'asphalt');
