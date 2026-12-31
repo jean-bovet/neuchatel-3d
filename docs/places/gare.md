@@ -14,13 +14,25 @@ mouth. Neither portal profile is visible. The [city notice](https://www.neuchate
 describes pedestrian access during works, not a permanent cross section.
 
 The upper grade falls to 473.4 m LN02 then rises 0.2 m beside the bank.
-Use the junction at about 473.46 m and the lower approach at 471.4 m,
-with the usual 0.18 m path lift. The [swisstopo profile](https://api3.geo.admin.ch/rest/services/profile.json?geom=%7B%22type%22%3A%22LineString%22%2C%22coordinates%22%3A%5B%5B2563919.5%2C1206468%5D%2C%5B2563925.42%2C1206455.59%5D%2C%5B2563926.83%2C1206452.87%5D%2C%5B2563933.53%2C1206441.85%5D%2C%5B2563939.76%2C1206431.6%5D%5D%7D&sr=2056&nb_points=46&distinct_points=true&elevation_models=COMB)
+Keep the junction at about 473.46 m plus 18 cm of paving. The [swisstopo profile](https://api3.geo.admin.ch/rest/services/profile.json?geom=%7B%22type%22%3A%22LineString%22%2C%22coordinates%22%3A%5B%5B2563919.5%2C1206468%5D%2C%5B2563925.42%2C1206455.59%5D%2C%5B2563926.83%2C1206452.87%5D%2C%5B2563933.53%2C1206441.85%5D%2C%5B2563939.76%2C1206431.6%5D%5D%7D&sr=2056&nb_points=46&distinct_points=true&elevation_models=COMB)
 reads 472.3 and 469.0 m near the mapped ends but 474.7–474.8 m over
 the railway. Those terrain samples mix the bank, sunken stair and deck.
-The inferred floor drops from 472.36 to 471.58 m beneath the existing
-475.6 m railway, a difference of 3.24–4.02 m. The 2 m width, flat soffit
-at 474.85 m, eight plus four risers and short landing are approximations.
+The [swissTLM3D underpass axis](../sources.md#chemin-du-châble-railway-steps)
+gives 471.83 m at the north lip and 469.324 m at the south. The upper
+stair axis ends 0.32 m away at the same north height. Keep the existing
+475.6 m railway and assumed flat soffit at 474.85 m, leaving at least
+3.02 m of headroom. The 2 m opening, retaining walls and bank returns
+are estimates. Ten 18.1 cm risers descend from the junction. Inside,
+two flights of seven 17.9 cm risers have 70 cm treads, an 80 cm central
+landing and half a metre of level paving at either end.
+
+The last 1.3 m turns onto the lower path at 469.08 m. Its estimated
+18% grade rejoins the existing bed 10 m down the path. After 80 cm,
+nine 1.56 m wide treads with 80 cm going and 14.4 cm falls sit 2 cm
+above the bedding at their uphill edges. They stop at 8 m before the
+next automatically fitted flight. The camera follows a smooth slope
+through the steps and returns to the terrain over the first metre
+of the lower path. The exact stair arrangement remains unverified.
 See `#chablenord` and `#chablepass`.
 
 ## Passage sous-voies
