@@ -29,8 +29,9 @@ The sizes are typical values chosen for legibility, not measurements of any buil
 
 ## Choosing a finish for a surface
 
-Each vertex already carries one byte for the evidence level. The finish shares it: `surface(level, finish)` packs both and the survey costs no extra memory. Surveyed buildings do not name finishes yet. [Cost on surveyed buildings](#cost-on-surveyed-buildings) says how they should.
+Each vertex already carries one byte for the evidence level. The finish shares it: `surface(level, finish)` packs both and the survey costs no extra memory.
 
+- A surveyed building is listed in [surveyFinishes.ts](../src/history/blocks/surveyFinishes.ts) by the start of its survey id, with one finish for its walls and one for its roofs. It is then copied into the batch of lost buildings and its surveyed copy is hidden. [Cost on surveyed buildings](#cost-on-surveyed-buildings) explains why. A finish covers the whole record and every year it stands: one front or one period cannot differ yet.
 - A lost building in [lost.ts](../src/history/blocks/lost.ts) sets `finish` before drawing the faces it applies to.
 - A model shared with the present city, such as [the Place Pury pavilion](../src/buildings/puryPavilion.ts), passes a finish with each panel. The present city ignores it.
 
@@ -42,6 +43,9 @@ A site that needs a material outside this set asks the integration owner in its 
 | --- | --- | --- | --- |
 | Second tram pavilion, Place Pury | from 1912 | `copper` dome, `glass` canopy and bays, `iron` frame, brackets and crest | [INSA figure 204 and the present building](history-lost.md#tram-pavilions-at-place-pury) |
 | First waiting room, Place Pury | 1902–1912 | `timber` walls, `glass` lights and openings, roofs `plain` | Estimate. Figure 203 gives the form, not the materials |
+| Hôtel du Banneret, Croix-du-Marché | every year it stands | `limestone` walls | Estimate, from its dressed front as it stands today. No dated source yet ([issue #270](https://github.com/jean-bovet/neuchatel-3d/issues/270)) |
+| Seven houses around Croix-du-Marché | every year they stand | `plaster` walls | Estimate. The canton's account of the [Pierre jaune](https://www.ne.ch/autorites/DESC/SCNE/patrimoine/pierre-jaune) says the stone was mostly rendered before the 18th and 19th centuries. No source for each house |
+| The same eight buildings | every year they stand | `tile` roofs, `slate` on two | Estimate. Follows the covering the survey colour infers from the 2023 aerial image ([roof colours](sources.md#roof-colours)) |
 
 ## Cost on surveyed buildings
 

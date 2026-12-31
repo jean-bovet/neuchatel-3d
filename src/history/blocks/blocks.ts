@@ -3,7 +3,8 @@ import type {BuildingManifest} from '../../buildings/buildingTypes';
 import {cityData, cityJson} from '../../data/cityData';
 import type {Geography} from '../../data/geography';
 import {canopies} from './canopies.ts';
-import {finishFragment, finishVertex} from './finishes.ts';
+import {finishFragment, finishVertex, surface} from './finishes.ts';
+import {lifting, surveyFinish} from './surveyFinishes.ts';
 import {lost} from './lost.ts';
 import {port} from './port.ts';
 import {detailOwner, type Sample, timelines} from './timing.ts';
@@ -141,10 +142,9 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
   const survey = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(new Float32Array(buffer, positions.offset, positions.count), 3);
   survey.setAttribute('position', position);
-  const named = lost(height, formed, roof, spans[pavilion]);
-  const batches = [survey, port(height, formed, roof), named];
-  if (roof) batches.push(canopies(data.buildings, spans, position, height));
-  survey.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buffer, colors.offset, colors.count), 3, true));
+  const tints = new Uint8Array(buffer, colors.offset, colors.count);
+  const lifted = lifting();
+  survey.setAttribute('color', new THREE.BufferAttribute(tints, 3, true));
   const timeline = new THREE.BufferAttribute(new Float32Array(positions.count), 3);
   const facade = roof ? null : new Uint8Array(position.count).fill(1);
   const levels = new Uint8Array(position.count);
@@ -166,7 +166,22 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
    if (i === pavilion || id.endsWith('-posts') || /^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/.test(id))
     facade?.fill(0, firstVertex, firstVertex + vertexCount);
    if (id.startsWith('ID_EA00076D')) facade?.fill(2, firstVertex, firstVertex + vertexCount);
+   // A building that names a finish moves to the batch that draws finishes.
+   // Its surveyed copy never appears.
+   const finish = surveyFinish(id, key);
+   if (finish !== 'plain')
+    for (let j = firstVertex; j < firstVertex + vertexCount; j++) {
+     lifted.positions.push(position.getX(j), position.getY(j), position.getZ(j));
+     lifted.colors.push(tints[3 * j] / 255, tints[3 * j + 1] / 255, tints[3 * j + 2] / 255);
+     lifted.times.push(pivot, start, end, 0);
+     lifted.levels.push(surface(confidence[i] + 1, finish));
+     if (facade) lifted.facades.push(facade[j]);
+     timeline.setXYZ(j, pivot, 9998, 9999);
+    }
   });
+  const named = lost(height, formed, roof, spans[pavilion], lifted);
+  const batches = [survey, port(height, formed, roof), named];
+  if (roof) batches.push(canopies(data.buildings, spans, position, height));
   if (facade) survey.setAttribute('facadeKind', new THREE.BufferAttribute(facade, 1));
   survey.setAttribute('timeline', timeline);
   for (const geometry of batches) {
