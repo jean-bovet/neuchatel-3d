@@ -59,6 +59,85 @@ function residence(k: Kit, [a, b, c, d, base, top, n, id]: Wall, garden = false)
   }
  });
 }
+// The car park south of the approach, inside and around the service loop
+// (way 39607624). SWISSIMAGE © swisstopo (3 px/m) shows one asphalt surface
+// with parked cars where the loop used to enclose a paved island. The outline
+// is the loop widened by 3.6 m, stopped at the footway tip of the junction
+// and short of the fountain.
+// The bay lines are an estimate: the image shows the cars, not the paint.
+function forecourt(k: Kit, dx: number, dz: number) {
+ const length = Math.hypot(dx, dz),
+  ux = dx / length,
+  uz = dz / length;
+ const ring = [
+  [189.58, -171.5],
+  [205.27, -177.46],
+  [208.8, -175.4],
+  [211, -169.4],
+  [209.4, -162],
+  [196.3, -157.8],
+  [190, -158.5],
+  [189.3, -163.4]
+ ].map(([x, z]) => new T.Vector2(x, z));
+ // Meet the rising approach along its south edge, then ease down to the ground.
+ const level = (x: number, z: number) => {
+  const a = x - mouth[0],
+   b = z - mouth[1];
+  const t = T.MathUtils.clamp((a * ux + b * uz) / length, 0, 1),
+   south = b * ux - a * uz - 2.66;
+  return k.height(x, z) + T.MathUtils.lerp(0.04 + 0.28 * t, 0.15, T.MathUtils.smoothstep(south, 0, 6));
+ };
+ // Share the vertices: the ground file is close to its size limit.
+ function mesh(
+  color: number,
+  lift: number,
+  fill: (corner: (x: number, z: number) => number, face: (...i: number[]) => void) => void
+ ) {
+  const coords: number[] = [],
+   index: number[] = [],
+   ids = new Map<string, number>();
+  fill(
+   (x, z) => {
+    const key = x.toFixed(2) + ' ' + z.toFixed(2);
+    if (!ids.has(key)) {
+     ids.set(key, coords.length / 3);
+     coords.push(x, level(x, z) + lift, z);
+    }
+    return ids.get(key)!;
+   },
+   (...i) => index.push(...i)
+  );
+  const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(coords, 3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  k.pavement.add(geo, [0, 0, 0], color, 'asphalt');
+ }
+ mesh(0x656668, 0, (corner, face) => {
+  function triangle(a: T.Vector2, b: T.Vector2, c: T.Vector2) {
+   const ab = a.distanceToSquared(b),
+    bc = b.distanceToSquared(c),
+    ca = c.distanceToSquared(a);
+   if (Math.max(ab, bc, ca) > 16) {
+    if (bc > ab && bc >= ca) return triangle(b, c, a);
+    if (ca > ab && ca > bc) return triangle(c, a, b);
+    const m = a.clone().lerp(b, 0.5);
+    triangle(a, m, c);
+    triangle(m, b, c);
+    return;
+   }
+   face(corner(a.x, a.y), corner(b.x, b.y), corner(c.x, c.y));
+  }
+  for (const [i, j, m] of T.ShapeUtils.triangulateShape(ring, [])) triangle(ring[i], ring[m], ring[j]);
+ });
+ // Two rows of four bays on a spine parallel to the approach, 0.12 m lines.
+ mesh(0xe6e1d1, 0.03, (corner, face) => {
+  const at = (u: number, v: number) => corner(197.6 + u * ux - v * uz, -169.6 + u * uz + v * ux);
+  const line = (u: number, v: number, w: number, h: number) =>
+   face(at(u, v), at(u, v + h), at(u + w, v), at(u + w, v), at(u, v + h), at(u + w, v + h));
+  for (const u of [-5, 0]) line(u, -0.06, 5, 0.12);
+  for (let u = -5; u <= 5; u += 2.5) for (const v of [-4.4, 0]) line(u - 0.06, v, 0.12, 4.4);
+ });
+}
 export function hopital(k: Kit) {
  const walls: Wall[] = [
   [272.14, -217.8, 255.85, -208.86, 6.87, 21.4, 6, 0],
@@ -95,9 +174,9 @@ export function hopital(k: Kit) {
  }
  g.computeVertexNormals();
  k.pavement.add(g, [0, 0, 0], 0x656668, 'asphalt');
+ forecourt(k, dx, dz);
  walk(k, axis, 11.4, 0xbfb29d, 0.25, 'asphalt');
- // Continue the three mapped access roads across the wide paving.
- walk(k, [axis[0], [206.13, -173.95]], 3.67, 0x646668, 0.31, 'asphalt');
+ // Continue the two mapped access roads across the wide paving.
  walk(k, [axis[4], [337.7, -242.42]], 5.9, 0x646668, 0.31, 'asphalt');
  walk(k, [axis[5], [340.01, -259.12]], 3.4, 0x646668, 0.31, 'asphalt');
  walk(k, axis, 5.75, 0xe3d5b9, 0.29, 'asphalt');
