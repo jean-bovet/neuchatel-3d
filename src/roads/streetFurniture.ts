@@ -4,11 +4,13 @@ import type {Geography} from '../data/geography';
 import {lampsOn} from '../rendering/hillLight';
 import {Kit, iron, type XY, type PlaceFinishes} from '../places/shared/kit';
 import {cylinder} from '../places/shared/batch';
+import {playground, playgrounds} from './playgrounds';
 
 // © OpenStreetMap contributors (ODbL), Overpass 2026-12-20. Node centres
 // projected to LV95, rounded to 0.1 m. Profiles, headings and heights inferred.
 // Keep the custom Jardin anglais and Galets runs separate.
 type Site = {
+ play?: (typeof playgrounds)[number];
  name: string;
  benches?: [number, number, number][];
  lamps?: XY[];
@@ -16,6 +18,7 @@ type Site = {
  yieldSigns?: [number, number, number][];
 };
 const sites: Site[] = [
+ ...playgrounds.map(play => ({name: play.name, play})),
  {
   name: 'Quai Eugène-Borel',
   benches: [
@@ -85,6 +88,7 @@ export function streetFurniture(g: Geography, ground: CameraGround, roads: T.Obj
  const finishes: PlaceFinishes = new Map();
  const batches = sites.map(site => {
   const k = new Kit(g);
+  if (site.play) playground(k, ground, site.play);
   for (const [x, z, yaw] of site.benches ?? []) k.bench(x, ground.height(x, z), z, (yaw * Math.PI) / 180);
   for (const [x, z] of site.lamps ?? []) k.lamp(x, ground.height(x, z), z);
   for (const [x, z] of site.posts ?? []) {
