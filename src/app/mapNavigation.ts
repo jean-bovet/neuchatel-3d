@@ -40,6 +40,11 @@ export function mapNavigation(
 ) {
  const {position} = camera,
   {target, minDistance, maxDistance} = controls;
+ // A zoom stops exactly at these limits, and rounding can leave the pivot a
+ // hair beyond one. The controls would then pull it back on every frame and
+ // the viewer would never rest. Give them room past the limits kept here.
+ controls.minDistance = minDistance - 1e-6;
+ controls.maxDistance = maxDistance + 1e-6;
  const panel = document.createElement('div');
  panel.id = 'map-tools';
  panel.setAttribute('role', 'group');
