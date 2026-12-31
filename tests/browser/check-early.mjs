@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from './server.mjs';
 
 const baseline = process.env.EARLY_BASELINE;
-const server = await preview({
- ...(baseline ? {build: {outDir: baseline}} : {}),
- preview: {host: '127.0.0.1', port: 0}
-});
+const server = await serve(baseline ? {build: {outDir: baseline}} : {});
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 const camera = '#v1/1150,630,880,730,0,-200,46,14,2026-06-21,clear';
 try {
