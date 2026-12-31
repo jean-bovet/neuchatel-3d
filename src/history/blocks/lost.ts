@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {Sample, Span} from './timing.ts';
 import {puryPavilion} from '../../buildings/puryPavilion.ts';
+import {type Finish, surface} from './finishes.ts';
 import {hallesCorner} from '../streets/crossings.ts';
 
 type Point = [number, number, number];
@@ -40,12 +41,20 @@ export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: S
   times: number[] = [],
   facades: number[] = [],
   levels: number[] = [];
- function emit(points: Point[], color: THREE.Color, span: Span, end: number, level: number, openings: boolean) {
+ function emit(
+  points: Point[],
+  color: THREE.Color,
+  span: Span,
+  end: number,
+  level: number,
+  openings: boolean,
+  finish: Finish = 'plain'
+ ) {
   for (let i = 2; i < points.length; i++)
    for (const p of [points[0], points[i - 1], points[i]]) {
     positions.push(...p);
     times.push(...span, end);
-    levels.push(level);
+    levels.push(surface(level, finish));
     colors.push(color.r, color.g, color.b);
     if (!roof) facades.push(openings ? 1 : 0);
    }
@@ -65,8 +74,10 @@ export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: S
   function point(u: number, v: number, y: number): Point {
    return [x + c * u + s * v, base + y, z - s * u + c * v];
   }
+  // Only a surface with a named material takes a finish. See docs/history-finishes.md.
+  let finish: Finish = 'plain';
   function face(...points: Point[]) {
-   emit(points, color, [base, first - 1, first], end, level, openings);
+   emit(points, color, [base, first - 1, first], end, level, openings, finish);
   }
   function sides(rim: Point[], bottom: number) {
    for (const [i, a] of rim.entries()) {
@@ -136,11 +147,15 @@ export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: S
     sides(lower, base + 2.88);
     sides(upper, base + 3.88);
     color.setHex(0x729090);
+    finish = 'glass';
     sides(lights, base + 4);
+    // Boarded walls are an estimate, like the openings.
     color.setHex(0x916f4d);
+    finish = 'timber';
     const walls = rim(3.16, 1.16, 3);
     sides(walls, floor(walls));
     color.setHex(0x364e52);
+    finish = 'glass';
     for (const sign of [-1, 1]) {
      const door = (v: number, y: number) => point(sign * 3.18, v, y);
      face(door(-0.65, 0), door(0.65, 0), door(0.65, 2.59), door(-0.65, 2.59));
@@ -195,8 +210,8 @@ export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: S
  // the survey pivot exactly and has no retirement date or residential windows.
  if (!roof && pavilion) {
   const tint = new THREE.Color();
-  puryPavilion((colour, ...points) => {
-   emit(points, tint.setHex(colour), pavilion, 0, 3, false);
+  puryPavilion((colour, finish, ...points) => {
+   emit(points, tint.setHex(colour), pavilion, 0, 3, false, finish);
   });
  }
  const g = new THREE.BufferGeometry();

@@ -3,6 +3,7 @@ import type {BuildingManifest} from '../../buildings/buildingTypes';
 import {cityData, cityJson} from '../../data/cityData';
 import type {Geography} from '../../data/geography';
 import {canopies} from './canopies.ts';
+import {finishFragment, finishVertex} from './finishes.ts';
 import {lost} from './lost.ts';
 import {port} from './port.ts';
 import {detailOwner, type Sample, timelines} from './timing.ts';
@@ -13,9 +14,12 @@ function animate(
  material: THREE.Material,
  year: THREE.Uniform<number>,
  windows = false,
- evidence?: THREE.Uniform<boolean>
+ evidence?: THREE.Uniform<boolean>,
+ // Named finishes cost a little on every pixel, so only the batch that
+ // names some compiles them. The rest of the city keeps the plain program.
+ finishes?: 'full' | 'phone'
 ) {
- material.customProgramCacheKey = () => 'history-blocks-' + material.type + '-' + windows;
+ material.customProgramCacheKey = () => 'history-blocks-' + material.type + '-' + windows + '-' + finishes;
  material.onBeforeCompile = shader => {
   shader.uniforms.blockYear = year;
   const grid = 'varying vec3 blockGrid;\n';
@@ -59,11 +63,18 @@ function animate(
   if (evidence) {
    shader.uniforms.showEvidence = evidence;
    shader.uniforms.keyColors = {value: [0xcb99df, 0xf2bc61, 0x64d5da].map(hex => new THREE.Color(hex))};
+   // With finishes the same byte also names the material. See finishes.ts.
    shader.vertexShader =
     'attribute float sourceLevel; uniform bool showEvidence; uniform vec3 keyColors[3];\n' +
+    (finishes ? finishVertex.declare : '') +
     shader.vertexShader.replace(
      '#include <color_vertex>',
-     '#include <color_vertex>\nif(showEvidence && sourceLevel>0.) vColor.rgb=keyColors[int(sourceLevel)-1];'
+     finishes
+      ? `#include <color_vertex>
+ ${finishVertex.assign}
+ float level=sourceLevel-4.*blockFinish;
+ if(showEvidence && level>.5) vColor.rgb=keyColors[int(level+.5)-1];`
+      : '#include <color_vertex>\nif(showEvidence && sourceLevel>0.) vColor.rgb=keyColors[int(sourceLevel)-1];'
     );
   }
   if (windows)
@@ -89,6 +100,12 @@ function animate(
  if(blockGrid.z > .5) diffuseColor.rgb *= mix(vec3(.90), mix(vec3(1.-.14*band),vec3(.17,.23,.31),glass), detail);
  `
     );
+  if (evidence && finishes) {
+   const finish = finishFragment(finishes === 'phone');
+   shader.fragmentShader =
+    finish.declare +
+    shader.fragmentShader.replace('#include <alphamap_fragment>', finish.shade + '\n#include <alphamap_fragment>');
+  }
  };
 }
 
@@ -117,11 +134,15 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
   const material = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
   materials.push(material);
   animate(material, year, !roof, evidence);
+  const finished = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
+  materials.push(finished);
+  animate(finished, year, !roof, evidence, phone ? 'phone' : 'full');
   const {positions, colors} = data.meshes[key];
   const survey = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(new Float32Array(buffer, positions.offset, positions.count), 3);
   survey.setAttribute('position', position);
-  const batches = [survey, port(height, formed, roof), lost(height, formed, roof, spans[pavilion])];
+  const named = lost(height, formed, roof, spans[pavilion]);
+  const batches = [survey, port(height, formed, roof), named];
   if (roof) batches.push(canopies(data.buildings, spans, position, height));
   survey.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buffer, colors.offset, colors.count), 3, true));
   const timeline = new THREE.BufferAttribute(new Float32Array(positions.count), 3);
@@ -156,7 +177,7 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
     geometry.setAttribute('sourceLevel', new THREE.BufferAttribute(sources, 1));
    }
    geometry.computeVertexNormals();
-   const mesh = new THREE.Mesh(geometry, material);
+   const mesh = new THREE.Mesh(geometry, geometry === named ? finished : material);
    mesh.castShadow = !phone;
    mesh.receiveShadow = true;
    mesh.customDepthMaterial = depth;
