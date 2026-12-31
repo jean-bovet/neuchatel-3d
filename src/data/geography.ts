@@ -28,6 +28,13 @@ export async function loadDistricts(
  read = (name: string) => cityJson<TerrainGrid>('/data/' + name + '.json')
 ) {
  channelBed(g.terrain);
+ // Châble: swissTLM3D 2026-02 underpass 03B93911 gives about 469.04 LN02
+ // at the path start. Allow for paving and preserve the 10 m sample onward.
+ const lower = g.roads.find(r => r.id === 49771173)?.grade?.[0];
+ if (lower?.[0] === 0 && lower.length >= 3) {
+  lower[2] += lower[1] - 399;
+  lower[1] = 399;
+ }
  indexGrades(seyonGrades(g.roads));
  g.districts = await Promise.all(
   districtNames.map(async name => {
