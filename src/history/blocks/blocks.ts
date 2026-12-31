@@ -105,6 +105,7 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
  signal.throwIfAborted();
  const confidence: number[] = [];
  const spans = timelines(data.buildings, dates, formed, confidence);
+ const pavilion = data.buildings.findIndex(b => b.id.includes('A668447E'));
  const evidence = new THREE.Uniform(false);
  const buildings = new THREE.Group();
  const year = new THREE.Uniform(2023);
@@ -120,7 +121,7 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
   const survey = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(new Float32Array(buffer, positions.offset, positions.count), 3);
   survey.setAttribute('position', position);
-  const batches = [survey, port(height, formed, roof), lost(height, formed, roof)];
+  const batches = [survey, port(height, formed, roof), lost(height, formed, roof, spans[pavilion])];
   if (roof) batches.push(canopies(data.buildings, spans, position, height));
   survey.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buffer, colors.offset, colors.count), 3, true));
   const timeline = new THREE.BufferAttribute(new Float32Array(positions.count), 3);
@@ -141,7 +142,7 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
     }
    }
    // Leave the ramparts, posts, stadium and mast free of residential windows.
-   if (id.endsWith('-posts') || /^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/.test(id))
+   if (i === pavilion || id.endsWith('-posts') || /^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/.test(id))
     facade?.fill(0, firstVertex, firstVertex + vertexCount);
    if (id.startsWith('ID_EA00076D')) facade?.fill(2, firstVertex, firstVertex + vertexCount);
   });

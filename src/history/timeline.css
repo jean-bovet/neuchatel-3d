@@ -45,6 +45,12 @@
 #evidence-key span::before{content:"";display:block;width:26px;height:6px;border-radius:3px;margin:0 auto 4px;background:#64d5da}
 #evidence-key span:nth-child(2)::before{background:#f2bc61}
 #evidence-key span:last-child::before{background:#cb99df}
+@media(max-width:610px){
+ #timeline #history-options:has(#evidence[aria-pressed=true]) .years{margin-bottom:3px}
+ #timeline #history-options:has(#evidence[aria-pressed=true]) small{margin:2px 0}
+ #timeline #evidence[aria-pressed=true]{margin-bottom:1px}
+ #timeline #evidence-key:not([hidden]){margin-bottom:5px}
+}
 #timeline input{display:block;cursor:ew-resize}
 #timeline :is(input,button):focus-visible{outline-offset:-3px}
 #timeline input:focus-visible{border-radius:14px}
