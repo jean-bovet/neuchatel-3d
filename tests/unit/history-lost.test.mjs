@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
+import {finishOf, levelOf, surface} from '../../src/history/blocks/finishes.ts';
 import {lost} from '../../src/history/blocks/lost.ts';
 import {puryPavilion} from '../../src/buildings/puryPavilion.ts';
 import {port} from '../../src/history/blocks/port.ts';
@@ -24,7 +25,7 @@ test('Pury changes site once and the crest follows the surveyed pavilion without
  let top = 0;
  for (let i = first; i < position.count; i++) {
   assert.deepEqual(Array.from(timeline.array.slice(4 * i, 4 * i + 4)), [Math.fround(span[0]), 1911, 1912, 0]);
-  assert.equal(sourceLevel.getX(i), 3);
+  assert.equal(levelOf(sourceLevel.getX(i)), 3);
   assert.equal(facadeKind.getX(i), 0);
   top = Math.max(top, position.getY(i));
  }
@@ -40,12 +41,29 @@ test('Pury changes site once and the crest follows the surveyed pavilion without
  }
  for (const today of [false, true]) {
   const colours = new Set();
-  puryPavilion((c, ...points) => {
+  const named = new Set();
+  puryPavilion((c, finish, ...points) => {
    colours.add(c);
+   named.add(finish);
    assert.ok(points.flat().every(Number.isFinite));
   }, today);
   assert.equal(colours.has(0x239aba), today);
+  // Present-day fittings take no historical finish.
+  assert.deepEqual([...named].sort(), today ? ['copper', 'glass', 'iron', 'plain'] : ['copper', 'glass', 'iron']);
  }
+});
+
+test('finishes share the evidence byte without changing the level', () => {
+ for (const level of [0, 1, 2, 3])
+  for (const finish of ['plain', 'timber', 'glass']) {
+   assert.equal(levelOf(surface(level, finish)), level);
+   assert.equal(finishOf(surface(level, finish)), finish);
+  }
+ assert.equal(surface(3), 3);
+ const used = geometry => new Set(Array.from(geometry.attributes.sourceLevel.array, finishOf));
+ // Without the pavilion only the waiting room names its materials. Its roof stays plain.
+ assert.deepEqual([...used(walls)].sort(), ['glass', 'plain', 'timber']);
+ assert.deepEqual([...used(roofs)], ['plain']);
 });
 
 test('lost walls and roofs use the same pivots, times and seams on a slope', () => {
@@ -53,7 +71,7 @@ test('lost walls and roofs use the same pivots, times and seams on a slope', () 
  for (const geometry of [walls, roofs]) {
   const {position, color, timeline, facadeKind, sourceLevel} = geometry.attributes;
   assert.equal(sourceLevel.count, position.count);
-  assert.deepEqual(new Set(sourceLevel.array), new Set([1, 2, 3]));
+  assert.deepEqual(new Set(Array.from(sourceLevel.array, levelOf)), new Set([1, 2, 3]));
   assert.equal(timeline.itemSize, 4);
   assert.equal(timeline.count, position.count);
   assert.equal(color.count, position.count);

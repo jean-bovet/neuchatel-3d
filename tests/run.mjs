@@ -7,7 +7,7 @@ import {readdirSync} from 'node:fs';
 // These need a special build. npm run test:options makes it and runs them.
 const options = ['check-harbour', 'check-harbour-motion', 'check-phone-skies', 'check-phone-detail-recovery'];
 // These measure or time gestures, so nothing else may run beside them.
-const alone = ['check-map', 'check-performance', 'check-movement-test'];
+const alone = ['check-map', 'check-performance', 'check-movement-test', 'check-history-cost'];
 // server.mjs, beside them, starts the server of each test on a free port.
 const browser = readdirSync('tests/browser')
  .map(name => name.slice(0, -4))

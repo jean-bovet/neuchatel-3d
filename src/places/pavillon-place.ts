@@ -25,7 +25,7 @@ function glazing(k: Kit, points: XY[], top: number, colour: number) {
 export const place: Place = {draw: pavillon};
 function pavillon(k: Kit) {
  const panels = new Map<number, number[]>();
- puryPavilion((colour, ...points) => {
+ puryPavilion((colour, _finish, ...points) => {
   const vertices = panels.get(colour) ?? [];
   for (let i = 2; i < points.length; i++) vertices.push(...points[0], ...points[i - 1], ...points[i]);
   panels.set(colour, vertices);
