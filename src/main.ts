@@ -294,23 +294,23 @@ async function init() {
   );
   // Link water, terrain and street programs while the CPU builds the city.
   // If the sky is still loading, avoid preparing a second lighting variant.
-  // On phones leave the ground to the in-view pass below. Compiling the
-  // whole landscape here also links hidden courtyard and district programs
-  // whenever the sky arrives early.
+  // On phones aim the camera before selecting the ground to prepare.
+  // Compiling the whole landscape also links hidden courtyards and districts.
   // Mark the seasonal surfaces first: a material changed afterwards would
   // be compiled a second time.
   seasonalSurface(landscape, true);
   seasonalSurface(layers.roads, true);
-  if (!phone && scene.environment && !renderer.getContext().isContextLost()) pipeline.prewarm(Object.values(layers));
+  camera.lookAt(controls.target);
+  const early = scene.environment && !renderer.getContext().isContextLost();
+  if (early) pipeline.prewarm(phone ? [inView([landscape])] : Object.values(layers));
   await stage('Preparing buildings and landmarks', 'buildings');
   const buildings = loadBuildings(district, geography, measured, ground);
   layers.buildings = buildings.group;
   seasonalSurface(layers.buildings);
   // Link the measured city's programs while the CPU assembles the places. The
   // sky often arrives too late for the ground's to be queued above.
-  camera.lookAt(controls.target);
   if (scene.environment && !renderer.getContext().isContextLost())
-   pipeline.prewarm([buildings.group, inView([landscape])]);
+   pipeline.prewarm(phone && early ? [buildings.group] : [buildings.group, inView([landscape])]);
   // The measured city is about two fifths of this step, the places the rest.
   await progress(0.4);
   const prepared = await architecture();
