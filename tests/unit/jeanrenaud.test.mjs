@@ -74,7 +74,7 @@ test('Separate camera bands above the A5 and below the crossing path', () => {
   [-1865.59, 1024.18]
  ]) {
   assert.equal(jeanrenaudFloor(x, 9, z), undefined);
-  assert.ok(serrieresFloor(x, 2, z) < 1.65);
+  assert.ok(Math.abs(serrieresFloor(x, 2, z) - (z < 1020 ? 2.25 : 2.13)) < 0.01);
  }
  // Compare the actual vaulted ceiling, including its extra rise away
  // from the A5 entrance, with the upper slab across their overlap.

@@ -1,4 +1,6 @@
 [
+ {"id":"casechocs","area":"town","name":"La Case à Chocs","eye":[-462,48,172],"target":[-512,10,115],"fov":50,"hour":14},
+ {"id":"caseentree","area":"town","name":"La Case à Chocs · Main entrance","eye":[-496.5,6.3,146.5],"target":[-505.3,7.4,132],"fov":60,"hour":12},
  {"id":"muletsbridge","area":"town","name":"Mulets bridge","eye":[1922,49,-1356],"target":[1897,45,-1340],"fov":50,"hour":14},
  {"id":"vauseyongorge","area":"wide","name":"Gorges du Vauseyon","eye":[-1281,53,103],"target":[-1287,42,84],"fov":50,"hour":14},
  {"id":"vauseyonwalk","area":"wide","name":"Vauseyon path","eye":[-1283,50,108],"target":[-1294,46,90],"fov":50,"hour":14},

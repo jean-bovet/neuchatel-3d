@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {sourceFloor, sourcePass, sourcePath} from '../../src/roads/sourcePass.ts';
+import {sourceFloor, sourceOpening, sourcePass, sourcePath} from '../../src/roads/sourcePass.ts';
 
 const {roads} = JSON.parse(readFileSync('public/data/geography.json'));
 const way = id => roads.find(r => r.id === id).points;
@@ -46,7 +46,9 @@ test('Both portals meet the approach floors and have a backed soffit beyond the 
  const faces = [];
  const mesh = sourcePass({height: () => 94.5}, (...p) => faces.push(p));
  const p = mesh.geometry.attributes.position;
- for (const [x, z] of way(911155436)) {
+ // The east mouth stands at the back wall of the recess under the deck.
+ const [a, b] = way(911155436);
+ for (const [x, z] of [a, [a[0] + (b[0] - a[0]) * 0.834, a[1] + (b[1] - a[1]) * 0.834]]) {
   const floor = sourceFloor(x, 92, z);
   const levels = [];
   for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i) - x, p.getZ(i) - z) < 0.84) levels.push(p.getY(i) - floor);
@@ -62,4 +64,43 @@ test('Both portals meet the approach floors and have a backed soffit beyond the 
    )
   );
  }
+});
+
+test('The east edge of the deck is exposed above a lowered bank', () => {
+ const [x, z] = way(911155436)[1];
+ // Along the edge, and out from it.
+ const at = (u, d) => [x - 0.1359 * u + 0.9907 * d, z - 0.9907 * u - 0.1359 * d];
+ assert.match(sourceOpening, /u=dot\(q,vec2\(-0\.1359,-0\.9907\)\).*if\(u>-8\.8&&u<13\.2&&d>0\.&&d<6\.\)discard/);
+ for (const u of [-8, -3, 3, 8, 12.5]) {
+  assert.equal(sourceFloor(at(u, 1)[0], 150, at(u, 1)[1]), 90);
+  assert.equal(sourceFloor(at(u, -1)[0], 91.8, at(u, -1)[1]), 90);
+  // The road and its verge stay on the deck.
+  for (const d of [-0.5, -1, -2.5, -3]) assert.equal(sourceFloor(at(u, d)[0], 96.4, at(u, d)[1]), undefined);
+  assert.equal(sourceFloor(at(u, 6.5)[0], 92, at(u, 6.5)[1]), undefined);
+ }
+ for (const u of [-9.5, 13.9]) assert.equal(sourceFloor(at(u, 5)[0], 92, at(u, 5)[1]), undefined);
+ const faces = [];
+ const ground = (a, b) => (0.9907 * (a - x) - 0.1359 * (b - z) > 0 ? 92 : 94.5);
+ sourcePass({height: ground}, (...p) => faces.push(p));
+ const corners = faces.flatMap(f => f.slice(0, 4));
+ const along = ([a, , b]) => -0.1359 * (a - x) - 0.9907 * (b - z),
+  out = ([a, , b]) => 0.9907 * (a - x) - 0.1359 * (b - z);
+ // The fascia spans the whole length, from above the road verge to the soffit.
+ for (const u of [-8.8, 13.2])
+  for (const y of [94.65, 93.4])
+   assert.ok(
+    corners.some(p => Math.abs(along(p) - u) < 0.001 && Math.abs(out(p)) < 0.001 && Math.abs(p[1] - y) < 0.001)
+   );
+ // Five ribs lean from the low wall to the edge, clear of the path.
+ const heads = corners.filter(p => Math.abs(out(p) + 0.15) < 0.001 && Math.abs(p[1] - 93.4) < 0.001);
+ assert.deepEqual(
+  [...new Set(heads.map(p => Math.round(along(p) * 10) / 10))].sort((a, b) => a - b),
+  [-6.8, -6.4, -2.4, -2, 2, 2.4, 6.4, 6.8, 10.8, 11.2]
+ );
+ // Nothing of the deck rises above the road, and the lowered bank meets the old ground.
+ assert.ok(corners.every(p => out(p) > 0.001 || out(p) < -2.61 || p[1] < 94.66));
+ for (let k = 0; k <= 10; k++)
+  assert.ok(
+   corners.some(p => Math.abs(along(p) - (k * 2.2 - 8.8)) < 0.001 && Math.abs(out(p) - 6) < 0.001 && p[1] === 92)
+  );
 });

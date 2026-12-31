@@ -1,9 +1,10 @@
 import {chromium} from 'playwright';
-import {preview} from 'vite';
+import {serve} from '../tests/browser/server.mjs';
 import assert from 'node:assert/strict';
 
 // Exercise the production render loop. Timings are for local comparisons only.
-const server = await preview({preview: {host: '127.0.0.1', port: 4181, strictPort: true}});
+// The server takes a free port, as the browser tests do.
+const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 try {
  for (const phone of [false, true]) {
@@ -14,7 +15,7 @@ try {
   );
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('http://127.0.0.1:4181/');
+  await page.goto(server.origin + '/');
   const rest = () =>
    page.waitForFunction(
     () => window.neuchatel?.ready && document.querySelector('#status').textContent.includes('At rest')
