@@ -105,6 +105,24 @@ export function fitChateauStairs(flights: HillFlight[]) {
    })
   );
  }
+ // The final six risers end at the surveyed stair mouth. Share the
+ // previous section at the turn, then settle to the observed 2.2 m opening.
+ const last = flights.find(f => f.id === 498101389);
+ const previous = sections.get(lower.id)?.at(-1);
+ if (last && previous) {
+  const path = flightPath(last);
+  sections.set(
+   last.id,
+   path.map((_, i) =>
+    i === 0
+     ? previous
+     : {
+        rampart: section(path, i, -last.width / 2),
+        houses: section(path, i, last.width / 2)
+       }
+   )
+  );
+ }
  return sections;
 }
 

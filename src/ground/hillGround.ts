@@ -9,6 +9,49 @@ import {hochbergFanSetts} from '../rendering/hochbergFinishes';
 import {terraceSubgrade} from './hochbergTerraces';
 import {stairCafeFloor} from '../places/stairCafeLayout';
 
+// Approximate paved envelope traced in SWISSIMAGE at the Griffon junction.
+// Model coordinates are metres east and south from the LV95 origin.
+const griffonPaving = [
+ [-94.8, -145.3],
+ [-90.3, -146.9],
+ [-86, -148.4],
+ [-81.5, -148.7],
+ [-79.3, -148.05],
+ [-76.9, -146.4],
+ [-72.1, -144.1],
+ [-65.8, -141.2],
+ [-65.8, -135.25],
+ [-72.25, -137.1],
+ [-74.35, -136.0],
+ [-76.65, -136.4],
+ [-78.15, -138.45],
+ [-81.45, -140.2],
+ [-85.8, -140.0],
+ [-89.25, -139.0],
+ [-94.8, -141.4]
+];
+const griffonEdges = griffonPaving
+ .map(([x, z], i) => {
+  const [u, v] = griffonPaving[(i + 1) % griffonPaving.length];
+  return `griffonSide(p,vec2(${x.toFixed(3)},${z.toFixed(3)}),vec2(${u.toFixed(3)},${v.toFixed(3)}),d,inside);`;
+ })
+ .join('\n');
+const griffonFinish = `
+void griffonSide(vec2 p,vec2 a,vec2 b,inout float d,inout bool inside){
+ vec2 ab=b-a;
+ d=min(d,length(p-a-ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.)));
+ if((a.y>p.y)!=(b.y>p.y)){
+  if(p.x<a.x+(b.x-a.x)*(p.y-a.y)/(b.y-a.y))inside=!inside;
+ }
+}
+float griffonEdge(vec2 p){
+ if(p.x< -95.2||p.x> -65.5||p.y< -149.||p.y> -135.)return -99.;
+ float d=99.;bool inside=false;
+ ${griffonEdges}
+ return inside?d:-d;
+}
+`;
+
 // Material IDs are stored in a lossless, south-up mask.
 // The relief and paving share vertices so that no ribbons float at junctions.
 export function hillGround(
@@ -27,7 +70,7 @@ export function hillGround(
   // Otherwise the diagonal of each half-metre cell protrudes through stone.
   const x = pos.getX(i),
    z = pos.getZ(i);
-  pos.setY(i, Math.min(t.heights[i] - 429, (stairCafeFloor(x, z) ?? Infinity) - 0.07));
+  pos.setY(i, stairCut(x, z, Math.min(t.heights[i] - 429, (stairCafeFloor(x, z) ?? Infinity) - 0.07)));
   const k = edge.findIndex(p => p[0] >= x);
   if (k <= 0) continue;
   const [a, b] = edge[k - 1],
@@ -93,7 +136,7 @@ export function hillGround(
  paving.generateMipmaps = false;
  paving.magFilter = paving.minFilter = THREE.NearestFilter;
  const ground = new THREE.MeshStandardMaterial({map: paving, roughness: 1});
- ground.userData.seasonGrass = '(pavement&&id<24.?1.:0.)';
+ ground.userData.seasonGrass = '(pavement&&id<24.&&griffon<-.18?1.:0.)';
  ground.userData.seasonGrassMask = '1.-corner';
  const showRoads = {value: true},
   showTerrain = {value: true};
@@ -107,6 +150,7 @@ export function hillGround(
   s.fragmentShader =
    groundCover +
    hochbergFanSetts +
+   griffonFinish +
    s.fragmentShader
     .replace(
      '#include <common>',
@@ -120,7 +164,8 @@ export function hillGround(
      '#include <map_fragment>',
      `
     float id=texture2D(map,vMapUv).r*255.;
-    bool pavement=uShowRoads&&id>=10.;
+    float griffon=griffonEdge(vHill.xz);
+    bool pavement=uShowRoads&&(id>=10.||griffon>0.);
     if(!pavement&&!uShowTerrain)discard;
     vec2 p=vHill.xz;
     vec3 photo=texture2D(uPhoto,vec2((p.x+3000.)/6000.,1.-(p.y+2500.)/5000.)).rgb;
@@ -130,7 +175,7 @@ export function hillGround(
     float grain=fract(sin(dot(floor(p*15.),vec2(41.3,17.1)))*4537.);
     vec3 base=mix(vec3(.224,.204,.158),vec3(.084,.134,.047),green)*(.83+.30*grain);
     diffuseColor.rgb=mix(photo,base,blend*.88);
-    if(!pavement)diffuseColor.rgb=mix(diffuseColor.rgb,turf(diffuseColor.rgb,p,length(fwidth(p)),.4),green*blend);
+    if(!pavement&&griffon<-.18)diffuseColor.rgb=mix(diffuseColor.rgb,turf(diffuseColor.rgb,p,length(fwidth(p)),.4),green*blend);
     p=mat2(.883,.469,-.469,.883)*vHill.xz;
     bool slabs=id>165.&&id<231.;
     bool court=id>131.&&id<165.;
@@ -155,6 +200,17 @@ export function hillGround(
     }
     float relief=(.43*hue-.44*(1.-bevel.x*bevel.y)+.14*(f.y-.5))*detail;
     if(pavement)diffuseColor.rgb=color*(.94+relief+.14*fleck+.065*sin(p.x*.72)*sin(p.y*1.25));
+    if(uShowRoads&&griffon> -.18){
+     vec2 sett=vec2(.91*vHill.x+.414*vHill.z,-.414*vHill.x+.91*vHill.z)/vec2(.18,.124);
+     sett.x+=floor(sett.y)*.5;
+     vec2 f=fract(sett),w=max(fwidth(sett),vec2(.001));
+     vec2 rounded=smoothstep(vec2(.018),vec2(.11)+w,min(f,1.-f));
+     float stone=rounded.x*rounded.y;
+     float face=stoneRand(floor(sett));
+     vec3 setts=mix(vec3(.22,.193,.159),vec3(.405,.356,.285),face);
+     vec3 track=mix(vec3(.155,.142,.119),setts*(.98+.15*fleck),stone);
+     diffuseColor.rgb=mix(diffuseColor.rgb,track,smoothstep(-.18,.16,griffon));
+    }
     // Keep the fan pattern on the Rue de la Collégiale approach and bend.
     vec2 street=min(vHill.xz-vec2(-175.,-184.),vec2(-125.,-144.)-vHill.xz);
     float fan=smoothstep(0.,3.,min(street.x,street.y));
@@ -173,7 +229,7 @@ export function hillGround(
       diffuseColor.rgb=mix(vec3(.155,.139,.115),vec3(.048,.041,.036),opening);
      }
     }
-    if(pavement&&id<24.){
+    if(pavement&&id<24.&&griffon<-.18){
      // Keep mown strips and grass flecks inside the surveyed lawn mask.
      float growth=.5+.27*sin(p.x*.72)*sin(p.y*1.25)+.18*sin(p.y*.64+p.x*.32);
      vec3 lawn=mix(vec3(.067,.132,.038),vec3(.162,.208,.054),growth);

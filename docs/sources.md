@@ -3737,6 +3737,17 @@ below the surveyed eaves. [Upper route](https://www.openstreetmap.org/way/273582
 · [Lower route](https://www.openstreetmap.org/way/498101388) (© OpenStreetMap contributors)
 · [Stair photograph at night](https://www.photos-neuch.net/Neuch/nocturne_7.html).
 
+At the Fontaine du Griffon, the paved junction outline follows the street
+edges visible in [SWISSIMAGE](https://map.geo.admin.ch/?lang=en&center=2561119,1204647&z=12&bgLayer=ch.swisstopo.swissimage)
+(© swisstopo). The last stair flight follows [OSM 498101389](https://www.openstreetmap.org/way/498101389)
+and shares its upper cross section with the preceding flight. The final
+[footway 1436510440](https://www.openstreetmap.org/way/1436510440) is rendered as a
+slope. Its centre drops from 449.494 to 448.856 m LN02 over 3.72 m, using
+samples from the bundled Swiss hill elevation grid. Setts and their joint
+spacing are illustrative. The old street ribbon and crossing kerbs stop
+short of the fitted landing. The [city walking guide](https://static.mycity.travel/manage/uploads/8/58/91778/1/neuchatel-a-pied.pdf#page=9)
+confirms the stair entrance across from the fountain.
+
 At the upper landing of Escalier du Château, the Café de la Collégiale
 balcony joins the mapped kerb and stops outside the fitted stair treads.
 The contributor’s wide street view sets the relative size of the balcony,

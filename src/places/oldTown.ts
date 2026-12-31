@@ -60,14 +60,14 @@ export function ruechateau(k: Kit) {
   [-35.73, -133.01],
   [-48.3, -131.8],
   [-62.68, -137.28],
-  [-69.37, -140.6],
-  [-80.94, -144.27]
+  [-67.15, -139.5]
  ];
- walk(k, route, [11.8, 14.9, 12.7, 10.6, 7.7], 0xb5a690, 0.215, 'solid', 0.54);
+ walk(k, route, [11.8, 14.9, 12.7, 8.2], 0x9c9182, 0.11, 'solid', 0.54);
  for (const s of [-1, 1]) {
   const path: XY[] = route.map(([x, z]) => [x, z + s * 1.78]);
-  walk(k, path, 0.265, 0x7d7469, 0.254);
-  walk(k, path, 0.097, 0x554f49, 0.271);
+  path[path.length - 1] = [-70, -140.5 + s * 1.78];
+  walk(k, path, 0.265, 0x7d7469, 0.135);
+  walk(k, path, 0.097, 0x554f49, 0.148);
  }
  for (const [i, [a, b, c, d, top, wall, colour]] of fronts.entries())
   front(k, [a, b], [c, d], L => {

@@ -135,13 +135,25 @@ function construction(data: Hill, fitted: Map<number, StairSection[]>, lanterns:
  }
  for (const curb of data.curbs) {
   const path = route(curb);
-  for (let i = 0; i < path.length - 1; i++)
-   // The survey path runs on under the castle gate. Its kerb stops at the wall.
+  const lift = (p: THREE.Vector3) => {
+   // Taper the Chateau kerbs into the shared paving at the fountain.
+   if (p.x > -95 && p.x < -77.7 && p.z > -148 && p.z < -137.5)
+    return 0.105 * (1 - THREE.MathUtils.smoothstep(p.x, -92.5, -87));
+   return 0.105;
+  };
+  for (let i = 0; i < path.length - 1; i++) {
+   const a = path[i],
+    b = path[i + 1];
+   const left = lift(a),
+    right = lift(b);
+   // Leave the passage beneath the castle gate and the fountain crossing open.
    if (
-    !stairCafeFloor(path[i].x + 0.22, path[i].z) &&
-    !collegialeClear((path[i].x + path[i + 1].x) / 2, (path[i].z + path[i + 1].z) / 2)
+    Math.max(left, right) > 0.006 &&
+    !stairCafeFloor(a.x + 0.22, a.z) &&
+    !collegialeClear((a.x + b.x) / 2, (a.z + b.z) / 2)
    )
-    slab(path, i, 0.23, path[i].y + 0.105, path[i + 1].y + 0.105, 0.32, cap, rock);
+    slab(path, i, 0.23, a.y + left, b.y + right, 0.32, cap, rock);
+  }
  }
  for (const wall of data.walls) {
   const path = route(wall.points);
@@ -155,6 +167,9 @@ function construction(data: Hill, fitted: Map<number, StairSection[]>, lanterns:
   }
  }
  for (const f of data.flights) {
+  // The final mapped way is the sloping footway from the last tread to
+  // the fountain junction. It follows the surveyed ground below the stairs.
+  if (f.id === 1436510440) continue;
   const rows = fitted.get(f.id);
   if (rows) {
    if (f.id === 27358278) {
@@ -216,7 +231,12 @@ function construction(data: Hill, fitted: Map<number, StairSection[]>, lanterns:
      const from = borderA.clone().lerp(rimA, 0.67),
       to = borderB.clone().lerp(rimB, 0.67);
      roundBar(from.clone().setY(aa.y + 1.01), to.clone().setY(bb.y + 1.01), 0.023);
-     const bars = edge === 'houses' && f.id === 27358278 && i < 10 ? 4 : Number(i % 3 === 0);
+     const bars =
+      f.id === 498101389
+       ? Number(i % 2 === 0)
+       : edge === 'houses' && f.id === 27358278 && i < 10
+         ? 4
+         : Number(i % 3 === 0);
      for (let j = 0; j < bars; j++) {
       const p = from.clone().lerp(to, j / bars);
       roundBar(p, p.clone().add(new V(0, 0.785, 0)), bars === 4 ? 0.012 : 0.018);
@@ -409,6 +429,20 @@ export function prepareHill(
 ) {
  if (buffer.byteLength !== data.columns * data.rows * 2) throw Error('Incomplete hill elevations');
  data.heights = Array.from(new Uint16Array(buffer), y => 429 + y / 1000);
+ // Seat the mapped footway on a smooth profile through the measured levels.
+ // The surrounding forecourt fades back to the original terrain within 2 m.
+ for (let z = -148; z <= -144.5; z += 0.5) {
+  const progress = THREE.MathUtils.clamp((z + 147.95) / 3.68, 0, 1);
+  const level = THREE.MathUtils.lerp(20.494, 19.856, progress);
+  const center = THREE.MathUtils.lerp(-80.42, -80.94, progress);
+  for (let x = -82.5; x <= -78.5; x += 0.5) {
+   const weight = 1 - THREE.MathUtils.smoothstep(Math.abs(x - center), 0.9, 1.95);
+   const i =
+    Math.round(((z - data.minZ) / data.depth) * (data.rows - 1)) * data.columns +
+    Math.round(((x - data.minX) / data.width) * (data.columns - 1));
+   data.heights[i] = THREE.MathUtils.lerp(data.heights[i], 429 + level, weight);
+  }
+ }
  donjonGrade(data);
  gradeHochberg(data, district);
  for (let i = 0; i < 8; i++) {
