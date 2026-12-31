@@ -44,6 +44,19 @@ export const station: Streets = {
    return {...road, points: [...points.slice(0, -1), [655, -886.3], [653, -882.55], points.at(-1)!]};
   }
  }, // Rocher
+ // Charles-Knapp: the survey sags between the mapped nodes. Three extra
+ // heights on the same axis (swissALTI3D 2 m, at 66, 96 and 110 m).
+ 1023642656: {
+  f: (road, p) => ({
+   ...road,
+   points: [p[0], [141.68, -898.15], p[1], [159.08, -920.82], [163.19, -934.2], ...p.slice(2)],
+   rim: [127.48, 117.57, 115.71, 114.25, 113.87, 114, 114.43, 114.17]
+  })
+ },
+ // Pavés: the surveyed bank stands 0.8 to 2 m high within 4 m of the axis
+ // on the east side here. No footway fits below it (estimate from the
+ // 2 m survey and the aerial image; the ends are approximate).
+ 34373845: {k: open => open(386, 421, 1)},
  32522230: {p: (r, p) => ({...r, points: [p[0], [372.75, -479.04]], width: 2})}, // Serre
  26211758: {R: true}, // Fahys
  49508397: {H: true, X: [557, 10]}, // Côte
