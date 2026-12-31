@@ -5,7 +5,16 @@ export const stairs: Streets = {
   f: (road, points) => {
    // Stop Oratoire on the Bercles asphalt, before its uphill shoulder
    // climbs the bank. Interpolate the rim 3.4 m along the first leg.
-   return {...road, points: [[11.42, -305.42], ...points.slice(1)], rim: [14.74, ...road.rim!.slice(1)]};
+   // The lane is hollow between its mapped ends: four more surveyed
+   // heights (swissALTI3D 2021, 0.5 m, median across 2 m) every 6.7 m.
+   const [a, b] = points[1],
+    [c, d] = points[2];
+   const mid = [0.2, 0.4, 0.6, 0.8].map(t => [a + t * (c - a), b + t * (d - b)]);
+   return {
+    ...road,
+    points: [[11.42, -305.42], points[1], ...mid, points[2]],
+    rim: [14.74, road.rim![1], 14.55, 14.18, 13.96, 13.77, road.rim![2]]
+   };
   },
   j: open => open(0, 1.4)
  }, // Oratoire below Bercles
