@@ -129,7 +129,6 @@ function pavillon(k: Kit) {
   [39, 81, 44, 63],
   [68, 82, 65, 62]
  ]) {
-  const L = Math.hypot(c - a, d - b);
   for (const s of [-1, 1]) strip(k, [a + s * 2.55, b], [c + s * 2.55, d], 0.31, 0xc7b691, 0.397);
   for (let j = 0; j < 22; j++) {
    const x = a + ((c - a) * j) / 22,

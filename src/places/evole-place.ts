@@ -310,7 +310,7 @@ function terraces(k: Kit) {
 
 function evole(k: Kit) {
  terraces(k);
- for (const [id, h, p] of roofs) deck(k, p, h, h > 38);
+ for (const [, h, p] of roofs) deck(k, p, h, h > 38);
  // Survey A7E2E4. The two lower storeys project beyond the top floor.
  for (const [a, b, c, d, n, first, end] of [
   [-854.1, 252.5, -859.1, 256.3, 2, 0, 3],
