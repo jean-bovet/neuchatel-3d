@@ -8,6 +8,7 @@ import {groundCover} from './green';
 import {hochbergRubble, terraceWallLimestone} from '../rendering/hochbergFinishes';
 import {beddingFlower} from './plantDetails';
 import {seasonAppearance} from './season';
+import {patina} from '../rendering/patina';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 type MeshSource = {p: number[]; i: number[]};
@@ -464,19 +465,68 @@ function upperIronwork(group: T.Group) {
  };
  curb([41.3177, -7.2265], [44.2, -12.976]);
  curb([44.856, -14.212], [47.2617, -18.4264]);
- curb([49.78, -17.09], [51.65, -16.1], 4.476, 0.15, 0.23);
- // Close the exposed return below the upper rail at the stair opening.
- curb([49.78, -17.09], [51.65, -16.1], 2.984, 2.99, 0.27);
+ // Tie the stair cheek, fence plinth, and existing crenellated wall
+ // together with a full-depth masonry return and a continuous coping.
  const stairLeft = [51.65, -16.1],
   stairRight = [53.18, -15.3];
- for (const end of [stairLeft, stairRight]) {
-  const pier = new T.BoxGeometry(0.35, 1.13, 0.35);
-  pier.rotateY(-0.48).translate(...point(end, 5.025).toArray());
-  coping.push(pier);
-  const capstone = new T.BoxGeometry(0.4, 0.085, 0.4);
-  capstone.rotateY(-0.48).translate(...point(end, 5.63).toArray());
-  coping.push(capstone);
- }
+ const corner = [49.78, -17.09],
+  rampart = [50.68, -18.48];
+ curb(corner, stairLeft, 2.984, 2.99, 0.48);
+ curb(rampart, corner, 2.984, 2.99, 0.48);
+ curb(corner, stairLeft, 4.515, 0.15, 0.59);
+ curb(rampart, corner, 4.515, 0.15, 0.59);
+ // Loft chamfered limestone courses. The broader base, carved neck and
+ // weathered cap all share the same eight-sided section.
+ const pier = (end: number[]) => {
+  const courses = [
+   [4.35, 0.253],
+   [4.48, 0.253],
+   [4.54, 0.232],
+   [4.58, 0.209],
+   [4.63, 0.188],
+   [5.43, 0.178],
+   [5.49, 0.191],
+   [5.53, 0.191],
+   [5.57, 0.232],
+   [5.62, 0.242],
+   [5.68, 0.226],
+   [5.705, 0.189]
+  ];
+  const ring = (r: number) => [
+   [-r, -0.74 * r],
+   [-0.74 * r, -r],
+   [0.74 * r, -r],
+   [r, -0.74 * r],
+   [r, 0.74 * r],
+   [0.74 * r, r],
+   [-0.74 * r, r],
+   [-r, 0.74 * r]
+  ];
+  const vertices: number[] = [];
+  const faces: number[] = [];
+  for (const [h, r] of courses) for (const [x, z] of ring(r)) vertices.push(x, h, z);
+  for (let row = 1; row < courses.length; row++)
+   for (let j = 0; j < 8; j++) {
+    const a = (row - 1) * 8 + j,
+     b = (row - 1) * 8 + ((j + 1) % 8);
+    faces.push(a, a + 8, b, b, a + 8, b + 8);
+   }
+  const top = (courses.length - 1) * 8;
+  for (let j = 1; j < 7; j++) faces.push(top, top + j + 1, top + j);
+  const geom = new T.BufferGeometry()
+   .setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+   .setIndex(faces);
+  const dressed = geom.toNonIndexed();
+  geom.dispose();
+  const origin = point(end, 0);
+  dressed.rotateY(-0.48).translate(origin.x, origin.y, origin.z);
+  dressed.computeVertexNormals();
+  // The coping batch has UVs even though its stone finish uses world coordinates.
+  dressed.setAttribute('uv', new T.BufferAttribute(new Float32Array(dressed.attributes.position.count * 2), 2));
+  coping.push(dressed);
+ };
+ pier(stairLeft);
+ pier(stairRight);
  // A grass-jointed apron meets the top stair at lawn level.
  const apron = new T.PlaneGeometry(1.52, 0.74, 14, 7);
  const pos = apron.attributes.position;
@@ -510,14 +560,17 @@ function upperIronwork(group: T.Group) {
  entrance.name = 'Grass-jointed upper stair landing';
  entrance.receiveShadow = true;
  group.add(entrance);
- const cap = mergeGeometries(coping, false);
+ const unindexedCoping = coping.map(g => (g.index ? g.toNonIndexed() : g));
+ const cap = mergeGeometries(unindexedCoping, false);
  if (cap) {
-  const m = new T.Mesh(cap, new T.MeshStandardMaterial({color: 0xb8ab91, roughness: 0.92}));
+  const limestone = new T.MeshStandardMaterial({color: 0xc4b394, roughness: 0.92});
+  limestone.onBeforeCompile = shader => patina(shader, 'cameraPosition-vViewPosition*mat3(viewMatrix)');
+  const m = new T.Mesh(cap, limestone);
   m.castShadow = m.receiveShadow = true;
   m.name = 'Continuous fence coping';
   group.add(m);
  }
- coping.forEach(g => g.dispose());
+ for (const g of new Set([...coping, ...unindexedCoping])) g.dispose();
  // The two original stone piers flank a hinged gate; open inwards.
  const hinge = [44.2, -12.976],
   closed = [44.856, -14.212];

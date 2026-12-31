@@ -29,21 +29,18 @@ export function southGarden(k: Kit) {
   const foot = rope.clone().addScaledVector(rise, -1.11);
   const silver = 0xc0c6c6;
   k.box(mount.toArray(), [0.16, 0.24, 0.12], 0x777e7b);
-  k.bar(mount.toArray(), foot.toArray(), 0.027, silver);
+  k.bar(mount.toArray(), top.toArray(), 0.023, silver);
   k.bar(foot.toArray(), top.toArray(), 0.032, silver);
   k.add(new T.SphereGeometry(0.052, 12, 8), top.toArray(), 0xd4d8d5);
-  const ropeTop = hoist.clone().addScaledVector(rise, 0.75);
-  const ropeFoot = hoist.clone().addScaledVector(rise, -1.03);
-  k.bar(ropeFoot.toArray(), ropeTop.toArray(), 0.008, 0xe1ddd0);
-  for (const y of [0.7, -0.7]) {
+  for (const y of [0.69, -0.69]) {
    const clip = hoist.clone().addScaledVector(rise, y);
    k.bar(
     clip
      .clone()
-     .add(new T.Vector3(-0.062, 0, 0))
+     .add(new T.Vector3(-0.066, 0, 0))
      .toArray(),
     clip.toArray(),
-    0.012,
+    0.009,
     silver
    );
   }

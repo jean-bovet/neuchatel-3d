@@ -13,15 +13,17 @@ const left = -2.99;
 const right = 3.44;
 const front = 0.36;
 const ridge = -0.96;
+// Continuous zinc roof over the café and the attached low annex. The far
+// eaves pick up the outer points of the replaced survey roof.
 const rearEdge: P[] = [
  [5.2416, 2.4347, -4.2767],
- [4.6954, 2.7937, -5.5155],
- [4.105, 3.0196, -5.9796],
- [3.5333, 2.7937, -6.4308],
- [2.4964, 2.5076, -6.6037],
- [-0.3228, 2.5076, -8.8252],
- [-2.249, 2.2597, -6.7525],
- [-3.1687, 2.1536, -5.9383]
+ [8.5967, 1.5886, -4.8125],
+ [10.5791, -0.2733, -7.2646],
+ [4.0978, -0.2733, -12.3721],
+ [1.6995, 1.5886, -10.2468],
+ [0.9099, 2.2597, -9.549],
+ [-0.1611, 2.7937, -9.3421],
+ [-3.2024, 2.2597, -5.9091]
 ];
 const zinc = 0x575f5b;
 const eave = 2.48;
@@ -65,7 +67,7 @@ function sharedRoof(k: Kit, panel: Panel) {
  k.bar(ridgeLeft, ridgeRight, 0.035, 0x48524e);
  k.box([(left + right) / 2, eave - 0.075, front - 0.05], [right - left, 0.15, 0.16], 0x404946);
  // Run each seam along the actual roof faces, including across changes in pitch.
- for (let x = left + 0.24; x < rearEdge[0][0]; x += 0.32) {
+ for (let x = left + 0.24; x < 10.58; x += 0.32) {
   if (x < right) k.bar(roofPoint(x, front, 0.015), roofPoint(x, ridge, 0.015), 0.008, 0x424d49, 4);
   for (const face of triangles) {
    const ends: P[] = [];
@@ -79,7 +81,7 @@ function sharedRoof(k: Kit, panel: Panel) {
    if (ends.length === 2 && Math.abs(ends[0][2] - ends[1][2]) > 0.002) k.bar(ends[0], ends[1], 0.008, 0x424d49, 4);
   }
  }
- // Folded zinc flashing closes the joint against the adjoining tile slopes.
+ // The outer flashing ties the enlarged zinc roof to the adjacent eaves.
  for (let i = 1; i < rearEdge.length; i++) {
   const lift = ([x, y, z]: P): P => [x, y + 0.018, z];
   k.bar(lift(rearEdge[i - 1]), lift(rearEdge[i]), 0.028, 0x48524e, 4);

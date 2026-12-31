@@ -83,25 +83,31 @@ const bendKerbs = [
  ]
 ];
 const bendShader = `
-void bendKerb(vec2 p,vec2 a,vec2 b,inout vec3 best,float side) {
+void bendKerb(vec2 p,vec2 a,vec2 b,inout vec3 best,float side,float start) {
  vec2 d=b-a;
  vec2 axis=normalize(d);
  vec2 at=p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.);
  float distanceToKerb=length(at);
- if(distanceToKerb<best.x)best=vec3(distanceToKerb,dot(at,vec2(-axis.y,axis.x))*side,dot(p,axis));
+ if(distanceToKerb<best.x)best=vec3(distanceToKerb,dot(at,vec2(-axis.y,axis.x))*side,start+clamp(dot(p-a,axis),0.,length(d)));
 }
 vec3 bendEdge(vec2 p){
  vec3 best=vec3(99.,0.,0.);
  ${bendKerbs
-  .map((line, side) =>
-   line
+  .map((line, side) => {
+   const curve = new THREE.CatmullRomCurve3(line.map(([x, z]) => new THREE.Vector3(x, 0, z)));
+   const samples = curve.getSpacedPoints(Math.ceil(curve.getLength() / 1.15));
+   let station = 0;
+   return samples
     .slice(1)
-    .map(([x, z], i) => {
-     const [u, v] = line[i];
-     return `bendKerb(p,vec2(${u.toFixed(3)},${v.toFixed(3)}),vec2(${x.toFixed(3)},${z.toFixed(3)}),best,${side ? '-1.' : '1.'});`;
+    .map((b, i) => {
+     const a = samples[i];
+     const length = a.distanceTo(b);
+     const call = `bendKerb(p,vec2(${a.x.toFixed(3)},${a.z.toFixed(3)}),vec2(${b.x.toFixed(3)},${b.z.toFixed(3)}),best,${side ? '-1.' : '1.'},${station.toFixed(3)});`;
+     station += length;
+     return call;
     })
-    .join('\n')
-  )
+    .join('\n');
+  })
   .join('\n')}
  return best;
 }
@@ -225,7 +231,7 @@ export function hillGround(
     float bendFade=smoothstep(-178.8,-175.8,bendPoint.y)*(1.-smoothstep(-146.4,-143.7,bendPoint.y));
     vec3 bend=vec3(99.,0.,0.);
     if(bendFade>0. && bendPoint.x> -141. && bendPoint.x< -123.)bend=bendEdge(bendPoint);
-    float bendAmount=bendFade*(1.-smoothstep(1.06,1.33,bend.y));
+    float bendAmount=bendFade*(1.-smoothstep(1.18,1.32,bend.y));
     if(bend.x>5.)bendAmount=0.;
     bool pavement=uShowRoads&&(id>=10.||griffon>0.||bendAmount>.04);
     if(!pavement&&!uShowTerrain)discard;
@@ -298,7 +304,7 @@ export function hillGround(
      vec2 seam=abs(fract(slab+.5)-.5);
      float mortar=1.-min(smoothstep(.024,.055+foot,seam.x),smoothstep(.026,.059+foot,seam.y));
      float tone=stoneRand(floor(slab))-.5;
-     vec3 sidewalk=vec3(.43,.397,.338)*(1.+.13*tone-.18*mortar+.075*fleck);
+     vec3 sidewalk=vec3(.415,.387,.339)*(1.+.075*tone-.13*mortar+.06*fleck);
      float curb=1.-smoothstep(.047,.091+foot,abs(bend.y));
      sidewalk=mix(sidewalk,vec3(.36,.322,.261)*(1.+.1*fleck),curb*.65);
      vec3 road=hochbergSetts(p);

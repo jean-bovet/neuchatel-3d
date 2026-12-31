@@ -474,7 +474,11 @@ export function loadBuildings(
   // them visible until the replacement has loaded.
   if (roof && survey?.meshes.roofs.vertexCount === 435) {
    const first = survey.meshes.roofs.firstVertex;
-   cafeFaces.push({firstVertex: first + 273, vertexCount: 36}, {firstVertex: first + 396, vertexCount: 6});
+   cafeFaces.push(
+    {firstVertex: first + 273, vertexCount: 72},
+    {firstVertex: first + 366, vertexCount: 18},
+    {firstVertex: first + 396, vertexCount: 6}
+   );
   }
   if (!roof && survey?.meshes.walls.vertexCount === 753)
    cafeFaces.push({firstVertex: survey.meshes.walls.firstVertex + 18, vertexCount: 3});
