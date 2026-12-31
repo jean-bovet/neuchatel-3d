@@ -89,10 +89,10 @@ export function timelines(records: BuildingRecord[], dates: number[], formed: Sa
    start = 1959;
    finish = 1960;
   } else if (key === 'A668447E' && registered === 13) {
-   // Second pavilion at Pury. Site occupancy, not the date of the surveyed fabric.
+   // Convert's documented pavilion. Later refits do not date the original structure.
    start = 1911;
    finish = 1912;
-   level = 1;
+   level = 2;
   } else if (site && registered <= 1) {
    [start, finish, level] = site;
   } else if (date === 0 && /^ID_(A6268BFB|8ADE609D)/.test(id)) {

@@ -132,14 +132,14 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Vor 1850 · Sehr unsicher',
   'Prima del 1850 · Molto incerto'
  ],
- 'Colour buildings by date evidence': [
-  'Colorer les bâtiments selon la source de datation',
-  'Gebäude nach Datierungsquelle färben',
-  'Colora gli edifici per fonte di datazione'
+ 'Dating evidence for buildings, roads and rail': [
+  'Datation des bâtiments, rues et voies ferrées',
+  'Datierung von Gebäuden, Strassen und Gleisen',
+  'Datazione di edifici, strade e binari'
  ],
- 'Documented year': ['Année attestée', 'Belegtes Jahr', 'Anno attestato'],
+ 'Documented start': ['Début attesté', 'Belegter Beginn', 'Inizio attestato'],
  'Period or map': ['Période ou carte', 'Zeitraum oder Karte', 'Periodo o mappa'],
- Inferred: ['Déduit', 'Abgeleitet', 'Dedotto'],
+ 'Estimated or undated': ['Estimé ou non daté', 'Geschätzt oder undatiert', 'Stimato o senza data'],
  'Preparing history': ['Préparation de la ville', 'Stadt wird vorbereitet', 'Preparazione della città'],
  'Aerial surveys · 1946 and 2023': [
   'Vues aériennes · 1946 et 2023',
@@ -164,6 +164,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  ],
  Aerials: ['Vues aériennes', 'Luftbilder', 'Foto aeree'],
  Maps: ['Cartes', 'Karten', 'Mappe'],
+ 'Before 1776': ['Avant 1776', 'Vor 1776', 'Prima del 1776'],
  'Building ages': ['Âge du bâti', 'Baualter', 'Età degli edifici'],
  'Port 1946': ['Port 1946', 'Hafen 1946', 'Porto 1946'],
  'Loading view': ['Chargement de la vue', 'Ansicht wird geladen', 'Caricamento della vista'],

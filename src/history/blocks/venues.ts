@@ -116,7 +116,7 @@ export function venues(
    slab(0, -10, late ? 106 : 70, 3, 0.48, stone, -1);
    if (late) {
     year = 1924;
-    slab(0, -13.5, 106, 4, 0.48, stone, -1);
+    slab(0, -12.4, 106, 1.8, 0.48, stone, -1);
    }
    return;
   }
