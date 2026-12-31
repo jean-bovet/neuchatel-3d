@@ -5,6 +5,11 @@ import {parcsMessages} from './parcsMessages';
 export const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
  ...parcsMessages,
  'Bourbaki memorial': ['Mémorial Bourbaki', 'Bourbaki-Denkmal', 'Monumento Bourbaki'],
+ 'Pierre-à-Bot boulder': [
+  'Bloc erratique de Pierre-à-Bot',
+  'Findling von Pierre-à-Bot',
+  'Masso erratico di Pierre-à-Bot'
+ ],
  'Main entrance': ['Entrée principale', 'Haupteingang', 'Ingresso principale'],
  'Starting graphics': ['Initialisation graphique', 'Grafik wird gestartet', 'Avvio della grafica'],
  'Loading and decoding city data': [
