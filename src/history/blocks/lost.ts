@@ -141,13 +141,15 @@ export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: S
     const walls = rim(3.16, 1.16, 3);
     sides(walls, floor(walls));
     color.setHex(0x364e52);
+    // End doors and long-side windows share a vertical panel.
+    function panel(u: number, v: number, du: number, dv: number, sill: number, top: number) {
+     const a = point(u - du, v - dv, sill),
+      b = point(u + du, v + dv, sill);
+     face(a, b, [b[0], base + top, b[2]], [a[0], base + top, a[2]]);
+    }
     for (const sign of [-1, 1]) {
-     const door = (v: number, y: number) => point(sign * 3.18, v, y);
-     face(door(-0.65, 0), door(0.65, 0), door(0.65, 2.59), door(-0.65, 2.59));
-     for (let k = -3; k <= 3; k++) {
-      const window = (offset: number, y: number) => point(0.87 * k + offset, sign * 1.18, y);
-      face(window(-0.36, 0.83), window(0.36, 0.83), window(0.36, 2.63), window(-0.36, 2.63));
-     }
+     panel(sign * 3.18, 0, 0, 0.65, 0, 2.59);
+     for (let k = -3; k <= 3; k++) panel(0.87 * k, sign * 1.18, 0.36, 0, 0.83, 2.63);
     }
    }
    continue;
