@@ -308,7 +308,18 @@ towards the shops. The mapped ways east of the passage,
 [1151956549](https://www.openstreetmap.org/way/1151956549), are not opened: no located photograph
 shows an arcade there.
 
-### Université · Fun’ambule surface lift
+### Université · subway and Fun’ambule surface lift
+
+For the [subway](places/universityPass.md#heights), the 31 December 2026 check used
+[swissTLM3D 2026-02](#road-and-railway-heights-december-2026) road axes at level −2
+and swissALTI3D 2021 (0.5 m tile 2561-1204, bilinear interpolation at pixel centres),
+© swisstopo. Coordinates are LV95, heights LN02 less 429 m in the viewer.
+Axes 8A66362E, 47D31961 and 862FFE15 give the descent from the Coulon portal to
+the 429.05 m corridor. E8E3768C gives the north turn at 431.25 m and 810C06B8
+the south descent. The [mapped ways](places/universityPass.md) and SWISSIMAGE
+govern the openings. Grades, the south landing, stair runs and counts, clearances,
+width changes, paving overlaps and the extension of the level floor through the
+hall are interpretations detailed in the passage notes.
 
 [OpenStreetMap way 1204640516](https://www.openstreetmap.org/way/1204640516/history/2)
 (version 2, 1 November 2026, © OpenStreetMap contributors, ODbL) gives the single storey,

@@ -31,17 +31,35 @@ function sample(points, visit) {
  }
 }
 
-test('Université keeps one level floor and soffit along all six mapped ways', () => {
- for (const id of [27350418, 85876746, 823217738, 823217739, 823217740, 823217742])
+test('Université follows the surveyed levels and clears the eye along all six covered ways', () => {
+ for (const [u, v, h] of [
+  [-1.5, 17.1, 1.37],
+  [2.76, -1.2, 1.31],
+  [9, -32.3, 2.25],
+  [9, -27.3, 2.25],
+  [0, -27.3, 0.05],
+  [0, -1.2, 0.05]
+ ]) {
+  const p = at(u, 2, v);
+  assert.ok(Math.abs(universityFloor(p.x, p.y, p.z) - h) < 0.01);
+ }
+ assert.equal(universityFloor(689.6, 1.85, -415), 0.05);
+ for (const id of [27350418, 85876746, 823217738, 823217739, 823217740, 823217742]) {
+  let previous;
   sample(way(id), (x, z) => {
-   assert.equal(universityFloor(x, 3.35, z), 1.55, [id, x, z].join());
-   const eye = new Vector3(x, 3.35, z);
+   const h = universityFloor(x, 2, z);
+   const where = [id, x, z, h].join();
+   assert.ok(Number.isFinite(h), where);
+   if (previous !== undefined) assert.ok(Math.abs(previous - h) < 0.14, where);
+   previous = h;
+   const eye = new Vector3(x, h + 1.8, z);
    const down = new Raycaster(eye, new Vector3(0, -1, 0)).intersectObject(mesh)[0],
     up = new Raycaster(eye, new Vector3(0, 1, 0)).intersectObject(mesh)[0];
-   assert.ok(Math.abs(down.distance - 1.8) < 0.002, [id, x, z].join());
-   // Lamps hang 3 cm below the soffit and the hall is 60 cm higher.
-   assert.ok(up.distance > 0.76 && up.distance < 1.401, [id, x, z, up.distance].join());
+   // The smooth camera line lies within one riser of the stepped return.
+   assert.ok(down && Math.abs(down.distance - 1.8) < (id === 85876746 ? 0.18 : 0.002), where);
+   assert.ok(up && up.distance > (id === 85876746 ? 0.76 : 1.26) && up.distance < 1.401, where);
   });
+ }
 });
 
 test('The ramp and both stairs meet the corridor without a step in the camera floor', () => {
@@ -61,14 +79,14 @@ test('The ramp and both stairs meet the corridor without a step in the camera fl
   // The mapped south stair leaves its surveyed well just below the head.
   assert.ok(Math.abs(high - top) < 0.1, [id, high].join());
  }
- // Under each lintel the walking camera continues at corridor level.
- for (const [u, v] of [
-  [-1.5, 17.5],
-  [3, -1.2],
-  [6.5, -32.3]
+ // The two upper flights reach different landings.
+ for (const [u, v, h] of [
+  [-1.5, 17.5, 1.396],
+  [3, -1.2, 1.31],
+  [6.5, -32.3, 2.25]
  ]) {
   const p = at(u, 3.35, v);
-  assert.ok(universityFloor(p.x, p.y, p.z) < 1.6);
+  assert.ok(Math.abs(universityFloor(p.x, p.y, p.z) - h) < 0.002);
  }
 });
 
@@ -79,26 +97,26 @@ test('Cameras and vehicles above the covered parts stay on the surface', () => {
   });
  // The corridor passes below the upper steps of the north stair.
  const p = at(1, 0, -32.3);
- assert.equal(universityFloor(p.x, 3.35, p.z), 1.55);
+ assert.equal(universityFloor(p.x, 1.85, p.z), 0.05);
  assert.ok(universityFloor(p.x, 7, p.z) > 4.6);
 });
 
 test('Every branch is open to the corridor and closed to the ground around it', () => {
  for (const [a, b] of [
-  [at(0, 3.35, -1.2), at(3.5, 3.35, -1.2)],
-  [at(0, 3.35, -27.3), at(9, 3.35, -27.3)],
-  [at(9, 3.35, -27.3), at(9, 3.35, -32.3)],
-  [at(9, 3.35, -32.3), at(6, 3.35, -32.3)],
-  [at(-1.5, 3.35, 10), at(-1.5, 3.35, 20)],
-  [at(-0.5, 3.35, -45), new Vector3(691.28, 3.35, -408.25)],
-  [new Vector3(691.28, 3.35, -408.25), new Vector3(689.6, 3.35, -425)]
+  [at(0, 1.85, -1.2), at(3.5, 3.11, -1.2)],
+  [at(0, 1.85, -27.3), at(9, 4.05, -27.3)],
+  [at(9, 4.05, -27.3), at(9, 4.05, -32.3)],
+  [at(9, 4.05, -32.3), at(6, 4.05, -32.3)],
+  [at(-1.5, 2.6, 10), at(-1.5, 3.36, 20)],
+  [at(-0.5, 1.85, -45), new Vector3(691.28, 1.85, -408.25)],
+  [new Vector3(691.28, 1.85, -408.25), new Vector3(689.6, 1.85, -425)]
  ])
   assert.equal(new Raycaster(a, b.clone().sub(a).normalize(), 0, a.distanceTo(b)).intersectObject(mesh).length, 0);
  for (const [a, b] of [
-  [at(0, 3.35, -10), at(5, 3.35, -10)],
-  [at(0, 3.35, -10), at(-5, 3.35, -10)],
-  [at(9, 3.35, -30), at(13, 3.35, -30)],
-  [new Vector3(689.6, 3.35, -425), new Vector3(689.6, 3.35, -431)]
+  [at(0, 1.85, -10), at(5, 1.85, -10)],
+  [at(0, 1.85, -10), at(-5, 1.85, -10)],
+  [at(9, 4.05, -30), at(13, 4.05, -30)],
+  [new Vector3(689.6, 1.85, -425), new Vector3(689.6, 1.85, -431)]
  ])
   assert.equal(new Raycaster(a, b.clone().sub(a).normalize(), 0, a.distanceTo(b)).intersectObject(mesh).length, 1);
 });
@@ -134,10 +152,10 @@ test('Openings, exposed faces and replaced paths match the cuts', () => {
  }
  for (const quad of faces)
   for (const [x, y, z] of quad.slice(0, 4)) {
-   assert.ok(y > 1.549 && y < 6.7, [x, y, z].join());
+   assert.ok(y > 1.309 && y < 6.7, [x, y, z].join());
    assert.ok(universityOpen(x, z, 2), [x, y, z].join());
   }
- assert.ok(faces.length > 250 && faces.length < 420, String(faces.length));
+ assert.equal(faces.length, 248);
  assert.deepEqual(
   roads.filter(r => universityPath(r.id)).map(r => r.id),
   [85876747, 823217741, 865754566]
