@@ -39,7 +39,8 @@ import {short, shots} from './film-shots.mjs';
 // spread over the route, to choose the head start before recording.
 //
 // --film bird-spring records one season of the film in film-shots.mjs as its
-// own clip, so several can be recorded at once, each with its own --port.
+// own clip. Several can be recorded at once: each takes a free port, or the
+// one given with --port, and stops if that one is busy.
 // join-film.mjs then dissolves the clips into one video.
 //
 // Video needs ffmpeg on the PATH (or its path in FFMPEG). Write videos outside
@@ -75,7 +76,8 @@ const fps = +option('fps', 30),
 const along = u => (shot?.part ? (shot.part[0] + u * seconds) / shot.part[1] : u);
 const weather = option('weather', shot?.weather ?? 'clear');
 const date = option('date', shot?.date ?? '2026-09-24'),
- port = +option('port', 4187);
+ // 0 lets the system pick a free port.
+ port = +option('port', 0);
 // Twice the pixels in each direction, reduced on capture, for clean edges.
 const oversample = watch ? 1 : +option('oversample', 2);
 // A still may show one of the viewer's own places instead of the flight.
@@ -150,7 +152,7 @@ try {
  });
  // The city opens moving, and then never comes to rest.
  await page.addInitScript(() => localStorage.setItem('city-live', 'off'));
- await page.goto(`http://127.0.0.1:${port}/`);
+ await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`);
  const rest = () =>
   page.waitForFunction(
    () => window.neuchatel?.ready && document.querySelector('#status').textContent.includes('At rest'),
