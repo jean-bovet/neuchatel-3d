@@ -115,8 +115,7 @@ export function hotelJunction(c: CanvasRenderingContext2D) {
  line('M194 -109L201 -91L206 -74', 0.29, kerb);
  line('M185 -166L188 -158L196 -137', 2.75, '#777879');
  line('M185 -166L188 -158L196 -137', 0.14, white, [0.4, 0.57]);
- // SWISSIMAGE shows two lanes: dashes between them, and a solid line on
- // the parking side, which is one of the sharp lines of centreJunctions.ts.
+ // The solid parking-side line is in centreJunctions.ts.
  for (const n of [1.6, -1.6]) {
   c.save();
   c.translate(n, -0.36 * n);

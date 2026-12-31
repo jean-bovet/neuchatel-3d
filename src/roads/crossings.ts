@@ -30,7 +30,7 @@ function lookup() {
   data.set([next, next + bars.length, next + bars.length + lines.length], 4 * i);
   // Half-vectors are shorter than 6 m. Pack bar count and gap in
   // decimetres in the two components without changing the CPU ramp.
-  // A measured depth rides above the count, in steps of 10 cm.
+  // A measured depth sits above the count.
   for (const [x, z, u, v, count = 0, gap = 0, depth = 0] of bars)
    data.set([x, z, u + 16 * (count + 32 * Math.round(10 * depth)), v + 160 * gap], 4 * next++);
   for (const mark of lines) data.set(mark, 4 * next++);

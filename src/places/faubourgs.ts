@@ -81,8 +81,7 @@ export function hopital(k: Kit) {
  // (hotelrue-place.ts) carries both. Start past the crossing, at the
  // level of the junction, and rise to the raised carriageway before the
  // footways begin. The 4 cm lift and the length of the rise are estimates.
- // Three lengths, from the grey of the junction sheet to the grey of
- // the Faubourg, so that no edge shows where the strip starts.
+ // From the junction's grey to the Faubourg's: no edge at the start.
  const dx = axis[0][0] - mouth[0],
   dz = axis[0][1] - mouth[1],
   across = 5.32 / Math.hypot(dx, dz);

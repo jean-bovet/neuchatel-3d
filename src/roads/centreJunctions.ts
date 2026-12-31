@@ -37,11 +37,8 @@ export const centreLines = [
  [-47.9, 77.7, -45.9, 83.2, 0.17],
  [-48.8, 82.1, -45.9, 83.2, 0.17],
  [-47.9, 77.7, -48.8, 82.1, 0.17],
- // Rue de l'Hôtel-de-Ville, south arm. The solid line between the
- // northbound lane and the parking bays, the bar closing the first bay
- // and the northern word of the lane, BUS (author's photographs, 2017).
- // Letter size and stroke are estimates. The two words south of it are
- // not legible on the image and are not drawn.
+ // Rue de l'Hôtel-de-Ville, south arm: parking-side line, bay bar and
+ // BUS (letter size estimated). See docs/sources.md.
  [183, -161.6, 192.25, -135, 0.2],
  [192.25, -135, 202.25, -108, 0.2],
  [202.25, -108, 206.5, -100, 0.2],
