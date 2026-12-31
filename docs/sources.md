@@ -132,9 +132,23 @@ between [268434655](https://www.openstreetmap.org/way/268434655) and
 The [swisstopo profile](https://api3.geo.admin.ch/rest/services/profile.json?geom=%7B%22type%22%3A%22LineString%22%2C%22coordinates%22%3A%5B%5B2559624%2C1204707%5D%2C%5B2559627.53%2C1204696.55%5D%2C%5B2559628.98%2C1204696.31%5D%2C%5B2559644.24%2C1204700.25%5D%2C%5B2559647.13%2C1204701.07%5D%2C%5B2559651%2C1204716%5D%5D%7D&sr=2056&nb_points=48)
 gives 520.8 m west, 523.4–524.0 m over the crossing and 519.1 m east (LN02).
 The floor drops from 520.05 to 519.10 m to fit under the viewer’s smoothed road.
-No ground-level photograph confirmed either end. The 1.66 m wide rectangular opening,
+No ground-level photograph confirmed the western end or the floor. The 1.66 m wide rectangular opening,
 2.6 m headroom, walls, slight adjustment to the western bend and continuous slopes
 on the two mapped paths are estimates. The eastern descent rejoins the coarser wooded terrain.
+
+The author's own photographs of July 2022, kept outside the project, show the east side. The slip road
+[39752834](https://www.openstreetmap.org/way/39752834) stands on a concrete deck with an open edge.
+Leaning ribs carry the edge from a low wall at the back of a shaded recess, the path passes through a gap
+in that wall, and grass lies in front. The viewer's ground instead falls from the road in one smooth bank.
+Along 22 m of the edge the bank is now cut back for 6 m, without changing the terrain data: the ground is
+left out there and the passage draws the edge, the recess, five ribs and a lowered bank at 519.0 m that
+falls to the old ground at its outer side. The tunnel lining stops at the back wall, 2.6 m inside the edge,
+and the walking floor is unchanged. Measured or mapped: the east end of the crossing, the direction of
+the slip road between its nodes 33 and 35, and the 519.1 m ground of the profile above. Estimates: a
+straight edge through the mapped east end of the crossing, 3.5 m from the road axis; the 22 m shown of a
+longer deck; the 1.25 m face; the 2.6 m recess; the 1 m wall; ribs 0.4 m wide about every 4.4 m; and the
+earth faces that close the cut at both ends. The path is kept level where it leaves the lowered bank.
+Colours are plain concrete, without the graffiti. A survey of the deck would replace these.
 
 ### Rue des Usines under the Moulin de la Voûte
 
