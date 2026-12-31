@@ -49,7 +49,9 @@ export function along(line: XY[], x: number) {
   [c, d] = line[i];
  return b + ((d - b) * (x - a)) / (c - a);
 }
-const top = (x: number) => 2.42 + 0.72 * T.MathUtils.smoothstep(x, -155, -117);
+// swissALTI3D 2021 (2 m) puts the promenade at 431.0 m LN02 west of x = −150,
+// rising to 431.7 m at −119. Stay 15 to 20 cm above it to clear the ground grid.
+const top = (x: number) => 2.2 + 0.75 * T.MathUtils.smoothstep(x, -148, -112);
 const wall = (x: number) => along(path, x) - 5.38;
 
 // The four-metre raster smooths two terraces into a slope. Cut the lower
@@ -97,7 +99,7 @@ function bay(k: Kit) {
   [-375, 148, -371, 148, -365, 148]
  ];
  const rows = sections.map(([x, z, a, b, c, d], i) => {
-  const h = i === sections.length - 1 ? 1.95 : i === 0 ? 2.46 : i === 1 ? 2.34 : 2.25;
+  const h = i === sections.length - 1 ? 1.95 : 2.25;
   const point = (t: number, y: number) => [x + (a - x) * t, y, z + (b - z) * t];
   const shelf = i >= 5 && i <= 11;
   const t = shelf ? 0.29 : 0.7;

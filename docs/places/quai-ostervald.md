@@ -17,7 +17,7 @@ The [City of Neuchâtel](https://www.neuchatelville.ch/sortir-et-decouvrir/le-la
 
 ## Across the bay at Quai Eugène-Borel
 
-The western bend of [way 36771201](https://www.openstreetmap.org/way/36771201) and the lake outline come from the bundled map (© OpenStreetMap contributors, ODbL). Local x −338 to −377, z 66 to 145. The 2021 swissALTI3D 0.5 m tile 2560-1204 (© swisstopo, LV95/LN02) puts the lower promenade near 431.1 m and the gravel shelf near 429.8 m at z 104–116. The drawn path sits about 15 cm above the survey to clear the four-metre ground grid. The author's own photographs show the curved bank and gravel. The kerb, individual rocks and the underwater runout are estimates. The water mask and the upper quay are unchanged.
+The western bend of [way 36771201](https://www.openstreetmap.org/way/36771201) and the lake outline come from the bundled map (© OpenStreetMap contributors, ODbL). Local x −338 to −377, z 66 to 145. The 2021 swissALTI3D 0.5 m tile 2560-1204 (© swisstopo, LV95/LN02) puts the lower promenade near 431.1 m and the gravel shelf near 429.8 m at z 104–116. The drawn path sits about 15 cm above the survey to clear the four-metre ground grid. East of the bay, the 2021 swissALTI3D 2 m grid along the same way reads 431.0 m from x = −326 to −150 and rises to 431.7 m at x = −119; since 31 December 2026 the straight promenade follows it with the same 15 to 20 cm clearance (it was drawn 0.4 to 0.55 m above). The author's own photographs show the curved bank and gravel. The kerb, individual rocks and the underwater runout are estimates. The water mask and the upper quay are unchanged.
 
 ## Esplanade du Mont-Blanc
 
