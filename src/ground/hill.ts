@@ -136,6 +136,12 @@ function construction(data: Hill, fitted: Map<number, StairSection[]>, lanterns:
  for (const curb of data.curbs) {
   const path = route(curb);
   const lift = (p: THREE.Vector3) => {
+   // Continuous paving and a flush dressed kerb are drawn by hillGround.
+   if (p.x > -140 && p.x < -123 && p.z > -176.5 && p.z < -145.2)
+    return (
+     0.105 *
+     Math.max(1 - THREE.MathUtils.smoothstep(p.z, -176.5, -174.8), THREE.MathUtils.smoothstep(p.z, -146.8, -145.2))
+    );
    // Taper the Chateau kerbs into the shared paving at the fountain.
    if (p.x > -95 && p.x < -77.7 && p.z > -148 && p.z < -137.5)
     return 0.105 * (1 - THREE.MathUtils.smoothstep(p.x, -92.5, -87));

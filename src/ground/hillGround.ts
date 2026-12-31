@@ -52,6 +52,61 @@ float griffonEdge(vec2 p){
 }
 `;
 
+// Opposing kerb lines at the Collégiale bend, simplified from the hill
+// survey. Continue the lawn-side line past the top of the Château stairs.
+const bendKerbs = [
+ [
+  [-139.0, -173.8],
+  [-135.5, -167.72],
+  [-132.48, -162.55],
+  [-131.46, -160.12],
+  [-130.99, -159.0],
+  [-131.11, -156.25],
+  [-131.16, -154.79],
+  [-132.64, -151.03],
+  [-135.2, -147.51],
+  [-138.5, -145.28]
+ ],
+ [
+  [-137.0, -179.02],
+  [-133.5, -172.96],
+  [-129.0, -165.25],
+  [-127.0, -160.74],
+  [-126.65, -159.3],
+  [-126.68, -157.0],
+  [-126.75, -154.54],
+  [-127.0, -153.45],
+  [-128.58, -149.52],
+  [-129.55, -147.87],
+  [-132.43, -144.12],
+  [-136.0, -141.75]
+ ]
+];
+const bendShader = `
+void bendKerb(vec2 p,vec2 a,vec2 b,inout vec3 best,float side) {
+ vec2 d=b-a;
+ vec2 axis=normalize(d);
+ vec2 at=p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.);
+ float distanceToKerb=length(at);
+ if(distanceToKerb<best.x)best=vec3(distanceToKerb,dot(at,vec2(-axis.y,axis.x))*side,dot(p,axis));
+}
+vec3 bendEdge(vec2 p){
+ vec3 best=vec3(99.,0.,0.);
+ ${bendKerbs
+  .map((line, side) =>
+   line
+    .slice(1)
+    .map(([x, z], i) => {
+     const [u, v] = line[i];
+     return `bendKerb(p,vec2(${u.toFixed(3)},${v.toFixed(3)}),vec2(${x.toFixed(3)},${z.toFixed(3)}),best,${side ? '-1.' : '1.'});`;
+    })
+    .join('\n')
+  )
+  .join('\n')}
+ return best;
+}
+`;
+
 // Material IDs are stored in a lossless, south-up mask.
 // The relief and paving share vertices so that no ribbons float at junctions.
 export function hillGround(
@@ -136,7 +191,7 @@ export function hillGround(
  paving.generateMipmaps = false;
  paving.magFilter = paving.minFilter = THREE.NearestFilter;
  const ground = new THREE.MeshStandardMaterial({map: paving, roughness: 1});
- ground.userData.seasonGrass = '(pavement&&id<24.&&griffon<-.18?1.:0.)';
+ ground.userData.seasonGrass = '(pavement&&id<24.&&griffon<-.18&&bendAmount<.05?1.:0.)';
  ground.userData.seasonGrassMask = '1.-corner';
  const showRoads = {value: true},
   showTerrain = {value: true};
@@ -151,6 +206,7 @@ export function hillGround(
    groundCover +
    hochbergFanSetts +
    griffonFinish +
+   bendShader +
    s.fragmentShader
     .replace(
      '#include <common>',
@@ -165,7 +221,13 @@ export function hillGround(
      `
     float id=texture2D(map,vMapUv).r*255.;
     float griffon=griffonEdge(vHill.xz);
-    bool pavement=uShowRoads&&(id>=10.||griffon>0.);
+    vec2 bendPoint=vHill.xz;
+    float bendFade=smoothstep(-178.8,-175.8,bendPoint.y)*(1.-smoothstep(-146.4,-143.7,bendPoint.y));
+    vec3 bend=vec3(99.,0.,0.);
+    if(bendFade>0. && bendPoint.x> -141. && bendPoint.x< -123.)bend=bendEdge(bendPoint);
+    float bendAmount=bendFade*(1.-smoothstep(1.06,1.33,bend.y));
+    if(bend.x>5.)bendAmount=0.;
+    bool pavement=uShowRoads&&(id>=10.||griffon>0.||bendAmount>.04);
     if(!pavement&&!uShowTerrain)discard;
     vec2 p=vHill.xz;
     vec3 photo=texture2D(uPhoto,vec2((p.x+3000.)/6000.,1.-(p.y+2500.)/5000.)).rgb;
@@ -229,7 +291,20 @@ export function hillGround(
       diffuseColor.rgb=mix(vec3(.155,.139,.115),vec3(.048,.041,.036),opening);
      }
     }
-    if(pavement&&id<24.&&griffon<-.18){
+    if(uShowRoads&&bendAmount>.001){
+     float foot=length(fwidth(vHill.xz));
+     vec2 slab=vec2(bend.z,bend.y)/vec2(.61,.355);
+     slab.x+=.5*floor(slab.y);
+     vec2 seam=abs(fract(slab+.5)-.5);
+     float mortar=1.-min(smoothstep(.024,.055+foot,seam.x),smoothstep(.026,.059+foot,seam.y));
+     float tone=stoneRand(floor(slab))-.5;
+     vec3 sidewalk=vec3(.43,.397,.338)*(1.+.13*tone-.18*mortar+.075*fleck);
+     float curb=1.-smoothstep(.047,.091+foot,abs(bend.y));
+     sidewalk=mix(sidewalk,vec3(.36,.322,.261)*(1.+.1*fleck),curb*.65);
+     vec3 road=hochbergSetts(p);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(road,sidewalk,smoothstep(-.035,.048+foot,bend.y)),bendAmount);
+    }
+    if(pavement&&id<24.&&griffon<-.18&&bendAmount<.05){
      // Keep mown strips and grass flecks inside the surveyed lawn mask.
      float growth=.5+.27*sin(p.x*.72)*sin(p.y*1.25)+.18*sin(p.y*.64+p.x*.32);
      vec3 lawn=mix(vec3(.067,.132,.038),vec3(.162,.208,.054),growth);

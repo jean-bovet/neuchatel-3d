@@ -8,18 +8,18 @@ function textile(taut: boolean) {
  const canvas = document.createElement('canvas');
  canvas.width = canvas.height = 256;
  const c = canvas.getContext('2d')!;
- c.fillStyle = '#c22625';
+ c.fillStyle = taut ? '#c82420' : '#c22625';
  c.fillRect(0, 0, 256, 256);
- c.fillStyle = '#fff8ed';
+ c.fillStyle = taut ? '#fffdf7' : '#fff8ed';
  c.fillRect(48, 104, 160, 48);
  c.fillRect(104, 48, 48, 160);
- c.strokeStyle = 'rgba(255,240,201,.4)';
+ c.strokeStyle = taut ? 'rgba(90,10,8,.20)' : 'rgba(255,240,201,.4)';
  c.lineWidth = 2;
  c.strokeRect(4, 4, 248, 248);
  const map = new T.CanvasTexture(canvas);
  map.colorSpace = T.SRGBColorSpace;
  map.anisotropy = 4;
- const mat = new T.MeshStandardMaterial({map, roughness: 0.87, side: T.DoubleSide});
+ const mat = new T.MeshStandardMaterial({map, roughness: taut ? 0.66 : 0.87, side: T.DoubleSide});
  mat.onBeforeCompile = s => {
   s.uniforms.uTime = fountainTime;
   s.uniforms.uWind = breeze;
@@ -30,10 +30,10 @@ function textile(taut: boolean) {
     float u=p.x,v=p.y;
     float t=uTime*3.45+modelMatrix[3].x*.64+modelMatrix[3].z*.31;
     float gust=.82+.18*sin(t*.54+u*.7);
-    float phase=u*8.8-t+v*.76;
+    float phase=u*8.8-t+v*${taut ? '2.3' : '.76'};
     float flutter=sin(phase)+.29*sin(u*15.-t*1.29-v*1.55);
-    float lift=${taut ? '.024' : '.065'}*u*sin(phase-.72);
-    return vec3(u*(.91+.025*cos(phase))${taut ? '-.252*v' : ''},${taut ? '.968*v-.018*u*u' : 'v-.18*u*u/uWind'}+lift,
+    float lift=${taut ? '.07' : '.065'}*u*sin(phase-.72);
+    return vec3(u*(.91+.025*cos(phase))${taut ? '-.135*v+.052*u*u*sin(phase)' : ''}, ${taut ? 'v-.055*u*u' : 'v-.18*u*u/uWind'}+lift,
                 u*(.18*sin(t*.44)+.109*flutter*gust*sqrt(uWind)));
    }
   ` +

@@ -381,8 +381,9 @@ function furniture(k: Kit) {
     });
    }
   });
- parasol(k, -127.02, -147.36, 1.49);
- parasol(k, -125.88, -152.05, 1.12);
+ const canopyRadius = 1.49;
+ parasol(k, -127.02, -147.36, canopyRadius);
+ parasol(k, -125.38, -151.79, canopyRadius);
  closedParasol(k, -124.32, -150.35);
  const lawnParasolX = -122.42,
   lawnParasolZ = -173.18;

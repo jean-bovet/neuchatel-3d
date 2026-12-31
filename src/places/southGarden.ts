@@ -20,18 +20,34 @@ export function southGarden(k: Kit) {
    k.post([x, 54.71, -0.066], 0.076, 0.024, 0.52, iron, 6);
   }
   k.bar([0.221, 39.75, 0.335], [0.221, 51.77, 0.335], 0.076, iron);
-  // Both ends of the hoist sleeve follow the canted pole and its lower stay.
-  const hinge: [number, number, number] = [5.97, 45.62, 0.18];
-  const hoist: [number, number, number] = [6.14, 46.21, 1.6];
-  const rise = new T.Vector3(-0.24287, 0.968, -0.06722);
-  const top = new T.Vector3(...hoist).addScaledVector(rise, 0.81);
-  const foot = new T.Vector3(...hoist).addScaledVector(rise, -0.81);
-  k.box(hinge, [0.19, 0.34, 0.39], iron);
-  k.bar(hinge, top.toArray(), 0.041, iron);
-  k.bar([hinge[0], hinge[1] - 0.1, hinge[2]], foot.toArray(), 0.024, iron);
-  k.bar(foot.toArray(), top.toArray(), 0.03, iron);
-  k.add(new T.SphereGeometry(0.057, 10, 8), top.toArray(), 0xc29b4e);
-  k.attach(banner(1.42, 1.42, true), hoist, -0.27);
+  const mount = new T.Vector3(5.99, 45.22, 0.18);
+  const hoist = new T.Vector3(6.18, 46.16, 1.46);
+  const yaw = -0.19;
+  const rise = new T.Vector3(-0.135 * Math.cos(yaw), 1, 0.135 * Math.sin(yaw));
+  const rope = hoist.clone().add(new T.Vector3(-0.074, 0, 0));
+  const top = rope.clone().addScaledVector(rise, 0.83);
+  const foot = rope.clone().addScaledVector(rise, -1.11);
+  const silver = 0xc0c6c6;
+  k.box(mount.toArray(), [0.16, 0.24, 0.12], 0x777e7b);
+  k.bar(mount.toArray(), foot.toArray(), 0.027, silver);
+  k.bar(foot.toArray(), top.toArray(), 0.032, silver);
+  k.add(new T.SphereGeometry(0.052, 12, 8), top.toArray(), 0xd4d8d5);
+  const ropeTop = hoist.clone().addScaledVector(rise, 0.75);
+  const ropeFoot = hoist.clone().addScaledVector(rise, -1.03);
+  k.bar(ropeFoot.toArray(), ropeTop.toArray(), 0.008, 0xe1ddd0);
+  for (const y of [0.7, -0.7]) {
+   const clip = hoist.clone().addScaledVector(rise, y);
+   k.bar(
+    clip
+     .clone()
+     .add(new T.Vector3(-0.062, 0, 0))
+     .toArray(),
+    clip.toArray(),
+    0.012,
+    silver
+   );
+  }
+  k.attach(banner(1.49, 1.42, true), hoist.toArray(), yaw);
  });
  front(k, [-115.4, -169.6], [-118.1, -176.3], L => {
   // Leave the lower window open between the four runs of stone cladding.

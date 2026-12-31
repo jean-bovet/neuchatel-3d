@@ -3778,7 +3778,11 @@ elevation model. The taller, denser shrubs along it are illustrative. The lower 
 retains its shrub bed, and
 the landing verge is grass up to the mapped paving. The upper lawn has ivory parasols, masonry fence piers, and a grass-jointed
 landing. The stairhead meets the surveyed sidewalk. The granite café sill is shaded
-in the deck surface so it stays flush with the cobbles. The reference photographs stay outside the site and source
+in the deck surface so it stays flush with the cobbles. The neighbouring
+sidewalk bands follow simplified survey kerb lines and share a 1.07 m
+nominal width through the bend. Setts, slab joints, and the stairhead
+transition are illustrative. The Swiss flag takes its cloth, pale metal
+pole, and visible halyard from the supplied reference photograph. The reference photographs stay outside the site and source
 download.
 
 ## Pedestrians
