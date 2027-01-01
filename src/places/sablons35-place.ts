@@ -1,4 +1,4 @@
-import {CylinderGeometry, ExtrudeGeometry, Shape, Vector2} from 'three';
+import {CylinderGeometry, ExtrudeGeometry, PlaneGeometry, Shape, Vector2} from 'three';
 import {front} from './shared/craft';
 import {type Kit, type Place, type XY, glass} from './shared/kit';
 
@@ -83,6 +83,9 @@ const podium = 3;
 function draw(k: Kit, lite = false) {
  // One unit half-round, open at the back, bulging towards the street.
  const round = new CylinderGeometry(1, 1, 1, 12, 1, true, -Math.PI / 2, Math.PI),
+  // Flat pieces seen from one side only.
+  pane = new PlaneGeometry(),
+  flatPane = new PlaneGeometry().rotateX(-Math.PI / 2),
   disc = new CylinderGeometry(1, 1, 1, 12, 1, false, -Math.PI / 2, Math.PI);
  // Plan of one balcony: flush at its west end, swelling to a rounded east end.
  const plan = new Shape();
@@ -99,7 +102,9 @@ function draw(k: Kit, lite = false) {
   ].map(([x, y]) => new Vector2(x, y))
  );
  plan.lineTo(6.6, 1.4);
- const tray = new ExtrudeGeometry(plan, {depth: 1, bevelEnabled: false, curveSegments: 10}).rotateX(-Math.PI / 2);
+ const tray = new ExtrudeGeometry(plan, {depth: 1, bevelEnabled: false, curveSegments: lite ? 1 : 2}).rotateX(
+  -Math.PI / 2
+ );
 
  const ground = (x: number, z: number) =>
   k.height(west[0] + along[0] * x + out[0] * z, west[1] + along[1] * x + out[1] * z);
@@ -110,7 +115,7 @@ function draw(k: Kit, lite = false) {
   k.box([mid, (foot + top) / 2, z + 0.03], [len, top - foot, 0.1], panel);
   if (lite) return;
   k.fine(d => {
-   for (let n = 2; floor(n) < top - 0.5; n++) d.box([mid, floor(n), z + 0.09], [len, 0.04, 0.02], joint);
+   for (let n = 2; floor(n) < top - 0.5; n++) d.add(pane, [mid, floor(n), z + 0.09], joint, 'solid', [len, 0.04, 1]);
    for (const x of [x0 + 0.02, x1 - 0.02])
     d.box([x, (floor(1) + top) / 2, z + 0.09], [0.04, top - floor(1), 0.02], joint);
   });
@@ -124,12 +129,12 @@ function draw(k: Kit, lite = false) {
     drawn = k.random();
    // Roller blinds: up, half way or down.
    const drop = drawn > 0.72 ? 1.5 : drawn > 0.45 ? 0.7 : 0.16;
-   k.box([x, y, z + 0.06], [1.72, 1.72, 0.08], white);
-   k.box([x, y, z + 0.1], [1.5, 1.5, 0.04], glass, lit ? 'pane' : 'glass');
-   k.box([x, y + 0.75 - drop / 2, z + 0.13], [1.5, drop, 0.04], blind);
+   k.add(pane, [x, y, z + 0.1], white, 'solid', [1.72, 1.72, 1]);
+   k.add(pane, [x, y, z + 0.13], glass, lit ? 'pane' : 'glass', [1.5, 1.5, 1]);
+   k.add(pane, [x, y + 0.75 - drop / 2, z + 0.16], blind, 'solid', [1.5, drop, 1]);
    if (!lite)
     k.fine(d => {
-     d.box([x, y, z + 0.125], [0.05, 1.5, 0.03], white);
+     d.add(pane, [x, y, z + 0.15], white, 'solid', [0.05, 1.5, 1]);
      d.box([x, y - 0.8, z + 0.14], [1.78, 0.06, 0.14], white);
     });
   }
@@ -147,7 +152,9 @@ function draw(k: Kit, lite = false) {
  };
  // Plans are drawn with the street at +y, then laid flat and extruded up.
  const upright = (shape: Shape) =>
-  new ExtrudeGeometry(shape, {depth: 1, bevelEnabled: false, curveSegments: 8}).rotateX(Math.PI / 2).translate(0, 1, 0);
+  new ExtrudeGeometry(shape, {depth: 1, bevelEnabled: false, curveSegments: lite ? 4 : 8})
+   .rotateX(Math.PI / 2)
+   .translate(0, 1, 0);
  const glazed = upright(bow(2, 1.25, 2)),
   band = upright(bow(2.03, 1.28, 2.03)),
   cap = upright(bow(2.5, 1.9, 2.65)),
@@ -194,12 +201,12 @@ function draw(k: Kit, lite = false) {
     [4.7, 1.1]
    ])
     d.post([x0 + x * wide, (floor(1) + eaves) / 2, z], 0.09, 0.09, eaves - floor(1), silver, 8);
-   const edge = plan.getPoints(3).slice(1, -1);
+   const edge = plan.getPoints(2).slice(1, -1);
    for (const y of [floor(6) + 0.6, floor(6) + 0.78, floor(6) + 0.96, ...[1, 2, 3, 4, 5].map(n => floor(n) + 1.2)])
     for (let i = 1; i < edge.length; i++) {
      const p = edge[i - 1],
       q = edge[i];
-     d.bar([x0 + p.x * wide, y, -p.y - 0.06], [x0 + q.x * wide, y, -q.y - 0.06], 0.025, silver, 5);
+     d.bar([x0 + p.x * wide, y, -p.y - 0.06], [x0 + q.x * wide, y, -q.y - 0.06], 0.025, silver, 4);
     }
    for (let n = 1; n <= 6; n++) d.box([mid, floor(n) + 1.25, recessStep + 0.13], [0.06, 2.15, 0.03], white);
   });
@@ -277,7 +284,8 @@ function draw(k: Kit, lite = false) {
    k.box([(x0 + x1) / 2, y + 0.24, (z0 + z1) / 2], [x1 - x0, 0.1, z1 - z0], solar);
    if (!lite)
     k.fine(d => {
-     for (let x = x0 + 1.05; x < x1 - 0.3; x += 1.05) d.box([x, y + 0.3, (z0 + z1) / 2], [0.05, 0.02, z1 - z0], silver);
+     for (let x = x0 + 1.05; x < x1 - 0.3; x += 1.05)
+      d.add(flatPane, [x, y + 0.3, (z0 + z1) / 2], silver, 'solid', [0.05, 1, z1 - z0]);
     });
   };
   flat(0.1, 6.4, -11.5, -0.1, wingTop);
