@@ -34,7 +34,7 @@ export function timeline(
  <div class="era"><button type="button" class="today">${t('Today')}</button>
  <button type="button" id="evidence" aria-pressed="false" aria-controls="evidence-key">${t('Dating evidence')}</button>
  <div id="evidence-key" hidden><span>${t('Documented start')}</span><span>${t('Period or map')}</span><span>${t('Estimated or undated')}</span></div>
- <button type="button" id="browse-history" aria-haspopup="dialog">${t('Historical sources')}</button></div></div>`;
+ <button type="button" id="browse-history" aria-haspopup="dialog">${t('Sources')}</button></div></div>`;
  controls.querySelector<HTMLButtonElement>('#browse-history')!.onclick = () => openHistory();
  const clock = historyButton(controls, opened, closed);
  function opened() {

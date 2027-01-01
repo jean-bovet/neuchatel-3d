@@ -186,6 +186,19 @@ try {
   assert.deepEqual(await pose(), initial);
   assert.equal(count, 0);
   assert.equal(await page.locator('#settings-panel #browse-history').count(), 0);
+  // The More menu opens the map of finished buildings in the same window.
+  await page.click('#more');
+  await page.click('#open-buildings');
+  const map = page.frameLocator('#city-history iframe');
+  await map.locator('.coverage canvas').waitFor();
+  assert.ok(await page.isHidden('#more-menu'));
+  assert.equal(await map.locator('h1').isVisible(), false);
+  await map.locator('canvas').press('Escape');
+  await page.waitForSelector('#city-history', {state: 'hidden'});
+  // A click outside the history panel closes it. Open it again for its Sources link.
+  assert.ok(await page.locator('#timeline').isHidden());
+  await page.click('#history-toggle');
+  await page.waitForSelector('#timeline', {state: 'visible'});
   // Today closed the phone's menu.
   await menu();
   await page.click('#timeline #browse-history');
