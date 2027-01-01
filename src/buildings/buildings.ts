@@ -5,6 +5,7 @@ import {facadeLayout, central} from './facadeLayout';
 import {chimneyStacks} from './chimneys';
 import type {CameraGround} from '../ground/cameraGround';
 import {RoofMap} from '../ground/roofMap';
+import {stripOrder, trimTerrain} from '../ground/terrainRange';
 import type {Geography} from '../data/geography';
 import {createLandmarks} from './landmarks';
 import {loadCollegialeBlend} from './collegialeBlend';
@@ -127,6 +128,9 @@ export function loadBuildings(
     end = range.firstVertex + range.vertexCount;
    base?.fill(building.bounds[1], range.firstVertex, end);
    seed.fill(ramparts.has(building.id) ? -1 : seedFor(building.id), range.firstVertex, end);
+   // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
+   // the house pattern locally, leaving the unseen elevations alone.
+   if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
    // Évole workshops and tram hall share one surveyed envelope.
    if (building.id.startsWith('ID_9519AC9B')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
    if (/^ID_(C7349254|16E933C6|F44E2F2E)/.test(building.id)) seed.fill(roof ? -6 : -3, range.firstVertex, end);
@@ -308,6 +312,33 @@ export function loadBuildings(
     for (let i = range.firstVertex; i < end; i++) if (position.getY(i) > 40) position.setY(i, 35.75);
    }
    if (!roof && building.id.startsWith('ID_1FE475')) seed.fill(-3, range.firstVertex, end);
+   // Rue du Château 12. Replace just the two illustrative dormers on the
+   // street and stair slopes. The other wings share this survey ID.
+   if (roof && building.id.startsWith('ID_1E977585')) {
+    const house = district.houses.find(h => h.id === building.id);
+    if (house) house.dormers = house.dormers.filter(([x, , , , nz]) => x < -106 || nz < 0);
+   }
+   // Faubourg de l'Hôpital 21 keeps the entire surveyed shell under its stonework and slate.
+   if (building.id.startsWith('ID_77CCEFBB')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
+   // Rue du Môle 5, Rue Pury 8 and Rue du Musée 9. Keep the surveyed
+   // roofs and replace the painted house windows with the quay façades.
+   if (!roof && /^ID_(40669F2A|C2E4C5AA|EC61BDA4)-/.test(building.id)) seed.fill(-3, range.firstVertex, end);
+   // Grand-Rue 2. Suppress painted windows only on the two street walls
+   // and their bevel. The party walls continue north or east of this box.
+   if (!roof && building.id.startsWith('ID_59E896D4')) {
+    const street = (i: number) => position.getX(i) < 54.7 && position.getZ(i) > -174;
+    for (let i = range.firstVertex; i < end; i += 3)
+     if (street(i) && street(i + 1) && street(i + 2)) seed.fill(-3, i, i + 3);
+   }
+   // Rue du Château 7 and 9. Only the two street faces lie on this line
+   // through their shared corner (including the slight bend at the west end).
+   if (!roof && /^ID_(559C58E6|BE4FEB47)/.test(building.id)) {
+    for (let i = range.firstVertex; i < end; i += 3) {
+     let j = i;
+     for (; j < i + 3; j++) if (Math.abs(position.getZ(j) + 124.983 + 0.6 * (position.getX(j) + 46.572)) > 0.09) break;
+     if (j === i + 3) seed.fill(-3, i, j);
+    }
+   }
    // Rue du Musée 1: the survey of 2023 still has the hipped roof. A glazed
    // floor stands there now, drawn in bellevue-place.ts on a flat terrace.
    if (building.id.startsWith('ID_80CD4140')) {
@@ -366,7 +397,13 @@ export function loadBuildings(
   );
   const mesh = new THREE.Mesh(city, createCityMaterial(roof, buildingNight));
   mesh.name = `city-${key}`;
-  if (!roof) mesh.userData.contactNormals = wallContact();
+  if (!roof) {
+   mesh.userData.contactNormals = wallContact();
+   // Survey walls have independent triangles in ascending vertex order.
+   // As for streets, preserve overlap order and skip off-screen strips.
+   stripOrder(city);
+   trimTerrain(mesh);
+  }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);

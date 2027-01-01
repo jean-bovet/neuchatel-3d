@@ -91,12 +91,16 @@ class CityAO extends GTAOPass {
    const reach = (250 * 0.445) / Math.tan(((this.camera as THREE.PerspectiveCamera).fov * Math.PI) / 360);
    for (const mesh of this.facadeDetails) {
     if (!mesh.visible) continue;
-    const geometry = mesh.geometry;
-    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-    if (geometry.boundingSphere!.distanceToPoint(this.camera.position) > reach) {
-     hidden.push(mesh);
-     mesh.visible = false;
+    if (mesh.userData.inReach) {
+     mesh.userData.reach = reach;
+     if (mesh.userData.inReach(this.camera, reach)) continue;
+    } else {
+     const geometry = mesh.geometry;
+     if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+     if (geometry.boundingSphere!.distanceToPoint(this.camera.position) <= reach) continue;
     }
+    hidden.push(mesh);
+    mesh.visible = false;
    }
   }
   // A Reflector must not run onBeforeRender while MeshNormalMaterial overrides
@@ -108,6 +112,7 @@ class CityAO extends GTAOPass {
   } finally {
    for (const [mesh, material] of this.customNormals) mesh.material = material;
    for (const object of hidden) object.visible = true;
+   for (const mesh of this.facadeDetails) if (mesh.userData.fronts) mesh.userData.reach = Infinity;
    hidden.length = 0;
   }
  }

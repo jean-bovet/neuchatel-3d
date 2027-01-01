@@ -204,6 +204,7 @@ The desktop archive already contains these shapes. The phone ground pack supplie
 | `far(k) {…}` | A simple version that phones show from afar. |
 | `grade(g) {…}` | Levelling the ground before anything stands on it. |
 | `limestone: true` | The limestone finish on the solid parts. |
+| `facade: true` | For static fronts on surveyed shells. Use the kit's solid, pane and glass finishes so desktop fronts and phone far versions share draws. Keep near trim in `k.fine`. Phone arrivals retain separate lifetimes. |
 | `live: true` | A landmark whose `draw` attaches its own objects. It is built at startup on every device, so avoid it. It cannot have a `far` version. |
 
 Two things still live in shared files: a new translated word in `src/app/locale.ts`, and recolouring or simplifying the surveyed shell under your detail in `src/buildings/buildings.ts`.
