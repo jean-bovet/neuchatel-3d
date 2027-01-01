@@ -3,7 +3,7 @@
 }
 .row,.view-actions{display:flex;justify-content:center;gap:9px}
 .row{flex-wrap:wrap;align-items:center}
-.controls .divider,.controls .row:last-child,.time output,#browse-places b{display:none}
+.controls .divider,.controls .row:last-child,.time output{display:none}
 #sun-toggle,#locate,#location-status,#browse-places,.controls .time{
  display:flex;align-items:center;gap:7px;padding:0 16px;min-height:46px;border-radius:25px;
  font-size:15px;pointer-events:auto;box-shadow:0 3px 12px #07161940
@@ -18,6 +18,7 @@
 #sun-toggle[aria-expanded=false]+.time{display:none}
 .time input{height:44px;margin:0;accent-color:#e3c895;width:100%;min-width:70px}
 #browse-places{background:#eed4a3;color:#192d31;font-weight:650}
+.controls #browse-places{width:46px;min-width:46px;padding:0;justify-content:center}
 #browse-places:hover{background:#ffebc5}
 #destinations{color:#f6f2e8;background:#132b2f;border:1px solid #ffffff30;border-radius:21px;width:min(854px,94vw);height:min(580px,86dvh);max-height:94dvh;padding:14px 20px 10px;box-shadow:0 20px 80px #0006}
 #destinations[open]{display:flex;flex-direction:column}
@@ -51,10 +52,9 @@
 @media(max-width:1420px){.status{display:none}}
 @media(max-height:500px){header{display:none}.settings{z-index:2;top:55px;max-height:calc(100dvh - 65px)}}
 @media(max-width:610px),(pointer:coarse) and (max-height:500px){
- header.panel p,#browse-places span{display:none}
+ header.panel p{display:none}
  #app header.panel{padding:10px 14px;border-radius:15px}
  .controls{width:366px}
- #browse-places b{display:inline;font-weight:inherit}
  .navigating :is(header,.top-actions,.controls){visibility:hidden}
  .credits{bottom:calc(7px + env(safe-area-inset-bottom))}
  #destinations{margin:auto auto 0;width:100%;max-width:100%;height:86dvh;padding:12px 10px max(9px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
