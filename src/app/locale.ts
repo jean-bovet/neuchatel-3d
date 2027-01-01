@@ -228,11 +228,6 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  'Search places': ['Rechercher un lieu', 'Orte suchen', 'Cerca luoghi'],
  '# views': ['# vues', '# Ansichten', '# viste'],
  '# view': ['# vue', '# Ansicht', '# vista'],
- 'No matches. Try a shorter name.': [
-  'Aucun résultat. Essayez un nom plus court.',
-  'Keine Treffer. Versuchen Sie einen kürzeren Namen.',
-  'Nessun risultato. Prova un nome più breve.'
- ],
  Overview: ['Vue d’ensemble', 'Übersicht', 'Panoramica'],
  'West portal': ['Portail ouest', 'Westportal', 'Portale ovest'],
  Courtyard: ['Cour', 'Innenhof', 'Cortile'],
