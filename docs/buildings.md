@@ -6,7 +6,7 @@ The survey has 3,863 buildings. Giving each its real front is done street by str
 
 - [`docs/notes/buildings.json`](notes/buildings.json) is kept by hand. It has one line for each building that is not simply "to do".
 - `npm run buildings` joins it to the survey and to the official addresses, and writes `public/data/building-status.json`.
-- `buildings.html` shows the result as a map: one colour per state. Select a roof for its address, state and issue, or choose a street. `buildings.html#Rue du Seyon` opens on that street. The viewer does not link to the page, and search engines are asked to leave it out.
+- `buildings.html` shows the result as a map: one colour per state. Select a roof for its address, state and issue, or choose a street. `buildings.html#Rue du Seyon` opens on that street. In the viewer, More → Building progress opens it over the city. Search engines are asked to leave it out.
 - `npm run progress` counts the buildings by state and by street, and lists the fronts to photograph.
 
 A line looks like this:

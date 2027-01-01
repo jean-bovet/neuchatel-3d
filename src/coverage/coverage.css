@@ -14,6 +14,8 @@ option{color:#21333b;background:#fffdf7}
 .map{position:relative;flex:1}
 .map>p{text-align:center}
 .issue{white-space:nowrap}
+.embedded :is(h1,header a){display:none}
+.embedded main{min-height:0}
 .neu-ages.coverage{--palette:#d9a58f #1d8a4e #2f6fd0 #9ccb6b #e8b021 #cfcfc6}
 @media(prefers-color-scheme:dark){
  :root{color:#f8f5e9;background:#172931}

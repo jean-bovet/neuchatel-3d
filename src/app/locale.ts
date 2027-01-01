@@ -166,6 +166,8 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  'What’s new': ['Nouveautés', 'Neuigkeiten', 'Novità'],
  Close: ['Fermer', 'Schliessen', 'Chiudi'],
  'Historical sources': ['Sources historiques', 'Historische Quellen', 'Fonti storiche'],
+ 'Building progress': ['Avancement des bâtiments', 'Stand der Gebäude', 'Avanzamento degli edifici'],
+ Sources: ['Sources', 'Quellen', 'Fonti'],
  History: ['Histoire', 'Geschichte', 'Storia'],
  'History options': ['Options historiques', 'Optionen zur Geschichte', 'Opzioni cronologia'],
  Year: ['Année', 'Jahr', 'Anno'],

@@ -13,10 +13,25 @@ const noAddress = 5;
 const tongues = Object.keys(words) as (keyof typeof words)[];
 const known = (code?: string | null) => tongues.find(tongue => tongue === code?.split('-')[0].toLowerCase());
 const asked = new URLSearchParams(location.search).get('lang');
-const lang = known(asked) ?? navigator.languages.map(known).find(Boolean) ?? 'en';
+// The viewer shows this same page in a window over the city.
+const frame = window.frameElement?.closest('dialog');
+const lang =
+ known(asked) ??
+ (frame && known(frame.ownerDocument.documentElement.lang)) ??
+ navigator.languages.map(known).find(Boolean) ??
+ 'en';
 const text = words[lang];
 document.documentElement.lang = lang;
 document.title = 'Neuchâtel 3D · ' + text.title;
+
+if (frame) {
+ document.body.classList.add('embedded');
+ addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  frame.close();
+ });
+}
 
 const main = document.createElement('main');
 main.innerHTML = `<header><div><h1>${text.title}</h1><p>${text.intro}</p></div><a href="/">${text.city}</a></header>
