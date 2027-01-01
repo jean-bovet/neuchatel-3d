@@ -296,7 +296,11 @@ try {
      return {actors, frame: neuchatel.renderer.info.render.frame};
     });
    const still = await capture();
-   assert.equal(still.actors.length, 5);
+   assert.deepEqual(
+    still.actors.map(([name]) => name).sort(),
+    ['Market walkers', 'Promenade walkers'],
+    'street vehicles load only on first Live use'
+   );
    await page.waitForTimeout(400);
    assert.equal((await capture()).frame, still.frame, 'idle renderer should sleep');
    await page.click('#more');
@@ -375,7 +379,8 @@ try {
     [optInFrame, paused]
    );
    assert.ok((await lakeTime()) > paused, 'Live activity advances the water');
-   await page.waitForFunction(() => neuchatel.layers.activity.getObjectByName('Scheduled buses'));
+   await page.waitForFunction(() => !!neuchatel.layers.activity.getObjectByName('Scheduled buses'));
+   assert.ok((await capture()).actors.some(([name]) => name === 'Bicycle pedals and legs'));
    for (const name of trafficData) {
     assert.ok(requested.has(packPath(name)), 'Live should load ' + name);
     assert.ok(!requested.has('/data/' + name), 'unexpected plain fallback for ' + name);
@@ -946,6 +951,7 @@ try {
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
   const toggle = () => document.querySelector('#live-activity').click();
   const trains = activity.getObjectByName('Passenger trains');
+  if (!activity.getObjectByName('Bus wheels')) throw Error('No detailed scheduled bus near the centre');
   const train = trains.children.find(unit => unit.visible);
   const sails = activity.getObjectByName('Distant sails');
   const tram = activity.getObjectByName('Littorail');
