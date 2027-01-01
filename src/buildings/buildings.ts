@@ -129,7 +129,8 @@ export function loadBuildings(
    base?.fill(building.bounds[1], range.firstVertex, end);
    seed.fill(ramparts.has(building.id) ? -1 : seedFor(building.id), range.firstVertex, end);
    // Rue des Sablons 30 and 32 share a brown tiled roof.
-   if (roof && /^ID_(62549294|2848463E)/.test(building.id)) seed.fill(-4, range.firstVertex, end);
+   if (roof && /^ID_(62549294|2848463E)/.test(building.id))
+    for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, 0.17, 0.099, 0.072);
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);

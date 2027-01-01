@@ -7,7 +7,7 @@ import {type Kit, type Place, type XY, glass, iron} from './shared/kit';
 const east: XY = [208.01, -589.7],
  plaster = 0xf4e6d8,
  stone = 0xc9b292,
- shutter = 0x243849,
+ shutter = 0x354e67,
  wood = 0x59382a,
  white = 0xfff8e9;
 
@@ -64,8 +64,9 @@ function draw(k: Kit, lite = false) {
   for (const [i, x] of [1.7, 4.12, 11.12, 13.43, 15.74, 22.77, 25.19].entries())
    bay(x, [[1, 3], [0, 2], [], [0], [0], [1], []][i]);
   for (const x of [7.66, 19.19]) {
-   k.box([x, 58.84, 0.17], [4.55, 14.81, 0.36], plaster);
-   for (const s of [-1, 1]) k.box([x + 2.08 * s, 58.86, 0.29], [0.39, 14.72, 0.19], stone);
+   // Stop below the hipped roof where it slopes over the projection.
+   k.box([x, 58.71, 0.17], [4.55, 14.55, 0.36], plaster);
+   for (const s of [-1, 1]) k.box([x + 2.08 * s, 58.73, 0.29], [0.39, 14.46, 0.19], stone);
    for (const y of [56.12, 59.46, 62.87]) window(x, y, 0.38, false, true);
    k.add(arch, [x, 60.66, 0.42], stone);
    k.box([x, 60.65, 0.41], [1.56, 0.1, 0.21], stone);
