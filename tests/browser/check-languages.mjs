@@ -45,6 +45,15 @@ try {
   assert.equal(await page.locator('#landmark option[value=chateau]').textContent(), 'Château');
   assert.equal(await page.innerText('#browse-places'), places);
   const links = page.locator('.project-links');
+  const timetable = page.locator('.bus-credit');
+  const processor = {
+   en: 'Bus timetable processed by Neuchâtel 3D',
+   fr: 'Horaires de bus traités par Neuchâtel 3D',
+   de: 'Busfahrplan bearbeitet von Neuchâtel 3D',
+   it: 'Orari dei bus elaborati da Neuchâtel 3D'
+  }[lang];
+  assert.equal(await timetable.innerText(), processor + ' opentransportdata.swiss');
+  assert.equal(await timetable.locator('a').getAttribute('href'), 'https://opentransportdata.swiss');
   assert.equal(await links.locator('a').last().innerText(), source);
   // The Guide link leads to the list of places, and to the page of a place once it is shown.
   const guide = links.locator('a').first();
@@ -65,6 +74,7 @@ try {
    const controls = await page.locator('.controls').boundingBox(),
     credits = await page.locator('.credits').boundingBox();
    assert.ok(controls.y + controls.height <= credits.y, lang + ' controls overlap credits');
+   assert.ok(await page.locator('.credits').evaluate(c => c.scrollWidth <= c.clientWidth), lang + ' credits clipped');
    await shot(colorScheme + '-map');
    await page.click('#more');
    // Each row of the menu keeps its icon and its words on one line.
@@ -151,6 +161,16 @@ try {
    await frame.locator('#regional').filter({hasText: 'TINITALY'}).waitFor();
    assert.equal(await frame.locator('html').getAttribute('lang'), lang);
    assert.equal(await frame.locator('.creator a').last().innerText(), source);
+   assert.equal(await frame.locator('[data-copy="bus"]').innerText(), processor);
+   assert.equal(
+    await frame.locator('[data-copy="busTerms"]').getAttribute('href'),
+    'https://opentransportdata.swiss/de/terms-of-use/'
+   );
+   assert.notEqual(
+    await frame.locator('[data-copy="busTerms"]').innerText(),
+    await frame.locator('[data-copy="terms"]').innerText()
+   );
+   assert.equal(await frame.locator('a[download]').getAttribute('href'), '/map-source.json');
    assert.ok(await frame.locator('body').evaluate(b => b.scrollWidth <= b.clientWidth));
    await shot(colorScheme + '-credits');
    await page.click('#credits-dialog button');
