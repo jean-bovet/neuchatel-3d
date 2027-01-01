@@ -30,23 +30,25 @@ const facing = (d: number, at: number[], bearing: number, up: number, more?: Par
 };
 const waypoints: Waypoint[] = [
  // Spring: high over the lake. The Château stays ahead until the old town, so
- // that the harbour passes by under a steady view.
+ // that the harbour passes by under a steady view. The speed stays the same
+ // from here to the roofs, then falls evenly until the lane. Change a place and
+ // its time together, or the bird seems to brake and hurry.
  {d: 0, at: [735, 104, 158], hour: 8.8, fov: 42, look: chateau, hold: 1},
- {d: 1.9, at: [648, 78, 122], look: chateau, hold: 1},
- {d: 2.1, at: [558, 46, 80], look: chateau, hold: 1, fov: 47},
- // Summer: low through the harbour, then over the roofs.
- {d: 1.9, at: [485, 25, 46], hour: 10, look: chateau, hold: 1, fov: 52, season: 'summer'},
- {d: 1.9, at: [420, 19, 22], look: chateau, hold: 1, caption: 'Le port'},
- {d: 2, at: [350, 27, 9], hour: 11, look: chateau, hold: 1},
+ {d: 1.93, at: [648, 82, 122], look: chateau, hold: 1},
+ {d: 2.02, at: [558, 61, 80], look: chateau, hold: 1, fov: 47, caption: 'Le port'},
+ // Summer: over the harbour, then level above the roofs.
+ {d: 1.62, at: [485, 47, 46], hour: 10, look: chateau, hold: 1, fov: 52, season: 'summer'},
+ {d: 1.39, at: [420, 39, 22], look: chateau, hold: 1},
+ {d: 1.43, at: [350, 36, 9], hour: 11, look: chateau, hold: 1},
  // Autumn: the trees of the town, then the market square and its lane.
- {d: 2.2, at: [248, 41, 10], look: chateau, hold: 1, season: 'autumn'},
- {d: 2.4, at: [128, 45, 25], look: chateau, hold: 1},
- {d: 2.1, at: [37, 37, 38], hour: 13, look: chateau, hold: 0.9},
- {d: 1.9, at: [-6, 21, 25], look: chateau, hold: 0.4},
- {d: 1.9, at: [-14, 9.9, -6], caption: 'Place des Halles'},
- {d: 1.9, at: [-9, 9, -32]},
+ {d: 2.05, at: [248, 38, 10], look: chateau, hold: 1, season: 'autumn'},
+ {d: 2.68, at: [128, 41, 25], look: chateau, hold: 1},
+ {d: 2.69, at: [37, 34, 38], hour: 13, look: chateau, hold: 0.9},
+ {d: 2.03, at: [-6, 21, 25], look: chateau, hold: 0.4},
+ {d: 2.19, at: [-14, 9.9, -6], caption: 'Place des Halles'},
+ {d: 2.16, at: [-9, 9, -32]},
  {d: 1.5, at: [-3, 9.7, -49], hour: 14},
- {d: 1.3, at: [5.2, 9.3, -62.5]},
+ {d: 1.31, at: [5.2, 9.3, -62.5]},
  {d: 1.2, at: [6.7, 8.5, -77], hour: 14.6, caption: 'Rue du Trésor'},
  {d: 1.3, at: [8, 8.6, -93]},
  {d: 1.2, at: [7.2, 9, -108]},
