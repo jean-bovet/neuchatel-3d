@@ -4,6 +4,9 @@ import {historyButton} from './historyButton';
 import './timeline.css';
 
 const present = 2023;
+const marks = [1776, 1830, 1850, 1905, 1946, 1960, 1970];
+// The phone layout has no year buttons: its slider catches on the same years.
+const phone = matchMedia('(max-width:610px),(pointer:coarse) and (max-height:500px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // A drag tracks the pointer. A jump travels through the intervening years
@@ -19,14 +22,17 @@ export function timeline(
  controls.className = 'time';
  controls.innerHTML = `<div id="history-preparing" role="status"></div>
  <div class="year-strip"><output for="year"></output>
- <input id="year" aria-label="${t('Year')}" type="range" min="1776" max="${present}" value="${present}" step="1">
- <button type="button" id="history-more" aria-label="${t('History options')}" aria-controls="history-options" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 13l7-7 7 7"/></svg></button></div>
+ <span class="slider"><input id="year" aria-label="${t('Year')}" type="range" min="1776" max="${present}" value="${present}" step="1">${marks
+  .map(y => `<i style="left:calc(8px + (100% - 16px)*${((y - 1776) / (present - 1776)).toFixed(4)})"></i>`)
+  .join('')}</span>
+ <button type="button" id="today">${t('Today')}</button>
+ <button type="button" id="history-more" aria-label="${t('History options')}" aria-controls="history-options" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg></button></div>
  <div id="history-options" hidden>
- <div class="years">${[1776, 1830, 1850, 1905, 1946, 1960, 1970].map(y => `<button type="button">${y}</button>`).join('')}</div>
+ <div class="years">${marks.map(y => `<button type="button">${y}</button>`).join('')}</div>
  <small role="status"></small>
- <button type="button" id="evidence" aria-pressed="false" aria-controls="evidence-key">${t('Dating evidence for buildings, roads and rail')}</button>
+ <div class="era"><button type="button" class="today">${t('Today')}</button>
+ <button type="button" id="evidence" aria-pressed="false" aria-controls="evidence-key" title="${t('Dating evidence for buildings, roads and rail')}">${t('Dating evidence')}</button>
  <div id="evidence-key" hidden><span>${t('Documented start')}</span><span>${t('Period or map')}</span><span>${t('Estimated or undated')}</span></div>
- <div class="era"><button type="button" id="today">${t('Today')}</button>
  <button type="button" id="browse-history" aria-haspopup="dialog">${t('Historical sources')}</button></div></div>`;
  controls.querySelector<HTMLButtonElement>('#browse-history')!.onclick = () => openHistory();
  const clock = historyButton(controls, opened, closed);
@@ -53,7 +59,7 @@ export function timeline(
  const strip = controls.querySelector<HTMLElement>('.year-strip')!;
  const output = controls.querySelector('output')!;
  const status = controls.querySelector('small')!;
- const today = controls.querySelector<HTMLButtonElement>('#today')!;
+ const todays = Array.from(controls.querySelectorAll<HTMLButtonElement>('#today,.today'));
  const evidence = controls.querySelector<HTMLButtonElement>('#evidence')!;
  const key = controls.querySelector<HTMLElement>('#evidence-key')!;
  function shade(active: boolean) {
@@ -95,7 +101,8 @@ export function timeline(
   clock.setAttribute('aria-label', modern ? t('History') : t('History') + ' · ' + estimate + ' ' + value);
   input.setAttribute('aria-valuetext', modern ? t('Today') : String(value) + ' · ' + estimate);
   evidence.disabled = modern;
-  today.disabled = modern && target === present;
+  for (const today of todays) today.disabled = modern && target === present;
+  status.className = '';
   status.textContent = pending
    ? ''
    : modern
@@ -144,6 +151,7 @@ export function timeline(
    target = present;
    labels();
    status.textContent = t('History unavailable. Try again.');
+   status.className = 'error';
    expand(true);
    return;
   }
@@ -182,11 +190,19 @@ export function timeline(
   window.addEventListener(event, () => {
    dragging = false;
   });
- input.oninput = () => void seek(+input.value);
+ input.oninput = () => {
+  const near = phone.matches ? marks.find(y => Math.abs(y - +input.value) <= 3) : undefined;
+  if (near) input.value = String(near);
+  void seek(+input.value);
+ };
  for (const button of jumps) {
   button.onclick = () => void seek(Number(button.textContent));
  }
- today.onclick = () => void seek(present);
+ for (const today of todays)
+  today.onclick = () => {
+   expand(false);
+   void seek(present);
+  };
  labels();
  return {
   seek,

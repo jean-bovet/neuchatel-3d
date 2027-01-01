@@ -19,6 +19,8 @@ type City = {
  prepared(): boolean;
  // The visitor holds the camera again, or the flight takes it.
  release(free: boolean): void;
+ // Holds the current picture on screen. The returned function lets it go.
+ freeze(): () => void;
  wake(): void;
 };
 const names: Record<string, string> = {
@@ -63,10 +65,14 @@ export function cityFlight(city: City) {
  const veil = add('div', 'flight-veil'),
   place = add('p', 'flight-place'),
   hint = add('p', 'flight-hint'),
-  bar = add('div', 'flight-bar');
+  bar = add('div', 'flight-bar'),
+  waiting = add('div', 'flight-waiting');
  // Above the other buttons.
- document.querySelector('.controls')!.prepend(bar);
- bar.hidden = true;
+ document.querySelector('.controls')!.prepend(bar, waiting);
+ bar.hidden = waiting.hidden = true;
+ waiting.setAttribute('role', 'status');
+ waiting.textContent = t('Preparing the flight');
+ let thaw: (() => void) | undefined;
  hint.textContent = matchMedia('(pointer: coarse)').matches
   ? t('Touch the city to look around')
   : t('Click the city to look around');
@@ -182,18 +188,19 @@ export function cityFlight(city: City) {
    /* The screen may dim: the flight goes on. */
   }
  }
- function take() {
+ function take(shown = true) {
   phase = 'flying';
   second = -1;
   pace = still ? 1 : 0;
   bar.hidden = true;
-  document.body.classList.add('flying');
+  if (shown) document.body.classList.add('flying');
   city.release(false);
   void keepAwake(true);
   city.wake();
  }
  function give() {
   document.body.classList.remove('flying');
+  melt();
   hint.classList.remove('on');
   veil.classList.remove('on');
   name();
@@ -208,19 +215,31 @@ export function cityFlight(city: City) {
   before = city.scene();
   still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   stop = 0;
-  veil.textContent = t('Preparing the flight');
-  void behindVeil(async mine => {
-   take();
+  // The city stays on screen as a still picture while the route is rehearsed
+  // behind it. The veil then covers only the jump to the first view.
+  const mine = ++turn;
+  thaw = city.freeze();
+  waiting.hidden = false;
+  take(false);
+  held = true;
+  void (async () => {
    if (!still) await rehearse(mine);
    if (mine !== turn) return;
-   time = still ? stops[0] : 0;
-   season(legAt(time));
-  }).then(() => {
-   veil.textContent = '';
-   if (phase !== 'flying') return;
+   await behindVeil(() => {
+    document.body.classList.add('flying');
+    melt();
+    time = still ? stops[0] : 0;
+    season(legAt(time));
+   });
+   if (!document.body.classList.contains('flying')) return;
    hint.classList.add('on');
    setTimeout(() => hint.classList.remove('on'), 5000);
-  });
+  })();
+ }
+ function melt() {
+  thaw?.();
+  thaw = undefined;
+  waiting.hidden = true;
  }
  function pause() {
   if (phase === 'flying' && !held) stopHere();
@@ -346,7 +365,7 @@ export function cityFlight(city: City) {
     mark = named.filter(m => m.time <= time).at(-1),
     next = named.find(m => m.time > time);
    // A name leaves before the next one comes.
-   const shown = mark && time - mark.time < 4.5 && !(next && next.time - time < 0.6) && !veil.classList.contains('on');
+   const shown = mark && time - mark.time < 4.5 && !(next && next.time - time < 0.6) && !veil.classList.contains('on') && !thaw;
    if (shown !== place.classList.contains('on') || (shown && !place.textContent))
     name(shown ? mark.caption : undefined);
   },

@@ -156,6 +156,8 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Datierung von Gebäuden, Strassen und Gleisen',
   'Datazione di edifici, strade e binari'
  ],
+ 'Dating evidence': ['Datation', 'Datierung', 'Datazione'],
+ About: ['À propos', 'Info', 'Info'],
  'Documented start': ['Début attesté', 'Belegter Beginn', 'Inizio attestato'],
  'Period or map': ['Période ou carte', 'Zeitraum oder Karte', 'Periodo o mappa'],
  'Estimated or undated': ['Estimé ou non daté', 'Geschätzt oder undatiert', 'Stimato o senza data'],

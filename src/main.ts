@@ -1081,6 +1081,19 @@ async function flyCity() {
     } else settledPivot.copy(controls.target);
     controls.enabled = free && !fly;
    },
+   freeze() {
+    const image = document.createElement('canvas');
+    image.width = canvas.width;
+    image.height = canvas.height;
+    const context = image.getContext('2d');
+    if (!context) return () => {};
+    pipeline.render();
+    context.drawImage(canvas, 0, 0);
+    image.className = 'era-transition';
+    image.setAttribute('aria-hidden', 'true');
+    canvas.after(image);
+    return () => image.remove();
+   },
    wake
   });
   bird.start();
