@@ -207,10 +207,10 @@ The original headsign and timetable remain unchanged.
 ## Playback and integration
 
 Call once after Live is requested, with an existing traffic network. Parent
-visibility and frame scheduling belong to the caller. Replace the earlier
-illustrative University buses and account for the fixed Place Pury vehicles
-in the scenery when integrating. The returned position list is reused on
-the next call. It includes distant vehicles for obstacle handling.
+visibility and frame scheduling belong to the caller. Scheduled vehicles
+replace the earlier University loop and the fixed buses at Place Pury.
+The returned list of nearby bus footprints and forecasts is reused on
+the next call. [Cars and cyclists](road-users.md) use it to yield.
 
 ```ts
 import {scheduledBuses} from './transn';
@@ -245,7 +245,8 @@ The lookup reads Swiss wall-clock fields directly. No host time zone or clock
 is consulted. A repeated autumn hour maps to the same schedule twice and the
 caller controls skipping the spring gap. Calendar exceptions override weekday
 flags. Prior service dates cover GTFS hours above 23, including spillover
-after the final service date. No extrapolation to other years is applied.
+after the final service date. The raw lookup does not extrapolate. The
+viewer applies the representative weekday rule above before calling it.
 
 ```ts
 import {cityJson} from '../data/cityData';
