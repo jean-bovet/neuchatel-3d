@@ -365,7 +365,8 @@ export function cityFlight(city: City) {
     mark = named.filter(m => m.time <= time).at(-1),
     next = named.find(m => m.time > time);
    // A name leaves before the next one comes.
-   const shown = mark && time - mark.time < 4.5 && !(next && next.time - time < 0.6) && !veil.classList.contains('on') && !thaw;
+   const shown =
+    mark && time - mark.time < 4.5 && !(next && next.time - time < 0.6) && !veil.classList.contains('on') && !thaw;
    if (shown !== place.classList.contains('on') || (shown && !place.textContent))
     name(shown ? mark.caption : undefined);
   },

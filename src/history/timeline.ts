@@ -191,7 +191,8 @@ export function timeline(
    dragging = false;
   });
  input.oninput = () => {
-  const near = phone.matches ? marks.find(y => Math.abs(y - +input.value) <= 3) : undefined;
+  // Only a drag catches: the arrow keys still reach every year.
+  const near = phone.matches && dragging ? marks.find(y => Math.abs(y - +input.value) <= 3) : undefined;
   if (near) input.value = String(near);
   void seek(+input.value);
  };
