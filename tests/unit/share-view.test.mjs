@@ -38,11 +38,11 @@ const good = [265, 150, 370, 15, 15, -15, 46, 15.5, '2026-06-21', 'clear'];
 const change = (index, value) => hash(good.map((part, i) => (i === index ? value : part)));
 
 test('historical links stay within the reconstruction period', () => {
- for (const year of [1775, '1776.5', 2023, 9999])
+ for (const year of [1768, '1776.5', 2023, 9999])
   assert.equal(readView('#year/' + year + '/' + hash(good).slice(1)), undefined);
  // Today uses the ordinary modern camera link.
  assert.equal(viewLink({...view, year: 2023}), viewLink(view));
- for (let year = 1776; year < 2023; year++)
+ for (let year = 1769; year < 2023; year++)
   assert.deepEqual(readView(new URL(viewLink({...view, year})).hash), {...view, year});
 });
 

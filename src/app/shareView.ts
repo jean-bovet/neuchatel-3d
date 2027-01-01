@@ -1,5 +1,6 @@
 import {findText} from './findLocale';
 import {t} from './locale';
+import {firstYear} from '../history/era';
 
 type Pose = {position: number[]; target: number[]; fov: number};
 type Snapshot = Pose & {date: string; hour: number; weather: string; year?: number};
@@ -19,7 +20,7 @@ export function readView(hash: string): Snapshot | undefined {
  const period = /^#year\/(\d{4})\/v1\//.exec(hash);
  if (period) {
   const year = Number(period[1]);
-  if (year < 1776 || year >= 2023) return;
+  if (year < firstYear || year >= 2023) return;
   const view = readView(hash.replace(period[0], '#v1/'));
   return view && {...view, year};
  }

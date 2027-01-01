@@ -4,7 +4,7 @@ import {gradeUnderpasses} from '../roads/rail';
 // this is loaded: every build of the centre ground starts with gradePlaces.
 import '../ground/centreInserts';
 import {Box3, Group, InstancedMesh, Mesh, type Object3D, type PerspectiveCamera} from 'three';
-import {Kit, limestonePlaces, type Place, type PlaceFinishes, type Maker} from './shared/kit';
+import {Kit, limestonePlaces, type Place, type PlaceFinishes} from './shared/kit';
 import {gradeStreets} from './bellevaux';
 import type {PreparedPlace} from './shared/architecture';
 import views from '../stages.json';
@@ -14,6 +14,7 @@ import {harbourTrees} from './harbour-place';
 import {harbourPilot} from './harbourPilot';
 import {harbourOverview, harbourRange} from './harbourOverview';
 import {phoneDetail} from './shared/phoneDetail';
+import {batchFacades} from './shared/facades';
 import {breakwater, breakwaterGround} from './breakwater';
 import {depot} from './depot';
 
@@ -26,25 +27,26 @@ export function gradePlaces(g: Geography) {
  return gradeStreets(g);
 }
 export const places = views;
+export const nearbyRadius = 185;
 
 // A place is one file, <id>-place.ts, and needs no line here. Its options
 // say the rest: see Place in shared/kit.ts. The files are read sorted by name.
 export const own: Record<string, Place> = {};
 // The places whose shapes the build prepares. The others are built on the device.
 export const preparedPlaces: string[] = [];
-// The simple versions phones show from afar.
-const distantFacades: Record<string, Maker> = {};
 // Every place to build: those with a view, then those without.
 export const sites: {id: string; target: number[]}[] = [...places];
 const files = import.meta.glob<Place>('./*-place.ts', {eager: true, import: 'place'});
 // In production the archive provides all startup geometry for these sites.
 // Keep a placeholder in the same order so the packs and phone selection agree.
-const missing: Place = {draw() {}};
-for (const id of near) {
+const fronts: Record<string, boolean> = import.meta.env.DEFERRED_FRONTS ?? {};
+const deferred = [...near, ...Object.keys(fronts)];
+function missing() {}
+for (const id of deferred) {
  const path = './' + id + '-place.ts';
  if (import.meta.env.SSR && (!files[path] || Object.keys(files[path]).join() !== 'draw'))
   throw Error(path + ': only a place with draw alone can load on approach');
- files[path] ??= missing;
+ files[path] ??= {draw: missing, facade: id in fronts, limestone: fronts[id]};
 }
 for (const file of Object.keys(files).sort()) {
  const id = file.slice(2, -9),
@@ -53,7 +55,6 @@ for (const file of Object.keys(files).sort()) {
  if (import.meta.env.SSR && !place?.draw) throw Error(file + ': export a place with draw()');
  if (!place.live) preparedPlaces.push(id);
  if (place.target) sites.push({id, target: place.target});
- if (place.far) distantFacades[id] = place.far;
  if (place.limestone) limestonePlaces.push(id);
 }
 // One request per visit, including on failure. The surveyed buildings stand
@@ -68,7 +69,7 @@ async function loadNearby() {
    timer = window.setTimeout(reject, 4000);
   });
   const {files} = await Promise.race([import('./nearPlaces'), timeout]);
-  for (const id of near) own[id] = files['./' + id + '-place.ts'];
+  for (const id of deferred) own[id] = files['./' + id + '-place.ts'];
  } catch {
   failed = true;
   // Already bundled with the viewer. Keep browser-only translations out of SSR.
@@ -97,12 +98,13 @@ function nearbyPlaces(
  refresh: () => void,
  pool: PlaceFinishes,
  destination: Flight,
+ groups: Group[],
+ prepared: Record<string, PreparedPlace> | undefined,
  overview?: Group,
  route?: Route
 ) {
  const candidates = sites.filter(site => preparedPlaces.includes(site.id));
- const radius = 185;
- const pending = candidates.filter(site => own[site.id] === missing);
+ const pending = candidates.filter(site => own[site.id].draw === missing);
  // An overview can sit outside the normal radius, and dense streets can
  // lose their shops to groups retained from the previous camera position.
  const anchors = places
@@ -114,10 +116,14 @@ function nearbyPlaces(
  const active = new Map<string, Group>();
  const detail = import.meta.env.VITE_PHONE_DETAIL === '1' ? phoneDetail(refresh) : undefined;
  const distant = new Map<string, Group>();
- for (const [id, draw] of Object.entries(distantFacades)) {
-  const kit = new Kit(g);
-  draw(kit);
+ for (const [id, place] of Object.entries(own)) {
+  // Rebuild with the real far generator if both ground downloads failed.
+  const baked = id in fronts ? prepared?.[id] : undefined;
+  if (!baked && !place.far) continue;
+  const kit = new Kit(g, baked && {batches: baked.batches, trees: [], lamps: []});
+  if (!baked) place.far!(kit);
   const group = kit.build(id + ' distant', night, pool);
+  if (place.facade) groups.push(group);
   distant.set(id, group);
   buildings.add(group);
  }
@@ -129,7 +135,7 @@ function nearbyPlaces(
     const distance = Math.hypot(x - u, y - h, z - v);
     return {id, distance: distance - (active.has(id) ? 18 : 0)};
    })
-   .filter(p => p.distance < radius)
+   .filter(p => p.distance < nearbyRadius)
    .sort((a, b) => a.distance - b.distance)
    .slice(0, 6);
  }
@@ -197,8 +203,8 @@ function nearbyPlaces(
    const eye = to ?? camera.position;
    if (
     fixed
-     ? fixed.some(p => own[p.id] === missing)
-     : pending.some(({target: [x, y, z]}) => Math.hypot(eye.x - x, eye.y - y, eye.z - z) < radius)
+     ? fixed.some(p => own[p.id].draw === missing)
+     : pending.some(({target: [x, y, z]}) => Math.hypot(eye.x - x, eye.y - y, eye.z - z) < nearbyRadius)
    )
     // Even a direct link visits this code during the first draw. Let that
     // frame finish before starting the request for its destination.
@@ -215,7 +221,7 @@ function nearbyPlaces(
   flight = to;
   if (moving && !fixed) return;
   const nearest = fixed ?? select(camera.position);
-  if (fixed) route!.ready = fixed.every(p => active.has(p.id) || (failed && own[p.id] === missing));
+  if (fixed) route!.ready = fixed.every(p => active.has(p.id) || (failed && own[p.id].draw === missing));
   for (const [id, group] of active) {
    if (nearest.some(p => p.id === id)) continue;
    buildings.remove(group);
@@ -240,7 +246,7 @@ function nearbyPlaces(
   if (queued) return;
   let prepared: PreparedPlace | null | undefined;
   const next = wanted.find(p => {
-   if (own[p.id] === missing) return false;
+   if (own[p.id].draw === missing) return false;
    if (active.has(p.id) || (import.meta.env.VITE_PORT_PILOT === '1' && p.id === 'harbour')) return false;
    prepared = fixed ? undefined : detail?.take(p.id);
    return prepared !== null;
@@ -267,7 +273,8 @@ function nearbyPlaces(
    const kit = prepared ? new Kit(g, prepared) : makePlace(next.id, g),
     group = new Group();
    signs(group, next.id, kit, night);
-   group.add(kit.build(next.id, night, pool));
+   const body = kit.build(next.id, night, pool);
+   group.add(body);
    if (kit.close) {
     const fine = kit.close.build(next.id + ' fittings', night, pool);
     if (next.id === 'harbour') {
@@ -276,6 +283,7 @@ function nearbyPlaces(
      basin.setFromObject(fine);
     }
     group.add(fine);
+    if (own[next.id].facade) batchFacades(group, [body, fine]);
    }
    buildings.add(group);
    active.set(next.id, group);
@@ -306,7 +314,7 @@ export async function createPlaces(
 ) {
  const pool: PlaceFinishes = new Map();
  // Recovery when neither the desktop archive nor the phone ground is available.
- if (!prepared && near.some(id => own[id] === missing)) await (loading ??= loadNearby());
+ if (!prepared && deferred.some(id => own[id].draw === missing)) await (loading ??= loadNearby());
  let overview: Group | undefined, port: Group | undefined, portFine: Group | undefined;
  if (import.meta.env.VITE_PORT_PILOT !== '1') {
   const kit = new Kit(g);
@@ -315,7 +323,9 @@ export async function createPlaces(
   overview = kit.build('Harbour decks', night, pool);
   buildings.add(overview);
  }
- const update = phone && nearbyPlaces(g, buildings, night, refresh, pool, destination, overview, route);
+ const fronts: Group[] = [];
+ const update =
+  phone && nearbyPlaces(g, buildings, night, refresh, pool, destination, fronts, prepared, overview, route);
  let pilot: ReturnType<typeof harbourPilot> | undefined;
  const fine: {group: Object3D; box: Box3; near: boolean}[] = [];
  const shed = new Kit(g);
@@ -348,11 +358,15 @@ export async function createPlaces(
   if (kit.ground) roads.add(kit.ground.build(view.id + ' paving', night, pool));
   if (!deferred) {
    const body = kit.build(view.id, night, pool);
+   if (own[view.id].facade) fronts.push(body);
    if (view.id === 'harbour') port = body;
    buildings.add(body);
   }
   if (!deferred && kit.close) {
    const group = kit.close.build(view.id + ' fittings', night, pool);
+   // Live landmarks keep independent fittings. Their near-only geometry
+   // need not be uploaded with the static fronts in a distant view.
+   if (own[view.id].facade && !own[view.id].live) fronts.push(group);
    if (view.id === 'harbour') portFine = group;
    fine.push({group, box: new Box3().setFromObject(group), near: true});
    buildings.add(group);
@@ -361,6 +375,9 @@ export async function createPlaces(
   if (sheet) roads.add(sheet(kit));
   performance.measure('city-place-' + view.id, {start});
  }
+ // Keep the groups for distance, reflection and phone replacement decisions.
+ // Phone arrivals are short-lived and dispose their own buffers separately.
+ batchFacades(buildings, fronts);
  return (camera: PerspectiveCamera, maximum: boolean, moving: boolean, destination?: string, inMotion = false) => {
   if (update) update(camera, moving, inMotion && destination === undefined, maximum);
   pilot?.(camera, maximum, moving, destination);

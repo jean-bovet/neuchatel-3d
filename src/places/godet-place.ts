@@ -249,7 +249,7 @@ export function godetSurface(g: Geography) {
  return sheet;
 }
 
-export const place: Place = {draw: godet};
+export const place: Place = {facade: true, draw: godet};
 function godet(k: Kit) {
  for (const x of [-279, -241, -197, -158, -117, -80]) {
   const z = centre(x) - half(x) - 0.73;
