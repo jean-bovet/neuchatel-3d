@@ -9,22 +9,9 @@ export const seasons = {
  autumn: {date: '2026-10-23', weather: 'clear', name: 'Automne'},
  winter: {date: '2026-01-15', weather: 'overcast', name: 'Hiver'}
 };
-const chateau = [-138, 64, -180],
- facade = [-132, 53, -190],
+const facade = [-132, 53, -190],
  steamer = [402, 8, -20],
  town = [-60, 45, -60];
-// Part of the turn around the Château: the compass bearing of the bird from it.
-const around = (d: number, bearing: number, radius: number, height: number, more?: Partial<Waypoint>): Waypoint => {
- const angle = (bearing * Math.PI) / 180;
- return {
-  d,
-  at: [chateau[0] + radius * Math.sin(angle), height, chateau[2] - radius * Math.cos(angle)],
-  look: chateau,
-  hold: 1,
-  fov: 34,
-  ...more
- };
-};
 const waypoints: Waypoint[] = [
  // Spring: in from the lake, low, then along the quay at head height.
  {d: 0, at: [-190, 9, 440], hour: 8.6, fov: 52, look: town, hold: 0.8},
@@ -46,37 +33,35 @@ const waypoints: Waypoint[] = [
  {d: 3, at: [30, 40, 50], hour: 13},
  {d: 2.8, at: [-14, 20, 29]},
  {d: 2.8, at: [-14.5, 9.8, -7], caption: 'Place des Halles'},
- {d: 3.2, at: [-8.5, 8.9, -32]},
- {d: 2.4, at: [-3.5, 11.5, -49], hour: 14, look: chateau},
- {d: 2, at: [-1, 24, -66], look: chateau, hold: 0.2, season: 'autumn'},
- // Autumn: up over the roofs and around the Château, the Alps behind it.
- {d: 2.6, at: [8, 44, -105], hour: 15, fov: 46, look: chateau, hold: 0.6},
- around(4.2, 60, 205, 80, {hour: 15.3, fov: 38, hold: 0.95, caption: 'La Collégiale et le Château'}),
- around(3.8, 20, 240, 98),
- around(3.4, -24, 250, 102, {hour: 15.6}),
- around(3.4, -68, 250, 100),
- around(3.4, -112, 245, 98),
- around(3.4, -156, 235, 94, {hour: 16.1}),
- around(3.6, -198, 215, 84, {hour: 15.6, hold: 0.8, fov: 40}),
- {d: 3.2, at: [45, 64, 15], look: chateau, hold: 0.2, fov: 52, season: 'winter'},
- // Winter: down into the snowy square, up its street and over the Château.
- {d: 2.8, at: [102, 49, -66]},
- {d: 2.4, at: [97, 37, -130]},
- {d: 2.2, at: [66, 19, -157], hour: 16},
- {d: 2.2, at: [40, 12.3, -155.5]},
- {d: 2.2, at: [20, 10.2, -150.5], caption: 'Croix-du-Marché'},
- {d: 2.4, at: [5, 10.3, -144]},
- {d: 2.2, at: [-7, 11, -140.5]},
- {d: 2.4, at: [-22, 13.6, -138.4]},
- {d: 1.7, at: [-33, 16.5, -133], hour: 16.6},
- {d: 1.9, at: [-46, 28, -130.5]},
- {d: 2.8, at: [-74, 56, -124], look: facade, hold: 0.45},
- {d: 3, at: [-128, 68, -98], hour: 17, look: facade, hold: 0.9},
- {d: 3.2, at: [-200, 86, -116], look: facade, hold: 1, fov: 46},
- {d: 3.4, at: [-255, 97, -190], hour: 17.4, look: facade, hold: 1},
- {d: 4.2, at: [-256, 103, -258], hour: 17.6, look: facade, hold: 1, fov: 42},
+ // Autumn: on through the square and its lane.
+ {d: 2.8, at: [-9, 8.9, -32], season: 'autumn'},
+ {d: 2, at: [-3, 8.6, -49], hour: 14},
+ {d: 1.7, at: [5.2, 8.5, -62.5]},
+ {d: 1.5, at: [6.7, 8.5, -77], hour: 14.6, caption: 'Rue du Trésor'},
+ {d: 1.7, at: [8, 8.6, -93]},
+ {d: 1.7, at: [7.2, 9, -108]},
+ // Winter: past the fountain, up the street and the stairs to the castle.
+ {d: 1.7, at: [5.9, 9.6, -121], hour: 15.2, season: 'winter'},
+ {d: 1.5, at: [2.4, 10.3, -132.5]},
+ {d: 1.4, at: [-5.5, 11.2, -138.6], hour: 15.6},
+ {d: 1.6, at: [-15.5, 12.4, -139.4], caption: 'Fontaine du Banneret'},
+ {d: 1.6, at: [-27.5, 14.5, -136.6]},
+ {d: 1.6, at: [-40, 16.8, -133.2], hour: 16},
+ {d: 1.5, at: [-52, 19, -133.6]},
+ {d: 1.5, at: [-63, 21.4, -138.2]},
+ {d: 1.4, at: [-71, 25.5, -143]},
+ {d: 1.5, at: [-77.6, 32.5, -151.8], hour: 16.3},
+ {d: 1.5, at: [-85.5, 37.5, -160]},
+ {d: 1.5, at: [-95, 42.5, -163.8]},
+ {d: 1.5, at: [-107, 46, -161.3]},
+ {d: 1.9, at: [-122, 49, -156], look: facade, hold: 0.4},
+ {d: 2.6, at: [-146, 57, -145], hour: 16.6, look: facade, hold: 0.85, caption: 'La Collégiale et le Château'},
+ {d: 3, at: [-184, 74, -140], look: facade, hold: 1, fov: 48},
+ {d: 3.2, at: [-224, 90, -166], hour: 17.1, look: facade, hold: 1},
+ {d: 3.4, at: [-248, 100, -212], hour: 17.4, look: facade, hold: 1, fov: 44},
  // Almost still under the closing card.
- {d: 3, at: [-252, 104, -276], hour: 17.7, look: facade, hold: 1}
+ {d: 3.4, at: [-254, 104, -252], hour: 17.7, look: facade, hold: 1, fov: 42},
+ {d: 2.6, at: [-252.5, 104.5, -266], look: facade, hold: 1}
 ];
 const pace = 0.9;
 export const bird = birdFlight(waypoints.map(w => ({...w, d: w.d * pace})));
