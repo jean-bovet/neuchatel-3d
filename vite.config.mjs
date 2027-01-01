@@ -23,6 +23,7 @@ function compactShader(source) {
 }
 
 let phoneDetail = false;
+let fronts;
 // Three embeds the SMAA area lookup table in the pass. Keep it inline so
 // antialiasing never needs another request. Every channel is shader data.
 export default defineConfig({
@@ -46,10 +47,14 @@ export default defineConfig({
    name: 'near-places',
    apply: 'build',
    enforce: 'pre',
+   config() {
+    fronts = JSON.parse(readFileSync('.generated/fronts.json', 'utf8'));
+    return {define: {'import.meta.env.DEFERRED_FRONTS': JSON.stringify(fronts)}};
+   },
    transform(code, id) {
     if (!/\/src\/places\/(index|nearPlaces)\.ts$/.test(id)) return;
     const near = JSON.parse(readFileSync(join(dirname(id), 'near.json'), 'utf8'));
-    const paths = near.map(name => './' + name + '-place.ts');
+    const paths = [...near, ...Object.keys(fronts)].map(name => './' + name + '-place.ts');
     const pattern = id.endsWith('/index.ts') ? ['./*-place.ts', ...paths.map(path => '!' + path)] : paths;
     const glob = "'./*-place.ts'";
     if (!code.includes(glob)) throw Error('Missing place registry glob in ' + id);

@@ -1,3 +1,5 @@
+import {firstYear} from '../era.ts';
+
 // Approximate corridors on today's OSM network. See docs/time-streets.md.
 // One path per approach, with separate selections inside the station.
 const main = new Set([
@@ -45,6 +47,8 @@ const oldTown = new Set([
  'Rue de la Collégiale',
  'Escalier du Château',
  'Rue du Pommier',
+ // The only way down to the Coq-d'Inde before the ramp of 1776. See docs/history-1769.md.
+ 'Ruelle Bellevaux',
  'Rue des Moulins',
  'Rue du Trésor',
  'Rue du Neubourg',
@@ -127,6 +131,9 @@ const first = new Set([
  1144936884 // Vieux-Châtel
 ]);
 const revised = new Set([174539307, 1314965753, 32904657, 32904659, 35683187, 1067613129]); // Matile
+// The ways each edition's gallery trace follows, whatever year a way now opens:
+// an earlier plan can show a street before the atlas does.
+export const sheet309: Record<string, Set<number>> = {1885: first, 1901: new Set([37884642]), 1918: revised};
 
 // 1901 atlas, with the central grid cross-checked on the Baedeker plate.
 const atlas = new Set([
@@ -257,6 +264,81 @@ const aerial = new Set([
  'Rue du Suchiez'
 ]);
 
+// Shown on two town plans, as first observations: the street may be older.
+// L. Mayor-Déglon, April 1861, and R. Offenhäuser, from the land-register survey
+// of 1869–72. Read on photographs of the printed plans, each way checked along
+// its length. See docs/history-plans-1826-1872.md.
+const plan1861 = new Set([
+ 244346896,
+ 39361755, // Musée
+ 44032713,
+ 46734948,
+ 53179418,
+ 866753941, // Place du Port, today Numa-Droz
+ 26094515,
+ 866753938,
+ 113470166,
+ 1315025727,
+ 1314736926, // north quay of the port, today the west of Premier-Mars
+ 27158014, // Comba-Borel
+ 24959458,
+ 37884640, // Chemin de la Boine
+ 34374797, // Petit-Catéchisme
+ 160034761,
+ 32765027,
+ 35479274, // Clos-Brochet
+ 32765025,
+ 1144936884, // Vieux-Châtel
+ 26198069,
+ 240451942, // Maladière
+ 35479275 // Gibraltar, lower part
+]);
+const plan1872 = new Set([
+ 27157858,
+ 49508397, // Côte, absent in 1861
+ 149115308, // Cassarde
+ 32115356,
+ 1239579693, // Plan
+ 34373845, // Pavés
+ 53179419,
+ 334749229,
+ 153869147,
+ 151411832,
+ 31799297, // Rocher
+ 24959919,
+ 1149633895,
+ 34374798,
+ 476397010,
+ 27157861,
+ 31739211,
+ 76761680, // Pertuis-du-Sault, below the forest
+ 44680663, // Maujobia
+ 170086731,
+ 1528439088,
+ 1314736879,
+ 1528439087,
+ 170086740,
+ 24960084,
+ 1288889760,
+ 1528264910,
+ 1315001050,
+ 1314529700,
+ 462387173,
+ 1291294362,
+ 865754562, // Parcs, to Vauseyon
+ 1348954281,
+ 31775653, // Saint-Nicolas
+ 39267343,
+ 462388807,
+ 43094160,
+ 1583599725, // Poudrières
+ 1315428528,
+ 31775587, // Trois-Portes
+ 35833463, // Main
+ 27654157, // Port-Roulant
+ 30573024 // Tivoli, east part
+]);
+
 // Whole-way observation bounds, not dates for other parts of a named street.
 // LUBIS 9 May 1946, © swisstopo. See the three windows in docs/time-streets.md.
 const may1946 = new Set([
@@ -268,7 +350,9 @@ export function opening({kind, name = '', id = 0}: {kind: string; name?: string;
  if (kind === 'rail') {
   if (main.has(id)) return 1859;
   if (jura.has(id)) return 1860;
-  if (berne.has(id) || yard.has(id)) return 1901;
+  // Several parallel tracks and sheds on the cadastral plan of 1869–72.
+  if (yard.has(id)) return 1872;
+  if (berne.has(id)) return 1901;
   if (laterYard.has(id)) return 1946;
   return undefined;
  }
@@ -280,6 +364,8 @@ export function opening({kind, name = '', id = 0}: {kind: string; name?: string;
  // Homonyms at Peseux, today's station plaza polygons and duplicate pavements.
  if ([35473261, 35474156, 235894232, 823582228, 1149092672].includes(id)) return undefined;
  if (id === 1051836612) return 1901;
+ if (plan1861.has(id)) return 1861;
+ if (plan1872.has(id)) return 1872;
  // Quay walk on Ostervald, then Coulon and Petit-Catéchisme in Baedeker.
  if (id === 39750461) return 1850;
  if ([27350417, 1007358191, 34374797, 35431604, 1125608208].includes(id)) return 1905;
@@ -294,11 +380,14 @@ export function opening({kind, name = '', id = 0}: {kind: string; name?: string;
  if (name === 'Place de la Gare' && kind === 'pedestrian') return undefined;
  // Selected approaches, not the whole modern square or its turning lanes.
  // See docs/history-1776-streets.md for the limits of the Colin details.
- if ([1349177644, 996075366, 35681662, 866043146, 46734944].includes(id)) return 1776;
+ if ([1349177644, 996075366, 35681662, 866043146, 46734944].includes(id)) return firstYear;
  if (oldTown.has(name)) {
   if (name === "Rue de l'Hôtel-de-Ville") return 1790;
   if (id === 1007350546) return 1830;
-  return 1776;
+  // The lower ramp of the Pommier was built in 1776. Before it, the street ended at the
+  // Bellevaux house and the lane of that name led down. See docs/history-1769.md.
+  if (id === 1195121292) return 1776;
+  return firstYear;
  }
  if (core.has(name)) return 1850;
  if (station.has(name)) return 1859;
