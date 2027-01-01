@@ -53,13 +53,13 @@ tbody td:nth-child(3){width:30%;color:#d5e0dc}
 #share-source .send:disabled{opacity:.45;cursor:default}
 /* A wide screen: a sidebar, and one section at a time. */
 @media(min-width:900px){
- main{display:grid;grid-template-columns:268px minmax(0,1fr);max-width:1500px;margin:auto}
+ main{display:grid;grid-template-columns:268px minmax(0,1fr)}
  .side{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:22px;padding:28px 20px 24px 24px;border-right:1px solid #ffffff1f;overflow:auto}
  nav{display:grid;gap:2px;margin-inline:-12px}
  nav a{padding:0 14px;font-size:16px}
  nav a[aria-current]{background:#eed4a3;color:#192d31}
  .actions{margin-top:auto;flex-direction:column}
- .pages{padding:24px 32px 40px;min-width:0}
+ .pages{padding:24px 32px 40px;min-width:0;max-width:1300px}
  .pages>section:not(.active){display:none}
  :is(#aerials,#ages) .view{height:calc(100dvh - 124px);min-height:360px}
  .pages .atlas{--map-height:max(300px,100dvh - 420px)}
