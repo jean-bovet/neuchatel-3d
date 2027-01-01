@@ -23,9 +23,13 @@ export const finishOf = (value: number): Finish => finishes[value >> 2];
 // the finish adds as little as it can. Walls carry it in the value that
 // already names their kind of windows. Roofs send one number. The place on
 // the surface is worked out again in each pixel from the camera.
+// A value past the named finishes is a slot for a finish that changes with the
+// year: blockEra holds what each slot is now, so no vertex is written again.
 export const finishVertex = (walls: boolean) => ({
- declare: walls ? '' : 'varying float blockKind;\n',
- assign: 'float blockFinish=floor(sourceLevel/4.+.01);' + (walls ? '' : 'blockKind=blockFinish;')
+ declare: 'uniform float blockEra[4];\n' + (walls ? '' : 'varying float blockKind;\n'),
+ assign:
+  `float blockRaw=floor(sourceLevel/4.+.01),blockFinish=blockRaw>${finishes.length - 0.5}?blockEra[int(blockRaw)-${finishes.length}]:blockRaw;` +
+  (walls ? '' : 'blockKind=blockFinish;')
 });
 
 // Lay each pattern along the surface: across and up a wall, across and up the

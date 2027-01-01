@@ -248,7 +248,32 @@ test('surveyed buildings name a finish by name first, then by the rule of the ol
  for (const [id, named] of Object.entries(surveyFinishes)) {
   assert.equal(buildings.filter(b => b.id.startsWith('ID_' + id)).length, 1, id);
   assert.equal(named.length, 2, id);
+  // A finish that changes lists a finish, then years in order, each with its finish.
+  for (const dated of named) {
+   if (typeof dated === 'string') continue;
+   assert.equal(dated.length % 2, 1, id);
+   const years = dated.filter((_, i) => i % 2);
+   assert.deepEqual(
+    years,
+    [...years].sort((a, b) => a - b),
+    id
+   );
+   for (const year of years) assert.ok(year > 1776 && year <= 2023, id);
+  }
  }
+ // The shader holds four finishes that change. Raise blockEra in finishes.ts and blocks.ts for more.
+ assert.ok(
+  Object.values(surveyFinishes)
+   .flat()
+   .filter(dated => typeof dated !== 'string').length <= 4
+ );
+ const {finishIn} = await import('../../src/history/blocks/surveyFinishes.ts');
+ assert.equal(finishIn('tile', 1800), 'tile');
+ const changing = ['plaster', 1905, 'plain', 1985, 'plaster'];
+ assert.deepEqual(
+  [1776, 1904.9, 1905, 1984, 1985, 2023].map(year => finishIn(changing, year)),
+  ['plaster', 'plaster', 'plain', 'plain', 'plaster', 'plaster']
+ );
  const house = [-12, 3, -127, -2, 24, -109],
   tile = [49, 31, 21],
   slate = [32, 35, 37],
