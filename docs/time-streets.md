@@ -261,19 +261,20 @@ are 2 ways / 185 m by 1905, 7 / 682 m by 1935 and 25 / 1,689 m by 1946.
 ## Third pass on the named streets · 1 January 2027
 
 Start from the 760 undated ways above. Read the 143 that carry a name
-or a road class first, since a map can identify them. Eight qualify.
+or a road class first, since a map can identify them. Six are dated
+here. Two more are read but held back, see below.
 
 | Window | Undated before → after | By 1850 | By 1905 | By 1946 |
 | --- | ---: | ---: | ---: | ---: |
-| Old town | 371 → 365 | 108 | 141 → 142 | 151 → 157 |
-| Port to Crêt | 227 → 225 | 10 | 47 | 57 → 59 |
+| Old town | 371 → 366 | 108 | 141 | 151 → 156 |
+| Port to Crêt | 227 → 226 | 10 | 47 | 57 → 58 |
 | Maladière | 179 → 178 | 0 | 12 → 13 | 30 → 31 |
-| Distinct | 760 → 752 | | | |
+| Distinct | 760 → 754 | | | |
 
 Passage Max-Meuron enters both the old town and the port window. The
-eight ways add 604 m by 1885 and 464 m more by 1946, whole lines in
-plan. Across the three passes 33 ways are dated, 2 / 604 m by 1885,
-4 / 790 m by 1905, 9 / 1,287 m by 1935 and 33 / 2,757 m by 1946.
+six ways add 119 m by 1885 and 403 m more by 1946, whole lines in
+plan. Across the three passes 31 ways are dated, 1 / 119 m by 1885,
+3 / 304 m by 1905, 8 / 801 m by 1935 and 31 / 2,211 m by 1946.
 Nothing changes in 1850 or today.
 
 ### Sources and how to repeat
@@ -293,10 +294,6 @@ Alternate the plain image and the line overlay as in the first pass.
 Accept a way only when its whole length follows a road on the sheet
 or a strip of open ground between both mouths on the frame.
 
-- **1885 · 32148543, Chemin du Petit-Pontarlier.** The double line
-  north of the house row, from the fork near (−835, 50) up the slope
-  to the Écluse side at (−402, −112). The 1946 frame 261 shows the
-  same lane along the garden wall.
 - **1885 · 39350388, Rue de Vieux-Châtel.** The white street between
   the two long rows from (878, −647) to (804, −590), with its short
   western return. The upper road of the same name was already dated
@@ -318,8 +315,6 @@ or a strip of open ground between both mouths on the frame.
 - **1946 · 32018573, Passage Max-Meuron.** A paved lane beside the
   Terreaux school from (210, −287), then under tree shadow to the
   open court at (255, −202). Both mouths are visible.
-- **1946 · 26699603, Ruelle du Fornel.** The walled lane along the
-  north-east side of the garden from (517, −414) to (566, −377).
 
 Each date is an observation bound. The streets are older than the
 sheet or the flight that first shows them here. The 1946 group
@@ -329,23 +324,41 @@ shares the illustrative 1926–46 transition.
 
 The [crossing audit](history-crossings.md) gives the same rows before
 and after on both devices, 1,313 on desktop and 1,314 in phone
-emulation, with no row added or changed for the eight ways. The one
+emulation, with no row added or changed for the six ways. The one
 row that touches them, a roof beside the Immobilière flight, starts
 in 2018.5 as before. The [reproduction test](../tests/unit/time-streets-dating.test.mjs)
-checks dry ground along both edges of each way.
+checks dry ground along both edges of each way. Each way was also
+looked at from about 180 m, on desktop and in phone emulation, in
+the first year it shows.
 
-A first trial also dated Rue du Régional (27654156) from frame 261.
-The audit then showed its standard 6 m strip under the edge of roof
-2DBC9924 from 1936.5, against 1985 before. The lane is narrower than
-the strip, so it stays undated.
+That look matters. The audit does not catch a strip cut by the 5 m
+or 10 m ground mesh on a walled bank. Three trials were withdrawn.
+
+- **Rue du Régional (27654156), frame 261.** The audit showed its
+  standard 6 m strip under the edge of roof 2DBC9924 from 1936.5,
+  against 1985 before. The lane is narrower than the strip.
+- **Chemin du Petit-Pontarlier (32148543), sheet 309 of 1885.** The
+  double line north of the house row runs from the fork near
+  (−835, 50) up to the Écluse side at (−402, −112), and frame 261
+  shows the same lane along the garden wall in 1946. The reading is
+  sound. The lane runs on top of a wall, and the strip comes out
+  ragged along the bank, plainly so on the phone mesh.
+- **Ruelle du Fornel (26699603), frame 262.** The walled lane along
+  the north-east side of the garden from (517, −414) to (566, −377).
+  The terraced ground breaks the strip into pieces on the phone.
+
+The last two can take their dates, 1885 and 1946, once their strips
+follow the drawn ground as the stadium link and the Desor bend do.
 
 ### What remains
 
-752 distinct ways stay undated, about 43.6 km of whole lines: 493
-walks and paths, 108 service ways, 87 flights of steps and 64 roads.
-Only 92 carry a name. These notes say what would settle the named
+754 distinct ways stay undated, about 44.2 km of whole lines: 493
+walks and paths, 108 service ways, 87 flights of steps and 66 roads.
+Only 94 carry a name. These notes say what would settle the named
 ones. They do not show that a street was absent.
 
+- **Read, waiting for a strip that follows the ground.** Chemin du
+  Petit-Pontarlier and Ruelle du Fornel, above.
 - **Visible, but wider on the map than on the ground.** Rue du
   Régional (27654156), Ruelle Dublé (31144941, mapped 9 m), the walk
   round the east end of the Temple du Bas (1434667366, 12 m), Ruelle

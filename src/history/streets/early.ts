@@ -263,12 +263,14 @@ const may1946 = new Set([
  43922516, 865754595, 111648395, 111648398, 373750006, 272460662, 45898875, 363766837, 33282302, 1036979080, 1036979081,
  1036979082, 1036979084, 1036979085, 1036979086, 1036979087, 948727032,
  // Third pass: Cité-de-l'Ouest, Clos-des-Auges, Sorcière, the southern
- // Immobilière flight, Max-Meuron and Fornel.
- 464080265, 221351397, 214802701, 111648397, 32018573, 26699603
+ // Immobilière flight and Max-Meuron.
+ 464080265, 221351397, 214802701, 111648397, 32018573
 ]);
-// Sheet 309, first edition of 1885, outside the gallery traces:
-// Petit-Pontarlier and the street between the two Vieux-Châtel rows.
-const sheet1885 = new Set([32148543, 39350388]);
+// Sheet 309, first edition of 1885, outside the gallery traces: the street
+// between the two Vieux-Châtel rows. Petit-Pontarlier (32148543) is on the
+// same sheet and Fornel (26699603) on the 1946 frame. Both wait for a strip
+// that follows their walled banks. See docs/time-streets.md.
+const sheet1885 = new Set([39350388]);
 
 export function opening({kind, name = '', id = 0}: {kind: string; name?: string; id?: number}) {
  if (kind === 'rail') {
