@@ -43,10 +43,13 @@ function draw(k: Kit, lite = false) {
   // Recess in shadow behind a projecting zinc fascia.
   k.box([mid, 19.15, 0], [L, 1.74, 0.11], slate);
   k.box([mid, 20.05, 0.16], [L, 0.3, 0.59], 0x838586);
+  // The roof shader prints tiles even on a grey slope. Follow the
+  // survey overhang with a thin sheet, just behind the raised seams.
+  k.add(new PlaneGeometry(13.4, 5.35).rotateX(-0.464), [6.32, 22.45, -0.91], 0xa5aaac);
   if (!lite)
    k.fine(d => {
     for (let i = 1; i < 20; i++) panel(d, mid, 9.15 + i * 0.45, 0.13, L, 0.018, 0xb69669);
-    for (let x = 0.38; x < L; x += 0.62) d.bar([x, 20.16, 0.28], [x, 24.84, -2.09], 0.024, slate, 4);
+    for (let x = 0.16; x < L; x += 0.62) d.bar([x, 20.16, 0.26], [x, 24.84, -2.07], 0.024, slate, 4);
    });
   for (let i = 0; i < 5; i++) {
    const x = mid + (i - 2) * 2.48;
@@ -84,6 +87,7 @@ function draw(k: Kit, lite = false) {
   for (const y of [11.12, 16.96, 20.24]) k.box([mid, y, 0.13], [L, 0.16, 0.5], y > 20 ? slate : stone);
   k.box([mid, 17.09, 0.33], [L, 0.12, 0.75], pale);
   k.box([mid, 18, 0.68], [L, 0.053, 0.06], iron);
+  const slopes = [-1, 1].map(side => new PlaneGeometry(0.84, 3.6).rotateX(-Math.PI / 2).rotateZ(-side * 0.54));
   for (let i = 0; i < 5; i++) {
    const x = mid + (i - 2) * 2.23;
    for (const [row, y] of [10.13, 12.24, 15.03, 18.28].entries()) {
@@ -110,6 +114,7 @@ function draw(k: Kit, lite = false) {
    // The smaller gables sit back on the tiled slope.
    k.box([x, 21.01, -2.25], [1.18, 1.5, 3.45], slate);
    k.add(peak, [x, 21.75, -0.5], slate, 'solid', [1.43, 0.43, 1]);
+   for (const [side, slope] of slopes.entries()) k.add(slope, [x + (side ? 0.36 : -0.36), 21.97, -2.28], 0x5b5350);
    panel(k, x, 21.15, -0.49, 0.84, 1.04, stone);
    k.add(plane, [x, 21.15, -0.47], glass, 'glass', [0.73, 0.94, 1]);
   }

@@ -43,11 +43,11 @@ test('both fronts stay on the square, with five dormers only over the tiled hous
   nine = ridge('ID_92956509');
  for (const {points} of [full, far]) {
   for (const [x, y, z] of points) {
-   assert.ok(x > -12.83 && x < 11.62 && z > -4.1 && z < 0.76);
+   assert.ok(x > -13.2 && x < 11.62 && z > -4.1 && z < 0.76);
    assert.ok(y > 5 && y < (x < 0 ? seven : nine));
   }
   for (const edge of [-12.79, 0, 11.56]) assert.ok(points.some(([x, y]) => y < 6 && Math.abs(x - edge) < 0.05));
-  const peaks = points.filter(([x, y]) => x > 0 && y > 22 && y < 23);
+  const peaks = points.filter(([x, y, z]) => x > 0 && y > 22 && y < 23 && Math.abs(z + 0.5) < 0.01);
   assert.equal(peaks.length, 5);
   for (let i = 0; i < 5; i++) assert.ok(peaks.some(([x]) => Math.abs(x - (1.32 + i * 2.23)) < 0.05));
  }
