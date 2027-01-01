@@ -45,7 +45,7 @@ function draw(k: Kit, lite = false) {
   if (lite) return;
   k.fine(d => {
    d.box([x, y - h / 2 - 0.09, z], [w + 0.39, 0.14, 0.29], trim);
-   d.box([x, y + h / 2 + 0.12, z], [w + 0.41, 0.18, 0.21], trim);
+   d.add(flat, [x, y + h / 2 + 0.12, z + 0.03], trim, 'solid', [w + 0.41, 0.18, 1]);
    d.add(flat, [x, y, z + 0.05], cream, 'solid', [0.056, h, 1]);
    for (const s of [-1, 1]) {
     d.add(flat, [x, y + s * h * 0.21, z + 0.06], cream, 'solid', [w, 0.045, 1]);
