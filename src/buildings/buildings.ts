@@ -128,6 +128,15 @@ export function loadBuildings(
     end = range.firstVertex + range.vertexCount;
    base?.fill(building.bounds[1], range.firstVertex, end);
    seed.fill(ramparts.has(building.id) ? -1 : seedFor(building.id), range.firstVertex, end);
+   // Rue Jehanne-de-Hochberg 19. Carry the pale west render around the ordinary returns.
+   if (building.id.startsWith('ID_8EA86092')) {
+    // Keep the grey roof but omit the generic stack.
+    if (roof) seed.fill(-2, range.firstVertex, end);
+    else {
+     const color = new THREE.Color(0xe8e5dd);
+     for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, color.r, color.g, color.b);
+    }
+   }
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);

@@ -1,4 +1,5 @@
 [
+ {"id":"hochberg19","area":"castle","name":"Rue Jehanne-de-Hochberg 19 · West façade","eye":[-440,41,-32],"target":[-417.4,36.7,-43],"fov":57,"hour":17},
  {"id":"escalier4","area":"castle","name":"Escalier du Château 4 · Stair foot","eye":[-81,22.4,-150],"target":[-78.25,26,-155],"fov":78,"hour":13},
  {"id":"hopital21","area":"town","name":"Faubourg de l’Hôpital 21 · Courtyard","eye":[313,12.3,-318],"target":[326,12.5,-301],"fov":56,"hour":14},
  {"id":"puryquay","area":"water","name":"Rue Pury waterfront","eye":[124,39,225],"target":[97,11,160],"fov":56,"hour":13},
