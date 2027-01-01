@@ -46,3 +46,21 @@ test('Static fronts share one draw while each camera and phone replacement keeps
  draw();
  assert.deepEqual(depths(), [-5, -20]);
 });
+
+test('Adding another front does not widen all earlier indices', () => {
+ const city = new Group();
+ const material = new MeshStandardMaterial();
+ const groups = Array.from({length: 4}, () => {
+  const group = new Group();
+  const mesh = new Mesh(new PlaneGeometry(1, 1, 149, 149), material);
+  mesh.userData.facadeDetail = true;
+  group.add(mesh);
+  return group;
+ });
+ batchFacades(city, groups);
+ assert.equal(city.children.length, 2);
+ for (const mesh of city.children) {
+  assert.equal(mesh.geometry.attributes.position.count, 45000);
+  assert.ok(mesh.geometry.index.array instanceof Uint16Array);
+ }
+});

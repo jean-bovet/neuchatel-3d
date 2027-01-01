@@ -357,7 +357,9 @@ export async function createPlaces(
   }
   if (!deferred && kit.close) {
    const group = kit.close.build(view.id + ' fittings', night, pool);
-   if (own[view.id].facade) fronts.push(group);
+   // Live landmarks keep independent fittings. Their near-only geometry
+   // need not be uploaded with the static fronts in a distant view.
+   if (own[view.id].facade && !own[view.id].live) fronts.push(group);
    if (view.id === 'harbour') portFine = group;
    fine.push({group, box: new Box3().setFromObject(group), near: true});
    buildings.add(group);

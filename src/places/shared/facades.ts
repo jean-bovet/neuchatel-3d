@@ -5,18 +5,27 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // between views. Keep the original per-front bounds for the mirror, shadow
 // camera and half-resolution normal pass, even after merging the vertices.
 export function batchFacades(buildings: Object3D, groups: Object3D[]) {
- const finishes = new Map<Material, Mesh[]>();
+ // Never widen a whole batch's indices for the next front. Keep the
+ // original mesh boundaries so each front can still be culled separately.
+ const finishes = new Map<Material, {meshes: Mesh[]; vertices: number}>();
+ const batches: Mesh[][] = [];
  for (const group of groups)
   for (const mesh of group.children) {
    if (!(mesh instanceof Mesh) || !mesh.userData.facadeDetail) continue;
-   const list = finishes.get(mesh.material) ?? [];
-   list.push(mesh);
-   finishes.set(mesh.material, list);
+   const count = mesh.geometry.attributes.position.count;
+   let page = finishes.get(mesh.material);
+   if (!page || page.vertices + count >= 65535) {
+    page = {meshes: [], vertices: 0};
+    finishes.set(mesh.material, page);
+    batches.push(page.meshes);
+   }
+   page.meshes.push(mesh);
+   page.vertices += count;
   }
  const projection = new Matrix4(),
   frustum = new Frustum(),
   center = new Vector3();
- for (const meshes of finishes.values()) {
+ for (const meshes of batches) {
   if (meshes.length < 2) continue;
   const geometry = mergeGeometries(meshes.map(mesh => mesh.geometry));
   // Extended colours use float attributes and cannot join compact ones.
