@@ -64,17 +64,24 @@ function draw(k: Kit, lite = false) {
  front(k, uphill, [-485.3, 45.96], length => {
   wall(length);
   for (const x of [1.94, 5.01]) {
-   opening(x, 10.28, 1.08, 1.84);
+   opening(x, 10.83, 1.08, 1.43);
    for (const y of [13.95, 17.93, 21.91]) opening(x, y, 1.16, 2.14);
   }
-  for (const y of [10.28, 13.95, 17.93, 21.91]) {
+  for (const y of [10.91, 13.95, 17.93, 21.91]) {
    k.add(panel, [7.96, y, 0.12], 0x938361, 'solid', [0.34, 1.78, 1]);
    k.box([7.96, y - 0.9, 0.14], [0.51, 0.14, 0.18], stone);
   }
   // Paired dark dormer bedded into the steep mansard.
   k.box([4.31, 25.57, -0.76], [2.64, 1.88, 1.72], zinc);
   k.box([4.31, 26.54, -0.76], [2.88, 0.11, 1.98], zinc);
-  for (const x of [3.69, 4.93]) k.add(panel, [x, 25.57, 0.13], glass, 'glass', [1.02, 1.52, 1]);
+  for (const x of [3.69, 4.93]) {
+   k.add(panel, [x, 25.57, 0.13], glass, 'glass', [1.02, 1.52, 1]);
+   if (!lite)
+    k.fine(d => {
+     d.box([x, 25.57, 0.16], [0.045, 1.52, 0.03], zinc);
+     d.box([x, 25.86, 0.16], [1.02, 0.05, 0.03], zinc);
+    });
+  }
  });
  front(k, bend, uphill, length => wall(length));
  // Régional. The railings are visible in profile. Retain the approximate
@@ -83,7 +90,9 @@ function draw(k: Kit, lite = false) {
   wall(length);
   for (const x of [1.43, 4.35, 7.27, 10.19, 13.11]) {
    const door = x === 4.35;
-   opening(x, 10.32, 1.15, 1.81, false);
+   // Shorter uphill openings keep the sills above the rising pavement.
+   const height = Math.min(2, 1.28 + x * 0.09);
+   opening(x, 11.62 - height / 2, 1.15, height, false);
    for (const y of [13.95, 17.93, 21.91]) {
     opening(x, y - (door ? 0.34 : 0), 1.18, door ? 2.82 : 2.14);
     if (door) balcony(x, y - 1.88);
@@ -99,7 +108,7 @@ function draw(k: Kit, lite = false) {
  const corner: XY = [-477.26, 69.3];
  front(k, corner, foot, length => {
   k.box([length / 2, 9.12, 0], [length, 4.56, 0.18], 0x96918a);
-  opening(1.9, 9.43, 1.41, 2.67, false);
+  opening(1.9, 9.64, 1.41, 2.56, false);
  });
  front(k, [-470.03, 62.63], corner, length => {
   k.box([length / 2, 8.48, 0], [length, 5.84, 0.18], 0x96918a);

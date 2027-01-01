@@ -129,7 +129,13 @@ export function loadBuildings(
    base?.fill(building.bounds[1], range.firstVertex, end);
    seed.fill(ramparts.has(building.id) ? -1 : seedFor(building.id), range.firstVertex, end);
    // Rue du Régional 1. Clear the procedural openings beneath the three fronts and darken the mansard.
-   if (building.id.startsWith('ID_2DBC9924')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
+   if (building.id.startsWith('ID_2DBC9924')) {
+    seed.fill(roof ? -7 : -3, range.firstVertex, end);
+    // The survey classifies the steep, nearly vertical mansard faces as walls.
+    if (!roof)
+     for (let i = range.firstVertex; i < end; i += 3)
+      if (Math.min(position.getY(i), position.getY(i + 1), position.getY(i + 2)) > 24) seed.fill(-9, i, i + 3);
+   }
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
