@@ -56,6 +56,7 @@ test('roof lights and joinery stay near-only', () => {
  assert.ok(far.triangles < main.triangles * 0.7);
  assert.ok(main.triangles + close.triangles < 1500);
  assert.equal(phone.close, undefined);
+ assert.equal(phone.batches.pane.vertexCount, 0);
 });
 
 test('the old town view looks at the shared corner and has four labels', () => {

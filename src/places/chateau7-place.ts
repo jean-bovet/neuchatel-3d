@@ -69,7 +69,8 @@ function draw(k: Kit, lite = false) {
 
  function windowBay(x: number, y: number, h: number, nine: boolean) {
   if (!lite) k.box([x, y, 0.08], [1.39, h + 0.27, 0.1], trim);
-  panel(k, x, y, 0.14, 1.12, h, glass, y < 20);
+  // Keep the entire distant phone front in the solid batch.
+  panel(k, x, y, 0.14, 1.12, h, glass, !lite && y < 20);
   if (nine) for (const s of [-1, 1]) k.box([x + s * 0.94, y, 0.12], [0.5, h, 0.08], brown);
   if (lite) return;
   k.fine(d => {
