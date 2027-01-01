@@ -1,4 +1,4 @@
 import type {Place} from './shared/kit';
 import {cercle} from './historic';
 
-export const place: Place = {draw: cercle, limestone: true};
+export const place: Place = {facade: true, draw: cercle, limestone: true};

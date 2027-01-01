@@ -24,30 +24,110 @@ const walk = [
 ];
 const extensions = [1776, 1787, 1802, 1820, 1830];
 
-// West of the port. Follow the bay to the mouth below Pont-Neuf,
-// then the east bank towards the future Ostervald quay (scene x,z).
-const bay = [
- [-156, 70],
- [-112, 18],
- [-64, 30],
- [-17, 49],
- [50, 73],
- [56, 61],
- [64, 70],
- [81, 161],
- [95, 168],
- [174, 127],
- [195, 143]
+// David Colin's plan of 1776, from the reduced copy of 1922 printed by
+// J. Bujard (fig. 1). Scene x,z read from the reproduction and registered on
+// nine surveyed building corners. See docs/history-1776-shore.md.
+// West to east: the shore below the Promenade-Noire, the walled outlet of
+// the Seyon, the Place-d'Armes, the peninsula of La Salle, both banks of
+// the Bassin and the strand towards the faubourg.
+export const sheetWest = -216.17;
+const sheetEast = 149;
+const colinShore: Point[] = [
+ [sheetWest, -36],
+ [-176, -32],
+ [-144, -21],
+ [-119, -8],
+ [-95, 6],
+ [-70, 21],
+ [-47, 34],
+ [-32, 40],
+ [-8, 64],
+ [13, 81],
+ [29, 92],
+ [47, 109],
+ [47, 72],
+ [48, 62],
+ [56, 58],
+ [65, 62],
+ [71, 164],
+ [126, 145],
+ [128, 146],
+ [148, 111],
+ [158, 100],
+ [167, 86],
+ [174, 84],
+ [190, 82],
+ [209, 85],
+ [232, 88],
+ [240, 62],
+ [252, 52],
+ [259, 42],
+ [276, 24],
+ [261, 15],
+ [260, 2],
+ [257, -12],
+ [246, -11],
+ [234, -2],
+ [222, 11],
+ [215, 21],
+ [215, 32],
+ [210, 46],
+ [198, 60],
+ [184, 74],
+ [176, 74],
+ [174, 67],
+ [173, 55],
+ [177, 38],
+ [182, 24],
+ [196, 4],
+ [211, -12],
+ [230, -37],
+ [239, -52],
+ [243, -77],
+ [256.5, -78]
 ];
-function western(x: number, z: number) {
- if (x <= -156 || x >= 195 || z < 18) return alreadyDry;
- let i = 1;
- while (bay[i][0] < x) i++;
- const [a, b] = bay[i - 1],
-  [c, d] = bay[i];
- const depth = z - b - ((x - a) * (d - b)) / (c - a);
- if (depth <= 0) return alreadyDry;
- const t = Math.min(1, depth / 135);
+// Timber jetties at La Salle and the mole beyond the west wall of the outlet.
+export const colinJetties: Point[][] = [
+ [
+  [158, 100],
+  [177, 103]
+ ],
+ [
+  [226, 69],
+  [237, 94]
+ ],
+ [
+  [253, 18],
+  [276, 23],
+  [284, 29]
+ ],
+ [
+  [255, -15],
+  [281, -20]
+ ]
+];
+export const seyonMole: Point[] = [
+ [47, 109],
+ [51, 150],
+ [54, 183]
+];
+// Metres into Colin's water, negative on his land.
+const sheet = field([...colinShore, [256.5, -720], [sheetWest, -720], colinShore[0]], 140);
+const lagoon = field([...colinShore.slice(32, 49), colinShore[32]], 1);
+// Later dates are estimates. Keep the fills already dated by the model
+// and bring Colin's other water up to the 1830 bank with the port works.
+function colin(x: number, z: number, u: number, v: number) {
+ const d = sheet(x, z);
+ if (d <= 0) return alreadyDry;
+ // The Bassin, abandoned from 1825 and closed in 1827, from its head.
+ if (lagoon(x, z) < 0) return 1826 + 0.9 * Math.min(1, Math.max(0, u / 114));
+ if (u > 8 && u < 78 && v <= 185) return 1826 + Math.max(0, v - 49) / 140;
+ if (x >= 195) {
+  const late = firstDry(u, v);
+  return late > alreadyDry ? late : 1825 + 5 * Math.min(1, d / 60);
+ }
+ // The western bay, the former mouth and the Ostervald quay.
+ const t = Math.min(1, d / 135);
  if (x < 50) return 1864 + 3 * t;
  if (x < 81) return 1848 + 5 * t;
  return 1838 + 2 * t;
@@ -141,12 +221,11 @@ export function basinFront(year: number) {
  );
 }
 export function exposed(x: number, z: number) {
- if (x < -156 || x > 1540 || z < -700 || z > 210) return alreadyDry;
+ if (x < sheetWest || x > 1540 || z < -700 || z > 210) return alreadyDry;
  const [u, v] = station(x, z);
- // The remaining Bassin, east of Place d'Armes, under the future Gymnase.
- if (u > 8 && u < 78 && v > 49 + Math.abs(u - 43) * 0.4 && v <= 185) return 1826 + (v - 49) / 140;
- if (x < 195 || z > 155) return western(x, z);
- if (u > 149 && u < 297 && v > 20 && v <= 101)
+ if (u < sheetEast) return colin(x, z, u, v);
+ if (x < 195 || z > 155) return alreadyDry;
+ if (u < 297 && v > 20 && v <= 101)
   return v <= 58 ? drying + ((v - 20) * (dry - drying)) / 38 : 1886 + ((v - 58) * 4) / 43;
  return firstDry(u, v);
 }
