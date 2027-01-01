@@ -32,13 +32,26 @@ export const surveyFinishes: Record<string, [walls: Dated, roofs: Dated]> = {
  // source, so they stay plain. Roofs have no dated source.
  '1BFC9017': [['plaster', 1905, 'plain', 1991, 'plaster'], 'plain'],
  // Tour de Diesse: left plain. Rubble shaft and dressed belfry share the record, #285.
- '204BD7AD': ['plain', 'plain']
+ '204BD7AD': ['plain', 'plain'],
+ // Faubourg de l'Hôpital 22: rebuilt in 1898, materials not given (INSA), #282
+ BA779CA9: ['plain', 'plain']
 };
 
 // The old town, as the historical city draws its occupied centre.
 export const oldTown = (x: number, z: number) => ((x + 45) / 245) ** 2 + ((z + 125) / 157) ** 2 <= 1;
 
-// Then the rule of the old town, for buildings that stand before 1850.
+// The coherent west of the Faubourg de l'Hôpital, with the north side of the
+// Faubourg du Lac, from the Place de l'Hôtel-de-Ville to just short of the
+// Rue de l'Orangerie.
+export const faubourg = (x: number, z: number) => ((x - 315) / 135) ** 2 + ((z + 228) / 99) ** 2 <= 1;
+
+// Then the rules of two districts, for buildings that stand before 1850.
+//
+// Faubourg (#282). Walls: yellow stone is nowhere more present than on these
+// fronts (ISOS 2008, p. 60), so dressed stone, an estimate for each house.
+// Roofs: no covering is named, so plain.
+//
+// Old town.
 // Roofs: tiles replaced shingles after the fire of 1450, so a roof the survey
 // colours as tile is tile. A roof it colours as slate is an estimate from the
 // 2023 aerial image. Other coverings stay plain.
@@ -53,6 +66,7 @@ export function surveyFinish(
 ): Dated {
  const named = surveyFinishes[id.slice(3, 11)];
  if (named) return named[+roof];
+ if (!roof && start < 1850 && faubourg((west + east) / 2, (north + south) / 2)) return 'limestone';
  if (id.length < 11 || start >= 1850 || !oldTown((west + east) / 2, (north + south) / 2)) return 'plain';
  if (!roof) return Math.max(east - west, south - north) > 35 ? 'plain' : 'plaster';
  // Survey colours: tile is red, slate a dark blue grey, gravel and the rest lighter.
