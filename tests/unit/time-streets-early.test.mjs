@@ -151,8 +151,8 @@ test('mapped corridors connect through historical junctions and the station', ()
   [1776, 52, 0],
   [1830, 58, 0],
   [1850, 132, 0],
-  [1905, 353, 82],
-  [1946, 460, 99]
+  [1905, 355, 82],
+  [1946, 468, 99]
  ]) {
   const mapped = byYear(roads, year);
   assert.equal(mapped.length, streets);

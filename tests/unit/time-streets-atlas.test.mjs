@@ -100,7 +100,9 @@ test('sheet 309 traces register to the selected corridors on the city grid', asy
   );
   assert.equal(new URL(map.href).searchParams.get('TIME'), map.year);
   assert.equal(map.paths.length, names.length);
-  const roads = g.roads.filter(w => opening(w) === Number(map.year) && names.includes(w.name));
+  // The street between the two Vieux-Châtel rows is read off the sheet
+  // itself and lies beside the gallery trace of the upper road.
+  const roads = g.roads.filter(w => opening(w) === Number(map.year) && names.includes(w.name) && w.id !== 39350388);
   assert.equal(roads.length, [25, 1, 6][i]);
   for (const [j, path] of map.paths.entries()) {
    const name = names[j];
