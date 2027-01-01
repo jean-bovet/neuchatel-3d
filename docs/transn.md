@@ -29,6 +29,59 @@ The [publication schedule](https://opentransportdata.swiss/en/cookbook/timetable
 normally follows twice-weekly HRDF updates. The pinned local build alone cannot
 meet this obligation. No ongoing refresh job is included here.
 
+## Local release check
+
+Use Node 22.12+, curl and the Python environment below. From the repository
+root run `node --experimental-strip-types scripts/transn-refresh.mjs`.
+It checks the dated redirect of the [official 2027 permalink](https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020/permalink)
+without downloading the archive. The public CKAN API returned HTTP 403 in
+the 1 January 2027 check. The permalink worked and still pointed at the
+19 December edition. The [catalogue](https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020)
+announced a holiday break until 4 January. Check daily after 10:00 Swiss
+time to catch the usual twice-weekly releases, including shifted dates.
+An edition more than seven days old prompts a source-delay warning even
+when local data match. Check notices and investigate unexplained delays.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | The local edition matches and passes validation. |
+| 1 | Freshness or validation failed. Hold the release and inspect the error. |
+| 2 | The local copy is stale. A verified stage still leaves the checkout stale. |
+
+To prepare a newer edition use a new external stage and the reviewed
+Overpass response from Street matching below. If the cached response is
+missing, repeat the query. Only matching relation IDs, line references and
+ordered street members are pinned. A changed pin requires network review.
+
+```sh
+cache=$(mktemp -d)
+curl -fsSG 'https://overpass.osm.ch/api/interpreter' \
+  --data-urlencode 'data=[out:json][timeout:60];rel["route"~"^(bus|trolleybus)$"](46.975,6.89,47.02,6.97);out body;' \
+  -o "$cache/routes.json"
+node --experimental-strip-types scripts/transn-refresh.mjs \
+  --stage "$cache/candidate" --relations "$cache/routes.json" --python .venv/bin/python
+```
+
+Add `--rebuild` to exercise a current edition. It must reproduce both
+checked-in files byte for byte and match the archive digest. A newer
+edition uses the official HTTPS download and records its computed SHA-256
+for review. The tool leaves raw inputs in a separate external working
+directory and only renames the verified candidate into the requested stage.
+No files in the checkout are replaced. Verification covers edition and
+service dates, current line and direction coverage, journey loss above 10%,
+calendars, timing, stop projections, permitted turns and feasible motion.
+An annual rollover requires explicit review before the current feed expires.
+
+Before replacement, compare `manifest.json` and `legs.txt` with the previous
+edition, recheck any changed paths, verify the recorded hashes and confirm
+the network still matches. In a release branch replace **only** the staged
+`public/data/transn.json` and `public/data/transn-routes.json` together.
+Update the source pin, dated links, coverage counts and test fixtures.
+Rerun the release check, transN tests and combined project verification,
+including credits, budgets and source downloads. Publish the pair in one
+approved deployment and verify both deployed hashes. The tool checks local
+files only. It neither schedules updates nor deploys them.
+
 ## Reproduce
 
 Use Python 3.11+ and pyproj 3.8.0 from scripts/requirements.txt. Keep the ZIP outside

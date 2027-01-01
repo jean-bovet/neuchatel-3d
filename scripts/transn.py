@@ -126,6 +126,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--sha256', default=SHA)
+    parser.add_argument('--output', type=Path, default=DATA / 'transn.json')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     with args.archive.open('rb') as src:
@@ -134,7 +135,7 @@ if __name__ == '__main__':
         raise ValueError(f'Unexpected feed digest {digest}')
     with ZipFile(args.archive) as archive:
         data = extract(archive, digest)
-    target = DATA / 'transn.json'
+    target = args.output
     body = json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n'
     if args.check:
         if target.read_bytes() != body.encode():
