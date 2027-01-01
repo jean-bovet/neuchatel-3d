@@ -10,6 +10,8 @@ const copy = {
   title: 'Share a source',
   intro:
    'Do you know a map, a plan, a photograph or a text that shows Neuchâtel in the past? Tell us what it is and where it can be found.',
+  rights:
+   'We can only show sources that are public or that their holder allows us to use. Tell us which applies, if you know.',
   source: 'The source',
   example: 'For example: a plan of the port from 1850, held at the city archives',
   contact: 'Your name and email, if you would like an answer',
@@ -29,6 +31,8 @@ const copy = {
   title: 'Partager une source',
   intro:
    'Vous connaissez une carte, un plan, une photographie ou un texte qui montre Neuchâtel autrefois ? Dites-nous de quoi il s’agit et où le trouver.',
+  rights:
+   'Nous ne pouvons montrer que des sources publiques ou dont le détenteur autorise l’utilisation. Précisez ce qu’il en est, si vous le savez.',
   source: 'La source',
   example: 'Par exemple : un plan du port de 1850, conservé aux Archives de la Ville',
   contact: 'Votre nom et votre e-mail, si vous souhaitez une réponse',
@@ -48,6 +52,8 @@ const copy = {
   title: 'Quelle teilen',
   intro:
    'Kennen Sie eine Karte, einen Plan, eine Fotografie oder einen Text zum früheren Neuenburg? Schreiben Sie uns, worum es sich handelt und wo es zu finden ist.',
+  rights:
+   'Wir können nur Quellen zeigen, die öffentlich sind oder deren Besitzer die Verwendung erlaubt. Schreiben Sie dazu, was zutrifft, falls Sie es wissen.',
   source: 'Die Quelle',
   example: 'Zum Beispiel: ein Hafenplan von 1850 im Stadtarchiv',
   contact: 'Ihr Name und Ihre E-Mail, falls Sie eine Antwort wünschen',
@@ -67,6 +73,8 @@ const copy = {
   title: 'Condividi una fonte',
   intro:
    'Conosci una mappa, una pianta, una fotografia o un testo che mostra la Neuchâtel di un tempo? Scrivici di che cosa si tratta e dove si trova.',
+  rights:
+   'Possiamo mostrare solo fonti pubbliche o il cui uso è autorizzato da chi le conserva. Indica quale caso si applica, se lo sai.',
   source: 'La fonte',
   example: 'Per esempio: una pianta del porto del 1850, conservata agli Archivi della Città',
   contact: 'Nome ed e-mail, se desideri una risposta',
@@ -92,7 +100,8 @@ export function shareSource(lang: Language) {
  dialog.innerHTML = `<div class="head"><h2 id="share-title">${words.title}</h2>
 <button type="button" class="close" aria-label="${words.close}" title="${words.close}">×</button></div>
 <p>${words.intro}</p>
-<label>${words.source}<textarea rows="5" maxlength="1700" placeholder="${words.example}"></textarea></label>
+<p>${words.rights}</p>
+<label>${words.source}<textarea rows="4" maxlength="1700" placeholder="${words.example}"></textarea></label>
 <label>${words.contact}<input type="text" class="contact" maxlength="160" autocomplete="email"></label>
 <input class="extra" name="source-extra" tabindex="-1" autocomplete="off" aria-hidden="true">
 <details><summary><span>${words.privacy}</span><u>${words.details}</u></summary><div>${words.stored}</div></details>

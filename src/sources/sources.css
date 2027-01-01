@@ -6,7 +6,6 @@ button:hover{background:#ffffff24;border-color:#ffffff70}
 main{line-height:1.45}
 main a{color:#eed4a3;text-underline-offset:4px}
 h1{font:normal 31px/1.1 Georgia,serif;margin:0}
-header p{margin:8px 0 0;color:#d5e0dc}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0}
 .actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid #ffffff38;border-radius:22px;text-decoration:none;white-space:nowrap;color:#eed4a3}
 .actions .city{background:#eed4a3;color:#192d31;border-color:#eed4a3;font-weight:550}
@@ -29,7 +28,6 @@ tbody td:nth-child(3){width:30%;color:#d5e0dc}
 #before-1776 .early{height:auto}
 #before-1776 .early-pages{overflow:visible}
 .embedded :is(h1,.city){display:none}
-.embedded header p{margin:0}
 #share-source{display:flex;flex-direction:column;gap:12px;padding:16px 20px 18px;border:1px solid #ffffff35;border-radius:18px;background:#14292c;color:#f5f3ec;width:min(560px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 18px 70px #07161966}
 #share-source:not([open]){display:none}
 #share-source::backdrop{background:#07161985}
@@ -57,7 +55,6 @@ tbody td:nth-child(3){width:30%;color:#d5e0dc}
 @media(min-width:900px){
  main{display:grid;grid-template-columns:268px minmax(0,1fr);max-width:1500px;margin:auto}
  .side{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:22px;padding:28px 20px 24px 24px;border-right:1px solid #ffffff1f;overflow:auto}
- header p{font-size:14px}
  nav{display:grid;gap:2px;margin-inline:-12px}
  nav a{padding:0 14px;font-size:16px}
  nav a[aria-current]{background:#eed4a3;color:#192d31}

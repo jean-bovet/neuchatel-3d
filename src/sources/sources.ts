@@ -23,12 +23,6 @@ const column = tongues.indexOf(lang);
 
 const copy = {
  title: ['Historical sources', 'Sources historiques', 'Historische Quellen', 'Fonti storiche'],
- lede: [
-  'The maps, views and studies behind the historical reconstruction of Neuchâtel. Many dates are estimates.',
-  'Les cartes, vues et études à la base de la reconstitution historique de Neuchâtel. De nombreuses dates sont estimées.',
-  'Karten, Ansichten und Studien hinter der historischen Rekonstruktion von Neuenburg. Viele Jahreszahlen sind Schätzungen.',
-  'Le mappe, le vedute e gli studi alla base della ricostruzione storica di Neuchâtel. Molte date sono stime.'
- ],
  share: ['Share a source', 'Partager une source', 'Quelle teilen', 'Condividi una fonte'],
  city: ['Open the 3D city', 'Ouvrir la ville en 3D', '3D-Stadt öffnen', 'Apri la città in 3D'],
  sources: ['Sources', 'Sources', 'Quellen', 'Fonti'],
@@ -81,7 +75,7 @@ function table(caption: string, rows: typeof documents) {
 const main = document.createElement('main');
 // On a wide screen the first block is a sidebar and each section is a page.
 // On a phone it is the top of one long page.
-main.innerHTML = `<div class="side"><header><h1>${word('title')}</h1><p>${word('lede')}</p></header>
+main.innerHTML = `<div class="side"><h1>${word('title')}</h1>
 <nav aria-label="${word('title')}">${sections.map(id => `<a href="#${id}">${word(id)}</a>`).join('')}</nav>
 <p class="actions"><button type="button" class="share">${word('share')}</button><a class="city" href="/">${word('city')}</a></p></div>
 <div class="pages">${sections
