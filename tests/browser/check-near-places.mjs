@@ -59,16 +59,17 @@ try {
      const buildings = neuchatel.layers.buildings;
      return {
       distant: buildings.getObjectByName('seyon22 distant')?.visible,
+      shared: buildings.children.some(child => child.userData.fronts?.includes('seyon22 distant solid')),
       detailed: !!buildings.getObjectByName('seyon22')?.children.length
      };
     });
-   if (phone) assert.deepEqual(await front(), {distant: true, detailed: false});
+   if (phone) assert.deepEqual(await front(), {distant: true, shared: true, detailed: false});
    await page.evaluate(() => neuchatel.goTo('seyon22'));
    await page.waitForFunction(() => Math.abs(neuchatel.camera.position.x + 7) < 0.01);
    await rest();
    if (phone && !blocked)
     await page.waitForFunction(() => neuchatel.layers.buildings.getObjectByName('seyon22 distant')?.visible === false);
-   if (phone) assert.deepEqual(await front(), {distant: blocked, detailed: !blocked});
+   if (phone) assert.deepEqual(await front(), {distant: blocked, shared: true, detailed: !blocked});
    else
     assert.equal(
      await page.evaluate(() =>

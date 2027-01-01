@@ -4,8 +4,9 @@ import {phone} from './phone';
 export type View = {position: number[]; target: number[]; fov?: number};
 // Where the viewer opens: from over the lake to the south-east, the quay in front and the Château above the old town roofs.
 // A phone held upright opens low over the lake in front of the Mont-Blanc garden, the Banque cantonale and the Château.
+export const phoneOpening: Required<View> = {position: [27, 50, 278], target: [-37, 5, 86], fov: 40};
 export const opening: Required<View> = phone
- ? {position: [27, 50, 278], target: [-37, 5, 86], fov: 40}
+ ? phoneOpening
  : {position: [300, 188, 442], target: [-15, 5, -75], fov: 40};
 // tests/unit/whats-new.test.mjs reads the names of the built-in views from here.
 export const views: Record<string, View> = {
