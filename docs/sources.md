@@ -1326,6 +1326,7 @@ Each note records the measurements, interpretations and references for one place
 - [Rue des Sablons 30 and 32](places/sablons30.md). Twin entrances and shuttered fronts beneath a shared ridge, including the east end of no. 32.
 - [Rue du Régional 1 / Rue de l’Évole 35a](places/regional1.md). The yellow corner house with blue shutters. The balcony stack is visible in profile. The lake side is an estimate.
 - [Au Cristal](places/cristal.md). The rounded junction front and roof sign at Faubourg du Lac 2, estimated from the author's own ground photographs (private).
+- [Rue des Terreaux 2](places/terreaux2.md). Shuttered windows, shopfronts and the stone portal at the bend, estimated from the author's own ground photographs (private).
 - [Rue du Seyon 22](places/seyon22.md). The bakery on the corner of Rue des Chavannes. The surveyed shell carries two elevations estimated from the author's photographs.
 - [The Évole chimney](places/evole-chimney.md). swissBUILDINGS3D keeps its axis, width and top. The wider foot is read off SWISSIMAGE; joints and aerials are estimates.
 - [Thermes romains de Serrières](places/thermes-serrieres.md). SWISSIMAGE for the plan of the garden, the author's photograph for the wall and the panel. No Roman wall is drawn, because none is shown on site; heights are estimates.

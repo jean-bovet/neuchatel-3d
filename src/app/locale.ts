@@ -22,6 +22,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  'Rue des Sablons 30 and 32': ['Rue des Sablons 30 et 32', 'Rue des Sablons 30 und 32', 'Rue des Sablons 30 e 32'],
  'Twin entrances': ['Entrées jumelles', 'Zwillingsportale', 'Ingressi gemelli'],
  'Blue shutters': ['Volets bleus', 'Blaue Fensterläden', 'Persiane blu'],
+ 'Stone portal': ['Portail en pierre', 'Steinportal', 'Portale in pietra'],
  Bakery: ['Boulangerie', 'Bäckerei', 'Panetteria'],
  'Rue du Château 7 and 9': ['Rue du Château 7 et 9', 'Rue du Château 7 und 9', 'Rue du Château 7 e 9'],
  'Former Hôtel Bellevue': ['Ancien Hôtel Bellevue', 'Ehemaliges Hotel Bellevue', 'Ex Hôtel Bellevue'],
