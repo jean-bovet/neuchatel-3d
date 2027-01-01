@@ -308,6 +308,15 @@ export function loadBuildings(
     for (let i = range.firstVertex; i < end; i++) if (position.getY(i) > 40) position.setY(i, 35.75);
    }
    if (!roof && building.id.startsWith('ID_1FE475')) seed.fill(-3, range.firstVertex, end);
+   // Rue du Château 7 and 9. Only the two street faces lie on this line
+   // through their shared corner (including the slight bend at the west end).
+   if (!roof && /^ID_(559C58E6|BE4FEB47)/.test(building.id)) {
+    for (let i = range.firstVertex; i < end; i += 3) {
+     let j = i;
+     for (; j < i + 3; j++) if (Math.abs(position.getZ(j) + 124.983 + 0.6 * (position.getX(j) + 46.572)) > 0.09) break;
+     if (j === i + 3) seed.fill(-3, i, j);
+    }
+   }
    // Rue du Musée 1: the survey of 2023 still has the hipped roof. A glazed
    // floor stands there now, drawn in bellevue-place.ts on a flat terrace.
    if (building.id.startsWith('ID_80CD4140')) {
