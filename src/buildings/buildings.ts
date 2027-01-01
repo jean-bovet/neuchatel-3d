@@ -185,6 +185,8 @@ export function loadBuildings(
      for (let j = i; j < i + 3; j++) g.getAttribute('color').setXYZ(j, zinc.r, zinc.g, zinc.b);
     }
    }
+   // Faubourg de l’Hôpital 6. Continue the dark mansard finish above the street dormers.
+   if (roof && building.id.startsWith('ID_F70CF01C')) seed.fill(-7, range.firstVertex, end);
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
