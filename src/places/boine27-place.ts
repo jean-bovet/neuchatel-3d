@@ -72,6 +72,7 @@ function draw(k: Kit, lite = false) {
      k.box([x, 47, -0.32], [0.94, 1.13, 1.36], slate);
      k.box([x, 41.96, 0.16], [length, 0.15, 0.29], stone);
      k.box([x, 38.16, 0.56], [3.14, 0.68, 1.12], stone);
+     k.box([x, 38.04, 1.29], [3.34, 0.48, 0.34], 0x998e7d);
      continue;
     }
     const w = centre ? 2.57 : 1.47;
@@ -100,6 +101,8 @@ function draw(k: Kit, lite = false) {
    }
    // Iron balcony over a striped awning and the garden door.
    k.box([mid, 38.1, 1.31], [6.08, 0.81, 2.62], stone);
+   k.box([mid, 38, 2.79], [2.37, 0.57, 0.34], 0x998e7d);
+   k.box([mid, 37.9, 3.13], [2.54, 0.38, 0.34], 0x998e7d);
    k.box([mid, 42.21, 1.27], [6.09, 0.23, 2.54], slate);
    k.box([mid, 42, 1.27], [5.85, 0.19, 2.52], 0x71948b);
    for (const dx of [-2.84, -0.92, 0.92, 2.84]) k.box([mid + dx, 40.17, 2.38], [0.085, 3.44, 0.085], iron);
