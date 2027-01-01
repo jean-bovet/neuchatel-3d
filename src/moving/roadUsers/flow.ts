@@ -314,8 +314,16 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
   return result;
  }
 
- // Whether the vehicle turns off at the end of its section.
- const turning = (a: Actor) => Math.abs(a.stops[a.at]?.turn ?? 0) > 0.5;
+ // Whether the vehicle turns off at or before the next junction. A bend or
+ // a sign can split the way there into several sections.
+ function turning(a: Actor) {
+  for (let k = a.at; k < a.stops.length; k++) {
+   const stop = a.stops[k];
+   if (Math.abs(stop.turn) > 0.5) return true;
+   if (rules.real(stop.node)) break;
+  }
+  return false;
+ }
  // A cyclist keeps to the side: a car passes, and a rider filters past a
  // queue. Not before either of them turns, across the other's way.
  function passable(a: Actor, b: Actor) {
@@ -352,7 +360,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
 
  // A touching pose is refused only to the vehicle that drives into the
  // other. The one in front moves away. When each drives into the other, or
- // three or more are refused in a ring, the older one passes after a
+ // several refuse each other round a ring, the oldest passes after a
  // standoff, through the other's corner if need be. Refusing every touch
  // instead locks the tight junctions of the centre.
  // A vehicle never blocks the one it follows: side by side in a bend, each
@@ -361,9 +369,22 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
   if (leads.get(other)?.actor === a) return false;
   const x = other.x - a.x,
    z = other.z - a.z;
-  const facing = x * Math.cos(a.yaw) - z * Math.sin(a.yaw) > 0,
-   faced = -x * Math.cos(other.yaw) + z * Math.sin(other.yaw) > 0;
-  return facing && !(a.id < other.id && a.jam > standoff && (faced || other.jam > standoff));
+  if (x * Math.cos(a.yaw) - z * Math.sin(a.yaw) <= 0) return false;
+  if (a.id > other.id || a.jam <= standoff) return true;
+  const faced = -x * Math.cos(other.yaw) + z * Math.sin(other.yaw) > 0;
+  return !faced && !ringed(other, a);
+ }
+ // Which vehicle refused each one its last move.
+ const refusedBy = new WeakMap<Actor, Actor>();
+ // Whether the refusals lead from this vehicle round to `a`. A queue that
+ // ends at a red light is no ring, and nobody drives through it.
+ function ringed(other: Actor, a: Actor) {
+  let b: Actor | undefined = other;
+  for (let i = 0; i < ring && b; i++) {
+   b = refusedBy.get(b);
+   if (b === a) return true;
+  }
+  return false;
  }
 
  // Vehicles close enough to touch, from the tile of the pose and its neighbours.
@@ -606,6 +627,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
    pose(a);
    let refused = !a.hidden && touchesBus(a, buses, 0.12),
     touching = false;
+   refusedBy.delete(a);
    for (const o of others) {
     if (refused) break;
     if (!overlap(a, o)) continue;
@@ -613,6 +635,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
     if (!blocks(o, a)) continue;
     refused = true;
     a.jam += dt;
+    refusedBy.set(a, o);
    }
    if (refused) {
     a.distance = before;

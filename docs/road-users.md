@@ -25,7 +25,7 @@ Simulation steps are at most 80 ms. At most 400 ms of a long interruption is adv
 
 ### Following
 
-Each vehicle follows the first one ahead on its own route, on its section or past the next nodes, when it lies within 50 m. Speed comes from the Intelligent Driver Model of Treiber, Hennecke and Helbing (2000). A car accelerates at 2.1 m/s², brakes comfortably at 3 m/s², keeps 1.1 seconds and stands 1.6 m behind. A cyclist uses 1.3 m/s², 2.5 m/s², 0.8 seconds and 0.8 m. The model's braking never exceeds 8 m/s². A waiting line, the vehicle ahead on the same section and a refused move stop a vehicle at once, whatever its speed. Drivers slow in time for a turn, a sign, a mini-roundabout and a slower street. A car passes a cyclist, and a rider filters past a queue, only where their lanes lie more than 1.38 m apart and neither turns off at the end of the section. Elsewhere the one behind follows. Two cars meeting on a street narrower than two lanes slow to 2.5 m/s and their bodies may overlap as they pass.
+Each vehicle follows the first one ahead on its own route, on its section or past the next nodes, when it lies within 50 m. Speed comes from the Intelligent Driver Model of Treiber, Hennecke and Helbing (2000). A car accelerates at 2.1 m/s², brakes comfortably at 3 m/s², keeps 1.1 seconds and stands 1.6 m behind. A cyclist uses 1.3 m/s², 2.5 m/s², 0.8 seconds and 0.8 m. The model's braking never exceeds 8 m/s². A waiting line, the vehicle ahead on the same section and a refused move stop a vehicle at once, whatever its speed. Drivers slow in time for a turn, a sign, a mini-roundabout and a slower street. A car passes a cyclist, and a rider filters past a queue, only where their lanes lie more than 1.38 m apart and neither turns off at or before the next junction. Elsewhere the one behind follows. Two cars meeting on a street narrower than two lanes slow to 2.5 m/s and their bodies may overlap as they pass.
 
 ### Junctions and lights
 
@@ -37,15 +37,15 @@ A give-way or stop sign is mapped up to 30 m before its junction and governs the
 
 ### Last resorts
 
-A driver refused 12 seconds as first at a line, with no red light, forces the way and keeps going until the vehicle is on the junction. The count starts again at a red light, behind a standing vehicle and at the next line. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. A vehicle never blocks the one it follows. An 8 m search on a 20 m grid limits the pairs checked. When two vehicles each drive into the other for 3 seconds, or several refuse each other in a ring, the older one passes through the other's corner. Bodies can therefore overlap for some seconds where sharp approaches meet: the ten-minute replays count 70 to 200 overlapping pairs in 3000 sampled frames of up to 200 vehicles. Refusing every touch locked the tight junctions of the centre. A trip can still end on a junction, where the vehicle arrives without asking for the way.
+A driver refused 12 seconds as first at a line, with no red light, forces the way and keeps going until the vehicle is on the junction. The count starts again at a red light, behind a standing vehicle and at the next line. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. A vehicle never blocks the one it follows. An 8 m search on a 20 m grid limits the pairs checked. When two vehicles each drive into the other for 3 seconds, or up to 12 refuse each other round a ring, the oldest passes through the other's corner. A queue that ends at a light is no ring and nobody drives through it. Bodies can therefore overlap for some seconds where sharp approaches meet: the ten-minute replays count 30 to 90 overlapping pairs in 3000 sampled frames of up to 200 vehicles. Refusing every touch locked the tight junctions of the centre. A trip can still end on a junction, where the vehicle arrives without asking for the way. Where lights stand a few metres apart, a queue can miss a green and wait close to a minute.
 
 Ten minutes replayed at Place Pury, the station and Rue du Régional, without buses and on flat ground, gave these figures for cars.
 
 | | Before | After |
 | --- | --- | --- |
-| Time standing | 33 to 60% | 5 to 12% |
+| Time standing | 33 to 60% | 3 to 8% |
 | Removed after standing too long | 25 to 37% of cars | none |
-| Median trip | 213 to 302 m | 378 to 482 m |
+| Median trip | 213 to 302 m | 369 to 468 m |
 | Simulation update, median, on one desktop under other load | 0.09 to 0.16 ms | 0.06 to 0.24 ms |
 
 The timings vary between runs by as much as they differ, so they show no measurable change. No phone was measured.

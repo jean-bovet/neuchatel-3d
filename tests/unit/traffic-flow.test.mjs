@@ -82,6 +82,9 @@ test('a follower queues behind a car held at a red light and both leave on green
  const start = turns(flow.rules, approach, true);
  const first = add([1, 0, 3], 40),
   second = add([1, 0, 3], 22);
+ // As if the second driver had already lost patience at this line.
+ second.heldAt = 0;
+ second.held = 20;
  const line = centre - first.stops[0].hold;
  let t = start;
  run(12, start, now => {
@@ -294,18 +297,38 @@ test('two vehicles driving into each other do not stand there for ever', () => {
 
 test('a car about to turn stays behind the rider instead of cutting across', () => {
  // Wide enough for a rider beside a car. The car turns right at the
- // crossroads, across the way of the rider who rides straight on.
- for (const tick of [0.016, step, 0.08]) {
-  const {flow, add} = scene(crossroads(), new Map([[1, {width: 9}]]));
-  const rider = add([1, 0, 3], 40, 'bicycle'),
-   car = add([1, 0, 4], 16);
-  for (let t = 0; t < 30; t += tick) {
-   flow.tick(tick, t, []);
-   assert.ok(!overlap(car, rider), 'touching at ' + t.toFixed(2) + ' s');
-   if (rider.distance < centre) assert.ok(car.distance < rider.distance, 'the car passed before its turn');
+ // crossroads, across the way of the rider who rides straight on. In the
+ // second network a node splits the approach 3 m before the crossroads.
+ const split = streets(
+  [
+   [0, 0],
+   [0, -80],
+   [80, 0],
+   [0, 80],
+   [-80, 0],
+   [0, -3]
+  ],
+  [
+   ['primary', [1, 5, 0, 3]],
+   ['residential', [4, 0, 2]]
+  ]
+ );
+ for (const [network, via] of [
+  [crossroads(), []],
+  [split, [5]]
+ ]) {
+  for (const tick of [0.016, step, 0.08]) {
+   const {flow, add} = scene(network, new Map([[1, {width: 9}]]));
+   const rider = add([1, ...via, 0, 3], 40, 'bicycle'),
+    car = add([1, ...via, 0, 4], 13);
+   for (let t = 0; t < 30; t += tick) {
+    flow.tick(tick, t, []);
+    assert.ok(!overlap(car, rider), 'touching at ' + t.toFixed(2) + ' s');
+    if (rider.distance < centre) assert.ok(car.distance < rider.distance, 'the car passed before its turn');
+   }
+   assert.ok(car.distance > centre + 20, 'the car got round the corner');
+   assert.ok(rider.distance > centre + 20, 'the rider went on');
   }
-  assert.ok(car.distance > centre + 20, 'the car got round the corner');
-  assert.ok(rider.distance > centre + 20, 'the rider went on');
  }
 });
 
@@ -322,31 +345,66 @@ test('a car and a rider side by side on the junction do not wait on each other',
  }
 });
 
-test('three vehicles each driving into the next do not stand there for ever', () => {
- // Three one-way streets meet at one point, and each vehicle ends its trip there.
- const star = streets(
-  [
-   [0, 0],
-   [-60, 0],
-   [30, -52],
-   [30, 52]
-  ],
-  [
-   ['primary', [1, 0], {oneway: true}],
-   ['primary', [2, 0], {oneway: true}],
-   ['primary', [3, 0], {oneway: true}]
-  ]
- );
- const {flow, add} = scene(star);
- for (const from of [1, 2, 3]) add([from, 0], 50);
- for (let t = 0; t < 30; t += step) {
-  flow.tick(step, t, []);
-  // A vehicle leaves the road at the end of its trip.
-  for (const [i, a] of [...flow.actors.entries()].reverse()) {
-   if (flow.end(a) - a.distance < 0.1) flow.actors.splice(i, 1);
-  }
+// Three one-way streets along the sides of a triangle 7 m wide, each running
+// on 60 m past both corners. A car 2.5 m along a side has the tail of the
+// car on the next side across its way, and is not in the way of that car.
+function pinwheel() {
+ const side = 7,
+  radius = side / Math.sqrt(3);
+ const corners = [0, 1, 2].map(i => {
+  const angle = (i * 2 * Math.PI) / 3;
+  return [radius * Math.cos(angle), radius * Math.sin(angle)];
+ });
+ const nodes = [...corners],
+  ways = [],
+  along = [];
+ for (const [i, [x, z]] of corners.entries()) {
+  const [nx, nz] = corners[(i + 1) % 3];
+  const u = [(nx - x) / side, (nz - z) / side];
+  along.push(u);
+  nodes[3 + i] = [x - 60 * u[0], z - 60 * u[1]];
+  nodes[6 + i] = [nx + 60 * u[0], nz + 60 * u[1]];
+  ways.push(['primary', [3 + i, i, (i + 1) % 3, 6 + i], {oneway: true}]);
  }
- assert.equal(flow.actors.length, 0, 'all three reached the end');
+ const {flow, add} = scene(streets(nodes, ways));
+ const car = i => {
+  const a = add([3 + i, i, (i + 1) % 3, 6 + i], 62.5);
+  a.velocity = 0;
+  return a;
+ };
+ return {flow, car, corners, along};
+}
+
+test('cars refusing each other round a ring get going again', () => {
+ for (const tick of [0.016, step, 0.08]) {
+  const {flow, car} = pinwheel();
+  const cars = [0, 1, 2].map(car);
+  for (const [i, a] of cars.entries()) assert.ok(!overlap(a, cars[(i + 1) % 3]), 'apart at the start');
+  let t = 0;
+  for (; t < 2.5; t += tick) flow.tick(tick, t, []);
+  for (const a of cars) assert.ok(a.distance < 64 && a.jam > 1, 'each is refused by the next: ' + a.distance);
+  for (; t < 30; t += tick) flow.tick(tick, t, []);
+  for (const a of cars) assert.ok(a.distance > 80, 'and all three got away: ' + a.distance);
+ }
+});
+
+test('a car refused by a queue that is no ring does not drive through it', () => {
+ for (const tick of [0.016, step, 0.08]) {
+  const {flow, car, corners, along} = pinwheel();
+  // The older car has the second across its way. A bus holds the second.
+  const [first, second] = [0, 1].map(car);
+  const [x, z] = corners[1],
+   [ux, uz] = along[1];
+  const bus = {x: x + 11 * ux, z: z + 11 * uz, yaw: Math.atan2(-uz, ux), layer: 0, halfWidth: 1.4, ahead: []};
+  for (let t = 0; t < 20; t += tick) {
+   // As if something kept refusing the second car as well.
+   second.jam = 10;
+   flow.tick(tick, t, [bus]);
+   assert.ok(!overlap(first, second), 'touching at ' + t.toFixed(2) + ' s');
+  }
+  assert.ok(first.jam > 10 && first.distance < 64, 'the first car is still refused: ' + first.distance);
+  assert.ok(second.distance < 64, 'and the second still held: ' + second.distance);
+ }
 });
 
 test('the wait at one line does not count at the next', () => {
@@ -462,6 +520,25 @@ test('a queue behind a vehicle standing on the junction stays behind the line', 
   assert.ok(first.distance < centre + 4 && first.velocity === 0, 'the first car is still on the junction');
   assert.equal(second.velocity, 0);
  }
+});
+
+test('a driver who ends up behind a standing vehicle starts the wait again', () => {
+ // A bus holds the first car on the junction. The second stands at the
+ // line behind it, its patience already gone.
+ const {flow, add} = scene(crossroads());
+ const line = centre - 6.5;
+ const first = add([1, 0, 3], line + 1 + carHalf),
+  second = add([1, 0, 3], line - 0.1 - carHalf);
+ assert.equal(second.stops[0].hold, 6.5);
+ first.velocity = second.velocity = 0;
+ second.heldAt = 0;
+ second.held = 20;
+ for (let t = 0; t < 5; t += step) {
+  flow.tick(step, t, [standingBus(5)]);
+  assert.equal(first.velocity, 0);
+  assert.ok(second.distance + carHalf <= line + 0.01, 'forced the way into the car ahead');
+ }
+ assert.equal(second.heldAt, -1);
 });
 
 test('a light just before a junction keeps the two waiting lines in route order', () => {
