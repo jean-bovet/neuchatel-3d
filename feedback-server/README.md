@@ -34,7 +34,7 @@ inbox/2026-12-27/101502-3fa9c2d41b7e/feedback.json
 Use the import command, with an account allowed to read the bucket and a folder **outside the repository**:
 
 ```
-node scripts/feedback-inbox.mjs ~/neuchatel-3d-feedback
+node scripts/feedback-inbox.mjs ~/Neuchatel-3D-Local/feedback
 ```
 
 It fills two folders:
