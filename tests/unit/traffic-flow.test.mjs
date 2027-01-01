@@ -82,9 +82,9 @@ test('a follower queues behind a car held at a red light and both leave on green
  const start = turns(flow.rules, approach, true);
  const first = add([1, 0, 3], 40),
   second = add([1, 0, 3], 22);
- // As if the second driver had already lost patience at this line.
- second.heldAt = 0;
- second.held = 20;
+ // As if both drivers had already lost patience at this line.
+ first.heldAt = second.heldAt = 0;
+ first.held = second.held = 20;
  const line = centre - first.stops[0].hold;
  let t = start;
  run(12, start, now => {
@@ -265,21 +265,22 @@ test('a car passes a cyclist only where the lane leaves room, and a rider filter
  assert.equal(front.velocity, 0);
 });
 
+// Two one-way streets meet at a sharp angle and carry on east as one.
+const fork = streets(
+ [
+  [0, 0],
+  [-60, -8],
+  [-60, 8],
+  [80, 0]
+ ],
+ [
+  ['primary', [1, 0], {oneway: true}],
+  ['primary', [2, 0], {oneway: true}],
+  ['primary', [0, 3], {oneway: true}]
+ ]
+);
+
 test('two vehicles driving into each other do not stand there for ever', () => {
- // Two one-way streets meet at a sharp angle and carry on as one.
- const fork = streets(
-  [
-   [0, 0],
-   [-60, -8],
-   [-60, 8],
-   [80, 0]
-  ],
-  [
-   ['primary', [1, 0], {oneway: true}],
-   ['primary', [2, 0], {oneway: true}],
-   ['primary', [0, 3], {oneway: true}]
-  ]
- );
  for (const tick of [0.016, step, 0.08]) {
   const {flow, add} = scene(fork);
   const a = add([1, 0, 3], 40),
@@ -388,22 +389,37 @@ test('cars refusing each other round a ring get going again', () => {
  }
 });
 
-test('a car refused by a queue that is no ring does not drive through it', () => {
+test('a ring broken by a bus is no ring any more', () => {
  for (const tick of [0.016, step, 0.08]) {
   const {flow, car, corners, along} = pinwheel();
-  // The older car has the second across its way. A bus holds the second.
-  const [first, second] = [0, 1].map(car);
+  const cars = [0, 1, 2].map(car);
+  let t = 0;
+  for (; t < 2; t += tick) flow.tick(tick, t, []);
+  // A bus now holds the second car, which stops pushing into the third.
   const [x, z] = corners[1],
    [ux, uz] = along[1];
   const bus = {x: x + 11 * ux, z: z + 11 * uz, yaw: Math.atan2(-uz, ux), layer: 0, halfWidth: 1.4, ahead: []};
-  for (let t = 0; t < 20; t += tick) {
-   // As if something kept refusing the second car as well.
-   second.jam = 10;
+  for (; t < 20; t += tick) {
    flow.tick(tick, t, [bus]);
-   assert.ok(!overlap(first, second), 'touching at ' + t.toFixed(2) + ' s');
+   assert.ok(!overlap(cars[0], cars[1]), 'touching at ' + t.toFixed(2) + ' s');
   }
-  assert.ok(first.jam > 10 && first.distance < 64, 'the first car is still refused: ' + first.distance);
-  assert.ok(second.distance < 64, 'and the second still held: ' + second.distance);
+  assert.ok(cars[0].jam > 10 && cars[0].distance < 64, 'the first car is still refused: ' + cars[0].distance);
+ }
+});
+
+test('a car refused by one that is merely held does not drive through it', () => {
+ for (const tick of [0.016, step, 0.08]) {
+  const {flow, add} = scene(fork);
+  // A bus just past the merge holds the car that arrives first. The
+  // older one comes up beside it, each facing the other.
+  const older = add([2, 0, 3], 25),
+   held = add([1, 0, 3], 45);
+  const bus = {x: 7, z: 0, yaw: 0, layer: 0, halfWidth: 1.4, ahead: []};
+  for (let t = 0; t < 40; t += tick) {
+   flow.tick(tick, t, [bus]);
+   assert.ok(!overlap(older, held), 'touching at ' + t.toFixed(2) + ' s');
+  }
+  assert.ok(older.jam > 10, 'the older car kept being refused: ' + older.jam);
  }
 });
 

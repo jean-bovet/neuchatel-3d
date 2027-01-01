@@ -159,7 +159,8 @@ export function simulation(
   if (fresh) initialAttempts = capacity * 2;
   let dt = last < 0 ? 0 : Math.min(0.4, elapsed - last);
   last = elapsed;
-  while (dt > 0) {
+  // Rounding in the frame time can leave a step of no length behind.
+  while (dt > 1e-6) {
    const step = Math.min(0.08, dt);
    flow.tick(step, elapsed - dt, buses);
    dt -= step;

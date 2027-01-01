@@ -314,13 +314,14 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
   return result;
  }
 
- // Whether the vehicle turns off at or before the next junction. A bend or
- // a sign can split the way there into several sections.
+ // Whether the vehicle turns off at or before the next junction, or within
+ // 15 m. A bend, a sign or a side street can split the way to the turn
+ // into several short sections.
  function turning(a: Actor) {
   for (let k = a.at; k < a.stops.length; k++) {
    const stop = a.stops[k];
    if (Math.abs(stop.turn) > 0.5) return true;
-   if (rules.real(stop.node)) break;
+   if (rules.real(stop.node) && stop.d - a.distance > 15) break;
   }
   return false;
  }
@@ -359,35 +360,40 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
  }
 
  // A touching pose is refused only to the vehicle that drives into the
- // other. The one in front moves away. When each drives into the other, or
- // several refuse each other round a ring, the oldest passes after a
- // standoff, through the other's corner if need be. Refusing every touch
- // instead locks the tight junctions of the centre.
+ // other. The one in front moves away. When two or more refuse each other
+ // round a ring, the oldest of them passes after a standoff, through the
+ // other's corner if need be. Refusing every touch instead locks the tight
+ // junctions of the centre.
  // A vehicle never blocks the one it follows: side by side in a bend, each
  // body can look ahead of the other, and the two would wait on each other.
- function blocks(other: Actor, a: Actor) {
+ function blocks(other: Actor, a: Actor, time: number) {
   if (leads.get(other)?.actor === a) return false;
   const x = other.x - a.x,
    z = other.z - a.z;
   if (x * Math.cos(a.yaw) - z * Math.sin(a.yaw) <= 0) return false;
-  if (a.id > other.id || a.jam <= standoff) return true;
-  const faced = -x * Math.cos(other.yaw) + z * Math.sin(other.yaw) > 0;
-  return !faced && !ringed(other, a);
+  return !(a.jam > standoff && ringed(other, a, time));
  }
- // Which vehicle refused each one its last move.
- const refusedBy = new WeakMap<Actor, Actor>();
- // Whether the refusals lead from this vehicle round to `a`. A queue that
- // ends at a red light is no ring, and nobody drives through it.
- function ringed(other: Actor, a: Actor) {
+ // Which vehicle last refused each one a move, and when. A refusal counts
+ // for a quarter of a second: a vehicle since held by something else, a bus
+ // or a waiting line, no longer closes a ring.
+ const refusedBy = new WeakMap<Actor, Actor>(),
+  refusedAt = new WeakMap<Actor, number>();
+ // Whether the refusals lead from this vehicle round to `a`, through
+ // younger vehicles only. A queue that ends at a red light is no ring, and
+ // nobody drives through it.
+ function ringed(other: Actor, a: Actor, time: number) {
   let b: Actor | undefined = other;
-  for (let i = 0; i < ring && b; i++) {
+  for (let i = 0; i < ring && b && b.id > a.id; i++) {
+   if (!(time - refusedAt.get(b)! < 0.25)) return false;
    b = refusedBy.get(b);
    if (b === a) return true;
   }
   return false;
  }
 
- // Vehicles close enough to touch, from the tile of the pose and its neighbours.
+ // Vehicles close enough to touch, from the tile of the pose and its
+ // neighbours, and those among them touched before the move.
+ const entangled: Actor[] = [];
  const close: Actor[] = [];
  function around(a: Actor) {
   close.length = 0;
@@ -623,19 +629,22 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
    // previous free space. Eight metres around the old pose span the step.
    const before = a.distance,
     others = around(a);
+   // Two bodies already in each other, after a standoff: moving on is the way out.
+   entangled.length = 0;
+   for (const o of others) if (overlap(a, o)) entangled.push(o);
    a.distance += a.velocity * dt;
    pose(a);
    let refused = !a.hidden && touchesBus(a, buses, 0.12),
     touching = false;
-   refusedBy.delete(a);
    for (const o of others) {
     if (refused) break;
     if (!overlap(a, o)) continue;
     touching = true;
-    if (!blocks(o, a)) continue;
+    if (entangled.includes(o) || !blocks(o, a, time)) continue;
     refused = true;
     a.jam += dt;
     refusedBy.set(a, o);
+    refusedAt.set(a, time);
    }
    if (refused) {
     a.distance = before;
