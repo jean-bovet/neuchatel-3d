@@ -4,6 +4,13 @@ import {parcsMessages} from './parcsMessages';
 // place names) pass through unchanged. Startup chooses the document language.
 export const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
  ...parcsMessages,
+ 'West façade': ['Façade ouest', 'Westfassade', 'Facciata ovest'],
+ 'Escalier du Château 2 · Blue shutters': [
+  'Escalier du Château 2 · Volets bleus',
+  'Escalier du Château 2 · Blaue Fensterläden',
+  'Escalier du Château 2 · Persiane blu'
+ ],
+ 'Au Cristal': ['Au Cristal', 'Au Cristal', 'Au Cristal'],
  'Escalier du Château 4 · Stair foot': [
   'Escalier du Château 4 · Pied des marches',
   'Escalier du Château 4 · Treppenfuss',
@@ -11,7 +18,18 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  ],
  'Rue Pury waterfront': ['Quai au bas de la rue Pury', 'Seeufer an der Rue Pury', 'Lungolago di Rue Pury'],
  'Grand-Rue 2 · Shopfront': ['Grand-Rue 2 · Devanture', 'Grand-Rue 2 · Ladenfront', 'Grand-Rue 2 · Vetrine'],
+ 'Garden front': ['Façade sur jardin', 'Gartenfassade', 'Facciata sul giardino'],
+ 'Rue des Sablons 30 and 32': ['Rue des Sablons 30 et 32', 'Rue des Sablons 30 und 32', 'Rue des Sablons 30 e 32'],
+ 'Twin entrances': ['Entrées jumelles', 'Zwillingsportale', 'Ingressi gemelli'],
+ 'Blue shutters': ['Volets bleus', 'Blaue Fensterläden', 'Persiane blu'],
+ 'Stone portal': ['Portail en pierre', 'Steinportal', 'Portale in pietra'],
  Bakery: ['Boulangerie', 'Bäckerei', 'Panetteria'],
+ 'Faubourg du Lac 7 and 9': ['Faubourg du Lac 7 et 9', 'Faubourg du Lac 7 und 9', 'Faubourg du Lac 7 e 9'],
+ 'Faubourg de l’Hôpital 4 and 6': [
+  'Faubourg de l’Hôpital 4 et 6',
+  'Faubourg de l’Hôpital 4 und 6',
+  'Faubourg de l’Hôpital 4 e 6'
+ ],
  'Rue du Château 7 and 9': ['Rue du Château 7 et 9', 'Rue du Château 7 und 9', 'Rue du Château 7 e 9'],
  'Former Hôtel Bellevue': ['Ancien Hôtel Bellevue', 'Ehemaliges Hotel Bellevue', 'Ex Hôtel Bellevue'],
  'Charmettes football pitch': [
