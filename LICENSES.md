@@ -52,6 +52,8 @@ The 1850 shoreline uses the [Ostervald survey of 1838–45](https://sitn.ne.ch/g
 
 The pre-1946 port and street chronology draws on the City of Neuchâtel's report 25-013 and 2018 minutes, Jean-Pierre Jelmini's city history, SHAN's Images du patrimoine and Claire Piguet's INSA Neuchâtel (2000). See [waterfront](docs/time-shore.md) and [transport](docs/time-streets.md) for individual references and estimates.
 
+Dates for 1826–1872 draw on [three town plans](docs/history-plans-1826-1872.md) by Renard and Colin (1826, MahN), L. Mayor-Déglon (1861) and R. Offenhäuser (1869–72), as published in P. Allanfranchini, *Neuchâtel 1642–1942*, pp. 8, 10–11. Facts only. No images reproduced.
+
 The [Seyon reconstruction](docs/history-seyon.md) draws on the City’s Galeries de l’histoire guide, SHAN’s catalogue entry for F.-W. Moritz’s Le pont-neuf and Le passé capricieux du Seyon.
 
 The [western bay and early lakefront](docs/history-1776-shore.md) use INSA Neuchâtel pp. 141–142 and 174–178, the City’s report 25-013 p. 2, and SHAN’s account of the dried harbour. The shoreline between observations is estimated.

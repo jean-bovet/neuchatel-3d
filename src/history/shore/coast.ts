@@ -201,11 +201,22 @@ function firstDry(u: number, v: number) {
   if (v > rim && v <= edge) return 1844 + (3 * (v - rim)) / (edge - rim);
  }
  // The later transverse spur encloses water on its inland side on both maps.
- if (u >= 405 && u <= 481 && v >= 89 - 0.14 * (u - 405) && v <= 124 - 0.21 * (u - 405)) return 1824.6 + (u - 405) / 200;
+ // The 1826 town plan has no spur yet: bounded by that plan and Ostervald,
+ // the year inside the interval is an estimate. See docs/history-plans-1826-1872.md.
+ if (u >= 405 && u <= 481 && v >= 89 - 0.14 * (u - 405) && v <= 124 - 0.21 * (u - 405)) return 1838 + (u - 405) / 200;
  const date = crossing(u, v, fronts, years);
+ // Ground of the Collège de la Promenade (1868): water behind the spur on the
+ // 1861 plan, a built platform on the cadastral plan of 1869–72.
+ if (date > 1866 && u > 405 && u <= 460 && v < 89 - 0.14 * (u - 405))
+  return 1864 + 2 * Math.min(1, Math.max(0, (v - 25) / 60));
  if (date !== alreadyDry || u < 297 || u >= 805) return date;
- // Keep the projection connected as the eastern bathing mole grows.
- if (u <= 410 && v > 20) return 1824 + Math.min(0.6, (v - 20) / 200);
+ if (u <= 410 && v > 20) {
+  // The bathing mole of 1824–25 is a thin pier about 60 m long on the 1826
+  // plan. The broad projection around it is on Ostervald (1838–45): its
+  // growth between the two is an estimate.
+  if (u <= 309 && v <= 61) return 1824 + Math.min(0.6, (v - 20) / 70);
+  return 1832 + 6 * Math.min(1, (v - 20) / 160);
+ }
  return crossing(u, v, walk, extensions);
 }
 export function station(x: number, z: number): Point {
