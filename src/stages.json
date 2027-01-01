@@ -1,4 +1,5 @@
 [
+ {"id":"sablons35","area":"town","name":"Rue des Sablons 35","eye":[209,53,-598],"target":[206,60,-612],"fov":75,"hour":14},
  {"id":"hochberg19","area":"castle","name":"Rue Jehanne-de-Hochberg 19 · West façade","eye":[-440,41,-32],"target":[-417.4,36.7,-43],"fov":57,"hour":17},
  {"id":"boine27","area":"town","name":"Chemin de la Boine 27 · Garden front","eye":[56,41,-397],"target":[64,43.9,-415],"fov":44,"hour":14},
  {"id":"sablons30","area":"town","name":"Rue des Sablons 30 and 32 · Twin entrances","eye":[201,64,-602],"target":[198,59,-584],"fov":66,"hour":8},
