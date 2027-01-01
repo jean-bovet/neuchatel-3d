@@ -29,9 +29,11 @@ try {
    await page.waitForSelector('#startup', {state: 'detached'});
    await page.waitForFunction(() => neuchatel.camera.position.x === 1150 && neuchatel.controls.target.y === 0);
    const initial = await pose();
-   const modes = page.locator('.history-head [role=group] button');
-   const panel = page.locator('.early-pages');
-   const tabs = page.locator('.early-nav button');
+   // The dialog shows the sources page. A baseline build from before that has the views in the dialog itself.
+   const sources = baseline ? page : page.frameLocator('#city-history iframe');
+   const modes = sources.locator('nav a');
+   const panel = sources.locator('.early-pages');
+   const tabs = sources.locator('.early-nav button');
    const dir = process.env.EARLY_CAPTURES;
    for (const colorScheme of ['light', 'dark']) {
     const shot = async name => {
@@ -40,22 +42,24 @@ try {
     };
     await page.emulateMedia({colorScheme});
     await page.goto(origin + '#history-maps');
-    await page.locator('.map-plate').waitFor();
-    await page
+    await sources.locator('.map-plate').waitFor();
+    await sources
      .locator('.map-print img')
      .first()
      .evaluate(img => img.decode());
     await shot(baseline ? 'before' : 'maps');
     if (!baseline) {
+     assert.equal(await modes.count(), 5);
      assert.ok(
-      await modes.evaluateAll(buttons =>
-       buttons.every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth)
+      await modes.evaluateAll(links =>
+       links.every(a => a.scrollWidth <= a.clientWidth && a.getBoundingClientRect().right <= innerWidth)
       ),
-      locale + ' source buttons fit the viewport'
+      locale + ' section links fit the viewport'
      );
-     await modes.nth(3).focus();
+     await modes.nth(4).focus();
      await page.keyboard.press('Enter');
      await panel.waitFor();
+     await panel.evaluate(el => el.scrollIntoView());
      const before = await render();
      for (const i of [0, 1]) {
       await tabs.nth(i).focus();
@@ -90,11 +94,7 @@ try {
      const after = await render();
      console.log(locale, phone ? 'phone' : 'desktop', colorScheme, before, after);
      assert.equal(after.frame, before.frame);
-     await modes.nth(2).click();
-     await page.locator('.map-plate').waitFor();
-     assert.equal(await panel.count(), 0);
-     await modes.nth(3).click();
-     await panel.waitFor();
+     await sources.locator('.early-nav button').first().focus();
     } else console.log(locale, colorScheme, await render());
     await page.keyboard.press('Escape');
     await page.waitForSelector('.history-host', {state: 'detached'});

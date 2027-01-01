@@ -1,6 +1,10 @@
-.atlas{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,30%);overflow:auto;background:#0b2024;border-radius:14px;line-height:1.4;color:#f6f2e8}
-.map-plate{display:flex;flex-direction:column;min-height:0;min-width:0}
-.map-paper{flex:1;display:flex;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+.atlas{display:grid;gap:12px;line-height:1.4;color:#f6f2e8}
+.map-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.atlas .map-list button{display:grid;gap:4px;justify-items:center;width:104px;min-width:0;padding:5px 5px 4px;font-size:14px}
+.map-list img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:5px;background:#0b2024}
+.map-list b{font-variant-numeric:tabular-nums}
+.map-plate{display:flex;flex-direction:column;min-width:0;width:100%;max-width:calc(min(70dvh,680px)*1.5);margin:auto;background:#0b2024;border-radius:14px;overflow:hidden}
+.map-paper{display:flex;overflow:auto;width:100%;aspect-ratio:3/2;max-height:min(70dvh,680px);overscroll-behavior:contain;scrollbar-width:thin}
 .map-paper:focus-visible{outline:2px solid #eed4a3;outline-offset:-3px}
 .map-print{position:relative;flex:none;margin:auto;display:grid;place-items:center;user-select:none}
 .map-print img,.map-print svg{position:absolute;inset:0;width:100%;height:100%}
@@ -9,40 +13,21 @@
 .map-plate:has(.trace[aria-pressed=false]) svg{display:none}
 .map-plate:has(.map-tools button:first-child:enabled) .map-paper{cursor:grab}
 .map-plate:has(.map-tools button:first-child:enabled) .map-paper:active{cursor:grabbing}
-.map-tools,.map-nav{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px}
+.map-tools{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px}
 .atlas button{padding:4px 10px;min-height:42px;min-width:42px}
 .atlas button[aria-pressed=true]{color:#14282c;background:#eed4a3}
 .atlas button:disabled{opacity:.5;cursor:default}
-.map-tools button,.map-nav button{font-size:21px}
+.map-tools button{font-size:21px}
 .map-tools button:nth-child(2),.map-tools .trace{font-size:14px}
 .map-tools .trace::before{content:"";display:inline-block;width:16px;height:3px;background:#d03a2f;vertical-align:middle;margin-right:6px}
-.map-notes{padding:16px;overflow:auto;overflow-wrap:anywhere;background:#1b373b}
-.map-nav{justify-content:space-between;padding:0 0 14px;color:#eed4a3;font-size:14px;font-variant-numeric:tabular-nums}
-.map-notes h3{font:normal 25px/1.15 Georgia,serif;margin:0}
-.map-notes p{font-size:15px;margin:12px 0}
+.map-notes{text-align:center;overflow-wrap:anywhere}
+.map-notes h3{font:normal 25px/1.15 Georgia,serif;margin:0;text-wrap:balance}
+.map-notes p{font-size:15px;max-width:68ch;margin:10px auto;text-wrap:balance}
 .map-notes small{display:block;color:#c2d3d1;font-size:13px}
 .map-notes a{display:inline-flex;align-items:center;min-height:44px;color:#eed4a3;text-underline-offset:4px}
-.map-list{display:grid;gap:6px;margin-top:12px}
-.map-list button{text-align:left;font-size:14px;padding:10px}
-.map-list b{display:block;font-variant-numeric:tabular-nums}
-.map-notes details{margin-top:10px;border-top:1px solid #ffffff30;font-size:14px}
-.map-notes summary{cursor:pointer;padding:12px 0}
-.map-notes details a{display:flex}
-@media(max-width:760px) and (orientation:portrait){
- .atlas{grid-template-columns:100%;grid-template-rows:minmax(214px,54%) auto;display:grid;grid-auto-flow:row}
- .map-notes{padding:10px 14px;overflow:visible;text-align:center}
- .map-list{display:none}
- .map-nav{padding-bottom:6px}
+@media(max-width:700px){
+ .map-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .atlas .map-list button{width:auto;padding:3px 3px 2px;font-size:12px}
  .map-notes h3{font-size:21px}
- .map-notes p{font-size:14px;margin:7px 0}
- .map-tools{padding:5px}
- .map-notes details a{justify-content:center}
-}
-@media(orientation:landscape) and (max-width:760px){
- .atlas{grid-template-columns:minmax(265px,1fr) minmax(195px,40%)}
- .map-list{display:none}
- .map-notes{padding:8px}
- .map-tools{gap:2px;padding:4px}
- .map-notes h3{font-size:19px}
- .map-notes p{font-size:13px}
+ .map-notes p{font-size:14px}
 }
