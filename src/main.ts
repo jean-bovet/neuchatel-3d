@@ -1048,11 +1048,11 @@ async function flyCity() {
    camera,
    target: controls.target,
    scene: () => ({date: dateInput.value || defaultDate, hour: +timeInput.value, weather: weather.value}),
-   show(scene, settled) {
+   show(scene) {
     dateInput.value = scene.date;
     timeInput.value = String(scene.hour);
     weather.value = scene.weather;
-    updateSun(settled);
+    updateSun();
    },
    turn(scene, seconds) {
     const from = dateInput.value;
