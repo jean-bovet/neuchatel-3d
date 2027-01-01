@@ -24,6 +24,7 @@ export function gradePlaces(g: Geography) {
  return gradeStreets(g);
 }
 export const places = views;
+export const nearbyRadius = 185;
 
 // A place is one file, <id>-place.ts, and needs no line here. Its options
 // say the rest: see Place in shared/kit.ts. The files are read sorted by name.
@@ -100,7 +101,6 @@ function nearbyPlaces(
  route?: Route
 ) {
  const candidates = sites.filter(site => preparedPlaces.includes(site.id));
- const radius = 185;
  const pending = candidates.filter(site => own[site.id].draw === missing);
  // An overview can sit outside the normal radius, and dense streets can
  // lose their shops to groups retained from the previous camera position.
@@ -132,7 +132,7 @@ function nearbyPlaces(
     const distance = Math.hypot(x - u, y - h, z - v);
     return {id, distance: distance - (active.has(id) ? 18 : 0)};
    })
-   .filter(p => p.distance < radius)
+   .filter(p => p.distance < nearbyRadius)
    .sort((a, b) => a.distance - b.distance)
    .slice(0, 6);
  }
@@ -201,7 +201,7 @@ function nearbyPlaces(
    if (
     fixed
      ? fixed.some(p => own[p.id].draw === missing)
-     : pending.some(({target: [x, y, z]}) => Math.hypot(eye.x - x, eye.y - y, eye.z - z) < radius)
+     : pending.some(({target: [x, y, z]}) => Math.hypot(eye.x - x, eye.y - y, eye.z - z) < nearbyRadius)
    )
     // Even a direct link visits this code during the first draw. Let that
     // frame finish before starting the request for its destination.

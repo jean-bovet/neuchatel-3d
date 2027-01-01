@@ -18,10 +18,12 @@ try {
  const {
   gradePlaces,
   makePlace,
+  nearbyRadius,
   own,
   places: views,
   preparedPlaces
  } = await server.ssrLoadModule('/src/places/index.ts');
+ const {phoneOpening} = await server.ssrLoadModule('/src/app/views.ts');
  const {unpackArchitecture} = await server.ssrLoadModule('/src/places/shared/architecture.ts');
  const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
  for (const id in own)
@@ -232,6 +234,12 @@ try {
  // Keep paving, trees and lamps available everywhere on a phone. The viewer
  // generates building details only for places near the camera.
  reset();
+ // Deferring any target in range at opening would make every phone
+ // download the nearby script before the visitor moves.
+ const [x, y, z] = phoneOpening.position;
+ const opening = new Set(
+  views.filter(({target: [a, b, c]}) => Math.hypot(x - a, y - b, z - c) < nearbyRadius).map(view => view.id)
+ );
  const base = {},
   fronts = {},
   distant = new Map();
@@ -244,14 +252,12 @@ try {
    batches: {},
    ground: ground && encode(ground)
   };
-  // Pury quay is within 185 m of the opening phone camera. Deferring it
-  // would fetch the whole nearby script on every phone visit.
   const place = own[id];
   // Keep startup hooks such as signs and grading with their generator.
   if (
    place.facade &&
    place.far &&
-   id !== 'puryquay' &&
+   !opening.has(id) &&
    Object.keys(place).every(key => ['draw', 'far', 'facade', 'limestone'].includes(key))
   ) {
    const far = new Kit(g);
