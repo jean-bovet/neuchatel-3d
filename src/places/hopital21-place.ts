@@ -25,7 +25,25 @@ function facet(k: Kit, colour: number, a: P, b: P, c: P, d?: P) {
  k.add(face, [0, 0, 0], colour);
 }
 
-function opening(k: Kit, x: number, z: number, upper: boolean, door: boolean, lite: boolean) {
+// One reusable pair of louvred panels per shutter. Scale vertically to fit
+// both window heights, keeping the same template throughout the archive.
+function louvres() {
+ const points: Vector3[] = [];
+ for (const centreY of [-0.25, 0.25])
+  for (let j = -2; j <= 2; j++) {
+   const v = centreY + j * 0.069;
+   const a = new Vector3(-0.21, v, 0),
+    b = new Vector3(0.21, v, 0),
+    c = new Vector3(0.21, v + 0.028, 0),
+    d = new Vector3(-0.21, v + 0.028, 0);
+   points.push(a, b, c, a, c, d);
+  }
+ const mesh = new BufferGeometry().setFromPoints(points);
+ mesh.computeVertexNormals();
+ return mesh;
+}
+
+function opening(k: Kit, x: number, z: number, upper: boolean, door: boolean, slats?: BufferGeometry) {
  const bottom = upper ? 13.55 : door ? 8.68 : 9.15,
   spring = upper ? 15.55 : 11.04,
   h = spring - bottom,
@@ -47,10 +65,10 @@ function opening(k: Kit, x: number, z: number, upper: boolean, door: boolean, li
   [x, y, z + 0.08],
   [2 * r, h, 0.07],
   door ? 0x824322 : glass,
-  !lite && !door && k.random() < 0.26 ? 'pane' : 'solid'
+  slats && !door && k.random() < 0.26 ? 'pane' : 'solid'
  );
  if (!door) for (const s of [-1, 1]) k.box([x + s * (r + 0.32), y, z + 0.08], [0.55, h, 0.1], green);
- if (lite) return;
+ if (!slats) return;
  k.fine(d => {
   d.box([x, y, z + 0.13], [0.055, h, 0.05], iron);
   d.box([x, spring - 0.05, z + 0.13], [2 * r + 0.14, 0.1, 0.08], green);
@@ -63,18 +81,8 @@ function opening(k: Kit, x: number, z: number, upper: boolean, door: boolean, li
     for (let i = 0; i < 2; i++) {
      const centreY = y + ((i - 0.5) * h) / 2;
      d.box([leaf, centreY, z + 0.14], [0.42, h * 0.42, 0.04], 0x406554);
-     for (let j = -2; j <= 2; j++) {
-      const v = centreY + j * h * 0.069;
-      facet(
-       d,
-       green,
-       [leaf - 0.21, v, z + 0.17],
-       [leaf + 0.21, v, z + 0.17],
-       [leaf + 0.21, v + 0.055, z + 0.17],
-       [leaf - 0.21, v + 0.055, z + 0.17]
-      );
-     }
     }
+    d.add(slats, [leaf, y, z + 0.17], green, 'solid', [1, h, 1]);
    }
   }
  });
@@ -122,7 +130,7 @@ function pediment(k: Kit, lite: boolean) {
  k.post([0, 18.11, 0.87], 0.22, 0.42, 0.77, trim, 6);
 }
 
-function facade(k: Kit, side: number, lite: boolean) {
+function facade(k: Kit, side: number, slats?: BufferGeometry) {
  const garden = side === 0,
   end = side % 2 !== 0,
   span = end ? depth : width,
@@ -143,12 +151,12 @@ function facade(k: Kit, side: number, lite: boolean) {
  // The ends repeat the visible plaster and arches with an estimated four bays.
  for (const x of end ? [-5.2, -1.74, 1.74, 5.2] : [-9.27, -5.88, -2.52, 0, 2.52, 5.88, 9.27]) {
   const z = !end && Math.abs(x) < 4 ? 0.69 : 0.1;
-  opening(k, x, z, true, false, lite);
-  opening(k, x, z, false, !garden && x === 0, lite);
+  opening(k, x, z, true, false, slats);
+  opening(k, x, z, false, !garden && x === 0, slats);
  }
  if (end) return;
- if (garden) pediment(k, lite);
- else entrance(k, lite);
+ if (garden) pediment(k, !slats);
+ else entrance(k, !slats);
  for (let i = 0; i < 6; i++) {
   const h = 8.68 - i * 0.17;
   k.box([0, (h + 5) / 2, 1.02 + i * 0.34], [garden ? 22.98 : 4.45, h - 5, 0.7], 0xbab1a2);
@@ -212,9 +220,10 @@ function roof(k: Kit, lite: boolean) {
 }
 
 function draw(k: Kit, lite = false) {
+ const slats = lite ? undefined : louvres();
  k.at(centre, yaw, () => {
   for (let side = 0; side < 4; side++)
-   k.at([0, 0, 0], (side * Math.PI) / 2, () => k.at([0, 0, side % 2 ? width : depth], 0, () => facade(k, side, lite)));
+   k.at([0, 0, 0], (side * Math.PI) / 2, () => k.at([0, 0, side % 2 ? width : depth], 0, () => facade(k, side, slats)));
   roof(k, lite);
  });
 }
