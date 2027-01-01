@@ -179,6 +179,7 @@
  {"id":"corbetscour","area":"old","name":"Passage des Corbets · Cour","eye":[-4.5,7.9,-108.9],"target":[-14,8.4,-106.5],"fov":66,"hour":13},
  {"id":"corbetsfleury","area":"old","name":"Passage des Corbets · Rue Fleury","eye":[-26.5,8.2,-107.3],"target":[-16,7.7,-106.3],"fov":60,"hour":13},
  {"id":"croix","area":"old","name":"Croix-du-Marché","eye":[0,11,-139],"target":[-14,12,-133.5],"fov":56,"hour":12,"stage":211},
+ {"id":"grandrue2","area":"old","name":"Grand-Rue 2 · Shopfront","eye":[38,10,-151],"target":[48,13,-169],"fov":69,"hour":15},
  {"id":"balance","area":"old","name":"Fontaine de la Justice","eye":[54.5,10.7,-160],"target":[45.4,9.25,-162.4],"fov":49,"hour":11,"stage":212},
  {"id":"griffon","area":"old","name":"Fontaine du Griffon","eye":[-74,22.7,-134],"target":[-83.6,22,-136.7],"fov":47,"hour":10,"stage":213},
  {"id":"moulins","area":"old","name":"Rue des Moulins","eye":[-0.4,9.2,-149],"target":[-12,12.4,-175],"fov":62,"hour":13,"stage":214},
