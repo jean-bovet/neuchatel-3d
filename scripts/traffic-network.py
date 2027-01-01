@@ -43,7 +43,7 @@ def cycle(tags, forward):
     side = 'right' if forward else 'left'
     value = tags.get('cycleway:' + side, tags.get('cycleway:both', tags.get('cycleway')))
     if value and value.startswith('opposite'):
-        return 0 if forward else 1
+        return 0 if forward else 5 if value == 'opposite' else 2 if value == 'opposite_track' else 1
     if not forward and tags.get('oneway') == 'yes' and 'cycleway:left' not in tags:
         return 0
     return {'lane': 1, 'track': 2, 'share_busway': 3, 'shared_lane': 4, 'yes': 4}.get(value, 0)
