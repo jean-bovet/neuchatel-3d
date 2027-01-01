@@ -58,12 +58,14 @@ export function southGarden(k: Kit) {
    k.post([x, 54.71, -0.066], 0.076, 0.024, 0.52, iron, 6);
   }
   k.bar([0.221, 39.75, 0.335], [0.221, 51.77, 0.335], 0.076, iron);
-  // Square Swiss flag, anchored along its hoist to a vertical end fitting.
-  k.box([4.48, 45.52, 0.4], [0.17, 0.32, 0.14], iron);
-  k.bar([4.48, 45.52, 0.42], [4.48, 47.0, 1.65], 0.046, iron);
-  k.bar([4.48, 47.0, 1.65], [4.48, 45.55, 1.65], 0.025, iron);
-  k.add(new T.SphereGeometry(0.075, 10, 8), [4.48, 47.0, 1.65], 0xc29b4e);
-  k.attach(banner(1.42, 1.42), [4.48, 46.27, 1.65], 0.12);
+  // One inclined mast between windows. The cloth's local Y axis follows the shaft.
+  const tilt = Math.atan2(1.55, 2.2);
+  k.box([5.97, 45.08, 0], [0.16, 0.23, 0.24], iron);
+  k.bar([5.97, 45.08, 0.08], [5.97, 47.28, 1.63], 0.033, 0xa7afb2, 10, 0.022);
+  k.add(new T.SphereGeometry(0.048, 10, 8), [5.97, 47.28, 1.63], 0xc6cacc);
+  const flag = banner(1.42, 1.42, true);
+  flag.rotation.x = tilt;
+  k.attach(flag, [5.97, 47.28 - 0.8 * Math.cos(tilt), 1.63 - 0.8 * Math.sin(tilt)]);
  });
  front(k, [-115.4, -169.6], [-118.1, -176.3], L => {
   k.box([L / 2, 41.81, 0.119], [L, 6.77, 0.248], stone);

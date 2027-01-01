@@ -3641,6 +3641,10 @@ Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury
 
 ## Collégiale, Château and Hochberg model details
 
+The south garden Swiss flag is an interpretation of a supplied visual reference.
+The single mast, wall fitting, tilt and wind-driven folds are illustrative.
+The cross and cloth are drawn procedurally.
+
 Noam Bovet built a Blender model of the Collégiale, the Château and the
 Hochberg terraces from the contributors' own photographs, taken on site.
 Its numbered milestones (M7 to M33 in the notes of `docs/contributing.md`)
