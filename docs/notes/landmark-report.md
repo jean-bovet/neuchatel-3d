@@ -24,7 +24,7 @@ It needs Chromium and a graphics chip, like `npm test`, and takes about two minu
 - everything published, in files and bytes, kept apart from what a visitor downloads;
 - startup downloads of each device, on disk and as transferred (text compressed, the rest as stored);
 - every built file, and what `architecture.pack` and `ground.pack` hold: shapes, placed pieces, and each landmark's triangles by tier (always drawn, near-only, summer, paving);
-- each settled frame: draw calls, triangles, geometries, textures, shader programs, buffer bytes and texture pixels, the same way as `check-performance`;
+- each settled frame: draw calls, triangles, geometries, textures, shader programs, buffer bytes and texture pixels, the same way as `check-performance`, and the bytes a further frame sends to the graphics chip again although nothing moved;
 - the same frame by part of the city (landmarks, their fittings, their paving, buildings, terrain, roads, trees…) and by landmark, with the meshes drawn and the materials they share;
 - every texture with its size.
 
@@ -49,7 +49,7 @@ About half an hour for all of it, most of it the drawing part.
 
 ## Baseline on 1 January 2027
 
-Counts, identical on two runs except the one noted below.
+Counts, identical on two runs except the tree triangles noted below.
 
 | | Desktop | Phone |
 | --- | ---: | ---: |
@@ -57,19 +57,22 @@ Counts, identical on two runs except the one noted below.
 | Startup bytes on disk | 45,374,663 | 23,686,365 |
 | Startup bytes as transferred | 43,959,094 | 22,246,065 |
 | Opening view, draw calls | 1,108 | 394 |
-| Opening view, triangles | 12,519,123 | 7,142,374 |
+| Opening view, triangles | 12,518,243 or 12,519,123 | 7,142,374 or 7,142,726 |
 | Opening view, buffer bytes | 368,319,260 | 233,059,499 |
 | … of which landmarks, buffer bytes | 202,207,890 | 51,718,464 |
 | … of which landmarks, draw calls | 511 | 68 |
+| Bytes sent again by a still frame, opening view | 346,692 | 11,088 |
+| … at the panorama | 513,084 | 310,152 |
 
 Everything published: 203 files, 111,057,603 bytes (87,543,106 as transferred). `architecture.pack` is 9,366,570 bytes packed and 47,019,032 unpacked, for 96 prepared landmarks; 32,308,400 of the unpacked bytes are the 25 numbers stored for each of 161,542 placed pieces.
 
-On the phone the trees drew 352 triangles more on one run than on the other, in every view. Nothing else moved.
+Between two runs of the same build the trees drew 880 triangles more or fewer on the desktop and 352 on the phone, in every view. Nothing else moved.
 
 What the opportunities measured, largest first:
 
 | Idea | Measured alone | Note |
 | --- | --- | --- |
+| Stop sending the shared street fronts again on every frame | 39,396 to 513,084 bytes on every desktop frame, up to 310,152 on a phone, with the camera still; none when the fronts are hidden | each pass rewrites the index list the previous pass wrote |
 | Draw repeated shapes as instances | 58.7 MB fewer buffer bytes for the 25 largest runs, 92.9 MB for 100 (of 368 MB on desktop) | one more draw call per run and pass; computed, not built |
 | Prepare the 15 landmarks built on the device | they hold 45.4 MB on a phone, 19 % of its buffers, at every distance | the eight slowest places to build are among them |
 | Do not store the normal matrix of each piece | 1,240,636 bytes off `architecture.pack` (13 %), 11.6 MB off its unpacked size | lossless; the worker recomputes it |

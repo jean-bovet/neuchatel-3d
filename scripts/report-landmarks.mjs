@@ -119,6 +119,25 @@ function measureFrame() {
  });
  pipeline.render();
  for (const undo of restore) undo();
+ // What one more frame sends to the graphics chip again, although nothing moved.
+ const gl = renderer.getContext(),
+  uploaded = {bytes: 0, calls: 0},
+  {bufferData, bufferSubData} = gl;
+ const sent = (data, length) =>
+  typeof data === 'number' ? data : length ? length * (data.BYTES_PER_ELEMENT ?? 1) : (data?.byteLength ?? 0);
+ gl.bufferData = function (...a) {
+  uploaded.calls++;
+  uploaded.bytes += sent(a[1], a[4]);
+  return bufferData.apply(this, a);
+ };
+ gl.bufferSubData = function (...a) {
+  uploaded.calls++;
+  uploaded.bytes += sent(a[2], a[4]);
+  return bufferSubData.apply(this, a);
+ };
+ pipeline.render();
+ delete gl.bufferData;
+ delete gl.bufferSubData;
  // Meshes that share a material could be one draw call in each pass.
  for (const [part, row] of Object.entries(parts)) {
   row.drawnMeshes = drawn[part]?.meshes.size ?? 0;
@@ -159,7 +178,9 @@ function measureFrame() {
    programs: renderer.info.programs.length,
    placePrograms: renderer.info.programs.filter(program => program.cacheKey.includes('place-')).length,
    geometryBytes: sum('bufferBytes'),
-   texturePixels: list.reduce((total, t) => total + t.width * t.height, 0)
+   texturePixels: list.reduce((total, t) => total + t.width * t.height, 0),
+   bytesSentAgain: uploaded.bytes,
+   buffersSentAgain: uploaded.calls
   },
   parts,
   places,
