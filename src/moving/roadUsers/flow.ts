@@ -367,12 +367,17 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
  // A vehicle never blocks the one it follows: side by side in a bend, each
  // body can look ahead of the other, and the two would wait on each other.
  function blocks(other: Actor, a: Actor, time: number) {
-  if (leads.get(other)?.actor === a) return false;
+  if (leads.get(other)?.actor === a || through.get(a) === other) return false;
   const x = other.x - a.x,
    z = other.z - a.z;
   if (x * Math.cos(a.yaw) - z * Math.sin(a.yaw) <= 0) return false;
-  return !(a.jam > standoff && ringed(other, a, time));
+  if (!(a.jam > standoff && ringed(other, a, time))) return true;
+  through.set(a, other);
+  return false;
  }
+ // The vehicle each one was let through. It keeps going until the two are
+ // apart, even if the ring has come undone meanwhile.
+ const through = new WeakMap<Actor, Actor>();
  // Which vehicle last refused each one a move, and when. A refusal counts
  // for a quarter of a second: a vehicle since held by something else, a bus
  // or a waiting line, no longer closes a ring.
@@ -391,9 +396,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
   return false;
  }
 
- // Vehicles close enough to touch, from the tile of the pose and its
- // neighbours, and those among them touched before the move.
- const entangled: Actor[] = [];
+ // Vehicles close enough to touch, from the tile of the pose and its neighbours.
  const close: Actor[] = [];
  function around(a: Actor) {
   close.length = 0;
@@ -629,18 +632,18 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
    // previous free space. Eight metres around the old pose span the step.
    const before = a.distance,
     others = around(a);
-   // Two bodies already in each other, after a standoff: moving on is the way out.
-   entangled.length = 0;
-   for (const o of others) if (overlap(a, o)) entangled.push(o);
    a.distance += a.velocity * dt;
    pose(a);
    let refused = !a.hidden && touchesBus(a, buses, 0.12),
-    touching = false;
+    touching = false,
+    passing = false;
+   const target = through.get(a);
    for (const o of others) {
     if (refused) break;
     if (!overlap(a, o)) continue;
     touching = true;
-    if (entangled.includes(o) || !blocks(o, a, time)) continue;
+    if (o === target) passing = true;
+    if (!blocks(o, a, time)) continue;
     refused = true;
     a.jam += dt;
     refusedBy.set(a, o);
@@ -650,7 +653,10 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
     a.distance = before;
     a.velocity = 0;
     pose(a);
-   } else progress(a);
+   } else {
+    progress(a);
+    if (target && !passing) through.delete(a);
+   }
    if (!touching) a.jam = Math.max(0, a.jam - dt);
    a.stopped = a.velocity < 0.15 ? a.stopped + dt : 0;
   }

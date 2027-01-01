@@ -37,15 +37,15 @@ A give-way or stop sign is mapped up to 30 m before its junction and governs the
 
 ### Last resorts
 
-A driver refused 12 seconds as first at a line, with no red light, forces the way and keeps going until the vehicle is on the junction. The count starts again at a red light, behind a standing vehicle and at the next line. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. A vehicle never blocks the one it follows. An 8 m search on a 20 m grid limits the pairs checked. When two to 12 vehicles refuse each other round a ring for 3 seconds, the oldest of them passes through the other's corner, and two bodies already in each other both move on. A vehicle refused by one that is only held, by a light, a bus or a queue, waits. Bodies can therefore overlap for some seconds where sharp approaches meet: the ten-minute replays count 50 to 100 overlapping pairs in 3000 sampled frames of up to 200 vehicles. Refusing every touch locked the tight junctions of the centre. A trip can still end on a junction, where the vehicle arrives without asking for the way. Where lights stand a few metres apart, a queue can miss a green and wait close to a minute.
+A driver refused 12 seconds as first at a line, with no red light, forces the way and keeps going until the vehicle is on the junction. The count starts again at a red light, behind a standing vehicle and at the next line. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. A vehicle never blocks the one it follows. An 8 m search on a 20 m grid limits the pairs checked. Refusals are remembered for a quarter of a second. A vehicle refused for 3 seconds in all is let through when those refusals lead round a ring back to it, through up to 12 younger vehicles. It passes through the other's corner and keeps going until the two are apart. A vehicle refused by one that is only held, by a light, a bus or a queue, waits. Bodies can therefore overlap where sharp approaches meet. Each ten-minute replay counts 9 to 24 such moments among 50 to 80 vehicles, 6 to 15 seconds in all, none longer than 3 seconds at 12 or 60 updates a second. Two streets that join at a sharp angle can have waiting lines closer than a car is wide, and at 5 updates a second one rider and car stood overlapping there for 13 seconds. Refusing every touch locked the tight junctions of the centre. A trip can still end on a junction, where the vehicle arrives without asking for the way. Where lights stand a few metres apart, a queue can miss a green and wait close to a minute.
 
 Ten minutes replayed at Place Pury, the station and Rue du Régional, without buses and on flat ground, gave these figures for cars.
 
 | | Before | After |
 | --- | --- | --- |
-| Time standing | 33 to 60% | 4 to 13% |
+| Time standing | 33 to 60% | 4 to 10% |
 | Removed after standing too long | 25 to 37% of cars | none |
-| Median trip | 213 to 302 m | 352 to 475 m |
+| Median trip | 213 to 302 m | 389 to 499 m |
 | Simulation update, median, on one desktop under other load | 0.09 to 0.16 ms | 0.06 to 0.24 ms |
 
 The timings vary between runs by as much as they differ, so they show no measurable change. No phone was measured.

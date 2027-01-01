@@ -163,16 +163,31 @@ test('ten minutes of traffic at three busy places never locks', () => {
   let standing = 0,
    total = 0,
    longest = 0,
-   travelled = 0;
-  const seen = new Map();
+   travelled = 0,
+   touching = 0,
+   embrace = 0;
+  const seen = new Map(),
+   pairs = new Map();
   for (let time = 0; time < 600; time += 0.08) {
    const actors = advance(time, point, []);
    if (time < 20) continue;
-   for (const a of actors) {
+   for (const [i, a] of actors.entries()) {
     if (!seen.has(a)) seen.set(a, a.distance);
     total++;
     if (a.velocity < 0.15) standing++;
     longest = Math.max(longest, a.stopped);
+    // How long two bodies stay in each other, pair by pair.
+    for (let j = 0; j < i; j++) {
+     const b = actors[j];
+     if (a.hidden || b.hidden || !overlap(a, b)) continue;
+     const key = a.id < b.id ? a.id * 1e6 + b.id : b.id * 1e6 + a.id;
+     const pair = pairs.get(key) ?? {from: time, to: time};
+     if (time - pair.to > 0.1) pair.from = time;
+     pair.to = time;
+     pairs.set(key, pair);
+     touching += 0.08;
+     embrace = Math.max(embrace, pair.to - pair.from);
+    }
    }
   }
   for (const [a, start] of seen) travelled += a.distance - start;
@@ -181,5 +196,8 @@ test('ten minutes of traffic at three busy places never locks', () => {
   assert.ok(longest < 60, 'a vehicle stood ' + longest.toFixed(0) + ' s ' + place);
   assert.ok(standing < total * 0.2, 'standing ' + ((100 * standing) / total).toFixed(0) + '% of the time ' + place);
   assert.ok(travelled / seen.size > 150, 'trips average ' + (travelled / seen.size).toFixed(0) + ' m ' + place);
+  // Bodies overlap at tight junctions, as a last resort. Keep it rare and short.
+  assert.ok(touching < 40, 'bodies overlapped for ' + touching.toFixed(0) + ' s in all ' + place);
+  assert.ok(embrace < 6, 'two bodies overlapped for ' + embrace.toFixed(1) + ' s ' + place);
  }
 });

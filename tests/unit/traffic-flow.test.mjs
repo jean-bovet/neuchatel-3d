@@ -299,24 +299,25 @@ test('two vehicles driving into each other do not stand there for ever', () => {
 test('a car about to turn stays behind the rider instead of cutting across', () => {
  // Wide enough for a rider beside a car. The car turns right at the
  // crossroads, across the way of the rider who rides straight on. In the
- // second network a node splits the approach 3 m before the crossroads.
- const split = streets(
-  [
-   [0, 0],
-   [0, -80],
-   [80, 0],
-   [0, 80],
-   [-80, 0],
-   [0, -3]
-  ],
-  [
-   ['primary', [1, 5, 0, 3]],
-   ['residential', [4, 0, 2]]
-  ]
- );
+ // second network a node splits the approach 3 m before the crossroads,
+ // and in the third a side street leaves from that node.
+ const split = side =>
+  streets(
+   [
+    [0, 0],
+    [0, -80],
+    [80, 0],
+    [0, 80],
+    [-80, 0],
+    [0, -3],
+    [60, -3]
+   ],
+   [['primary', [1, 5, 0, 3]], ['residential', [4, 0, 2]], ...(side ? [['residential', [5, 6]]] : [])]
+  );
  for (const [network, via] of [
   [crossroads(), []],
-  [split, [5]]
+  [split(false), [5]],
+  [split(true), [5]]
  ]) {
   for (const tick of [0.016, step, 0.08]) {
    const {flow, add} = scene(network, new Map([[1, {width: 9}]]));
@@ -381,11 +382,40 @@ test('cars refusing each other round a ring get going again', () => {
   const {flow, car} = pinwheel();
   const cars = [0, 1, 2].map(car);
   for (const [i, a] of cars.entries()) assert.ok(!overlap(a, cars[(i + 1) % 3]), 'apart at the start');
-  let t = 0;
+  // The oldest is moved last in each step: age decides, not the order.
+  flow.actors.reverse();
+  let t = 0,
+   others;
   for (; t < 2.5; t += tick) flow.tick(tick, t, []);
   for (const a of cars) assert.ok(a.distance < 64 && a.jam > 1, 'each is refused by the next: ' + a.distance);
-  for (; t < 30; t += tick) flow.tick(tick, t, []);
+  const held = cars[1].distance;
+  for (; t < 30; t += tick) {
+   flow.tick(tick, t, []);
+   // Where the two younger ones are once the oldest has gone a metre and a half.
+   if (cars[0].distance > held + 1.5) others ??= [cars[1].distance, cars[2].distance];
+  }
+  assert.ok(Math.max(...others) < held + 0.5, 'the oldest went alone, the others waited: ' + others);
   for (const a of cars) assert.ok(a.distance > 80, 'and all three got away: ' + a.distance);
+ }
+});
+
+test('a car let through a ring finishes even if the ring comes undone', () => {
+ for (const tick of [0.016, step, 0.08]) {
+  const {flow, car, corners, along} = pinwheel();
+  const cars = [0, 1, 2].map(car);
+  const [x, z] = corners[1],
+   [ux, uz] = along[1];
+  const bus = {x: x + 11 * ux, z: z + 11 * uz, yaw: Math.atan2(-uz, ux), layer: 0, halfWidth: 1.4, ahead: []};
+  // From the moment the oldest is in the second car, a bus holds the second.
+  let since, clear;
+  for (let t = 0; t < 30 && clear === undefined; t += tick) {
+   flow.tick(tick, t, since === undefined ? [] : [bus]);
+   const touching = overlap(cars[0], cars[1]);
+   if (touching) since ??= t;
+   else if (since !== undefined) clear = t;
+  }
+  assert.ok(since > 3, 'let through after the standoff: ' + since);
+  assert.ok(clear - since < 4, 'and out of the other car soon after: ' + (clear - since));
  }
 });
 
