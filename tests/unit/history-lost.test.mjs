@@ -133,10 +133,40 @@ test('the estate precedes the hall, tank pairs give way to singles and the schoo
  const counts = [1816, 1817, 1850, 1859, 1905, 1914, 1918, 1928, 1930, 1946, 1967, 2010, 2023];
  assert.deepEqual(
   counts.map(y => active(y).length),
-  [0, 2, 3, 4, 9, 9, 9, 9, 6, 7, 1, 0, 0]
+  [0, 2, 3, 4, 13, 13, 13, 15, 12, 12, 1, 0, 0]
  );
  assert.deepEqual(active(1850), [height(470, -48), height(923, -525), height(937, -514)].map(Math.fround));
- assert.deepEqual(active(2009), [Math.fround(height(1363, -851))]);
+ assert.deepEqual(active(2009), [Math.fround(height(1385, -834))]);
+ // The brickworks stand from the 1885 map to the cutoff after the 1946 orthophoto. Kiln and chimney share a pivot.
+ const works = [
+  [1421, -682],
+  [1425, -707],
+  [1427, -716],
+  [1429, -725]
+ ].map(p => Math.fround(height(...p)));
+ for (const [year, present] of [
+  [1884, false],
+  [1885, true],
+  [1925, true],
+  [1946, true],
+  [1947, false]
+ ])
+  assert.equal(
+   works.every(p => active(year).includes(p)),
+   present,
+   year
+  );
+ // The view of 29 July 1925 shows two holders, the tall hall, both long ranges and the retort house.
+ const gasworks = [
+  [1202, -663],
+  [1256, -725],
+  [1258, -671],
+  [1218, -687],
+  [1227, -719],
+  [1237, -700]
+ ].map(p => Math.fround(height(...p)));
+ assert.ok(gasworks.every(p => active(1925).includes(p)));
+ assert.equal(active(1919).filter(p => gasworks.includes(p)).length, 4);
  for (const roof of [false, true]) {
   assert.equal(lost(height, () => 1946, roof).attributes.position.count, 0);
  }
@@ -151,6 +181,9 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
  const survey = new THREE.BufferAttribute(new Float32Array(bytes.buffer, bytes.byteOffset + offset, count), 3);
  const {position, timeline, sourceLevel} = roofs.attributes;
  const harbour = port(height, formed, true).attributes;
+ // Surveyed blocks whose register period the 1925 views or the 1946 orthophoto contradict on these footprints.
+ // The measured lost volumes keep their place. See "Surveyed blocks on these sites" in docs/history-lost.md.
+ const contradicted = ['ID_DE872D76', 'ID_3DB4A421', 'ID_2BFA7989', 'ID_098EA1CA', 'ID_03C5CF25'];
  function triangle(p, i) {
   return [0, 1, 2].map(j => new THREE.Vector2(p.getX(i + j), p.getZ(i + j)));
  }
@@ -169,7 +202,16 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
   [470, -48, 1842, 1890, 3],
   [500, -53, 1890, 1956, 2],
   [1256, -725, 1918, 1967, 2],
-  [1227, -719, 1935, 1967, 2]
+  [1227, -719, 1925, 1967, 2],
+  [1202, -663, 1901, 1967, 2],
+  [1258, -671, 1901, 1967, 2],
+  [1218, -687, 1918, 1967, 2],
+  [1237, -700, 1925, 1967, 2],
+  [1421, -682, 1885, 1947, 2],
+  [1427, -716, 1885, 1947, 2],
+  [1425, -707, 1885, 1947, 2],
+  [1429, -725, 1885, 1947, 2],
+  [1385, -834, 1914, 2010, 3]
  ]) {
   const pivot = Math.fround(height(x, z));
   const start = first - 1;
@@ -186,7 +228,15 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
     assert.ok(separated(a, b) || separated(b, a), `${x},${z} intersects ${id}`);
    }
    buildings.forEach(({id, bounds: b, meshes: {roofs: r}}, k) => {
-    if (spans[k][1] >= end || b[0] > x + 20 || b[3] < x - 20 || b[2] > z + 20 || b[5] < z - 20) return;
+    if (
+     contradicted.some(c => id.startsWith(c)) ||
+     spans[k][1] >= end ||
+     b[0] > x + 20 ||
+     b[3] < x - 20 ||
+     b[2] > z + 20 ||
+     b[5] < z - 20
+    )
+     return;
     for (let j = r.firstVertex; j < r.firstVertex + r.vertexCount; j += 3) clears(survey, j, id);
    });
    for (const {position: p, timeline: t} of [roofs.attributes, harbour]) {
