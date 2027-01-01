@@ -141,6 +141,9 @@ export function loadBuildings(
     const paint = g.getAttribute('color');
     for (let i = range.firstVertex; i < end; i++) paint.setXYZ(i, 0.078, 0.074, 0.073);
    }
+   // Rue des Sablons 30 and 32 share a brown tiled roof.
+   if (roof && /^ID_(62549294|2848463E)/.test(building.id))
+    for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, 0.17, 0.099, 0.072);
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
