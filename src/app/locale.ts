@@ -11,6 +11,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  ],
  'Rue Pury waterfront': ['Quai au bas de la rue Pury', 'Seeufer an der Rue Pury', 'Lungolago di Rue Pury'],
  'Grand-Rue 2 · Shopfront': ['Grand-Rue 2 · Devanture', 'Grand-Rue 2 · Ladenfront', 'Grand-Rue 2 · Vetrine'],
+ 'Garden front': ['Façade sur jardin', 'Gartenfassade', 'Facciata sul giardino'],
  Bakery: ['Boulangerie', 'Bäckerei', 'Panetteria'],
  'Rue du Château 7 and 9': ['Rue du Château 7 et 9', 'Rue du Château 7 und 9', 'Rue du Château 7 e 9'],
  'Former Hôtel Bellevue': ['Ancien Hôtel Bellevue', 'Ehemaliges Hotel Bellevue', 'Ex Hôtel Bellevue'],
