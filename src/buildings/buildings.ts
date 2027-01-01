@@ -316,6 +316,9 @@ export function loadBuildings(
    }
    // Faubourg de l'Hôpital 21 keeps the entire surveyed shell under its stonework and slate.
    if (building.id.startsWith('ID_77CCEFBB')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
+   // Rue du Môle 5, Rue Pury 8 and Rue du Musée 9. Keep the surveyed
+   // roofs and replace the painted house windows with the quay façades.
+   if (!roof && /^ID_(40669F2A|C2E4C5AA|EC61BDA4)-/.test(building.id)) seed.fill(-3, range.firstVertex, end);
    // Rue du Musée 1: the survey of 2023 still has the hipped roof. A glazed
    // floor stands there now, drawn in bellevue-place.ts on a flat terrace.
    if (building.id.startsWith('ID_80CD4140')) {
