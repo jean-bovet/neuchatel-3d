@@ -16,12 +16,19 @@ The viewer's Data credits page offers the map source at /map-source.json without
 OpenStreetMap contributions include the following features under public/data and src.
 
 - geography.json and terrain-core.json contain mapped water masks. Geography also includes roads, rail, parks and water outlines.
+- traffic-network.json contains the directed road and cycle network, access tags and turn restrictions from Swiss Overpass (1 January 2027). ODbL 1.0 also covers route geometry derived from this network.
 - vegetation.json, historic-surfaces.json, shore-distance.bin and its metadata contain mapped vegetation, surfaces and shoreline distances.
 - distant-water-mask.bin and distant-terrain.json include regional lake coverage.
 - hill.json, hill-heights.bin and hill-paving.png combine mapped streets, stairs, retaining walls and paving boundaries with interpreted grading and terrain. district.json and landmarks.json use mapped planting constraints and landmark matches.
 - Mapped coordinates and tags embedded in TypeScript, including src/places/jardinData.ts, carry the same ODbL terms. Rendering logic remains MIT.
 
 The scripts directory includes the geographic transformations. Extracts were clipped, projected to LV95, and converted to local metres or raster masks. The release includes the actual derived data because live map queries can change. Swiss measurements, textures and original visual approximations in mixed files retain their separate terms.
+
+## Scheduled buses
+
+Bus timetable processed by Neuchâtel 3D · https://opentransportdata.swiss
+
+public/data/transn.json contains planned transN services from [Swiss GTFS Static 2027](https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020). The feed supplies stops and times. Street paths between stops are estimates. Timetable data retain the [platform terms](https://opentransportdata.swiss/de/terms-of-use/) separately from ODbL and MIT, including when matched to roads. Credit the source, identify the processor and refresh at the source frequency (§5).
 
 ## Swiss buildings, terrain, vegetation and imagery
 

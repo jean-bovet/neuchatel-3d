@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type {createRenderPipeline} from '../rendering/renderPipeline';
 import type {createWater} from '../rendering/water';
 import {t} from './locale';
-import {touch} from './page';
+import {busCredit, timetableSource, touch} from './page';
 
 // Draw one large frame, write the credits on it and download it.
 // before() prepares the full detail and returns the regional credits.
@@ -57,6 +57,7 @@ export function savePhoto(
     }
    };
    const historical = year();
+   if (!historical) credit(`${busCredit} · ${timetableSource}`, 22);
    if (historical && historical < 1946)
     credit('Ostervald · © 2026 SITN – http://www.ne.ch/sitn · Wagner & Debes, Baedeker 1905', 22);
    if (historical)
@@ -65,7 +66,7 @@ export function savePhoto(
      22
     );
    credit(
-    `© swisstopo · Source: FOEN / BAFU, Forest mix rate NFI · ${t('© OpenStreetMap contributors')} · ${t('Sky: Poly Haven')} (CC0) · ${t('Château frieze adapted from Gabd')}, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)`,
+    `© swisstopo · Source: FOEN / BAFU, Forest mix rate NFI · ${t('© OpenStreetMap contributors')} (https://www.openstreetmap.org/copyright) · ${t('Sky: Poly Haven')} (CC0) · ${t('Château frieze adapted from Gabd')}, Wikimedia Commons, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/)`,
     22
    );
    ctx.font = '13px sans-serif';
