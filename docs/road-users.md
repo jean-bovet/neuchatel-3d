@@ -17,11 +17,38 @@ At street level they follow every Live frame.
 
 A 90 m grid indexes directed sections at most 32 m apart. The neighbourhood reaches 490 m on desktop and 310 m on phone. Route starts are weighted by length, road class, cycling provision and horizontal distance from the camera. Every eligible direction has a positive weight. The snapshot has 3,335 car and 3,811 bicycle directions available for starts, including bridge sections. The maximum populations are 140 and 64 respectively. After a camera jump, the first three attempts favour starts within 75 m. Each update tries at most nine routes on desktop or six on phone. In the viewer, the loop yields between attempts after 1.5 ms of CPU wall time since the update began. A single route can take longer. A paused view does not request additional frames.
 
-Repeated simulation updates above 3 ms trim distant population in steps of 15 percentage points down to 45% of the local target. At most one distant actor retires per update and those within 100 m are protected from this adjustment. After 90 consecutive updates under 1.6 ms the target recovers by five percentage points. This uses measured simulation cost, independent of the Live frame cadence. Tests can pass a controlled clock or leave timing disabled. Actors also retire at route ends, after 18 seconds stuck, or outside the local area. Their replacements normally start outside 34 m. A sample can have empty streets and disconnected short trips.
+Repeated simulation updates above 3 ms trim distant population in steps of 15 percentage points down to 45% of the local target. At most one distant actor retires per update and those within 100 m are protected from this adjustment. After 90 consecutive updates under 1.6 ms the target recovers by five percentage points. This uses measured simulation cost, independent of the Live frame cadence. Tests can pass a controlled clock or leave timing disabled. Actors also retire at route ends, after standing 75 seconds, or outside the local area. Their replacements normally start outside 34 m. A sample can have empty streets and disconnected short trips.
 
 The generator uses legal turns, a seeded random sequence and no immediate reversal. It aims for 700 m by car and 350 m by bicycle. Each traveller keeps right in the estimated lane. Shared junctions blend the two offsets. Quadratic arcs round corners, and the axle positions determine heading and slope. Class speeds, including slower cycling on footways, and individual speed variation are estimates. Position and wheel travel use the same path distance.
 
-Simulation steps are at most 80 ms. At most 400 ms of a long interruption is advanced. Approaches compete by arrival time with preference for circulating traffic and waiting time. Signals alternate in an illustrative nine-second phase. Controls on a node can affect more approaches than signed in reality. A forward gap check slows followers. A final test on both vehicles' oriented footprints rejects overlapping moves within a layer. A 20 m grid limits the pairs checked.
+Simulation steps are at most 80 ms. At most 400 ms of a long interruption is advanced. [The seeding](../src/moving/roadUsers/simulation.ts) decides which vehicles are on the road. [The flow](../src/moving/roadUsers/flow.ts) moves them, and [the junction rules](../src/moving/roadUsers/junctions.ts) say who goes first. Every rule and value below is an estimate. No signal plan, lane connection or traffic count was surveyed.
+
+### Following
+
+Each vehicle follows the first one ahead on its own route, on its section or past the next nodes, within 50 m. Speed comes from the Intelligent Driver Model of Treiber, Hennecke and Helbing (2000). A car accelerates at 2.1 m/s², brakes comfortably at 3 m/s², keeps 1.1 seconds and stands 1.6 m behind. A cyclist uses 1.3 m/s², 2.5 m/s², 0.8 seconds and 0.8 m. Braking never exceeds 8 m/s². Drivers slow in time for a turn, a sign, a mini-roundabout and a slower street. A car passes a cyclist, and a rider filters past a queue, only where their lanes lie more than 1.38 m apart. Elsewhere the car follows. Two cars meeting on a street narrower than two lanes slow to 2.5 m/s and their bodies may overlap as they pass.
+
+### Junctions and lights
+
+Only a node where three or more streets meet is a junction. A bend or a mapped sign is not. The waiting line lies up to 6.5 m before the node, less on a short approach. Two movements conflict when they join the same section or when their lines through the node come within a metre. Vehicles from the same approach never conflict.
+
+A vehicle enters when nothing conflicting is on the junction and no conflicting vehicle of higher rank arrives within its crossing time. Rank puts circulating roundabout traffic first, then the larger road class, then the approach without a sign, then any movement other than a left turn. Equal ranks go in order of arrival. Priority to the right is not modelled. A vehicle also waits until the way out has room for it, except on a roundabout. A ring of vehicles each waiting for room behind the next moves off together.
+
+A give-way or stop sign is mapped up to 30 m before its junction and governs the section entering it. A stop sign requires 0.8 seconds at rest. Signal heads within 30 m of each other form one light and govern only traffic heading into it. Opposite approaches share 17 seconds of green in a 40-second cycle, then the cross street. A light with a single axis is a pedestrian crossing, red 8 seconds in 48. Phases are invented. Buses follow their timetable and ignore lights and right of way.
+
+### Last resorts
+
+A driver who has stood 12 seconds at a line forces the way. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. An 8 m search on a 20 m grid limits the pairs checked. When two vehicles each drive into the other for 3 seconds, the older one passes through the other's corner. Bodies can therefore brush where sharp approaches meet. Refusing every touch locked the tight junctions of the centre.
+
+Ten minutes replayed at Place Pury, the station and Rue du Régional, without buses and on flat ground, gave these figures for cars.
+
+| | Before | After |
+| --- | --- | --- |
+| Time standing | 33 to 60% | 3 to 11% |
+| Removed after standing too long | 25 to 37% of cars | none |
+| Median trip | 213 to 302 m | 393 to 469 m |
+| Simulation update, median, on one desktop under other load | 0.09 to 0.16 ms | 0.06 to 0.17 ms |
+
+The timings vary between runs by as much as they differ, so they show no measurable change. No phone was measured.
 
 The bus footprint uses the rendered axle midpoint, heading and mapped layer. The estimated rectangle measures 11.2 by 2.8 m, widening to 3.24 m when doors open. Cars and cyclists check their own curved route against that body and up to six scheduled poses at half-second intervals. They brake for turns and crossings and reject a final step that would intersect the bus. Scheduled buses keep their timetable. A bus can still enter a stationary queue or catch a slower rider from behind. An actor left inside a bus then retires. The sampled check cannot guarantee continuous clearance between updates or account for pedestrians, parked objects, mismatched layers and inaccurate map geometry.
 
@@ -45,7 +72,9 @@ The six IDs added since the rendered street snapshot were compared in local LV95
 ## Focused checks
 
 ```sh
-FEATURE_BRANCH=1 node --experimental-strip-types --test tests/unit/road-users.test.mjs tests/unit/traffic-network.test.mjs
+FEATURE_BRANCH=1 node --experimental-strip-types --test tests/unit/road-users.test.mjs tests/unit/traffic-network.test.mjs tests/unit/traffic-flow.test.mjs tests/unit/traffic-junctions.test.mjs
 ```
+
+The junction tests cover conflicts, rank, signs and lights on small invented networks, and every light and sign of the city. The flow tests put single vehicles on those networks: following, a red light, the side street, a left turn, a stop sign, a full way out, a roundabout, a narrow street and a merge. A ten-minute replay at three busy places fails if a vehicle stands 60 seconds or traffic stands a fifth of the time.
 
 The geometry checks cover every eligible edge, quay offsets and a bridge fixture. The raised quay keeps its fitted lane endpoint where it meets a side road. Rounding the turn after fitting the endpoint prevents an offset at one end from moving the whole straight off the strip. Simulations cover paused time, adaptive population, camera changes, following, bus turns, crossing and layer separation, permitted travel and oriented footprints over 300 updates at each of four sites. Flat test ground isolates motion. Check the integrated viewer for real heights, bus alignment, close detail and smoothness on hardware.

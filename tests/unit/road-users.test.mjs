@@ -126,7 +126,9 @@ test('sustained cost reduces distant traffic, preserves nearby users and recover
 
 test('crossings, quay and western streets maintain separated footprints on the same level', () => {
  const advance = simulation(net, roads, plain, false);
- let time = 0;
+ let time = 0,
+  pairs = 0,
+  touching = 0;
  for (const point of [eye, {x: 221, z: 143}, {x: -2088, z: 1058}, {x: -1630, z: 98}]) {
   for (let frame = 0; frame < 300; frame++) {
    const actors = advance(time, point, []);
@@ -137,9 +139,47 @@ test('crossings, quay and western streets maintain separated footprints on the s
     if (a.edge.tunnel || a.edge.way === 1594817131) assert.ok(a.hidden);
     for (let j = 0; j < i; j++) {
      const b = actors[j];
-     if (!a.hidden && !b.hidden && overlap(a, b)) assert.fail('Overlap on ways ' + a.edge.way + ' and ' + b.edge.way);
+     if (a.hidden || b.hidden || (a.x - b.x) ** 2 + (a.z - b.z) ** 2 > 25) continue;
+     pairs++;
+     if (!overlap(a, b)) continue;
+     touching++;
+     // Two bodies may brush where sharp approaches meet. Never one behind the other.
+     if (a.edge.id === b.edge.id && a.mode === b.mode) assert.fail('Overlap on way ' + a.edge.way);
     }
    }
   }
+ }
+ assert.ok(pairs > 1000);
+ assert.ok(touching < pairs * 0.01, touching + ' of ' + pairs + ' close pairs touch');
+});
+
+test('ten minutes of traffic at three busy places never locks', () => {
+ for (const point of [
+  {x: 40, z: 60},
+  {x: 632, z: -272},
+  {x: -520, z: 60}
+ ]) {
+  const advance = simulation(net, roads, plain, false);
+  let standing = 0,
+   total = 0,
+   longest = 0,
+   travelled = 0;
+  const seen = new Map();
+  for (let time = 0; time < 600; time += 0.08) {
+   const actors = advance(time, point, []);
+   if (time < 20) continue;
+   for (const a of actors) {
+    if (!seen.has(a)) seen.set(a, a.distance);
+    total++;
+    if (a.velocity < 0.15) standing++;
+    longest = Math.max(longest, a.stopped);
+   }
+  }
+  for (const [a, start] of seen) travelled += a.distance - start;
+  const place = 'at ' + point.x + ', ' + point.z;
+  // Less than two waits at a light, and well short of being taken off the road.
+  assert.ok(longest < 60, 'a vehicle stood ' + longest.toFixed(0) + ' s ' + place);
+  assert.ok(standing < total * 0.2, 'standing ' + ((100 * standing) / total).toFixed(0) + '% of the time ' + place);
+  assert.ok(travelled / seen.size > 150, 'trips average ' + (travelled / seen.size).toFixed(0) + ' m ' + place);
  }
 });

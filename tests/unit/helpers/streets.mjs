@@ -1,0 +1,44 @@
+import {createNetwork} from '../../../src/moving/network/index.ts';
+
+// A small street network for tests. Nodes are [x, z, control] in metres.
+// Ways are [kind, node path, options], open to every mode in both directions
+// unless `oneway` is set.
+export function streets(nodes, ways) {
+ const network = createNetwork({
+  nodes: nodes.map(([x, z, control = '']) => [x * 100, z * 100, control]),
+  ways: ways.map(([kind, path, {oneway = false, roundabout = false} = {}], i) => [
+   i + 1,
+   kind,
+   7,
+   1,
+   0,
+   0,
+   oneway ? 0 : 7,
+   oneway ? 0 : 1,
+   0,
+   0,
+   0,
+   '',
+   '',
+   roundabout ? 1 : 0,
+   path.slice(1).map((to, j) => [path[j], to, 7])
+  ]),
+  turns: []
+ });
+ const edge = (from, to) => network.edges.find(e => e.from === from && e.to === to);
+ // The directed sections through a list of nodes.
+ const through = (...path) => path.slice(1).map((to, i) => edge(path[i], to));
+ return {network, edge, through};
+}
+
+// Two streets crossing at node 0, 80 m long each way: north 1, east 2,
+// south 3, west 4. The north-south street is the larger one.
+export function crossroads({control = '', minor = 'residential', west = [4, 0], signs = []} = {}) {
+ return streets(
+  [[0, 0, control], [0, -80], [80, 0], [0, 80], [-80, 0], ...signs],
+  [
+   ['primary', [1, 0, 3]],
+   [minor, [...west, 2]]
+  ]
+ );
+}

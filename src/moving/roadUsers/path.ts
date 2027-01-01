@@ -43,7 +43,8 @@ function mix(a: Point, b: Point, t: number) {
  return {x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t};
 }
 
-function offset(edge: Edge, bike: boolean, road: Road | undefined, twoWay: boolean) {
+// Metres to the right of the mapped axis.
+export function offset(edge: Edge, bike: boolean, road: Road | undefined, twoWay: boolean) {
  if (edge.roundabout) return bike ? 1.05 : 0;
  if (/^(footway|pedestrian|cycleway|path|track)$/.test(edge.kind)) return twoWay ? 0.55 : 0;
  const half =
