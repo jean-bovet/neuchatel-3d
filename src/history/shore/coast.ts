@@ -193,7 +193,13 @@ const promenade: Point[] = [
  [1358, -648],
  [1377, -611],
  [1428, -601],
- [1474, -635]
+ [1474, -635],
+ // Cove east of the brickworks, estimated to several metres on the 1946 aerial.
+ [1510, -645],
+ [1518, -636],
+ [1536, -656],
+ [1620, -670],
+ [1688, -670]
 ];
 
 // Only inspect segments crossing this horizontal band. Positive on land.
@@ -238,7 +244,7 @@ export function field(ring: number[][], limit: number) {
 export function coastline(water: number[][][]) {
  const lake = water.reduce((a, b) => (a.length > b.length ? a : b));
  const west = lake.findIndex(([x, z]) => x === 196.72 && z === 142.03),
-  east = lake.findIndex(([x, z]) => x === 1515.63 && z === -616.46);
+  east = lake.findIndex(([x, z]) => x === 1698.61 && z === -664.04);
  const recent = field(lake, 32);
  const historical = field([...lake.slice(0, west + 1), ...coast.map(port), ...promenade, ...lake.slice(east)], 210);
  function old(x: number, z: number) {
@@ -255,7 +261,7 @@ export function coastline(water: number[][][]) {
   }
   return d;
  }
- const changing = (x: number, z: number) => x >= 196 && x <= 1550 && z < 155 && z > -700;
+ const changing = (x: number, z: number) => x >= 196 && x <= 1700 && z < 155 && z > -700;
  function formed(x: number, z: number) {
   const d = recent(x, z);
   if (!changing(x, z)) return d < 0 ? 2100 : x < 196 ? exposed(x, z) : alreadyDry;
@@ -269,6 +275,7 @@ export function coastline(water: number[][][]) {
 
 // Estimated metres per year from the furthest fill in the ten-year interval.
 // Keep the small-boat basin navigable through the earlier Jeunes-Rives works.
-export const fillStart = (x: number, z: number) => (x >= 1290 && z < -560 ? 1969 : 1960);
+// East of the yard use the ordinary 1960–70 estimate, not the basin closure.
+export const fillStart = (x: number, z: number) => (x >= 1290 && x < 1486 && z < -560 ? 1969 : 1960);
 export const speed = (x: number, z: number) =>
  fillStart(x, z) === 1969 ? 46 : 16.6 + Math.min(2.5, Math.max(0, x - 1350) / 75);

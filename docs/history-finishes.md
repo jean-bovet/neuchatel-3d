@@ -31,7 +31,7 @@ The sizes are typical values chosen for legibility, not measurements of any buil
 
 Each vertex already carries one byte for the evidence level. The finish shares it: `surface(level, finish)` packs both and the survey costs no extra memory.
 
-- A surveyed building is listed in [surveyFinishes.ts](../src/history/blocks/surveyFinishes.ts) in two steps: first a short list of named buildings, by the eight characters after `ID_` of the survey id, then the rule of a district. A finish covers the whole record and every year it stands: one front or one period cannot differ yet.
+- A surveyed building is listed in [surveyFinishes.ts](../src/history/blocks/surveyFinishes.ts) in two steps: first a short list of named buildings, by the eight characters after `ID_` of the survey id, then the rule of a district. A finish covers the whole record: one front cannot differ yet. It may change with the year: a named building lists a finish, then a year and the finish from that year on, as in `['plaster', 1905, 'plain', 1991, 'plaster']`. The change is a switch at that year, not a fade. Each changing finish takes one of four slots, and the viewer tells the shader what each slot is in the current year: no vertex data is added or written again ([#281](https://github.com/jean-bovet/neuchatel-3d/issues/281)).
 - A lost building in [lost.ts](../src/history/blocks/lost.ts) sets `finish` before drawing the faces it applies to.
 - A model shared with the present city, such as [the Place Pury pavilion](../src/buildings/puryPavilion.ts), passes a finish with each panel. The present city ignores it.
 
@@ -52,7 +52,9 @@ A site that needs a material outside this set asks the integration owner in its 
 | Collège latin | from 1835 | `limestone` walls, roofs `plain` | "façades et encadrements en pierre d'Hauterive" (city report 12-013, 2012). Small tiles in 2012; the original roof is not found ([#274](https://github.com/jean-bovet/neuchatel-3d/issues/274)) |
 | Station | from 1936 | `limestone` walls, roofs `plain` | "revêtement en pierre jaune" (ISOS 2008). The earlier stations are not surveyed volumes ([#276](https://github.com/jean-bovet/neuchatel-3d/issues/276)) |
 | Hôtel de Ville | from 1790 | `limestone` walls, roofs `plain` | Hauterive stone on a Jura limestone base (city reports 14-018 and 16-002) ([#277](https://github.com/jean-bovet/neuchatel-3d/issues/277)) |
-| Château, Tour de Diesse | – | `plain` | The Château's render was stripped from 1905 to the 1980s, which one finish for every year cannot show ([#275](https://github.com/jean-bovet/neuchatel-3d/issues/275)) |
+| Château | to 1905, and from 1991 | `plaster` walls, roofs `plain` | Rubble walls "recouverts d'un crépi depuis des siècles"; the outer south and east fronts were rendered again between 1987 and 1991 ([canton leaflet on the façades](https://www.ne.ch/sites/default/files/2026-03/20250813_Facades_VFinale.pdf), 2025). The finish covers the whole record, courtyard included, which is an approximation |
+| Château | 1905–1991 | `plain` | The restoration of 1905 to 1934 is said to have stripped the render and left the stone bare. That is not yet read at a source, and the set has no rubble, so these years name nothing ([#275](https://github.com/jean-bovet/neuchatel-3d/issues/275)) |
+| Tour de Diesse | – | `plain` | No source read |
 
 ## Cost on surveyed buildings
 
