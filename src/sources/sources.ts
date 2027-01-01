@@ -66,7 +66,7 @@ function table(caption: string, rows: typeof documents) {
  <thead><tr><th>${year}</th><th>${name}</th><th>${holder}</th><th>${use}</th></tr></thead><tbody>${rows
   .map(
    row => `<tr><td>${row[0]}</td>
-  <th scope="row"><a href="${row[4]}" target="_blank" rel="noopener noreferrer">${row[1]}&nbsp;↗</a></th>
+  <th scope="row">${row[4] ? `<a href="${row[4]}" target="_blank" rel="noopener noreferrer">${row[1]}&nbsp;↗</a>` : row[1]}</th>
   <td>${row[2]}</td><td>${row[3][column]}</td></tr>`
   )
   .join('')}</tbody></table>`;
