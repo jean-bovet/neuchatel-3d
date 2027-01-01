@@ -32,7 +32,7 @@
 #timeline button:hover:not(:disabled){background:#fff2}
 #timeline #today{border:1px solid #eed4a366;padding:0 8px;border-radius:20px}
 #timeline #today:disabled{color:#c4d1ce;border-color:#fff2;cursor:default}
-#timeline .years{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:1px 0 7px}
+#timeline .years{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:1px 0 7px}
 #timeline .years button{padding:0;font-size:13px;border-radius:7px;background:#ffffff0d;border:1px solid #ffffff18;font-variant-numeric:tabular-nums}
 #timeline .years button:hover{background:#ffffff20}
 #timeline .years button[aria-current]{background:#eed4a3;color:#13262b}
@@ -74,7 +74,12 @@
 }
 .in-past label#live-toggle{display:none}
 body:not(.in-past) .register-credit{display:none}
-@media(max-width:360px){#timeline .years button{font-size:12px}}
+@media(max-width:360px){
+ #timeline .years button{font-size:12px}
+ /* Eight years do not fit here: the slider still reaches the first one. */
+ #timeline .years{grid-template-columns:repeat(7,1fr)}
+ #timeline .years button:first-child{display:none}
+}
 @media(max-width:610px) and (min-height:561px){
  #app:has(#history-toggle[aria-expanded=true]+#timeline #history-options:not([hidden])) #walks.open{bottom:calc(425px + env(safe-area-inset-bottom));max-height:calc(100dvh - 500px - env(safe-area-inset-bottom))}
 }

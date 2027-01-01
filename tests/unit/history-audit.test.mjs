@@ -31,7 +31,7 @@ test('width follows archive replacement, formation, temporary links and the mode
  assert.ok(Math.abs(span(base, 1776) - 1.86) < 1e-6);
  assert.equal(span({...base, kind: 'rail'}, 1776), 3);
  assert.equal(span({...base, opened: 1946}, 1926), 0);
- assert.equal(span({...base, opened: 1775}, 1946), 0);
+ assert.equal(span({...base, opened: 1768}, 1946), 0);
  assert.equal(span({...base, date: 1944}, 1946), 3);
  assert.ok(Math.abs(span({...base, edge: -1843}, 1842.5) - 0.93) < 1e-6);
  assert.equal(span({...base, edge: -1843}, 1843), 0);
@@ -115,7 +115,7 @@ test('historical corrections preserve the standalone plan, neighbouring ways and
   [1245038653, 1256, -725, 1967],
   [995325065, 1233, -719, 1967]
  ]) {
-  const p = {half: 2, edge: 0, opened: 1775, date: cleared(way, x, z)};
+  const p = {half: 2, edge: 0, opened: 1768, date: cleared(way, x, z)};
   assert.equal(p.date, end);
   assert.equal(span(p, end), 0);
   assert.ok(span(p, end + 0.5) > 0);

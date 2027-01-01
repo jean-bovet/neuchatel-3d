@@ -135,6 +135,7 @@ export function createShore(g: Geography, phone: boolean) {
  let previous = -1;
  function update(year: number) {
   const t = THREE.MathUtils.clamp(year - 1960, 0, 10);
+  // The shore has no reading before Colin's plan: keep its 1776 state in earlier years.
   const date = THREE.MathUtils.clamp(year, 1776, 1970);
   if (date === previous || (date >= 1924 && date <= 1960 && previous >= 1924 && previous <= 1960)) return;
   // Restore the 1946 bank before applying any later reclamation, even on a direct jump.
