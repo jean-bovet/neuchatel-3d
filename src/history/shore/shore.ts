@@ -1,8 +1,20 @@
 import * as THREE from 'three';
 import {type Geography, sampleHeight, toEdge} from '../../data/geography';
-import {alreadyDry, basinFront, coastline, exposed, fillStart, port, speed, station} from './coast.ts';
+import {
+ alreadyDry,
+ basinFront,
+ coastline,
+ colinJetties,
+ exposed,
+ fillStart,
+ port,
+ seyonMole,
+ sheetWest,
+ speed,
+ station
+} from './coast.ts';
 import {grid} from './grid.ts';
-import {harbourEdges, quays} from './quays.ts';
+import {harbourEdges, jetties, quays} from './quays.ts';
 import {createSeyon} from './seyon.ts';
 import {groundMaterial, lakeSurface, landing, pontoons} from './surfaces.ts';
 
@@ -16,6 +28,8 @@ export function createShore(g: Geography, phone: boolean) {
  const edges = harbourEdges(lake, west, east);
  const basin = quays([port([149, 143]), port([149, 20]), port([297, 20]), port([297, 155])]);
  const landingWall = quays([port([144, 96]), port([165, 101]), port([191, 112])]);
+ const early = jetties(colinJetties),
+  mole = jetties([seyonMole]);
  water.add(lakeSurface(lake, west, east));
  function height(x: number, z: number) {
   const h = sampleHeight(g, x, z, true);
@@ -28,7 +42,7 @@ export function createShore(g: Geography, phone: boolean) {
   if (x > 1280 && x < 1450 && z < -560 && z > -680) return 8;
   if (x > 1410 && x < 1500 && z > -530 && z < -490) return 16;
   // Refine cells straddling the early bay or Bassin, even far inland today.
-  if (x > -170 && x < 300 && z > -40 && z < 190) {
+  if (x > sheetWest - 14 && x < 300 && z > -60 && z < 190) {
    const dry = exposed(x, z) === alreadyDry;
    for (const dx of [-10, 10])
     for (const dz of [-10, 10]) if ((exposed(x + dx, z + dz) === alreadyDry) !== dry) return phone && x < 280 ? 8 : 16;
@@ -86,11 +100,12 @@ export function createShore(g: Geography, phone: boolean) {
     const year = exposed(x, z);
     if (year <= 1901) gasworks.push(n, year, h, bank(before, h));
    }
-  } else if (!edge && before > 0 && (changing(x, z) || (x > -156 && x < 196 && z > -15 && z < 210))) {
+  } else if (!edge && before > 0 && (changing(x, z) || (x > sheetWest && x < 196 && z > -46 && z < 210))) {
    const year = exposed(x, z);
    const [u, v] = station(x, z);
    if (u > 130 && u < 316 && v > -20 && v < 94 && (u <= 297 || year <= 1830))
-    northern.push(n, bank(before, h), Math.max(149 - u, u - 297), v, u <= 297 ? alreadyDry : year);
+    // West of the old port the 1776 water waits for its own fill.
+    northern.push(n, bank(before, h), Math.max(149 - u, u - 297), v, u >= 149 && u <= 297 ? alreadyDry : year);
    else if (year > alreadyDry) emerging.push(n, bank(before, h), year);
   }
   const meadow = garden(x, z)
@@ -114,7 +129,7 @@ export function createShore(g: Geography, phone: boolean) {
  geometry.computeVertexNormals();
  const mesh = new THREE.Mesh(geometry, groundMaterial());
  mesh.receiveShadow = true;
- terrain.add(mesh, docks, inner, outer, edges.original, edges.inner, edges.outer, basin, landingWall);
+ terrain.add(mesh, docks, inner, outer, edges.original, edges.inner, edges.outer, basin, landingWall, early, mole);
  const seyon = createSeyon();
  terrain.add(seyon.mesh);
  let previous = -1;
@@ -154,6 +169,9 @@ export function createShore(g: Geography, phone: boolean) {
     position.setY(gasworks[i], THREE.MathUtils.lerp(y, gasworks[i + 3], THREE.MathUtils.smoothstep(date, 1909, 1923)));
    }
   position.needsUpdate = true;
+  // Colin's jetties go with the Bassin, the mole with the former mouth.
+  early.visible = date < 1826;
+  mole.visible = date < 1848;
   landingWall.position.y =
    -2.5 * (1 - THREE.MathUtils.smoothstep(date, 1844, 1847) + THREE.MathUtils.smoothstep(date, 1886, 1890));
   landingWall.visible = date > 1844 && date < 1890;

@@ -29,26 +29,36 @@ export const shots = Object.entries(seasons).map(([season, {date, weather}], i) 
    .map(m => ({time: m.time - start, text: m.caption}))
  };
 });
-// The tall Short: one shorter flight through the year. Record it with `--reel`.
-const whole = 19.2,
- change = 1.2,
- step = (whole - change) / 4;
-export const short = Object.entries(seasons).map(([season, {date, weather, name}], i) => ({
- id: `short-${season}`,
- date,
- weather,
- label: name,
- hours: [15, 15.3],
- steamer: 6,
- fov: 46,
- seconds: step + change,
- part: [i * step, whole],
- fade: change,
- title: i ? '' : 'Neuchâtel en 3D',
- card: i === 3,
- flight: [
-  {eye: [60, 96, -20], target: [-80, 40, -150]},
-  {eye: [0, 88, -60], target: [-118, 44, -186]},
-  {eye: [-22, 84, -96], target: [-128, 46, -196]}
- ]
-}));
+// The tall Short: the same flight at twice the speed. Record it with `--reel`.
+// The film is wide: a tall picture opens the lens, as the live flight does on
+// a phone, or it shows a narrow strip.
+const quick = 2,
+ change = 0.8,
+ // The seconds a name stays on screen.
+ stay = 2.7,
+ open = 1.6,
+ tall = bird.flight.map(({eye, target, air: [lean, fov, hour]}) => ({
+  eye,
+  target,
+  air: [lean, (Math.atan(Math.tan((fov * Math.PI) / 360) * open) * 360) / Math.PI, hour]
+ }));
+export const short = Object.entries(seasons).map(([season, {date, weather}], i) => {
+ const start = starts[i] / quick,
+  end = i < 3 ? starts[i + 1] / quick + change : bird.seconds / quick;
+ return {
+  id: `short-${season}`,
+  date,
+  weather,
+  seconds: Math.round((end - start) * 10) / 10,
+  part: [start, bird.seconds / quick],
+  fade: change,
+  steamer: 18 + start,
+  flight: tall,
+  title: i ? '' : 'Neuchâtel en 3D',
+  card: i === 3,
+  stay,
+  captions: bird.marks
+   .map(m => ({time: m.time / quick - start, text: m.caption}))
+   .filter(c => c.text && c.time > -stay && c.time < end - start)
+ };
+});
