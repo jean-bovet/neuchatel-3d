@@ -47,10 +47,13 @@ for (const [root, pattern] of [
 inputs['scripts/prepare-details.mjs'] = read('scripts/prepare-details.mjs');
 inputs['scripts/pack-data.mjs'] = read('scripts/pack-data.mjs');
 inputs['scripts/map-encoding.mjs'] = read('scripts/map-encoding.mjs');
+inputs['scripts/transn-routes.mjs'] = read('scripts/transn-routes.mjs');
 writeFileSync(
  'public/map-source.json',
  JSON.stringify({
   attribution:
+   'traffic-network.json and derived street paths · © OpenStreetMap contributors · https://opendatacommons.org/licenses/odbl/1-0/\n' +
+   'transn.json · Bus timetable processed by Neuchâtel 3D · https://opentransportdata.swiss · https://opentransportdata.swiss/de/terms-of-use/\n' +
    '© OpenStreetMap contributors, ODbL 1.0. © swisstopo, including swissTLM3D 2026-02 for covered road heights, SWISSIMAGE 2023 for roof colours, SWISSIMAGE HIST 1946 and LUBIS 1935/1946 for historical features, swissBATHY3D 2020 for the lake bed and swissSURFACE3D 2025 for city trees and the Chaumont funicular. Source: FOEN / BAFU, Forest mix rate NFI. Construction periods from the Federal Statistical Office, Federal Register of Buildings and Dwellings, https://www.housing-stat.ch/fr/data/supply/public.html. See notices for scope.',
   notices: read('public/NOTICES.txt'),
   files: inputs

@@ -149,8 +149,9 @@ export function locationControl(
   if (!phone || !api) return;
   const {signal} = (sensor = new AbortController());
   let offset: number | undefined;
+  const north = {};
   function receive(e: Event) {
-   const aim = direction(e as DeviceOrientationEvent);
+   const aim = direction(e as DeviceOrientationEvent, north);
    if (!aim) return;
    if (initial) {
     offset ??= initial.heading - aim.heading;

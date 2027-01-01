@@ -62,6 +62,42 @@ test('rear camera direction uses absolute readings, including landscape and upwa
   assert.equal(direction(bad), undefined);
 });
 
+test('looking up at the sky keeps the heading when the compass swings round', () => {
+ // Readings shaped like an iPhone's: the phone turns steadily while it tips
+ // back, and past 45° beyond upright the compass adds about half a turn.
+ const found = {};
+ let last;
+ for (let step = 0; step <= 120; step++) {
+  const beta = 80 + step * 0.5,
+   turned = step * 0.4,
+   alpha = (360 - turned) % 360,
+   compass = (35 + turned + (beta > 135 ? 168 : 0)) % 360;
+  const reading = {alpha, beta, gamma: 0, absolute: false, webkitCompassHeading: compass, webkitCompassAccuracy: 10};
+  const plain = direction(reading),
+   aim = direction(reading, found);
+  const expected = ((35 + turned) * Math.PI) / 180;
+  assert.ok(
+   Math.abs(Math.atan2(Math.sin(aim.heading - expected), Math.cos(aim.heading - expected))) < 0.02,
+   `step ${step}`
+  );
+  assert.equal(aim.pitch, plain.pitch);
+  if (last) assert.ok(Math.abs(Math.atan2(Math.sin(aim.heading - last), Math.cos(aim.heading - last))) < 0.05);
+  last = aim.heading;
+ }
+ // Started while already looking at the sky: the compass is all there is
+ // until the phone comes back upright.
+ const late = {};
+ const sky = {alpha: 10, beta: 140, gamma: 0, absolute: false, webkitCompassHeading: 200};
+ assert.equal(direction(sky, late).heading, direction(sky).heading);
+ assert.equal(late.offset, undefined);
+ // A compass that drifts while the phone is upright still moves north, slowly.
+ const drift = {};
+ const upright = {alpha: 0, beta: 90, gamma: 0, absolute: false, webkitCompassHeading: 40};
+ direction(upright, drift);
+ for (let i = 0; i < 300; i++) direction({...upright, webkitCompassHeading: 60}, drift);
+ assert.ok(Math.abs(direction({...upright, webkitCompassHeading: 60}, drift).heading - Math.PI / 3) < 0.01);
+});
+
 test('smoothing turns across north and rests despite sensor noise', () => {
  const aim = {heading: 2 * Math.PI - 0.1, pitch: 0};
  const target = {heading: 0.1, pitch: 0.4};

@@ -2,57 +2,6 @@ import * as T from 'three';
 import {type Kit, type XY, cream, iron, glass} from './shared/kit';
 import {strip} from './shared/ground';
 
-function bus(k: Kit, x: number, z: number, yaw: number) {
- const white = 0xeeeeda,
-  lime = 0x9fba40;
- const ground = k.height(x, z);
- k.at([x, ground + 0.28, z], yaw, () => {
-  for (const c of [-4.5, 4.5]) {
-   k.box([c, 1.54, 0], [8.56, 2.43, 2.45], white);
-   k.box([c, 1.98, 0], [8.62, 1.15, 2.51], glass);
-   k.box([c, 0.99, 0], [8.58, 0.61, 2.49], lime);
-   k.box([c, 2.88, 0], [5, 0.29, 1.85], 0xbabcb6);
-   for (const d of [-1, 1]) {
-    for (let i = -3; i <= 3; i++) k.box([c + i, 1.98, d * 1.26], [0.064, 1.23, 0.04], iron);
-    k.box([c + 2.4, 1.39, d * 1.27], [1.14, 2.11, 0.05], glass);
-    k.box([c + 2.4, 1.39, d * 1.31], [0.07, 2.11, 0.05], white);
-    for (const wx of c > 0 ? [5] : [-6.7, -2.1]) {
-     const c = Math.cos(yaw),
-      s = Math.sin(yaw);
-     const axle = 0.45 + k.height(x + c * wx + s * d * 1.19, z - s * wx + c * d * 1.19) - ground;
-     k.add(new T.CylinderGeometry(0.47, 0.47, 0.23, 14).rotateX(Math.PI / 2), [wx, axle, d * 1.19], 0x242326);
-     k.add(new T.CircleGeometry(0.27, 12).rotateY(d < 0 ? Math.PI : 0), [wx, axle, d * 1.32], 0xb8b6af);
-    }
-   }
-  }
-  for (let i = -2; i <= 2; i++) k.box([i * 0.092, 1.5, 0], [0.065, 2.28, 2.4], iron);
-  // Finish the front beyond the end of the window ribbon.
-  k.box([8.849, 2.37, 0], [0.05, 0.32, 2.34], 0x151e1d);
-  for (let i = 0; i < 14; i++)
-   k.box([8.884, 2.38, -0.84 + i * 0.121], [0.033, i % 3 ? 0.079 : 0.127, 0.076], 0xecbd61, 'pane');
-  k.box([8.88, 1.77, 0], [0.046, 1.17, 0.064], iron);
-  k.box([8.84, 0.486, 0], [0.103, 0.2, 2.47], 0x495452);
-  k.box([8.907, 0.584, 0], [0.058, 0.14, 0.49], cream);
-  k.box([-8.84, 0.48, 0], [0.14, 0.22, 2.46], 0x414748);
-  k.box([-8.91, 0.66, 0], [0.07, 0.16, 0.55], cream);
-  k.box([-8.84, 2.39, 0], [0.1, 0.29, 0.66], 0x191e20);
-  for (let i = 0; i < 4; i++) k.box([-8.91, 2.39, i * 0.09 - 0.135], [0.04, 0.13, 0.046], 0xf6bb54, 'pane');
-  for (let i = 0; i < 5; i++) k.box([-8.85, 0.83 + i * 0.08, 0], [0.07, 0.041, 1.26], 0x41503b);
-  for (const s of [-1, 1]) {
-   k.box([-8.85, 0.94, s * 1.02], [0.14, 0.62, 0.24], iron);
-   for (const h of [0.77, 0.94, 1.11]) k.box([-8.94, h, s * 1.02], [0.052, 0.134, 0.18], h > 1 ? 0xf5a137 : 0xb42018);
-  }
-  for (const d of [-1, 1]) {
-   k.box([8.86, 0.874, d * 0.895], [0.072, 0.275, 0.52], iron);
-   k.box([8.91, 0.887, d * 0.895], [0.06, 0.132, 0.395], cream, 'lamp');
-   k.bar([8.43, 2.64, d * 1.16], [8.99, 2.48, d * 1.49], 0.044, iron);
-   k.box([8.99, 2.27, d * 1.49], [0.156, 0.425, 0.197], iron);
-   k.bar([8.91, 1.46, d * 0.96], [8.91, 1.91, d * 0.16], 0.021, iron);
-   for (let j = 0; j < 10; j++) k.box([-5.85 + j * 0.34, 3.06, d * 0.94], [0.086, 0.22, 0.058], iron);
-   k.bar([-4.1, 3.09, d * 0.64], [-10.95, 5.72, d * 0.34], 0.032, iron);
-  }
- });
-}
 // Offset from the bus lane centreline. A shared cross section makes the curb
 // follow the terrain and taper into each crossing without staircase edges.
 function boardingEdge(k: Kit, x: number, z: number, yaw: number, length: number, side: number) {
@@ -122,7 +71,6 @@ export function platform(k: Kit, [x, z]: XY, [endX, endZ]: XY, side: 1 | -1) {
  for (let i = -6; i <= 6; i++) mark(i * 1.48, 4.57, 0.89, 0.16, 0xeac45f);
 
  const lane = 3.57;
- bus(k, ...point(0, lane), yaw + (side < 0 ? Math.PI : 0));
  const base = floor(0, lane) + 0.28;
  k.at([x, base, z], yaw, () => {
   // Level contact wires meet the collector tips. Each mast starts at grade.
