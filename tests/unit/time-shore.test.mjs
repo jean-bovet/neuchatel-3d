@@ -86,6 +86,42 @@ test('the walk grows from DuPeyrou and the bathing mole precedes closure of the 
  }
 });
 
+test('1776 follows the registered plan: bay, walled outlet, planted square, La Salle and the Bassin', () => {
+ const {formed} = coastline(g.water);
+ // Dry on the plan: the shore walk, both banks of the outlet, the planted square and the peninsula.
+ for (const [x, z] of [
+  [-150, -35],
+  [-60, 15],
+  [40, 95],
+  [75, 120],
+  [110, 135],
+  [168, 61],
+  [200, 72],
+  [245, 40],
+  [200, -10]
+ ])
+  assert.equal(formed(x, z), 1700, x + ',' + z);
+ // Water on the plan, with the later fill that covers each place.
+ for (const [x, z, start, end] of [
+  [-200, 0, 1864, 1867],
+  [-150, 20, 1864, 1867],
+  [-100, 40, 1864, 1867],
+  [57, 90, 1848, 1853],
+  [58, 150, 1848, 1853],
+  [150, 140, 1838, 1840],
+  [200, 30, 1826, 1827],
+  [235, -20, 1826, 1827],
+  [215, 100, 1826, 1827],
+  [290, 40, 1825, 1830],
+  [265, -40, 1825, 1830]
+ ]) {
+  const date = formed(x, z);
+  assert.ok(date > start && date <= end, x + ',' + z + ' ' + date);
+ }
+ // West of the sheet the model keeps today's bank.
+ assert.equal(formed(-230, 0), 1700);
+});
+
 test('the Bassin closes separately from the port and the relocated port stays open', () => {
  const {formed} = coastline(g.water);
  // Interior model probes, not coordinates measured on prints or photographs.
@@ -102,7 +138,8 @@ test('the Bassin closes separately from the port and the relocated port stays op
 
 test('the western recess, Crêt garden, playing field and navigation shed form in order', () => {
  const {formed, old} = coastline(g.water);
- assert.equal(formed(...port([143, 150])), 1700);
+ // Open water east of La Salle on Colin's plan, brought up to the 1830 bank with the port works.
+ assert.ok(formed(...port([143, 150])) > 1825 && formed(...port([143, 150])) <= 1830);
  assert.equal(formed(...port([310, 150])), 1824.6);
  for (const [x, z, start, end] of [
   [...port([120, 148]), 1844, 1847],

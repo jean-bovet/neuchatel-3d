@@ -33,7 +33,7 @@ It runs in English, French, German and Italian, following the browser language.
 
 Open **History** (the clock with a backward arrow beside the sun) and drag the slider back to **1776**. Follow the [open Seyon](docs/history-seyon.md) through town before its diversion in 1843. From above the port, drag forward to see the quays take shape, the railway arrive and the lake recede along Beaux-Arts. Tap the chevron for year shortcuts, dating evidence and historical sources. Choose **1905** to compare the town plan, **1946** for the aerial reference year or **Today** to restore the full city. The sunlight control works independently.
 
-The 1776 view draws on two published excerpts of David Colin’s plan, covering [Place des Halles](docs/history-1776-buildings.md) and the [DuPeyrou promenade](docs/history-1776-streets.md). Open **Historical sources → Maps → Further sources** for the PDFs. We have not seen the complete plan. A question mark flags the least certain years.
+The 1776 view draws on three published reproductions of David Colin’s plan: the town centre, which sets the [lake shore](docs/history-1776-shore.md), [Place des Halles](docs/history-1776-buildings.md) and the [DuPeyrou promenade](docs/history-1776-streets.md). Open **Historical sources → Maps → Further sources** for the links. We have not seen the original or the complete copy. A question mark flags the least certain years.
 
 The [buildings](docs/time-blocks.md), [waterfront](docs/time-shore.md) and [streets and trees](docs/time-streets.md) are estimates between limited observations, especially before 1850. Most demolished buildings are missing. Outside the waterfront from the port to Maladière, the shore and relief remain modern.
 
