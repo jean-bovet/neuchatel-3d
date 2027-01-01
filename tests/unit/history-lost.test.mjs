@@ -225,14 +225,7 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
     assert.ok(separated(a, b) || separated(b, a), `${x},${z} intersects ${id}`);
    }
    buildings.forEach(({id, bounds: b, meshes: {roofs: r}}, k) => {
-    if (
-     spans[k][1] >= end ||
-     b[0] > x + 20 ||
-     b[3] < x - 20 ||
-     b[2] > z + 20 ||
-     b[5] < z - 20
-    )
-     return;
+    if (spans[k][1] >= end || b[0] > x + 20 || b[3] < x - 20 || b[2] > z + 20 || b[5] < z - 20) return;
     for (let j = r.firstVertex; j < r.firstVertex + r.vertexCount; j += 3) clears(survey, j, id);
    });
    for (const {position: p, timeline: t} of [roofs.attributes, harbour]) {
