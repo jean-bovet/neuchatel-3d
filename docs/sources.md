@@ -1317,6 +1317,7 @@ Each note records the measurements, interpretations and references for one place
 - [The Évole chimney](places/evole-chimney.md). swissBUILDINGS3D keeps its axis, width and top. The wider foot is read off SWISSIMAGE; joints and aerials are estimates.
 - [Thermes romains de Serrières](places/thermes-serrieres.md). SWISSIMAGE for the plan of the garden, the author's photograph for the wall and the panel. No Roman wall is drawn, because none is shown on site; heights are estimates.
 - [Terrains des Charmettes](places/charmettes.md). SWISSIMAGE for the turf, the lines, the goals, the masts and the fence line; the swisstopo height service for the level of the turf. Every height above the turf is an estimate: no photograph was available.
+- [Terraced houses, Rue de l'Évole 36–50](places/evole-terraces.md). swissBUILDINGS3D keeps the eight volumes. SWISSIMAGE gives the roofs, gardens and street layout, the author's photographs the material and the tiers. The second terrace band, the storey heights and every fitting are estimates.
 - [La Case à Chocs](places/case-a-chocs.md). swissBUILDINGS3D keeps every volume of the former brewery. The pink block's Évole side, the east of the quay front and all window sizes are interpreted.
 - [La Maladière](places/maladiere.md)
 - [Maison du Prussien](places/prussien.md). The surveyed half-hips and terrace remain. The author’s photographs guide the shutters, bandstand and mill wheel. The rail follows the mapped walk.
