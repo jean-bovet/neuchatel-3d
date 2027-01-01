@@ -4,6 +4,7 @@ import {parcsMessages} from './parcsMessages';
 // place names) pass through unchanged. Startup chooses the document language.
 export const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
  ...parcsMessages,
+ 'Au Cristal': ['Au Cristal', 'Au Cristal', 'Au Cristal'],
  'Escalier du Château 4 · Stair foot': [
   'Escalier du Château 4 · Pied des marches',
   'Escalier du Château 4 · Treppenfuss',
