@@ -182,6 +182,14 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
    // Leave the ramparts, posts, stadium and mast free of residential windows.
    if (i === pavilion || plainWalls.test(id)) facade?.fill(0, firstVertex, firstVertex + vertexCount);
    if (id.startsWith('ID_EA00076D')) facade?.fill(2, firstVertex, firstVertex + vertexCount);
+   // Faubourg de l'Hôpital 10: the survey notches its west hip where a neighbour
+   // of about 1900 joins it. Press the junction into the plane of the hip, so the
+   // roof is whole before the neighbour stands. An estimate (#282).
+   if (id.startsWith('ID_E3D736C5'))
+    for (let j = firstVertex; j < firstVertex + vertexCount; j++) {
+     const hip = 1.68 * position.getX(j) - 0.85 * position.getZ(j) - 629.1;
+     if (position.getY(j) > hip - 0.5) position.setY(j, hip);
+    }
   });
   const batches = [survey, port(height, formed, roof), lost(height, formed, roof, spans[pavilion])];
   if (roof) batches.push(canopies(data.buildings, spans, position, height));

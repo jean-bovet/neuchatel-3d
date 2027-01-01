@@ -14,7 +14,7 @@ The [Ostervald and Dufour details](time-shore.md#two-map-readings) guide the ear
 
 ### Further historical sources
 
-**Historical sources → Maps → Further sources** links to the collections and study below. Checked 1 January 2027. We use observations and links only. No scans or figures are served. The dates below describe photographs or prints, not upload dates. A print may depict an earlier scene. The study date is its publication year.
+The [Historical sources page](https://neuchatel-3d.ch/sources.html), `sources.html`, opens without the 3D city and is shown over it by **History → Historical sources**. Its first section lists each source with its holder and what the model takes from it ([the list](../src/sources/list.ts)). It links to the collections and study below. Checked 1 January 2027. We use observations and links only. No scans or figures are served. The dates below describe photographs or prints, not upload dates. A print may depict an earlier scene. The study date is its publication year.
 
 | Source and terms read | Wording on the record | Facts and links | If showing a thumbnail later |
 | --- | --- | --- | --- |
@@ -1314,9 +1314,11 @@ Each note records the measurements, interpretations and references for one place
 - [Gare de Neuchâtel](places/gare.md)
 - [Mémorial Bourbaki et 1914-18](places/bourbaki.md). The mapped point and the author's photographs of the step, plinth and plaques. The height of the stele and the side it faces are interpreted.
 - [Bloc erratique de Pierre-à-Bot](places/bloc-erratique.md). Its top is the swissALTI3D 0.5 m surface (2021, © swisstopo), sampled in fourteen directions; the note gives the steps. The undercut of its south-west end is interpreted.
+- [Rue du Musée 1, the former Grand Hôtel Bellevue](places/bellevue.md). swissBUILDINGS3D keeps its corners, ground and wall top. Storeys, bays and the glazed top floor are read off the author's photographs of two sides; the other two repeat them.
 - [The Évole chimney](places/evole-chimney.md). swissBUILDINGS3D keeps its axis, width and top. The wider foot is read off SWISSIMAGE; joints and aerials are estimates.
 - [Thermes romains de Serrières](places/thermes-serrieres.md). SWISSIMAGE for the plan of the garden, the author's photograph for the wall and the panel. No Roman wall is drawn, because none is shown on site; heights are estimates.
 - [Terrains des Charmettes](places/charmettes.md). SWISSIMAGE for the turf, the lines, the goals, the masts and the fence line; the swisstopo height service for the level of the turf. Every height above the turf is an estimate: no photograph was available.
+- [Terraced houses, Rue de l'Évole 36–50](places/evole-terraces.md). swissBUILDINGS3D keeps the eight volumes. SWISSIMAGE gives the roofs, gardens and street layout, the author's photographs the material and the tiers. The second terrace band, the storey heights and every fitting are estimates.
 - [La Case à Chocs](places/case-a-chocs.md). swissBUILDINGS3D keeps every volume of the former brewery. The pink block's Évole side, the east of the quay front and all window sizes are interpreted.
 - [La Maladière](places/maladiere.md)
 - [Maison du Prussien](places/prussien.md). The surveyed half-hips and terrace remain. The author’s photographs guide the shutters, bandstand and mill wheel. The rail follows the mapped walk.

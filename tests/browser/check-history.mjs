@@ -168,28 +168,51 @@ try {
   assert.equal(await page.locator('#settings-panel #browse-history').count(), 0);
   await page.click('#timeline #browse-history');
   const modal = page.locator('#city-history');
-  await modal.locator('.notice button').waitFor();
+  // The dialog shows the sources page. Its list comes first, and the aerial
+  // photos wait until their section is near.
+  const sources = modal.frameLocator('iframe');
+  const fits = () => sources.locator('html').evaluate(root => root.scrollWidth <= root.clientWidth);
+  await sources.locator('#sources table').first().waitFor();
+  assert.equal(await sources.locator('h1').isVisible(), false);
+  assert.equal(await sources.locator('.city').isVisible(), false);
+  assert.equal(count, 0);
+  for (const name of ['Novum castellum', 'Merian', 'Berthoud', 'Bujard']) {
+   const link = sources.locator('#sources a').filter({hasText: name});
+   assert.match(await link.getAttribute('href'), /^https:\/\//);
+  }
+  for (const id of ['CH-NB-Neuenburg', 'Media_published_by_Archives', 'Mittelholzer', '123456789/29542']) {
+   const link = sources.locator(`#sources a[href*="${id}"]`);
+   await link.scrollIntoViewIfNeeded();
+   assert.ok(await link.isVisible());
+  }
+  assert.ok(await fits());
+  assert.equal(await sources.locator('nav a').count(), 5);
+  await sources.locator('nav a[href="#aerials"]').click();
+  await sources.locator('.notice button').waitFor();
   offline = false;
-  await modal.locator('.notice button').click();
-  const slider = modal.locator('input[type=range]');
+  await sources.locator('.notice button').click();
+  const slider = sources.locator('input[type=range]');
   await slider.waitFor();
   await slider.press('Home');
   assert.equal(await slider.inputValue(), '0');
   assert.ok(count > 24 && count <= 28);
-  const modes = modal.locator('.history-head [role=group] button');
-  assert.equal(await modes.count(), 4);
-  await modes.nth(1).click();
-  await modal.locator('.neu-ages canvas').waitFor();
-  assert.equal(await modal.locator('.age-key span').count(), 6);
-  await modes.nth(2).click();
-  const atlas = modal.locator('.atlas');
+  await sources.locator('nav a[href="#ages"]').click();
+  await sources.locator('.neu-ages canvas').waitFor();
+  assert.equal(await sources.locator('.age-key span').count(), 6);
+  await sources.locator('nav a[href="#maps"]').click();
+  const atlas = sources.locator('.atlas');
   await atlas.waitFor();
-  const entries = await atlas.locator('.map-list button').count();
-  assert.equal(entries, 6);
-  for (let i = 0; i < entries; i++) {
+  const entries = atlas.locator('.map-list button');
+  assert.equal(await entries.count(), 6);
+  for (let i = 0; i < 6; i++) {
+   // Every map has a small picture to pick it by, on a phone too, and its own link.
+   await entries.nth(i).click();
+   assert.equal(await entries.nth(i).getAttribute('aria-pressed'), 'true');
+   const year = await entries.nth(i).locator('b').innerText();
+   assert.equal(await sources.locator('html').evaluate(() => location.hash), '#maps-' + year);
    const photo = atlas.locator('.map-print img');
    await photo.evaluate(image => image.decode());
-   assert.match(await atlas.locator('[aria-live] a').getAttribute('href'), /^https:\/\//);
+   assert.match(await atlas.locator('.map-notes a').getAttribute('href'), /^https:\/\//);
    assert.ok(await atlas.locator('small').innerText());
    assert.ok(await atlas.locator('p').innerText());
    const trace = atlas.locator('.trace');
@@ -202,13 +225,9 @@ try {
    const width = (await photo.boundingBox()).width;
    await atlas.locator('.map-tools button').nth(2).click();
    assert.ok((await photo.boundingBox()).width > width * 1.9);
-   await atlas.locator('.map-nav button').last().click();
   }
-  await atlas.locator('summary').click();
-  for (const name of ['Novum castellum', 'Merian', 'Berthoud', 'Bujard']) {
-   const link = atlas.locator('details a').filter({hasText: name});
-   assert.match(await link.getAttribute('href'), /^https:\/\//);
-  }
+  assert.ok(await fits());
+  // Escape reaches the page inside the dialog and closes it.
   await page.keyboard.press('Escape');
   await modal.waitFor({state: 'hidden'});
   await page.waitForSelector('.history-host', {state: 'detached'});
@@ -217,24 +236,62 @@ try {
   await page.keyboard.press('Escape');
   await page.goto(origin + '#history-waterfront');
   await modal.locator('.port1946 canvas').waitFor();
-  assert.equal(await modes.first().isVisible(), false);
+  assert.equal(await modal.locator('iframe').count(), 0);
   await modal.locator('.port1946 canvas').press('ArrowRight');
   await modal.locator('.history-head > button').click();
+  // The older links still open their section.
   await page.goto(origin + '#history-maps');
-  await modes.first().waitFor();
-  await modal.locator('.map-print img').waitFor();
-  const references = modal.locator('.map-list + details');
-  await references.locator('summary').click();
-  for (const id of ['CH-NB-Neuenburg', 'Media_published_by_Archives', 'Mittelholzer', '123456789/29542']) {
-   const link = references.locator(`a[href*="${id}"]`);
-   await link.scrollIntoViewIfNeeded();
-   assert.ok(await link.isVisible());
-   assert.ok(await link.evaluate(el => el.scrollWidth <= el.clientWidth));
-  }
+  await sources.locator('.map-print img').waitFor();
   await modal.locator('.history-head > button').click();
   await page.goto(origin + '#history-ages');
-  await modal.locator('.neu-ages canvas').waitFor();
+  await sources.locator('.neu-ages canvas').waitFor();
   await modal.locator('.history-head > button').click();
+  // The page also opens on its own, without the city, in the language asked for.
+  const alone = await browser.newPage({viewport: small ? {width: 320, height: 640} : {width: 1180, height: 760}});
+  await alone.goto(origin + 'sources.html?lang=it#maps-1905');
+  await alone.locator('.map-list button[aria-pressed=true] b').filter({hasText: '1905'}).waitFor();
+  assert.equal(await alone.locator('html').getAttribute('lang'), 'it');
+  assert.equal(await alone.locator('h1').innerText(), 'Fonti storiche');
+  assert.ok(await alone.locator('.city').isVisible());
+  assert.ok(await alone.locator('#maps').evaluate(section => section.getBoundingClientRect().top < innerHeight));
+  // A wide screen shows one section at a time, picked in the sidebar. A phone shows them all.
+  assert.equal(await alone.locator('#sources').isVisible(), small);
+  await alone.locator('nav a[href="#ages"]').click();
+  await alone.locator('#ages.active').waitFor();
+  assert.equal(await alone.locator('#maps').isVisible(), small);
+  await alone.locator('#ages .copy-link').click();
+  assert.equal(await alone.evaluate(() => location.hash), '#ages');
+  assert.ok(await alone.locator('html').evaluate(root => root.scrollWidth <= root.clientWidth));
+  assert.ok(
+   await alone
+    .locator('nav a, .actions a, .actions button, .copy-link')
+    .evaluateAll(list => list.every(item => item.scrollWidth <= item.clientWidth))
+  );
+  // Share a source sends a message through the feedback relay: no view, no picture.
+  const sent = [];
+  await alone.route('https://feedback-1006428293128.europe-west6.run.app/**', route => {
+   sent.push(route.request().postDataJSON());
+   return route.fulfill({status: 200, body: '{}', headers: {'Access-Control-Allow-Origin': '*'}});
+  });
+  await alone.locator('.share').click();
+  const form = alone.locator('#share-source');
+  assert.ok(await form.locator('.send').isDisabled());
+  await form.locator('textarea').fill('Plan du port, 1850');
+  await form.locator('.contact').fill('Une historienne');
+  assert.ok(await form.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+  await form.locator('.send').click();
+  await form.locator('p[role=status]').waitFor();
+  assert.deepEqual(sent, [
+   {
+    message: 'Historical source\n\nPlan du port, 1850\n\nContact: Une historienne',
+    language: 'it',
+    device: 'desktop',
+    filled: false
+   }
+  ]);
+  await form.locator('.send').click();
+  await form.waitFor({state: 'detached'});
+  await alone.close();
   await page.click('#browse-places');
   await page.keyboard.press('Escape');
   await page.reload();

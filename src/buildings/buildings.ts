@@ -20,6 +20,17 @@ const ramparts = new Set([
  'ID_92D1257E-3EE9-4239-ADA8-111DAD784CF9'
 ]);
 
+// Surveyed parapet levels of the Évole terraces, each with its drop to the floor.
+const evoleTerraces: Record<string, number[]> = {
+ A7E2E4: [34, 1],
+ C609B7: [28.6, 1],
+ '1AD7C9': [28.5, 1],
+ '2DCE24': [28.8, 1],
+ DD62AC: [42.2, 1, 39.6, 1.15],
+ DFB3DB: [36.8, 1],
+ '11A6F6': [42.1, 1],
+ D1D33A: []
+};
 function seedFor(id: string) {
  let seed = 2166136261;
  for (const char of id) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
@@ -231,8 +242,19 @@ export function loadBuildings(
    }
    if (roof && building.id.startsWith('ID_BF5F17')) seed.fill(-4, range.firstVertex, end);
    if (building.id.startsWith('ID_0932BD')) seed.fill(roof ? -7 : -9, range.firstVertex, end);
-   if (roof && /^ID_(A7E2E4|C609B7|1AD7C9|2DCE24|DD62AC|DFB3DB|11A6F6|D1D33A)/.test(building.id))
-    seed.fill(-6, range.firstVertex, end);
+   // Rue de l'Évole 36 to 50: plain exposed-aggregate concrete under the
+   // terraces of evole-place.ts. The survey gives the top of each parapet;
+   // the terrace floor behind it is an estimated metre lower.
+   const terraces = evoleTerraces[building.id.slice(3, 9)];
+   if (terraces) {
+    seed.fill(roof ? -6 : -2, range.firstVertex, end);
+    const tone = new THREE.Color(0xa99d84);
+    for (let i = range.firstVertex; i < end; i++) {
+     if (!roof) g.getAttribute('color').setXYZ(i, tone.r, tone.g, tone.b);
+     for (let j = 0; j < terraces.length; j += 2)
+      if (Math.abs(position.getY(i) - terraces[j]) < 0.08) position.setY(i, terraces[j] - terraces[j + 1]);
+    }
+   }
    // The Beaux-Arts garden row has pale standing-seam and weathered metal roofs.
    if (roof && /^ID_(B93245|FF08AF|A62CF0|705325|251992|CF7F93|AC0EC8)/.test(building.id)) {
     const color = new THREE.Color(/^ID_(B93245|251992|CF7F93|AC0EC8)/.test(building.id) ? 0x78827b : 0xb3ada4);
@@ -286,6 +308,12 @@ export function loadBuildings(
     for (let i = range.firstVertex; i < end; i++) if (position.getY(i) > 40) position.setY(i, 35.75);
    }
    if (!roof && building.id.startsWith('ID_1FE475')) seed.fill(-3, range.firstVertex, end);
+   // Rue du Musée 1: the survey of 2023 still has the hipped roof. A glazed
+   // floor stands there now, drawn in bellevue-place.ts on a flat terrace.
+   if (building.id.startsWith('ID_80CD4140')) {
+    seed.fill(roof ? -7 : -3, range.firstVertex, end);
+    if (roof) for (let i = range.firstVertex; i < end; i++) position.setY(i, 26.7);
+   }
    if (/^ID_(A091AA|A27E0C)/.test(building.id)) seed.fill(roof ? -6 : -3, range.firstVertex, end);
    if (roof && /^ID_(C05A1D|2990DE)/.test(building.id)) seed.fill(-7, range.firstVertex, end);
    if (building.id.startsWith('ID_204BD7')) {

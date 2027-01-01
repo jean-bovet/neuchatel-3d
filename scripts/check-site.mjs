@@ -40,7 +40,7 @@ for (const address of addresses) {
   'Sitemap address without a file: ' + address
  );
 }
-for (const name of ['', 'credits.html', 'whats-new.html'])
+for (const name of ['', 'credits.html', 'sources.html', 'whats-new.html'])
  assert.ok(addresses.includes(site + name), 'The sitemap lacks ' + site + name);
 assert.ok(!addresses.includes(site + '404.html'), 'The sitemap lists 404.html');
 const data = JSON.parse(read('index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
