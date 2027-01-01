@@ -3,6 +3,7 @@ import {mount as ages} from '../history/ages/ages';
 import {mount as early} from '../history/early/early';
 import {mount as gallery, years} from '../history/maps/gallery';
 import {documents, studies} from './list';
+import {shareSource} from './share';
 import './sources.css';
 
 // The historical sources as a page of their own: it opens without the 3D
@@ -78,17 +79,21 @@ function table(caption: string, rows: typeof documents) {
 }
 
 const main = document.createElement('main');
-main.innerHTML = `<header><div><h1>${word('title')}</h1><p>${word('lede')}</p></div>
-<p class="actions"><a href="https://github.com/jean-bovet/neuchatel-3d/issues/4" target="_blank" rel="noopener noreferrer">${word('share')} ↗</a><a class="city" href="/">${word('city')}</a></p></header>
+// On a wide screen the first block is a sidebar and each section is a page.
+// On a phone it is the top of one long page.
+main.innerHTML = `<div class="side"><header><h1>${word('title')}</h1><p>${word('lede')}</p></header>
 <nav aria-label="${word('title')}">${sections.map(id => `<a href="#${id}">${word(id)}</a>`).join('')}</nav>
-${sections
+<p class="actions"><button type="button" class="share">${word('share')}</button><a class="city" href="/">${word('city')}</a></p></div>
+<div class="pages">${sections
  .map(
   id => `<section id="${id}"><div class="section-head"><h2>${word(id)}</h2>
 <button type="button" class="copy-link" data-section="${id}">${word('link')}</button></div>
 ${id === 'sources' ? table(word('documents'), documents) + table(word('studies'), studies) : '<div class="view"></div>'}</section>`
  )
- .join('')}`;
+ .join('')}</div>`;
 document.body.append(main);
+main.querySelector<HTMLButtonElement>('.share')!.onclick = () => shareSource(lang);
+const paged = matchMedia('(min-width:900px)');
 
 const view = (id: string) => main.querySelector<HTMLElement>('#' + CSS.escape(id) + ' .view')!;
 const alive = new AbortController().signal;
@@ -140,8 +145,16 @@ function go() {
   map = year;
   pick(year);
  }
- if (section && section !== 'sources') main.querySelector('#' + CSS.escape(section))!.scrollIntoView();
- else if (section) scrollTo(0, 0);
+ // The page shown on a wide screen. A phone shows them all and scrolls to the one asked for.
+ const active = section ?? main.querySelector('section.active')?.id ?? 'sources';
+ for (const id of sections) {
+  main.querySelector('#' + CSS.escape(id))!.classList.toggle('active', id === active);
+  const link = main.querySelector('nav a[href="#' + id + '"]')!;
+  if (id === active) link.setAttribute('aria-current', 'page');
+  else link.removeAttribute('aria-current');
+ }
+ if (paged.matches || section === 'sources') scrollTo(0, 0);
+ else if (section) main.querySelector('#' + CSS.escape(section))!.scrollIntoView();
 }
 addEventListener('hashchange', go);
 go();

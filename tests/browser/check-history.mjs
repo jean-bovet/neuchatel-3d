@@ -254,14 +254,43 @@ try {
   assert.equal(await alone.locator('h1').innerText(), 'Fonti storiche');
   assert.ok(await alone.locator('.city').isVisible());
   assert.ok(await alone.locator('#maps').evaluate(section => section.getBoundingClientRect().top < innerHeight));
+  // A wide screen shows one section at a time, picked in the sidebar. A phone shows them all.
+  assert.equal(await alone.locator('#sources').isVisible(), small);
+  await alone.locator('nav a[href="#ages"]').click();
+  await alone.locator('#ages.active').waitFor();
+  assert.equal(await alone.locator('#maps').isVisible(), small);
   await alone.locator('#ages .copy-link').click();
   assert.equal(await alone.evaluate(() => location.hash), '#ages');
   assert.ok(await alone.locator('html').evaluate(root => root.scrollWidth <= root.clientWidth));
   assert.ok(
    await alone
-    .locator('nav a, .actions a, .copy-link')
+    .locator('nav a, .actions a, .actions button, .copy-link')
     .evaluateAll(list => list.every(item => item.scrollWidth <= item.clientWidth))
   );
+  // Share a source sends a message through the feedback relay: no view, no picture.
+  const sent = [];
+  await alone.route('https://feedback-1006428293128.europe-west6.run.app/**', route => {
+   sent.push(route.request().postDataJSON());
+   return route.fulfill({status: 200, body: '{}', headers: {'Access-Control-Allow-Origin': '*'}});
+  });
+  await alone.locator('.share').click();
+  const form = alone.locator('#share-source');
+  assert.ok(await form.locator('.send').isDisabled());
+  await form.locator('textarea').fill('Plan du port, 1850');
+  await form.locator('.contact').fill('Une historienne');
+  assert.ok(await form.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+  await form.locator('.send').click();
+  await form.locator('p[role=status]').waitFor();
+  assert.deepEqual(sent, [
+   {
+    message: 'Historical source\n\nPlan du port, 1850\n\nContact: Une historienne',
+    language: 'it',
+    device: 'desktop',
+    filled: false
+   }
+  ]);
+  await form.locator('.send').click();
+  await form.waitFor({state: 'detached'});
   await alone.close();
   await page.click('#browse-places');
   await page.keyboard.press('Escape');

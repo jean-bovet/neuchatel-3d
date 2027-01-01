@@ -1,10 +1,10 @@
-.atlas{display:grid;gap:12px;line-height:1.4;color:#f6f2e8}
+.atlas{--map-height:min(70dvh,680px);display:grid;gap:12px;line-height:1.4;color:#f6f2e8}
 .map-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .atlas .map-list button{display:grid;gap:4px;justify-items:center;width:104px;min-width:0;padding:5px 5px 4px;font-size:14px}
 .map-list img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:5px;background:#0b2024}
 .map-list b{font-variant-numeric:tabular-nums}
-.map-plate{display:flex;flex-direction:column;min-width:0;width:100%;max-width:calc(min(70dvh,680px)*1.5);margin:auto;background:#0b2024;border-radius:14px;overflow:hidden}
-.map-paper{display:flex;overflow:auto;width:100%;aspect-ratio:3/2;max-height:min(70dvh,680px);overscroll-behavior:contain;scrollbar-width:thin}
+.map-plate{display:flex;flex-direction:column;min-width:0;width:100%;max-width:calc(var(--map-height)*1.5);margin:auto;background:#0b2024;border-radius:14px;overflow:hidden}
+.map-paper{display:flex;overflow:auto;width:100%;aspect-ratio:3/2;max-height:var(--map-height);overscroll-behavior:contain;scrollbar-width:thin}
 .map-paper:focus-visible{outline:2px solid #eed4a3;outline-offset:-3px}
 .map-print{position:relative;flex:none;margin:auto;display:grid;place-items:center;user-select:none}
 .map-print img,.map-print svg{position:absolute;inset:0;width:100%;height:100%}
