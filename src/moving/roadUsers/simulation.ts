@@ -1,4 +1,5 @@
 import {permits, type Edge, type Point, type TrafficNetwork} from '../network/index.ts';
+import {type Bus, busGap, touchesBus} from './bus.ts';
 import {at, density, type Fleet, pathFor, type Road, roadId, roadLevel, speed, type Surface} from './path.ts';
 
 type Line = ReturnType<typeof pathFor>;
@@ -84,9 +85,67 @@ function heading(line: Line, d: number, radius: number) {
  return Math.atan2(a.z - b.z, b.x - a.x);
 }
 
-export function simulation(network: TrafficNetwork, roads: Map<number, Road>, ground: Surface, phone: boolean) {
+// Sample the user's actual curved path against the scheduled bus body.
+// Reserve space for its front and rear to swing out before a crossing.
+export function busSpeed(a: Actor, buses: readonly Bus[], target: number) {
+ const horizon = Math.min(32, 6 + a.velocity * 2);
+ for (const bus of buses) {
+  const reach = (horizon + 10) ** 2;
+  if (squared(a, bus) > reach && !bus.ahead.some(p => squared(a, p) <= reach)) continue;
+  for (let d = 1; d <= horizon; d += 1.5) {
+   const s = a.distance + d;
+   const p = at(a.line, s);
+   const probe = {x: p.x, z: p.z, edge: p.edge, mode: a.mode, yaw: heading(a.line, s, 1)};
+   const arrival = d / Math.max(2, a.velocity);
+   const i = Math.max(0, Math.floor(arrival * 2) - 2);
+   // Keep headway behind the current body. Only reserve future poses
+   // around the expected arrival to avoid braking for a bus behind us.
+   let blocked = busGap(probe, bus) < 0.25;
+   for (let j = i; !blocked && j < Math.min(bus.ahead.length, i + 4); j++) {
+    const future = bus.ahead[j];
+    const parallel = Math.cos(future.yaw - a.yaw) > 0.9;
+    if (!parallel && busGap(probe, future) < 0.45) blocked = true;
+   }
+   if (blocked) {
+    target = Math.min(target, Math.max(0, d - 2.5));
+    break;
+   }
+  }
+ }
+ return target;
+}
+
+// Respond to sustained CPU cost, not the viewer's intentionally low Live
+// cadence. A slow burst lowers distant density faster than it recovers.
+export function populationBudget() {
+ let slow = 0,
+  fast = 0,
+  fraction = 1;
+ return (ms: number) => {
+  slow = ms > 3 ? slow + 1 : Math.max(0, slow - 1);
+  fast = ms < 1.6 ? fast + 1 : 0;
+  if (slow >= 6) {
+   fraction = Math.max(0.45, fraction - 0.15);
+   slow = 0;
+  } else if (fast >= 90) {
+   fraction = Math.min(1, fraction + 0.05);
+   fast = 0;
+  }
+  return fraction;
+ };
+}
+
+export function simulation(
+ network: TrafficNetwork,
+ roads: Map<number, Road>,
+ ground: Surface,
+ phone: boolean,
+ now?: () => number
+) {
  const tiles = seedIndex(network);
  const actors: Actor[] = [];
+ const budget = populationBudget();
+ let fraction = 1;
  let seed = 137;
  function random() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -97,20 +156,24 @@ export function simulation(network: TrafficNetwork, roads: Map<number, Road>, gr
   initialAttempts = 0,
   centre: Point = {x: Infinity, z: Infinity};
  const radius = phone ? 310 : 490;
- let candidates: Seed[] = [],
-  total = 0,
+ const candidates: Seed[] = [],
+  cumulative: number[] = [],
+  near: Seed[] = [];
+ let total = 0,
   capacity = 0;
  function focus(eye: Point) {
   centre = {x: eye.x, z: eye.z};
   total = 0;
-  candidates = [];
+  candidates.length = near.length = 0;
   for (let x = Math.floor((eye.x - radius) / size); x <= (eye.x + radius) / size; x++) {
    for (let z = Math.floor((eye.z - radius) / size); z <= (eye.z + radius) / size; z++) {
     for (const spot of tiles.get(cell(x, z)) ?? []) {
      const d = squared(spot, eye);
      if (d > radius * radius) continue;
      total += spot.weight / (1 + d / 95 ** 2);
-     candidates.push({...spot, weight: total});
+     cumulative[candidates.length] = total;
+     candidates.push(spot);
+     if (d < 75 ** 2) near.push(spot);
     }
    }
   }
@@ -127,16 +190,16 @@ export function simulation(network: TrafficNetwork, roads: Map<number, Road>, gr
   actor.turn = Math.atan2(Math.sin(diff), Math.cos(diff));
  }
 
- function spawn(eye: Point, buses: readonly Point[], fresh: boolean) {
+ function spawn(eye: Point, buses: readonly Bus[], fresh: boolean, local: boolean) {
   let lo = 0,
    hi = candidates.length;
   const pick = random() * total;
   while (hi - lo > 1) {
    const mid = (lo + hi) >> 1;
-   if (candidates[mid - 1].weight <= pick) lo = mid;
+   if (cumulative[mid - 1] <= pick) lo = mid;
    else hi = mid;
   }
-  const spot = candidates[lo];
+  const spot = local && near.length ? near[Math.floor(random() * near.length)] : candidates[lo];
   if (!fresh && squared(spot, eye) < 18 ** 2) return;
   const {edge, distance, mode} = spot;
   const trip = network.generate(mode, edge, mode === 'car' ? 700 : 350, random)!;
@@ -146,7 +209,7 @@ export function simulation(network: TrafficNetwork, roads: Map<number, Road>, gr
   const p = at(line, d);
   if (!fresh && squared(p, eye) < 34 ** 2) return;
   if (actors.some(a => squared(p, a) < (mode === 'car' || a.mode === 'car' ? 10 : 5) ** 2)) return;
-  if (buses.some(b => squared(p, b) < 100)) return;
+  if (buses.some(b => b.layer === p.edge.layer && squared(p, b) < 100)) return;
   const pace = 0.8 + 0.3 * random();
   const actor: Actor = {
    ...p,
@@ -165,11 +228,12 @@ export function simulation(network: TrafficNetwork, roads: Map<number, Road>, gr
    range: squared(eye, p)
   };
   locate(actor);
+  if (buses.some(b => b.ahead.some(f => squared(f, actor) < 100 && busGap(actor, f) < 0.5))) return;
   actors.push(actor);
  }
 
  const nearby = new Map<number, Actor[]>();
- function tick(dt: number, time: number, buses: readonly Point[]) {
+ function tick(dt: number, time: number, buses: readonly Bus[]) {
   nearby.clear();
   const claims = new Map<number, {actor: Actor; cost: number}>();
   for (const a of actors) {
@@ -217,12 +281,17 @@ export function simulation(network: TrafficNetwork, roads: Map<number, Road>, gr
      }
     }
    }
-   if (!a.hidden) for (const bus of buses) check(bus, 6.5, 2.4);
+   if (!a.hidden) target = busSpeed(a, buses, target);
    a.velocity += Math.max(-6 * dt, Math.min(2.1 * dt, target - a.velocity));
    if (target < 0.3) a.velocity = 0;
    const before = a.distance;
    a.distance += a.velocity * dt;
    locate(a);
+   if (!a.hidden && touchesBus(a, buses, 0.12)) {
+    a.distance = before;
+    a.velocity = 0;
+    locate(a);
+   }
    // Move serially within each short tick. A rejected pose stays in its
    // previous free space. The old tile and its neighbours span the step.
    outer: for (let i = x - 1; i <= x + 1; i++) {
@@ -244,10 +313,11 @@ export function simulation(network: TrafficNetwork, roads: Map<number, Road>, gr
   return roadLevel(p.edge, p.x, p.z, ground, roads.get(roadId(p.edge)));
  }
 
- return (elapsed: number, eye: Point, buses: readonly Point[]) => {
+ return (elapsed: number, eye: Point, buses: readonly Bus[]) => {
   const moved = squared(centre, eye);
   const fresh = moved > 150 ** 2;
   if (elapsed === last && moved < 35 ** 2) return actors;
+  const start = now?.() ?? 0;
   if (moved >= 35 ** 2) focus(eye);
   if (fresh) initialAttempts = capacity * 2;
   let dt = last < 0 ? 0 : Math.min(0.4, elapsed - last);
@@ -260,8 +330,9 @@ export function simulation(network: TrafficNetwork, roads: Map<number, Road>, gr
   for (let i = actors.length - 1; i >= 0; i--) {
    const a = actors[i];
    a.range = squared(a, eye);
-   // A supplied bus can also move into a stationary queue from behind.
-   const overtaken = !a.hidden && buses.some(bus => squared(a, bus) < (a.mode === 'car' ? 2.4 : 1.7) ** 2);
+   // The timetable can move into a stationary queue or jump on a time
+   // edit. Retire trapped users rather than changing the bus schedule.
+   const overtaken = !a.hidden && touchesBus(a, buses);
    if (
     overtaken ||
     a.range > (fresh ? 140 : radius + 45) ** 2 ||
@@ -271,15 +342,26 @@ export function simulation(network: TrafficNetwork, roads: Map<number, Road>, gr
     actors.splice(i, 1);
    }
   }
+  const limit = Math.ceil(capacity * fraction);
+  if (fraction < 1 && actors.length > limit) {
+   let far = -1;
+   for (let i = 0; i < actors.length; i++) {
+    if (actors[i].range > 100 ** 2 && (far < 0 || actors[i].range > actors[far].range)) far = i;
+   }
+   if (far >= 0) actors.splice(far, 1);
+  }
   if (initialAttempts || elapsed >= refill) {
    refill = elapsed + 0.55;
    // Limit path construction on a camera jump. A paused view gets one
    // batch and never schedules another frame just to fill the distance.
-   const attempts = initialAttempts ? Math.min(phone ? 15 : 24, initialAttempts) : 8;
-   for (let i = 0; i < attempts && actors.length < capacity && candidates.length; i++) {
-    spawn(eye, buses, initialAttempts > 0);
+   const attempts = initialAttempts ? Math.min(phone ? 6 : 9, initialAttempts) : 4;
+   let i = 0;
+   while (i < attempts && actors.length < limit && candidates.length) {
+    spawn(eye, buses, initialAttempts > 0, fresh && i < 3);
+    i++;
+    if (now && now() - start > 1.5) break;
    }
-   initialAttempts = actors.length >= capacity ? 0 : Math.max(0, initialAttempts - attempts);
+   initialAttempts = actors.length >= limit ? 0 : Math.max(0, initialAttempts - i);
   }
   for (const a of actors) {
    if (a.hidden) continue;
@@ -290,6 +372,7 @@ export function simulation(network: TrafficNetwork, roads: Map<number, Road>, gr
    a.y = (front + back) / 2;
    if (Math.abs(front - back) > r * 0.65) a.hidden = true;
   }
+  if (now && !fresh) fraction = budget(now() - start);
   return actors;
  };
 }

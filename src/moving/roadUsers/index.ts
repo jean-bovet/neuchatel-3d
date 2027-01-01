@@ -9,6 +9,7 @@ import {motorcar, bindCarWheels, carShell} from '../motorcar';
 import {riderModels, type RidePose} from '../promenade';
 import type {TrafficNetwork} from '../network';
 import {simulation, type Actor} from './simulation';
+import {type Bus, touchesBus} from './bus';
 
 const paints = [0x366d88, 0x934329, 0xdcdedc, 0x344052, 0xebe5de, 0x48434c, 0x63756b, 0x963842];
 const shirts = [0x9f3727, 0xffba40, 0x287883, 0xe3e6db];
@@ -136,7 +137,8 @@ export function roadUsers(
    if (edge.kind === 'cycleway') return details.cycle(edge.way, x, h);
    return edge.kind === 'footway' || edge.kind === 'path' ? walkFloor(x, z, h) : h;
   },
-  phone
+  phone,
+  () => performance.now()
  );
  const far = distant(group, phone ? 64 : 140);
  const cars = paints.map((paint, i) => {
@@ -152,8 +154,21 @@ export function roadUsers(
  const close = phone ? 72 : 84;
  const previous = new T.Vector3(Infinity, 0, 0);
  let last = -1;
- return (elapsedSeconds: number, eye: T.Vector3, buses: readonly {x: number; z: number}[]) => {
-  if (last === elapsedSeconds && previous.distanceToSquared(eye) < 1) return;
+ const previousBuses: Bus[] = [];
+ return (elapsedSeconds: number, eye: T.Vector3, buses: readonly Bus[]) => {
+  const paused = last === elapsedSeconds;
+  if (
+   paused &&
+   previous.distanceToSquared(eye) < 1 &&
+   previousBuses.length === buses.length &&
+   buses.every((b, i) => {
+    const p = previousBuses[i];
+    return p.x === b.x && p.z === b.z && p.yaw === b.yaw && p.layer === b.layer && p.halfWidth === b.halfWidth;
+   })
+  )
+   return;
+  previousBuses.length = 0;
+  previousBuses.push(...buses);
   last = elapsedSeconds;
   previous.copy(eye);
   const actors = advance(elapsedSeconds, eye, buses);
@@ -166,7 +181,7 @@ export function roadUsers(
   // Keep simulation order stable as the camera passes a group.
   const order = actors.slice().sort((a, b) => a.range - b.range);
   for (const a of order) {
-   if (a.hidden) continue;
+   if (a.hidden || (paused && touchesBus(a, buses))) continue;
    visible++;
    const near = a.range < close * close;
    // Reserve the nearest actors first. Retain the chosen model while in

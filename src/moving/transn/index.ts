@@ -5,7 +5,8 @@ import {Kit} from '../../places/shared/kit';
 import {boreLevel, east, south, prebarreau} from '../../roads/rail';
 import {cocoFloor} from '../../roads/champCoco';
 import {cityBus} from '../cityBus';
-import type {createNetwork, Point} from '../network';
+import type {createNetwork} from '../network';
+import {busPose, type Bus} from '../roadUsers/bus';
 import {movement, streetPath, type Routes} from './motion';
 import {scheduleFor, serviceDay, type Timetable, type Pattern} from './timetable';
 
@@ -82,14 +83,17 @@ export async function scheduledBuses(
   far2 = (phone ? 520 : 950) ** 2;
  let day = '',
   schedule: ReturnType<typeof scheduleFor>;
- const obstacles: Point[] = [];
+ const obstacles: Bus[] = [];
+ // Preserve the timetable's duplicate-stand filter in lane coordinates.
+ const stands: Position[] = [];
  const seen = new Set<string>();
- return (date: string, seconds: number, eye: THREE.Vector3): readonly Point[] => {
+ return (date: string, seconds: number, eye: THREE.Vector3): readonly Bus[] => {
   if (date !== day) {
    schedule = scheduleFor({...data, patterns}, serviceDay(data, date));
    day = date;
   }
   obstacles.length = 0;
+  stands.length = 0;
   seen.clear();
   let used = 0;
   far.count = 0;
@@ -109,7 +113,7 @@ export async function scheduledBuses(
    // avoid stacking buses on a shared stand in the same scheduled minute.
    if (
     seen.has(run.tripId) ||
-    obstacles.some(other => {
+    stands.some(other => {
      const x = p.x - other.x,
       z = p.z - other.z;
      return Math.abs(x * dx + z * dz) < 11 * span && Math.abs(z * dx - x * dz) < 2.6 * span;
@@ -117,16 +121,29 @@ export async function scheduledBuses(
    )
     continue;
    seen.add(run.tripId);
-   obstacles.push({x: p.x, z: p.z});
+   stands.push(p);
    const horizontal = (eye.x - p.x) ** 2 + (eye.z - p.z) ** 2;
+   const centre = busPose(a, b, p.edge.layer, doors);
+   const obstacle: Bus = {...centre, ahead: []};
+   if (horizontal < (phone ? 420 : 600) ** 2) {
+    for (let i = 1; i <= 6; i++) {
+     const future = ride.sample(seconds - run.start + i * 0.5);
+     if (!future || future.s > street.to) break;
+     const d = future.s;
+     obstacle.ahead.push(
+      busPose(street.position(d - 3), street.position(d + 3), street.point(d).edge.layer, future.doors)
+     );
+    }
+    obstacles.push(obstacle);
+   }
    if (horizontal > far2) continue;
    const rear = level(g, a),
     front = level(g, b),
     height = (rear + front) / 2;
    const distance = horizontal + (eye.y - height) ** 2;
    if (distance > far2) continue;
-   const yaw = -Math.atan2(dz, dx);
-   pose.position.set((a.x + b.x) / 2, height, (a.z + b.z) / 2);
+   const yaw = centre.yaw;
+   pose.position.set(centre.x, height, centre.z);
    pose.rotation.set(0, yaw, Math.atan2(front - rear, span), 'YXZ');
    if (distance > near2 || used >= (phone ? 3 : 6)) {
     pose.updateMatrix();

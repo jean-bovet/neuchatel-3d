@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createNetwork, permits} from '../../src/moving/network/index.ts';
 import {at, density, pathFor, roadId, roadLevel} from '../../src/moving/roadUsers/path.ts';
-import {overlap, simulation} from '../../src/moving/roadUsers/simulation.ts';
+import {busGap, busPose, touchesBus} from '../../src/moving/roadUsers/bus.ts';
+import {busSpeed, overlap, populationBudget, simulation} from '../../src/moving/roadUsers/simulation.ts';
 
 const read = name => JSON.parse(readFileSync(new URL('../../public/data/' + name + '.json', import.meta.url)));
 const net = createNetwork(read('traffic-network'));
@@ -68,11 +69,59 @@ test('local seeding is repeatable, phone counts are bounded and pause freezes mo
 test('bus ahead stops following traffic and blocks new starts', () => {
  const advance = simulation(net, roads, plain, false);
  const a = advance(0, eye, []).find(v => v.mode === 'car' && v.range < 80 ** 2);
- const bus = {x: a.x + 9 * Math.cos(a.yaw), z: a.z - 9 * Math.sin(a.yaw)};
+ const bus = {
+  x: a.x + 9 * Math.cos(a.yaw),
+  z: a.z - 9 * Math.sin(a.yaw),
+  yaw: a.yaw,
+  layer: a.edge.layer,
+  halfWidth: 1.4,
+  ahead: []
+ };
  const start = a.distance;
  advance(0.08, eye, [bus]);
  assert.equal(a.distance, start);
  assert.ok(simulation(net, roads, plain, false)(0, eye, [bus]).every(v => Math.hypot(v.x - bus.x, v.z - bus.z) >= 10));
+});
+
+test('a crossing bus blocks both ends, including a turning tail, but only on its own level', () => {
+ const road = {layer: 0};
+ const pose = busPose({x: 5, z: 2, edge: road}, {x: 5, z: 8, edge: road}, 0);
+ assert.deepEqual(pose, {x: 5, z: 5, yaw: -Math.PI / 2, layer: 0, halfWidth: 1.4});
+ const bus = {...pose, ahead: []};
+ const line = [0, 30].map(x => ({x, z: 0, distance: x, edge: road}));
+ for (const mode of ['car', 'bicycle']) {
+  const a = {mode, edge: road, yaw: 0, velocity: 5, distance: 0, line, x: 0, z: 0};
+  assert.ok(busSpeed(a, [bus], 5) < 5);
+  assert.ok(busGap(a, bus) > 0);
+  assert.ok(touchesBus({...a, x: 5}, [bus]));
+  assert.ok(touchesBus({...a, x: 5, z: 10}, [bus]));
+  assert.equal(busSpeed(a, [{...bus, layer: 1}], 5), 5);
+  assert.equal(touchesBus({...a, x: 5}, [{...bus, layer: 1}]), false);
+  const turning = {...bus, z: 8, yaw: 0, ahead: [pose, pose]};
+  assert.equal(touchesBus({...a, x: 5}, [turning]), false);
+  assert.ok(busSpeed(a, [turning], 5) < 5);
+ }
+});
+
+test('sustained cost reduces distant traffic, preserves nearby users and recovers slowly', () => {
+ const budget = populationBudget();
+ assert.equal(budget(12), 1);
+ for (let i = 0; i < 40; i++) budget(5);
+ assert.equal(budget(5), 0.45);
+ for (let i = 0; i < 100; i++) budget(1);
+ assert.equal(budget(1), 0.5);
+ let clock = 0;
+ const slow = simulation(net, roads, plain, false, () => (clock += 5));
+ const normal = simulation(net, roads, plain, false);
+ for (let i = 0; i < 110; i++) {
+  slow(i * 0.04, eye, []);
+  normal(i * 0.04, eye, []);
+ }
+ const limited = slow(4.4, eye, []);
+ assert.ok(limited.length < normal(4.4, eye, []).length);
+ assert.ok(limited.some(a => a.range < 100 ** 2));
+ const paused = snapshot(limited);
+ assert.deepEqual(snapshot(slow(4.4, eye, [])), paused);
 });
 
 test('crossings, quay and western streets maintain separated footprints on the same level', () => {
