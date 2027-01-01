@@ -225,6 +225,9 @@ try {
    };
    // A flight from birdFlight.ts has its own pace, lens, hour and lean.
    const timed = !!flight[0].air;
+   // Its route clears every wall, as the live flight's does. The guard that
+   // keeps a visitor's camera out of the houses would hold it and let it jump.
+   if (timed) neuchatel.ground.constrain = () => 0;
    const pose = (progress, fixedHour, view) => {
     const u = timed ? progress : ease(progress),
      [lean, fov, hour] = timed && !view ? point('air', u) : [0];
@@ -495,7 +498,7 @@ try {
    });
    // Hold the last view under the closing card.
    const total = Math.round(seconds * fps),
-    hold = shot && !shot.card ? 0 : Math.round((reel ? 3 : shot ? 6 : 3.5) * fps),
+    hold = shot && !shot.card ? 0 : Math.round((reel ? 3 : shot ? 4 : 3.5) * fps),
     fade = Math.round(0.9 * fps);
    await capture(along(0), {settle: 6});
    await advance(headStart);

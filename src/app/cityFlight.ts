@@ -11,8 +11,7 @@ type City = {
  camera: THREE.PerspectiveCamera;
  target: THREE.Vector3;
  scene(): Scene;
- // `settled` leaves the shadows alone: the sun moves behind the clouds.
- show(scene: Scene, settled?: boolean): void;
+ show(scene: Scene): void;
  // The same change little by little.
  turn(scene: Scene, seconds: number): void;
  // The streets around part of the route, and whether they are all drawn.
@@ -98,8 +97,8 @@ export function cityFlight(city: City) {
   stop = 0;
  const stops = [...bird.marks.filter(m => m.caption).map(m => m.time + 1.6), bird.seconds];
 
- const show = (scene: Scene, settled = false) => {
-  city.show(scene, settled);
+ const show = (scene: Scene) => {
+  city.show(scene);
   given = city.scene();
  };
  // The leaves turn and the snow settles while the bird flies on.
@@ -108,7 +107,7 @@ export function cityFlight(city: City) {
  function season(i: number, slowly = false) {
   leg = i;
   const {date, weather, start, end} = legs[i];
-  // Moving shadows would cost a redraw each: only the cloudy evening passes.
+  // Moving shadows cost a redraw each: only the winter evening passes.
   shownHour = sample(i === 3 ? Math.max(start, time) + (slowly ? change : 0) : (start + end) / 2, 'air')[2];
   const scene = {date, weather, hour: shownHour};
   changing = slowly ? change + 0.5 : 0;
@@ -314,7 +313,7 @@ export function cityFlight(city: City) {
      const hour = sample(time, 'air')[2];
      if (hour - shownHour > 0.1) {
       shownHour = hour;
-      show({...legs[3], hour}, true);
+      show({...legs[3], hour});
      }
     }
     if (time >= bird.seconds) return end();

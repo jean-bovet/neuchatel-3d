@@ -154,6 +154,16 @@ export function createRenderPipeline(
  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.08, 0.3, 2.5),
   antialias = new SMAAPass(),
   output = new OutputPass();
+ // A surface seen exactly edge-on can give one pixel that is not a number. The
+ // glow would blur it into a coloured rectangle over most of the picture for one
+ // frame, so leave such pixels out of it. The test reads the bits (an exponent
+ // of all ones): graphics compilers may drop isnan() and comparisons.
+ const highPass = bloom.materialHighPassFilter;
+ highPass.fragmentShader = highPass.fragmentShader.replace(
+  /float v ?= ?luminance/, // the build strips the spaces from shaders
+  `if ( any( equal( floatBitsToUint( texel.rgb ) & 0x7f800000u, uvec3( 0x7f800000u ) ) ) ) texel = vec4( 0.0 );
+   $&`
+ );
  // Grade the picture after the film curve, in the same pass: no extra draw.
  // uGrade is the strength; uGradeDay fades the shadow lift out at night so
  // dark stays dark. Every amount is chosen for appearance, not measured.

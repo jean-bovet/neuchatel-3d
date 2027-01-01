@@ -49,7 +49,7 @@ async function flight(phone) {
  assert.equal(spring.date, '2026-04-24');
  assert.ok(spring.held);
  assert.ok(await page.isHidden('#browse-places'));
- await page.waitForFunction(x => neuchatel.camera.position.x > x + 20, spring.eye[0]);
+ await page.waitForFunction(x => neuchatel.camera.position.x < x - 20, spring.eye[0]);
  await stop();
  await page.waitForSelector('#flight-resume');
  const paused = await state(page);
@@ -66,7 +66,7 @@ async function flight(phone) {
  assert.ok(bar.x >= 0 && bar.x + bar.width <= page.viewportSize().width);
  // Close by, it goes on from there. A place chosen meanwhile brings it back behind the veil.
  await page.click('#flight-resume');
- await page.waitForFunction(x => neuchatel.camera.position.x > x + 10, paused.eye[0]);
+ await page.waitForFunction(x => neuchatel.camera.position.x < x - 10, paused.eye[0]);
  assert.ok((await state(page)).flying);
  await page.evaluate(() => neuchatel.goTo('chateau'));
  await page.waitForSelector('#flight-resume');
@@ -90,12 +90,12 @@ async function still() {
  const page = await open(true, 'fr-CH', {reducedMotion: 'reduce'}, '#flight');
  await airborne(page);
  await page.waitForSelector('#flight-place.on');
- assert.equal(await page.textContent('#flight-place'), 'Quai Ostervald');
+ assert.equal(await page.textContent('#flight-place'), 'Le port');
  const first = await state(page);
  await page.waitForTimeout(1500);
  assert.ok(apart(first, await state(page)) < 0.01);
- await page.waitForFunction(() => document.querySelector('#flight-place').textContent === 'Le port');
- assert.equal((await state(page)).date, '2026-07-04');
+ await page.waitForFunction(() => document.querySelector('#flight-place').textContent === 'Place des Halles');
+ assert.equal((await state(page)).date, '2026-10-23');
  await page.close();
 }
 try {
