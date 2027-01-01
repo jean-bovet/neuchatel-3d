@@ -202,3 +202,32 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
   assert.ok(seen);
  }
 });
+
+test('surveyed buildings name a finish by name first, then by the rule of the old town', async () => {
+ const {surveyFinishes, surveyFinish, oldTown} = await import('../../src/history/blocks/surveyFinishes.ts');
+ const {buildings} = JSON.parse(readFileSync('public/data/buildings-manifest.json'));
+ for (const [id, named] of Object.entries(surveyFinishes)) {
+  assert.equal(buildings.filter(b => b.id.startsWith('ID_' + id)).length, 1, id);
+  assert.equal(named.length, 2, id);
+ }
+ const house = [-12, 3, -127, -2, 24, -109],
+  tile = [49, 31, 21],
+  slate = [32, 35, 37],
+  gravel = [70, 68, 63];
+ assert.ok(oldTown(-7, -118));
+ assert.ok(!oldTown(55, 26));
+ // A house of Croix-du-Marché.
+ assert.equal(surveyFinish('ID_5D78A26F-x', false, house, 1775, tile), 'plaster');
+ assert.equal(surveyFinish('ID_5D78A26F-x', true, house, 1775, tile), 'tile');
+ assert.equal(surveyFinish('ID_5D78A26F-x', true, house, 1775, slate), 'slate');
+ assert.equal(surveyFinish('ID_5D78A26F-x', true, house, 1775, gravel), 'plain');
+ // Too recent, outside the old town, too wide for a house, or the unnamed batch.
+ assert.equal(surveyFinish('ID_5D78A26F-x', false, house, 1850, tile), 'plain');
+ assert.equal(surveyFinish('ID_5D78A26F-x', true, [50, 3, 20, 60, 24, 30], 1775, tile), 'plain');
+ assert.equal(surveyFinish('ID_5D78A26F-x', false, [-40, 3, -127, -2, 24, -109], 1775, tile), 'plain');
+ assert.equal(surveyFinish('ID_', true, house, 1775, tile), 'plain');
+ // Named buildings win over the rule.
+ assert.equal(surveyFinish('ID_2C5CB9D9-x', false, house, 1775, tile), 'limestone');
+ assert.equal(surveyFinish('ID_EA00076D-x', true, house, 1775, tile), 'plain');
+ assert.equal(surveyFinish('ID_CC85CE45-x', false, [475, 47, -739, 620, 67, -657], 1936, tile), 'limestone');
+});

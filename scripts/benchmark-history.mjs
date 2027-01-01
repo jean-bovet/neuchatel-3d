@@ -20,8 +20,14 @@ const views = {
  '1902 waiting room': [1902, '39,6.5,71,27,3,57'],
  '1912 pavilion': [1912, '74,13.5,44,55,8,26'],
  '1912 square': [1912, '92,26,96,38,5,40'],
- '1912 old town': [1912, '210,95,230,20,8,-20']
+ '1912 old town': [1912, '210,95,230,20,8,-20'],
+ // Surveyed buildings only: a street view and the roofs of Croix-du-Marché.
+ '1912 Croix-du-Marché': [1912, '0,11,-139,-14,12,-133.5'],
+ '1912 old town roofs': [1912, '40,70,-70,-20,15,-140']
 };
+// HISTORY_VIEWS=Croix,roofs keeps the views whose name contains one of the words.
+const only = process.env.HISTORY_VIEWS?.split(',');
+if (only) for (const name of Object.keys(views)) if (!only.some(word => name.includes(word))) delete views[name];
 const rounds = 14,
  frames = 50;
 const servers = [await serve({build: {outDir: baseline}}), await serve({build: {outDir: candidate}})];
@@ -59,8 +65,15 @@ try {
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
       if (i >= 5) times.push(performance.now() - start);
      }
+     // The browser's clock steps by 0.1 ms. The mean of a burst resolves less.
+     const mean = times.reduce((sum, time) => sum + time, 0) / times.length;
      times.sort((a, b) => a - b);
-     return [times[times.length >> 1], times[Math.floor(times.length * 0.95)], times[Math.floor(times.length * 0.1)]];
+     return [
+      times[times.length >> 1],
+      times[Math.floor(times.length * 0.95)],
+      times[Math.floor(times.length * 0.1)],
+      mean
+     ];
     }, frames);
    const medians = [[], []],
     slow = [[], []],
@@ -71,9 +84,9 @@ try {
     // Alternate which build goes first.
     for (const side of round % 2 ? [1, 0] : [0, 1]) {
      await pages[side].bringToFront();
-     const [median, late, early] = await burst(pages[side]);
+     const [median, late, early, mean] = await burst(pages[side]);
      quiet[side].push(early);
-     pair[side] = median;
+     pair[side] = mean;
      medians[side].push(median);
      slow[side].push(late);
     }
