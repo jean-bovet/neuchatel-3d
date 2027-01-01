@@ -18,6 +18,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  'Rue Pury waterfront': ['Quai au bas de la rue Pury', 'Seeufer an der Rue Pury', 'Lungolago di Rue Pury'],
  'Grand-Rue 2 · Shopfront': ['Grand-Rue 2 · Devanture', 'Grand-Rue 2 · Ladenfront', 'Grand-Rue 2 · Vetrine'],
  'Garden front': ['Façade sur jardin', 'Gartenfassade', 'Facciata sul giardino'],
+ 'Rue des Sablons 30 and 32': ['Rue des Sablons 30 et 32', 'Rue des Sablons 30 und 32', 'Rue des Sablons 30 e 32'],
  'Twin entrances': ['Entrées jumelles', 'Zwillingsportale', 'Ingressi gemelli'],
  'Blue shutters': ['Volets bleus', 'Blaue Fensterläden', 'Persiane blu'],
  Bakery: ['Boulangerie', 'Bäckerei', 'Panetteria'],

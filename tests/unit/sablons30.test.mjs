@@ -52,7 +52,7 @@ test('the pair has one named town view in four languages', async () => {
  const {messages, viewName} = await server.ssrLoadModule('/src/app/locale.ts');
  delete globalThis.document;
  assert.equal(view.area, 'town');
- assert.equal(view.name, 'Rue des Sablons 30 et 32 · Twin entrances');
+ assert.equal(view.name, 'Rue des Sablons 30 and 32 · Twin entrances');
  assert.equal(viewName(view.name), 'Rue des Sablons 30 et 32 · Entrées jumelles');
  assert.deepEqual(messages['Twin entrances'], ['Entrées jumelles', 'Zwillingsportale', 'Ingressi gemelli']);
 });

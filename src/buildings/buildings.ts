@@ -136,6 +136,7 @@ export function loadBuildings(
      const color = new THREE.Color(0xe8e5dd);
      for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, color.r, color.g, color.b);
     }
+   }
    // Chemin de la Boine 27. Estimated slate mansard above the garden.
    if (roof && building.id.startsWith('ID_F6C128E9')) {
     const paint = g.getAttribute('color');
@@ -149,6 +150,7 @@ export function loadBuildings(
     const street = (i: number) => Math.abs(position.getZ(i) + 153.32 - 0.668 * (position.getX(i) + 75.86)) < 0.32;
     for (let i = range.firstVertex; i < end; i += 3)
      if (street(i) && street(i + 1) && street(i + 2)) seed.fill(-3, i, i + 3);
+   }
    // Rue du Régional 1. Clear the procedural openings beneath the three fronts and darken the mansard.
    if (building.id.startsWith('ID_2DBC9924')) {
     seed.fill(roof ? -7 : -3, range.firstVertex, end);
