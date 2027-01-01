@@ -343,8 +343,16 @@ const plan1872 = new Set([
 // LUBIS 9 May 1946, © swisstopo. See the three windows in docs/time-streets.md.
 const may1946 = new Set([
  43922516, 865754595, 111648395, 111648398, 373750006, 272460662, 45898875, 363766837, 33282302, 1036979080, 1036979081,
- 1036979082, 1036979084, 1036979085, 1036979086, 1036979087, 948727032
+ 1036979082, 1036979084, 1036979085, 1036979086, 1036979087, 948727032,
+ // Third pass: Cité-de-l'Ouest, Clos-des-Auges, Sorcière, the southern
+ // Immobilière flight and Max-Meuron.
+ 464080265, 221351397, 214802701, 111648397, 32018573
 ]);
+// Sheet 309, first edition of 1885, outside the gallery traces: the street
+// between the two Vieux-Châtel rows. Petit-Pontarlier (32148543) is on the
+// same sheet and Fornel (26699603) on the 1946 frame. Both wait for a strip
+// that follows their walled banks. See docs/time-streets.md.
+const sheet1885 = new Set([39350388]);
 
 export function opening({kind, name = '', id = 0}: {kind: string; name?: string; id?: number}) {
  if (kind === 'rail') {
@@ -373,6 +381,7 @@ export function opening({kind, name = '', id = 0}: {kind: string; name?: string;
  if ([32538643, 32538647, 43860911, 56129663, 1188025252].includes(id)) return 1935;
  // Short connection across Parcs between the two hillside passages.
  if (id === 980650100 || may1946.has(id)) return 1946;
+ if (sheet1885.has(id)) return 1885;
  // HIST 1946: Breguet and the west side of the old Maladière pitch.
  if ([190903466, 132076362, 132076363, 56129645].includes(id)) return 1946;
  if ([26203789, 31976950, 1535184436, 57691587, 1349270853, 266377644].includes(id)) return 1850;
