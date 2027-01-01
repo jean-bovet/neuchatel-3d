@@ -38,9 +38,11 @@ export interface Actor extends Position {
  halted: number;
  // Seconds refused a move by a vehicle that is itself refused.
  jam: number;
- // Seconds held at the waiting line ahead with no red light. `stopped`
+ // The waiting line, by its place in `stops`, at which the driver is first
+ // and refused with no red light, and for how many seconds. `stopped`
  // cannot tell: it starts again at the first centimetre of edging forward.
- wait: number;
+ heldAt: number;
+ held: number;
  distance: number;
  velocity: number;
  pace: number;
@@ -153,6 +155,8 @@ export function busSpeed(
 interface Entry {
  actor: Actor;
  stop: Stop;
+ // The place of the stop on the vehicle's route.
+ k: number;
  inside: boolean;
  // Metres from the front to the waiting line.
  reach: number;
@@ -222,10 +226,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
  // these counters never go back.
  function progress(actor: Actor) {
   const {distance: d, stops} = actor;
-  while (actor.at < stops.length && stops[actor.at].d <= d) {
-   actor.at++;
-   actor.wait = 0;
-  }
+  while (actor.at < stops.length && stops[actor.at].d <= d) actor.at++;
   const rear = d - drivers[actor.mode].half;
   while (actor.leg < stops.length && rear > stops[actor.leg].d + stops[actor.leg].exit) {
    if (actor.go === stops[actor.leg].node) actor.go = -1;
@@ -248,7 +249,8 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
    go: -1,
    halted: -1,
    jam: 0,
-   wait: 0,
+   heldAt: -1,
+   held: 0,
    distance,
    mode,
    velocity: speed(p.edge, mode) * pace,
@@ -274,8 +276,11 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
   if (!list) lists.set(key, (list = []));
   return list;
  }
+ // A camera that travels leaves keys behind. Start again once they far
+ // outnumber what the vehicles of one tick can fill.
  function empty<T>(lists: Map<number, T[]>) {
-  for (const list of lists.values()) list.length = 0;
+  if (lists.size > 1024) lists.clear();
+  else for (const list of lists.values()) list.length = 0;
  }
  const nearby = new Map<number, Actor[]>();
  // Vehicles of each directed section, the one nearest its end first.
@@ -309,9 +314,12 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
   return result;
  }
 
- // A cyclist keeps to the side: a car passes, and a rider filters past a queue.
+ // Whether the vehicle turns off at the end of its section.
+ const turning = (a: Actor) => Math.abs(a.stops[a.at]?.turn ?? 0) > 0.5;
+ // A cyclist keeps to the side: a car passes, and a rider filters past a
+ // queue. Not before either of them turns, across the other's way.
  function passable(a: Actor, b: Actor) {
-  if (a.mode === b.mode || a.edge.id !== b.edge.id) return false;
+  if (a.mode === b.mode || a.edge.id !== b.edge.id || turning(a) || turning(b)) return false;
   const x = b.x - a.x,
    z = b.z - a.z;
   return Math.abs(z * Math.cos(a.yaw) + x * Math.sin(a.yaw)) > 1.38;
@@ -343,20 +351,19 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
  }
 
  // A touching pose is refused only to the vehicle that drives into the
- // other. The one in front moves away. When each drives into the other, the
- // older one passes after a standoff, through the other's corner if need
- // be. Refusing every touch instead locks the tight junctions of the centre.
- // On one section the queue order says who is in front, as it does for
- // following: side by side in a bend, the two bodies can each look ahead
- // of the other. `lane` is the section `a` was on before this move, where
- // `a.rem` still counts, even if the move turns off it.
- function blocks(other: Actor, a: Actor, lane: number) {
-  if (other.edge.id === lane) return other.rem < a.rem || (other.rem === a.rem && other.id < a.id);
+ // other. The one in front moves away. When each drives into the other, or
+ // three or more are refused in a ring, the older one passes after a
+ // standoff, through the other's corner if need be. Refusing every touch
+ // instead locks the tight junctions of the centre.
+ // A vehicle never blocks the one it follows: side by side in a bend, each
+ // body can look ahead of the other, and the two would wait on each other.
+ function blocks(other: Actor, a: Actor) {
+  if (leads.get(other)?.actor === a) return false;
   const x = other.x - a.x,
    z = other.z - a.z;
   const facing = x * Math.cos(a.yaw) - z * Math.sin(a.yaw) > 0,
    faced = -x * Math.cos(other.yaw) + z * Math.sin(other.yaw) > 0;
-  return facing && !(faced && a.id < other.id && a.jam > standoff);
+  return facing && !(a.id < other.id && a.jam > standoff && (faced || other.jam > standoff));
  }
 
  // Vehicles close enough to touch, from the tile of the pose and its neighbours.
@@ -385,7 +392,8 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
   for (const other of inside) {
    if (other.actor !== a && other.stop.to.id === stop.to.id && other.actor.distance < other.stop.d) need += body + 2;
   }
-  const next = ahead(a, stop.d - a.distance + need, a.stops.indexOf(stop));
+  // The room is measured to the tail of the vehicle ahead, the search to its middle.
+  const next = ahead(a, stop.d - a.distance + need + drivers.car.half, entry.k);
   if (!next || next.velocity > 3 || (a.mode === 'car' && next.actor.mode !== 'car')) return true;
   if (next.gap - (stop.d - a.distance) - drivers[next.actor.mode].half >= need) return true;
   crowded.set(a, next.actor);
@@ -427,7 +435,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
   going: Entry[] = [];
  const crosses = (p: Entry, q: Entry) =>
   p.actor !== q.actor && rules.conflict(p.stop.from, p.stop.to, q.stop.from, q.stop.to);
- function arbitrate(time: number) {
+ function arbitrate(time: number, dt: number) {
   granted.clear();
   crowded.clear();
   for (const entries of gates.values()) {
@@ -439,13 +447,19 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
     const committed = a.go === stop.node;
     if (!committed) {
      if (rules.red(stop.from, time)) {
-      a.wait = 0;
+      a.heldAt = -1;
       continue;
      }
-     // After a long wait a driver edges in, and keeps going until the
-     // vehicle is on the junction. The footprint test still keeps it off
-     // anything in front of it.
-     if (a.wait > impatience) {
+     // Count the time spent first at this line. After a long wait a
+     // driver edges in, and keeps going until the vehicle is on the
+     // junction. The footprint test still keeps it off anything in front.
+     if (entry.reach > 1) a.heldAt = -1;
+     else if (a.heldAt === entry.k) a.held += dt;
+     else {
+      a.heldAt = entry.k;
+      a.held = 0;
+     }
+     if (a.heldAt === entry.k && a.held > impatience) {
       going.push(entry);
       granted.add(a);
       continue;
@@ -503,6 +517,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
     // behind a bus or a queue for instance.
     if (!inside && a.go === stop.node && (queued || braking(a, reach))) a.go = -1;
     if (!inside && queued) {
+     a.heldAt = -1;
      pending.set(a, stop);
      break;
     }
@@ -512,6 +527,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
      reach,
      actor: a,
      stop,
+     k,
      inside,
      eta,
      clear: eta + (a.velocity < 1 ? 5 : 3.5),
@@ -552,7 +568,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
 
  function tick(dt: number, time: number, buses: readonly Bus[]) {
   survey();
-  arbitrate(time);
+  arbitrate(time, dt);
   for (const a of actors) {
    const {half, s0} = drivers[a.mode];
    const wanted = wantedSpeed(a);
@@ -571,7 +587,6 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
     push = Math.min(push, idm(a.mode, a.velocity, wanted, gap + s0, a.velocity));
     // Within a hand of the line, stand: the model alone creeps up to it for ever.
     limit = Math.min(limit, gap < 0.25 && a.velocity < 0.5 ? 0 : gap);
-    if (gap < 1) a.wait += dt;
    }
    let velocity = Math.max(0, a.velocity + Math.min(push, drivers[a.mode].a) * dt);
    if (!a.hidden) {
@@ -586,7 +601,6 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
    // Move serially within each short tick. A refused pose stays in its
    // previous free space. Eight metres around the old pose span the step.
    const before = a.distance,
-    lane = a.edge.id,
     others = around(a);
    a.distance += a.velocity * dt;
    pose(a);
@@ -596,7 +610,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
     if (refused) break;
     if (!overlap(a, o)) continue;
     touching = true;
-    if (!blocks(o, a, lane)) continue;
+    if (!blocks(o, a)) continue;
     refused = true;
     a.jam += dt;
    }

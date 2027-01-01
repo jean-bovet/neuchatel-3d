@@ -25,7 +25,7 @@ Simulation steps are at most 80 ms. At most 400 ms of a long interruption is adv
 
 ### Following
 
-Each vehicle follows the first one ahead on its own route, on its section or past the next nodes, when it lies within 50 m. Speed comes from the Intelligent Driver Model of Treiber, Hennecke and Helbing (2000). A car accelerates at 2.1 m/s², brakes comfortably at 3 m/s², keeps 1.1 seconds and stands 1.6 m behind. A cyclist uses 1.3 m/s², 2.5 m/s², 0.8 seconds and 0.8 m. The model's braking never exceeds 8 m/s². A waiting line, the vehicle ahead on the same section and a refused move stop a vehicle at once, whatever its speed. Drivers slow in time for a turn, a sign, a mini-roundabout and a slower street. A car passes a cyclist, and a rider filters past a queue, only where their lanes lie more than 1.38 m apart. Elsewhere the car follows. Two cars meeting on a street narrower than two lanes slow to 2.5 m/s and their bodies may overlap as they pass.
+Each vehicle follows the first one ahead on its own route, on its section or past the next nodes, when it lies within 50 m. Speed comes from the Intelligent Driver Model of Treiber, Hennecke and Helbing (2000). A car accelerates at 2.1 m/s², brakes comfortably at 3 m/s², keeps 1.1 seconds and stands 1.6 m behind. A cyclist uses 1.3 m/s², 2.5 m/s², 0.8 seconds and 0.8 m. The model's braking never exceeds 8 m/s². A waiting line, the vehicle ahead on the same section and a refused move stop a vehicle at once, whatever its speed. Drivers slow in time for a turn, a sign, a mini-roundabout and a slower street. A car passes a cyclist, and a rider filters past a queue, only where their lanes lie more than 1.38 m apart and neither turns off at the end of the section. Elsewhere the one behind follows. Two cars meeting on a street narrower than two lanes slow to 2.5 m/s and their bodies may overlap as they pass.
 
 ### Junctions and lights
 
@@ -37,15 +37,15 @@ A give-way or stop sign is mapped up to 30 m before its junction and governs the
 
 ### Last resorts
 
-A driver held 12 seconds at a line with no red light forces the way, and keeps going until the vehicle is on the junction. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. On one section the queue order decides which is in front. An 8 m search on a 20 m grid limits the pairs checked. When two vehicles each drive into the other for 3 seconds, the older one passes through the other's corner. Bodies can therefore brush where sharp approaches meet. Refusing every touch locked the tight junctions of the centre.
+A driver refused 12 seconds as first at a line, with no red light, forces the way and keeps going until the vehicle is on the junction. The count starts again at a red light, behind a standing vehicle and at the next line. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. A vehicle never blocks the one it follows. An 8 m search on a 20 m grid limits the pairs checked. When two vehicles each drive into the other for 3 seconds, or several refuse each other in a ring, the older one passes through the other's corner. Bodies can therefore overlap for some seconds where sharp approaches meet: the ten-minute replays count 70 to 200 overlapping pairs in 3000 sampled frames of up to 200 vehicles. Refusing every touch locked the tight junctions of the centre. A trip can still end on a junction, where the vehicle arrives without asking for the way.
 
 Ten minutes replayed at Place Pury, the station and Rue du Régional, without buses and on flat ground, gave these figures for cars.
 
 | | Before | After |
 | --- | --- | --- |
-| Time standing | 33 to 60% | 4 to 11% |
+| Time standing | 33 to 60% | 5 to 12% |
 | Removed after standing too long | 25 to 37% of cars | none |
-| Median trip | 213 to 302 m | 378 to 457 m |
+| Median trip | 213 to 302 m | 378 to 482 m |
 | Simulation update, median, on one desktop under other load | 0.09 to 0.16 ms | 0.06 to 0.24 ms |
 
 The timings vary between runs by as much as they differ, so they show no measurable change. No phone was measured.

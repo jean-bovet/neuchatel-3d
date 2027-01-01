@@ -91,6 +91,7 @@ test('a follower queues behind a car held at a red light and both leave on green
  assert.ok(flow.rules.red(approach, t));
  assert.equal(first.velocity, 0);
  assert.equal(second.velocity, 0);
+ assert.deepEqual([first.heldAt, second.heldAt], [-1, -1], 'a red light does not wear on patience');
  assert.ok(line - first.distance - carHalf < 1, 'stops at the line, not well before it');
  const gap = first.distance - second.distance - 2 * carHalf;
  assert.ok(gap > 1 && gap < 3, 'a car length apart: ' + gap.toFixed(2));
@@ -291,9 +292,25 @@ test('two vehicles driving into each other do not stand there for ever', () => {
  }
 });
 
-test('a car turning across the rider beside it does not lock the two together', () => {
+test('a car about to turn stays behind the rider instead of cutting across', () => {
  // Wide enough for a rider beside a car. The car turns right at the
- // crossroads, across the rider who rides straight on.
+ // crossroads, across the way of the rider who rides straight on.
+ for (const tick of [0.016, step, 0.08]) {
+  const {flow, add} = scene(crossroads(), new Map([[1, {width: 9}]]));
+  const rider = add([1, 0, 3], 40, 'bicycle'),
+   car = add([1, 0, 4], 16);
+  for (let t = 0; t < 30; t += tick) {
+   flow.tick(tick, t, []);
+   assert.ok(!overlap(car, rider), 'touching at ' + t.toFixed(2) + ' s');
+   if (rider.distance < centre) assert.ok(car.distance < rider.distance, 'the car passed before its turn');
+  }
+  assert.ok(car.distance > centre + 20, 'the car got round the corner');
+  assert.ok(rider.distance > centre + 20, 'the rider went on');
+ }
+});
+
+test('a car and a rider side by side on the junction do not wait on each other', () => {
+ // Both standing, the rider a little behind, the car about to turn across.
  for (const tick of [0.033, step, 0.08]) {
   const {flow, add} = scene(crossroads(), new Map([[1, {width: 9}]]));
   const rider = add([1, 0, 3], centre - 13, 'bicycle'),
@@ -303,6 +320,53 @@ test('a car turning across the rider beside it does not lock the two together', 
   assert.ok(car.distance > centre + 20, 'the car got round the corner');
   assert.ok(rider.distance > centre + 20, 'the rider went on');
  }
+});
+
+test('three vehicles each driving into the next do not stand there for ever', () => {
+ // Three one-way streets meet at one point, and each vehicle ends its trip there.
+ const star = streets(
+  [
+   [0, 0],
+   [-60, 0],
+   [30, -52],
+   [30, 52]
+  ],
+  [
+   ['primary', [1, 0], {oneway: true}],
+   ['primary', [2, 0], {oneway: true}],
+   ['primary', [3, 0], {oneway: true}]
+  ]
+ );
+ const {flow, add} = scene(star);
+ for (const from of [1, 2, 3]) add([from, 0], 50);
+ for (let t = 0; t < 30; t += step) {
+  flow.tick(step, t, []);
+  // A vehicle leaves the road at the end of its trip.
+  for (const [i, a] of [...flow.actors.entries()].reverse()) {
+   if (flow.end(a) - a.distance < 0.1) flow.actors.splice(i, 1);
+  }
+ }
+ assert.equal(flow.actors.length, 0, 'all three reached the end');
+});
+
+test('the wait at one line does not count at the next', () => {
+ // A pedestrian light 3 m before the crossroads. Beyond the crossroads a
+ // bus holds a car, which leaves no room on the way out.
+ const lit = crossroads({minor: 'primary', west: [4, 5, 0], signs: [[-3, 0, 'traffic_signals']]});
+ const {flow, add} = scene(lit);
+ const start = turns(flow.rules, lit.edge(4, 5), false);
+ const car = add([4, 5, 0, 2], 40);
+ add([4, 5, 0, 2], centre + 5).velocity = 0;
+ const [light, cross] = car.stops;
+ const front = () => car.distance + carHalf;
+ let first, second;
+ for (let t = start; t < start + 38; t += step) {
+  flow.tick(step, t, [standingBus(13, true)]);
+  if (front() > light.d - light.hold + 0.5) first ??= t;
+  if (front() > cross.d - cross.hold + 0.5) second ??= t;
+ }
+ assert.ok(first - start > 12, 'held at the light for want of room, then edged in: ' + (first - start));
+ assert.ok(second - first > 12, 'and waited as long again at the crossroads: ' + (second - first));
 });
 
 test('a driver who never gets a gap edges in after a while and gets through', () => {
@@ -336,11 +400,16 @@ test('a refused move leaves the place on the route untouched', () => {
  car.velocity = 10;
  rider.velocity = 0;
  assert.ok(!overlap(car, rider));
+ // The car has decided to go, and for this test the far side of the
+ // junction ends where its tail would be after the move.
+ car.go = 0;
+ car.stops[0].exit = -0.2 - carHalf;
  const {at, leg, rem} = car;
  flow.tick(step, 0, []);
  assert.equal(car.distance, centre - 0.1, 'the move into the rider is refused');
  assert.equal(car.velocity, 0);
  assert.deepEqual([car.at, car.leg, car.rem], [at, leg, rem]);
+ assert.equal(car.go, 0, 'the junction is not behind yet');
  assert.ok(Math.abs(car.rem - 0.1) < 1e-6, 'the middle is still ahead');
 });
 
@@ -351,15 +420,23 @@ test('a car that stopped for a bus on green does not then run the red', () => {
  const green = turns(flow.rules, approach, false),
   red = turns(flow.rules, approach, true);
  const from = green < red ? green : green - 40;
- const car = add([1, 0, 3], 42);
+ // Too close and too fast to stop at the line in comfort: the car decides to go.
+ const car = add([1, 0, 3], 52);
  const line = centre - car.stops[0].hold;
  // The bus stands before the waiting line until the light is red.
  const bus = standingBus(-14);
- let t = from;
- for (; t < red + 2; t += step) flow.tick(step, t, [bus]);
+ let t = from,
+  decided = false;
+ for (; t < red + 2; t += step) {
+  flow.tick(step, t, [bus]);
+  decided ||= car.go === 0;
+ }
+ assert.ok(decided, 'the car had decided to go');
+ assert.equal(car.go, -1, 'and gave that up behind the bus');
  assert.equal(car.velocity, 0);
  assert.ok(car.distance + carHalf < line - 8, 'stopped behind the bus, well short of the line');
- for (; flow.rules.red(approach, t); t += step) {
+ for (const until = t + 40; flow.rules.red(approach, t); t += step) {
+  assert.ok(t < until, 'the light stays red');
   flow.tick(step, t, []);
   assert.ok(car.distance + carHalf <= line + 0.01, 'over the line on red once the bus has left');
  }
