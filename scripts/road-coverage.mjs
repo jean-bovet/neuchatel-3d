@@ -178,6 +178,10 @@ try {
  for (const cut of groundCuts(g)) refined.add(cut, cutPositions(cut, refined));
  for (const area of [cutting, eastCut]) register(railCut(g, gradedGround(g, refined), area), false);
  register(g.coreTerrain, true);
+ // The finer ground beside the walls of the centre.
+ const {insertAreas} = await load('ground/centreInserts');
+ for (const area of insertAreas())
+  refined.addShape(area, (x, z) => (area.has(x, z) ? sampleHeight(g, x, z, true) : undefined));
  const ground = {
   height: (x, z) =>
    g.hill && x >= g.hill.minX && x <= g.hill.minX + g.hill.width && z >= g.hill.minZ && z <= g.hill.minZ + g.hill.depth

@@ -19,7 +19,23 @@ for (const path of [
  'public/data/REGIONAL_CREDITS.txt'
 ])
  assert.ok(notices.includes(readFileSync(path, 'utf8').trim()), 'NOTICES.txt lacks ' + path);
-assert.ok(JSON.parse(read('map-source.json')).files['public/data/geography.json'].roads.length);
+const {files, attribution, notices: bundled} = JSON.parse(read('map-source.json'));
+assert.ok(files['public/data/geography.json'].roads.length);
+assert.equal(bundled, notices);
+for (const text of [notices, attribution]) {
+ assert.match(text, /traffic-network\.json.*ODbL/i);
+ assert.ok(text.includes('Bus timetable processed by Neuchâtel 3D · https://opentransportdata.swiss'));
+ assert.ok(text.includes('https://opentransportdata.swiss/de/terms-of-use/'));
+}
+for (const name of ['traffic-network', 'transn']) {
+ const path = 'data/' + name + '.json';
+ assert.deepEqual(files['public/' + path], JSON.parse(read(path)), 'Source differs from ' + path);
+ assert.ok(files['scripts/' + name + '.py']);
+}
+assert.ok(files['src/moving/network/index.ts']);
+assert.ok(files['src/moving/transn/timetable.ts']);
+assert.ok(files['scripts/transn-routes.mjs']);
+assert.deepEqual(files['public/data/transn-routes.json'], JSON.parse(read('data/transn-routes.json')));
 console.log('Licences, credits and map source are in the site');
 
 // What a search engine needs: where to crawl, which pages exist, an icon.
