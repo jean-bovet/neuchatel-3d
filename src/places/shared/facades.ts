@@ -1,9 +1,21 @@
-import {DynamicDrawUsage, Frustum, Matrix4, Mesh, Vector3, type Camera, type Material, type Object3D} from 'three';
+import {
+ DynamicDrawUsage,
+ Frustum,
+ Matrix4,
+ Mesh,
+ Vector3,
+ type BufferAttribute,
+ type Camera,
+ type Material,
+ type Object3D
+} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Kit vertices are already in world space. Only the index list changes
 // between views. Keep the original per-front bounds for the mirror, shadow
 // camera and half-resolution normal pass, even after merging the vertices.
+// Each pass keeps its own index list: one shared list was rewritten by every
+// pass and sent to the graphics chip again on every frame, even a still one.
 export function batchFacades(buildings: Object3D, groups: Object3D[]) {
  // Never widen a whole batch's indices for the next front. Keep the
  // original mesh boundaries so each front can still be culled separately.
@@ -30,8 +42,9 @@ export function batchFacades(buildings: Object3D, groups: Object3D[]) {
   const geometry = mergeGeometries(meshes.map(mesh => mesh.geometry));
   // Extended colours use float attributes and cannot join compact ones.
   if (!geometry) continue;
+  // The merged order stays as the source of every pass's list.
   const index = geometry.index!.setUsage(DynamicDrawUsage);
-  const original = index.array.slice();
+  const lists = new WeakMap<object, BufferAttribute>();
   let start = 0;
   const parts = meshes.map(mesh => {
    const group = mesh.parent!;
@@ -39,7 +52,13 @@ export function batchFacades(buildings: Object3D, groups: Object3D[]) {
    const source = mesh.geometry;
    if (!source.boundingSphere) source.computeBoundingSphere();
    const end = start + source.index!.count;
-   const part = {group, sphere: source.boundingSphere!, indices: original.subarray(start, end), start, depth: 0};
+   const part = {
+    group,
+    sphere: source.boundingSphere!,
+    indices: index.array.subarray(start, end),
+    starts: new WeakMap<BufferAttribute, number>(),
+    depth: 0
+   };
    start = end;
    return part;
   });
@@ -63,6 +82,11 @@ export function batchFacades(buildings: Object3D, groups: Object3D[]) {
   buildings.add(batch);
   function select(camera: Camera, reach = Infinity) {
    updateFrustum(camera);
+   // The normal pass looks through the view's camera with a shorter reach.
+   const pass = reach < Infinity ? lists : camera;
+   let list = lists.get(pass);
+   if (!list) lists.set(pass, (list = index.clone()));
+   geometry.index = list;
    // Match Three's opaque front-to-back order at coincident trim edges.
    for (const part of parts) {
     part.depth = visible(part, camera, reach) ? center.copy(part.sphere.center).applyMatrix4(projection).z : Infinity;
@@ -71,14 +95,14 @@ export function batchFacades(buildings: Object3D, groups: Object3D[]) {
    let count = 0;
    for (const part of parts) {
     if (part.depth === Infinity) {
-     part.start = -1;
+     part.starts.delete(list);
      continue;
     }
-    if (part.start !== count) {
-     index.array.set(part.indices, count);
-     index.addUpdateRange(count, part.indices.length);
-     index.needsUpdate = true;
-     part.start = count;
+    if (part.starts.get(list) !== count) {
+     list.array.set(part.indices, count);
+     list.addUpdateRange(count, part.indices.length);
+     list.needsUpdate = true;
+     part.starts.set(list, count);
     }
     count += part.indices.length;
    }
