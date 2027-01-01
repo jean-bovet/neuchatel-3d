@@ -66,13 +66,19 @@ test('phones at a distance skip the finer pieces', () => {
  assert.ok(far.triangles > 0 && far.triangles < full.triangles * 0.65);
  assert.ok(full.triangles < 14000);
 });
-test('the courtyard has a searchable view in four languages', () => {
+test('the courtyard has a searchable view in four languages', async () => {
  const view = JSON.parse(readFileSync('src/stages.json')).find(row => row.id === 'hopital21');
  assert.equal(view.area, 'town');
  assert.equal(view.name, 'Faubourg de l’Hôpital 21 · Courtyard');
  assert.ok(Math.hypot(view.target[0] - 325, view.target[2] + 302) < 3);
- assert.match(
-  readFileSync('src/app/locale.ts', 'utf8'),
-  /'Faubourg de l’Hôpital 21 · Courtyard': \[\s*'[^']+',\s*'[^']+',\s*'[^']+'\s*\]/
- );
+ // The viewer translates each part of a name separated by a middle dot.
+ for (const [lang, label] of Object.entries({en: 'Courtyard', fr: 'Cour', de: 'Innenhof', it: 'Cortile'})) {
+  globalThis.document = {documentElement: {lang}};
+  try {
+   const {viewName} = await server.ssrLoadModule('/src/app/locale.ts?lang=' + lang);
+   assert.equal(viewName(view.name), 'Faubourg de l’Hôpital 21 · ' + label);
+  } finally {
+   delete globalThis.document;
+  }
+ }
 });
