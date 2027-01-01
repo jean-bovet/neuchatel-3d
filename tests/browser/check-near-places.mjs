@@ -52,6 +52,32 @@ try {
      'A direct phone link must not fetch details before the first picture'
     );
    assert.ok(await page.evaluate(() => neuchatel.layers.buildings.getObjectByName('city-walls').visible));
+   // Prepared fronts keep their shared distant draw until their own detail
+   // is ready. A failed script must never hide the last usable version.
+   const front = () =>
+    page.evaluate(() => {
+     const buildings = neuchatel.layers.buildings;
+     return {
+      distant: buildings.getObjectByName('seyon22 distant')?.visible,
+      shared: buildings.children.some(child => child.userData.fronts?.includes('seyon22 distant solid')),
+      detailed: !!buildings.getObjectByName('seyon22')?.children.length
+     };
+    });
+   if (phone) assert.deepEqual(await front(), {distant: true, shared: true, detailed: false});
+   await page.evaluate(() => neuchatel.goTo('seyon22'));
+   await page.waitForFunction(() => Math.abs(neuchatel.camera.position.x + 7) < 0.01);
+   await rest();
+   if (phone && !blocked)
+    await page.waitForFunction(() => neuchatel.layers.buildings.getObjectByName('seyon22 distant')?.visible === false);
+   if (phone) assert.deepEqual(await front(), {distant: blocked, shared: true, detailed: !blocked});
+   else
+    assert.equal(
+     await page.evaluate(() =>
+      neuchatel.layers.buildings.children.some(child => child.userData.fronts?.includes('seyon22 solid'))
+     ),
+     !blocked
+    );
+   assert.equal(requests, 1);
    assert.equal(await page.locator('#new-version').count(), 0);
    assert.deepEqual(errors, []);
    console.log(phone ? 'Phone' : 'Desktop recovery', blocked ? 'survey only' : 'drawn', requests, 'detail request');

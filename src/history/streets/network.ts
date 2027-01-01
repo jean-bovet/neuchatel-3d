@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type {Geography} from '../../data/geography';
+import {firstYear} from '../era.ts';
 import {opening} from './early.ts';
 import {bounded, illustrative, routeEvidence} from './evidence.ts';
 import {links} from './links.ts';
@@ -25,7 +26,7 @@ export function inPort(x: number, z: number) {
 // First view, start and end in the local quay frame. Use the same axis for
 // the walk and its flanking trees. See docs/history-1776-streets.md.
 export const promenade = [
- [1776, 390, -8, 490, -15],
+ [firstYear, 390, -8, 490, -15],
  [1787, 250, -3, 390, -8],
  [1787, 490, -15, 540, -17],
  [1802, 540, -17, 610, -22],
@@ -76,7 +77,7 @@ export function network(
   const size = widths[kind];
   if (!size || tunnel || points.length < 2) return;
   // Byte zero is reserved for ways with no historical evidence.
-  const ready = observed ? observed - 1775 : 0;
+  const ready = observed ? observed - firstYear + 1 : 0;
   const archive = kind === 'archive',
    rail = kind === 'rail';
   const paving = archive ? -1 : rail ? 2 : size <= 3 || kind === 'pedestrian' ? 1 : 0;
@@ -215,7 +216,7 @@ export function network(
      for (const p of polygon) {
       positions.push(x + p.x * c - p.z * s, p.y + 0.065, z + p.x * s + p.z * c);
       timing.push(formed(positions.at(-3)!, positions.at(-1)!), -until);
-      openings.push(from - 1775);
+      openings.push(from - firstYear + 1);
       levels.push(level);
       surface.push(p.z, p.x, half, 0);
      }
@@ -244,7 +245,9 @@ export function network(
    'attribute vec4 surface; attribute vec2 timing; attribute float opened; varying vec4 way; varying vec3 dates;\n' +
    shader.vertexShader.replace(
     '#include <begin_vertex>',
-    '#include <begin_vertex>\nway=surface; dates=vec3(timing,1775.+opened); routeColor=keyColors[int(routeLevel)];'
+    '#include <begin_vertex>\nway=surface; dates=vec3(timing,' +
+     (firstYear - 1) +
+     '.+opened); routeColor=keyColors[int(routeLevel)];'
    );
   shader.fragmentShader =
    'uniform float streetYear; uniform bool showEvidence; varying vec3 routeColor; varying vec4 way; varying vec3 dates;\n' +
@@ -259,7 +262,7 @@ export function network(
    }
    float finish=dates.x<1946. ? min(1946.,dates.x+4.) : dates.x+4.;
    float growth=smoothstep(dates.x,finish,streetYear);
-   if (dates.z<1776.) growth*=smoothstep(1946.,2023.,streetYear);
+   if (dates.z<${firstYear}.) growth*=smoothstep(1946.,2023.,streetYear);
    else if (dates.z>1946.) growth*=smoothstep(dates.z-1.,dates.z,streetYear);
    else if (streetYear<1946.) {
     // Only corridors observed on the aerial share the twenty-year blend.
