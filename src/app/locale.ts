@@ -4,6 +4,7 @@ import {parcsMessages} from './parcsMessages';
 // place names) pass through unchanged. Startup chooses the document language.
 export const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
  ...parcsMessages,
+ 'Grand-Rue 2 · Shopfront': ['Grand-Rue 2 · Devanture', 'Grand-Rue 2 · Ladenfront', 'Grand-Rue 2 · Vetrine'],
  'Former Hôtel Bellevue': ['Ancien Hôtel Bellevue', 'Ehemaliges Hotel Bellevue', 'Ex Hôtel Bellevue'],
  'Charmettes football pitch': [
   'Terrain de football des Charmettes',

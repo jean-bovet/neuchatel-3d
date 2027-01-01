@@ -308,6 +308,13 @@ export function loadBuildings(
     for (let i = range.firstVertex; i < end; i++) if (position.getY(i) > 40) position.setY(i, 35.75);
    }
    if (!roof && building.id.startsWith('ID_1FE475')) seed.fill(-3, range.firstVertex, end);
+   // Grand-Rue 2. Suppress painted windows only on the two street walls
+   // and their bevel. The party walls continue north or east of this box.
+   if (!roof && building.id.startsWith('ID_59E896D4')) {
+    const street = (i: number) => position.getX(i) < 54.7 && position.getZ(i) > -174;
+    for (let i = range.firstVertex; i < end; i += 3)
+     if (street(i) && street(i + 1) && street(i + 2)) seed.fill(-3, i, i + 3);
+   }
    // Rue du Musée 1: the survey of 2023 still has the hipped roof. A glazed
    // floor stands there now, drawn in bellevue-place.ts on a flat terrace.
    if (building.id.startsWith('ID_80CD4140')) {
