@@ -308,6 +308,12 @@ export function loadBuildings(
     for (let i = range.firstVertex; i < end; i++) if (position.getY(i) > 40) position.setY(i, 35.75);
    }
    if (!roof && building.id.startsWith('ID_1FE475')) seed.fill(-3, range.firstVertex, end);
+   // Rue du Musée 1: the survey of 2023 still has the hipped roof. A glazed
+   // floor stands there now, drawn in bellevue-place.ts on a flat terrace.
+   if (building.id.startsWith('ID_80CD4140')) {
+    seed.fill(roof ? -7 : -3, range.firstVertex, end);
+    if (roof) for (let i = range.firstVertex; i < end; i++) position.setY(i, 26.7);
+   }
    if (/^ID_(A091AA|A27E0C)/.test(building.id)) seed.fill(roof ? -6 : -3, range.firstVertex, end);
    if (roof && /^ID_(C05A1D|2990DE)/.test(building.id)) seed.fill(-7, range.firstVertex, end);
    if (building.id.startsWith('ID_204BD7')) {

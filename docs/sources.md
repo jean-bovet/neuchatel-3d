@@ -1314,6 +1314,7 @@ Each note records the measurements, interpretations and references for one place
 - [Gare de Neuchâtel](places/gare.md)
 - [Mémorial Bourbaki et 1914-18](places/bourbaki.md). The mapped point and the author's photographs of the step, plinth and plaques. The height of the stele and the side it faces are interpreted.
 - [Bloc erratique de Pierre-à-Bot](places/bloc-erratique.md). Its top is the swissALTI3D 0.5 m surface (2021, © swisstopo), sampled in fourteen directions; the note gives the steps. The undercut of its south-west end is interpreted.
+- [Rue du Musée 1, the former Grand Hôtel Bellevue](places/bellevue.md). swissBUILDINGS3D keeps its corners, ground and wall top. Storeys, bays and the glazed top floor are read off the author's photographs of two sides; the other two repeat them.
 - [The Évole chimney](places/evole-chimney.md). swissBUILDINGS3D keeps its axis, width and top. The wider foot is read off SWISSIMAGE; joints and aerials are estimates.
 - [Thermes romains de Serrières](places/thermes-serrieres.md). SWISSIMAGE for the plan of the garden, the author's photograph for the wall and the panel. No Roman wall is drawn, because none is shown on site; heights are estimates.
 - [Terrains des Charmettes](places/charmettes.md). SWISSIMAGE for the turf, the lines, the goals, the masts and the fence line; the swisstopo height service for the level of the turf. Every height above the turf is an estimate: no photograph was available.
