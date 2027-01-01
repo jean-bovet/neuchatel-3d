@@ -1,0 +1,159 @@
+import {PlaneGeometry, Shape, ShapeGeometry} from 'three';
+import {front} from './shared/craft';
+import {type Kit, type Place, type XY, cream, glass, iron, oak} from './shared/kit';
+
+// Street runs east to west. The centre bay group of each house steps
+// forward in the survey. All other dimensions are estimates from the
+// author's own ground photographs (private). See docs/places/hopital4.md.
+const four: XY[][] = [
+ [
+  [228.44, -184.28],
+  [236.58, -187.7]
+ ],
+ [
+  [219.94, -180.95],
+  [228.36, -184.47]
+ ],
+ [
+  [211.96, -177.39],
+  [220.02, -180.76]
+ ]
+];
+const stone = 0xd1b17c,
+ trim = 0xe6c690,
+ shadow = 0x987854;
+
+function draw(k: Kit, lite = false) {
+ const flat = new PlaneGeometry();
+ const arch = new Shape();
+ arch.moveTo(-1, 0);
+ arch.lineTo(1, 0);
+ arch.absarc(0, 1.95, 1, 0, Math.PI, false);
+ const opening = new ShapeGeometry(arch, 6);
+ const triangle = new Shape();
+ triangle.moveTo(-4.63, 0);
+ triangle.lineTo(4.63, 0);
+ triangle.lineTo(0, 1.96);
+ const cap = new Shape();
+ cap.moveTo(-1.2, 0);
+ cap.quadraticCurveTo(0, 1.05, 1.2, 0);
+ const crown = new ShapeGeometry(cap, 8);
+
+ function sash(x: number, y: number, w: number, h: number, z: number) {
+  k.add(flat, [x, y, z], shadow, 'solid', [w + 0.25, h + 0.24, 1]);
+  k.add(flat, [x, y, z + 0.02], glass, k.random() < 0.32 ? 'pane' : 'glass', [w, h, 1]);
+  if (lite) return;
+  k.fine(d => {
+   d.box([x, y - h / 2 - 0.09, z], [w + 0.39, 0.14, 0.29], trim);
+   d.box([x, y + h / 2 + 0.12, z], [w + 0.41, 0.18, 0.21], trim);
+   d.add(flat, [x, y, z + 0.05], cream, 'solid', [0.056, h, 1]);
+   for (const s of [-1, 1]) {
+    d.add(flat, [x, y + s * h * 0.21, z + 0.06], cream, 'solid', [w, 0.045, 1]);
+    d.add(flat, [x + (s * w) / 2, y, z + 0.05], cream, 'solid', [0.05, h, 1]);
+   }
+  });
+ }
+
+ for (const [i, [a, b]] of four.entries())
+  front(k, a, b, length => {
+   const mid = length / 2;
+   k.box([mid, 13.9, 0], [length, 15.8, 0.22], stone);
+   k.box([mid, 8.35, 0.04], [length, 4.7, 0.22], 0xb8a68e);
+   for (const y of [10.71, 14.45, 17.97, 21.47, 21.77])
+    k.box([mid, y, 0.1], [length, y > 21 ? 0.23 : 0.12, y > 21 ? 0.67 : 0.33], trim);
+   for (const j of [-1, 0, 1]) {
+    const x = mid + j * length * 0.301;
+    k.add(opening, [x, 6.45, 0.18], i === 1 && !j ? oak : iron, 'solid', [0.89, 1.31, 1]);
+    for (const y of [12.58, 16.11, 19.68]) sash(x, y, 1.21, y > 19 ? 2.08 : 2.37, 0.16);
+   }
+   for (const s of [-1, 1]) {
+    if ((i === 0 && s > 0) || (i === 2 && s < 0)) continue;
+    const x = mid + s * (mid - 0.23);
+    k.box([x, 16, 0.17], [0.47, 10.5, 0.26], trim);
+    if (!lite)
+     k.fine(d => {
+      for (let n = 1; n < 21; n++) d.add(flat, [x, 10.76 + n / 2, 0.31], shadow, 'solid', [0.47, 0.032, 1]);
+     });
+   }
+   if (!lite)
+    k.fine(d => {
+     for (let n = 0; n < 14; n++) d.box([((n + 0.5) * length) / 14, 21.24, 0.27], [0.25, 0.24, 0.32], trim);
+    });
+   if (i !== 1) return;
+   k.add(new ShapeGeometry(triangle), [mid, 21.86, 0.28], stone);
+   for (const s of [-1, 1]) k.bar([mid, 23.85, 0.3], [mid + s * 4.75, 21.84, 0.3], 0.16, trim, 6);
+   if (!lite)
+    k.fine(d => {
+     d.post([mid, 22.61, 0.34], 0.35, 0.57, 1.07, trim, 7);
+     for (const s of [-1, 1]) d.bar([mid + s * 0.47, 22.58, 0.38], [mid + s * 2.31, 22.19, 0.38], 0.11, trim, 5);
+    });
+  });
+
+ // No. 6. The middle three bays stand 15 cm proud of the end bays.
+ front(k, [236.57, -187.74], [252.85, -195.8], length => {
+  const mid = length / 2;
+  k.box([mid, 14.1, 0], [length, 16.2, 0.22], 0xdec194);
+  k.box([mid, 14.1, 0.13], [10.54, 16.2, 0.23], stone);
+  k.box([mid, 8.31, 0.08], [length, 4.62, 0.42], stone);
+  for (const y of [10.69, 14.49, 21.74, 22.15]) k.box([mid, y, 0.14], [length, 0.22, 0.66], trim);
+  // The survey includes the steep lower pitch in the wall mesh.
+  k.box([mid, 24.24, 0.03], [length, 4.06, 0.33], 0x454850);
+  for (const j of [-2, -1, 0, 1, 2]) {
+   const end = Math.abs(j) === 2,
+    x = mid + j * (end ? 3.57 : 3.15),
+    z = end ? 0.15 : 0.28;
+   k.box([x, 8.25, 0.31], [end ? 2.03 : 1.55, 3.99, 0.11], end ? oak : 0x827b70);
+   sash(x, end ? 12.81 : 12.42, 1.44, end ? 2.1 : 2.98, z);
+   sash(x, end ? 16.65 : 16.32, 1.39, end ? 2.27 : 2.91, z);
+   sash(x, 20.05, 1.34, 2.04, z);
+   k.box([x, 23.62, 0.21], [2.08, 2.86, 0.51], stone);
+   k.add(crown, [x, 25, 0.49], trim);
+   sash(x, 23.58, 1.26, 1.96, 0.48);
+   if (!lite)
+    k.fine(d => {
+     d.box([x, 25, 0.38], [2.38, 0.15, 0.38], trim);
+     for (const s of [-1, 1]) {
+      d.box([x + s * 0.99, 21.37, 0.33], [0.32, 0.61, 0.47], trim);
+      d.box([x + s * 0.98, 21.54, 0.41], [0.46, 0.17, 0.46], stone);
+     }
+     for (const y of end ? [15.88, 19.33] : [19.33]) {
+      d.box([x, y, z + 0.21], [1.55, 0.05, 0.05], iron);
+      for (let n = -4; n <= 4; n++) d.add(flat, [x + n * 0.18, y - 0.21, z + 0.21], iron, 'solid', [0.04, 0.46, 1]);
+     }
+    });
+  }
+  if (!lite)
+   k.fine(d => {
+    for (let n = 0; n < 8; n++) d.box([mid, 7.18 + 0.43 * n, 0.29], [length, 0.062, 0.04], shadow);
+   });
+  for (const [y, half] of [
+   [10.69, 5.35],
+   [14.49, 4.59]
+  ]) {
+   k.box([mid, y, 0.78], [2 * half, 0.27, 1.4], shadow);
+   for (const dy of [0.26, 1.08]) k.box([mid, y + dy, 1.4], [2 * half, 0.06, 0.065], iron);
+   for (const s of [-1, 1]) k.box([mid + s * half, y + 1.08, 0.82], [0.065, 0.06, 1.23], iron);
+   for (const j of [-1.5, -0.5, 0.5, 1.5]) {
+    const x = mid + j * 3.03;
+    k.bar([x, y - 1.17, 0.24], [x, y - 0.24, 1.18], 0.25, stone, 5);
+    if (!lite)
+     k.fine(d => {
+      d.box([x, y - 0.37, 0.72], [0.61, 0.4, 1.12], trim);
+      d.bar([x - 0.35, y - 0.51, 1.04], [x + 0.35, y - 0.51, 1.04], 0.27, stone, 9);
+     });
+   }
+   if (!lite)
+    k.fine(d => {
+     for (let n = -24; n <= 24; n++) {
+      const x = mid + (n * half) / 24;
+      d.add(flat, [x, y + 0.61, 1.41], iron, 'solid', [0.044, 0.96, 1]);
+      if (n % 3 === 0) d.box([x, y + 0.62, 1.39], [0.055, 0.98, 0.07], iron);
+     }
+     for (const s of [-1, 1])
+      for (let n = 0; n < 6; n++) d.box([mid + s * half, y + 0.6, 0.32 + n * 0.18], [0.045, 0.98, 0.045], iron);
+    });
+  }
+ });
+}
+
+export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};

@@ -128,6 +128,8 @@ export function loadBuildings(
     end = range.firstVertex + range.vertexCount;
    base?.fill(building.bounds[1], range.firstVertex, end);
    seed.fill(ramparts.has(building.id) ? -1 : seedFor(building.id), range.firstVertex, end);
+   // Faubourg de l’Hôpital 6. Continue the dark mansard finish above the street dormers.
+   if (roof && building.id.startsWith('ID_F70CF01C')) seed.fill(-7, range.firstVertex, end);
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
