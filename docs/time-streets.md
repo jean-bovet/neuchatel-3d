@@ -278,6 +278,11 @@ plan. Across the three passes 31 ways are dated, 1 / 119 m by 1885,
 3 / 304 m by 1905, 8 / 801 m by 1935 and 31 / 2,211 m by 1946.
 Nothing changes in 1850 or today.
 
+These counts were taken before the plans of 1769, 1861 and 1869–72
+were added. Ruelle Bellevaux (994066563), undated here, now opens with
+the [first frame](history-1769.md), which leaves 365 in the old town
+and 753 distinct ways.
+
 ### Sources and how to repeat
 
 [Sheet 309, first edition of 1885](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=ch.swisstopo.hiks-siegfried&STYLES=&SRS=EPSG:2056&BBOX=2560200,1204100,2563000,1205500&WIDTH=5600&HEIGHT=2800&FORMAT=image/png&TIME=1885)
@@ -369,8 +374,7 @@ ones. They do not show that a street was absent.
 - **Hidden.** Sentier du Donjon (43138813, 114540669) under the trees
   of the castle hill, Passage Marval, Ruelle Breton and 1434667365
   in roof shadow or under cover, Rue de l'Église (32764520) in the
-  shadow between two roofs, the western third of Ruelle Bellevaux
-  (994066563). A cadastral plan would settle these.
+  shadow between two roofs. A cadastral plan would settle these.
 - **Only part matches.** The back lane of Comba-Borel (217795854)
   shows its north–south leg only. At Escalier des Bercles (539736729)
   a path and a garden wall cannot be told apart.
