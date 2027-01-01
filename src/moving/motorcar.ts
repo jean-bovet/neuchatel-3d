@@ -4,6 +4,9 @@ import {type Kit, glass} from '../places/shared/kit';
 // Horizontal sections from sill to roof, with clipped corners for the lights.
 type Section = [number, number, number, number, number];
 function shell(k: Kit, rings: Section[], paint: number) {
+ k.add(carShell(rings), [0, 0, 0], paint);
+}
+export function carShell(rings: Section[]) {
  const vertices: number[] = [];
  for (const [y, a, b, w, c] of rings) {
   vertices.push(
@@ -47,7 +50,7 @@ function shell(k: Kit, rings: Section[], paint: number) {
  geo.setIndex(indices);
  const flat = geo.toNonIndexed();
  flat.computeVertexNormals();
- k.add(flat, [0, 0, 0], paint);
+ return flat;
 }
 
 export function motorcar(k: Kit, paint: number, style: number, parked = false) {

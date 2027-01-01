@@ -1,6 +1,8 @@
 import {t} from './locale';
 
 export const touch = matchMedia('(pointer: coarse)').matches;
+export const busCredit = t('Bus timetable processed by Neuchâtel 3D');
+export const timetableSource = 'https://opentransportdata.swiss';
 export const feedbackIcon =
  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H12l-5 4v-4H4.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M7.5 9.5h9m-9 3.5h5.5"/></svg>';
 // The controls around the city. Everything else finds them by id.
@@ -53,7 +55,7 @@ export function buildPage() {
   .querySelector('.credits')!
   .insertAdjacentHTML(
    'beforeend',
-   `<span class="project-links"><a href="/credits.html" aria-haspopup="dialog">${t('Data credits')}</a> · <a href="/whats-new.html" aria-haspopup="dialog">${t('What’s new')}</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">${t('Source code')}</a></span>`
+   `<span class="bus-credit">${busCredit} <a href="${timetableSource}" target="_blank" rel="noopener">opentransportdata.swiss</a></span><span class="project-links"><a href="/credits.html" aria-haspopup="dialog">${t('Data credits')}</a> · <a href="/whats-new.html" aria-haspopup="dialog">${t('What’s new')}</a> · <a href="https://github.com/jean-bovet/neuchatel-3d" target="_blank" rel="noopener">${t('Source code')}</a></span>`
   );
  pageDialog('credits', '/credits.html', t('Data & credits'), t('Close credits'), t('City data, sources and licenses'));
  pageDialog('news', '/whats-new.html', t('What’s new'), t('Close'), t('Improvements to the city by date'));
