@@ -9,6 +9,96 @@ also flood modern grades, crossings and regional terrain outside the study
 area. Here the banks emerge locally through the fixed plane. This represents
 the change in dry area and cannot give a historical water elevation.
 
+## Checking the sequence
+
+Review of 1 January 2027. **Documented** means a source records the event
+or a dated view shows the feature. **Bounded** means observations constrain
+the change to an interval. **Estimated** means the model supplies the timing
+or shape. A documented event does not establish a surveyed edge.
+
+### Fill phases
+
+J. Amossé et al., [Mille ans d'extension urbaine à Neuchâtel : évolution des paysages et des sols](https://doi.org/10.5169/seals-515562),
+*Bulletin de la Société neuchâteloise des sciences naturelles* 134 (2014),
+45–66, especially table 1 (p. 54) and pp. 50–53, 56–57.
+[Université de Neuchâtel, Libra 20.500.14713/64268](https://libra.unine.ch/handle/20.500.14713/64268),
+PDF dated 3 October 2021. [ETH Zürich, E-Periodica bsn-002:2014:134::129](https://www.e-periodica.ch/digbib/view?pid=bsn-002:2014:134::129)
+marks it “In Copyright”. The PDF states “Das Veröffentlichen von Bildern in Print- und Online-Publikationen ist nur mit vorheriger Genehmigung der Rechteinhaber erlaubt.”
+Only historical facts are used. No lines were taken from figure 4 (Services industriels, 2002).
+
+| Period | Place and extent | Comparison |
+| --- | --- | --- |
+| Through 1821, start unspecified in table 1 | About 35 ha along the banks including Jardin Anglais, with Seyon and Areuse alluvium. The text describes almost 150 m of advance near the Seyon delta after the 1450 fire and later deposits east of the mouth. | The overview reaches back to the 14th century. Most of this ground predates the slider. The total cannot locate the Bassin or date the end of work at Crêt. |
+| 1875–81 | About 31 ha at Beaux-Arts, roughly 218,000 m³ from Crêt-Taconnet. | The article dates quarrying to 1876–80. INSA gives 1876–82 for filling. These overlap but differ by a year at each end. Keep INSA's local interval. |
+| 1915–50 | About 5 ha at unspecified sites, mixed material. | Overlaps the navigation works. No allocation to Pierre-à-Mazel or evidence that the whole 1946 line existed in 1923. |
+| May 1960–May 1970 | 14.6 ha at Jeunes Rives, including motorway spoil and other debris. | Supports the City's decade for this area. The modern outline and all harbour fittings cannot be dated by that total. |
+
+### Model stages
+
+| Years | Evidence and decision |
+| --- | --- |
+| 1776 | **Estimated.** Colin fragments constrain the walk and crossing. The aggregate early fill gives no continuous edge or earlier mouth. |
+| 1787, 1802, 1820, 1830 | **Bounded.** Keep INSA's successive promenade extensions. The article itself gives around 1770 (p. 52) and 1813 (p. 56) for the promenade's origins. Its 1821 cutoff need not date the finished walk. |
+| 1820–27 | **Documented** open Bassin in NE-12, bathing mole in 1824–25 and closure in 1827 from the [early chronology](history-1776-shore.md). **Estimated** spur, width and 1826 start of the animation. |
+| 1830–31 | **Estimated.** NE-224 shows ice beside a planted bank with a long low projection. Isenring shows a projecting landing, trees and an open river at a bridge. Neither resolves the 54 m recess, construction material or exact outlet. Keep the two projections provisionally. |
+| 1838–40, 1843, 1844–47, 1848–53 | **Documented** Ostervald quay, diversion, west mole casing and former mouth works respectively. **Estimated** progress across the bay. NE-34 shows the new outfall. NE-35 and 36 show the inland approach in variants of one composition. None fixes the old channel below Pont-Neuf. |
+| 1850, 1854–59, 1860, 1864–67 | **Bounded.** Keep the existing survey interpretation, three quay walls and later western extension. Jacottet and Bruder show a basin close to the frontage with a prominent clump of trees by the landing. They support the old basin through about 1870–75. They cannot date individual walls or the 1859 tileworks piers. |
+| 1876–82 including 1877–79 and 1880 | **Documented** exposure and concurrent filling. Keep the City's November 1877–July 1878 drying of the northern basin separate from the lake-wide drop. **Estimated** wet remainder in 1880 and garden limit in 1882. No new view catches the transition. |
+| 1885, 1886–90, 1894–96 | **Bounded.** The 1885 beach precedes relocation. Keep the 1889–90 foundations. Evole views show a narrow mole, rough bank and long revetment below the town. The later quay views show a raised walk above exposed beach, a wall and steps at the port, and an eastern wall. They corroborate built edges after lowering without measuring the shift or resolving both outer tips. |
+| 1901, 1905, 1909, 1918, 1921–23 | **Bounded** by the sheets and town plan below. The earlier pictures do not show the gasworks cut reliably. **Estimated** excavation, road apron and exact transfer to the later basin. |
+| 1924–60 | **Documented** 1946 aerial edge. **Estimated** unchanged years either side, especially given the unlocated 1915–50 deposits. |
+| 1960–70, including 1969 | **Documented** main fill and 1970 Maladière closure. **Estimated** uniform rates, one-year final closure, pontoons and completion everywhere by 1970. |
+
+**Two date questions.** The alternative ISOS dates supplied for comparison
+are recorded here as questions only. The Office fédéral de la culture's
+[Neuchâtel, ISOS 2700](https://api.isos.bak.admin.ch/ob/2700/doc/ISOS_2700.pdf)
+(second version, June 2008) has no file-specific reuse licence stated in the
+PDF. It was excluded as a reconstruction source.
+
+- **Seyon.** The reported 1839–44 span could cover the works. Both the
+  [City guide](history-seyon.md) and Amossé et al. (p. 51) date the diversion itself
+  to 1843. Keep the annual switch then. The circa 1845 prints are consistent
+  with this choice. A dated engineering plan of the old bed would help at Pury.
+- **Jeunes Rives.** The reported start in 1960 agrees, but “mostly 1978–86”
+  conflicts with the article and [City chronology](#what-happens-between-surveys)
+  if the same area is meant. No evidence here separates later extensions from
+  landscaping. Retain 1960–70 for the documented 14.6 ha and flag the wider
+  extrapolation. Compare dated aerials around 1970, 1978 and 1986 before
+  revising it.
+
+### Prints and photographs
+
+Permanent Commons revisions below. The last date is the upload of the
+displayed file version. Original publication dates are unconfirmed.
+No scan, tracing or photographic texture is distributed. Positions in
+perspective views were compared only by feature order.
+
+Swiss National Library, **“Public domain”** on each linked file page.
+Numbers NE-… expand to GS-GRAF-ANSI-NE-….
+
+| Identifier and title | Scene and catalogue date | Upload |
+| --- | --- | --- |
+| [NE-12, Vue du quai du bassin](https://commons.wikimedia.org/wiki/Special:PermanentLink/981739096) | About 1820, catalogued 1820 | 2018-08-31 |
+| [NE-224, Port de Neuchatel en janvier 1830](https://commons.wikimedia.org/wiki/Special:PermanentLink/1107479271) | January 1830 on sheet, catalogued 1830–c. 1850 with “Lac” in transcription | 2020-07-25 |
+| Isenring, GS-GUGE-ISENRING-A-6, [Neuchâtel, von Nordosten, mit Randvignetten](https://commons.wikimedia.org/wiki/Special:PermanentLink/1107525036) and [img02, town hall detail](https://commons.wikimedia.org/wiki/Special:PermanentLink/1101398487) | 1831, only the full sheet informs the shore | 2015-02-28 and 2015-04-21 |
+| Neuchatel. La trouée du Seyon, [NE-34](https://commons.wikimedia.org/wiki/Special:PermanentLink/1107479667), [NE-35](https://commons.wikimedia.org/wiki/Special:PermanentLink/982455835), [NE-36](https://commons.wikimedia.org/wiki/Special:PermanentLink/1107479672) | All circa 1845 | 2023-04-14 |
+| Jacottet, [NE-217, Neuchâtel](https://commons.wikimedia.org/wiki/Special:PermanentLink/1107479196) | Undated scene, catalogued 1861–c. 1880, range straddles lowering | 2020-03-24 |
+
+Archives de l'État de Neuchâtel, Fonds Photographies, **[“Creative Commons
+Attribution-Share Alike 2.0 France”](https://creativecommons.org/licenses/by-sa/2.0/fr/)**
+on each linked file page. Panorama means *Panorama photographique de la ville
+de Neuchâtel*, from the Evole mole. Six files were found. The numbering skips
+3 and the castle-front compositions (G and I) overlap closely.
+
+| Identifier, title and photographer | View | Upload |
+| --- | --- | --- |
+| [45PHO-4.3, Le port de Neuchâtel vers 1870-1875](https://commons.wikimedia.org/wiki/Special:PermanentLink/1249725106), Bruder Frères | c. 1870–75 | 2021-04-26 |
+| Panorama [45PHO-5.7C](https://commons.wikimedia.org/wiki/Special:PermanentLink/948817645) and [45PHO-5.7D, 2ème vue](https://commons.wikimedia.org/wiki/Special:PermanentLink/1187837659), unknown | c. 1894 | 2021-06-23 |
+| Panorama [45PHO-5.7F, 4ème vue](https://commons.wikimedia.org/wiki/Special:PermanentLink/1175331941), [45PHO-5.7G, 5ème vue](https://commons.wikimedia.org/wiki/Special:PermanentLink/1115854469), [45PHO-5.7H, 6éme vue](https://commons.wikimedia.org/wiki/Special:PermanentLink/709547013), [45PHO-5.7I, 7ème vue](https://commons.wikimedia.org/wiki/Special:PermanentLink/709547035), Attinger | c. 1894 | 2021-06-23 |
+| [45PHO-4.13, Le port de Neuchâtel en 1895-1896](https://commons.wikimedia.org/wiki/Special:PermanentLink/1328443158), Victor Attinger | 1895–96 | 2021-06-28 |
+| [45PHO-3.26, Quai Ostervald](https://commons.wikimedia.org/wiki/Special:PermanentLink/1328348152), [45PHO-3.27, Autre vue du quai Ostervald](https://commons.wikimedia.org/wiki/Special:PermanentLink/808764545), [45PHO-3.28, 2ème vue du quai Ostervald](https://commons.wikimedia.org/wiki/Special:PermanentLink/767107638), Office de photographie V. Attinger | c. 1895–96 | 2021-06-28 |
+| [45PHO-5.9, Quai Léopold-Robert](https://commons.wikimedia.org/wiki/Special:PermanentLink/1169536263), Victor Attinger | c. 1895–96 | 2021-06-28 |
+
 ## Before the aerial photograph
 
 Historical evidence consulted 29 December 2026. The two early map details below

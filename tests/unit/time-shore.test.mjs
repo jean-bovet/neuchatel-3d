@@ -86,6 +86,20 @@ test('the walk grows from DuPeyrou and the bathing mole precedes closure of the 
  }
 });
 
+test('the Bassin closes separately from the port and the relocated port stays open', () => {
+ const {formed} = coastline(g.water);
+ // Interior model probes, not coordinates measured on prints or photographs.
+ const dry = (year, u, v) => formed(...port([u, v])) <= year;
+ for (const year of [1820, 1830, 1875, 1895]) {
+  assert.equal(dry(year, 43, 90), year !== 1820, 'Bassin ' + year);
+  assert.equal(dry(year, 220, 70), year === 1895, 'old port head ' + year);
+  assert.equal(dry(year, 220, 160), false, 'open water ' + year);
+ }
+ for (const year of [1830, 1875]) {
+  assert.ok(dry(year, 143, 150) && dry(year, 310, 150), 'flanking banks ' + year);
+ }
+});
+
 test('the western recess, Crêt garden, playing field and navigation shed form in order', () => {
  const {formed, old} = coastline(g.water);
  assert.equal(formed(...port([143, 150])), 1700);
