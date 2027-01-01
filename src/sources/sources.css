@@ -50,7 +50,7 @@ tbody td:nth-child(3){width:30%;color:#d5e0dc}
  tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:9px 0}
  tbody :is(th,td){display:block;padding:0;width:auto!important}
  tbody td:nth-child(n+3){grid-column:1/-1;font-size:14px}
- #aerials .view{height:min(78dvh,66.7vw + 110px)}
+ #aerials .view{height:min(78dvh,66.7vw + 90px)}
  #ages .view{height:min(74dvh,640px)}
 }
 @media(max-width:360px){
