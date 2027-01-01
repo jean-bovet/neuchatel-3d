@@ -308,6 +308,12 @@ export function loadBuildings(
     for (let i = range.firstVertex; i < end; i++) if (position.getY(i) > 40) position.setY(i, 35.75);
    }
    if (!roof && building.id.startsWith('ID_1FE475')) seed.fill(-3, range.firstVertex, end);
+   // Rue du Château 12. Replace just the two illustrative dormers on the
+   // street and stair slopes. The other wings share this survey ID.
+   if (roof && building.id.startsWith('ID_1E977585')) {
+    const house = district.houses.find(h => h.id === building.id);
+    if (house) house.dormers = house.dormers.filter(([x, , , , nz]) => x < -106 || nz < 0);
+   }
    // Rue du Musée 1: the survey of 2023 still has the hipped roof. A glazed
    // floor stands there now, drawn in bellevue-place.ts on a flat terrace.
    if (building.id.startsWith('ID_80CD4140')) {
