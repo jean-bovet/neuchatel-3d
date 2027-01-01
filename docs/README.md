@@ -24,4 +24,5 @@ Keep these up to date. They describe how things work now.
 - [Combined phone experiments](notes/phone-integration.md), [phone detail workers](notes/phone-detail.md) and [phone skies](notes/phone-skies.md): optional builds, off by default
 - [Harbour detail on pause](notes/harbour-settling.md): an optional build, off by default
 - [Repeat journeys](notes/landmark-journey.md): the navigation benchmark and its baseline
+- [Landmark performance report](notes/landmark-report.md): what a batch of landmarks costs, and what could make them cheaper
 - [First view and sky memory](notes/startup-60.md) and [terrain startup](notes/terrain-startup.md): startup measurements
