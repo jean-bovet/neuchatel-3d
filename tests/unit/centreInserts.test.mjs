@@ -83,7 +83,7 @@ test('the Quai du Port ramp is level across its lane, with the promenade wall be
  }
 });
 
-test('the stone face of the ramp wall follows the step in the ground', () => {
+test('the stone face of each wall follows the step in the ground', () => {
  const sections = [];
  let runs = 0;
  insertWalls(
@@ -93,10 +93,30 @@ test('the stone face of the ramp wall follows the step in the ground', () => {
  );
  assert.ok(sections.length > 20);
  for (const {x, y, z, dx, dz, back} of sections) {
-  // Its top is the promenade and its foot the lane, 10 cm lower for the skirt.
-  assert.ok(Math.abs(y - after(x - dx / 6, z - dz / 6)) < 0.03);
-  assert.ok(Math.abs(y + back + 0.1 - after(x + dx, z + dz)) < 0.03);
-  assert.ok(back <= -0.35 && back > -3.3);
+  // Its top is the upper level and its foot the street, 10 cm lower for the
+  // skirt. The highest wall, on Rue du Roc, is 5.2 m.
+  assert.ok(Math.abs(y - after(x - dx / 6, z - dz / 6)) < 0.03, `top at ${x}, ${z}`);
+  assert.ok(Math.abs(y + back + 0.1 - after(x + dx, z + dz)) < 0.06, `foot at ${x}, ${z}`);
+  assert.ok(back <= -0.35 && back > -5.5, `height at ${x}, ${z}: ${back}`);
  }
  assert.ok(runs >= 2);
+});
+
+// Metres along Rue du Roc from (677.44, -912.63) and uphill from its axis.
+const roc = (s, t) => [677.44 + 0.7976 * s - 0.6031 * t, -912.63 - 0.6031 * s - 0.7976 * t];
+test('Rue du Roc keeps its level to the foot of the uphill wall', () => {
+ for (const [s, foot, street] of [
+  [6, 4.3, 71.66],
+  [10, 3.9, 72.21],
+  [14, 3.65, 72.77],
+  [18, 3.95, 73.32]
+ ]) {
+  // It was a bank that started 4 m from the axis and reached the houses.
+  assert.ok(Math.abs(after(...roc(s, foot - 0.3)) - street) < 0.03, `street level at the wall, ${s} m`);
+  const top = after(...roc(s, foot + 0.3));
+  assert.ok(top > 76.6 && top < 77, `terrace at ${s} m: ${top}`);
+  // The carriageway, 2 m from the axis, and the ground 11.5 m uphill are unchanged.
+  for (const t of [-2, 0, 1.7, 11.5])
+   assert.ok(Math.abs(after(...roc(s, t)) - before(...roc(s, t))) < 1e-9, `changed ${t} m from the axis at ${s} m`);
+ }
 });

@@ -6,6 +6,8 @@
 // level found behind the wall before it returns to the ground around it.
 // The same heights answer sampleHeight and the camera ground, so that roads,
 // trees and furniture stand on the insert. See docs/sources.md.
+import {finerGround} from '../data/geography';
+
 type Level = (x: number, z: number) => number;
 type Insert = {
  name: string;
@@ -64,6 +66,33 @@ const inserts: Insert[] = [
   fade: 0.5,
   hold: 1.5,
   far: 5
+ },
+ // Rue du Roc (OSM 151411831), between its fifth and sixth mapped points:
+ // on the uphill side a wall 3.1 to 5 m high holds a terrace at 76.7 to
+ // 76.95 m, 3.65 to 5.15 m from the axis (swissALTI3D 2021 at 0.5 m, read
+ // to about 0.5 m on sections every 2 m). The street keeps its surveyed
+ // level as far as the wall. The wall turns away after 21.5 m.
+ {
+  name: 'Rue du Roc',
+  from: [677.44, -912.63],
+  to: [695.44, -926.24],
+  side: 1,
+  rows: [
+   [0, 70.79, 5.3, 76],
+   [2, 71.09, 5.15, 76.2],
+   [4, 71.36, 4.95, 76.7],
+   [6, 71.66, 4.3, 76.7],
+   [8, 71.96, 4.15, 76.75],
+   [10, 72.21, 3.9, 76.9],
+   [14, 72.77, 3.65, 76.9],
+   [18, 73.32, 3.95, 76.94],
+   [22, 73.89, 3.9, 76.95]
+  ],
+  ends: [1, 2, 21.5, 1.5],
+  open: 2.75,
+  fade: 1,
+  hold: 4,
+  far: 6
  }
 ];
 
@@ -122,7 +151,8 @@ function prepare(i: Insert) {
   if (!weight || t <= least || t >= reach) return h;
   const [, street, foot, terrace] = row(s),
    behind = t - foot,
-   low = h + weight * unit((t - least) / i.fade) * (street - h);
+   // Without a level for the street, the ground below the wall stays as it is.
+   low = Number.isNaN(street) ? h : h + weight * unit((t - least) / i.fade) * (street - h);
   if (behind <= 0) return low;
   const [x1, z1] = point(s, foot + i.far),
    high = h + weight * unit((i.far - behind) / (i.far - i.hold)) * ((terrace ?? level(x1, z1)) - h);
@@ -148,6 +178,8 @@ const prepared = inserts.map(prepare);
 export function insertAt(x: number, z: number) {
  for (const i of prepared) if (i.has(x, z)) return i;
 }
+// From here on sampleHeight answers with the inserts.
+finerGround(insertAt);
 
 /** The ground of an insert at a point, from the level the 4 m ground gives. */
 export const insertHeight = (x: number, z: number, level: Level) => insertAt(x, z)?.height(x, z, level);

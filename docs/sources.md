@@ -3252,6 +3252,17 @@ road drawn on it (4.65 m to 1.85 m), up to 0.34 m above the survey near
 (322, −51). The author's own photographs show a metal railing on the wall,
 which is not drawn, and no detail of its face.
 
+Rue du Roc (OSM 151411831, between its fifth and sixth points), same tile
+series ([2561-1205](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1205/swissalti3d_2021_2561-1205_0.5_2056_5728.tif)),
+sections every 2 m: on the uphill side a wall 3.1 to 5.2 m high holds a
+level terrace at 76.7 to 76.95 m. Its foot is 5.15 m from the axis at the
+lower end and 3.65 to 3.95 m over the upper 12 m, read to about 0.5 m. The
+street keeps its surveyed level (70.8 to 73.9 m on the axis) as far as the
+wall, and the wall ends after 21.5 m, where the survey shows it turning
+away. The note of 31 December gave 2.0 to 2.6 m for the height: that was
+the rise over the first metre. No photograph of the author covers it; the
+face, its height and both ends remain to be confirmed on site (#213).
+
 ### Bercles and the streets above the old town
 
 Heights along Rue and Escalier des Bercles, Râteau, Neubourg and Fausses-Brayes
