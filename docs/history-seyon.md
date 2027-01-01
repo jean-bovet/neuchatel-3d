@@ -5,6 +5,13 @@ For the earlier reach and the inferred predecessor of Pont-Neuf, see [streets an
 The [City's Galeries de l’histoire guide, pp. 7 and 10–11](https://www.neuchatelville.ch/fileadmin/sites/ne_ville/images/archives/user_upload/Galeries_CarnetEnseignant.pdf#page=7)
 dates the diversion to 1843 and places Rue de l’Écluse and Rue du Seyon on the former bed.
 Use 1843 as the first diverted annual view. Remove the crossings with the river.
+Amossé et al. (2014), p. 51, also give 1843. The [shore evidence](time-shore.md#checking-the-sequence)
+distinguishes that event from a wider works interval. Isenring's 1831 bridge vignette
+supports an open channel. The prints around 1845 show the cut and portal,
+including a walled discharge into the lake in NE-34. That is a separate site.
+Neither view locates the former mouth below Pont-Neuf. The diversion works
+themselves are outside this reconstruction.
+
 The [SHAN catalogue entry for F.-W. Moritz's Le pont-neuf](https://imagesdupatrimoine.ch/notices/le-seyon-au-coeur-de-la-ville/)
 identifies three successive crossings looking upstream and dates the street works to 1844–65.
 Keep the street layer's 1850 proxy for Rue du Seyon. The intervening dry ground represents

@@ -133,10 +133,40 @@ test('the estate precedes the hall, tank pairs give way to singles and the schoo
  const counts = [1816, 1817, 1850, 1859, 1905, 1914, 1918, 1928, 1930, 1946, 1967, 2010, 2023];
  assert.deepEqual(
   counts.map(y => active(y).length),
-  [0, 2, 3, 4, 9, 9, 9, 9, 6, 7, 1, 0, 0]
+  [0, 2, 3, 4, 13, 13, 13, 15, 12, 12, 1, 0, 0]
  );
  assert.deepEqual(active(1850), [height(470, -48), height(923, -525), height(937, -514)].map(Math.fround));
- assert.deepEqual(active(2009), [Math.fround(height(1363, -851))]);
+ assert.deepEqual(active(2009), [Math.fround(height(1385, -834))]);
+ // The brickworks stand from the 1885 map to the cutoff after the 1946 orthophoto. Kiln and chimney share a pivot.
+ const works = [
+  [1421, -682],
+  [1425, -707],
+  [1427, -716],
+  [1429, -725]
+ ].map(p => Math.fround(height(...p)));
+ for (const [year, present] of [
+  [1884, false],
+  [1885, true],
+  [1925, true],
+  [1946, true],
+  [1947, false]
+ ])
+  assert.equal(
+   works.every(p => active(year).includes(p)),
+   present,
+   year
+  );
+ // The view of 29 July 1925 shows two holders, the tall hall, both long ranges and the retort house.
+ const gasworks = [
+  [1202, -663],
+  [1256, -725],
+  [1258, -671],
+  [1218, -687],
+  [1227, -719],
+  [1237, -700]
+ ].map(p => Math.fround(height(...p)));
+ assert.ok(gasworks.every(p => active(1925).includes(p)));
+ assert.equal(active(1919).filter(p => gasworks.includes(p)).length, 4);
  for (const roof of [false, true]) {
   assert.equal(lost(height, () => 1946, roof).attributes.position.count, 0);
  }
@@ -169,7 +199,16 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
   [470, -48, 1842, 1890, 3],
   [500, -53, 1890, 1956, 2],
   [1256, -725, 1918, 1967, 2],
-  [1227, -719, 1935, 1967, 2]
+  [1227, -719, 1925, 1967, 2],
+  [1202, -663, 1901, 1967, 2],
+  [1258, -671, 1901, 1967, 2],
+  [1218, -687, 1918, 1967, 2],
+  [1237, -700, 1925, 1967, 2],
+  [1421, -682, 1885, 1947, 2],
+  [1427, -716, 1885, 1947, 2],
+  [1425, -707, 1885, 1947, 2],
+  [1429, -725, 1885, 1947, 2],
+  [1385, -834, 1914, 2010, 3]
  ]) {
   const pivot = Math.fround(height(x, z));
   const start = first - 1;
@@ -209,7 +248,32 @@ test('surveyed buildings name a finish by name first, then by the rule of the ol
  for (const [id, named] of Object.entries(surveyFinishes)) {
   assert.equal(buildings.filter(b => b.id.startsWith('ID_' + id)).length, 1, id);
   assert.equal(named.length, 2, id);
+  // A finish that changes lists a finish, then years in order, each with its finish.
+  for (const dated of named) {
+   if (typeof dated === 'string') continue;
+   assert.equal(dated.length % 2, 1, id);
+   const years = dated.filter((_, i) => i % 2);
+   assert.deepEqual(
+    years,
+    [...years].sort((a, b) => a - b),
+    id
+   );
+   for (const year of years) assert.ok(year > 1776 && year <= 2023, id);
+  }
  }
+ // The shader holds four finishes that change. Raise blockEra in finishes.ts and blocks.ts for more.
+ assert.ok(
+  Object.values(surveyFinishes)
+   .flat()
+   .filter(dated => typeof dated !== 'string').length <= 4
+ );
+ const {finishIn} = await import('../../src/history/blocks/surveyFinishes.ts');
+ assert.equal(finishIn('tile', 1800), 'tile');
+ const changing = ['plaster', 1905, 'plain', 1985, 'plaster'];
+ assert.deepEqual(
+  [1776, 1904.9, 1905, 1984, 1985, 2023].map(year => finishIn(changing, year)),
+  ['plaster', 'plaster', 'plain', 'plain', 'plaster', 'plaster']
+ );
  const house = [-12, 3, -127, -2, 24, -109],
   tile = [49, 31, 21],
   slate = [32, 35, 37],

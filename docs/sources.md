@@ -11,6 +11,43 @@ The [Jardin anglais and Boine layouts](notes/playgrounds.md) use the existing SW
 The History panel combines [dates for surviving buildings](time-blocks.md), [the changing waterfront](time-shore.md) and [roads, rail and vegetation](time-streets.md). From 1850 to 1946 the port and nearby districts follow historical accounts, with local estimates of the land exposed during the first correction of the Jura waters. The lake plane stays at 429 m LN02. The 1946 and 2023 aerials anchor the later reconstruction. Intermediate frames illustrate change between observations. The historical year is independent of the date used for sunlight.
 
 The [Ostervald and Dufour details](time-shore.md#two-map-readings) guide the earlier port. The [Siegfried sheets](time-streets.md) indicate when street corridors are visible. The [1905 town plan](time-blocks.md) supplies evidence of built-up blocks. Open **Historical sources → Maps** to inspect each image with or without the digitized lines. Registration and map scale limit the accuracy of individual features.
+
+### Further historical sources
+
+**Historical sources → Maps → Further sources** links to the collections and study below. Checked 1 January 2027. We use observations and links only. No scans or figures are served. The dates below describe photographs or prints, not upload dates. A print may depict an earlier scene. The study date is its publication year.
+
+| Source and terms read | Wording on the record | Facts and links | If showing a thumbnail later |
+| --- | --- | --- | --- |
+| Walter Mittelholzer, [ETH-Bibliothek Zürich, Bildarchiv](https://www.e-pics.ethz.ch/de/ba_nutzungsbedingungen/) · “Die Bilder sind gemeinfrei.” | “Public Domain Mark 1.0” on each linked aerial | Yes to both | [Public domain mark](https://creativecommons.org/publicdomain/mark/1.0/), not a licence. Reuse where public domain. Include photographer, identifier and requested credit “ETH-Bibliothek Zürich, Bildarchiv”. |
+| [Swiss National Library](https://www.nb.admin.ch/en/digitised-image-documents) · “freely usable images (public domain works)” | “This work is in the public domain” on each linked print | Yes to both | Reuse where public domain. Credit artist, library and shelfmark. |
+| [Archives de l’État de Neuchâtel](https://www.ne.ch/themes/culture-et-patrimoine/archives-historiques/consultations-et-utilisation-des-archives) · 45PHO sample | “Creative Commons Attribution-Share Alike 2.0 France” | Yes to both | [CC BY-SA 2.0 FR](https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en) permits copies, including commercial use. Credit author, title, archive and source, link the licence, note edits and share adaptations under the same licence. See qualification below. |
+| Same archive · 63PHO sample | “This work is in the public domain” | Yes to both | Reuse where public domain. Credit photographer and archive. See qualification below. |
+| [Bulletin](https://www.e-periodica.ch/journals/bsn-002) · [E-Periodica terms](https://www.e-periodica.ch/terms?lang=en) | “In Copyright” · “only permitted with the prior consent of the rights holders” | Cite facts and link to the article | Obtain permission first, even for small figures. |
+
+The [Archives’ reading-room rules](https://www.ne.ch/sites/default/files/2025-11/OAEN_Dispositions.pdf#page=2) say “L'utilisation commerciale des reproductions de documents nécessite une autorisation écrite préalable de l'office des archives.” This is narrower than the Commons file notices. Clarify scope before commercial reproduction. The rules also request a source citation and a copy of publications.
+
+**ETH aerials.** Each identifier links to its Commons file record. The ETH catalogue was unavailable for a cross-check of [000784](https://doi.org/10.3932/ethz-a-000341527) and [0682](https://doi.org/10.3932/ethz-a-000490738). The latter is titled *Neuenburg, Fabrik* on Commons and *Neuenburg, Port de la Maladière mit städtischem Gaswerk* in the DOI metadata. No file-level rights confirmed for LBS_MH03-0679 or LBS_MH03-0681. Both are excluded.
+
+- 1919 · LBS_MH01 · Neuchâtel aus 800 m [000784](https://commons.wikimedia.org/?curid=54122152), aus 1000 m [000785](https://commons.wikimedia.org/?curid=54122092), Hafen v. W. aus 800 m [000786](https://commons.wikimedia.org/?curid=54122102), aus 700 m [000787](https://commons.wikimedia.org/?curid=54122120).
+- 29 July 1925 · LBS_MH03 · Neuenburg, Reutter Fils, Poutrelles Charbons [0677](https://commons.wikimedia.org/?curid=56084574), [0678](https://commons.wikimedia.org/?curid=56084580) · Wäscherei/Blanchisserie [0680](https://commons.wikimedia.org/?curid=56084748) · Fabrik [0682](https://commons.wikimedia.org/?curid=56084914), [0683](https://commons.wikimedia.org/?curid=56084950), [0684](https://commons.wikimedia.org/?curid=56085037), [0686](https://commons.wikimedia.org/?curid=56084864) · École de Mécanique et d’horlogerie [0685](https://commons.wikimedia.org/?curid=56085076) · Depot der Tramlinie Neuenburg-Boudry [0687](https://commons.wikimedia.org/?curid=56084940).
+
+**Swiss National Library prints.** HelveticArchives says “Permission required: Keine” for the four GS-GRAF-ANSI-NE entries and “Gemeinfrei” for Gugelmann. The latter restricts physical access to archive staff. No conflicting reproduction terms found.
+
+- [GS-GUGE-MORITZ-B-4](https://commons.wikimedia.org/?curid=37702208) · Neuchâtel, von Süden · 1821 · [catalogue](https://www.helveticarchives.ch/detail.aspx?id=480534).
+- [GS-GRAF-ANSI-NE-167](https://commons.wikimedia.org/?curid=130718053) · Port de Neuchatel · c. 1827 · [catalogue](https://www.helveticarchives.ch/detail.aspx?id=1370020).
+- [GS-GRAF-ANSI-NE-164](https://commons.wikimedia.org/?curid=130717976) · Neuchatel Entrée du Port · c. 1830–1850 · [catalogue](https://www.helveticarchives.ch/detail.aspx?id=1369968).
+- [GS-GRAF-ANSI-NE-140](https://commons.wikimedia.org/?curid=130717386) · Neuchatel, Ansichten von Burgen, Schlössern und Ruinen der Schweiz, Kanton Neuenburg (feuille 1) · 1840–1844 · [catalogue](https://www.helveticarchives.ch/detail.aspx?id=1368337).
+- [GS-GRAF-ANSI-NE-168](https://commons.wikimedia.org/?curid=130718089) · Neuchatel, depuis le Tertre · c. 1850–1855 · [catalogue](https://www.helveticarchives.ch/detail.aspx?id=1370046).
+
+**Archives de l’État de Neuchâtel photographs.** The two series have different rights statements in this sample.
+
+- Bruder Frères, [45PHO-4.3](https://commons.wikimedia.org/?curid=104385688) · Le port de Neuchâtel vers 1870-1875.
+- Victor Attinger, [45PHO-4.13](https://commons.wikimedia.org/?curid=107045093) · Le port de Neuchâtel en 1895-1896.
+- Edouard Jungmann, [45PHO-4.14](https://commons.wikimedia.org/?curid=107082164) · Le port de Neuchâtel en 1912 · 13 May.
+- Bruder Frères, [63PHO-5.3](https://commons.wikimedia.org/?curid=106904796) · Le lac de Neuchâtel gelé and [63PHO-5.4A](https://commons.wikimedia.org/?curid=106905387) · Le lac de Neuchâtel gelé-vue 2 du port · January–February 1880.
+
+**Study.** Joël Amossé, Jean-Pierre Jelmini, Elena Havlicek, Edward A. D. Mitchell, Renée-Claire Le Bayon and Jean-Michel Gobat. [Mille ans d’extension urbaine à Neuchâtel : évolution des paysages et des sols](https://doi.org/10.5169/seals-515562). *Bulletin de la Société neuchâteloise des sciences naturelles* 134 (2014), 45–66. [University of Neuchâtel copy](https://libra.unine.ch/handle/123456789/29542), ETH Library Zurich, E-Periodica. The scan’s cover says “nur mit vorheriger Genehmigung der Rechteinhaber” for publishing images.
+
 ### Centre junctions, 29 December 2026
 
 The second paint review uses [SWISSIMAGE](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2561072,1204503,2561100,1204531&WIDTH=280&HEIGHT=280&FORMAT=image/jpeg) (© swisstopo, latest mosaic viewed 29 December 2026, flight dates unknown) and [OpenStreetMap crossing nodes](https://www.openstreetmap.org/node/8899216402) checked that day via overpass.osm.ch (© OpenStreetMap contributors, ODbL). The author's own photographs provided context. In the same local LV95 frame, two yield rows and a dashed yellow lane edge follow the aerial at Balance and Evole. Counts at Evole, Balance and Oriette fit the model widths. Hidden bars, line widths and spacing are estimates.

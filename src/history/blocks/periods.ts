@@ -39,3 +39,9 @@ group(10, 11, '6ADBD1BB');
 group(12, 12, 'DD374D30');
 group(12, 13, 'BDE7CDED');
 group(13, 13, 'AFAFB89B B2F413D3');
+
+// Seen standing in the Mittelholzer aerials of 1919 with a roof that matches
+// the survey. The same bound as the register's first period, from a photograph.
+// Probable identifications, never a construction year. See docs/history-dates.md.
+export const standing1919 = 'ADDAAE15 AD575981 56E466BA';
+group(1, 1, standing1919);

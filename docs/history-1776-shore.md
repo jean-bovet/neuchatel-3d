@@ -39,6 +39,11 @@ locates the early harbour at Rue du Bassin. [INSA's chronology](https://www.mont
 dates western infill for Place d'Armes to 1775. The [historical society](https://imagesdupatrimoine.ch/notices/le-port-de-neuchatel-asseche/)
 dates the Bassin to 1706 and its closure to 1827. Animate the remaining
 inlet from head to lake between the 1826 and 1827 views.
+The [Bassin print around 1820](time-shore.md#prints-and-photographs)
+shows boats at the foot of the quay and water extending between developed
+banks. This supports a navigable inlet before closure. The frozen port in
+NE-224 is a different view and cannot date the last water under the future
+school. Keep the estimated head and width pending a plan showing both basins.
 
 [INSA, p. 177, fig. 52 and text](https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf#page=45)
 shows the beach around 1818 and dates the eastern bathing mole to 1824–25.

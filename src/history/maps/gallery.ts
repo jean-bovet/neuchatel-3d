@@ -47,7 +47,17 @@ const sources = [
   'https://www.neuchatelville.ch/fileadmin/sites/ne_ville/fichiers/Sortir_et_decouvrir/Livre_millenaire_jelmini_-_Complet.pdf',
   'Jean-Pierre Jelmini · Neuchâtel (PDF)'
  ],
- ['https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf', 'Claire Piguet · INSA (PDF)']
+ ['https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf', 'Claire Piguet · INSA (PDF)'],
+ ['https://commons.wikimedia.org/wiki/Category:CH-NB-Neuenburg_(Kanton)', '1820–1861 · Estampes (BN)'],
+ [
+  'https://commons.wikimedia.org/wiki/Category:Media_published_by_Archives_de_l%27Etat_de_Neuch%C3%A2tel',
+  '1867–1930 · Photos (AEN)'
+ ],
+ [
+  'https://commons.wikimedia.org/wiki/Category:ETH-BIB_Mittelholzer-Inland_flights_-_NE',
+  '1919 / 1925 · W. Mittelholzer'
+ ],
+ ['https://libra.unine.ch/handle/123456789/29542', '2014 · Extension urbaine']
 ];
 
 export function mount(host: HTMLElement, lang: Language, signal: AbortSignal) {
