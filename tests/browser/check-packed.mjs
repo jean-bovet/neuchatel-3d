@@ -31,6 +31,7 @@ const loader = await createServer({
 const {preparedPlaces} = await loader.ssrLoadModule('/src/places/index.ts').finally(() => loader.close());
 assert.ok(preparedPlaces.length >= 80, 'A baked place is gone. Lower this number only when that is intended');
 const paths = JSON.parse(readFileSync('src/data/packed.json', 'utf8'));
+const trafficData = ['traffic-network.json', 'transn.json', 'transn-routes.json'];
 const assets = readdirSync('dist/assets');
 const packPath = name => '/assets/' + assets.find(f => stable('assets/' + f) === 'assets/' + name + '.pack');
 const server = await serve();
@@ -199,6 +200,10 @@ try {
   // The worker has its own global scope and may support decoding independently.
   for (const name of paths.filter(s => !s.startsWith('distant-'))) {
    const path = '/data/' + name;
+   if (trafficData.includes(name)) {
+    assert.ok(!requested.has(path) && !requested.has(packPath(name)), 'Live off should defer ' + name);
+    continue;
+   }
    assert.ok(requested.has(pack ? packPath(name) : path), path);
    assert.ok(!requested.has(pack ? path : packPath(name)), path);
   }
@@ -370,6 +375,11 @@ try {
     [optInFrame, paused]
    );
    assert.ok((await lakeTime()) > paused, 'Live activity advances the water');
+   await page.waitForFunction(() => neuchatel.layers.activity.getObjectByName('Scheduled buses'));
+   for (const name of trafficData) {
+    assert.ok(requested.has(packPath(name)), 'Live should load ' + name);
+    assert.ok(!requested.has('/data/' + name), 'unexpected plain fallback for ' + name);
+   }
    await page.waitForFunction(() => neuchatel.layers.activity.getObjectByName('Passenger trains')?.visible);
    // A window left in view behind another one rests the moving city, and
    // carries on when it is the active window again.
@@ -903,6 +913,8 @@ try {
   localStorage.setItem('city-welcome', '1');
  };
  await visitor.addInitScript(asVisitor);
+ // A broken timetable archive should fall back to the paired plain data.
+ await visitor.route('**' + packPath('transn.json'), route => route.fulfill({body: 'invalid gzip'}));
  await visitor.clock.setFixedTime(new Date('2026-12-29T08:30:00Z'));
  await visitor.goto(server.resolvedUrls.local[0]);
  await visitor.waitForFunction(() => window.neuchatel?.ready);
@@ -914,6 +926,14 @@ try {
  assert.ok(await visitor.isChecked('#live-activity'), 'a visitor’s city opens with Live activity on');
  await visitor.waitForFunction(() => neuchatel.layers.activity.getObjectByName('Passenger trains')?.visible);
  await visitor.evaluate(() => neuchatel.goTo('seyon'));
+ await visitor.waitForFunction(() => {
+  const activity = neuchatel.layers.activity;
+  return (
+   activity.getObjectByName('Car paint')?.count &&
+   activity.getObjectByName('Cycles')?.count &&
+   activity.getObjectByName('Scheduled buses')?.children.some(o => (o.isInstancedMesh ? o.count : o.visible))
+  );
+ });
  await visitor.waitForFunction(
   eye =>
    neuchatel.camera.position.distanceTo(neuchatel.camera.position.clone().fromArray(eye)) < 1 &&
@@ -945,6 +965,10 @@ try {
     throw Error('Live toggle hid an actor');
    return {
     time: clock(),
+    traffic: ['Car paint', 'Cycles'].map(name => {
+     const mesh = activity.getObjectByName(name);
+     return Array.from(mesh.instanceMatrix.array.slice(0, mesh.count * 16));
+    }),
     train: train.children[0].position.toArray(),
     boat: Array.from(sails.instanceMatrix.array.slice(12, 15)),
     tram: tram.children[1].position.toArray(),

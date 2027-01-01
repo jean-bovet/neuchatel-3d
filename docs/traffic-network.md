@@ -1,6 +1,6 @@
 # Moving traffic network
 
-This is a static model for ambient traffic. It does not establish legal routes or current conditions. Nothing loads it at startup or starts a simulation. The caller can load it once when Live is requested.
+This is a static model for ambient traffic. It does not establish legal routes or current conditions. The viewer loads it on the first active Live frame.
 
 ```ts
 import {cityJson} from './data/cityData';

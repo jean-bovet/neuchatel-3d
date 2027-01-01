@@ -2,6 +2,14 @@
 
 Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
 
+### Live traffic
+
+The [street network](traffic-network.md) uses OpenStreetMap directions and permissions.
+[Cars and bicycles](road-users.md) represent illustrative traffic near the camera.
+[Bus services](transn.md) use the Swiss timetable and mapped roads. The timetable
+provides stops and times. Street paths, vehicle counts, lane positions, signal
+phases and stops between rounded times are estimates.
+
 ### Playgrounds
 
 The [Jardin anglais and Boine layouts](notes/playgrounds.md) use the existing SWISSIMAGE aerial and swissALTI3D terrain (© swisstopo), with equipment estimated from the author's photographs. The note records the image transform, placement adjustments and limits.
