@@ -14,7 +14,7 @@ The [Ostervald and Dufour details](time-shore.md#two-map-readings) guide the ear
 
 ### Further historical sources
 
-**Historical sources → Maps → Further sources** links to the collections and study below. Checked 1 January 2027. We use observations and links only. No scans or figures are served. The dates below describe photographs or prints, not upload dates. A print may depict an earlier scene. The study date is its publication year.
+The [Historical sources page](https://neuchatel-3d.ch/sources.html), `sources.html`, opens without the 3D city and is shown over it by **History → Historical sources**. Its first section lists each source with its holder and what the model takes from it ([the list](../src/sources/list.ts)). It links to the collections and study below. Checked 1 January 2027. We use observations and links only. No scans or figures are served. The dates below describe photographs or prints, not upload dates. A print may depict an earlier scene. The study date is its publication year.
 
 | Source and terms read | Wording on the record | Facts and links | If showing a thumbnail later |
 | --- | --- | --- | --- |

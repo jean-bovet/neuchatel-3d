@@ -1,6 +1,6 @@
 # Reading the early views
 
-Open Historical sources and select the early views. Choose a name under a drawing to read the evidence and follow its links. On narrow screens scroll down for the companion drawing. Both pairs are independent of the camera and of the continuous timeline, which starts in 1776.
+Open [Historical sources](https://neuchatel-3d.ch/sources.html#before-1776) and go to Before 1776. Choose a name under a drawing to read the evidence and follow its links. On narrow screens scroll down for the companion drawing. Both pairs are independent of the camera and of the continuous timeline, which starts in 1776.
 
 ## Around 1650
 
