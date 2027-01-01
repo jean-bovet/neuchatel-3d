@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import type {Sample, Span} from './timing.ts';
 import {puryPavilion} from '../../buildings/puryPavilion.ts';
 import {type Finish, surface} from './finishes.ts';
-import type {Lifted} from './surveyFinishes.ts';
 import {hallesCorner} from '../streets/crossings.ts';
 
 type Point = [number, number, number];
@@ -36,13 +35,7 @@ const volumes: Volume[] = [
  [1363, -851, 5, 56, 16, 15, 6, 1914, 2010, 'school', 3]
 ];
 
-export function lost(
- height: Sample,
- formed: Sample,
- roof: boolean,
- pavilion?: Span,
- lifted?: Lifted
-): THREE.BufferGeometry {
+export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: Span): THREE.BufferGeometry {
  const positions: number[] = [],
   colors: number[] = [],
   times: number[] = [],
@@ -222,14 +215,6 @@ export function lost(
   puryPavilion((colour, finish, ...points) => {
    emit(points, tint.setHex(colour), pavilion, 0, 3, false, finish);
   });
- }
- // Surveyed buildings that name a finish come last, as the survey gives them.
- if (lifted) {
-  for (const value of lifted.positions) positions.push(value);
-  for (const value of lifted.colors) colors.push(value);
-  for (const value of lifted.times) times.push(value);
-  for (const value of lifted.levels) levels.push(value);
-  if (!roof) for (const value of lifted.facades) facades.push(value);
  }
  const g = new THREE.BufferGeometry();
  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));

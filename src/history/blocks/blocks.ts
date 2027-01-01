@@ -4,7 +4,10 @@ import {cityData, cityJson} from '../../data/cityData';
 import type {Geography} from '../../data/geography';
 import {canopies} from './canopies.ts';
 import {finishFragment, finishVertex, surface} from './finishes.ts';
-import {lifting, surveyFinish} from './surveyFinishes.ts';
+import {surveyFinish} from './surveyFinishes.ts';
+
+// Ramparts, posts, the stadium and the mast: no residential windows, no wall finish.
+const plainWalls = /-posts$|^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/;
 import {lost} from './lost.ts';
 import {port} from './port.ts';
 import {detailOwner, type Sample, timelines} from './timing.ts';
@@ -16,8 +19,8 @@ function animate(
  year: THREE.Uniform<number>,
  windows = false,
  evidence?: THREE.Uniform<boolean>,
- // Named finishes cost a little on every pixel, so only the batch that
- // names some compiles them. The rest of the city keeps the plain program.
+ // Named finishes, with or without the fine grain. See finishes.ts for what
+ // keeps them cheap across the whole survey.
  finishes?: 'full' | 'phone'
 ) {
  material.customProgramCacheKey = () => 'history-blocks-' + material.type + '-' + windows + '-' + finishes;
@@ -25,7 +28,9 @@ function animate(
   shader.uniforms.blockYear = year;
   const grid = 'varying vec3 blockGrid;\n';
   const facade = windows
-   ? 'blockGrid=vec3(dot(position.xz,vec2(normal.z,-normal.x)),position.y-timeline.x,facadeKind);'
+   ? 'blockGrid=vec3(dot(position.xz,vec2(normal.z,-normal.x)),position.y-timeline.x,facadeKind' +
+     (finishes ? '+4.*blockFinish' : '') +
+     ');'
    : '';
   // Descending spans describe lost port wings. Switch from growth to removal at the photograph.
   // The optional fourth component is the retirement year of a predecessor.
@@ -67,12 +72,12 @@ function animate(
    // With finishes the same byte also names the material. See finishes.ts.
    shader.vertexShader =
     'attribute float sourceLevel; uniform bool showEvidence; uniform vec3 keyColors[3];\n' +
-    (finishes ? finishVertex.declare : '') +
+    (finishes ? finishVertex(windows).declare : '') +
     shader.vertexShader.replace(
      '#include <color_vertex>',
      finishes
       ? `#include <color_vertex>
- ${finishVertex.assign}
+ ${finishVertex(windows).assign}
  float level=sourceLevel-4.*blockFinish;
  if(showEvidence && level>.5) vColor.rgb=keyColors[int(level+.5)-1];`
       : '#include <color_vertex>\nif(showEvidence && sourceLevel>0.) vColor.rgb=keyColors[int(sourceLevel)-1];'
@@ -86,7 +91,8 @@ function animate(
      '#include <color_fragment>',
      `
  #include <color_fragment>
- bool church = blockGrid.z > 1.5;
+ float kind = mod(blockGrid.z+.01,4.);
+ bool church = kind > 1.5;
  vec2 uv = blockGrid.xy / (church ? vec2(4.6,9.) : vec2(3.15,3.45));
  vec2 edge = abs(fract(uv)-.5);
  vec2 pixel = max(fwidth(uv),vec2(.002));
@@ -98,11 +104,11 @@ function animate(
   glass *= 1.-smoothstep(.15,.19,arch);
  }
  float band = 1.-smoothstep(.0,.035+pixel.y,.5-edge.y);
- if(blockGrid.z > .5) diffuseColor.rgb *= mix(vec3(.90), mix(vec3(1.-.14*band),vec3(.17,.23,.31),glass), detail);
+ if(kind > .5) diffuseColor.rgb *= mix(vec3(.90), mix(vec3(1.-.14*band),vec3(.17,.23,.31),glass), detail);
  `
     );
   if (evidence && finishes) {
-   const finish = finishFragment(finishes === 'phone');
+   const finish = finishFragment(finishes === 'phone', windows);
    shader.fragmentShader =
     finish.declare +
     shader.fragmentShader.replace('#include <alphamap_fragment>', finish.shade + '\n#include <alphamap_fragment>');
@@ -134,24 +140,23 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
   const roof = key === 'roofs';
   const material = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
   materials.push(material);
-  animate(material, year, !roof, evidence);
-  const finished = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
-  materials.push(finished);
-  animate(finished, year, !roof, evidence, phone ? 'phone' : 'full');
+  animate(material, year, !roof, evidence, phone ? 'phone' : 'full');
   const {positions, colors} = data.meshes[key];
   const survey = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(new Float32Array(buffer, positions.offset, positions.count), 3);
   survey.setAttribute('position', position);
   const tints = new Uint8Array(buffer, colors.offset, colors.count);
-  const lifted = lifting();
   survey.setAttribute('color', new THREE.BufferAttribute(tints, 3, true));
   const timeline = new THREE.BufferAttribute(new Float32Array(positions.count), 3);
   const facade = roof ? null : new Uint8Array(position.count).fill(1);
   const levels = new Uint8Array(position.count);
-  data.buildings.forEach(({meshes, id}, i) => {
+  data.buildings.forEach(({meshes, id, bounds}, i) => {
    const {firstVertex, vertexCount} = meshes[key],
     [pivot, start, end] = spans[i];
-   levels.fill(confidence[i] + 1, firstVertex, firstVertex + vertexCount);
+   // Ramparts, posts and the like keep plain walls. See surveyFinishes.ts.
+   const finish =
+    plainWalls.test(id) && !roof ? 'plain' : surveyFinish(id, roof, bounds, end, tints.subarray(3 * firstVertex));
+   levels.fill(surface(confidence[i] + 1, finish), firstVertex, firstVertex + vertexCount);
    for (let j = firstVertex; j < firstVertex + vertexCount; j++) timeline.setXYZ(j, pivot, start, end);
    if (id === 'ID_') {
     const owners = new Map(data.buildings.map((record, index) => [record.id.slice(3, 11), index]));
@@ -163,24 +168,10 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
     }
    }
    // Leave the ramparts, posts, stadium and mast free of residential windows.
-   if (i === pavilion || id.endsWith('-posts') || /^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/.test(id))
-    facade?.fill(0, firstVertex, firstVertex + vertexCount);
+   if (i === pavilion || plainWalls.test(id)) facade?.fill(0, firstVertex, firstVertex + vertexCount);
    if (id.startsWith('ID_EA00076D')) facade?.fill(2, firstVertex, firstVertex + vertexCount);
-   // A building that names a finish moves to the batch that draws finishes.
-   // Its surveyed copy never appears.
-   const finish = surveyFinish(id, roof);
-   if (finish !== 'plain')
-    for (let j = firstVertex; j < firstVertex + vertexCount; j++) {
-     lifted.positions.push(position.getX(j), position.getY(j), position.getZ(j));
-     lifted.colors.push(tints[3 * j] / 255, tints[3 * j + 1] / 255, tints[3 * j + 2] / 255);
-     lifted.times.push(pivot, start, end, 0);
-     lifted.levels.push(surface(confidence[i] + 1, finish));
-     if (facade) lifted.facades.push(facade[j]);
-     timeline.setXYZ(j, pivot, 9998, 9999);
-    }
   });
-  const named = lost(height, formed, roof, spans[pavilion], lifted);
-  const batches = [survey, port(height, formed, roof), named];
+  const batches = [survey, port(height, formed, roof), lost(height, formed, roof, spans[pavilion])];
   if (roof) batches.push(canopies(data.buildings, spans, position, height));
   if (facade) survey.setAttribute('facadeKind', new THREE.BufferAttribute(facade, 1));
   survey.setAttribute('timeline', timeline);
@@ -192,7 +183,7 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
     geometry.setAttribute('sourceLevel', new THREE.BufferAttribute(sources, 1));
    }
    geometry.computeVertexNormals();
-   const mesh = new THREE.Mesh(geometry, geometry === named ? finished : material);
+   const mesh = new THREE.Mesh(geometry, material);
    mesh.castShadow = !phone;
    mesh.receiveShadow = true;
    mesh.customDepthMaterial = depth;
