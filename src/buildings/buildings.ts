@@ -128,6 +128,12 @@ export function loadBuildings(
     end = range.firstVertex + range.vertexCount;
    base?.fill(building.bounds[1], range.firstVertex, end);
    seed.fill(ramparts.has(building.id) ? -1 : seedFor(building.id), range.firstVertex, end);
+   // Rue des Terreaux 2. Plain stone behind the shops and passage only.
+   if (!roof && building.id.startsWith('ID_2CFCB142')) {
+    const street = (i: number) => position.getX(i) < 178.1 && position.getZ(i) > -211;
+    for (let i = range.firstVertex; i < end; i += 3)
+     if (street(i) && street(i + 1) && street(i + 2)) seed.fill(-3, i, i + 3);
+   }
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
