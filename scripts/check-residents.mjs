@@ -326,20 +326,7 @@ try {
  }
  console.log({pops, stall, tightest, stride30});
  assert(pops === 0 && tightest > 0.939 && stall < 20 && stride30 < 0.08);
- // The cyclists turn round inside their strip. Nobody jumps to the other end.
- const {ride} = await server.ssrLoadModule('/src/moving/promenade.ts');
- let leap = 0,
-  aside = 0;
- for (let n = 1; n < 8000; n++) {
-  const a = ride(n - 1),
-   b = ride(n);
-  leap = Math.max(leap, Math.hypot(b.x - a.x, b.z - a.z));
-  aside = Math.max(aside, Math.abs(b.z));
-  assert(b.x > 0 && b.x < 206 && b.metres > a.metres);
-  assert(Math.cos(b.bearing - a.bearing) > 0.98);
- }
- console.log({leap, aside});
- assert(leap < 0.14 && aside < 1.43);
+ // The former fixed cycling loop is now covered by the quay network tests.
  const totals = [0, 0, 0],
   v = new T.Vector3(),
   w = new T.Vector3();

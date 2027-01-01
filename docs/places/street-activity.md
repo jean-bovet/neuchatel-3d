@@ -1,5 +1,12 @@
 # Street activity
 
+Live now runs [cars and bicycles](../road-users.md) around the camera and
+[scheduled buses](../transn.md) on the [street network](../traffic-network.md).
+Pausing holds the current positions. The fixed avenue and promenade loops
+described below belong to the original version.
+
+## Original implementation for issue #61
+
 Live activity starts the existing synthetic routes together. Switching it off restores the original landmark poses. The clock uses the viewer’s capped frame interval, independent of lighting and water. Routes outside the existing distance limits (380 m for the market, 850 m for the quay and 1,350 m for the avenue) skip updates and catch up when they return. Nearby routes behind the camera can still update.
 
 ## Movement and limits
