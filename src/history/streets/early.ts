@@ -1,3 +1,5 @@
+import {firstYear} from '../era.ts';
+
 // Approximate corridors on today's OSM network. See docs/time-streets.md.
 // One path per approach, with separate selections inside the station.
 const main = new Set([
@@ -45,6 +47,8 @@ const oldTown = new Set([
  'Rue de la Collégiale',
  'Escalier du Château',
  'Rue du Pommier',
+ // The only way down to the Coq-d'Inde before the ramp of 1776. See docs/history-1769.md.
+ 'Ruelle Bellevaux',
  'Rue des Moulins',
  'Rue du Trésor',
  'Rue du Neubourg',
@@ -294,11 +298,14 @@ export function opening({kind, name = '', id = 0}: {kind: string; name?: string;
  if (name === 'Place de la Gare' && kind === 'pedestrian') return undefined;
  // Selected approaches, not the whole modern square or its turning lanes.
  // See docs/history-1776-streets.md for the limits of the Colin details.
- if ([1349177644, 996075366, 35681662, 866043146, 46734944].includes(id)) return 1776;
+ if ([1349177644, 996075366, 35681662, 866043146, 46734944].includes(id)) return firstYear;
  if (oldTown.has(name)) {
   if (name === "Rue de l'Hôtel-de-Ville") return 1790;
   if (id === 1007350546) return 1830;
-  return 1776;
+  // The lower ramp of the Pommier was built in 1776. Before it, the street ended at the
+  // Bellevaux house and the lane of that name led down. See docs/history-1769.md.
+  if (id === 1195121292) return 1776;
+  return firstYear;
  }
  if (core.has(name)) return 1850;
  if (station.has(name)) return 1859;

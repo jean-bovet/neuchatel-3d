@@ -89,12 +89,12 @@ test('undated roads and extra tracks wait until after the aerial', async () => {
  );
  const mesh = layer.roads.children[0];
  const {opened, surface} = mesh.geometry.attributes;
- const ways = new Set(Array.from(opened.array, (year, i) => [surface.getW(i), year + 1775].join('/')));
- assert.deepEqual(ways, new Set(['0/1775', '0/1946', '0/1923', '2/1775']));
+ const ways = new Set(Array.from(opened.array, (year, i) => [surface.getW(i), year + 1768].join('/')));
+ assert.deepEqual(ways, new Set(['0/1768', '0/1946', '0/1923', '2/1768']));
  const shader = {uniforms: {}, vertexShader: '', fragmentShader: '#include <color_fragment>'};
  mesh.material.onBeforeCompile(shader);
  const source = shader.fragmentShader.replace(/\s/g, '');
- assert.ok(source.includes('if(dates.z<1776.)growth*=smoothstep(1946.,2023.,streetYear);'));
+ assert.ok(source.includes('if(dates.z<1769.)growth*=smoothstep(1946.,2023.,streetYear);'));
  assert.ok(source.includes('floatstart=dates.z>1945.5?1926.:dates.z-1.;'));
  assert.ok(source.includes('growth*=smoothstep(start,dates.z,streetYear);'));
  layer.dispose();
@@ -120,7 +120,7 @@ test('the earliest deck can span dry banks and still leaves byte zero to undated
  for (const i of geometry.index.array) assert.equal(geometry.attributes.timing.getX(i), 1700);
  const shader = {uniforms: {}, vertexShader: '#include <begin_vertex>', fragmentShader: ''};
  material.onBeforeCompile(shader);
- assert.match(shader.vertexShader, /1775\.\+opened/);
+ assert.match(shader.vertexShader, /1768\.\+opened/);
  layer.dispose();
 });
 
@@ -148,11 +148,13 @@ test('mapped corridors connect through historical junctions and the station', ()
  const rail = g.railFeatures.filter(w => !w.tunnel).map(w => ({...w, kind: 'rail'}));
  const byYear = (ways, y) => ways.filter(w => opening(w) <= y);
  for (const [year, streets, tracks] of [
-  [1776, 52, 0],
-  [1830, 58, 0],
-  [1850, 132, 0],
-  [1905, 353, 82],
-  [1946, 460, 99]
+  // Ruelle Bellevaux from the first frame, the Pommier ramp only from 1776.
+  [1769, 52, 0],
+  [1776, 53, 0],
+  [1830, 59, 0],
+  [1850, 133, 0],
+  [1905, 354, 82],
+  [1946, 461, 99]
  ]) {
   const mapped = byYear(roads, year);
   assert.equal(mapped.length, streets);
@@ -161,7 +163,12 @@ test('mapped corridors connect through historical junctions and the station', ()
   for (const [id] of active) assert.ok(roads.some(w => w.id === id));
   const extra = active.map(([, , , ...points], i) => ({points, id: -1 - i}));
   const reachable = connected([...mapped, ...extra], 26480453);
-  if (year === 1776) {
+  assert.equal(
+   mapped.some(w => w.id === 1195121292),
+   year >= 1776
+  );
+  if (year <= 1776) {
+   assert.ok(reachable.has(994066563));
    for (const id of [31131506, 1349177644, 31976953, 866043146, 26699583, 26700102])
     assert.ok(reachable.has(id), String(id));
    assert.ok(!mapped.some(w => w.name === "Rue de l'Hôtel-de-Ville"));
@@ -184,7 +191,7 @@ test('the two rows extend with the walk, share the shadow clock and wait for lan
   const {geometry, material} = layer.roads.children[0];
   const {opened, timing} = geometry.attributes;
   const years = new Set();
-  for (let i = 0; i < opened.count; i++) if (timing.getY(i) === -1865) years.add(opened.getX(i) + 1775);
+  for (let i = 0; i < opened.count; i++) if (timing.getY(i) === -1865) years.add(opened.getX(i) + 1768);
   const trees = layer.vegetation.children.flatMap(mesh => {
    const life = mesh.geometry.attributes.life;
    return Array.from({length: mesh.count}, (_, i) => ({
@@ -193,9 +200,9 @@ test('the two rows extend with the walk, share the shadow clock and wait for lan
     end: life.getY(i)
    })).filter(t => t.end === -1865);
   });
-  assert.deepEqual(years, new Set([1776, 1787, 1802, 1812, 1820, 1830]));
+  assert.deepEqual(years, new Set([1769, 1787, 1802, 1812, 1820, 1830]));
   assert.ok(trees.every(t => years.has(t.start) && t.x <= 770));
-  assert.equal(trees.filter(t => t.start === 1776).length, 20);
+  assert.equal(trees.filter(t => t.start === 1769).length, 20);
   assert.equal(trees.filter(t => t.start <= 1787).length, 58);
   assert.ok(trees.length > 90 && trees.length < 114);
   const first = layer.vegetation.children[0];
@@ -228,7 +235,7 @@ test('street and tree dates retain early fill independently of the later growth 
   const layer = await createStreets({terrain, roads}, () => 1, formed, phone, undefined, {trees});
   const mesh = layer.roads.children[0];
   const {opened, timing, position} = mesh.geometry.attributes;
-  assert.deepEqual(new Set(opened.array), new Set([84]));
+  assert.deepEqual(new Set(opened.array), new Set([91]));
   assert.equal(timing.getX(0), 1800);
   const indices = mesh.geometry.index.array;
   for (let i = 0; i < indices.length; i += 3) {

@@ -8,9 +8,9 @@ test('the diversion removes the water, banks and bridges together on jumps in ei
  const {mesh, update} = createSeyon();
  const geometry = mesh.geometry;
  assert.equal(mesh.visible, false);
- for (const year of [1776, 1830, 1843, 1842.9, 1946, 1850, 1775, 1776, 2023]) {
+ for (const year of [1776, 1830, 1843, 1842.9, 1946, 1850, 1769, 1768, 1776, 2023]) {
   update(year);
-  assert.equal(mesh.visible, year >= 1776 && year < 1843);
+  assert.equal(mesh.visible, year >= 1769 && year < 1843);
   assert.equal(mesh.geometry, geometry);
  }
  assert.ok(geometry.index.count / 3 < 500);

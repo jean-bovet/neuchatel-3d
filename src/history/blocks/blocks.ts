@@ -49,13 +49,16 @@ function animate(
  vec2 t = timeline.yz;
  if(t.x > t.y) t = vec2(blockYear < 1946. ? t.y : t.x, 1946.);
  float amount = smoothstep(0., 1., (blockYear - t.x) / (t.y - t.x));
- if(timeline.w > 1800.) amount *= 1.-smoothstep(timeline.w-1.,timeline.w,blockYear);
+ if(timeline.w > 1700.) amount *= 1.-smoothstep(timeline.w-1.,timeline.w,blockYear);
  if(timeline.z == 1884. && distance(position.xz,vec2(520.,-121.)) < 60.){
   vec2 axis=vec2(.844,-.536);
   float u=dot(position.xz-vec2(520.,-121.),axis);
   transformed.xz-=axis*(u-clamp(u,-35.,35.))*(1.-smoothstep(1951.,1953.,blockYear));
   if(abs(u)<10.) transformed.y=min(position.y,mix(24.,33.,smoothstep(1886.,1887.,blockYear)));
  }
+ // The Collégiale's north tower was built in 1867-68. Hold it at the choir roof until then.
+ vec2 northTower = abs(position.xz - vec2(-159.3, -186.5));
+ if(max(northTower.x, northTower.y) < 4.4) transformed.y = min(transformed.y, mix(64.5, 90., smoothstep(1867., 1868., blockYear)));
  transformed.y = mix(timeline.x, transformed.y, amount);
  ${facade}
  `

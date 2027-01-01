@@ -1,4 +1,5 @@
 import {t} from '../app/locale';
+import {firstYear} from './era';
 import {openHistory} from './history';
 import {historyButton} from './historyButton';
 import './timeline.css';
@@ -19,10 +20,10 @@ export function timeline(
  controls.className = 'time';
  controls.innerHTML = `<div id="history-preparing" role="status"></div>
  <div class="year-strip"><output for="year"></output>
- <input id="year" aria-label="${t('Year')}" type="range" min="1776" max="${present}" value="${present}" step="1">
+ <input id="year" aria-label="${t('Year')}" type="range" min="${firstYear}" max="${present}" value="${present}" step="1">
  <button type="button" id="history-more" aria-label="${t('History options')}" aria-controls="history-options" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 13l7-7 7 7"/></svg></button></div>
  <div id="history-options" hidden>
- <div class="years">${[1776, 1830, 1850, 1905, 1946, 1960, 1970].map(y => `<button type="button">${y}</button>`).join('')}</div>
+ <div class="years">${[firstYear, 1776, 1830, 1850, 1905, 1946, 1960, 1970].map(y => `<button type="button">${y}</button>`).join('')}</div>
  <small role="status"></small>
  <button type="button" id="evidence" aria-pressed="false" aria-controls="evidence-key">${t('Dating evidence for buildings, roads and rail')}</button>
  <div id="evidence-key" hidden><span>${t('Documented start')}</span><span>${t('Period or map')}</span><span>${t('Estimated or undated')}</span></div>
@@ -157,7 +158,7 @@ export function timeline(
   idle();
  }
  async function seek(value: number, smooth = true) {
-  if (!Number.isInteger(value) || value < 1776 || value > present) return;
+  if (!Number.isInteger(value) || value < firstYear || value > present) return;
   target = value;
   const interrupted = frame !== 0;
   cancelAnimationFrame(frame);

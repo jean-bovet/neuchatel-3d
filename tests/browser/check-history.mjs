@@ -94,7 +94,7 @@ try {
   const key = page.locator('#evidence-key');
   assert.ok(await evidence.isDisabled());
   assert.ok(await key.isHidden());
-  const shortcuts = ['1776', '1830', '1850', '1905', '1946', '1960', '1970'];
+  const shortcuts = ['1769', '1776', '1830', '1850', '1905', '1946', '1960', '1970'];
   assert.deepEqual(await options.locator('.years button').allTextContents(), shortcuts);
   await more.click();
   assert.ok(await options.isHidden());
@@ -110,7 +110,7 @@ try {
   await page.waitForSelector('#history-intro[open]');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#history-intro', {state: 'detached'});
-  await page.click('.years button:first-child');
+  await page.click('.years button:nth-child(2)');
   if (!small)
    await page.waitForFunction(
     () => +document.querySelector('#year').value < 2010 && +document.querySelector('#year').value > 1970

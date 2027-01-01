@@ -1,5 +1,7 @@
 // Local metres east/south. Endpoints meet OSM ways rounded to a metre.
 // Bend estimates and map evidence in docs/time-streets.md.
+import {firstYear} from '../era.ts';
+
 type Link = [number, number, number, ...[number, number][]];
 // Anchor way, first observation, end of transition, centreline.
 export const links: Link[] = [
@@ -9,10 +11,10 @@ export const links: Link[] = [
  [56129645, 1946, 2005, [1126, -437], [1247, -490], [1201, -603]],
  // Complete the Petites-Boucheries and Pont-Neuf approaches until the
  // diversion. Join the lower faubourg across the later civic junction.
- [31131506, 1776, 1843, [-21, -202], [-4, -211]],
- [1349177644, 1776, 1850, [-22, 12], [-24, 18]],
- [57691587, 1776, 1850, [-24, 18], [24, 42], [37, 46], [75, 52]],
- [26699619, 1776, 1790, [178, -172], [192, -134], [205, -99], [214, -90]],
+ [31131506, firstYear, 1843, [-21, -202], [-4, -211]],
+ [1349177644, firstYear, 1850, [-22, 12], [-24, 18]],
+ [57691587, firstYear, 1850, [-24, 18], [24, 42], [37, 46], [75, 52]],
+ [26699619, firstYear, 1790, [178, -172], [192, -134], [205, -99], [214, -90]],
  // Boine before the railway, then the old road east past the Crêt.
  [684786145, 1850, 1859, [79, -471], [44, -477]],
  [31137261, 1850, 2023, [71, -274], [70, -284]],
