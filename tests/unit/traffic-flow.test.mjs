@@ -16,9 +16,9 @@ function scene({network, through}, roads = new Map()) {
  }
  // Run for some seconds from a start time. `each` sees every step. No two
  // bodies may ever touch.
- function run(seconds, from = 0, each = () => {}) {
+ function run(seconds, from = 0, each = () => {}, buses = []) {
   for (let t = from; t < from + seconds; t += step) {
-   flow.tick(step, t, []);
+   flow.tick(step, t, buses);
    for (const [i, a] of flow.actors.entries()) {
     for (const b of flow.actors.slice(0, i)) assert.ok(!overlap(a, b), 'touching at ' + t.toFixed(2) + ' s');
    }
@@ -29,6 +29,20 @@ function scene({network, through}, roads = new Map()) {
 }
 // Distance along the route at which the centre of the crossroads lies.
 const centre = 80;
+
+// The first half second at which the light of an approach turns red, or green.
+function turns(rules, approach, red) {
+ for (let t = 0.5; t < 200; t += 0.5) {
+  if (rules.red(approach, t) === red && rules.red(approach, t - 0.5) !== red) return t;
+ }
+ assert.fail('the light never turns ' + (red ? 'red' : 'green'));
+}
+// A bus standing in the crossroads' southbound or eastbound lane, its middle
+// this far past the centre, or before it when negative.
+const standingBus = (past, eastbound = false) =>
+ eastbound
+  ? {x: past, z: 1.68, yaw: 0, layer: 0, halfWidth: 1.4, ahead: []}
+  : {x: -1.68, z: past, yaw: -Math.PI / 2, layer: 0, halfWidth: 1.4, ahead: []};
 
 test('a driver speeds up to the wanted speed, holds it and brakes for what is ahead', () => {
  for (const mode of ['car', 'bicycle']) {
@@ -65,9 +79,7 @@ test('a follower queues behind a car held at a red light and both leave on green
  const streetsWithLight = crossroads({control: 'traffic_signals'});
  const {flow, add, run} = scene(streetsWithLight);
  const approach = streetsWithLight.edge(1, 0);
- // Start as the light turns red for this approach.
- let start = 0;
- while (!(flow.rules.red(approach, start) && !flow.rules.red(approach, start - 0.5))) start += 0.5;
+ const start = turns(flow.rules, approach, true);
  const first = add([1, 0, 3], 40),
   second = add([1, 0, 3], 22);
  const line = centre - first.stops[0].hold;
@@ -152,38 +164,20 @@ test('a stop sign means a full stop, a give-way sign only slows', () => {
 });
 
 test('a car keeps the junction clear when the way out is full', () => {
- // East of the crossroads a pedestrian light holds a car whose tail leaves
- // no room beyond the junction.
- const layout = streets(
-  [
-   [0, 0],
-   [0, -80],
-   [120, 0],
-   [0, 80],
-   [-80, 0],
-   [11, 0, 'traffic_signals']
-  ],
-  [
-   ['primary', [1, 0, 3]],
-   ['primary', [4, 0, 5, 2]]
-  ]
- );
- const {flow, add, run} = scene(layout);
- const light = layout.edge(0, 5);
- let start = 0;
- while (!(flow.rules.red(light, start) && !flow.rules.red(light, start - 0.5))) start += 0.5;
- const held = add([4, 0, 5, 2], centre + 4),
-  arriving = add([4, 0, 5, 2], 45);
+ // East of the crossroads a bus holds a car whose tail leaves no room
+ // beyond the junction.
+ const {add, run} = scene(crossroads({minor: 'primary'}));
+ const held = add([4, 0, 2], centre + 6),
+  arriving = add([4, 0, 2], 45);
  held.velocity = 0;
  const line = centre - arriving.stops[0].hold;
- let waited = false;
- run(7, start, () => {
-  assert.ok(flow.rules.red(light, start + 6.9));
-  assert.ok(arriving.distance + carHalf <= line + 0.01, 'entered a junction it could not leave');
-  if (arriving.velocity === 0) waited = true;
- });
- assert.ok(waited);
- run(25, start + 7);
+ run(12, 0, () => assert.ok(arriving.distance + carHalf <= line + 0.01, 'entered a junction it could not leave'), [
+  standingBus(18, true)
+ ]);
+ assert.ok(held.distance < centre + 12, 'the car ahead is still held');
+ assert.equal(arriving.velocity, 0);
+ assert.ok(line - arriving.distance - carHalf < 1, 'waits at the line');
+ run(20, 12);
  assert.ok(arriving.distance > centre + 20);
 });
 
@@ -257,8 +251,7 @@ test('a car passes a cyclist only where the lane leaves room, and a rider filter
  const lit = crossroads({control: 'traffic_signals'});
  const queue = scene(lit, new Map([[1, {width: 9}]]));
  const approach = lit.edge(1, 0);
- let start = 0;
- while (!(queue.flow.rules.red(approach, start) && !queue.flow.rules.red(approach, start - 0.5))) start += 0.5;
+ const start = turns(queue.flow.rules, approach, true);
  const back = queue.add([1, 0, 3], 30),
   front = queue.add([1, 0, 3], 45),
   filtering = queue.add([1, 0, 3], 5, 'bicycle');
@@ -283,10 +276,135 @@ test('two vehicles driving into each other do not stand there for ever', () => {
    ['primary', [0, 3], {oneway: true}]
   ]
  );
- const {flow, add} = scene(fork);
- const a = add([1, 0, 3], 40),
-  b = add([2, 0, 3], 40);
- for (let t = 0; t < 40; t += step) flow.tick(step, t, []);
- assert.ok(a.distance > 70 && b.distance > 70, 'both got through the merge');
- assert.ok(!overlap(a, b));
+ for (const tick of [0.016, step, 0.08]) {
+  const {flow, add} = scene(fork);
+  const a = add([1, 0, 3], 40),
+   b = add([2, 0, 3], 40);
+  let first;
+  for (let t = 0; t < 40; t += tick) {
+   flow.tick(tick, t, []);
+   first ??= a.distance > 75 ? a : b.distance > 75 ? b : undefined;
+  }
+  assert.ok(a.distance > 75 && b.distance > 75, 'both got through the merge');
+  assert.equal(first, a, 'the older vehicle first, whatever the frame rate');
+  assert.ok(!overlap(a, b));
+ }
+});
+
+test('a car turning across the rider beside it does not lock the two together', () => {
+ // Wide enough for a rider beside a car. The car turns right at the
+ // crossroads, across the rider who rides straight on.
+ for (const tick of [0.033, step, 0.08]) {
+  const {flow, add} = scene(crossroads(), new Map([[1, {width: 9}]]));
+  const rider = add([1, 0, 3], centre - 13, 'bicycle'),
+   car = add([1, 0, 4], centre - 12);
+  car.velocity = rider.velocity = 0;
+  for (let t = 0; t < 30; t += tick) flow.tick(tick, t, []);
+  assert.ok(car.distance > centre + 20, 'the car got round the corner');
+  assert.ok(rider.distance > centre + 20, 'the rider went on');
+ }
+});
+
+test('a driver who never gets a gap edges in after a while and gets through', () => {
+ // A steady stream on the larger road leaves no gap for the side street.
+ const {flow, add} = scene(crossroads());
+ const waiting = add([4, 0, 2], 40);
+ for (const d of [27, 49, 71]) add([1, 0, 3], d);
+ let through,
+  sent = 0;
+ for (let t = 0; t < 60 && !through; t += step) {
+  if (t >= sent) {
+   add([1, 0, 3], 5);
+   sent += 2;
+  }
+  flow.tick(step, t, []);
+  for (let i = flow.actors.length - 1; i >= 0; i--) {
+   if (flow.actors[i].distance > 150) flow.actors.splice(i, 1);
+  }
+  if (waiting.distance > centre + 10) through = t;
+ }
+ assert.ok(through > 12, 'it waited first: ' + through);
+ assert.ok(through < 40, 'and then got through');
+});
+
+test('a refused move leaves the place on the route untouched', () => {
+ // A car about to pass the middle of the crossroads at speed, and a rider
+ // standing just beyond it in the cross street.
+ const {flow, add} = scene(crossroads());
+ const car = add([4, 0, 2], centre - 0.1),
+  rider = add([3, 0, 1], centre - 1, 'bicycle');
+ car.velocity = 10;
+ rider.velocity = 0;
+ assert.ok(!overlap(car, rider));
+ const {at, leg, rem} = car;
+ flow.tick(step, 0, []);
+ assert.equal(car.distance, centre - 0.1, 'the move into the rider is refused');
+ assert.equal(car.velocity, 0);
+ assert.deepEqual([car.at, car.leg, car.rem], [at, leg, rem]);
+ assert.ok(Math.abs(car.rem - 0.1) < 1e-6, 'the middle is still ahead');
+});
+
+test('a car that stopped for a bus on green does not then run the red', () => {
+ const lit = crossroads({control: 'traffic_signals'});
+ const {flow, add} = scene(lit);
+ const approach = lit.edge(1, 0);
+ const green = turns(flow.rules, approach, false),
+  red = turns(flow.rules, approach, true);
+ const from = green < red ? green : green - 40;
+ const car = add([1, 0, 3], 42);
+ const line = centre - car.stops[0].hold;
+ // The bus stands before the waiting line until the light is red.
+ const bus = standingBus(-14);
+ let t = from;
+ for (; t < red + 2; t += step) flow.tick(step, t, [bus]);
+ assert.equal(car.velocity, 0);
+ assert.ok(car.distance + carHalf < line - 8, 'stopped behind the bus, well short of the line');
+ for (; flow.rules.red(approach, t); t += step) {
+  flow.tick(step, t, []);
+  assert.ok(car.distance + carHalf <= line + 0.01, 'over the line on red once the bus has left');
+ }
+ for (const until = t + 15; t < until; t += step) flow.tick(step, t, []);
+ assert.ok(car.distance > centre + 10, 'and goes on green');
+});
+
+test('a queue behind a vehicle standing on the junction stays behind the line', () => {
+ for (const tick of [0.016, 0.08]) {
+  const lit = crossroads({control: 'traffic_signals'});
+  const {flow, add} = scene(lit);
+  const approach = lit.edge(1, 0);
+  const red = turns(flow.rules, approach, true);
+  // A bus beyond the middle holds the first car on the junction.
+  const first = add([1, 0, 3], centre - 2),
+   second = add([1, 0, 3], 55);
+  first.velocity = 0;
+  const line = centre - second.stops[0].hold;
+  for (let t = red; t < red + 10; t += tick) {
+   flow.tick(tick, t, [standingBus(11)]);
+   assert.ok(second.distance + carHalf <= line + 0.01, 'crept over the line behind the standing car');
+  }
+  assert.ok(first.distance < centre + 4 && first.velocity === 0, 'the first car is still on the junction');
+  assert.equal(second.velocity, 0);
+ }
+});
+
+test('a light just before a junction keeps the two waiting lines in route order', () => {
+ const near = streets(
+  [
+   [0, 0],
+   [0, -80],
+   [80, 0],
+   [0, 80],
+   [-80, 0],
+   [-3, 0, 'traffic_signals']
+  ],
+  [
+   ['primary', [1, 0, 3]],
+   ['primary', [4, 5, 0, 2]]
+  ]
+ );
+ const {flow} = scene(near);
+ const [light, junction] = flow.route(near.through(4, 5, 0, 2), 'car').stops;
+ assert.ok(light.gate && junction.gate);
+ assert.ok(light.d - light.hold < junction.d - junction.hold);
+ assert.ok(junction.hold > 0 && junction.hold < 3);
 });

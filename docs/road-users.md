@@ -25,28 +25,28 @@ Simulation steps are at most 80 ms. At most 400 ms of a long interruption is adv
 
 ### Following
 
-Each vehicle follows the first one ahead on its own route, on its section or past the next nodes, within 50 m. Speed comes from the Intelligent Driver Model of Treiber, Hennecke and Helbing (2000). A car accelerates at 2.1 m/s², brakes comfortably at 3 m/s², keeps 1.1 seconds and stands 1.6 m behind. A cyclist uses 1.3 m/s², 2.5 m/s², 0.8 seconds and 0.8 m. Braking never exceeds 8 m/s². Drivers slow in time for a turn, a sign, a mini-roundabout and a slower street. A car passes a cyclist, and a rider filters past a queue, only where their lanes lie more than 1.38 m apart. Elsewhere the car follows. Two cars meeting on a street narrower than two lanes slow to 2.5 m/s and their bodies may overlap as they pass.
+Each vehicle follows the first one ahead on its own route, on its section or past the next nodes, when it lies within 50 m. Speed comes from the Intelligent Driver Model of Treiber, Hennecke and Helbing (2000). A car accelerates at 2.1 m/s², brakes comfortably at 3 m/s², keeps 1.1 seconds and stands 1.6 m behind. A cyclist uses 1.3 m/s², 2.5 m/s², 0.8 seconds and 0.8 m. The model's braking never exceeds 8 m/s². A waiting line, the vehicle ahead on the same section and a refused move stop a vehicle at once, whatever its speed. Drivers slow in time for a turn, a sign, a mini-roundabout and a slower street. A car passes a cyclist, and a rider filters past a queue, only where their lanes lie more than 1.38 m apart. Elsewhere the car follows. Two cars meeting on a street narrower than two lanes slow to 2.5 m/s and their bodies may overlap as they pass.
 
 ### Junctions and lights
 
 Only a node where three or more streets meet is a junction. A bend or a mapped sign is not. The waiting line lies up to 6.5 m before the node, less on a short approach. Two movements conflict when they join the same section or when their lines through the node come within a metre. Vehicles from the same approach never conflict.
 
-A vehicle enters when nothing conflicting is on the junction and no conflicting vehicle of higher rank arrives within its crossing time. Rank puts circulating roundabout traffic first, then the larger road class, then the approach without a sign, then any movement other than a left turn. Equal ranks go in order of arrival. Priority to the right is not modelled. A vehicle also waits until the way out has room for it, except on a roundabout. A ring of vehicles each waiting for room behind the next moves off together.
+A vehicle enters when nothing conflicting is on the junction and no conflicting vehicle of higher rank arrives within its crossing time. Rank puts circulating roundabout traffic first, then the larger road class, then the approach without a sign, then any movement other than a left turn. Equal ranks go in order of arrival. Priority to the right is not modelled. A vehicle also waits until the way out has room for it, except on a roundabout. A ring of up to 12 vehicles each waiting for room behind the next moves off together. A vehicle past the point of a comfortable stop keeps its right to enter. It loses it as soon as it could stop again, behind a bus or a queue. A vehicle standing in a queue makes no claim on the junction ahead.
 
-A give-way or stop sign is mapped up to 30 m before its junction and governs the section entering it. A stop sign requires 0.8 seconds at rest. Signal heads within 30 m of each other form one light and govern only traffic heading into it. Opposite approaches share 17 seconds of green in a 40-second cycle, then the cross street. A light with a single axis is a pedestrian crossing, red 8 seconds in 48. Phases are invented. Buses follow their timetable and ignore lights and right of way.
+A give-way or stop sign is mapped up to 30 m before its junction and governs the section entering it. A stop sign requires 0.8 seconds at rest. Signal heads within 30 m of each other form one light. A head mapped on the street governs the direction that reaches the nearest junction within 40 m, or both directions when none is that near. A head mapped on the junction governs every approach. Where a light stands just before a junction, the two waiting lines keep their order along the route. Opposite approaches share 17 seconds of green in a 40-second cycle, then the cross street. A light with a single axis is a pedestrian crossing, red 8 seconds in 48. Phases are invented. Buses follow their timetable and ignore lights and right of way.
 
 ### Last resorts
 
-A driver who has stood 12 seconds at a line forces the way. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. An 8 m search on a 20 m grid limits the pairs checked. When two vehicles each drive into the other for 3 seconds, the older one passes through the other's corner. Bodies can therefore brush where sharp approaches meet. Refusing every touch locked the tight junctions of the centre.
+A driver held 12 seconds at a line with no red light forces the way, and keeps going until the vehicle is on the junction. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. On one section the queue order decides which is in front. An 8 m search on a 20 m grid limits the pairs checked. When two vehicles each drive into the other for 3 seconds, the older one passes through the other's corner. Bodies can therefore brush where sharp approaches meet. Refusing every touch locked the tight junctions of the centre.
 
 Ten minutes replayed at Place Pury, the station and Rue du Régional, without buses and on flat ground, gave these figures for cars.
 
 | | Before | After |
 | --- | --- | --- |
-| Time standing | 33 to 60% | 3 to 11% |
+| Time standing | 33 to 60% | 4 to 11% |
 | Removed after standing too long | 25 to 37% of cars | none |
-| Median trip | 213 to 302 m | 393 to 469 m |
-| Simulation update, median, on one desktop under other load | 0.09 to 0.16 ms | 0.06 to 0.17 ms |
+| Median trip | 213 to 302 m | 378 to 457 m |
+| Simulation update, median, on one desktop under other load | 0.09 to 0.16 ms | 0.06 to 0.24 ms |
 
 The timings vary between runs by as much as they differ, so they show no measurable change. No phone was measured.
 

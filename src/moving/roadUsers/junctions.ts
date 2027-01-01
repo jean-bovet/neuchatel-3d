@@ -19,11 +19,10 @@ const classes: Record<string, number> = {
 };
 
 type Vector = [x: number, z: number];
+// The signal heads of one junction: the direction of its first phase, and
+// whether every governed approach lies on that one axis.
 interface Cluster {
  id: number;
- x: number;
- z: number;
- size: number;
  axis?: Vector;
  crossing: boolean;
 }
@@ -34,8 +33,11 @@ export const signalCycle = 40;
 const green = 17;
 const crossingCycle = 48;
 const crossingRed = 8;
+// Metres: heads this close form one light, and a sign or a head this far
+// along the street from a junction still belongs to it.
 const joinSignals = 30;
 const signFrom = 30;
+const headFrom = 40;
 // Metres between two swept lines below which the movements conflict. Wider
 // tests catch more brushing corners but lock the tight junctions of the centre.
 const conflictGap = 1;
@@ -80,22 +82,29 @@ export function createJunctions(network: TrafficNetwork) {
  const degree = nodes.map(n => new Set([...n.outgoing.map(e => e.to), ...n.incoming.map(e => e.from)]).size);
  const twoWay = (edge: Edge) => nodes[edge.to].outgoing.some(e => e.section === edge.section);
 
+ // The junction reached by driving on from a section, through bends only,
+ // within a limit: the section that enters it and the metres to it.
+ function junctionAhead(first: Edge, limit: number) {
+  let edge = first,
+   length = edge.length;
+  while (degree[edge.to] === 2 && length < limit) {
+   const onward = nodes[edge.to].outgoing.find(e => e.section !== edge.section);
+   if (!onward) break;
+   edge = onward;
+   length += edge.length;
+  }
+  if (degree[edge.to] > 2 && length < limit) return {edge, length};
+ }
+
  // A give-way or stop sign is mapped on the approach, a few metres before
  // the junction it governs. Carry it to the section entering that junction.
  const signs = new Map<number, 'stop' | 'give_way'>();
  nodes.forEach((node, i) => {
   if ((node.control !== 'stop' && node.control !== 'give_way') || degree[i] !== 2) return;
-  let best: {edge: Edge; length: number} | undefined;
+  let best: ReturnType<typeof junctionAhead>;
   for (const first of node.outgoing) {
-   let edge = first,
-    length = edge.length;
-   while (degree[edge.to] === 2 && length < signFrom) {
-    const onward = nodes[edge.to].outgoing.find(e => e.section !== edge.section);
-    if (!onward) break;
-    edge = onward;
-    length += edge.length;
-   }
-   if (degree[edge.to] > 2 && length < (best?.length ?? signFrom)) best = {edge, length};
+   const found = junctionAhead(first, signFrom);
+   if (found && found.length < (best?.length ?? Infinity)) best = found;
   }
   if (best) signs.set(best.edge.id, node.control);
  });
@@ -116,33 +125,32 @@ export function createJunctions(network: TrafficNetwork) {
    if (a < b && Math.hypot(nodes[a].x - nodes[b].x, nodes[a].z - nodes[b].z) < joinSignals) group.set(root(a), root(b));
   }
  }
+ // A head on a street governs the traffic driving on to the nearest
+ // junction, not the traffic that has just left it. With no junction near,
+ // it is a crossing and stops both directions. A light mapped on the
+ // junction itself governs every approach.
+ const governed = new Set<number>();
  for (const i of lights) {
-  const id = root(i);
-  const c = clusters.get(id) ?? {id, x: 0, z: 0, size: 0, crossing: true};
-  c.x += nodes[i].x;
-  c.z += nodes[i].z;
-  c.size++;
-  clusters.set(id, c);
- }
- for (const c of clusters.values()) {
-  c.x /= c.size;
-  c.z /= c.size;
- }
- // A head governs only the traffic heading into its junction.
- function governed(edge: Edge, c: Cluster) {
-  if (c.size === 1) return true;
-  const [x, z] = heading(edge, true),
-   node = nodes[edge.to];
-  return x * (c.x - node.x) + z * (c.z - node.z) > 0;
+  const reach = nodes[i].incoming.map(edge => {
+   if (degree[i] > 2) return 0;
+   const onward = nodes[i].outgoing.find(e => e.section !== edge.section);
+   return (onward && junctionAhead(onward, headFrom)?.length) ?? Infinity;
+  });
+  const nearest = Math.min(...reach);
+  nodes[i].incoming.forEach((edge, k) => {
+   if (reach[k] === nearest) governed.add(edge.id);
+  });
  }
  const phase = (edge: Edge, c: Cluster) => {
   const [x, z] = heading(edge, true);
   return Math.abs(x * c.axis![0] + z * c.axis![1]) > Math.SQRT1_2 ? 0 : 1;
  };
  for (const i of lights) {
-  const c = clusters.get(root(i))!;
+  const id = root(i);
+  let c = clusters.get(id);
+  if (!c) clusters.set(id, (c = {id, crossing: true}));
   for (const edge of nodes[i].incoming) {
-   if (!governed(edge, c)) continue;
+   if (!governed.has(edge.id)) continue;
    c.axis ??= heading(edge, true);
    if (phase(edge, c)) c.crossing = false;
   }
@@ -150,9 +158,8 @@ export function createJunctions(network: TrafficNetwork) {
 
  // True while the section must wait at the light at its end.
  function red(edge: Edge, time: number) {
-  if (nodes[edge.to].control !== 'traffic_signals') return false;
+  if (!governed.has(edge.id)) return false;
   const c = clusters.get(root(edge.to))!;
-  if (!c.axis || !governed(edge, c)) return false;
   const shift = (c.id * 7.3) % signalCycle;
   if (c.crossing) return (time + shift) % crossingCycle < crossingRed;
   const t = (time + shift + phase(edge, c) * (signalCycle / 2)) % signalCycle;
@@ -188,11 +195,16 @@ export function createJunctions(network: TrafficNetwork) {
  // Two movements through one junction conflict when they merge or when
  // their swept lines nearly touch. The same approach never does: those
  // vehicles follow each other.
- const conflicts = new Map<string, boolean>();
+ // One entry per pair of movements met so far, in either order. Movements
+ // number at most the square of the sections, so a pair fits a double.
+ const conflicts = new Map<number, boolean>();
+ const movements = network.edges.length ** 2;
  function conflict(fromA: Edge, toA: Edge, fromB: Edge, toB: Edge) {
   if (fromA.id === fromB.id) return false;
   if (toA.id === toB.id) return true;
-  const key = [fromA.id, toA.id, fromB.id, toB.id].join();
+  const p = fromA.id * network.edges.length + toA.id,
+   q = fromB.id * network.edges.length + toB.id;
+  const key = Math.min(p, q) * movements + Math.max(p, q);
   let result = conflicts.get(key);
   if (result !== undefined) return result;
   const a = sweep(fromA, toA),

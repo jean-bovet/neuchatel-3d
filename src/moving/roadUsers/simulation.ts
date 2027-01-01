@@ -1,6 +1,6 @@
 import {permits, type Edge, type Point, type TrafficNetwork} from '../network/index.ts';
 import {type Bus, busGap, touchesBus} from './bus.ts';
-import {type Actor, createFlow} from './flow.ts';
+import {type Actor, cell, createFlow, squared} from './flow.ts';
 import {at, density, type Fleet, type Road, roadId, roadLevel, type Surface} from './path.ts';
 
 export {type Actor, busSpeed, idm, overlap} from './flow.ts';
@@ -11,8 +11,6 @@ export {type Actor, busSpeed, idm, overlap} from './flow.ts';
 type Seed = Point & {edge: Edge; distance: number; mode: Fleet; weight: number};
 type Position = ReturnType<typeof at>;
 
-const squared = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
-const cell = (x: number, z: number) => x + 10000 * z;
 const size = 90;
 function seedIndex(network: TrafficNetwork) {
  const tiles = new Map<number, Seed[]>();

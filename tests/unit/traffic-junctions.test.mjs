@@ -143,6 +143,20 @@ test('separate signal heads around one junction work as one light and face inwar
  assert.ok(seconds.some(t => !red(edge(1, 5), t)) && seconds.some(t => !red(edge(4, 8), t)));
 });
 
+test('a single head beside a junction stops the traffic driving on to it, not away from it', () => {
+ const {network, edge} = crossroads({west: [4, 5, 0], signs: [[-15, 0, 'traffic_signals']]});
+ const {red} = createJunctions(network);
+ assert.ok(seconds.some(t => red(edge(4, 5), t)));
+ assert.ok(seconds.every(t => !red(edge(0, 5), t)));
+});
+
+test('a pair of movements conflicts the same way in either order', () => {
+ const {network} = crossroads();
+ const {conflict} = createJunctions(network);
+ const moves = network.edges.flatMap(from => network.next('car', from).map(to => [from, to]));
+ for (const a of moves) for (const b of moves) assert.equal(conflict(...a, ...b), conflict(...b, ...a));
+});
+
 test('a lone light on a street is a pedestrian crossing, green most of the time', () => {
  const {network, edge} = streets(
   [
@@ -177,6 +191,14 @@ test('every light and sign of the city lets each approach through', () => {
   );
  }
  assert.ok(lights > 60 && signs > 150);
+ // Every mapped head stops somebody: none faces only traffic driving away.
+ network.nodes.forEach((node, i) => {
+  if (node.control !== 'traffic_signals') return;
+  assert.ok(
+   node.incoming.some(edge => seconds.some(t => rules.red(edge, t))),
+   'a light that is never red at node ' + i
+  );
+ });
  // Every turn a vehicle can make has a finite angle and rank.
  for (const edge of network.edges) {
   for (const next of network.next('car', edge)) {
