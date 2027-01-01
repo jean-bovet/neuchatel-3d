@@ -49,8 +49,11 @@ test('both versions follow the two street walls and stop at no. 8', () => {
    );
   }
   // Four corners per pane, three rows at no. 4 and four including the mansard at no. 6.
-  assert.equal(panes.filter(([x]) => x < 236.5).length, 9 * 3 * 4);
-  assert.equal(panes.filter(([x]) => x > 236.5).length, 5 * 4 * 4);
+  assert.equal(panes.filter(([x, y]) => x < 236.5 && y > 10.5).length, 9 * 3 * 4);
+  assert.equal(panes.filter(([x, y]) => x > 236.5 && y > 10.5).length, 5 * 4 * 4);
+  // Nine glazed arch crowns, including the entrance fanlight, and three ground-floor sashes.
+  assert.equal(panes.filter(([x, y]) => x < 236.5 && Math.abs(y - 10.44) < 0.01).length, 9);
+  assert.equal(panes.filter(([x, y]) => x > 236.5 && y < 10.5).length, 3 * 4);
   assert.equal(panes.filter(([, y]) => y > 22).length, 5 * 4);
   for (const level of [10.69, 14.49])
    assert.ok(

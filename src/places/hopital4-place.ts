@@ -29,7 +29,26 @@ function draw(k: Kit, lite = false) {
  arch.moveTo(-1, 0);
  arch.lineTo(1, 0);
  arch.absarc(0, 1.95, 1, 0, Math.PI, false);
- const opening = new ShapeGeometry(arch, 6);
+ const opening = new ShapeGeometry(arch, 5);
+ // Fold a strip around the spring line, from the stone face back to the glass.
+ const surround = new PlaneGeometry(1, 1, 10, 2);
+ for (let i = 0; i <= 10; i++) {
+  const a = (i * Math.PI) / 10;
+  for (const [row, radius, z] of [
+   [0, 1.1, 0.31],
+   [1, 0.89, 0.35],
+   [2, 0.84, 0.17]
+  ])
+   surround.attributes.position.setXYZ(row * 11 + i, -radius * Math.cos(a), 1.2 * radius * Math.sin(a), z);
+ }
+ surround.computeVertexNormals();
+ // Only the front and underside of these small ledges face the street.
+ const ledge = new PlaneGeometry(1, 1, 1, 2);
+ for (const i of [0, 1]) {
+  ledge.attributes.position.setXYZ(i + 2, i - 0.5, -0.5, 0);
+  ledge.attributes.position.setXYZ(i + 4, i - 0.5, -0.5, -1);
+ }
+ ledge.computeVertexNormals();
  const triangle = new Shape();
  triangle.moveTo(-4.63, 0);
  triangle.lineTo(4.63, 0);
@@ -44,7 +63,7 @@ function draw(k: Kit, lite = false) {
   k.add(flat, [x, y, z + 0.02], glass, k.random() < 0.32 ? 'pane' : 'glass', [w, h, 1]);
   if (lite) return;
   k.fine(d => {
-   d.box([x, y - h / 2 - 0.09, z], [w + 0.39, 0.14, 0.29], trim);
+   d.add(ledge, [x, y - h / 2 - 0.09, z + 0.145], trim, 'solid', [w + 0.39, 0.14, 0.21]);
    d.add(flat, [x, y + h / 2 + 0.12, z + 0.03], trim, 'solid', [w + 0.41, 0.18, 1]);
    d.add(flat, [x, y, z + 0.05], cream, 'solid', [0.056, h, 1]);
    for (const s of [-1, 1]) {
@@ -63,7 +82,22 @@ function draw(k: Kit, lite = false) {
     k.box([mid, y, 0.1], [length, y > 21 ? 0.23 : 0.12, y > 21 ? 0.67 : 0.33], trim);
    for (const j of [-1, 0, 1]) {
     const x = mid + j * length * 0.301;
-    k.add(opening, [x, 6.45, 0.18], i === 1 && !j ? oak : iron, 'solid', [0.89, 1.31, 1]);
+    // The arch tops are visible. Estimate neutral glazing except at the official entrance.
+    const door = i === 1 && j === 0;
+    k.add(opening, [x, 6.9, 0.18], glass, door ? 'pane' : 'glass', [0.86, 1.2, 1]);
+    if (door) k.add(flat, [x, 8.04, 0.2], oak, 'solid', [1.68, 2.4, 1]);
+    if (!lite)
+     k.fine(d => {
+      d.add(surround, [x, 9.24, 0], trim);
+      for (const s of [-1, 1]) {
+       d.box([x + s * 0.97, 7.92, 0.24], [0.25, 2.64, 0.22], trim);
+       d.add(flat, [x + s * 0.8, 8.04, 0.22], cream, 'solid', [0.1, 2.4, 1]);
+       if (door) d.add(flat, [x + s * 0.38, 8.18, 0.23], 0x995c39, 'solid', [0.61, 1.74, 1]);
+      }
+      d.add(flat, [x, 9.24, 0.24], cream, 'solid', [1.7, 0.13, 1]);
+      d.add(flat, [x, 8.56, 0.25], cream, 'solid', [0.075, 3.35, 1]);
+      if (!door) d.add(flat, [x, 8.22, 0.23], cream, 'solid', [1.68, 0.06, 1]);
+     });
     for (const y of [12.58, 16.11, 19.68]) sash(x, y, 1.21, y > 19 ? 2.08 : 2.37, 0.16);
    }
    for (const s of [-1, 1]) {
@@ -77,7 +111,8 @@ function draw(k: Kit, lite = false) {
    }
    if (!lite)
     k.fine(d => {
-     for (let n = 0; n < 14; n++) d.box([((n + 0.5) * length) / 14, 21.24, 0.27], [0.25, 0.24, 0.32], trim);
+     for (let n = 0; n < 14; n++)
+      d.add(ledge, [((n + 0.5) * length) / 14, 21.24, 0.43], trim, 'solid', [0.25, 0.24, 0.32]);
     });
    if (i !== 1) return;
    k.add(new ShapeGeometry(triangle), [mid, 21.86, 0.28], stone);
@@ -102,7 +137,8 @@ function draw(k: Kit, lite = false) {
    const end = Math.abs(j) === 2,
     x = mid + j * (end ? 3.57 : 3.15),
     z = end ? 0.15 : 0.28;
-   k.box([x, 8.25, 0.31], [end ? 2.03 : 1.55, 3.99, 0.11], end ? oak : 0x827b70);
+   if (end) k.box([x, 8.25, 0.31], [2.03, 3.99, 0.11], oak);
+   else sash(x, 8.69, 1.44, 2.42, 0.33);
    sash(x, end ? 12.81 : 12.42, 1.44, end ? 2.1 : 2.98, z);
    sash(x, end ? 16.65 : 16.32, 1.39, end ? 2.27 : 2.91, z);
    sash(x, 20.05, 1.34, 2.04, z);
@@ -157,8 +193,8 @@ function draw(k: Kit, lite = false) {
     k.fine(d => {
      for (let n = -24; n <= 24; n++) {
       const x = mid + (n * half) / 24;
-      d.add(flat, [x, y + 0.61, 1.41], iron, 'solid', [0.044, 0.96, 1]);
-      if (n % 3 === 0 && Math.abs(n) < 24) d.box([x, y + 0.62, 1.39], [0.055, 0.98, 0.07], iron);
+      if (n % 6) d.add(flat, [x, y + 0.61, 1.41], iron, 'solid', [0.044, 0.96, 1]);
+      else if (Math.abs(n) < 24) d.box([x, y + 0.62, 1.39], [0.055, 0.98, 0.07], iron);
      }
      for (const s of [-1, 1])
       for (let n = 0; n < 6; n++) d.box([mid + s * half, y + 0.6, 0.32 + n * 0.18], [0.045, 0.98, 0.045], iron);
