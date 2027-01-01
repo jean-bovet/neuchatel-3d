@@ -15,6 +15,8 @@ Review of 1 January 2027. **Documented** means a source records the event
 or a dated view shows the feature. **Bounded** means observations constrain
 the change to an interval. **Estimated** means the model supplies the timing
 or shape. A documented event does not establish a surveyed edge.
+East of the port, the [town plans of 1826, 1861 and 1869–72](history-plans-1826-1872.md)
+bound the bathing pier, the projection, the spur and the school ground.
 
 ### Fill phases
 
