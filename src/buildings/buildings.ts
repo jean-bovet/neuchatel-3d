@@ -128,6 +128,8 @@ export function loadBuildings(
     end = range.firstVertex + range.vertexCount;
    base?.fill(building.bounds[1], range.firstVertex, end);
    seed.fill(ramparts.has(building.id) ? -1 : seedFor(building.id), range.firstVertex, end);
+   // Rue du Régional 1. Clear the procedural openings beneath the three fronts and darken the mansard.
+   if (building.id.startsWith('ID_2DBC9924')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
