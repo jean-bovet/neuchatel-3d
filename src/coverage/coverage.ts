@@ -76,7 +76,7 @@ async function load() {
    link.textContent = text.issue + '\u00a0' + row[1];
    const part = document.createElement('span');
    part.className = 'issue';
-   part.append('· ', link);
+   part.append('(', link, ')');
    line.append(' ', part);
   }
   return line;
