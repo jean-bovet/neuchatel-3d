@@ -23,6 +23,7 @@ try {
   preparedPlaces
  } = await server.ssrLoadModule('/src/places/index.ts');
  const {unpackArchitecture} = await server.ssrLoadModule('/src/places/shared/architecture.ts');
+ const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
  for (const id in own)
   assert.notEqual(
    views.some(view => view.id === id),
@@ -231,7 +232,9 @@ try {
  // Keep paving, trees and lamps available everywhere on a phone. The viewer
  // generates building details only for places near the camera.
  reset();
- const base = {};
+ const base = {},
+  fronts = {},
+  distant = new Map();
  for (const [id, kit] of originals) {
   const {trees, lamps, ground} = kit;
   base[id] = {
@@ -241,10 +244,38 @@ try {
    batches: {},
    ground: ground && encode(ground)
   };
+  // Pury quay is within 185 m of the opening phone camera. Deferring it
+  // would fetch the whole nearby script on every phone visit.
+  const place = own[id];
+  // Keep startup hooks such as signs and grading with their generator.
+  if (
+   place.facade &&
+   place.far &&
+   id !== 'puryquay' &&
+   Object.keys(place).every(key => ['draw', 'far', 'facade', 'limestone'].includes(key))
+  ) {
+   const far = new Kit(g);
+   place.far(far);
+   assert.ok(
+    !far.close &&
+     !far.terrace &&
+     !far.ground &&
+     !far.details.length &&
+     !far.lamps.length &&
+     !far.seats.length &&
+     !far.trees.length,
+    id + ': only the visible batches belong in a distant front'
+   );
+   base[id].batches = encode(far).batches;
+   fronts[id] = !!place.limestone;
+   distant.set(id, far);
+  }
  }
  const mobile = serialize(base);
  const ground = unpackArchitecture(mobile.buffer.slice(mobile.byteOffset, mobile.byteOffset + mobile.length), []);
  for (const [id, kit] of originals) if (kit.ground) verify(id, kit.ground, ground[id].ground);
+ for (const [id, kit] of distant) verify(id, kit, ground[id]);
+ writeFileSync('.generated/fronts.json', JSON.stringify(fronts));
  writeFileSync('.generated/ground.bin', mobile);
  const compressed = gzip(mobile, 6);
  assert.ok(gunzipSync(compressed).equals(mobile));
