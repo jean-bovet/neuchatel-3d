@@ -1,4 +1,5 @@
 [
+ {"id":"bellevue","area":"water","name":"Former Hôtel Bellevue","eye":[338,13,64],"target":[281,14,37],"fov":48,"hour":11},
  {"id":"charmettes","area":"town","name":"Charmettes football pitch","eye":[-2110,185,394],"target":[-2047,105,258],"fov":40,"hour":14},
  {"id":"prussien","area":"wide","name":"Maison du Prussien · Forecourt","eye":[-1338,61,67],"target":[-1370,56,76],"fov":50,"hour":10},
  {"id":"bourbaki","area":"town","name":"Bourbaki memorial","eye":[1642.5,40.6,-916],"target":[1638.9,40.9,-925.8],"fov":50,"hour":14},
