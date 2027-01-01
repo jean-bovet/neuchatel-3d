@@ -10,12 +10,13 @@ test('rail arrives in stages on a subset of the measured corridors', () => {
  const g = JSON.parse(readFileSync(new URL('../../public/data/geography.json', import.meta.url)));
  const rail = g.railFeatures.filter(w => !w.tunnel);
  const years = rail.map(w => opening({...w, kind: 'rail'}));
- assert.deepEqual([...new Set(years)].sort(), [1859, 1860, 1901, 1946, undefined]);
+ assert.deepEqual([...new Set(years)].sort(), [1859, 1860, 1872, 1901, 1946, undefined]);
  for (const [id, year] of [
   [32030607, 1859],
   [1219093732, 1859],
   [37136794, 1859],
   [35536176, 1860],
+  [27838825, 1872], // station throat on the cadastral plan of 1869–72
   [33900010, 1901]
  ]) {
   assert.equal(years[rail.findIndex(w => w.id === id)], year);
@@ -44,7 +45,9 @@ test('quay, town plan and aerial additions wait for land and skirt the former pi
  const angle = (22 * Math.PI) / 180;
  for (const [year, ...ids] of [
   [1850, 39750461],
-  [1905, 27350417, 1007358191, 34374797],
+  [1861, 34374797, 244346896, 26094515], // Mayor-Déglon plan
+  [1872, 27157858, 39267343], // Offenhäuser plan
+  [1905, 27350417, 1007358191],
   [1946, 190903466, 132076362, 132076363, 56129645, 32113624, 1052497422]
  ]) {
   for (const id of ids) {

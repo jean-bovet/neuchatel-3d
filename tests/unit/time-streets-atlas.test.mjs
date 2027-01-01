@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import sharp from 'sharp';
 import {maps} from '../../src/history/maps/streets.ts';
-import {opening} from '../../src/history/streets/early.ts';
+import {opening, sheet309} from '../../src/history/streets/early.ts';
 
 const g = JSON.parse(readFileSync(new URL('../../public/data/geography.json', import.meta.url)));
 
@@ -57,7 +57,8 @@ test('western approach and station stay close to the atlas and aerial corridors'
   const ways =
    typeof key === 'string'
     ? g.roads.filter(w => w.name === key && opening(w) === 1901)
-    : g.railFeatures.filter(w => opening({...w, kind: 'rail'}) === key);
+    : // The 1901 sheet shows the station throat that the cadastral plan dates by 1872.
+      g.railFeatures.filter(w => [key, key === 1901 ? 1872 : key].includes(opening({...w, kind: 'rail'})));
   const segments = ways.flatMap(w => w.points.slice(1).map((b, i) => [w.points[i], b]));
   for (const [u, v] of pixels) {
    const p = [2 * u - 3000, 2 * v - 2400];
@@ -100,7 +101,9 @@ test('sheet 309 traces register to the selected corridors on the city grid', asy
   );
   assert.equal(new URL(map.href).searchParams.get('TIME'), map.year);
   assert.equal(map.paths.length, names.length);
-  const roads = g.roads.filter(w => opening(w) === Number(map.year) && names.includes(w.name));
+  // Gallery membership, not the opening year: two town plans now show some of these streets earlier.
+  const roads = g.roads.filter(w => sheet309[map.year].has(w.id) && names.includes(w.name));
+  for (const w of roads) assert.ok(opening(w) <= Number(map.year), String(w.id));
   assert.equal(roads.length, [25, 1, 6][i]);
   for (const [j, path] of map.paths.entries()) {
    const name = names[j];
