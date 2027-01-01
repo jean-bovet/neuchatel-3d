@@ -56,7 +56,6 @@ export function historyButton(panel: HTMLElement, opened: () => void, closed: ()
  const info = document.createElement('button');
  info.id = 'history-info';
  info.textContent = t('About');
- info.title = heading;
  info.setAttribute('aria-haspopup', 'dialog');
  panel.querySelector('.era')!.append(info);
  let seen = false;

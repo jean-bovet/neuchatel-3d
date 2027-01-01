@@ -5,8 +5,6 @@ import './timeline.css';
 
 const present = 2023;
 const marks = [1776, 1830, 1850, 1905, 1946, 1960, 1970];
-// The phone layout has no year buttons: its slider catches on the same years.
-const phone = matchMedia('(max-width:610px),(pointer:coarse) and (max-height:500px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // A drag tracks the pointer. A jump travels through the intervening years
@@ -23,15 +21,15 @@ export function timeline(
  controls.innerHTML = `<div id="history-preparing" role="status"></div>
  <div class="year-strip"><output for="year"></output>
  <span class="slider"><input id="year" aria-label="${t('Year')}" type="range" min="1776" max="${present}" value="${present}" step="1">${marks
-  .map(y => `<i style="left:calc(8px + (100% - 16px)*${((y - 1776) / (present - 1776)).toFixed(4)})"></i>`)
+  .map(y => `<i style="--at:${(y - 1776) / 247}"></i>`)
   .join('')}</span>
  <button type="button" id="today">${t('Today')}</button>
- <button type="button" id="history-more" aria-label="${t('History options')}" aria-controls="history-options" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg></button></div>
+ <button type="button" id="history-more" aria-label="${t('History options')}" aria-controls="history-options" aria-expanded="false">⋯</button></div>
  <div id="history-options" hidden>
  <div class="years">${marks.map(y => `<button type="button">${y}</button>`).join('')}</div>
  <small role="status"></small>
  <div class="era"><button type="button" class="today">${t('Today')}</button>
- <button type="button" id="evidence" aria-pressed="false" aria-controls="evidence-key" title="${t('Dating evidence for buildings, roads and rail')}">${t('Dating evidence')}</button>
+ <button type="button" id="evidence" aria-pressed="false" aria-controls="evidence-key">${t('Dating evidence')}</button>
  <div id="evidence-key" hidden><span>${t('Documented start')}</span><span>${t('Period or map')}</span><span>${t('Estimated or undated')}</span></div>
  <button type="button" id="browse-history" aria-haspopup="dialog">${t('Historical sources')}</button></div></div>`;
  controls.querySelector<HTMLButtonElement>('#browse-history')!.onclick = () => openHistory();
@@ -191,8 +189,9 @@ export function timeline(
    dragging = false;
   });
  input.oninput = () => {
-  // Only a drag catches: the arrow keys still reach every year.
-  const near = phone.matches && dragging ? marks.find(y => Math.abs(y - +input.value) <= 3) : undefined;
+  // The phone layout, the one with the menu button, has no year buttons: a
+  // drag catches on the same years. The arrow keys still reach every year.
+  const near = more.offsetWidth && dragging ? marks.find(y => Math.abs(y - +input.value) <= 3) : undefined;
   if (near) input.value = String(near);
   void seek(+input.value);
  };

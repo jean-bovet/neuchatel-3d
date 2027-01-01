@@ -70,12 +70,8 @@ export function onHistoryClose(wake: () => void) {
  dialog.onkeydown = event => event.stopPropagation();
  // A click on the dimmed city around the window closes it.
  dialog.onclick = event => {
-  const box = dialog.getBoundingClientRect();
-  if (
-   event.target === dialog &&
-   (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)
-  )
-   dialog.close();
+  const {offsetX: x, offsetY: y} = event;
+  if (event.target === dialog && (x < 0 || y < 0 || x > dialog.clientWidth || y > dialog.clientHeight)) dialog.close();
  };
  dialog.onclose = () => {
   if (dialog.open) return;

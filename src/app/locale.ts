@@ -160,11 +160,6 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Vor 1850 · Sehr unsicher',
   'Prima del 1850 · Molto incerto'
  ],
- 'Dating evidence for buildings, roads and rail': [
-  'Datation des bâtiments, rues et voies ferrées',
-  'Datierung von Gebäuden, Strassen und Gleisen',
-  'Datazione di edifici, strade e binari'
- ],
  'Dating evidence': ['Datation', 'Datierung', 'Datazione'],
  About: ['À propos', 'Info', 'Info'],
  'Documented start': ['Début attesté', 'Belegter Beginn', 'Inizio attestato'],
@@ -227,7 +222,6 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  'Castle hill': ['Colline du Château', 'Schlosshügel', 'Collina del castello'],
  'Across town': ['Autres quartiers', 'Weitere Quartiere', 'Altri quartieri'],
  'Panoramas & seasons': ['Panoramas et saisons', 'Panoramen und Jahreszeiten', 'Panorami e stagioni'],
- 'All places': ['Tous les lieux', 'Alle Orte', 'Tutti i luoghi'],
  Places: ['Lieux', 'Orte', 'Luoghi'],
  'Find a place (/)': ['Trouver un lieu (/)', 'Ort finden (/)', 'Trova un luogo (/)'],
  'Close places': ['Fermer les lieux', 'Ortsliste schliessen', 'Chiudi i luoghi'],

@@ -17,8 +17,7 @@
 .slider{position:relative;flex:1;display:block}
 .slider i{display:none}
 #timeline #history-options{display:block;margin-left:-4px}
-#timeline #history-more{display:none;flex:none;width:44px;height:44px;place-items:center;border-radius:50%}
-#history-more svg{width:20px;height:20px;fill:currentColor;stroke:none}
+#timeline #history-more{display:none;flex:none;width:44px;height:44px;place-items:center;border-radius:50%;font-size:24px}
 #timeline .today{display:none}
 .era{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #timeline .era>button{min-height:38px;padding:0 6px;border:1px solid #eed4a34d;border-radius:19px;font-size:13px}
@@ -86,7 +85,7 @@ body:not(.in-past) .register-credit{display:none}
  .controls #timeline:has(#history-preparing:not(:empty)){width:100%;padding:0}
  #timeline #today,#timeline .years,#timeline small:not(.error){display:none}
  #timeline #history-more{display:grid}
- .slider i{display:block;position:absolute;top:calc(50% + 7px);width:2px;height:5px;margin-left:-1px;border-radius:1px;background:#eed4a3a6;pointer-events:none}
+ .slider i{display:block;position:absolute;left:calc(8px + (100% - 16px)*var(--at));top:calc(50% + 7px);width:2px;height:5px;margin-left:-1px;border-radius:1px;background:#eed4a3a6;pointer-events:none}
  #timeline #history-options{width:250px;max-width:100%;max-height:calc(100dvh - 210px);margin:0;padding:6px;border-radius:18px;overflow:auto;overscroll-behavior:contain}
  #timeline #history-options[hidden]{display:none}
  .era{display:flex;flex-direction:column;gap:0}
