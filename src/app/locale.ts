@@ -10,6 +10,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Escalier du Château 2 · Blaue Fensterläden',
   'Escalier du Château 2 · Persiane blu'
  ],
+ 'Au Cristal': ['Au Cristal', 'Au Cristal', 'Au Cristal'],
  'Escalier du Château 4 · Stair foot': [
   'Escalier du Château 4 · Pied des marches',
   'Escalier du Château 4 · Treppenfuss',

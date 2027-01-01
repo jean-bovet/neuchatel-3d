@@ -158,6 +158,15 @@ export function loadBuildings(
     if (!roof)
      for (let i = range.firstVertex; i < end; i += 3)
       if (Math.min(position.getY(i), position.getY(i + 1), position.getY(i + 2)) > 24) seed.fill(-8, i, i + 3);
+   // Au Cristal. Plain render behind the rounded frontage, ordinary windows on the returns.
+   if (roof && building.id.startsWith('ID_3B501364')) {
+    seed.fill(-2, range.firstVertex, end);
+    for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, 0.42, 0.41, 0.38);
+   }
+   if (!roof && building.id.startsWith('ID_3B501364')) {
+    const front = (i: number) => (position.getX(i) - 229.98) * 0.773 - (position.getZ(i) + 98.52) * 0.635 < 1.2;
+    for (let i = range.firstVertex; i < end; i += 3)
+     if (front(i) && front(i + 1) && front(i + 2)) seed.fill(-3, i, i + 3);
    }
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
