@@ -158,6 +158,7 @@ export function loadBuildings(
     if (!roof)
      for (let i = range.firstVertex; i < end; i += 3)
       if (Math.min(position.getY(i), position.getY(i + 1), position.getY(i + 2)) > 24) seed.fill(-8, i, i + 3);
+   }
    // Au Cristal. Plain render behind the rounded frontage, ordinary windows on the returns.
    if (roof && building.id.startsWith('ID_3B501364')) {
     seed.fill(-2, range.firstVertex, end);
