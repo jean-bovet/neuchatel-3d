@@ -126,6 +126,11 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   '© collaboratori di OpenStreetMap'
  ],
  'Sky: Poly Haven': ['Ciel : Poly Haven', 'Himmel: Poly Haven', 'Cielo: Poly Haven'],
+ 'Bus timetable processed by Neuchâtel 3D': [
+  'Horaires de bus traités par Neuchâtel 3D',
+  'Busfahrplan bearbeitet von Neuchâtel 3D',
+  'Orari dei bus elaborati da Neuchâtel 3D'
+ ],
  Guide: ['Guide', 'Stadtführer', 'Guida'],
  'Data credits': ['Crédits', 'Quellen', 'Crediti'],
  'Source code': ['Code source', 'Quellcode', 'Codice sorgente'],
