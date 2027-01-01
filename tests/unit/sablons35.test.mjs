@@ -53,7 +53,7 @@ test('the dressing stays on the surveyed shell of numbers 35 to 39', () => {
 
 test('fronts share finishes and omit fine detail at a distance', () => {
  assert.ok(place.facade && full.fine && !far.fine);
- assert.ok(far.triangles > 0 && far.triangles < 8000 && full.triangles < 23000);
+ assert.ok(far.triangles > 0 && far.triangles < 3000 && full.triangles < 17500);
 });
 
 test('the named view is in the town area', () => {
