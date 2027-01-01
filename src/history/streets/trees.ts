@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type {Geography} from '../../data/geography';
+import {firstYear} from '../era.ts';
 import {type Field, port, inPort, promenade} from './network.ts';
 
 export interface Plants {
@@ -167,7 +168,7 @@ export function grove(
  if (g.roads.some(w => w.id === 57691587)) {
   // Interpreted limes framing the lower river upstream of Pont-Neuf.
   for (const side of [-11, 11]) {
-   for (let i = 0; i < 3; i++) plant(51 + 2 * i + side, 15 + i * 10, 13, 4.5, false, false, 1776);
+   for (let i = 0; i < 3; i++) plant(51 + 2 * i + side, 15 + i * 10, 13, 4.5, false, false, firstYear);
   }
  }
  const matrix = new THREE.Matrix4(),

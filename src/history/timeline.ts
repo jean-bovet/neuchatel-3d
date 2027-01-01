@@ -1,10 +1,12 @@
 import {t} from '../app/locale';
+import {firstYear} from './era';
 import {openHistory} from './history';
 import {historyButton} from './historyButton';
 import './timeline.css';
 
 const present = 2023;
-const marks = [1776, 1830, 1850, 1905, 1946, 1960, 1970];
+// The first year is the slider's left end, so it needs no tick there.
+const marks = [firstYear, 1776, 1830, 1850, 1905, 1946, 1960, 1970];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // A drag tracks the pointer. A jump travels through the intervening years
@@ -20,8 +22,9 @@ export function timeline(
  controls.className = 'time';
  controls.innerHTML = `<div id="history-preparing" role="status"></div>
  <div class="year-strip"><output for="year"></output>
- <span class="slider"><input id="year" aria-label="${t('Year')}" type="range" min="1776" max="${present}" value="${present}" step="1">${marks
-  .map(y => `<i style="--at:${(y - 1776) / 247}"></i>`)
+ <span class="slider"><input id="year" aria-label="${t('Year')}" type="range" min="${firstYear}" max="${present}" value="${present}" step="1">${marks
+  .slice(1)
+  .map(y => `<i style="--at:${(y - firstYear) / (present - firstYear)}"></i>`)
   .join('')}</span>
  <button type="button" id="today">${t('Today')}</button>
  <button type="button" id="history-more" aria-label="${t('History options')}" aria-controls="history-options" aria-expanded="false">⋯</button></div>
@@ -163,7 +166,7 @@ export function timeline(
   idle();
  }
  async function seek(value: number, smooth = true) {
-  if (!Number.isInteger(value) || value < 1776 || value > present) return;
+  if (!Number.isInteger(value) || value < firstYear || value > present) return;
   target = value;
   const interrupted = frame !== 0;
   cancelAnimationFrame(frame);

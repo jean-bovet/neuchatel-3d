@@ -10,7 +10,7 @@ The [Jardin anglais and Boine layouts](notes/playgrounds.md) use the existing SW
 
 The History panel combines [dates for surviving buildings](time-blocks.md), [the changing waterfront](time-shore.md) and [roads, rail and vegetation](time-streets.md). From 1850 to 1946 the port and nearby districts follow historical accounts, with local estimates of the land exposed during the first correction of the Jura waters. The lake plane stays at 429 m LN02. The 1946 and 2023 aerials anchor the later reconstruction. Intermediate frames illustrate change between observations. The historical year is independent of the date used for sunlight.
 
-The [Ostervald and Dufour details](time-shore.md#two-map-readings) guide the earlier port. The [Siegfried sheets](time-streets.md) indicate when street corridors are visible. The [1905 town plan](time-blocks.md) supplies evidence of built-up blocks. Open **Historical sources → Maps** to inspect each image with or without the digitized lines. Registration and map scale limit the accuracy of individual features.
+The [Ostervald and Dufour details](time-shore.md#two-map-readings) guide the earlier port. The [Siegfried sheets](time-streets.md) indicate when street corridors are visible. The [1905 town plan](time-blocks.md) supplies evidence of built-up blocks. [Three town plans of 1826, 1861 and 1869–72](history-plans-1826-1872.md) date streets and fills between Ostervald and the first Siegfried sheet. Open **Historical sources → Maps** to inspect each image with or without the digitized lines. Registration and map scale limit the accuracy of individual features.
 
 ### Further historical sources
 

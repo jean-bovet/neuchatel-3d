@@ -161,7 +161,7 @@ try {
     width: round(width)
    });
  }
- const years = Array.from({length: 494}, (_, i) => 1776 + i / 2).concat(2022.99, 2023);
+ const years = Array.from({length: 508}, (_, i) => 1769 + i / 2).concat(2022.99, 2023);
  for (const year of years) {
   shore.update(year);
   if (year === 1850 && process.argv.includes('--check')) {

@@ -86,7 +86,8 @@ test('lost walls and roofs use the same pivots, times and seams on a slope', () 
    const span = new THREE.Vector4().fromBufferAttribute(timeline, i);
    assert.ok(Number.isFinite(vertex.length()));
    assert.equal(span.z - span.y, 1);
-   assert.ok(span.w > span.z && span.w < 2023);
+   // The castle gate of 1775 rises as the older one comes down.
+   assert.ok(span.w >= span.z && span.w < 2023);
    assert.deepEqual(span, new THREE.Vector4().fromBufferAttribute(timeline, i - (i % 3)));
    const normal = new THREE.Vector3().fromBufferAttribute(geometry.attributes.normal, i);
    assert.ok(normal.length() > 0.99);
@@ -117,7 +118,9 @@ test('the market rows clear before the gate and the old council rooms survive bo
    const z = position.getZ(i) - (gate ? -94 : -79);
    if (Math.abs(x * Math.cos(angle) - z * Math.sin(angle)) < 1) assert.ok(position.getY(i) - timeline.getX(i) > 3);
   }
-  assert.deepEqual([...spans.values()].sort(), [1843, 1843, 1843, 1843, 1854, 1860]);
+  // Four market rows, the castle gate of 1775 on the site of the older one, the council
+  // rooms, then the Hôpital and Saint-Maurice gates and the Chavannes tower. One entry a site.
+  assert.deepEqual([...spans.values()].sort(), [1783, 1783, 1843, 1843, 1843, 1843, 1854, 1860, 1867]);
  }
 });
 
