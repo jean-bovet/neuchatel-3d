@@ -495,7 +495,7 @@ try {
    });
    // Hold the last view under the closing card.
    const total = Math.round(seconds * fps),
-    hold = shot && !shot.card ? 0 : Math.round((reel ? 3 : shot ? 6 : 3.5) * fps),
+    hold = shot && !shot.card ? 0 : Math.round((reel ? 3 : shot ? 4 : 3.5) * fps),
     fade = Math.round(0.9 * fps);
    await capture(along(0), {settle: 6});
    await advance(headStart);
