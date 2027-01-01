@@ -25,14 +25,26 @@ const volumes: Volume[] = [
  [923, -525, 54, 17, 14, 10, 4, 1817, 1930, 'house', 3],
  [937, -514, 24, 11, 7, 5, 2, 1817, 1930, 'house', 3],
  [908, -504, 54, 34, 16, 7, 3.5, 1859, 1930, 'hall', 3],
- [1195, -675, 0, 25, 25, 12, 1, 1901, 1967, 'tank', 2],
+ // Gasworks. Plan positions are read on the 1935 and 1946 orthophotos (about 5 m), heights and
+ // roofs are estimates from the oblique view of 29 July 1925 (about 2 m). See docs/history-lost.md.
+ [1202, -663, 0, 25, 25, 10, 1, 1901, 1967, 'tank', 2],
  [1233, -715, 0, 16, 16, 10, 1, 1901, 1917, 'tank', 2],
  [1252, -725, 0, 16, 16, 10, 1, 1901, 1917, 'tank', 2],
  [1256, -725, 0, 18, 18, 11, 1, 1918, 1967, 'tank', 2],
- [1243, -678, 25, 31, 12, 6, 2, 1901, 1967, 'shed', 2],
- [1225, -701, -59, 22, 11, 7, 2, 1918, 1967, 'shed', 2],
- [1227, -719, 28, 28, 7, 7, 2, 1935, 1967, 'shed', 2],
- [1363, -851, 5, 56, 16, 15, 6, 1914, 2010, 'school', 3]
+ [1258, -671, 27, 44, 11, 6, 3, 1901, 1967, 'shed', 2],
+ [1218, -687, -60, 38, 20, 10, 7, 1918, 1967, 'shed', 2],
+ [1227, -719, 28, 28, 7, 7, 2, 1925, 1967, 'shed', 2],
+ [1237, -700, 27, 22, 16, 6, 3, 1925, 1967, 'shed', 2],
+ // Brickworks: round kiln with its chimney and three parallel drying sheds, as seen in 1925.
+ // The first year is the 1885 map edition. The last is a modelling cutoff after the 1946
+ // orthophoto, when the surveyed blocks start on the site. Both are estimates.
+ // A shed without depth is the round kiln.
+ [1421, -682, 0, 28, 0, 4, 4, 1885, 1947, 'shed', 2],
+ [1427, -716, -13, 50, 9, 5, 2, 1885, 1947, 'shed', 2],
+ [1425, -707, -13, 50, 9, 5, 2, 1885, 1947, 'shed', 2],
+ [1429, -725, -13, 50, 9, 5, 2, 1885, 1947, 'shed', 2],
+ // School: position from the 1946 orthophoto, four storeys and lantern confirmed in 1925.
+ [1385, -834, 5, 56, 16, 15, 6, 1914, 2010, 'school', 3]
 ];
 
 export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: Span): THREE.BufferGeometry {
@@ -97,8 +109,10 @@ export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: S
    if (!roof) sides(rim, bottom ?? floor(rim));
    else for (const [i, a] of rim.entries()) face(a, point(0, 0, top + cap), rim[(i + 1) % n]);
   }
-  if (metal) {
+  if (metal || !depth) {
    drum(20, length / 2, eaves, rise);
+   // Estimated 32 m chimney through the centre of the kiln roof.
+   if (!metal) drum(8, 1.3, 32, 0.5);
    continue;
   }
   function wing(u: number, v: number, w: number, d: number, h: number, pitch: number, bottom?: number) {

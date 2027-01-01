@@ -66,7 +66,7 @@ export function lakeSurface(lake: number[][], west: number, east: number) {
   [-157, -35],
   [195, -35],
   [195, -710],
-  [1515, -710],
+  [lake[east][0], -710],
   ...lake.slice(east)
  ];
  const xy = ring.map(([x, z]) => new THREE.Vector2(x, z));

@@ -3,8 +3,8 @@ import type {BuildingManifest} from '../../buildings/buildingTypes';
 import {cityData, cityJson} from '../../data/cityData';
 import type {Geography} from '../../data/geography';
 import {canopies} from './canopies.ts';
-import {finishFragment, finishVertex, surface} from './finishes.ts';
-import {surveyFinish} from './surveyFinishes.ts';
+import {finishFragment, finishes as finishSet, finishVertex} from './finishes.ts';
+import {type Dated, finishIn, surveyFinish} from './surveyFinishes.ts';
 
 // Ramparts, posts, the stadium and the mast: no residential windows, no wall finish.
 const plainWalls = /-posts$|^ID_(477FA45B|FE97E6CD|92D1257E|A6268BFB|8ADE609D)/;
@@ -21,7 +21,8 @@ function animate(
  evidence?: THREE.Uniform<boolean>,
  // Named finishes, with or without the fine grain. See finishes.ts for what
  // keeps them cheap across the whole survey.
- finishes?: 'full' | 'phone'
+ finishes?: 'full' | 'phone',
+ eras?: THREE.Uniform<number[]>
 ) {
  material.customProgramCacheKey = () => 'history-blocks-' + material.type + '-' + windows + '-' + finishes;
  material.onBeforeCompile = shader => {
@@ -68,6 +69,7 @@ function animate(
     );
   if (evidence) {
    shader.uniforms.showEvidence = evidence;
+   if (eras) shader.uniforms.blockEra = eras;
    shader.uniforms.keyColors = {value: [0xcb99df, 0xf2bc61, 0x64d5da].map(hex => new THREE.Color(hex))};
    // With finishes the same byte also names the material. See finishes.ts.
    shader.vertexShader =
@@ -78,7 +80,7 @@ function animate(
      finishes
       ? `#include <color_vertex>
  ${finishVertex(windows).assign}
- float level=sourceLevel-4.*blockFinish;
+ float level=sourceLevel-4.*blockRaw;
  if(showEvidence && level>.5) vColor.rgb=keyColors[int(level+.5)-1];`
       : '#include <color_vertex>\nif(showEvidence && sourceLevel>0.) vColor.rgb=keyColors[int(sourceLevel)-1];'
     );
@@ -135,12 +137,16 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
  const year = new THREE.Uniform(2023);
  const depth = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide});
  const materials: THREE.Material[] = [depth];
+ // Finishes that change with the year. Each takes a slot after the named
+ // finishes, and the shader reads the slot's finish for the current year.
+ const dated: Dated[] = [];
+ const eras = new THREE.Uniform([0, 0, 0, 0]);
  animate(depth, year);
  for (const key of ['walls', 'roofs'] as const) {
   const roof = key === 'roofs';
   const material = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
   materials.push(material);
-  animate(material, year, !roof, evidence, phone ? 'phone' : 'full');
+  animate(material, year, !roof, evidence, phone ? 'phone' : 'full', eras);
   const {positions, colors} = data.meshes[key];
   const survey = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(new Float32Array(buffer, positions.offset, positions.count), 3);
@@ -156,7 +162,13 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
    // Ramparts, posts and the like keep plain walls. See surveyFinishes.ts.
    const finish =
     plainWalls.test(id) && !roof ? 'plain' : surveyFinish(id, roof, bounds, end, tints.subarray(3 * firstVertex));
-   levels.fill(surface(confidence[i] + 1, finish), firstVertex, firstVertex + vertexCount);
+   levels.fill(
+    confidence[i] +
+     1 +
+     4 * (typeof finish === 'string' ? finishSet.indexOf(finish) : finishSet.length - 1 + dated.push(finish)),
+    firstVertex,
+    firstVertex + vertexCount
+   );
    for (let j = firstVertex; j < firstVertex + vertexCount; j++) timeline.setXYZ(j, pivot, start, end);
    if (id === 'ID_') {
     const owners = new Map(data.buildings.map((record, index) => [record.id.slice(3, 11), index]));
@@ -202,6 +214,9 @@ export async function createBlocks(_g: Geography, height: Sample, formed: Sample
   buildings,
   update: (value: number, showEvidence: boolean) => {
    year.value = value;
+   dated.forEach((finish, slot) => {
+    eras.value[slot] = finishSet.indexOf(finishIn(finish, value));
+   });
    evidence.value = showEvidence;
   },
   dispose: () => {

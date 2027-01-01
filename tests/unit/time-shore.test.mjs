@@ -52,7 +52,7 @@ test('registered 1946 basin, two arms, garden and avenue agree with the photogra
   assert.ok(formed(x, z - 5) <= 1946);
   assert.ok(formed(x, z + 5) > 1960 && formed(x, z + 5) < 1961);
  }
- for (let x = 205; x < 1550; x += 4)
+ for (let x = 205; x < 1700; x += 4)
   for (let z = -705; z < 155; z += 4) {
    const year = formed(x, z);
    assert.ok(
@@ -83,6 +83,20 @@ test('the walk grows from DuPeyrou and the bathing mole precedes closure of the 
  ]) {
   const date = formed(...port([u, v]));
   assert.ok(date > start && date < end);
+ }
+});
+
+test('the Bassin closes separately from the port and the relocated port stays open', () => {
+ const {formed} = coastline(g.water);
+ // Interior model probes, not coordinates measured on prints or photographs.
+ const dry = (year, u, v) => formed(...port([u, v])) <= year;
+ for (const year of [1820, 1830, 1875, 1895]) {
+  assert.equal(dry(year, 43, 90), year !== 1820, 'Bassin ' + year);
+  assert.equal(dry(year, 220, 70), year === 1895, 'old port head ' + year);
+  assert.equal(dry(year, 220, 160), false, 'open water ' + year);
+ }
+ for (const year of [1830, 1875]) {
+  assert.ok(dry(year, 143, 150) && dry(year, 310, 150), 'flanking banks ' + year);
  }
 });
 
@@ -168,6 +182,22 @@ for (const phone of [false, true])
    return ray.intersectObjects(objects)[0]?.point.y;
   }
   const pos = land.geometry.attributes.position;
+  // Check both the water surface and the dry-year gate used by roads and buildings.
+  const cove = [
+   [1550, -645],
+   [1600, -655],
+   [1650, -662]
+  ];
+  for (const year of [1776, 1905, 1925, 1946, 1960, 1970, 1946]) {
+   s.update(year);
+   for (const [x, z] of cove) {
+    const dry = s.formed(x, z);
+    assert.ok(dry > 1960 && dry <= 1970);
+    assert.ok(year >= dry ? top(x, z) > 0 : Math.abs(top(x, z)) < 1e-6, String([year, x, z]));
+   }
+   assert.ok(top(1620, -680) > 0);
+   assert.ok(Math.abs(top(1650, -650)) < 1e-6);
+  }
   s.update(1776);
   const colin = pos.array.slice();
   const inlet = port([42, 90]),
