@@ -24,7 +24,8 @@ test('scene bounds refer only to unknown roofs and keep their register rows inta
   const i = index(key);
   assert.equal(keys.lastIndexOf(key), i);
   assert.equal(dates[i], 0);
-  assert.equal(confidence[i], key === '6AF6CE4B' ? 2 : 1);
+  // The Post Office and the Maison de Charité have documented years of construction.
+  assert.equal(confidence[i], key === '6AF6CE4B' || key === '97F2F73B' ? 2 : 1);
   const [, start, finish] = spans[i];
   assert.ok(start >= (first === 3 ? 1946 : ends[first - 1]) && finish <= ends[last], key);
  }
@@ -143,8 +144,24 @@ test('dated photographs narrow five undated roofs to site evidence, never to a d
  const unknown = levels.filter((_, i) => dates[i] === 0);
  assert.deepEqual(
   [0, 1, 2].map(level => unknown.filter(l => l === level).length),
-  [280, 143, 4]
+  [280, 142, 5]
  );
+});
+
+test('the timeline begins in 1769 with the dated differences from 1776', () => {
+ const span = key => spans[index(key)].slice(1);
+ // Hôtel DuPeyrou is unfinished at the first frame and complete before 1776.
+ assert.deepEqual(span('6394D8C1'), [1764, 1771]);
+ assert.equal(confidence[index('6394D8C1')], 2);
+ // Maison de Charité and Chaussée de la Boine 1 stand before the first frame, with documented years.
+ assert.deepEqual(span('97F2F73B'), [1724, 1732]);
+ assert.deepEqual(span('846285EB'), [1730, 1731]);
+ assert.equal(confidence[index('846285EB')], 2);
+ // Sites carried back to the first frame are complete before 1769.
+ for (const key of ['204BD7AD', '2C5CB9D9', 'CADFD295', '02354E57']) {
+  assert.ok(spans[index(key)][2] < 1769, key);
+  assert.equal(confidence[index(key)], 1);
+ }
 });
 
 test('five surveyed blocks wait for the lost works that dated photographs show on their footprints', () => {

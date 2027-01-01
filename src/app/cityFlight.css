@@ -1,5 +1,11 @@
 #flight-veil{position:fixed;inset:0;background:#e9edef;opacity:0;pointer-events:none;transition:opacity .45s ease-in-out;display:grid;place-items:center;color:#2c4348;font:26px Georgia,serif}
 #flight-veil.on{opacity:1}
+#flight-waiting{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 10px);width:max-content;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;border-radius:25px;background:#10272df2;border:1px solid #ffffff26;box-shadow:0 3px 12px #07161940;color:#fff4da;font:500 15px/1.35 system-ui}
+#flight-waiting[hidden]{display:none}
+.controls:has(#flight-waiting:not([hidden])) :is(#time-panel,#timeline){display:none!important}
+#flight-waiting::before{content:'';width:15px;height:15px;border-radius:50%;border:2px solid #eed4a355;border-top-color:#eed4a3;animation:flight-spin .85s linear infinite}
+@keyframes flight-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#flight-waiting::before{animation:none}}
 #flight-place{position:fixed;left:max(32px,env(safe-area-inset-left));right:24px;bottom:calc(64px + env(safe-area-inset-bottom));margin:0;font:clamp(27px,3.4vw,46px)/1.15 Georgia,serif;color:#fff;text-shadow:0 1px 3px #0009,0 2px 14px #000a,0 0 34px #0008;opacity:0;pointer-events:none;transition:opacity .6s}
 #flight-place.on{opacity:1}
 #flight-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 10px);display:flex;gap:8px;width:max-content}

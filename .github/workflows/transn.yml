@@ -1,0 +1,36 @@
+name: Check transN timetable
+
+on:
+  schedule:
+    - cron: '17 9 * * *' # 10:17 Swiss winter time, 11:17 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  timetable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check the official edition and test regeneration if stale
+        run: |
+          status=0
+          node --experimental-strip-types scripts/transn-refresh.mjs || status=$?
+          if [ "$status" -ne 2 ]; then exit "$status"; fi
+          echo "::error::New timetable available. Follow docs/transn.md to review and release both files."
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --only-binary=:all: -r scripts/requirements.txt
+          curl -fsSG --max-time 120 'https://overpass.osm.ch/api/interpreter' \
+            --data-urlencode 'data=[out:json][timeout:60];rel["route"~"^(bus|trolleybus)$"](46.975,6.89,47.02,6.97);out body;' \
+            -o "$RUNNER_TEMP/routes.json"
+          node --experimental-strip-types scripts/transn-refresh.mjs \
+            --stage "$RUNNER_TEMP/candidate" --relations "$RUNNER_TEMP/routes.json" \
+            --python "$RUNNER_TEMP/venv/bin/python"

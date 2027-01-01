@@ -27,7 +27,11 @@ Separate data terms apply alongside the project's software licence.
 Arrange regular checks and regeneration on every new edition before distribution.
 The [publication schedule](https://opentransportdata.swiss/en/cookbook/timetable-cookbook/gtfs/)
 normally follows twice-weekly HRDF updates. The pinned local build alone cannot
-meet this obligation. No ongoing refresh job is included here.
+meet this obligation. The read-only **Check transN timetable** workflow runs
+daily at 09:17 UTC. On a new edition it tests regeneration on the runner
+and stays red until the repository is current. Inspect failures promptly.
+The runner discards the stage. Follow the local steps below to review and
+publish the pair with approval.
 
 ## Local release check
 

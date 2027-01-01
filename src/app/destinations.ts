@@ -66,7 +66,8 @@ export function destinations(
  }
  const open = document.createElement('button');
  open.id = 'browse-places';
- open.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${t('All places')}</span><b>${t('Places')}</b>`;
+ open.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+ open.setAttribute('aria-label', t('Places'));
  open.setAttribute('aria-haspopup', 'dialog');
  open.title = t('Find a place (/)');
  document.querySelector('.view-actions')!.prepend(open);

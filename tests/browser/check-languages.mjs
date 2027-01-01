@@ -43,7 +43,7 @@ try {
   assert.equal(await page.locator('#settings').textContent(), settings);
   assert.equal(await page.innerText('#sun-label'), {fr: 'Soleil', de: 'Sonne', it: 'Sole', en: 'Sun'}[lang]);
   assert.equal(await page.locator('#landmark option[value=chateau]').textContent(), 'Château');
-  assert.equal(await page.innerText('#browse-places'), places);
+  assert.equal(await page.getAttribute('#browse-places', 'aria-label'), places);
   const links = page.locator('.project-links');
   const timetable = page.locator('.bus-credit');
   const processor = {
