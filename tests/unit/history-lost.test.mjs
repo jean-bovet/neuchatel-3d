@@ -292,6 +292,8 @@ test('surveyed buildings name a finish by name first, then by the rule of the ol
  assert.equal(surveyFinish('ID_', true, house, 1775, tile), 'plain');
  // Named buildings win over the rule.
  assert.equal(surveyFinish('ID_2C5CB9D9-x', false, house, 1775, tile), 'limestone');
- assert.equal(surveyFinish('ID_EA00076D-x', true, house, 1775, tile), 'plain');
+ assert.equal(surveyFinish('ID_EA00076D-x', true, house, 1775, tile), 'tile');
+ assert.equal(surveyFinish('ID_9F4BE420-x', true, house, 1775, tile), 'plain');
+ assert.equal(surveyFinish('ID_6AF6CE4B-x', true, [255, 2, -104, 329, 43, -39], 1896, slate), 'slate');
  assert.equal(surveyFinish('ID_CC85CE45-x', false, [475, 47, -739, 620, 67, -657], 1936, tile), 'limestone');
 });

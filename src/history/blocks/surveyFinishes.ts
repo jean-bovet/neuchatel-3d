@@ -15,17 +15,23 @@ export const finishIn = (dated: Dated, year: number) =>
 export const surveyFinishes: Record<string, [walls: Dated, roofs: Dated]> = {
  // Maison des Halles: both fronts in yellow stone (Reutter 1879).
  '2C5CB9D9': ['limestone', 'tile'],
- // Walls with a read source for their stone. Their roofs have none yet.
- EA00076D: ['limestone', 'plain'], // Collégiale: three stones (city report 14-005), #273
+ // Walls with a read source for their stone. A roof is named where one is read.
+ // Collégiale: three stones, glazed tiles of about 1870 (city report 14-005).
+ // Tile before 1870 is an estimate, #273.
+ EA00076D: ['limestone', 'tile'],
+ // Station of 1936: yellow stone facing (ISOS), tiles in a photograph of 1936, #276
+ CC85CE45: ['limestone', 'tile'],
+ // Hôtel des Postes: Hauterive stone and Valais slate (Schweizerische Bauzeitung, 1897), #286
+ '6AF6CE4B': ['limestone', 'slate'],
+ // Roofs with no dated source yet.
  '1FE475E1': ['limestone', 'plain'], // Collège latin: Hauterive stone (city report 12-013), #274
- CC85CE45: ['limestone', 'plain'], // Station of 1936: yellow stone facing (ISOS), #276
  '9F4BE420': ['limestone', 'plain'], // Hôtel de Ville: Hauterive stone (city report 14-018), #277
  // Château (#275): rubble under render for centuries, and rendered again in
  // 1987 to 1991 (canton leaflet on the façades, 2025). Between the start of
  // the 1905 restoration and 1991 the state of the walls is not read at a
  // source, so they stay plain. Roofs have no dated source.
  '1BFC9017': [['plaster', 1905, 'plain', 1991, 'plaster'], 'plain'],
- // Tour de Diesse: left plain.
+ // Tour de Diesse: left plain. Rubble shaft and dressed belfry share the record, #285.
  '204BD7AD': ['plain', 'plain']
 };
 
