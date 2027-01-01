@@ -22,9 +22,10 @@ export const shots = Object.entries(seasons).map(([season, {date, weather}], i) 
   flight: bird.flight,
   title: i ? '' : 'Neuchâtel, quatre saisons',
   card: i === 3,
-  // The places only, in seconds into the clip.
+  // The places only, in seconds into the clip. A name still showing when the
+  // season changes, for 4.5 s in all, started before it.
   captions: bird.marks
-   .filter(m => m.caption && m.time >= start && m.time < end)
+   .filter(m => m.caption && m.time > start - 4.5 && m.time < end)
    .map(m => ({time: m.time - start, text: m.caption}))
  };
 });
