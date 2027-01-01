@@ -114,7 +114,8 @@ void main(){
  // Today's distance and bed survey stop at today's shore. Use an
  // illustrative depth for the former water instead of a phantom beach.
  if(beforeFill>0.){
-  vec2 margin=min(p-vec2(155.,-755.),vec2(1590.,200.)-p);
+  // East to x 1700 plus the 45 m fade, over the Maladière cove filled in the 1960s.
+  vec2 margin=min(p-vec2(155.,-755.),vec2(1745.,200.)-p);
   // Maladière stays open until 1969, after the neighbouring fill has begun.
   float basin=smoothstep(1260.,1290.,p.x)*(1.-smoothstep(-560.,-530.,p.y));
   float historic=mix(beforeFill,min(1.,36.*beforeFill),basin);
