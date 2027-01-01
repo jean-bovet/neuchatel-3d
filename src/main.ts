@@ -1599,7 +1599,9 @@ function animate(now: number) {
    buildingNight.value,
    camera.position,
    running ? dt : 0,
-   !!transition
+   !!transition,
+   dateInput.value || defaultDate,
+   +timeInput.value
   );
  lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
  treesOn.value = layers.vegetation?.visible ? 1 : 0;

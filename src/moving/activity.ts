@@ -2,7 +2,7 @@ import {crowdBatch} from './crowdBatch';
 import * as THREE from 'three';
 import {registerLamp} from '../rendering/cityLight';
 import {cyclists} from './promenade';
-import {traffic} from './traffic';
+import {streetClock} from './streetClock';
 import {sailing} from './sailing';
 import {tram} from './tram';
 import {godetWays} from '../places/godet-place';
@@ -116,7 +116,9 @@ export function createActivity(
  // up on re-entry without rebuilding their instance matrices every frame.
  const streetNight = {value: 0};
  const cycle = cyclists(quay, g, streetNight);
- const drive = traffic(avenue, g, streetNight);
+ const clock = streetClock();
+ let requested = false;
+ let drive: Awaited<ReturnType<typeof import('./traffic').traffic>> | undefined;
  const rail = tram(group, g);
  // Keep the character pack off the initial overview. Both batches use
  // the same contact footprint and move only when Live activity advances.
@@ -145,11 +147,10 @@ export function createActivity(
    }
   };
  }
- const routes = [route(quay, t => cycle(4 + t)), route(avenue, t => drive(4 + t))];
+ const routes = [route(quay, t => cycle(4 + t))];
  let streetTime = 0;
 
- const waterfront = new THREE.Vector3(202, 5, 129),
-  crossing = new THREE.Vector3(608, 6, -310);
+ const waterfront = new THREE.Vector3(202, 5, 129);
  // Frame the featured actors on arrival without resetting lake or foliage animation.
  let sailOffset = 0,
   railOffset = 0;
@@ -159,13 +160,33 @@ export function createActivity(
    if (name === 'regate') sailOffset = 4 - remaining - time;
    if (name === 'rame') railOffset = 4 - remaining - time;
   },
-  update(time: number, night: number, eye: THREE.Vector3, liveDt = 0, travelling = false) {
+  update(
+   time: number,
+   night: number,
+   eye: THREE.Vector3,
+   liveDt: number,
+   travelling: boolean,
+   date: string,
+   hour: number
+  ) {
    if (!group.visible) return;
    nightLights.visible = night > 0.2;
    sail(time + sailOffset, night, eye);
    rail(time + railOffset, night, eye, liveDt);
    quay.visible = eye.distanceToSquared(waterfront) < 850 ** 2;
-   avenue.visible = eye.distanceToSquared(crossing) < 1350 ** 2;
+   if (!requested && liveDt > 0) {
+    requested = true;
+    import('./traffic')
+     .then(module => module.traffic(avenue, g, streetNight))
+     .then(update => {
+      drive = update;
+      wake();
+     })
+     .catch(error => {
+      console.warn('Street traffic unavailable', error);
+      newVersion();
+     });
+   }
    streetNight.value = night;
    if (
     !travelling &&
@@ -192,6 +213,8 @@ export function createActivity(
    }
    // Paused frames still update lighting and routes newly in view.
    streetTime += liveDt;
+   const local = clock(date, hour, liveDt);
+   drive?.(local.date, local.seconds, streetTime, eye);
    walk?.(streetTime, eye);
    for (const pose of routes) pose(streetTime);
   }

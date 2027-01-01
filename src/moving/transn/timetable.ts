@@ -31,6 +31,16 @@ function midnight(date: string) {
  return value;
 }
 
+// Outside the published year, use a representative service on the same
+// weekday, shifted by whole 52-week periods. Never change an in-feed date.
+export function serviceDay(data: Pick<Timetable, 'first' | 'last'>, date: string) {
+ if (date >= data.first && date <= data.last) return date;
+ const period = 364 * day * 1000;
+ const first = midnight(data.first);
+ const offset = (((midnight(date) - first) % period) + period) % period;
+ return new Date(first + offset).toISOString().slice(0, 10);
+}
+
 // Calendar arithmetic only. The caller supplies Swiss civil time, independent of the device zone.
 // Compile once per simulated date. Seeking and pausing never advance internal state.
 export function scheduleFor(data: Timetable, date: string) {

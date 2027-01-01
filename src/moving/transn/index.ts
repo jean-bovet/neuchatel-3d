@@ -7,7 +7,7 @@ import {cocoFloor} from '../../roads/champCoco';
 import {cityBus} from '../cityBus';
 import type {createNetwork, Point} from '../network';
 import {movement, streetPath, type Routes} from './motion';
-import {scheduleFor, type Timetable, type Pattern} from './timetable';
+import {scheduleFor, serviceDay, type Timetable, type Pattern} from './timetable';
 
 type Street = ReturnType<typeof streetPath>;
 type Position = ReturnType<Street['position']>;
@@ -86,7 +86,7 @@ export async function scheduledBuses(
  const seen = new Set<string>();
  return (date: string, seconds: number, eye: THREE.Vector3): readonly Point[] => {
   if (date !== day) {
-   schedule = scheduleFor({...data, patterns}, date);
+   schedule = scheduleFor({...data, patterns}, serviceDay(data, date));
    day = date;
   }
   obstacles.length = 0;

@@ -6,6 +6,11 @@ SBB edition 19 December 2026, retrieved 1 January 2027. Service dates run from
 13 December 2026 through 11 December 2027 inclusive. These are planned journeys.
 Delays, cancellations and diversions announced separately are absent.
 
+The viewer starts at the selected Swiss date and hour. Live advances the
+bus clock and pausing freezes it. Outside the timetable year it illustrates
+the same weekday by shifting the date in 52-week steps into the feed.
+Holiday and school calendars may differ on those illustrative dates.
+
 ## Rights and refresh before release
 
 The [binding German terms](https://opentransportdata.swiss/de/terms-of-use/)
