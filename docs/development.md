@@ -106,3 +106,11 @@ node scripts/join-film.mjs ~/Movies/clips ~/Movies/neuchatel-film.mp4
 node scripts/record-flight.mjs --film short-spring --reel --size 1080x1920 --out ~/Movies/clips/short-spring.mp4
 node scripts/join-film.mjs --short ~/Movies/clips ~/Movies/neuchatel-short.mp4
 ```
+
+An earlier landscape film is made of seven shots, from the lake to street level to the Château. The same file describes them under `landscape`, each with its own route, hours and place name. Record each shot as its own clip, then dissolve them into one video of 88.8 seconds.
+
+```sh
+node scripts/record-flight.mjs --film lake --sheet /tmp/lake --size 640x360
+node scripts/record-flight.mjs --film lake --size 3840x2160 --crf 14 --out ~/Movies/clips/lake.mp4
+node scripts/join-film.mjs --landscape ~/Movies/clips ~/Movies/neuchatel-landscape.mp4
+```
