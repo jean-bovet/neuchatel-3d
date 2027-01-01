@@ -42,8 +42,8 @@ const waypoints: Waypoint[] = [
  {d: 2, at: [-14.5, 9.8, -7], caption: 'Place des Halles'},
  // Autumn: on through the square and its lane.
  {d: 2.1, at: [-9, 8.9, -32], season: 'autumn'},
- {d: 1.6, at: [-3, 8.6, -49], hour: 14},
- {d: 1.4, at: [5.2, 8.5, -62.5]},
+ {d: 1.6, at: [-3, 9.7, -49], hour: 14},
+ {d: 1.4, at: [5.2, 9.3, -62.5]},
  {d: 1.3, at: [6.7, 8.5, -77], hour: 14.6, caption: 'Rue du Trésor'},
  {d: 1.4, at: [8, 8.6, -93]},
  {d: 1.3, at: [7.2, 9, -108]},
