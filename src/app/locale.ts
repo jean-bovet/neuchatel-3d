@@ -160,11 +160,8 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Vor 1850 · Sehr unsicher',
   'Prima del 1850 · Molto incerto'
  ],
- 'Dating evidence for buildings, roads and rail': [
-  'Datation des bâtiments, rues et voies ferrées',
-  'Datierung von Gebäuden, Strassen und Gleisen',
-  'Datazione di edifici, strade e binari'
- ],
+ 'Dating evidence': ['Datation', 'Datierung', 'Datazione'],
+ About: ['À propos', 'Info', 'Info'],
  'Documented start': ['Début attesté', 'Belegter Beginn', 'Inizio attestato'],
  'Period or map': ['Période ou carte', 'Zeitraum oder Karte', 'Periodo o mappa'],
  'Estimated or undated': ['Estimé ou non daté', 'Geschätzt oder undatiert', 'Stimato o senza data'],
@@ -225,18 +222,12 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  'Castle hill': ['Colline du Château', 'Schlosshügel', 'Collina del castello'],
  'Across town': ['Autres quartiers', 'Weitere Quartiere', 'Altri quartieri'],
  'Panoramas & seasons': ['Panoramas et saisons', 'Panoramen und Jahreszeiten', 'Panorami e stagioni'],
- 'All places': ['Tous les lieux', 'Alle Orte', 'Tutti i luoghi'],
  Places: ['Lieux', 'Orte', 'Luoghi'],
  'Find a place (/)': ['Trouver un lieu (/)', 'Ort finden (/)', 'Trova un luogo (/)'],
  'Close places': ['Fermer les lieux', 'Ortsliste schliessen', 'Chiudi i luoghi'],
  'Search places': ['Rechercher un lieu', 'Orte suchen', 'Cerca luoghi'],
  '# views': ['# vues', '# Ansichten', '# viste'],
  '# view': ['# vue', '# Ansicht', '# vista'],
- 'No matches. Try a shorter name.': [
-  'Aucun résultat. Essayez un nom plus court.',
-  'Keine Treffer. Versuchen Sie einen kürzeren Namen.',
-  'Nessun risultato. Prova un nome più breve.'
- ],
  Overview: ['Vue d’ensemble', 'Übersicht', 'Panoramica'],
  'West portal': ['Portail ouest', 'Westportal', 'Portale ovest'],
  Courtyard: ['Cour', 'Innenhof', 'Cortile'],
