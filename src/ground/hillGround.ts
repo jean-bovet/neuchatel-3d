@@ -117,7 +117,7 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
     vec2 d=min(p-vec2(-262.,-230.),vec2(-66.,-94.)-p);
     float blend=smoothstep(0.,9.,min(d.x,d.y));
     float green=smoothstep(.0,.038,photo.g-photo.r);
-    float grain=fract(sin(dot(floor(p*15.),vec2(41.3,17.1)))*4537.);
+    float grain=.5+clumps(p*15.);
     vec3 base=mix(vec3(.224,.204,.158),vec3(.084,.134,.047),green)*(.83+.30*grain);
     diffuseColor.rgb=mix(photo,base,blend*.88);
     if(!pavement)diffuseColor.rgb=mix(diffuseColor.rgb,turf(diffuseColor.rgb,p,length(fwidth(p)),.4),green*blend);
@@ -149,7 +149,7 @@ export function hillGround(t: TerrainGrid, paving: THREE.Texture, edge: number[]
      // Keep mown strips and grass flecks inside the surveyed lawn mask.
      float growth=.5+.27*sin(p.x*.72)*sin(p.y*1.25)+.18*sin(p.y*.64+p.x*.32);
      vec3 lawn=mix(vec3(.067,.132,.038),vec3(.162,.208,.054),growth);
-     diffuseColor.rgb=turf(lawn,p,length(fwidth(p)),1.);
+     diffuseColor.rgb=turf(lawn,vHill.xz,length(fwidth(p)),1.);
     }
    `
     )

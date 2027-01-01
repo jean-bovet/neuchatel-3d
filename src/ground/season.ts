@@ -200,8 +200,8 @@ export function seasonalSurface(group: T.Object3D, flora = false) {
      float luma=dot(c,vec3(.25,.65,.10));
      vec3 autumnTurf=mix(vec3(1.78,1.51,.31),vec3(2.62,1.78,.18),smoothstep(.03,.96,dry))*max(luma,.065);
      c=mix(c,autumnTurf,grass*seasonAppearance.y);
-     float litter=(1.-smoothstep(.18,.36,length(uv*vec2(.85,2.))))*step(.76,rnd)*detail;
-     c=mix(c,mix(vec3(.37,.096,.017),vec3(.72,.38,.045),rnd),grass*ground*seasonAppearance.y*litter);
+     float litter=(1.-smoothstep(.08,.15,length(uv*vec2(.85,2.))))*step(.84,rnd)*detail;
+     c=mix(c,mix(vec3(.37,.096,.017),vec3(.72,.38,.045),rnd),grass*ground*seasonAppearance.y*litter*.67);
      float drift=.85+.15*sin(p.x*.7+p.y*.9)*cos(p.y*.51);
      // Grass fades and holds snow on banks too steep for a roof to keep it.
      c=mix(c,vec3(1.12,.97,.7)*luma,grass*seasonAppearance.z*.85);

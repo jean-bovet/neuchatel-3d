@@ -14,22 +14,55 @@ float clumps(vec2 p){
  return mix(mix(grain(a),grain(a+vec2(1,0)),f.x),
             mix(grain(a+vec2(0,1)),grain(a+1.),f.x),f.y);
 }
-vec3 turf(vec3 base,vec2 p,float pixel,float mown){
- vec2 q=mat2(.8,.6,-.6,.8)*p;
+// Intersect the viewing ray with two crossing families of tapered blades.
+// Each row is a leaning plane. Solve its height above the local surface,
+// then test the bent profile of the nearest blade in that row. Dimensions
+// are metres. Only visible turf fragments pay for these intersections.
+vec2 shoots(vec2 p,vec2 ray,float height,float aa){
+ float slope=ray.y-.23;
+ if(abs(slope)<.04)return vec2(0.);
+ float row=floor(p.y*48.);
+ float dir=sign(slope);
+ float first=row+step(0.,slope);
+ vec2 hit=vec2(0.);
+ for(int i=0;i<6;i++){
+  float line=first+float(i)*dir;
+  float h=(line-p.y*48.)/(48.*slope);
+  if(h>height)break;
+  float x=(p.x+ray.x*h)*69.+grain(vec2(line,17.));
+  float seed=grain(vec2(floor(x),line));
+  float t=h/(height*(.78+.44*seed));
+  if(t>=1.)continue;
+  float offset=fract(x)-.5-seed*(.35+.54*t*t);
+  float w=.23*(1.-t);
+  float coverage=(1.-smoothstep(max(0.,w-aa),w+aa,abs(offset)))*clamp(w/aa,0.,1.);
+  if(coverage>.01)hit=vec2(h,mix(hit.y,(-.32+.78*t+.32*seed),coverage));
+ }
+ return hit;
+}
+vec3 lawnColour(vec3 base,vec2 p,float pixel,float mown,vec3 eye){
+ mat2 turn=mat2(.8,.6,-.6,.8);
+ vec2 q=turn*p;
  float patchiness=clumps(q*.35);
  float tuft=clumps(p*3.7)*(1.-smoothstep(.09,.32,pixel));
- float blade=grain(floor(q*vec2(27.,13.)))*(1.-smoothstep(.02,.082,pixel));
  float swath=sin(q.y*1.24+patchiness)*mown;
- vec2 shoot=q*vec2(34.,11.);
- float seed=grain(floor(shoot));
- vec2 stem=fract(shoot);
- float tips=(1.-smoothstep(.045,.18,abs(stem.x-.48-stem.y*seed*.6)))
-  *smoothstep(.05,.4,stem.y)*(1.-smoothstep(.65,.98,stem.y))*(1.-smoothstep(.014,.065,pixel));
- tips*=.42+seed*.7;
- float dry=smoothstep(.11,.47,patchiness+tuft*.6+blade*.18);
- return base*(vec3(.91,.94,.97)+vec3(.45,.15,-.09)*dry+(.46*patchiness+.57*tuft+.63*blade+.68*tips+.035*swath)
-  *(1.-smoothstep(.42,1.7,pixel))+vec3(.18,.03,-.07)*patchiness);
+ vec3 grass=base*vec3(.69,.81,.91)*(1.+.34*patchiness+.33*tuft+.025*swath);
+ // vViewPosition is in metres. Skip blade intersections at 100 m or below pixel resolution.
+ float reach=dot(eye,eye);
+ if(reach>=10000.||pixel>=.1)return grass;
+ float fine=1.-smoothstep(.008,.10,pixel);
+ float fleck=clumps(q*28.)*.18;
+ vec3 ray=eye*mat3(viewMatrix);
+ vec3 n=cross(dFdx(ray),dFdy(ray));
+ vec2 slope=turn*ray.xz*abs(n.y)/max(abs(dot(n,ray)),max(.00000001,.13*length(n)*sqrt(reach)));
+ float height=mix(.096,.075,mown)*(1.+.51*tuft);
+ float aa=clamp(pixel*6.,.035,.29);
+ vec2 a=shoots(q,slope,height,aa);
+ vec2 b=shoots(vec2(-q.y,q.x),vec2(-slope.y,slope.x),height,aa);
+ float light=a.x>b.x?a.y:b.y;
+ return grass*(1.+(fleck+light)*fine*(1.-smoothstep(6400.,10000.,reach)));
 }
+#define turf(base,p,pixel,mown) lawnColour(base,p,pixel,mown,vViewPosition)
 vec3 looseGround(vec3 base,vec2 p,float pixel,float gravel){
  float chips=grain(floor(p*mix(32.,19.,gravel)));
  float dust=clumps(p*1.7);
