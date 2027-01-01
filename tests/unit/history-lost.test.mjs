@@ -140,9 +140,9 @@ test('the estate precedes the hall, tank pairs give way to singles and the schoo
  // The brickworks stand from the 1885 map to the cutoff after the 1946 orthophoto. Kiln and chimney share a pivot.
  const works = [
   [1421, -682],
-  [1424.9, -706.9],
+  [1425, -707],
   [1427, -716],
-  [1429.1, -725.1]
+  [1429, -725]
  ].map(p => Math.fround(height(...p)));
  for (const [year, present] of [
   [1884, false],
@@ -161,9 +161,9 @@ test('the estate precedes the hall, tank pairs give way to singles and the schoo
   [1202, -663],
   [1256, -725],
   [1258, -671],
-  [1218.5, -686.5],
+  [1218, -687],
   [1227, -719],
-  [1237.5, -700]
+  [1237, -700]
  ].map(p => Math.fround(height(...p)));
  assert.ok(gasworks.every(p => active(1925).includes(p)));
  assert.equal(active(1919).filter(p => gasworks.includes(p)).length, 4);
@@ -205,12 +205,12 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
   [1227, -719, 1925, 1967, 2],
   [1202, -663, 1901, 1967, 2],
   [1258, -671, 1901, 1967, 2],
-  [1218.5, -686.5, 1918, 1967, 2],
-  [1237.5, -700, 1925, 1967, 2],
+  [1218, -687, 1918, 1967, 2],
+  [1237, -700, 1925, 1967, 2],
   [1421, -682, 1885, 1947, 2],
   [1427, -716, 1885, 1947, 2],
-  [1424.9, -706.9, 1885, 1947, 2],
-  [1429.1, -725.1, 1885, 1947, 2],
+  [1425, -707, 1885, 1947, 2],
+  [1429, -725, 1885, 1947, 2],
   [1385, -834, 1914, 2010, 3]
  ]) {
   const pivot = Math.fround(height(x, z));
