@@ -2,7 +2,8 @@ import {birdFlight, type Waypoint} from './birdFlight.ts';
 
 // The bird's flight over the city through the four seasons. The viewer plays
 // it live and scripts/film-shots.mjs records it as a film. Poses are in metres
-// east, up and south of the viewer's origin.
+// east, up and south of the viewer's origin. A caption stands where its place
+// comes into view, before the bird is there.
 export const seasons = {
  spring: {date: '2026-04-24', weather: 'clear', name: 'Printemps'},
  summer: {date: '2026-07-04', weather: 'clear', name: 'Été'},
@@ -44,27 +45,27 @@ const waypoints: Waypoint[] = [
  {d: 2.05, at: [248, 38, 10], look: chateau, hold: 1, season: 'autumn'},
  {d: 2.68, at: [128, 41, 25], look: chateau, hold: 1},
  {d: 2.69, at: [37, 34, 38], hour: 13, look: chateau, hold: 0.9},
- {d: 2.03, at: [-6, 21, 25], look: chateau, hold: 0.4},
- {d: 2.19, at: [-14, 9.9, -6], caption: 'Place des Halles'},
+ {d: 2.03, at: [-6, 21, 25], look: chateau, hold: 0.4, caption: 'Place des Halles'},
+ {d: 2.19, at: [-14, 9.9, -6]},
  {d: 2.16, at: [-9, 9, -32]},
  {d: 1.5, at: [-3, 9.7, -49], hour: 14},
- {d: 1.31, at: [5.2, 9.3, -62.5]},
- {d: 1.2, at: [6.7, 8.5, -77], hour: 14.6, caption: 'Rue du Trésor'},
+ {d: 1.31, at: [5.2, 9.3, -62.5], caption: 'Rue du Trésor'},
+ {d: 1.2, at: [6.7, 8.5, -77], hour: 14.6},
  {d: 1.3, at: [8, 8.6, -93]},
  {d: 1.2, at: [7.2, 9, -108]},
  // Winter: past the fountain, up the street and the stairs to the castle.
- {d: 1.1, at: [5.9, 9.6, -121], hour: 15.2, season: 'winter'},
+ {d: 1.1, at: [5.9, 9.6, -121], hour: 15.2, season: 'winter', caption: 'Fontaine du Banneret'},
  {d: 1.1, at: [2.4, 10.3, -132.5]},
  {d: 1, at: [-5.5, 11.2, -138.6], hour: 15.6},
- {d: 1.1, at: [-15.5, 12.4, -139.4], caption: 'Fontaine du Banneret'},
+ {d: 1.1, at: [-15.5, 12.4, -139.4]},
  {d: 1.1, at: [-27.5, 14.5, -136.6]},
  {d: 1.1, at: [-40, 16.6, -133.2], hour: 16},
  {d: 1, at: [-52, 18.4, -133.8]},
- {d: 1, at: [-63, 20.2, -138.6]},
+ {d: 1, at: [-63, 20.2, -138.6], caption: 'Escalier du Château'},
  {d: 1.1, at: [-72, 22.4, -146]},
  // The stairs, two metres and a half above the steps. They are 2.3 m wide at
  // the first house corner: keep to the middle and look along them.
- facing(1.1, [-77.8, 24.6, -151.8], 313, 11, {caption: 'Escalier du Château'}),
+ facing(1.1, [-77.8, 24.6, -151.8], 313, 11),
  facing(0.79, [-81.3, 26, -156.2], 307, 11, {fov: 52}),
  facing(0.68, [-85, 27.7, -159], 303, 11),
  facing(0.79, [-89.7, 29.6, -161.6], 296, 9),
@@ -77,10 +78,10 @@ const waypoints: Waypoint[] = [
  // behind. First it draws back from the Collégiale, the Château and its
  // gallery, then it rounds them: the old town, the lake and the Alps beyond.
  facing(0.76, [-119, 38.8, -156.6], 283, 16),
- facing(0.8, [-124, 41.6, -155.6], 300, 14, {fov: 58}),
+ facing(0.8, [-124, 41.6, -155.6], 300, 14, {fov: 58, caption: 'La Collégiale et le Château'}),
  facing(1, [-129.5, 45.5, -151], 321, 9),
  facing(1.2, [-133.5, 51.5, -140.5], 343, 2, {hour: 16.3, fov: 60}),
- facing(1.35, [-138, 59, -126.5], 3, -5, {caption: 'La Collégiale et le Château'}),
+ facing(1.35, [-138, 59, -126.5], 3, -5),
  // From here the horizon stays at one height in the picture.
  facing(1.45, [-151, 68, -115], 20, -8.5),
  facing(1.5, [-175, 79, -113], 38, -10.3, {hour: 16.5, fov: 56}),
