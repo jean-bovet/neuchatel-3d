@@ -2,54 +2,10 @@ import * as T from 'three';
 import {Kit, iron, type P} from '../places/shared/kit';
 import {type Geography} from '../data/geography';
 
-// The cyclists ride up one side of the strip, slow down, swing round inside its
-// width and come back on the other. One direction is stepped thirty times a
-// second as [x, z, bearing, metres]. The way back is the same, turned about.
-const lap = (() => {
- const R = 1.4,
-  swerve = Math.acos((0.61 + R) / (2 * R)),
-  straight = 197,
-  turn = R * (Math.PI + 4 * swerve);
- const rows = [[4.5, 0.61, 0, 0]];
- for (let [x, z, bearing, s] = rows[0]; s < straight + turn; ) {
-  const calm = T.MathUtils.smoothstep(Math.min(s, straight - s), 0, 7),
-   step = (1.8 + 2.2 * calm) / 30,
-   a = (s + step / 2 - straight) / R;
-  // Out a little, round, then back in line.
-  bearing = a < 0 ? 0 : a < swerve ? -a : Math.min(a - 2 * swerve, 2 * Math.PI + 4 * swerve - a);
-  x += Math.cos(bearing) * step;
-  z -= Math.sin(bearing) * step;
-  s += step;
-  rows.push([x, z, bearing, s]);
- }
- rows[rows.length - 1] = [201.5, -0.61, Math.PI, straight + turn];
- return rows;
-})();
-const half = lap.length - 1;
-export function ride(frame: number) {
- const back = Math.floor(frame / half) % 2,
-  f = frame % half,
-  i = Math.floor(f);
- const [x, z, bearing, s] = lap[i].map((v, k) => v + (lap[i + 1][k] - v) * (f - i));
- const lean = -0.18 * 30 * (lap[i + 1][2] - lap[i][2]);
- return {
-  x: back ? 206 - x : x,
-  z: back ? -z : z,
-  bearing: bearing + back * Math.PI,
-  lean,
-  metres: s + Math.floor(frame / half) * lap[half][3]
- };
-}
-// Where each cyclist is after four seconds, the pose shown without live activity.
-const starts = [126, 61, 22, 165].map((x, i) => {
- const k = lap.findIndex(row => row[0] >= x);
- return k - (lap[k][0] - x) / (lap[k][0] - lap[k - 1][0]) + (i % 2) * half;
-});
-
 // Wheels, legs and cranks are shared across all four bicycles. Coordinates
 // here are relative to the bottom of a bicycle, heading along local +x.
 export type RidePose = {x: number; y: number; z: number; bearing: number; pitch: number; lean: number; gone: number};
-function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}, mobile: boolean) {
+function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}) {
  const rim = new Kit(g);
  rim.add(new T.TorusGeometry(0.327, 0.023, 7, 32), [0, 0, 0], 0x252528);
  rim.add(new T.TorusGeometry(0.299, 0.012, 5, 32), [0, 0, 0], 0xb9b6ac);
@@ -79,7 +35,7 @@ function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}, mobile:
   color = new T.Color();
  for (const mesh of [wheels, legs, shade]) {
   path.add(mesh);
-  if (mobile) mesh.frustumCulled = false;
+  mesh.frustumCulled = false;
   mesh.boundingSphere = new T.Sphere(new T.Vector3(103, 1, -15), 106);
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
  }
@@ -166,10 +122,10 @@ function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}, mobile:
  };
 }
 
-export function riderModels(path: T.Group, g: Geography, dusk: {value: number}, mobile = true) {
+export function riderModels(path: T.Group, g: Geography, dusk: {value: number}) {
  const riders = [0x9f3727, 0xffba40, 0x287883, 0xe3e6db].map((shirt, i) => {
   const k = new Kit(g),
-   skin = mobile ? [0xb87a54, 0x815137, 0xe3a983, 0xc78b63][i] : 0xb87a54;
+   skin = [0xb87a54, 0x815137, 0xe3a983, 0xc78b63][i];
   const seat: P = [-0.21, 0.95, 0],
    stem: P = [0.43, 0.85, 0],
    hub: P = [-0.52, 0.35, 0],
@@ -220,26 +176,6 @@ export function riderModels(path: T.Group, g: Geography, dusk: {value: number}, 
   bike.rotation.y = i % 2 ? Math.PI : 0;
   return bike;
  });
- const pose = cycleMotion(path, g, dusk, mobile);
+ const pose = cycleMotion(path, g, dusk);
  return (poses: readonly (RidePose | undefined)[]) => pose(riders, poses);
-}
-
-export function cyclists(group: T.Group, g: Geography, dusk: {value: number}) {
- const pose = riderModels(deck(group), g, dusk, false);
- return (time: number) =>
-  pose(
-   starts.map(start => {
-    const {x, z, bearing, lean, metres} = ride(start + (time - 4) * 30);
-    return {x, y: 0, z: z - 14.94, bearing, pitch: 0, lean, gone: metres - ride(start).metres + 16};
-   })
-  );
-}
-
-// Local x follows the edge of the Osterwald deck. Leave room for benches and lamps.
-export function deck(group: T.Group) {
- const path = new T.Group();
- path.position.set(116, 5.008, 194);
- path.rotation.y = Math.atan2(112, 173);
- group.add(path);
- return path;
 }
