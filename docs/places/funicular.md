@@ -19,13 +19,13 @@ The track used to be a straight line, up to 95 m too far east and 17 m too low i
 
 ## Viaducts
 
-They start and end where the map and the laser bridge points do, about 5 m either way: 88 to 291, 601 to 742, 1,121 to 1,308 and 1,728 to 1,786 m from the lower portal, in plan. The survey shows the track on the right edge of a deck 2.9 m wide, and SWISSIMAGE (© swisstopo) a pale grating beside it. No photograph of the undersides was found. The depth of the deck, 0.75 m, its concrete, the abutments and the piers about 14 m apart are approximate. The piers keep clear of the roads and paths below.
+They start and end where the map and the laser bridge points do, about 5 m either way: 88 to 291, 601 to 742, 1,121 to 1,308 and 1,728 to 1,786 m from the lower portal, in plan. The survey shows the track on the right edge of a deck 2.9 m wide, and SWISSIMAGE (© swisstopo) a pale grating beside it. No photograph of the undersides was found. The depth of the deck, 0.75 m, its concrete, the abutments and the piers about 14 m apart are approximate. The first viaduct is drawn lighter, because the Mater-Haut trail passes under it where the survey leaves only 2.8 m from the gravel to the rail head: a beam 0.55 m deep under the rail head and a thin walkway tray beside it. Both depths are estimates, chosen to leave standing room: 2.0 to 2.5 m along the middle of the trail and 1.9 m at its uphill edge. The piers keep clear of the roads and paths below.
 
 | Under the deck | Room in the model |
 | --- | ---: |
-| Vy-d'Etra | 4.9 m |
-| Rue du Vully | 7.7 m |
-| Mater-Haut trail | 2.0 m |
+| Vy-d'Etra | 5.3 m |
+| Rue du Vully | 8.1 m |
+| Mater-Haut trail | 2.4 m |
 | Chemin de la Châtelainie | 3.9 m |
 | Chemin de la Grande Côte | 8.1 m |
 
