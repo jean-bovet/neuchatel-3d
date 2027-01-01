@@ -179,10 +179,7 @@ export function insertAt(x: number, z: number) {
  for (const i of prepared) if (i.has(x, z)) return i;
 }
 // From here on sampleHeight answers with the inserts.
-finerGround(insertAt);
-
-/** The ground of an insert at a point, from the level the 4 m ground gives. */
-export const insertHeight = (x: number, z: number, level: Level) => insertAt(x, z)?.height(x, z, level);
+finerGround((x, z, level) => insertAt(x, z)?.height(x, z, level));
 
 /** Whether an insert replaces the 4 m square whose north-west corner is here. */
 export const insertCell = (x: number, z: number) => !!insertAt(x + cell / 2, z + cell / 2);

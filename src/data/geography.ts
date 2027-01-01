@@ -146,7 +146,7 @@ export function outerHeight(g: Geography, x: number, z: number, rendered: boolea
 // centreInserts.ts gives it here when it loads, with the places: the worker
 // that builds the distant terrain has no use for it and stays as small.
 type Level = (x: number, z: number) => number;
-let finer: ((x: number, z: number) => {height: (x: number, z: number, level: Level) => number} | undefined) | undefined;
+let finer: ((x: number, z: number, level: Level) => number | undefined) | undefined;
 export const finerGround = (at: typeof finer) => {
  finer = at;
 };
@@ -159,8 +159,7 @@ export function sampleHeight(g: Geography, x: number, z: number, rendered = fals
    const blend = Math.min(1, toEdge(c, x, z) / 20);
    return seam(x, z, sampleGrid(g.terrain, x, z, rendered) * (1 - blend) + sampleGrid(c, x, z, rendered) * blend);
   };
-  const insert = finer?.(x, z);
-  return insert ? insert.height(x, z, level) : level(x, z);
+  return finer?.(x, z, level) ?? level(x, z);
  }
  if (g.districts) for (const tile of g.districts) if (inside(tile, x, z)) return sampleGrid(tile, x, z);
  return outerHeight(g, x, z, rendered);
