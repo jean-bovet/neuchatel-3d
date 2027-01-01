@@ -1,0 +1,208 @@
+import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {sampleHeight, type Geography} from '../../data/geography';
+import {Kit} from '../../places/shared/kit';
+import {croixStreet} from '../../places/croixLevels';
+import {parts, details} from '../../roads/passages';
+import {walkFloor} from '../../roads/raisedWalks';
+import {motorcar, bindCarWheels, carShell} from '../motorcar';
+import {riderModels, type RidePose} from '../promenade';
+import type {TrafficNetwork} from '../network';
+import {simulation, type Actor} from './simulation';
+
+const paints = [0x366d88, 0x934329, 0xdcdedc, 0x344052, 0xebe5de, 0x48434c, 0x63756b, 0x963842];
+const shirts = [0x9f3727, 0xffba40, 0x287883, 0xe3e6db];
+
+function batch(group: T.Group, name: string, parts: T.BufferGeometry[], count: number, tint = 0xffffff) {
+ const mesh = new T.InstancedMesh(mergeGeometries(parts), new T.MeshStandardMaterial({color: tint}), count);
+ mesh.name = name;
+ mesh.frustumCulled = false;
+ mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+ mesh.count = 0;
+ group.add(mesh);
+ return mesh;
+}
+
+function distant(group: T.Group, count: number) {
+ const box = (x: number, y: number, z: number, w: number, h: number, d: number) =>
+  new T.BoxGeometry(w, h, d).translate(x, y, z);
+ const body = batch(
+  group,
+  'Car paint',
+  [
+   carShell([
+    [0.23, -2.02, 1.98, 0.82, 0.17],
+    [0.72, -2.1, 2.09, 0.9, 0.16],
+    [0.92, -2, 1.1, 0.85, 0.13]
+   ]),
+   carShell([
+    [1.44, -1.55, 0.34, 0.71, 0.1],
+    [1.52, -1.46, 0.24, 0.63, 0.13]
+   ])
+  ],
+  count
+ );
+ const glass = batch(
+  group,
+  'Car windows and tyres',
+  [
+   carShell([
+    [0.92, -1.94, 1.07, 0.84, 0.11],
+    [1.44, -1.54, 0.32, 0.69, 0.1]
+   ]),
+   ...[-1.34, 1.34].map(x =>
+    new T.CylinderGeometry(0.32, 0.32, 1.92, 8)
+     .rotateX(Math.PI / 2)
+     .translate(x, 0.32, 0)
+     .toNonIndexed()
+     .deleteAttribute('uv')
+   )
+  ],
+  count,
+  0x292f36
+ );
+ const jersey = batch(group, 'Cycling jerseys', [box(-0.04, 1.2, 0, 0.34, 0.53, 0.39).rotateZ(-0.04)], count);
+ const bike = batch(
+  group,
+  'Cycles',
+  [
+   ...[-0.52, 0.52].map(x => new T.TorusGeometry(0.32, 0.037, 4, 10).translate(x, 0.35, 0)),
+   box(0, 0.65, 0, 1.02, 0.12, 0.08),
+   box(-0.11, 0.75, 0, 0.23, 0.64, 0.24),
+   new T.SphereGeometry(0.15, 7, 5).translate(0.12, 1.6, 0)
+  ],
+  count,
+  0x363336
+ );
+ const contact = batch(group, 'Vehicle contact', [new T.CircleGeometry(1, 10).rotateX(-Math.PI / 2)], count, 0x292620);
+ Object.assign(contact.material, {transparent: true, opacity: 0.25, depthWrite: false});
+ const meshes = [body, glass, jersey, bike, contact];
+ const pose = new T.Object3D(),
+  color = new T.Color();
+ return {
+  begin() {
+   for (const mesh of meshes) mesh.count = 0;
+  },
+  add(a: Actor, detailed: boolean) {
+   const car = a.mode === 'car';
+   pose.position.set(a.x, a.y, a.z);
+   pose.rotation.set(0, a.yaw, a.pitch, 'YXZ');
+   pose.scale.setScalar(1);
+   if (!detailed) {
+    pose.updateMatrix();
+    const paint = car ? body : jersey,
+     trim = car ? glass : bike;
+    paint.setColorAt(paint.count, color.setHex((car ? paints : shirts)[a.style]));
+    paint.setMatrixAt(paint.count++, pose.matrix);
+    trim.setMatrixAt(trim.count++, pose.matrix);
+   }
+   if (car || !detailed) {
+    pose.position.y += 0.012;
+    pose.scale.set(car ? 2.34 : 0.95, 1, car ? 1.14 : 0.23);
+    pose.updateMatrix();
+    contact.setMatrixAt(contact.count++, pose.matrix);
+   }
+  },
+  end() {
+   for (const mesh of meshes) {
+    mesh.visible = mesh.count > 0;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+   }
+  }
+ };
+}
+
+export function roadUsers(
+ parent: T.Group,
+ g: Geography,
+ night: {value: number},
+ network: TrafficNetwork,
+ phone: boolean
+) {
+ const group = new T.Group();
+ group.name = 'Street traffic';
+ parent.add(group);
+ const roads = new Map(g.roads.map(r => [r.id ?? -1, r]));
+ const decks = parts('deck');
+ const advance = simulation(
+  network,
+  roads,
+  (x, z, edge) => {
+   const ground = sampleHeight(g, x, z, true);
+   if (edge.layer < 0) return ground;
+   let h = Math.max(details.lid(x, z, ground), croixStreet(x, z) ?? ground);
+   for (const deck of decks) h = Math.max(h, deck(x, z) ?? ground);
+   if (edge.kind === 'cycleway') return details.cycle(edge.way, x, h);
+   return edge.kind === 'footway' || edge.kind === 'path' ? walkFloor(x, z, h) : h;
+  },
+  phone
+ );
+ const far = distant(group, phone ? 64 : 140);
+ const cars = paints.map((paint, i) => {
+  const kit = new Kit(g);
+  const wheels = motorcar(kit, paint, i % 3);
+  const model = kit.build('Auto', night);
+  model.traverse(o => (o.castShadow = false));
+  group.add(model);
+  return {model, roll: bindCarWheels(model, wheels)};
+ });
+ const pedal = riderModels(group, g, night);
+ const riders: (RidePose | undefined)[] = new Array(4);
+ const close = phone ? 72 : 84;
+ const previous = new T.Vector3(Infinity, 0, 0);
+ let last = -1;
+ return (elapsedSeconds: number, eye: T.Vector3, buses: readonly {x: number; z: number}[]) => {
+  if (last === elapsedSeconds && previous.distanceToSquared(eye) < 1) return;
+  last = elapsedSeconds;
+  previous.copy(eye);
+  const actors = advance(elapsedSeconds, eye, buses);
+  for (const car of cars) car.model.visible = false;
+  riders.fill(undefined);
+  far.begin();
+  let visible = 0,
+   detailed = 0;
+  for (const a of actors) a.range = (a.x - eye.x) ** 2 + (a.z - eye.z) ** 2 + (a.y - eye.y) ** 2;
+  // Keep simulation order stable as the camera passes a group.
+  const order = actors.slice().sort((a, b) => a.range - b.range);
+  for (const a of order) {
+   if (a.hidden) continue;
+   visible++;
+   const near = a.range < close * close;
+   // Reserve the nearest actors first. Retain the chosen model while in
+   // range, even if their original paint or jersey was already taken.
+   if (near && a.mode === 'car' && cars[a.style].model.visible) {
+    const spare = cars.findIndex(c => !c.model.visible);
+    if (spare >= 0) a.style = spare;
+   } else if (near && a.mode === 'bicycle' && riders[a.style]) {
+    const spare = riders.indexOf(undefined);
+    if (spare >= 0) a.style = spare;
+   }
+   const car = cars[a.style];
+   let detail = false;
+   if (near && a.mode === 'car' && !car.model.visible) {
+    car.model.visible = true;
+    car.model.position.set(a.x, a.y, a.z);
+    car.model.rotation.set(0, a.yaw, a.pitch, 'YXZ');
+    car.roll(a.distance, T.MathUtils.clamp(a.turn * 0.85, -0.55, 0.55));
+    detail = true;
+   } else if (near && a.mode === 'bicycle' && !riders[a.style]) {
+    riders[a.style] = {
+     x: a.x,
+     y: a.y,
+     z: a.z,
+     bearing: a.yaw,
+     pitch: a.pitch,
+     lean: T.MathUtils.clamp(a.turn * a.velocity * -0.15, -0.24, 0.24),
+     gone: a.distance
+    };
+    detail = true;
+   }
+   if (detail) detailed++;
+   far.add(a, detail);
+  }
+  pedal(riders);
+  far.end();
+  Object.assign(group.userData, {visible, detailed});
+ };
+}
