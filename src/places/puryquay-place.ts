@@ -180,4 +180,4 @@ function draw(k: Kit, far: boolean) {
  wall(garden, [120.7, 140.55], 3, true, 'other');
 }
 
-export const place: Place = {draw: k => draw(k, false), far: k => draw(k, true), limestone: true};
+export const place: Place = {facade: true, draw: k => draw(k, false), far: k => draw(k, true), limestone: true};

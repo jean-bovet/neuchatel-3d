@@ -228,4 +228,4 @@ function draw(k: Kit, lite = false) {
  });
 }
 
-export const place: Place = {draw: k => draw(k), far: k => draw(k, true), limestone: true};
+export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true), limestone: true};

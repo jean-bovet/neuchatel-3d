@@ -5,6 +5,7 @@ import {facadeLayout, central} from './facadeLayout';
 import {chimneyStacks} from './chimneys';
 import type {CameraGround} from '../ground/cameraGround';
 import {RoofMap} from '../ground/roofMap';
+import {stripOrder, trimTerrain} from '../ground/terrainRange';
 import type {Geography} from '../data/geography';
 import {createLandmarks} from './landmarks';
 import {loadCollegialeBlend} from './collegialeBlend';
@@ -396,7 +397,13 @@ export function loadBuildings(
   );
   const mesh = new THREE.Mesh(city, createCityMaterial(roof, buildingNight));
   mesh.name = `city-${key}`;
-  if (!roof) mesh.userData.contactNormals = wallContact();
+  if (!roof) {
+   mesh.userData.contactNormals = wallContact();
+   // Survey walls have independent triangles in ascending vertex order.
+   // As for streets, preserve overlap order and skip off-screen strips.
+   stripOrder(city);
+   trimTerrain(mesh);
+  }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);

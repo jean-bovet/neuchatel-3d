@@ -118,7 +118,13 @@ try {
      ...new Color(color).toArray()
     );
    }
-   batches[kind] = {vertices: batch.vertexCount, indices: batch.indices, commands: store(new Float64Array(commands))};
+   // Adjacent pieces often repeat a scale, normal matrix or colour. Store
+   // each field together so deflate can reuse it without rounding anything.
+   const count = batch.pieces.length;
+   const columns = new Float64Array(commands.length);
+   for (let i = 0; i < count; i++)
+    for (let field = 0; field < 25; field++) columns[field * count + i] = commands[25 * i + field];
+   batches[kind] = {vertices: batch.vertexCount, indices: batch.indices, commands: store(columns)};
   }
   const result = {batches, trees: kit.trees, lamps: kit.lamps, seats: kit.seats};
   for (const detail of kit.details) {
