@@ -181,9 +181,6 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
  const survey = new THREE.BufferAttribute(new Float32Array(bytes.buffer, bytes.byteOffset + offset, count), 3);
  const {position, timeline, sourceLevel} = roofs.attributes;
  const harbour = port(height, formed, true).attributes;
- // Surveyed blocks whose register period the 1925 views or the 1946 orthophoto contradict on these footprints.
- // The measured lost volumes keep their place. See "Surveyed blocks on these sites" in docs/history-lost.md.
- const contradicted = ['ID_DE872D76', 'ID_3DB4A421', 'ID_2BFA7989', 'ID_098EA1CA', 'ID_03C5CF25'];
  function triangle(p, i) {
   return [0, 1, 2].map(j => new THREE.Vector2(p.getX(i + j), p.getZ(i + j)));
  }
@@ -229,7 +226,6 @@ test('new phases have dry corners and clear concurrent roof projections in eithe
    }
    buildings.forEach(({id, bounds: b, meshes: {roofs: r}}, k) => {
     if (
-     contradicted.some(c => id.startsWith(c)) ||
      spans[k][1] >= end ||
      b[0] > x + 20 ||
      b[3] < x - 20 ||

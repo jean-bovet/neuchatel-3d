@@ -121,7 +121,7 @@ The chimney's shadow starts at (1422, −684) in 1935 and at (1422, −680) in 1
 
 ## Surveyed blocks on these sites
 
-Five surveyed buildings carry register periods that put them on these footprints while the views still show the old works. The lost volumes keep their measured place and the test names the five, so the two overlap in the model during those years until the periods are corrected.
+Five surveyed buildings carried register periods that put them on these footprints while the views still show the old works. The lost volumes keep their measured place. The [building dates](history-dates.md) now hold each of the five back until what stood there is gone, so the table records the earlier periods and the evidence against them.
 
 | Survey building | Period in the model | Overlaps | Evidence against the period |
 | --- | --- | --- | --- |
