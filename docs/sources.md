@@ -3234,21 +3234,37 @@ confirm dark asphalt and yellow bars but show no kerb detail.
 
 Where a street of the centre runs beside a retaining wall, the 4 m ground
 spreads the wall into a bank. `src/ground/centreInserts.ts` replaces the 4 m
-squares along such a wall by 0.5 m ones (#258). Each insert is one row of a
-table: the axis of the street, the level of the street along it, the distance
-of the foot of the wall from the axis, and how far the upper level is kept
-behind the wall. The ground is level from the street to the foot of the wall,
-steps up over 10 cm, and returns to the 4 m ground around it. The points next
-to the wall are moved onto its foot and its top, so the face is straight in
-any direction. A stone face in the shared kerb batch stands in front of the
-step. `sampleHeight` and the camera ground give the same heights, and the
-central painted sheet takes the same points.
+squares along such a wall by triangles cut along the wall (#258). Each insert
+is one row of a table: the axis of the street, the level of the street along
+it, the distance of the foot of the wall from the axis, and how far the upper
+level is kept behind the wall. The ground is level from the street to the
+foot of the wall, steps up over 10 cm, and returns to the 4 m ground around
+it. A stone face in the shared kerb batch stands in front of the step.
+`sampleHeight` and the camera ground give the same heights, and the central
+painted sheet takes the same points.
+
+The shape bends only along six lines that follow the street: both edges of
+the strip where the street comes level, the foot and the top of the wall, the
+end of the level kept behind it and the line where the ground is back. Each
+triangle of the 4 m ground is cut along these lines and along cross lines at
+most 4 m apart, and nothing finer is drawn: 932 points and 1,694 triangles
+for both places, 69,548 bytes of geometry on a phone (about 48,000 for the
+ramp and 21,000 for Rue du Roc, by their share of the points). A first version
+drew even 0.5 m squares: 6,899 points and 632,656 bytes, too much for the
+phone's budget, with the wall lines moved onto a lattice that did not follow
+them. The views of both are the same within 0.07% of their pixels. Away from
+the six lines the triangles are those of the 4 m ground, which `sampleHeight`
+smooths between its points: the two differ by up to 0.33 m on the steepest
+squares, as everywhere else on the 4 m ground. In the northern tiles of the
+centre, whose indices are 16-bit, an insert is a small tile of its own (two
+or three more draw calls in views of Rue du Roc) so that the tile around it
+keeps them (120 kB).
 
 Both remedies were compared on the Quai du Port ramp. A drawn wall alone
 had been tried on 30 December 2026 and rejected: the 4 m ground still leaned
 under the lane. Finer ground alone gives a level lane but a jagged wall.
-Together they cost 4,769 points and 9,088 triangles for 71 squares of ground
-(0.44 MB of geometry with the copy for the painted sheet) and no draw call.
+Together they cost 646 points for 71 squares of ground on the ramp, counted
+twice with the copy for the painted sheet, and no draw call there.
 
 Quai du Port, the ramp (OSM 37299405, © OpenStreetMap contributors, ODbL):
 [swissALTI3D, 2021, 0.5 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1204/swissalti3d_2021_2561-1204_0.5_2056_5728.tif)

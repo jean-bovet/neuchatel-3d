@@ -1,7 +1,8 @@
 // Finer ground in the centre, where a street runs beside a retaining wall.
 // The 4 m grid spreads such a wall across the street or the terrace above
 // it: the road leans, or the bank stands on the carriageway. Each insert
-// replaces the 4 m squares along one wall by 0.5 m ones. There the ground is
+// replaces the 4 m squares along one wall by triangles cut along the wall
+// (the camera ground reads it every 0.5 m). There the ground is
 // level up to the foot of the wall, steps up at once, and is held at the
 // level found behind the wall before it returns to the ground around it.
 // The same heights answer sampleHeight and the camera ground, so that roads,
@@ -158,19 +159,7 @@ function prepare(i: Insert) {
    high = h + weight * unit((i.far - behind) / (i.far - i.hold)) * ((terrace ?? level(x1, z1)) - h);
   return behind >= batter ? high : low + ((high - low) * behind) / batter;
  }
- // Which side of the wall a point of the fine grid is on, when near it.
- function beside(x: number, z: number) {
-  const s = along(x, z);
-  if (s <= start || s >= end) return 0;
-  const behind = across(x, z) - row(s)[2];
-  return Math.abs(behind) > 1 ? 0 : behind > batter / 2 ? 1 : -1;
- }
- // The same point brought onto the foot of the wall, or onto its top.
- const snap = (x: number, z: number, top: boolean) => {
-  const s = along(x, z);
-  return point(s, row(s)[2] + (top ? batter : 0));
- };
- return {...i, minX, minZ, maxX, maxZ, cells, has, height, beside, snap, point, row, key};
+ return {...i, minX, minZ, maxX, maxZ, cells, has, height, point, row, key};
 }
 const prepared = inserts.map(prepare);
 
@@ -191,54 +180,136 @@ export const insertCell = (x: number, z: number) => !!insertAt(x + cell / 2, z +
  * so that the face between them is straight whatever its direction.
  */
 export function insertMeshes() {
- return prepared.map(i => {
-  const points: number[] = [],
-   edge: boolean[] = [],
-   faces: number[] = [],
-   sides: number[] = [],
-   index = new Map<number, number>();
-  const n = cell / step;
-  const inside = (x: number, z: number) => i.cells.has(i.key(x, z));
-  function vertex(x: number, z: number) {
-   const k = Math.round((x - west) / step) + 8192 * Math.round((z - north) / step);
-   let at = index.get(k);
-   if (at === undefined) {
-    index.set(k, (at = edge.length));
-    points.push(x, z);
-    // It touches up to four squares: all of them must belong to the insert.
-    const e = 0.01;
-    edge.push(!(inside(x - e, z - e) && inside(x + e, z - e) && inside(x - e, z + e) && inside(x + e, z + e)));
-    sides.push(i.beside(x, z));
+ meshes ??= prepared.map(mesh);
+ return meshes;
+}
+let meshes: ReturnType<typeof mesh>[] | undefined;
+
+// The shape of an insert bends only along a few lines that follow the street:
+// the edges of the level street, the foot and the top of the wall, the end of
+// the level kept behind it and the place where the ground is back. Between
+// two of them, and inside one triangle of the 4 m ground, it is close to a
+// plane. So each triangle of the 4 m ground is cut along these lines and along
+// cross lines every `spacing` metres, and nothing finer is drawn.
+const spacing = 4,
+ beyond = 1000;
+function mesh(i: ReturnType<typeof prepare>) {
+ const {ux, uz, nx, nz} = frame(i),
+  [x0, z0] = i.from,
+  [start, rise, end, fall] = i.ends;
+ // Where the cross lines stand: the ends, the rows and regular steps between.
+ const marks = [start, start + rise, end - fall, end, ...i.rows.map(r => r[0])].filter(s => s >= start && s <= end);
+ marks.sort((a, b) => a - b);
+ const stations = [-beyond];
+ for (const s of marks) {
+  const last = stations[stations.length - 1];
+  if (s - last < 0.01) continue;
+  const parts = last === -beyond ? 1 : Math.ceil((s - last) / spacing - 1e-6);
+  for (let k = 1; k <= parts; k++) stations.push(last + ((s - last) * k) / parts);
+ }
+ stations.push(beyond);
+ // The lines along the street, as offsets from the axis at a cross line.
+ const lines = (s: number) => {
+  const foot = i.row(s)[2];
+  return [-beyond, i.open - i.fade, i.open, foot, foot + batter, foot + i.hold, foot + i.far, beyond];
+ };
+ const points: number[] = [],
+  frames: number[] = [],
+  faces: number[] = [],
+  index = new Map<string, number>();
+ const near = (v: number) => (Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v) : v);
+ function vertex(s: number, t: number) {
+  // A point on a line of the 4 m grid is placed on it exactly.
+  const x = west + cell * near((x0 + s * ux + t * nx - west) / cell),
+   z = north + cell * near((z0 + s * uz + t * nz - north) / cell),
+   k = Math.round(x * 1e4) + ',' + Math.round(z * 1e4);
+  let at = index.get(k);
+  if (at === undefined) {
+   index.set(k, (at = points.length / 2));
+   points.push(x, z);
+   frames.push(s, t);
+  }
+  return at;
+ }
+ // The part of a polygon on the inner side of the line from a to b.
+ function cut(polygon: number[][], a: number[], b: number[], turn: number) {
+  const out: number[][] = [],
+   side = (p: number[]) => turn * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]));
+  for (let k = 0; k < polygon.length; k++) {
+   const p = polygon[k],
+    q = polygon[(k + 1) % polygon.length],
+    dp = side(p),
+    dq = side(q);
+   if (dp >= 0) out.push(p);
+   if (dp >= 0 !== dq >= 0 && dp !== dq) {
+    const f = dp / (dp - dq);
+    out.push([p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])]);
    }
-   return at;
   }
-  for (let x = i.minX; x < i.maxX; x += cell)
-   for (let z = i.minZ; z < i.maxZ; z += cell) {
-    if (!inside(x + 1, z + 1)) continue;
-    for (let row = 0; row < n; row++)
-     for (let col = 0; col < n; col++) {
-      const a = vertex(x + col * step, z + row * step),
-       b = vertex(x + col * step, z + (row + 1) * step),
-       c = vertex(x + (col + 1) * step, z + row * step),
-       d = vertex(x + (col + 1) * step, z + (row + 1) * step);
-      // The same diagonal as the 4 m squares.
-      faces.push(a, b, c, b, d, c);
-     }
+  return out;
+ }
+ const twice = (a: number[], b: number[], c: number[]) => (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+ function triangle(corners: number[][]) {
+  const local = corners.map(([x, z]) => [(x - x0) * ux + (z - z0) * uz, (x - x0) * nx + (z - z0) * nz]),
+   least = Math.min(...local.map(p => p[0])),
+   most = Math.max(...local.map(p => p[0]));
+  for (let m = 0; m < stations.length - 1; m++) {
+   const s0 = stations[m],
+    s1 = stations[m + 1];
+   if (s1 <= least || s0 >= most) continue;
+   const t0 = lines(s0),
+    t1 = lines(s1);
+   for (let n = 0; n < t0.length - 1; n++) {
+    const quad = [
+     [s0, t0[n]],
+     [s1, t1[n]],
+     [s1, t1[n + 1]],
+     [s0, t0[n + 1]]
+    ];
+    let part = local;
+    for (let k = 0; k < 4 && part.length > 2; k++) part = cut(part, quad[k], quad[(k + 1) % 4], 1);
+    if (part.length < 3) continue;
+    const at = part.map(p => vertex(p[0], p[1]));
+    // A fan from its first corner, in the order of the 4 m triangle.
+    for (let k = 1; k < at.length - 1; k++) {
+     const [a, b, c] = [at[0], at[k], at[k + 1]];
+     if (a === b || b === c || a === c) continue;
+     const corner = (n: number) => [points[2 * n], points[2 * n + 1]];
+     if (Math.abs(twice(corner(a), corner(b), corner(c))) > 1e-7) faces.push(a, b, c);
+    }
    }
-  // A triangle with points on both sides of the wall becomes part of its face.
-  const moved = new Set<number>();
-  for (let f = 0; f < faces.length; f += 3) {
-   const corners = [faces[f], faces[f + 1], faces[f + 2]],
-    around = corners.map(c => sides[c]);
-   if (around.includes(1) && around.includes(-1)) for (const c of corners) if (!edge[c]) moved.add(c);
   }
-  for (const c of moved) {
-   const [x, z] = i.snap(points[2 * c], points[2 * c + 1], sides[c] > 0);
-   points[2 * c] = x;
-   points[2 * c + 1] = z;
+ }
+ for (let x = i.minX; x < i.maxX; x += cell)
+  for (let z = i.minZ; z < i.maxZ; z += cell) {
+   if (!i.cells.has(i.key(x + 1, z + 1))) continue;
+   // The same diagonal as the 4 m squares.
+   triangle([
+    [x, z],
+    [x, z + cell],
+    [x + cell, z]
+   ]);
+   triangle([
+    [x, z + cell],
+    [x + cell, z + cell],
+    [x + cell, z]
+   ]);
   }
-  return {name: i.name, points, edge, faces, moved: [...moved]};
- });
+ const inside = (x: number, z: number) => i.cells.has(i.key(x, z)),
+  edge: boolean[] = [],
+  moved: number[] = [];
+ for (let k = 0; 2 * k < points.length; k++) {
+  const x = points[2 * k],
+   z = points[2 * k + 1],
+   s = frames[2 * k],
+   behind = frames[2 * k + 1] - i.row(s)[2],
+   e = 0.001;
+  // It touches up to four squares: all of them must belong to the insert.
+  edge.push(!(inside(x - e, z - e) && inside(x + e, z - e) && inside(x - e, z + e) && inside(x + e, z + e)));
+  // The foot and the top of the wall.
+  if (s > start - e && s < end + e && (Math.abs(behind) < 1e-6 || Math.abs(behind - batter) < 1e-6)) moved.push(k);
+ }
+ return {name: i.name, points, edge, faces, moved};
 }
 
 /** The area of each insert, for the camera ground. */

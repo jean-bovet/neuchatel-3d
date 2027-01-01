@@ -389,6 +389,25 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    const z = Math.min(3, (((xyz[3 * a + 2] - t.minZ) * 4) / t.depth) | 0);
    slices[x + z * columns].push(a, faces[i + 1], faces[i + 2]);
   }
+  // A tile of the centre whose points all come before the 65,535th keeps
+  // 16-bit indices. The points of finer ground come last, so there its
+  // triangles are a small tile of their own: 120 kB less for Rue du Roc.
+  for (let k = 0, n = slices.length; finer && k < n; k++) {
+   const slice = slices[k],
+    own: number[] = [],
+    rest: number[] = [];
+   let most = 0;
+   for (let f = 0; f < slice.length; f += 3) {
+    if (slice[f] >= count - finer) own.push(slice[f], slice[f + 1], slice[f + 2]);
+    else {
+     rest.push(slice[f], slice[f + 1], slice[f + 2]);
+     most = Math.max(most, slice[f], slice[f + 1], slice[f + 2]);
+    }
+   }
+   if (!own.length || most >= 65535) continue;
+   slices[k] = rest;
+   slices.push(own);
+  }
   const at = new Uint32Array(count);
   for (let tileIndex = 0; slices.length; tileIndex++) {
    // The western shore has many more surveyed points than the lake beside it.

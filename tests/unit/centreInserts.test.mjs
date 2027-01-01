@@ -47,10 +47,69 @@ test('the triangles of an insert cover its squares once, none folded', () => {
    assert.ok(twice <= 1e-9, `${name}: folded triangle at ${a}`);
    area -= twice / 2;
   }
-  // Each square is 128 triangles of an eighth of a square metre.
-  assert.equal(faces.length / 3 / 128, Math.round(area / 16), name);
-  assert.ok(Math.abs(area / 16 - Math.round(area / 16)) < 1e-6, name);
+  assert.ok(Math.round(area / 16) > 10 && Math.abs(area / 16 - Math.round(area / 16)) < 1e-4, `${name}: ${area}`);
  }
+});
+
+test('the triangles of an insert join along whole sides', () => {
+ for (const {name, points, edge, faces} of meshes) {
+  const sides = new Map();
+  for (let f = 0; f < faces.length; f += 3)
+   for (let n = 0; n < 3; n++) {
+    const a = faces[f + n],
+     b = faces[f + ((n + 1) % 3)],
+     k = Math.min(a, b) + ',' + Math.max(a, b);
+    sides.set(k, (sides.get(k) ?? 0) + 1);
+   }
+  for (const [k, count] of sides) {
+   const [a, b] = k.split(',').map(Number);
+   // Two triangles share a side, and one has a side on the edge of the insert.
+   assert.equal(count, edge[a] && edge[b] ? count : 2, `${name}: open side at ${points[2 * a]}, ${points[2 * a + 1]}`);
+   assert.ok(count <= 2, name);
+  }
+ }
+});
+
+test('the drawn triangles stay on the shape they stand for, with few points', () => {
+ let count = 0;
+ for (const {name, points, faces} of meshes) {
+  count += points.length / 2;
+  let worst = 0,
+   lane = 0;
+  for (let f = 0; f < faces.length; f += 3) {
+   const [a, b, c] = [0, 1, 2].map(n => [points[2 * faces[f + n]], points[2 * faces[f + n] + 1]]);
+   const [ha, hb, hc] = [a, b, c].map(p => after(...p));
+   // Not the face of the wall, 10 cm deep between its foot and its top, nor
+   // any other sliver that thin.
+   const twice = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])),
+    longest = Math.max(...[a, b, c].map((p, n) => Math.hypot(p[0] - [b, c, a][n][0], p[1] - [b, c, a][n][1])));
+   if (twice / longest < 0.11) continue;
+   for (const [u, v] of [
+    [1 / 3, 1 / 3],
+    [0.5, 0.5],
+    [0.5, 0],
+    [0, 0.5],
+    [0.2, 0.2],
+    [0.6, 0.2],
+    [0.2, 0.6]
+   ]) {
+    const x = a[0] + u * (b[0] - a[0]) + v * (c[0] - a[0]),
+     z = a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]);
+    const off = Math.abs(ha + u * (hb - ha) + v * (hc - ha) - after(x, z));
+    worst = Math.max(worst, off);
+    // The lane of the ramp, as far as the foot of its wall.
+    const s = (x - 277.11) * 0.8264 - (z + 20.53) * 0.5631,
+     t = -(x - 277.11) * 0.5631 - (z + 20.53) * 0.8264;
+    if (name === 'Quai du Port' && s > 3 && s < 60 && t > -2.05 && t < 3.05) lane = Math.max(lane, off);
+   }
+  }
+  assert.ok(lane < 0.005, `${name}: lane ${lane.toFixed(3)} m off`);
+  // Away from the street the triangles are those of the 4 m ground, which
+  // leave the smooth surface between its points by up to a third of a metre.
+  assert.ok(worst < 0.35, `${name}: ${worst.toFixed(3)} m off`);
+ }
+ // The half-metre squares took 6,899 points.
+ assert.ok(count < 1200, String(count));
 });
 
 test('the camera ground answers with the insert where it replaces the grid', () => {
