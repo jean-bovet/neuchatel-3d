@@ -128,6 +128,16 @@ export function loadBuildings(
     end = range.firstVertex + range.vertexCount;
    base?.fill(building.bounds[1], range.firstVertex, end);
    seed.fill(ramparts.has(building.id) ? -1 : seedFor(building.id), range.firstVertex, end);
+   // Faubourg du Lac 7. Zinc on the front roof only, up to the back
+   // of the shallow pitch. Leave the Hôpital wing and its finishes alone.
+   if (roof && building.id.startsWith('ID_249E0F8E')) {
+    const zinc = new THREE.Color(0xa5aaac);
+    for (let i = range.firstVertex; i < end; i += 3) {
+     if (Math.max(position.getZ(i), position.getZ(i + 1), position.getZ(i + 2)) < -186) continue;
+     seed.fill(-2, i, i + 3);
+     for (let j = i; j < i + 3; j++) g.getAttribute('color').setXYZ(j, zinc.r, zinc.g, zinc.b);
+    }
+   }
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
