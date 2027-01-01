@@ -14,6 +14,7 @@ import {
  roadOffsets
 } from '../roads/rail';
 import {trackSquare} from './chansonsTrack';
+import {insertAreas, insertCell, insertMeshes} from './centreInserts';
 import {hasGrade, refineCell} from './streetGrades';
 import {fineAreas, gradedGround, groundCuts, rimGaps} from './groundCuts';
 import {railDetails} from '../roads/railDetails';
@@ -166,7 +167,10 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   // The railway cuttings are separate grids, the other inserts part of this one.
   const gaps = core || cuts.length ? [] : rimGaps(t, ground);
   const start = cuts.reduce((n, c) => n + c.columns * c.rows, size);
-  const count = start + gaps.length / 3 + (cuts.length && 3000);
+  // Beside a wall in the centre, finer ground replaces the 4 m squares.
+  const fine = t === g.coreTerrain ? insertMeshes() : [];
+  const finer = fine.reduce((n, m) => n + m.edge.length, 0);
+  const count = start + gaps.length / 3 + (cuts.length && 3000) + finer;
   const dx = t.width / (t.columns - 1),
    dz = t.depth / (t.rows - 1);
   const xyz = new Float32Array(count * 3);
@@ -188,6 +192,9 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   if (t === g.coreTerrain) details.rim(xyz);
   if (t === g.terrain) details.slip(xyz);
   ground.add(t, xyz);
+  if (fine.length)
+   for (const area of insertAreas())
+    ground.addShape(area, (x, z) => (area.has(x, z) ? sampleHeight(g, x, z, true) : undefined));
   const insets = core ? [g.hill] : cuts.length ? fineAreas(g) : [];
   const Index = count > 65535 ? Uint32Array : Uint16Array;
   const faces = new Index(6 * ((t.columns - 1) * (t.rows - 1) + count - size));
@@ -208,11 +215,37 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
    nextCell: for (let col = 0; col < t.columns - 1; col++) {
     if (col === skip) col += 5;
     for (const [, , test] of tests) if (test(t.minX + col * dx, t.minZ + row * dz)) continue nextCell;
+    if (fine.length && insertCell(t.minX + col * dx, t.minZ + row * dz)) continue;
     const a = row * t.columns + col,
      b = a + t.columns;
     triangle(a, b, a + 1);
     triangle(b, b + 1, a + 1);
    }
+  }
+  // Their points follow those of the grid. One on the edge of an insert lies
+  // on a line of the 4 m grid and takes the level of that line.
+  const upright: number[] = [];
+  let finePoint = count - finer;
+  for (const {points, edge, faces: corners, moved} of fine) {
+   const node = (col: number, row: number) => xyz[3 * (row * t.columns + col) + 1];
+   for (let k = 0; k < edge.length; k++) {
+    const x = points[2 * k],
+     z = points[2 * k + 1],
+     u = (x - t.minX) / dx,
+     v = (z - t.minZ) / dz,
+     col = Math.floor(u),
+     row = Math.floor(v);
+    xyz[3 * (finePoint + k)] = x;
+    xyz[3 * (finePoint + k) + 1] = !edge[k]
+     ? details.viaduct(x, z, details.crown(x, z, sampleHeight(g, x, z, true)))
+     : u > col
+       ? node(col, row) + (u - col) * (node(col + 1, row) - node(col, row))
+       : node(col, row) + (v - row) * (node(col, Math.min(row + 1, t.rows - 1)) - node(col, row));
+    xyz[3 * (finePoint + k) + 2] = z;
+   }
+   for (const corner of corners) faces[used++] = finePoint + corner;
+   for (const k of moved) upright.push(finePoint + k);
+   finePoint += edge.length;
   }
   // Append to the same buffers and draw tiles as the surrounding terrain.
   let first = size;
@@ -329,7 +362,9 @@ export function createTerrain(g: Geography, ground: CameraGround, plants: Planti
   geo.setIndex(new THREE.BufferAttribute(faces.slice(0, used), 1));
   smoothNormals(geo);
   // Lit like the ground above and below them.
-  for (let i = start; i < count; i++) geo.attributes.normal.setXYZ(i, 0, 1, 0);
+  for (let i = start; i < count - finer; i++) geo.attributes.normal.setXYZ(i, 0, 1, 0);
+  // The foot and the top of a wall are lit like the level ground they end.
+  for (const i of upright) geo.attributes.normal.setXYZ(i, 0, 1, 0);
   if (t !== g.terrain) districts.set(t, geo);
   if (districts.has(t) && t !== g.coreTerrain) {
    const mesh = new THREE.Mesh(geo, surface);

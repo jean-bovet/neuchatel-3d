@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {createServer} from 'vite';
+
+const server = await createServer({
+ configFile: false,
+ server: {middlewareMode: true, hmr: false, ws: false, watch: null},
+ optimizeDeps: {noDiscovery: true}
+});
+const load = name => server.ssrLoadModule('/src/' + name + '.ts');
+const {insertAt, insertMeshes, insertAreas, insertWalls} = await load('ground/centreInserts');
+const {sampleGrid, sampleHeight} = await load('data/geography');
+const {CameraGround} = await load('ground/cameraGround');
+const g = JSON.parse(readFileSync('public/data/geography.json', 'utf8'));
+g.coreTerrain = JSON.parse(readFileSync('public/data/terrain-core.json', 'utf8')).terrain;
+test.after(() => server.close());
+
+// The 4 m ground the inserts replace, away from the edge of the centre.
+const before = (x, z) => sampleGrid(g.coreTerrain, x, z, true);
+const after = (x, z) => sampleHeight(g, x, z, true);
+const meshes = insertMeshes();
+
+test('an insert meets the 4 m ground around it without a step', () => {
+ for (const {name, points, edge} of meshes) {
+  let edges = 0;
+  for (let k = 0; k < edge.length; k++) {
+   if (!edge[k]) continue;
+   edges++;
+   const x = points[2 * k],
+    z = points[2 * k + 1];
+   // On a line of the 4 m grid, where the ground outside is drawn.
+   assert.ok(!((x + 990) % 4) || !((z + 990) % 4), `${name}: edge point off the grid at ${x}, ${z}`);
+   assert.ok(Math.abs(after(x, z) - before(x, z)) < 0.002, `${name}: step at its edge, ${x}, ${z}`);
+  }
+  assert.ok(edges > 0, name);
+ }
+});
+
+test('the triangles of an insert cover its squares once, none folded', () => {
+ for (const {name, points, faces} of meshes) {
+  let area = 0;
+  for (let f = 0; f < faces.length; f += 3) {
+   const [a, b, c] = [0, 1, 2].map(n => [points[2 * faces[f + n]], points[2 * faces[f + n] + 1]]);
+   // Seen from above, with z running south, every triangle turns the same way.
+   const twice = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+   assert.ok(twice <= 1e-9, `${name}: folded triangle at ${a}`);
+   area -= twice / 2;
+  }
+  // Each square is 128 triangles of an eighth of a square metre.
+  assert.equal(faces.length / 3 / 128, Math.round(area / 16), name);
+  assert.ok(Math.abs(area / 16 - Math.round(area / 16)) < 1e-6, name);
+ }
+});
+
+test('the camera ground answers with the insert where it replaces the grid', () => {
+ const ground = new CameraGround();
+ for (const area of insertAreas()) ground.addShape(area, (x, z) => (area.has(x, z) ? after(x, z) : undefined));
+ assert.equal(ground.height(320.08, -49.81), after(320.08, -49.81));
+ // Outside every insert nothing answers.
+ assert.equal(ground.height(100, 100), 0);
+ assert.equal(insertAt(100, 100), undefined);
+});
+
+// Metres along the ramp from (277.11, -20.53) and towards the promenade.
+const ramp = (s, t) => [277.11 + 0.8264 * s - 0.5631 * t, -20.53 - 0.5631 * s - 0.8264 * t];
+test('the Quai du Port ramp is level across its lane, with the promenade wall beside it', () => {
+ for (let s = 6; s <= 58; s += 2) {
+  const lane = [-2, -1, 0, 1, 2, 2.9].map(t => after(...ramp(s, t)));
+  // It leaned 21.9% over 6.5 m near (324, -50).
+  assert.ok(Math.max(...lane) - Math.min(...lane) < 0.02, `lane leans at ${s} m: ${lane}`);
+  // The road drawn on it falls from 4.65 m to 1.85 m over 64.98 m.
+  assert.ok(Math.abs(lane[2] - (4.65 - (2.8 * s) / 64.98)) < 0.01, `lane level at ${s} m`);
+  // The wall stands 3.1 m from the axis and the promenade starts at once.
+  const top = after(...ramp(s, 3.3));
+  assert.ok(top > 4.6 && top < 4.9, `promenade at ${s} m: ${top}`);
+  // The benches stand 4.6 m from the axis. A stronger fit of the 4 m grid
+  // lowered them by up to 62 cm: here the ground under them does not go down.
+  assert.ok(after(...ramp(s, 4.6)) >= before(...ramp(s, 4.6)) - 0.01, `bench ground lowered at ${s} m`);
+  // Nothing changes on the lake side of the lane, nor 8.2 m inland.
+  for (const t of [-2.6, -4, 8.2])
+   assert.ok(Math.abs(after(...ramp(s, t)) - before(...ramp(s, t))) < 1e-9, `changed ${t} m from the axis at ${s} m`);
+ }
+});
+
+test('the stone face of the ramp wall follows the step in the ground', () => {
+ const sections = [];
+ let runs = 0;
+ insertWalls(
+  after,
+  (x, y, z, along, dx, dz, rise, back) => sections.push({x, y, z, along, dx, dz, rise, back}),
+  () => runs++
+ );
+ assert.ok(sections.length > 20);
+ for (const {x, y, z, dx, dz, back} of sections) {
+  // Its top is the promenade and its foot the lane, 10 cm lower for the skirt.
+  assert.ok(Math.abs(y - after(x - dx / 6, z - dz / 6)) < 0.03);
+  assert.ok(Math.abs(y + back + 0.1 - after(x + dx, z + dz)) < 0.03);
+  assert.ok(back <= -0.35 && back > -3.3);
+ }
+ assert.ok(runs >= 2);
+});

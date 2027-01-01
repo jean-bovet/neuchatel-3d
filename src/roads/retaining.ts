@@ -1,5 +1,6 @@
 import type {CameraGround} from '../ground/cameraGround';
 import type {Pavements} from './pavements';
+import {insertWalls} from '../ground/centreInserts';
 
 // © OpenStreetMap contributors (ODbL). scripts/retaining.py gives the
 // query, projection and buffers. Only axes with at least one qualifying
@@ -110,4 +111,6 @@ export function retaining(ground: CameraGround, p: Pavements) {
   }
  }
  p.breakPath();
+ // The measured walls of the centre stand in front of their step in the ground.
+ insertWalls(h, p.add.bind(p), p.breakPath.bind(p));
 }

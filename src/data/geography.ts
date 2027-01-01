@@ -4,6 +4,7 @@ import {besideTrack, trackFacet, trackSquare} from '../ground/chansonsTrack';
 import {seyonGrades} from '../roads/seyon';
 import {tunnelsBench} from '../ground/tunnelsBench';
 import {annexBed, channelBed, channelInset} from '../places/serrieresGrade';
+import {insertAt} from '../ground/centreInserts';
 export const ORIGIN = [2561200, 1204500, 429] as const;
 export interface Geography {
  furniture?: number[][];
@@ -147,8 +148,13 @@ export function sampleHeight(g: Geography, x: number, z: number, rendered = fals
  if (rendered && local && toEdge(local, x, z) >= 0) return sampleGrid(local, x, z);
  const c = g.coreTerrain;
  if (c && toEdge(c, x, z) >= 0) {
-  const blend = Math.min(1, toEdge(c, x, z) / 20);
-  return seam(x, z, sampleGrid(g.terrain, x, z, rendered) * (1 - blend) + sampleGrid(c, x, z, rendered) * blend);
+  const level = (x: number, z: number) => {
+   const blend = Math.min(1, toEdge(c, x, z) / 20);
+   return seam(x, z, sampleGrid(g.terrain, x, z, rendered) * (1 - blend) + sampleGrid(c, x, z, rendered) * blend);
+  };
+  // Beside a wall, finer ground replaces the 4 m squares (centreInserts.ts).
+  const insert = insertAt(x, z);
+  return insert ? insert.height(x, z, level) : level(x, z);
  }
  if (g.districts) for (const tile of g.districts) if (inside(tile, x, z)) return sampleGrid(tile, x, z);
  return outerHeight(g, x, z, rendered);

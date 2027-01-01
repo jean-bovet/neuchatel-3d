@@ -3215,6 +3215,43 @@ stroke of the BUS letters, and the dropped kerbs at the crossings, which are
 not drawn. The author's own photographs
 confirm dark asphalt and yellow bars but show no kerb detail.
 
+### Finer ground beside the walls of the centre, 1 January 2027
+
+Where a street of the centre runs beside a retaining wall, the 4 m ground
+spreads the wall into a bank. `src/ground/centreInserts.ts` replaces the 4 m
+squares along such a wall by 0.5 m ones (#258). Each insert is one row of a
+table: the axis of the street, the level of the street along it, the distance
+of the foot of the wall from the axis, and how far the upper level is kept
+behind the wall. The ground is level from the street to the foot of the wall,
+steps up over 10 cm, and returns to the 4 m ground around it. The points next
+to the wall are moved onto its foot and its top, so the face is straight in
+any direction. A stone face in the shared kerb batch stands in front of the
+step. `sampleHeight` and the camera ground give the same heights, and the
+central painted sheet takes the same points.
+
+Both remedies were compared on the Quai du Port ramp. A drawn wall alone
+had been tried on 30 December 2026 and rejected: the 4 m ground still leaned
+under the lane. Finer ground alone gives a level lane but a jagged wall.
+Together they cost 4,769 points and 9,088 triangles for 71 squares of ground
+(0.44 MB of geometry with the copy for the painted sheet) and no draw call.
+
+Quai du Port, the ramp (OSM 37299405, © OpenStreetMap contributors, ODbL):
+[swissALTI3D, 2021, 0.5 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1204/swissalti3d_2021_2561-1204_0.5_2056_5728.tif)
+© swisstopo, sampled bilinearly in LV95 with 429 m subtracted from LN02
+heights, on sections every 2 m across the mapped axis. The lane is level
+across 4 to 4.5 m. The promenade wall stands 3.1 m inland of the axis (2.65
+to 3.5 m on single sections) from the top of the ramp to the bend, and goes
+on along the lower quay. The promenade behind it is at 4.67 to 4.78 m; the
+insert keeps the level of the 4 m ground 8.1 m from the axis (4.7 to 4.8 m).
+A second wall, 2.6 to 3.3 m on the lake side, drops to the lower quay at
+1.80 to 1.86 m; it is not drawn, and the ground on that side is unchanged.
+
+Estimates, not measured: the 30 cm thickness and the 10 cm coping of the
+stone face, and its plain finish. The lane keeps the straight fall of the
+road drawn on it (4.65 m to 1.85 m), up to 0.34 m above the survey near
+(322, −51). The author's own photographs show a metal railing on the wall,
+which is not drawn, and no detail of its face.
+
 ### Bercles and the streets above the old town
 
 Heights along Rue and Escalier des Bercles, Râteau, Neubourg and Fausses-Brayes
