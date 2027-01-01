@@ -40,6 +40,8 @@ https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
 
 ## Historical views
 
+The reconstruction draws on Swiss National Library prints (GS-GRAF-ANSI-NE and Gugelmann, public domain), photographs from the Archives de l’État de Neuchâtel (public domain or [CC BY-SA 2.0 France](https://creativecommons.org/licenses/by-sa/2.0/fr/) by file) and Walter Mittelholzer’s aerials (1919 and 1925, ETH-Bibliothek Zürich, Bildarchiv, Public Domain Mark) via Wikimedia Commons. It also uses facts from [J. Amossé et al., Mille ans d’extension urbaine à Neuchâtel](https://doi.org/10.5169/seals-515562) (2014). No photographs, prints or figures from these sources are distributed. See [individual records and terms](docs/sources.md#further-historical-sources).
+
 [Place Pury](docs/history-lost.md) · V. Callet-Molin, Ville de Neuchâtel (2017) and INSA Neuchâtel, p. 255, fig. 203–204. Original models. No images reproduced.
 
 The [early illustrations](docs/history-early-views.md) are original schematics based on published descriptions and scholarship, including SHAN, MahN H 840, the Galeries de l’histoire guide, Isère 1G11, the Lausanne charter copy, DHS and J. Bujard. No facsimile, museum model or scaled geometry is reproduced. The [route evidence notes](docs/history-road-evidence.md) distinguish dated openings from map observations and inferred alignments.

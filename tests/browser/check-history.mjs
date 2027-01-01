@@ -223,6 +223,14 @@ try {
   await page.goto(origin + '#history-maps');
   await modes.first().waitFor();
   await modal.locator('.map-print img').waitFor();
+  const references = modal.locator('.map-list + details');
+  await references.locator('summary').click();
+  for (const id of ['CH-NB-Neuenburg', 'Media_published_by_Archives', 'Mittelholzer', '123456789/29542']) {
+   const link = references.locator(`a[href*="${id}"]`);
+   await link.scrollIntoViewIfNeeded();
+   assert.ok(await link.isVisible());
+   assert.ok(await link.evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
   await modal.locator('.history-head > button').click();
   await page.goto(origin + '#history-ages');
   await modal.locator('.neu-ages canvas').waitFor();
