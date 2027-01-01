@@ -37,7 +37,7 @@ Only historical facts are used. No lines were taken from figure 4 (Services indu
 
 | Years | Evidence and decision |
 | --- | --- |
-| 1776 | **Estimated.** Colin fragments constrain the walk and crossing. The aggregate early fill gives no continuous edge or earlier mouth. |
+| 1776 | **Documented** from the Tour des Poudres to the strand below the faubourg by [Colin's plan, registered to 1.5 m](history-1776-shore.md#colins-town-plan). **Estimated** east of that sheet, where two details constrain the walk only. |
 | 1787, 1802, 1820, 1830 | **Bounded.** Keep INSA's successive promenade extensions. The article itself gives around 1770 (p. 52) and 1813 (p. 56) for the promenade's origins. Its 1821 cutoff need not date the finished walk. |
 | 1820–27 | **Documented** open Bassin in NE-12, bathing mole in 1824–25 and closure in 1827 from the [early chronology](history-1776-shore.md). **Estimated** spur, width and 1826 start of the animation. |
 | 1830–31 | **Estimated.** NE-224 shows ice beside a planted bank with a long low projection. Isenring shows a projecting landing, trees and an open river at a bridge. Neither resolves the 54 m recess, construction material or exact outlet. Keep the two projections provisionally. |

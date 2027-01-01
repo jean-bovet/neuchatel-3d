@@ -43,6 +43,24 @@ export function quays(path: number[][], lights: number[][] = []) {
  return mesh;
 }
 
+// Plain timber jetties, 3 m wide. Width, height and colour are inferred.
+export function jetties(paths: number[][][]) {
+ const pieces: THREE.BufferGeometry[] = [];
+ for (const path of paths)
+  for (let i = 1; i < path.length; i++) {
+   const [x, z] = path[i - 1],
+    dx = path[i][0] - x,
+    dz = path[i][1] - z;
+   const part = new THREE.BoxGeometry(Math.hypot(dx, dz) + 3, 2.8, 3)
+    .rotateY(Math.atan2(-dz, dx))
+    .translate(x + dx / 2, -0.3, z + dz / 2);
+   pieces.push(part);
+  }
+ const mesh = new THREE.Mesh(mergeGeometries(pieces), new THREE.MeshStandardMaterial({color: 0x86705a, roughness: 1}));
+ mesh.receiveShadow = true;
+ return mesh;
+}
+
 export function harbourEdges(lake: number[][], west: number, east: number) {
  const basin = lake.slice(west, east);
  const start = basin.findIndex(([x, z]) => x > 340 && x < 355 && z < 80);

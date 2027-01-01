@@ -1,7 +1,8 @@
 # Streets, river and promenades from 1776
 
 Two published **details** of David Colin’s 1776 plan (Archives de la Ville de
-Neuchâtel) guide this reconstruction. We did not consult the whole plan.
+Neuchâtel) guide this reconstruction of the streets. The shore now follows
+[the printed centre of the plan](history-1776-shore.md#colins-town-plan). The streets have not been revised from it.
 The details establish relationships between features. Neither provides a
 survey registration here. Dates indicate what the viewer shows each year.
 

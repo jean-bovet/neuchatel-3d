@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {port} from './coast.ts';
+import {port, sheetWest} from './coast.ts';
 
 // Stationary world-space grain. Keep Three's normal lighting, fog and
 // shadow paths so changing the sun affects both surfaces together.
@@ -60,10 +60,12 @@ export const groundMaterial = () => surface(false);
 export function lakeSurface(lake: number[][], west: number, east: number) {
  // Extend under the changing land. Elsewhere a small skirt covers the
  // interpolation error of the coarser terrain triangles at the lake edge.
- const bay = lake.findIndex(([x, z]) => x === -156.86 && z === 69.69);
+ const bay = lake.findIndex(([x, z]) => x === sheetWest && z === 54.25);
  const ring = [
   ...lake.slice(0, bay < 0 ? west + 1 : bay + 1),
-  [-157, -35],
+  [sheetWest - 0.5, -46],
+  [-140, -46],
+  [-140, -35],
   [195, -35],
   [195, -710],
   [lake[east][0], -710],
