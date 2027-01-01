@@ -26,4 +26,6 @@ Every agent, including each child session, must follow [the shared workflow](doc
 - For the street review, start with [the handoff guide](docs/street-review.md) and [issue #70](https://github.com/jean-bovet/neuchatel-3d/issues/70). Before ending each session, update the [street checklist](docs/notes/street-checklist.md) and the issue with the results and next steps.
 
 - Follow the [checks for your change](docs/contributing.md#checks-by-change) and the relevant technical section. For work in a real place, check the owner's private photo index before relying on aerial imagery alone. Keep photos and metadata private.
+- For the front of a building, follow [the building method](docs/buildings.md). Record its state in `docs/notes/buildings.json`, run `npm run buildings`, and commit both files with the work.
+
 - For authorized parallel work, use [nested child workspaces](docs/orchestration.md) and one integration owner. Before landing code or data, run [combined verification](docs/contributing.md#combined-verification) on the exact candidate. Keep evidence local and report gaps. Prefer a checked pull request when authorized to push and land.
