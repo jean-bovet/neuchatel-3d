@@ -1,7 +1,7 @@
 // One line per source of the historical reconstruction: date, document,
 // the institution that holds or publishes it, what the model takes from it
-// (en, fr, de, it) and a link to the holder's own record. No scan is served
-// from these lines. docs/sources.md records the terms read for each.
+// (en, fr, de, it) and a link to the holder's own record, empty for a
+// document known only from a printed book. No scan is served from these lines. docs/sources.md records the terms read for each.
 type Row = [
  year: string,
  name: string,
@@ -12,6 +12,7 @@ type Row = [
 const notice = 'https://imagesdupatrimoine.ch/notices/';
 const commons = 'https://commons.wikimedia.org/wiki/';
 const city = 'Archives de la Ville de Neuchâtel';
+const book = 'P. Allanfranchini';
 
 export const documents: Row[] = [
  [
@@ -38,10 +39,10 @@ export const documents: Row[] = [
   'Jean-Jacques Berthoud · plan à vol d’oiseau',
   'MahN · H 1151',
   [
-   'Castle hill, streets and lakeside before 1776',
-   'Colline du château, rues et rive avant 1776',
-   'Schlosshügel, Strassen und Ufer vor 1776',
-   'Collina del castello, strade e riva prima del 1776'
+   'Gates, towers and roofs in 1769',
+   'Portes, tours et toits en 1769',
+   'Tore, Türme und Dächer 1769',
+   'Porte, torri e tetti nel 1769'
   ],
   'https://collections.mahn.ch/fr/notice/h-1151-plan-de-la-ville-et-faubourg-de-neuchatel-pris-a-vol-d-oiseau-dans-la-hauteur-du-cote-de-serrieres-75969903-6ffd-4c0c-80bb-dcc599d40a77'
  ],
@@ -84,6 +85,18 @@ export const documents: Row[] = [
   commons + 'Category:CH-NB-Neuenburg_(Kanton)'
  ],
  [
+  '1826',
+  'Ch. Renard, J. Colin · plan de la ville',
+  'MahN · ' + book + ', p. 8',
+  [
+   'Bathing pier east of the port',
+   'Jetée des bains à l’est du port',
+   'Badesteg östlich des Hafens',
+   'Pontile dei bagni a est del porto'
+  ],
+  ''
+ ],
+ [
   '1838–1845',
   'Carte de la principauté · J. F. Ostervald',
   'SITN',
@@ -103,11 +116,30 @@ export const documents: Row[] = [
   'https://map.geo.admin.ch/#/map?lang=fr&center=2561808,1204712&z=15&layers=ch.swisstopo.hiks-dufour'
  ],
  [
+  '1861',
+  'L. Mayor-Déglon · plan topographique',
+  'Collection privée · ' + book + ', p. 8',
+  ['Streets open by 1861', 'Rues ouvertes en 1861', 'Strassen, die 1861 bestehen', 'Strade aperte nel 1861'],
+  ''
+ ],
+ [
   '1867–1930',
   'Photographies du port',
   'Archives de l’État de Neuchâtel',
   ['Views of the port', 'Vues du port', 'Ansichten des Hafens', 'Vedute del porto'],
   commons + 'Category:Media_published_by_Archives_de_l%27Etat_de_Neuch%C3%A2tel'
+ ],
+ [
+  '1869–1872',
+  'R. Offenhäuser · plan d’après le cadastre',
+  book + ', p. 10–11',
+  [
+   'Hillside streets and sidings by 1872',
+   'Rues du coteau et voies de gare en 1872',
+   'Hangstrassen und Bahngleise 1872',
+   'Vie della collina e binari nel 1872'
+  ],
+  ''
  ],
  [
   '1885–1918',
@@ -178,6 +210,18 @@ export const studies: Row[] = [
    'Strade ed edifici, 1850–1920'
   ],
   'https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf'
+ ],
+ [
+  '',
+  'Patrice Allanfranchini · Neuchâtel 1642–1942',
+  'Trois siècles d’iconographie · livre imprimé',
+  [
+   'Gates, houses and three town plans',
+   'Portes, maisons et trois plans de ville',
+   'Tore, Häuser und drei Stadtpläne',
+   'Porte, case e tre piante della città'
+  ],
+  ''
  ],
  [
   '2014',

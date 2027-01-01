@@ -19,7 +19,8 @@ test('the three street windows overlap and each retains unresolved ways', () => 
  const added = new Set(observations.flatMap(row => row.slice(2)));
  const unique = new Set();
  for (const [left, top, right, bottom, total, before, after] of [
-  [-450, -500, 220, 220, 525, 381, 371],
+  // Ruelle Bellevaux is resolved from the first frame. See docs/history-1769.md.
+  [-450, -500, 220, 220, 525, 380, 370],
   [220, -500, 840, 220, 284, 237, 227],
   [840, -800, 1450, 0, 212, 185, 179]
  ]) {
@@ -35,7 +36,7 @@ test('the three street windows overlap and each retains unresolved ways', () => 
   assert.equal(candidates.filter(w => opening(w) === undefined).length, after);
   for (const w of candidates) unique.add(w.id);
  }
- assert.equal(unique.size, 785);
+ assert.equal(unique.size, 784);
  assert.equal(added.size, 25);
  for (const id of added) assert.ok(unique.has(id));
  // Junction forks, garden access under a roof, parallel walks and later fill.

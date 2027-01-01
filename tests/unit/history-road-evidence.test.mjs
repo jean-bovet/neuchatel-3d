@@ -11,7 +11,8 @@ test('only individual documented spans qualify, never their approaches or a line
  const ids = level => g.roads.filter(w => routeEvidence(w) === level).map(w => w.id);
  assert.deepEqual(
   ids(documented).sort((a, b) => a - b),
-  [40703845, 233136626]
+  // Two dated spans and the Pommier ramp of 1776.
+  [40703845, 233136626, 1195121292]
  );
  for (const id of [1188051651, 1188051652, 948721160, 1007350546, 27179607, 30616625, 27351501, 26480453])
   assert.equal(routeEvidence(g.roads.find(w => w.id === id)), illustrative);
@@ -23,7 +24,7 @@ test('only individual documented spans qualify, never their approaches or a line
  assert.equal(routeEvidence({kind: 'service'}), illustrative);
  assert.equal(routeEvidence({kind: 'path', name: "Passerelle de l'Utopie"}), bounded);
  assert.equal(routeEvidence({kind: 'residential'}, 2013), bounded);
- assert.equal(routeEvidence({kind: 'residential'}, 1776), bounded);
+ assert.equal(routeEvidence({kind: 'residential'}, 1769), bounded);
  assert.equal(routeEvidence({kind: 'residential', name: 'Rue du Musée'}), illustrative);
 });
 
@@ -54,9 +55,9 @@ test('both resolutions carry a constant level per triangle, including clipped ro
     level = routeLevel.getX(j);
    assert.equal(routeLevel.getX(index[i + 1]), level);
    assert.equal(routeLevel.getX(index[i + 2]), level);
-   levels.add([surface.getW(j), timing.getY(j), opened.getX(j) + 1775, level].join('/'));
+   levels.add([surface.getW(j), timing.getY(j), opened.getX(j) + 1768, level].join('/'));
   }
-  for (const expected of ['0/-2005/1946/1', '1/-1865/1812/0', '1/-1865/1776/1', '1/0/1991/2', '2/0/1859/1'])
+  for (const expected of ['0/-2005/1946/1', '1/-1865/1812/0', '1/-1865/1769/1', '1/0/1991/2', '2/0/1859/1'])
    assert.ok(levels.has(expected), expected);
   const shader = {uniforms: {}, vertexShader: '#include <begin_vertex>', fragmentShader: '#include <color_fragment>'};
   material.onBeforeCompile(shader);

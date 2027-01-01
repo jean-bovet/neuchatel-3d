@@ -10,8 +10,9 @@ import {balconies, shopBay} from './puryShops';
 const fronts = [
  [-44.6, -137.18, -53.14, -138.25, 28.13, 0xe3c48e, 0x445c50],
  [-53.14, -138.25, -58.82, -141.93, 28.34, 0xd69f82, 0x73403a],
- [-58.82, -141.93, -63.07, -144.67, 29.35, 0xf0ddb7, 0x4e6264],
- [-63.07, -144.67, -68.14, -148.09, 29.17, 0xd0b794, 0x354f54],
+ // Escalier du Château 2 keeps just its two pavement runs.
+ [-58.82, -141.93, -63.07, -144.67],
+ [-63.07, -144.67, -68.14, -148.09],
  [-42.03, -127.69, -31.21, -131.54, 24.31, 0xeadac3, 0x455959]
 ];
 const retail = [
@@ -70,6 +71,12 @@ export function ruechateau(k: Kit) {
  }
  for (const [i, [a, b, c, d, top, wall, colour]] of fronts.entries())
   front(k, [a, b], [c, d], L => {
+   // Preserve the next house's evening lights. Five sashes on the lower
+   // pavement and four on the upper one used to consume these draws.
+   if (top === undefined) {
+    for (let j = 0; j < (i === 2 ? 5 : 4); j++) k.random();
+    return;
+   }
    const n = Math.max(2, Math.round(L / 2.84)),
     w = L / n;
    const base = k.height((a + c) / 2, (b + d) / 2) + 0.24;
