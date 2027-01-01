@@ -7,76 +7,89 @@ export const seasons = {
  spring: {date: '2026-04-24', weather: 'clear', name: 'Printemps'},
  summer: {date: '2026-07-04', weather: 'clear', name: 'Été'},
  autumn: {date: '2026-10-23', weather: 'clear', name: 'Automne'},
- winter: {date: '2026-01-15', weather: 'overcast', name: 'Hiver'}
+ winter: {date: '2026-01-15', weather: 'clear', name: 'Hiver'}
 };
-const chateau = [-138, 64, -180],
- facade = [-132, 53, -190],
- steamer = [402, 8, -20],
- town = [-60, 45, -60];
-// Part of the turn around the Château: the compass bearing of the bird from it.
-const around = (d: number, bearing: number, radius: number, height: number, more?: Partial<Waypoint>): Waypoint => {
+const chateau = [-138, 64, -180];
+// A place on the turn around the Château: the compass bearing of the bird from it.
+const around = (bearing: number, radius: number, height: number) => {
  const angle = (bearing * Math.PI) / 180;
+ return [chateau[0] + radius * Math.sin(angle), height, chateau[2] - radius * Math.cos(angle)];
+};
+// A view in a given direction: the compass bearing and the degrees upwards.
+const facing = (d: number, at: number[], bearing: number, up: number, more?: Partial<Waypoint>): Waypoint => {
+ const angle = (bearing * Math.PI) / 180,
+  rise = (up * Math.PI) / 180,
+  flat = 60 * Math.cos(rise);
  return {
   d,
-  at: [chateau[0] + radius * Math.sin(angle), height, chateau[2] - radius * Math.cos(angle)],
-  look: chateau,
+  at,
+  look: [at[0] + flat * Math.sin(angle), at[1] + 60 * Math.sin(rise), at[2] - flat * Math.cos(angle)],
   hold: 1,
-  fov: 34,
   ...more
  };
 };
 const waypoints: Waypoint[] = [
- // Spring: in from the lake, low, then along the quay at head height.
- {d: 0, at: [-190, 9, 440], hour: 8.6, fov: 52, look: town, hold: 0.8},
- {d: 4, at: [-55, 6.5, 335], look: town, hold: 0.55},
- {d: 3.4, at: [52, 7, 240]},
- {d: 2.4, at: [110, 8.5, 188]},
- {d: 1.9, at: [142, 7.6, 166.5], hour: 9.2, caption: 'Quai Ostervald'},
- {d: 2.8, at: [172, 7, 146.2]},
- {d: 3.4, at: [204, 7, 128.6], hour: 9.6},
- {d: 2.4, at: [238, 9.5, 108], season: 'summer'},
- // Summer: around the harbour and over the roofs, down into the market square.
- {d: 2.8, at: [320, 18, 98], hour: 10.8, look: steamer, hold: 0.35},
- {d: 2.9, at: [410, 21, 102], look: steamer, hold: 0.65, caption: 'Le port'},
- {d: 2.7, at: [468, 18, 58], look: steamer, hold: 0.75},
- {d: 2.8, at: [448, 19, -4], look: [400, 8, -60], hold: 0.4},
- {d: 2.8, at: [375, 27, -30], hour: 11.6},
- {d: 3, at: [270, 42, -15]},
- {d: 3.2, at: [135, 46, 20]},
- {d: 3, at: [30, 40, 50], hour: 13},
- {d: 2.8, at: [-14, 20, 29]},
- {d: 2.8, at: [-14.5, 9.8, -7], caption: 'Place des Halles'},
- {d: 3.2, at: [-8.5, 8.9, -32]},
- {d: 2.4, at: [-3.5, 11.5, -49], hour: 14, look: chateau},
- {d: 2, at: [-1, 24, -66], look: chateau, hold: 0.2, season: 'autumn'},
- // Autumn: up over the roofs and around the Château, the Alps behind it.
- {d: 2.6, at: [8, 44, -105], hour: 15, fov: 46, look: chateau, hold: 0.6},
- around(4.2, 60, 205, 80, {hour: 15.3, fov: 38, hold: 0.95, caption: 'La Collégiale et le Château'}),
- around(3.8, 20, 240, 98),
- around(3.4, -24, 250, 102, {hour: 15.6}),
- around(3.4, -68, 250, 100),
- around(3.4, -112, 245, 98),
- around(3.4, -156, 235, 94, {hour: 16.1}),
- around(3.6, -198, 215, 84, {hour: 15.6, hold: 0.8, fov: 40}),
- {d: 3.2, at: [45, 64, 15], look: chateau, hold: 0.2, fov: 52, season: 'winter'},
- // Winter: down into the snowy square, up its street and over the Château.
- {d: 2.8, at: [102, 49, -66]},
- {d: 2.4, at: [97, 37, -130]},
- {d: 2.2, at: [66, 19, -157], hour: 16},
- {d: 2.2, at: [40, 12.3, -155.5]},
- {d: 2.2, at: [20, 10.2, -150.5], caption: 'Croix-du-Marché'},
- {d: 2.4, at: [5, 10.3, -144]},
- {d: 2.2, at: [-7, 11, -140.5]},
- {d: 2.4, at: [-22, 13.6, -138.4]},
- {d: 1.7, at: [-33, 16.5, -133], hour: 16.6},
- {d: 1.9, at: [-46, 28, -130.5]},
- {d: 2.8, at: [-74, 56, -124], look: facade, hold: 0.45},
- {d: 3, at: [-128, 68, -98], hour: 17, look: facade, hold: 0.9},
- {d: 3.2, at: [-200, 86, -116], look: facade, hold: 1, fov: 46},
- {d: 3.4, at: [-255, 97, -190], hour: 17.4, look: facade, hold: 1},
- {d: 4.2, at: [-256, 103, -258], hour: 17.6, look: facade, hold: 1, fov: 42},
- // Almost still under the closing card.
- {d: 3, at: [-252, 104, -276], hour: 17.7, look: facade, hold: 1}
+ // Spring: high over the lake. The Château stays ahead until the old town, so
+ // that the harbour passes by under a steady view. The speed stays the same
+ // from here to the roofs, then falls evenly until the lane. Change a place and
+ // its time together, or the bird seems to brake and hurry.
+ {d: 0, at: [735, 104, 158], hour: 8.8, fov: 42, look: chateau, hold: 1},
+ {d: 1.93, at: [648, 82, 122], look: chateau, hold: 1},
+ {d: 2.02, at: [558, 61, 80], look: chateau, hold: 1, fov: 47, caption: 'Le port'},
+ // Summer: over the harbour, then level above the roofs.
+ {d: 1.62, at: [485, 47, 46], hour: 10, look: chateau, hold: 1, fov: 52, season: 'summer'},
+ {d: 1.39, at: [420, 39, 22], look: chateau, hold: 1},
+ {d: 1.43, at: [350, 36, 9], hour: 11, look: chateau, hold: 1},
+ // Autumn: the trees of the town, then the market square and its lane.
+ {d: 2.05, at: [248, 38, 10], look: chateau, hold: 1, season: 'autumn'},
+ {d: 2.68, at: [128, 41, 25], look: chateau, hold: 1},
+ {d: 2.69, at: [37, 34, 38], hour: 13, look: chateau, hold: 0.9},
+ {d: 2.03, at: [-6, 21, 25], look: chateau, hold: 0.4},
+ {d: 2.19, at: [-14, 9.9, -6], caption: 'Place des Halles'},
+ {d: 2.16, at: [-9, 9, -32]},
+ {d: 1.5, at: [-3, 9.7, -49], hour: 14},
+ {d: 1.31, at: [5.2, 9.3, -62.5]},
+ {d: 1.2, at: [6.7, 8.5, -77], hour: 14.6, caption: 'Rue du Trésor'},
+ {d: 1.3, at: [8, 8.6, -93]},
+ {d: 1.2, at: [7.2, 9, -108]},
+ // Winter: past the fountain, up the street and the stairs to the castle.
+ {d: 1.1, at: [5.9, 9.6, -121], hour: 15.2, season: 'winter'},
+ {d: 1.1, at: [2.4, 10.3, -132.5]},
+ {d: 1, at: [-5.5, 11.2, -138.6], hour: 15.6},
+ {d: 1.1, at: [-15.5, 12.4, -139.4], caption: 'Fontaine du Banneret'},
+ {d: 1.1, at: [-27.5, 14.5, -136.6]},
+ {d: 1.1, at: [-40, 16.6, -133.2], hour: 16},
+ {d: 1, at: [-52, 18.4, -133.8]},
+ {d: 1, at: [-63, 20.2, -138.6]},
+ {d: 1.1, at: [-72, 22.4, -146]},
+ // The stairs, two metres and a half above the steps. They are 2.3 m wide at
+ // the first house corner: keep to the middle and look along them.
+ facing(1.1, [-77.8, 24.6, -151.8], 313, 11, {caption: 'Escalier du Château'}),
+ facing(0.79, [-81.3, 26, -156.2], 307, 11, {fov: 52}),
+ facing(0.68, [-85, 27.7, -159], 303, 11),
+ facing(0.79, [-89.7, 29.6, -161.6], 296, 9),
+ facing(0.88, [-95.5, 31.4, -164.1], 275, 7),
+ facing(0.57, [-99.2, 31.9, -162.8], 264, 10),
+ facing(0.77, [-103.9, 32.7, -160.4], 261, 14),
+ facing(0.82, [-109.2, 34.4, -157.8], 264, 16, {hour: 16.1, fov: 55}),
+ facing(0.72, [-114, 36.5, -156.9], 271, 17),
+ // One turn to the right at an even pace, from the last steps to the view from
+ // behind. First it draws back from the Collégiale, the Château and its
+ // gallery, then it rounds them: the old town, the lake and the Alps beyond.
+ facing(0.76, [-119, 38.8, -156.6], 283, 16),
+ facing(0.8, [-124, 41.6, -155.6], 300, 14, {fov: 58}),
+ facing(1, [-129.5, 45.5, -151], 321, 9),
+ facing(1.2, [-133.5, 51.5, -140.5], 343, 2, {hour: 16.3, fov: 60}),
+ facing(1.35, [-138, 59, -126.5], 3, -5, {caption: 'La Collégiale et le Château'}),
+ // From here the horizon stays at one height in the picture.
+ facing(1.45, [-151, 68, -115], 20, -8.5),
+ facing(1.5, [-175, 79, -113], 38, -10.3, {hour: 16.5, fov: 56}),
+ facing(1.5, [-207, 88.5, -126], 57, -10.8, {fov: 53}),
+ facing(1.6, [-240, 95.5, -158], 77, -10.5, {hour: 16.8, fov: 49}),
+ facing(1.9, around(284, 138, 101), 97, -9.6, {hour: 16.9, fov: 45}),
+ facing(1.7, around(297, 163, 105), 113, -9, {hour: 17.05, fov: 42.5}),
+ // Slower under the closing card.
+ facing(1.6, around(303, 178, 107.5), 121, -8.8, {hour: 17.1, fov: 42})
 ];
-const pace = 0.9;
+const pace = 0.907;
 export const bird = birdFlight(waypoints.map(w => ({...w, d: w.d * pace})));
