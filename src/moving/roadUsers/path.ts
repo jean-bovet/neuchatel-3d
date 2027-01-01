@@ -91,7 +91,12 @@ export function pathFor(steps: Edge[], mode: Fleet, network: TrafficNetwork, roa
    z += (b.x - a.x) * scale;
    if (i === 0 && raw.length) {
     const last = raw[raw.length - 1];
-    Object.assign(last, mix(last, {x, z}, 0.5), {edge});
+    // The raised quay is the fixed alignment. Averaging with the older
+    // service-road endpoint pulls the entire 86 m straight off its strip.
+    // Keep the lane endpoint and let the rounded turn join the side road.
+    if (edge.way === 39750461) Object.assign(last, {x, z});
+    else if (last.edge.way !== 39750461) Object.assign(last, mix(last, {x, z}, 0.5));
+    last.edge = edge;
    } else {
     raw.push({x, z, edge, distance: 0, junction: i === pts.length - 1 ? edge.to : undefined});
    }
