@@ -231,3 +231,23 @@ test('surveyed buildings name a finish by name first, then by the rule of the ol
  assert.equal(surveyFinish('ID_EA00076D-x', true, house, 1775, tile), 'plain');
  assert.equal(surveyFinish('ID_CC85CE45-x', false, [475, 47, -739, 620, 67, -657], 1936, tile), 'limestone');
 });
+
+test("the Faubourg de l'Hôpital dresses the walls of houses standing before 1850", async () => {
+ const {surveyFinish, faubourg, oldTown} = await import('../../src/history/blocks/surveyFinishes.ts');
+ const tile = [49, 31, 21];
+ // Faubourg de l'Hôpital 10, wider than a house of the old town.
+ const mansion = [280, 3, -222, 320, 24, -194];
+ assert.ok(faubourg(300, -208));
+ assert.ok(!oldTown(300, -208));
+ assert.equal(surveyFinish('ID_E3D736C5-x', false, mansion, 1849, tile), 'limestone');
+ // No covering is named: the roof stays plain whatever the survey colour.
+ assert.equal(surveyFinish('ID_E3D736C5-x', true, mansion, 1849, tile), 'plain');
+ assert.equal(surveyFinish('ID_E3D736C5-x', false, mansion, 1850, tile), 'plain');
+ // Rue de l'Orangerie, of 1860 to 1862, and the Beaux-Arts quarter stay plain.
+ assert.ok(!faubourg(435, -305));
+ assert.equal(surveyFinish('ID_70890BBB-x', false, [558, 3, -209, 578, 24, -189], 1849, tile), 'plain');
+ // Number 22 was rebuilt in 1898.
+ assert.equal(surveyFinish('ID_BA779CA9-x', false, [370, 3, -278, 390, 24, -258], 1849, tile), 'plain');
+ // The area and the old town do not overlap.
+ for (let x = 150; x <= 450; x += 5) for (let z = -330; z <= -125; z += 5) assert.ok(!oldTown(x, z) || !faubourg(x, z));
+});
