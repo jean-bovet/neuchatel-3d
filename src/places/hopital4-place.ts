@@ -112,13 +112,21 @@ function draw(k: Kit, lite = false) {
    if (!lite)
     k.fine(d => {
      d.box([x, 25, 0.38], [2.38, 0.15, 0.38], trim);
+     if (end) {
+      d.box([x, 10.23, 0.38], [2.38, 0.23, 0.34], trim);
+      d.add(flat, [x, 9.69, 0.38], glass, 'solid', [1.67, 0.53, 1]);
+      for (const s of [-1, 1]) {
+       d.box([x + s * 1.04, 8.25, 0.36], [0.18, 3.94, 0.22], trim);
+       d.add(flat, [x + s * 0.46, 8.09, 0.38], 0x945433, 'solid', [0.79, 2.31, 1]);
+      }
+     }
      for (const s of [-1, 1]) {
       d.box([x + s * 0.99, 21.37, 0.33], [0.32, 0.61, 0.47], trim);
       d.box([x + s * 0.98, 21.54, 0.41], [0.46, 0.17, 0.46], stone);
      }
      for (const y of end ? [15.88, 19.33] : [19.33]) {
-      d.box([x, y, z + 0.21], [1.55, 0.05, 0.05], iron);
-      for (let n = -4; n <= 4; n++) d.add(flat, [x + n * 0.18, y - 0.21, z + 0.21], iron, 'solid', [0.04, 0.46, 1]);
+      d.box([x, y, z + 0.12], [1.55, 0.05, 0.05], iron);
+      for (let n = -4; n <= 4; n++) d.add(flat, [x + n * 0.18, y - 0.21, z + 0.12], iron, 'solid', [0.04, 0.46, 1]);
      }
     });
   }
@@ -132,7 +140,10 @@ function draw(k: Kit, lite = false) {
   ]) {
    k.box([mid, y, 0.78], [2 * half, 0.27, 1.4], shadow);
    for (const dy of [0.26, 1.08]) k.box([mid, y + dy, 1.4], [2 * half, 0.06, 0.065], iron);
-   for (const s of [-1, 1]) k.box([mid + s * half, y + 1.08, 0.82], [0.065, 0.06, 1.23], iron);
+   for (const s of [-1, 1]) {
+    k.box([mid + s * half, y + 1.08, 0.74], [0.065, 0.06, 1.39], iron);
+    k.box([mid + s * half, y + 0.62, 1.39], [0.065, 0.98, 0.07], iron);
+   }
    for (const j of [-1.5, -0.5, 0.5, 1.5]) {
     const x = mid + j * 3.03;
     k.bar([x, y - 1.17, 0.24], [x, y - 0.24, 1.18], 0.25, stone, 5);
@@ -147,7 +158,7 @@ function draw(k: Kit, lite = false) {
      for (let n = -24; n <= 24; n++) {
       const x = mid + (n * half) / 24;
       d.add(flat, [x, y + 0.61, 1.41], iron, 'solid', [0.044, 0.96, 1]);
-      if (n % 3 === 0) d.box([x, y + 0.62, 1.39], [0.055, 0.98, 0.07], iron);
+      if (n % 3 === 0 && Math.abs(n) < 24) d.box([x, y + 0.62, 1.39], [0.055, 0.98, 0.07], iron);
      }
      for (const s of [-1, 1])
       for (let n = 0; n < 6; n++) d.box([mid + s * half, y + 0.6, 0.32 + n * 0.18], [0.045, 0.98, 0.045], iron);
