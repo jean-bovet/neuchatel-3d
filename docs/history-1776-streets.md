@@ -42,8 +42,10 @@ new Hôtel de Ville in 1784–90. Estimate a single route between the
 faubourgs before 1790 and introduce the civic junction then. Keep the
 short port spur (1007350546) at 1830 for lack of earlier evidence.
 
-The [selection](../src/history/streets/early.ts) gives 52 mapped ways in 1776
-(4,210 m) and 58 in 1830 (4,397 m), before land clipping. Sum Euclidean
+The [selection](../src/history/streets/early.ts) gives 53 mapped ways in 1776
+(4,262 m) and 59 in 1830 (4,448 m), before land clipping. In 1769 there are 52
+(4,196 m): the Ruelle Bellevaux is present and the Pommier ramp of 1776 is not
+([1769 scene](history-1769.md)). Sum Euclidean
 distances between consecutive vertices in local LV95 metres, east and south
 from E 2,561,200 N 1,204,500. The [connecting lines](../src/history/streets/links.ts)
 add 222 and 138 m respectively. The separate promenade is excluded.
@@ -66,7 +68,7 @@ and crown sizes are illustrative.
 
 | First view | Alongshore u (m) added | Trees added |
 | --- | --- | --- |
-| 1776 | 390–490 | 20 |
+| 1769 (planted from 1765) | 390–490 | 20 |
 | 1787 | 250–390 and 490–540 | 38 |
 | 1802 | 540–610 | 14 |
 | 1812 | 610–690 | 16 |

@@ -5,6 +5,7 @@ import {facadeLayout, central} from './facadeLayout';
 import {chimneyStacks} from './chimneys';
 import type {CameraGround} from '../ground/cameraGround';
 import {RoofMap} from '../ground/roofMap';
+import {stripOrder, trimTerrain} from '../ground/terrainRange';
 import type {Geography} from '../data/geography';
 import {createLandmarks} from './landmarks';
 import {loadCollegialeBlend} from './collegialeBlend';
@@ -127,6 +128,68 @@ export function loadBuildings(
     end = range.firstVertex + range.vertexCount;
    base?.fill(building.bounds[1], range.firstVertex, end);
    seed.fill(ramparts.has(building.id) ? -1 : seedFor(building.id), range.firstVertex, end);
+   // Rue Jehanne-de-Hochberg 19. Carry the pale west render around the ordinary returns.
+   if (building.id.startsWith('ID_8EA86092')) {
+    // Keep the grey roof but omit the generic stack.
+    if (roof) seed.fill(-2, range.firstVertex, end);
+    else {
+     const color = new THREE.Color(0xe8e5dd);
+     for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, color.r, color.g, color.b);
+    }
+   }
+   // Chemin de la Boine 27. Estimated slate mansard above the garden.
+   if (roof && building.id.startsWith('ID_F6C128E9')) {
+    const paint = g.getAttribute('color');
+    for (let i = range.firstVertex; i < end; i++) paint.setXYZ(i, 0.078, 0.074, 0.073);
+   }
+   // Rue des Sablons 30 and 32 share a brown tiled roof.
+   if (roof && /^ID_(62549294|2848463E)/.test(building.id))
+    for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, 0.17, 0.099, 0.072);
+   // Escalier du Château 2. Only the stepped street wall lies in this strip.
+   if (!roof && building.id.startsWith('ID_5957E98D')) {
+    const street = (i: number) => Math.abs(position.getZ(i) + 153.32 - 0.668 * (position.getX(i) + 75.86)) < 0.32;
+    for (let i = range.firstVertex; i < end; i += 3)
+     if (street(i) && street(i + 1) && street(i + 2)) seed.fill(-3, i, i + 3);
+   }
+   // Rue du Régional 1. Clear the procedural openings beneath the three fronts and darken the mansard.
+   if (building.id.startsWith('ID_2DBC9924')) {
+    seed.fill(roof ? -7 : -3, range.firstVertex, end);
+    // The survey classifies the steep, nearly vertical mansard faces as walls.
+    if (!roof)
+     for (let i = range.firstVertex; i < end; i += 3)
+      if (Math.min(position.getY(i), position.getY(i + 1), position.getY(i + 2)) > 24) seed.fill(-8, i, i + 3);
+   }
+   // Au Cristal. Plain render behind the rounded frontage, ordinary windows on the returns.
+   if (roof && building.id.startsWith('ID_3B501364')) {
+    seed.fill(-2, range.firstVertex, end);
+    for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, 0.42, 0.41, 0.38);
+   }
+   if (!roof && building.id.startsWith('ID_3B501364')) {
+    const front = (i: number) => (position.getX(i) - 229.98) * 0.773 - (position.getZ(i) + 98.52) * 0.635 < 1.2;
+    for (let i = range.firstVertex; i < end; i += 3)
+     if (front(i) && front(i + 1) && front(i + 2)) seed.fill(-3, i, i + 3);
+   }
+   // Rue des Terreaux 2. Plain stone behind the shops and passage only.
+   if (!roof && building.id.startsWith('ID_2CFCB142')) {
+    const street = (i: number) => position.getX(i) < 178.1 && position.getZ(i) > -211;
+    for (let i = range.firstVertex; i < end; i += 3)
+     if (street(i) && street(i + 1) && street(i + 2)) seed.fill(-3, i, i + 3);
+   }
+   // Faubourg du Lac 7. Zinc on the front roof only, up to the back
+   // of the shallow pitch. Leave the Hôpital wing and its finishes alone.
+   if (roof && building.id.startsWith('ID_249E0F8E')) {
+    const zinc = new THREE.Color(0xa5aaac);
+    for (let i = range.firstVertex; i < end; i += 3) {
+     if (Math.max(position.getZ(i), position.getZ(i + 1), position.getZ(i + 2)) < -186) continue;
+     seed.fill(-2, i, i + 3);
+     for (let j = i; j < i + 3; j++) g.getAttribute('color').setXYZ(j, zinc.r, zinc.g, zinc.b);
+    }
+   }
+   // Faubourg de l’Hôpital 6. Continue the dark mansard finish above the street dormers.
+   if (roof && building.id.startsWith('ID_F70CF01C')) seed.fill(-7, range.firstVertex, end);
+   // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
+   // the house pattern locally, leaving the unseen elevations alone.
+   if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
    // Évole workshops and tram hall share one surveyed envelope.
    if (building.id.startsWith('ID_9519AC9B')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
    if (/^ID_(C7349254|16E933C6|F44E2F2E)/.test(building.id)) seed.fill(roof ? -6 : -3, range.firstVertex, end);
@@ -308,6 +371,33 @@ export function loadBuildings(
     for (let i = range.firstVertex; i < end; i++) if (position.getY(i) > 40) position.setY(i, 35.75);
    }
    if (!roof && building.id.startsWith('ID_1FE475')) seed.fill(-3, range.firstVertex, end);
+   // Rue du Château 12. Replace just the two illustrative dormers on the
+   // street and stair slopes. The other wings share this survey ID.
+   if (roof && building.id.startsWith('ID_1E977585')) {
+    const house = district.houses.find(h => h.id === building.id);
+    if (house) house.dormers = house.dormers.filter(([x, , , , nz]) => x < -106 || nz < 0);
+   }
+   // Faubourg de l'Hôpital 21 keeps the entire surveyed shell under its stonework and slate.
+   if (building.id.startsWith('ID_77CCEFBB')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
+   // Rue du Môle 5, Rue Pury 8 and Rue du Musée 9. Keep the surveyed
+   // roofs and replace the painted house windows with the quay façades.
+   if (!roof && /^ID_(40669F2A|C2E4C5AA|EC61BDA4)-/.test(building.id)) seed.fill(-3, range.firstVertex, end);
+   // Grand-Rue 2. Suppress painted windows only on the two street walls
+   // and their bevel. The party walls continue north or east of this box.
+   if (!roof && building.id.startsWith('ID_59E896D4')) {
+    const street = (i: number) => position.getX(i) < 54.7 && position.getZ(i) > -174;
+    for (let i = range.firstVertex; i < end; i += 3)
+     if (street(i) && street(i + 1) && street(i + 2)) seed.fill(-3, i, i + 3);
+   }
+   // Rue du Château 7 and 9. Only the two street faces lie on this line
+   // through their shared corner (including the slight bend at the west end).
+   if (!roof && /^ID_(559C58E6|BE4FEB47)/.test(building.id)) {
+    for (let i = range.firstVertex; i < end; i += 3) {
+     let j = i;
+     for (; j < i + 3; j++) if (Math.abs(position.getZ(j) + 124.983 + 0.6 * (position.getX(j) + 46.572)) > 0.09) break;
+     if (j === i + 3) seed.fill(-3, i, j);
+    }
+   }
    // Rue du Musée 1: the survey of 2023 still has the hipped roof. A glazed
    // floor stands there now, drawn in bellevue-place.ts on a flat terrace.
    if (building.id.startsWith('ID_80CD4140')) {
@@ -366,7 +456,13 @@ export function loadBuildings(
   );
   const mesh = new THREE.Mesh(city, createCityMaterial(roof, buildingNight));
   mesh.name = `city-${key}`;
-  if (!roof) mesh.userData.contactNormals = wallContact();
+  if (!roof) {
+   mesh.userData.contactNormals = wallContact();
+   // Survey walls have independent triangles in ascending vertex order.
+   // As for streets, preserve overlap order and skip off-screen strips.
+   stripOrder(city);
+   trimTerrain(mesh);
+  }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);

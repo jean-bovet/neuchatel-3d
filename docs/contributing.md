@@ -191,6 +191,8 @@ A landmark is one file that draws detail on top of a surveyed building. The view
 
 **Nearby detail.** For a new place with only `draw` and a view of its own, add its id in alphabetical order to [near.json](../src/places/near.json) unless it is close to the opening phone view. Keep its drawing helpers in the same file or in modules used only by nearby places. Importing the drawing code elsewhere at startup defeats the saving. The build checks that listed places have no other options. The view, translated labels and id still cost a few bytes in the main script.
 
+For a static `facade: true` with a view, `draw`, `far` and optionally `limestone`, leave it out of `near.json`. The build keeps fronts within 185 m of the opening phone camera, such as Pury quay, in the startup script so opening the viewer does not trigger a nearby download. It moves the other fronts' generators into the nearby script automatically. Phones get their distant batches in both ground files and keep them visible until the detailed version is ready. Draw only ordinary kit batches in `far`.
+
 Build shapes inside `draw`. Creating geometry at module scope can change the order in which Three uses random numbers for object ids and shading noise. Deferring Palafitte and Nid-du-Crô changed pixels even away from those places.
 
 The desktop archive already contains these shapes. The phone ground pack supplies paving, trees and furniture. A phone requests one shared script on first approach within 185 m of a target, including the destination of a flight. A guided flight uses its existing look-ahead list. The nearest six still build one at a time. If the archive or both phone ground files fail, the viewer requests the script once to rebuild locally. If that request fails or stalls for four seconds, the surveyed city remains. Check `npm test -- check-near-places check-performance check-packed` and compare the packed desktop, archive recovery and phone views before and after.
@@ -204,6 +206,7 @@ The desktop archive already contains these shapes. The phone ground pack supplie
 | `far(k) {…}` | A simple version that phones show from afar. |
 | `grade(g) {…}` | Levelling the ground before anything stands on it. |
 | `limestone: true` | The limestone finish on the solid parts. |
+| `facade: true` | For static fronts on surveyed shells. Use the kit's solid, pane and glass finishes so desktop fronts and phone far versions share draws. Keep near trim in `k.fine`. Phone arrivals retain separate lifetimes. |
 | `live: true` | A landmark whose `draw` attaches its own objects. It is built at startup on every device, so avoid it. It cannot have a `far` version. |
 
 Two things still live in shared files: a new translated word in `src/app/locale.ts`, and recolouring or simplifying the surveyed shell under your detail in `src/buildings/buildings.ts`.

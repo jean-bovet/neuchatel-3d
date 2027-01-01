@@ -98,7 +98,8 @@ try {
     if ([1901, 1902, 1912, 1946].includes(value) && !rows.some(([y]) => y === value))
      rows.push([value, await measure()]);
    }
-   await page.locator('#history-more').click();
+   // Only the phone layout keeps the evidence switch in a menu.
+   if (await page.locator('#history-more').isVisible()) await page.locator('#history-more').click();
    await page.locator('#evidence').click();
    await still();
    rows.push(['1912 evidence', await measure()]);

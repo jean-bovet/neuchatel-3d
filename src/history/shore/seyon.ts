@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {firstYear} from '../era.ts';
 
 // Rue du Seyon (OSM 758400646), downstream to Place Pury. Scene metres
 // x, z, inferred surface above lake, optional crossing width and dz/dx.
@@ -94,7 +95,7 @@ export function createSeyon() {
  return {
   mesh,
   update(year: number) {
-   mesh.visible = year >= 1776 && year < 1843;
+   mesh.visible = year >= firstYear && year < 1843;
   }
  };
 }
