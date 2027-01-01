@@ -1,7 +1,6 @@
 import {crowdBatch} from './crowdBatch';
 import * as THREE from 'three';
 import {registerLamp} from '../rendering/cityLight';
-import {cyclists} from './promenade';
 import {streetClock} from './streetClock';
 import {sailing} from './sailing';
 import {tram} from './tram';
@@ -109,13 +108,9 @@ export function createActivity(
   glows.setMatrixAt(i, dummy.matrix);
  });
  nightLights.add(glows);
- const quay = new THREE.Group(),
-  avenue = new THREE.Group();
- group.add(quay, avenue);
- // Start at the landmark poses. Hidden routes catch
- // up on re-entry without rebuilding their instance matrices every frame.
+ const streets = new THREE.Group();
+ group.add(streets);
  const streetNight = {value: 0};
- const cycle = cyclists(quay, g, streetNight);
  const clock = streetClock();
  let requested = false;
  let drive: Awaited<ReturnType<typeof import('./traffic').traffic>> | undefined;
@@ -137,20 +132,8 @@ export function createActivity(
  });
  let loading = false,
   walk: Awaited<ReturnType<typeof import('./residents').residents>> | undefined;
- function route(container: THREE.Group, pose: (elapsed: number) => void) {
-  let last = 0;
-  pose(0);
-  return (elapsed: number) => {
-   if (container.visible && elapsed !== last) {
-    pose(elapsed);
-    last = elapsed;
-   }
-  };
- }
- const routes = [route(quay, t => cycle(4 + t))];
  let streetTime = 0;
 
- const waterfront = new THREE.Vector3(202, 5, 129);
  // Frame the featured actors on arrival without resetting lake or foliage animation.
  let sailOffset = 0,
   railOffset = 0;
@@ -173,11 +156,10 @@ export function createActivity(
    nightLights.visible = night > 0.2;
    sail(time + sailOffset, night, eye);
    rail(time + railOffset, night, eye, liveDt);
-   quay.visible = eye.distanceToSquared(waterfront) < 850 ** 2;
    if (!requested && liveDt > 0) {
     requested = true;
     import('./traffic')
-     .then(module => module.traffic(avenue, g, streetNight))
+     .then(module => module.traffic(streets, g, streetNight))
      .then(update => {
       drive = update;
       wake();
@@ -216,7 +198,6 @@ export function createActivity(
    const local = clock(date, hour, liveDt);
    drive?.(local.date, local.seconds, streetTime, eye);
    walk?.(streetTime, eye);
-   for (const pose of routes) pose(streetTime);
   }
  };
 }
