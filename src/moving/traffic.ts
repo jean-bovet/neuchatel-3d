@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import {phone} from '../app/phone';
 import {cityJson} from '../data/cityData';
-import type {Geography} from '../data/geography';
+import {sampleHeight, type Geography} from '../data/geography';
 import {createNetwork, type NetworkData} from './network';
 import {scheduledBuses} from './transn';
 import {roadUsers} from './roadUsers';
@@ -11,15 +11,35 @@ export async function traffic(parent: THREE.Group, g: Geography, night: {value: 
  const network = createNetwork(await cityJson<NetworkData>('/data/traffic-network.json'));
  const drive = roadUsers(parent, g, night, network, phone);
  let buses: Awaited<ReturnType<typeof scheduledBuses>> | undefined;
+ let last = -1,
+  lastDate = '',
+  lastSeconds = 0;
+ const previous = parent.position.clone();
  scheduledBuses(parent, g, night, network, phone)
   .then(update => {
    buses = update;
+   last = -1;
   })
   .catch(error => {
    console.warn('Scheduled buses unavailable', error);
    newVersion();
   });
  return (date: string, seconds: number, elapsed: number, eye: THREE.Vector3) => {
+  // From high above, a metre of travel occupies only a few pixels. Keep
+  // both fleets in step and refresh immediately on seeks or camera jumps.
+  const dt = elapsed - last;
+  if (
+   date === lastDate &&
+   Math.abs(seconds - lastSeconds - dt) < 0.001 &&
+   previous.distanceToSquared(eye) < 20 ** 2 &&
+   dt < 0.08 &&
+   eye.y > sampleHeight(g, eye.x, eye.z, true) + 250
+  )
+   return;
+  lastDate = date;
+  lastSeconds = seconds;
+  last = elapsed;
+  previous.copy(eye);
   drive(elapsed, eye, buses?.(date, seconds, eye) ?? []);
  };
 }

@@ -11,6 +11,10 @@ drive(streetTime, camera.position, buses?.(date, seconds, camera.position) ?? []
 
 ## Distribution and motion
 
+More than 250 m above ground, both fleets refresh together at intervals of
+at least 80 ms. A clock edit or a camera move of 20 m triggers a fresh pose.
+At street level they follow every Live frame.
+
 A 90 m grid indexes directed sections at most 32 m apart. The neighbourhood reaches 490 m on desktop and 310 m on phone. Route starts are weighted by length, road class, cycling provision and horizontal distance from the camera. Every eligible direction has a positive weight. The snapshot has 3,335 car and 3,811 bicycle directions available for starts, including bridge sections. The maximum populations are 140 and 64 respectively. After a camera jump, the first three attempts favour starts within 75 m. Each update tries at most nine routes on desktop or six on phone. In the viewer, the loop yields between attempts after 1.5 ms of CPU wall time since the update began. A single route can take longer. A paused view does not request additional frames.
 
 Repeated simulation updates above 3 ms trim distant population in steps of 15 percentage points down to 45% of the local target. At most one distant actor retires per update and those within 100 m are protected from this adjustment. After 90 consecutive updates under 1.6 ms the target recovers by five percentage points. This uses measured simulation cost, independent of the Live frame cadence. Tests can pass a controlled clock or leave timing disabled. Actors also retire at route ends, after 18 seconds stuck, or outside the local area. Their replacements normally start outside 34 m. A sample can have empty streets and disconnected short trips.
