@@ -225,6 +225,9 @@ try {
    };
    // A flight from birdFlight.ts has its own pace, lens, hour and lean.
    const timed = !!flight[0].air;
+   // Its route clears every wall, as the live flight's does. The guard that
+   // keeps a visitor's camera out of the houses would hold it and let it jump.
+   if (timed) neuchatel.ground.constrain = () => 0;
    const pose = (progress, fixedHour, view) => {
     const u = timed ? progress : ease(progress),
      [lean, fov, hour] = timed && !view ? point('air', u) : [0];

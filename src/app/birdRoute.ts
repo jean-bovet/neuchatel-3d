@@ -70,29 +70,31 @@ const waypoints: Waypoint[] = [
  {d: 1.1, at: [-72, 22.4, -146]},
  // The stairs, two metres and a half above the steps. They are 2.3 m wide at
  // the first house corner: keep to the middle and look along them.
- facing(1, [-77.8, 24.6, -151.8], 313, 11, {caption: 'Escalier du Château'}),
- facing(0.8, [-81.3, 26, -156.25], 307, 11, {fov: 50}),
- facing(0.7, [-84.9, 27.6, -159.2], 304, 11),
- facing(0.8, [-89.7, 29.6, -161.6], 301, 9),
- facing(0.6, [-92.6, 30.7, -163.1], 290, 7),
- facing(0.7, [-95.5, 31.5, -163.8], 273, 7),
- facing(0.7, [-99, 31.8, -162.1], 259, 10),
- facing(0.8, [-104, 32.6, -159.7], 258, 15),
- facing(0.7, [-109.3, 34.4, -157.6], 264, 17, {hour: 16.1, fov: 54}),
- facing(0.7, [-114, 36.5, -156.9], 271, 17),
+ facing(1.1, [-77.8, 24.6, -151.8], 313, 11, {caption: 'Escalier du Château'}),
+ facing(0.79, [-81.3, 26, -156.2], 307, 11, {fov: 52}),
+ facing(0.68, [-85, 27.7, -159], 303, 11),
+ facing(0.79, [-89.7, 29.6, -161.6], 296, 9),
+ facing(0.88, [-95.5, 31.4, -164.1], 275, 7),
+ facing(0.57, [-99.2, 31.9, -162.8], 264, 10),
+ facing(0.77, [-103.9, 32.7, -160.4], 261, 14),
+ facing(0.82, [-109.2, 34.4, -157.8], 264, 16, {hour: 16.1, fov: 55}),
+ facing(0.72, [-114, 36.5, -156.9], 271, 17),
  // One turn to the right at an even pace, from the last steps to the view from
- // behind: the Château, the old town, the lake and the Alps.
- facing(0.8, [-119, 38.8, -156.7], 281, 17),
- facing(0.9, [-124, 41.6, -156.3], 297, 17),
- facing(1.1, [-130, 45.4, -154.6], 317, 16, {fov: 54}),
- facing(1.3, [-141, 51.5, -150.5], 342, 9, {hour: 16.3, caption: 'La Collégiale et le Château'}),
- facing(1.5, [-160, 62, -145], 12, -3, {fov: 51}),
- facing(1.6, [-188, 76, -145], 43, -15),
- facing(1.7, [-220, 89, -160], 72, -20, {hour: 16.7, fov: 47}),
- around(2.2, 284, 130, 99, {hour: 16.9, fov: 44}),
- around(1.8, 297, 163, 106, {look: beyond, hour: 17.05, fov: 42}),
+ // behind. First it draws back from the Collégiale, the Château and its
+ // gallery, then it rounds them: the old town, the lake and the Alps beyond.
+ facing(0.76, [-119, 38.8, -156.6], 283, 16),
+ facing(0.8, [-124, 41.6, -155.6], 300, 14, {fov: 58}),
+ facing(1, [-129.5, 45.5, -151], 321, 9),
+ facing(1.2, [-133.5, 51.5, -140.5], 343, 2, {hour: 16.3, fov: 60}),
+ facing(1.35, [-138, 59, -126.5], 3, -5, {caption: 'La Collégiale et le Château'}),
+ facing(1.45, [-151, 68, -115], 20, -11),
+ facing(1.5, [-175, 79, -113], 38, -16, {hour: 16.5, fov: 56}),
+ facing(1.5, [-207, 89, -126], 57, -19),
+ facing(1.6, [-240, 96, -158], 79, -19, {hour: 16.8, fov: 48}),
+ around(1.9, 284, 138, 101, {hour: 16.9, fov: 44}),
+ around(1.7, 297, 163, 106, {look: beyond, hour: 17.05, fov: 42}),
  // Slower under the closing card.
- around(1.7, 303, 178, 109, {look: beyond, hour: 17.1})
+ around(1.6, 303, 178, 109, {look: beyond, hour: 17.1})
 ];
-const pace = 0.927;
+const pace = 0.907;
 export const bird = birdFlight(waypoints.map(w => ({...w, d: w.d * pace})));
