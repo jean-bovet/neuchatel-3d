@@ -68,6 +68,11 @@ export function openHistory(key = 'sources') {
 export function onHistoryClose(wake: () => void) {
  dialog.querySelector<HTMLButtonElement>('.history-head > button')!.onclick = () => dialog.close();
  dialog.onkeydown = event => event.stopPropagation();
+ // A click on the dimmed city around the window closes it.
+ dialog.onclick = event => {
+  const {offsetX: x, offsetY: y} = event;
+  if (event.target === dialog && (x < 0 || y < 0 || x > dialog.clientWidth || y > dialog.clientHeight)) dialog.close();
+ };
  dialog.onclose = () => {
   if (dialog.open) return;
   current?.abort();

@@ -16,7 +16,6 @@
  #startup h1{font:normal 44px Georgia,serif;margin:8px 0 28px;color:inherit;letter-spacing:normal}
  #startup small{letter-spacing:.18em;color:#edd7a0;font-size:10px}
  #startup .bar{display:flex;align-items:center;gap:12px;margin:12px 0}
- #startup #percent{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;color:#edd7a0}
  #startup progress{display:block;flex:1;appearance:none;height:5px;border:none;border-radius:5px;overflow:hidden;background:#ffffff26}
  #startup progress::-webkit-progress-bar{background:transparent}
  #startup progress::-webkit-progress-value{background:#eccd8c}
@@ -27,10 +26,10 @@
  #startup button{background:#eccd8c;color:#11282f;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
 </style>
 <div id="startup"><section>
- <small>SWITZERLAND · LAKE &amp; STONE</small>
+ <small>SWITZERLAND</small>
  <h1>Neuchâtel</h1>
  <div role="status" id="phase">Loading the viewer</div>
- <div class="bar"><progress aria-label="City loading steps" max="100" value="0"></progress><span id="percent" aria-hidden="true">0%</span></div>
+ <div class="bar"><progress aria-label="City loading steps" max="100" value="0"></progress></div>
  <p id="network-warning" role="status" hidden>This HTTP connection is unencrypted and may slow Safari. Use HTTPS or open localhost on the computer running the viewer.</p>
  <p hidden id="delay"></p><button hidden id="retry">Try again</button>
  <noscript><style>#phase,#startup .bar{display:none}</style>
@@ -50,7 +49,6 @@
  document.documentElement.lang=lang
  const copy={
   en:{
-   title:"Lake & stone",
    page:"Explore the city in your browser",
    country:"Switzerland",
    loading:"Loading the viewer",
@@ -61,7 +59,6 @@
    error:"The city couldn’t load. Check your connection and try again. If this continues, check that your browser supports WebGL 2."
   },
   fr:{
-   title:"Lac et pierre",
    page:"Explorez la ville dans votre navigateur",
    country:"Suisse",
    loading:"Chargement de la visite",
@@ -72,7 +69,6 @@
    error:"Impossible de charger la ville. Vérifiez votre connexion et réessayez. Si le problème persiste, vérifiez que votre navigateur prend en charge WebGL 2."
   },
   de:{
-   title:"See und Stein",
    page:"Die Stadt im Browser erkunden",
    country:"Schweiz",
    loading:"Ansicht wird geladen",
@@ -83,7 +79,6 @@
    error:"Die Stadt konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut. Falls das Problem weiterhin besteht, prüfen Sie, ob Ihr Browser WebGL 2 unterstützt."
   },
   it:{
-   title:"Lago e pietra",
    page:"Esplora la città nel browser",
    country:"Svizzera",
    loading:"Caricamento della vista",
@@ -95,7 +90,7 @@
   }
  }[lang]
  document.title='Neuchâtel 3D · '+copy.page
- document.querySelector('#startup small').textContent=(copy.country+' · '+copy.title).toLocaleUpperCase(lang)
+ document.querySelector('#startup small').textContent=copy.country.toLocaleUpperCase(lang)
  get('phase').textContent=copy.loading
  bar.setAttribute('aria-label',copy.progress)
  warning.textContent=copy.warning
@@ -129,7 +124,6 @@
   const value=Math.min(99,Math.round(before+shares[index]*fraction))
   if(value<=shown)return
   shown=bar.value=value
-  get('percent').textContent=value+'%'
   waiting()
  }
  function waiting(){

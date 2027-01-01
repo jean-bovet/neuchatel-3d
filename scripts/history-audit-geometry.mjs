@@ -8,7 +8,8 @@ export function span({half, edge, date, opened, kind}, year) {
  let reach = kind === 'archive' ? 1 - transition : 1 - (1 - transition) * Math.max(0, edge);
  if (edge < 0) reach = 1 - smooth(-edge > 1946 ? 1946 : -edge - 1, -edge, year);
  let growth = smooth(date, date < 1946 ? Math.min(1946, date + 4) : date + 4, year);
- if (opened < 1776) growth *= smooth(1946, 2023, year);
+ // 1769 is firstYear in src/history/era.ts. The year before it means no opening evidence.
+ if (opened < 1769) growth *= smooth(1946, 2023, year);
  else if (opened > 1946) growth *= smooth(opened - 1, opened, year);
  else if (year < 1946) {
   growth *= smooth(opened > 1945.5 ? 1926 : opened - 1, opened, year);
@@ -18,7 +19,7 @@ export function span({half, edge, date, opened, kind}, year) {
 }
 export function level({base, start, end, retire, y}, year) {
  let amount = start > end ? smooth(year < 1946 ? end : start, 1946, year) : smooth(start, end, year);
- if (retire > 1800) amount *= 1 - smooth(retire - 1, retire, year);
+ if (retire > 1700) amount *= 1 - smooth(retire - 1, retire, year);
  return amount > 0 ? base + (y - base) * amount : -Infinity;
 }
 
@@ -64,7 +65,7 @@ export function* probes(geometry, ranges) {
      date,
      edge,
      half,
-     opened: 1775 + o.getX(tri[0]),
+     opened: 1768 + o.getX(tri[0]),
      offset: Math.abs(fraction) * half,
      length: len / n
     };

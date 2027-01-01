@@ -57,7 +57,7 @@ test('registered 1946 basin, two arms, garden and avenue agree with the photogra
    const year = formed(x, z);
    assert.ok(
     year === 1700 ||
-     (year > 1776 && year <= 1830) ||
+     (year > 1776 && year <= 1839) ||
      (year >= 1844 && year <= 1945) ||
      year === 2100 ||
      (year >= 1960 && year <= 1970)
@@ -75,9 +75,14 @@ test('the walk grows from DuPeyrou and the bathing mole precedes closure of the 
   [535, -8, 1787, 1802],
   [550, -6, 1802, 1820],
   [630, -12, 1820, 1830],
-  [310, 70, 1824, 1825],
-  [406, 76, 1824, 1825],
-  [445, 95, 1824, 1825],
+  // The thin bathing pier of the 1826 plan, then the broad projection and
+  // its spur, which that plan does not show yet.
+  [301, 50, 1824, 1825],
+  [310, 70, 1832, 1838],
+  [406, 76, 1832, 1838],
+  [445, 95, 1838, 1839],
+  // Ground of the Collège de la Promenade, between the plans of 1861 and 1869–72.
+  [430, 60, 1864, 1866],
   [42, 90, 1826, 1827],
   [42, 160, 1826, 1827]
  ]) {
@@ -132,15 +137,21 @@ test('the Bassin closes separately from the port and the relocated port stays op
   assert.equal(dry(year, 220, 160), false, 'open water ' + year);
  }
  for (const year of [1830, 1875]) {
-  assert.ok(dry(year, 143, 150) && dry(year, 310, 150), 'flanking banks ' + year);
+  assert.ok(dry(year, 143, 150) && dry(year, 301, 50), 'flanking banks ' + year);
  }
+ // The broad east projection is later than the plan of 1826.
+ assert.equal(dry(1830, 310, 150), false);
+ assert.ok(dry(1840, 310, 150) && dry(1875, 310, 150));
+ assert.equal(dry(1861, 430, 60), false);
+ assert.ok(dry(1868, 430, 60));
+ assert.equal(dry(1872, 470, 60), false);
 });
 
 test('the western recess, Crêt garden, playing field and navigation shed form in order', () => {
  const {formed, old} = coastline(g.water);
  // Open water east of La Salle on Colin's plan, brought up to the 1830 bank with the port works.
  assert.ok(formed(...port([143, 150])) > 1825 && formed(...port([143, 150])) <= 1830);
- assert.equal(formed(...port([310, 150])), 1824.6);
+ assert.equal(formed(...port([310, 150])), 1836.875);
  for (const [x, z, start, end] of [
   [...port([120, 148]), 1844, 1847],
   [925, -304, 1876, 1884],
@@ -238,7 +249,7 @@ for (const phone of [false, true])
   s.update(1776);
   const colin = pos.array.slice();
   const inlet = port([42, 90]),
-   baths = port([310, 145]);
+   baths = port([301, 50]);
   for (const p of [inlet, baths, port([42, 160]), port([445, 95]), [56, 93], [-32, 75], [115, 178]])
    assert.ok(Math.abs(top(...p)) < 1e-6, String(p));
   assert.ok(top(56, 50) > 0);
