@@ -1314,6 +1314,7 @@ Each note records the measurements, interpretations and references for one place
 - [Gare de Neuchâtel](places/gare.md)
 - [Mémorial Bourbaki et 1914-18](places/bourbaki.md). The mapped point and the author's photographs of the step, plinth and plaques. The height of the stele and the side it faces are interpreted.
 - [Bloc erratique de Pierre-à-Bot](places/bloc-erratique.md). Its top is the swissALTI3D 0.5 m surface (2021, © swisstopo), sampled in fourteen directions; the note gives the steps. The undercut of its south-west end is interpreted.
+- [Escalier du Château 2](places/escalier2.md). A single blue-shuttered elevation with a balcony above the stair entrance and a lower door on the bend.
 - [Escalier du Château 4 and Rue du Château 12](places/escalier4.md). The surveyed walls and hipped corner remain. The author's photographs supply the pink entrance, shuttered bays, fanlight and roof lights.
 - [Faubourg de l’Hôpital 21](places/hopital21.md). The surveyed walls and roof remain. The author's photographs show the court and garden fronts. The short sides and partly hidden roof details are estimates.
 - [The waterfront at Rue Pury](places/puryquay.md). Three surveyed shells retain their walls and roofs. The author's photographs inform the stonework, shutters, balconies and dormers. The hidden returns are estimates.

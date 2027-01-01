@@ -5,6 +5,11 @@ import {parcsMessages} from './parcsMessages';
 export const messages: Record<string, readonly [fr: string, de: string, it: string]> = {
  ...parcsMessages,
  'West façade': ['Façade ouest', 'Westfassade', 'Facciata ovest'],
+ 'Escalier du Château 2 · Blue shutters': [
+  'Escalier du Château 2 · Volets bleus',
+  'Escalier du Château 2 · Blaue Fensterläden',
+  'Escalier du Château 2 · Persiane blu'
+ ],
  'Escalier du Château 4 · Stair foot': [
   'Escalier du Château 4 · Pied des marches',
   'Escalier du Château 4 · Treppenfuss',
