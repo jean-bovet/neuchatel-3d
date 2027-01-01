@@ -2,6 +2,7 @@ import {language} from './locale';
 import {locator, port, chateau, type LocationState} from './location';
 import {phone} from './phone';
 import {direction, pury, type Spot, type Aim} from './streetView';
+import type {Site} from './followWalk';
 import './location.css';
 
 const labels = {
@@ -33,12 +34,6 @@ const labels = {
  port: ['Port', 'Port', 'Hafen', 'Porto'],
  go: ['Go to my location', 'Aller à ma position', 'Zu meinem Standort', 'Vai alla mia posizione'],
  locating: ['Finding your location', 'Recherche de votre position', 'Standort wird gesucht', 'Ricerca della posizione'],
- found: [
-  'Centred on your location',
-  'Vue centrée sur votre position',
-  'Ansicht auf Ihren Standort zentriert',
-  'Vista centrata sulla tua posizione'
- ],
  denied: [
   'Location access refused. Allow it in your browser, then try again.',
   'Accès à la position refusé. Autorisez-le dans le navigateur, puis réessayez.',
@@ -77,7 +72,8 @@ const text = (key: keyof typeof labels) => labels[key][['en', 'fr', 'de', 'it'].
 export function locationControl(
  go: (x: number, z: number, accuracy: number | undefined, aim?: Aim, initial?: Aim, exact?: boolean) => boolean,
  turn: (aim: Aim) => void,
- leave: () => void
+ leave: () => void,
+ site: () => Site | undefined
 ) {
  const button = document.createElement('button');
  button.id = 'locate';
@@ -113,7 +109,10 @@ export function locationControl(
  let sensor: AbortController | undefined, latest: Aim | undefined;
  let busy = false,
   active = false;
- function show(state?: LocationState | 'raised' | 'manual' | 'motion' | 'empty') {
+ // Set once the visitor may ask to be followed as they walk (followWalk.ts).
+ let unfollow: (() => void) | undefined,
+  entry = 0;
+ function show(state?: Exclude<LocationState, 'found'> | 'raised' | 'manual' | 'motion' | 'empty') {
   clearTimeout(timer);
   busy = state === 'locating';
   button.setAttribute('aria-busy', String(busy));
@@ -121,15 +120,8 @@ export function locationControl(
   button.setAttribute('aria-label', button.title);
   button.setAttribute('aria-pressed', String(active));
   status.classList.toggle('hidden', !state);
-  if (
-   state === 'outside' ||
-   state === 'raised' ||
-   state === 'denied' ||
-   state === 'unsupported' ||
-   state === 'unavailable' ||
-   state === 'timeout' ||
-   state === 'empty'
-  ) {
+  // A failure stays, with places to go instead. A hint fades.
+  if (state && !busy && state !== 'manual' && state !== 'motion') {
    const message = document.createElement('span');
    message.textContent = text(state);
    status.replaceChildren(message, places);
@@ -186,10 +178,27 @@ export function locationControl(
    active = go(x, z, accuracy, latest);
    if (!active) stop();
    show(active ? (phone ? 'motion' : 'manual') : 'raised');
+   const id = ++entry;
+   if (active)
+    void import('./followWalk').then(
+     ({offer}) => {
+      if (id === entry)
+       unfollow = offer(
+        status,
+        show,
+        site,
+        (p, accuracy) => (active = go(p.x, p.z, accuracy, latest, undefined, true))
+       );
+     },
+     () => {}
+    );
   }
  );
  function reset() {
   cancel();
+  entry++;
+  unfollow?.();
+  unfollow = undefined;
   stop();
   if (active) leave();
   active = false;

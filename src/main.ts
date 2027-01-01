@@ -743,7 +743,8 @@ forgetLocation = locationControl(
   flight.returnAngles = {from, to};
   controls.enabled = !fly;
   wake();
- }
+ },
+ () => street && {walker: street, roads: geography.roads, ground, wake}
 );
 function streetZoom(factor: number) {
  if (!street || transition) return;

@@ -65,6 +65,7 @@ export function spotHash({x, z}: Spot) {
 // A chosen map centre can search up to 100 m. Keep GPS within the fix's
 // uncertainty (with a few metres for narrow streets).
 // Search mapped ways, never an arbitrary patch of roof-free terrain.
+// walkTracker.ts follows a walk on the same ways: keep the two alike.
 export function streetPoint(
  x: number,
  z: number,
