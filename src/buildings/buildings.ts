@@ -136,6 +136,10 @@ export function loadBuildings(
      const color = new THREE.Color(0xe8e5dd);
      for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, color.r, color.g, color.b);
     }
+   // Chemin de la Boine 27. Estimated slate mansard above the garden.
+   if (roof && building.id.startsWith('ID_F6C128E9')) {
+    const paint = g.getAttribute('color');
+    for (let i = range.firstVertex; i < end; i++) paint.setXYZ(i, 0.078, 0.074, 0.073);
    }
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
