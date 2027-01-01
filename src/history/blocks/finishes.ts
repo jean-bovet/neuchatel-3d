@@ -19,10 +19,14 @@ export const surface = (level: number, finish: Finish = 'plain') => level + 4 * 
 export const levelOf = (value: number) => value & 3;
 export const finishOf = (value: number): Finish => finishes[value >> 2];
 
-export const finishVertex = {
- declare: 'varying vec3 blockPoint; varying float blockFinish;\n',
- assign: 'blockPoint=position; blockFinish=floor(sourceLevel/4.+.01);'
-};
+// What a vertex hands to the pixels is the cost across the surveyed city, so
+// the finish adds as little as it can. Walls carry it in the value that
+// already names their kind of windows. Roofs send one number. The place on
+// the surface is worked out again in each pixel from the camera.
+export const finishVertex = (walls: boolean) => ({
+ declare: walls ? '' : 'varying float blockKind;\n',
+ assign: 'float blockFinish=floor(sourceLevel/4.+.01);' + (walls ? '' : 'blockKind=blockFinish;')
+});
 
 // Lay each pattern along the surface: across and up a wall, across and up the
 // slope of a roof. Sizes are metres. Phones skip the grain between the joints.
@@ -36,8 +40,9 @@ export const finishVertex = {
 // 7 iron        painted and smooth: no pattern.
 // 8 glass       picks up the sky at a glancing angle. No pattern to fade.
 // Last, every pattern integrates to its mean brightness in the distance.
-export const finishFragment = (phone: boolean) => ({
- declare: `varying vec3 blockPoint; varying float blockFinish; uniform bool showEvidence;
+export const finishFragment = (phone: boolean, walls: boolean) => ({
+ declare: `${walls ? '#define blockFinish floor(blockGrid.z/4.+.01)' : 'varying float blockKind;\n#define blockFinish blockKind'}
+uniform bool showEvidence;
 float finishHash(vec2 p){
  vec3 a=fract(p.xyx*vec3(.1031,.11369,.13787));
  a+=dot(a,a.yzx+19.19);
@@ -59,7 +64,10 @@ float finishLine(float at,float width,float pixel){
 `,
  shade: `
  if(blockFinish>.5 && !showEvidence){
-  vec3 dx=dFdx(blockPoint),dy=dFdy(blockPoint);
+  vec3 seen=-vViewPosition;
+  mat3 turn=transpose(mat3(viewMatrix));
+  vec3 blockPoint=cameraPosition+turn*seen;
+  vec3 dx=turn*dFdx(seen),dy=turn*dFdy(seen);
   vec3 n=normalize(cross(dx,dy));
   vec3 rise=vec3(0.,1.,0.)-n*n.y;
   float steep=length(rise);

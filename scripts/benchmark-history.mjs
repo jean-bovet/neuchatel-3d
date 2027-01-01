@@ -65,8 +65,15 @@ try {
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
       if (i >= 5) times.push(performance.now() - start);
      }
+     // The browser's clock steps by 0.1 ms. The mean of a burst resolves less.
+     const mean = times.reduce((sum, time) => sum + time, 0) / times.length;
      times.sort((a, b) => a - b);
-     return [times[times.length >> 1], times[Math.floor(times.length * 0.95)], times[Math.floor(times.length * 0.1)]];
+     return [
+      times[times.length >> 1],
+      times[Math.floor(times.length * 0.95)],
+      times[Math.floor(times.length * 0.1)],
+      mean
+     ];
     }, frames);
    const medians = [[], []],
     slow = [[], []],
@@ -77,9 +84,9 @@ try {
     // Alternate which build goes first.
     for (const side of round % 2 ? [1, 0] : [0, 1]) {
      await pages[side].bringToFront();
-     const [median, late, early] = await burst(pages[side]);
+     const [median, late, early, mean] = await burst(pages[side]);
      quiet[side].push(early);
-     pair[side] = median;
+     pair[side] = mean;
      medians[side].push(median);
      slow[side].push(late);
     }
