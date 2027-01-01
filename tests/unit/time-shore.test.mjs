@@ -52,7 +52,7 @@ test('registered 1946 basin, two arms, garden and avenue agree with the photogra
   assert.ok(formed(x, z - 5) <= 1946);
   assert.ok(formed(x, z + 5) > 1960 && formed(x, z + 5) < 1961);
  }
- for (let x = 205; x < 1550; x += 4)
+ for (let x = 205; x < 1700; x += 4)
   for (let z = -705; z < 155; z += 4) {
    const year = formed(x, z);
    assert.ok(
@@ -182,6 +182,22 @@ for (const phone of [false, true])
    return ray.intersectObjects(objects)[0]?.point.y;
   }
   const pos = land.geometry.attributes.position;
+  // Check both the water surface and the dry-year gate used by roads and buildings.
+  const cove = [
+   [1550, -645],
+   [1600, -655],
+   [1650, -662]
+  ];
+  for (const year of [1776, 1905, 1925, 1946, 1960, 1970, 1946]) {
+   s.update(year);
+   for (const [x, z] of cove) {
+    const dry = s.formed(x, z);
+    assert.ok(dry > 1960 && dry <= 1970);
+    assert.ok(year >= dry ? top(x, z) > 0 : Math.abs(top(x, z)) < 1e-6, String([year, x, z]));
+   }
+   assert.ok(top(1620, -680) > 0);
+   assert.ok(Math.abs(top(1650, -650)) < 1e-6);
+  }
   s.update(1776);
   const colin = pos.array.slice();
   const inlet = port([42, 90]),

@@ -293,12 +293,53 @@ registration correction. Follow the bright outer wall to the narrow end
 at (340,354), local (1484,−503). The navigation shed sits on the
 projection to its west. Follow the water behind it from (282,281)
 past (188,281) to (158,227), then around the northern shore via
-(182,206), (214,209), (233,246) and (284,256). Join today's mapped
-edge near (1516,−616). The transition at the east end is approximate.
+(182,206), (214,209), (233,246) and (284,256). Continue round the cove
+east of the brickworks as described below.
 Leave out the line of small boats beyond the outer wall.
 Tree shadows and registration make even the straight segments uncertain by
 several metres. The owner's contemporary photo index and thumbnails were
 checked for context. They cannot date the reclamation.
+
+### Cove east of the Maladière brickworks
+
+Checked 1 January 2027. **Documented** open in 1925 and 1946. Walter
+Mittelholzer's [Neuchâtel v. O. N. O.](https://commons.wikimedia.org/wiki/Special:PermanentLink/1221344053),
+ETH-Bibliothek Zürich, Bildarchiv, [LBS_MH01-004841](https://doi.org/10.3932/ethz-a-000296731),
+shows a curved beach between the works and a narrow projecting bank.
+The Commons file states “Public domain”. Photograph taken in 1925,
+uploaded 3 February 2017, original publication date unknown. Use the
+oblique view for the bend only. The owner's photo index was also checked
+for coverage. Contemporary views cannot date the fill.
+
+The bundled street crops end west of the cove. On the wider
+[Siegfried windows linked above](#crêt-and-maladière-around-1905)
+(Atlas topographique de la Suisse, sheet 309, © swisstopo, “Opendata BY”),
+compare columns 950–1050. In 1885 the beach turns inland to the east.
+The 1901 edition shows a rounded recess and 1918 a sharper return beside
+the works. All show water south of that edge. The line moves between
+editions and symbols obscure parts of it. **Estimated** before 1925,
+especially in 1776. Carry back the recess without claiming the same beach
+width or a dated pier.
+
+Use SWISSIMAGE HIST 1946 © swisstopo, matrix 25, row 565, columns
+[557](https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage-product_1946/default/1946/2056/25/557/565.jpeg)
+and [558](https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage-product_1946/default/1946/2056/25/558/565.jpeg)
+under the [federal service terms](history-aerial.md) above. Interactive
+inspection only. With the same registration, add (1400, −857) to pixels
+in the two-tile strip. Follow the light beach at (110,212), (118,221),
+(136,200), (150,199), (220,187) and (288,187). Join the present bank near
+(1699,−664). At x 1550, 1600 and 1650 the estimated 1946 edge is near
+z −658, −667 and −670, respectively. Allow several metres for shadows
+and registration. No historical image is included.
+
+**Bounded** after 1946 at the canopy's landward support (1516.549,
+−618.358), which the [building chronology](time-blocks.md) needs dry
+before 1968. **Estimated** elsewhere. Table 1 gives no parcel dates.
+Use the nearby 1960–70 phase and the ordinary advance rate below as a
+proxy east of x 1486. The division at the end of the navigation yard is
+estimated. This keeps the separate basin closure below and puts the
+support on dry ground around 1961. A postwar aerial sequence
+could distinguish earlier deposits from the Jeunes Rives works.
 
 ## What happens between surveys
 
