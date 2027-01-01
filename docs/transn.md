@@ -78,7 +78,7 @@ Stops count distinct in-core IDs per line, so platforms can count separately.
 | 425 | 2 | 2 | 2 | 5 |
 | 450 | 4 | 3 | 2 | 3 |
 
-## Street matching remains open
+## Street matching
 
 The ZIP lacks both shapes.txt and trip shape IDs. The operator timetable gives
 stop order and schematic information. No redistributable street-level trace was
@@ -90,13 +90,95 @@ an in-bounds call qualify. Pass-throughs without calls cannot be established her
 There are 76 inside stop IDs and 30 exterior timing anchors. Runs split on
 leaving the core (106 and 109 re-enter), keeping one adjacent call on either
 side where available. The resulting 6,183 segments share 153 timed patterns.
-Match directed roads between calls, respecting platforms, one-way streets,
-turns and bus-only links. Clip the matched line at the bounds before display.
-Some exterior anchors are kilometres away, particularly on 16. Inspect these
-approaches separately. In 131 patterns at least one consecutive pair has
-zero seconds between departure and arrival. Redistribute time over measured
-distances within surrounding timepoints for animation and label that estimate.
-Retain actual headsigns even where the terminal lies outside.
+
+The [traffic network](traffic-network.md) supplies directed edges and legal-turn
+hints. Route relations from [Swiss Overpass](https://overpass.osm.ch/api/interpreter)
+are supplementary evidence. Both inputs and the resulting transn-routes.json
+use © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Include the derived
+paths in the map source offer and retain these notices. The JSON records relation
+IDs and graph edge indices, with call distances in centimetres along each path.
+Keep the network, timetable and path indices together. Recompile and verify
+on every change of either input, including any change to edge or pattern ordering.
+
+Query on 1 January 2027, response base 119614, SHA-256
+`d5eb5db7ebcf344193fa8b2f0559d4b432df95e055c40f5c253d4215f27de8ed`.
+Save the JSON outside the project. A live query can change.
+
+```overpass
+[out:json][timeout:60];rel["route"~"^(bus|trolleybus)$"](46.975,6.89,47.02,6.97);out body;
+```
+
+```sh
+node --experimental-strip-types scripts/transn-routes.mjs "$cache/routes.json" > "$cache/legs.txt"
+node --experimental-strip-types --test tests/unit/transn*.test.mjs
+```
+
+The compiler considers up to 18 nearby directed projections per stop. It penalizes
+left-side platforms, lateral distance and ways outside the line's relations.
+It carries competing arrivals through successive stops and follows the network's
+bus permissions and turn rules. All 59 distinct line and stop sequences have
+continuous paths. Every in-core call projects within 25 m of its feed position.
+The audit prints path index, line, direction, stop pair, metres, ratio to direct
+distance, metres without same-line way evidence and structure IDs. Legs recur
+across variants. Counts below include external anchors. A full match means
+way membership in the line's combined relations, without proving the exact
+direction, sequence, date or lane used by a particular trip.
+
+| Lines | All ways supported | Partially supported | Inferred |
+| --- | ---: | ---: | ---: |
+| 101, 106, 108, 120, 121, 122, 421, 425 | 140 | 0 | 0 |
+| 102 | 10 | 2 | 0 |
+| 107 | 19 | 1 | 0 |
+| 109 | 90 | 3 | 0 |
+| 422 | 1 | 3 | 1 |
+| 450 | 1 | 3 | 0 |
+| 16, 151–155 | 0 | 0 | 23 |
+| Total | 261 | 12 | 24 |
+
+Inspect Place Pury to Oriette on 102, St-Honoré to Pury on 107, Esplanade du
+Mail on 109, the Vauseyon, Université and Riveraine links on 422 and the
+station and mountain approaches on 450. No line-specific relation was found
+for 16 or 151–155. Line 16 uses 450 as a hint around Case à Chocs.
+For distant anchors on the mountainside, at Auvernier or Marin, the compiler
+substitutes an exterior point near Vauseyon, Port-Roulant or Maladière for
+routing only. Animation clips the outer legs at the first exit or last entry
+around the calls, avoiding a second appearance under town on the motorway.
+The original headsign and timetable remain unchanged.
+
+## Playback and integration
+
+Call once after Live is requested, with an existing traffic network. Parent
+visibility and frame scheduling belong to the caller. Replace the earlier
+illustrative University buses and account for the fixed Place Pury vehicles
+in the scenery when integrating. The returned position list is reused on
+the next call. It includes distant vehicles for obstacle handling.
+
+```ts
+import {scheduledBuses} from './transn';
+
+const updateBuses = await scheduledBuses(parent, geography, night, network, phone);
+const obstacles = updateBuses('2027-06-07', 8 * 3600 + 60, camera.position);
+```
+
+In 131 timed patterns a consecutive pair has zero seconds between departure
+and arrival. The animation estimates stop times within the schedule using a
+minimum six-second intermediate dwell, 1.2 m/s² acceleration, 1.5 m/s²
+braking, curvature-dependent speeds and a 13.5 m/s ceiling on path distance.
+It stretches each feasible driving profile to the time available. Distant
+anchors absorb excess time off scene. Nine patterns on 109 and 422 require
+extending the scheduled visibility interval by up to 152 seconds. This is a
+simulation. Simultaneous overlapping stands can suppress a vehicle and no
+dispatch, traffic signals or vehicle-to-vehicle following are simulated here.
+
+The model uses a smoothed right-lane offset, two axle heights, estimated
+bridge interpolation, prepared railway underpass terrain and the Prébarreau
+and Champ-Coco floor profiles. Lanes, wheel contact, clearance and the
+shared two-axle fleet are approximations. The author's Place Pury reference
+photos informed the stop review. Near buses reuse opening doors, moving wheels
+and front and side destination displays. Beyond 185 m (110 m on phones) or
+six detailed buses (three on phones), a shared instanced model represents
+traffic out to 950 m (520 m on phones).
 
 ## Lookup
 
