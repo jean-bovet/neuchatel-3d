@@ -308,6 +308,8 @@ export function loadBuildings(
     for (let i = range.firstVertex; i < end; i++) if (position.getY(i) > 40) position.setY(i, 35.75);
    }
    if (!roof && building.id.startsWith('ID_1FE475')) seed.fill(-3, range.firstVertex, end);
+   // Faubourg de l'Hôpital 21 keeps the entire surveyed shell under its stonework and slate.
+   if (building.id.startsWith('ID_77CCEFBB')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
    // Rue du Musée 1: the survey of 2023 still has the hipped roof. A glazed
    // floor stands there now, drawn in bellevue-place.ts on a flat terrace.
    if (building.id.startsWith('ID_80CD4140')) {
