@@ -36,6 +36,8 @@ function animate(
   // Descending spans describe lost port wings. Switch from growth to removal at the photograph.
   // The optional fourth component is the retirement year of a predecessor.
   // For the museum, collapse the low annexes to the outer bays and cap the central lantern.
+  // The Collégiale's north tower was built in 1867-68: hold it at the choir roof until then.
+  // See docs/history-1769.md.
   shader.vertexShader =
    (windows ? grid + 'attribute float facadeKind;\n' : '') +
    `uniform float blockYear;
@@ -56,9 +58,8 @@ function animate(
   transformed.xz-=axis*(u-clamp(u,-35.,35.))*(1.-smoothstep(1951.,1953.,blockYear));
   if(abs(u)<10.) transformed.y=min(position.y,mix(24.,33.,smoothstep(1886.,1887.,blockYear)));
  }
- // The Collégiale's north tower was built in 1867-68. Hold it at the choir roof until then.
- vec2 northTower = abs(position.xz - vec2(-159.3, -186.5));
- if(max(northTower.x, northTower.y) < 4.4) transformed.y = min(transformed.y, mix(64.5, 90., smoothstep(1867., 1868., blockYear)));
+ vec2 n=abs(position.xz-vec2(-159.3,-186.5));
+ if(max(n.x,n.y)<4.4) transformed.y=min(transformed.y,mix(64.5,90.,smoothstep(1867.,1868.,blockYear)));
  transformed.y = mix(timeline.x, transformed.y, amount);
  ${facade}
  `

@@ -161,7 +161,7 @@ try {
   assert.ok(await key.isHidden());
   assert.equal(await page.locator('#live-activity').isEnabled(), true);
   await year.press('Home');
-  assert.equal(await year.inputValue(), '1776');
+  assert.equal(await year.inputValue(), '1769');
   await year.press('End');
   assert.deepEqual(await pose(), initial);
   assert.equal(count, 0);

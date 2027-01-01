@@ -74,7 +74,12 @@
 }
 .in-past label#live-toggle{display:none}
 body:not(.in-past) .register-credit{display:none}
-@media(max-width:360px){#timeline .years button{font-size:12px}}
+@media(max-width:360px){
+ #timeline .years button{font-size:12px}
+ /* Eight years do not fit here: the slider still reaches the first one. */
+ #timeline .years{grid-template-columns:repeat(7,1fr)}
+ #timeline .years button:first-child{display:none}
+}
 @media(max-width:610px) and (min-height:561px){
  #app:has(#history-toggle[aria-expanded=true]+#timeline #history-options:not([hidden])) #walks.open{bottom:calc(425px + env(safe-area-inset-bottom));max-height:calc(100dvh - 500px - env(safe-area-inset-bottom))}
 }
