@@ -48,7 +48,8 @@ const starts = [126, 61, 22, 165].map((x, i) => {
 
 // Wheels, legs and cranks are shared across all four bicycles. Coordinates
 // here are relative to the bottom of a bicycle, heading along local +x.
-function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}) {
+export type RidePose = {x: number; y: number; z: number; bearing: number; pitch: number; lean: number; gone: number};
+function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}, mobile: boolean) {
  const rim = new Kit(g);
  rim.add(new T.TorusGeometry(0.327, 0.023, 7, 32), [0, 0, 0], 0x252528);
  rim.add(new T.TorusGeometry(0.299, 0.012, 5, 32), [0, 0, 0], 0xb9b6ac);
@@ -78,32 +79,36 @@ function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}) {
   color = new T.Color();
  for (const mesh of [wheels, legs, shade]) {
   path.add(mesh);
+  if (mobile) mesh.frustumCulled = false;
   mesh.boundingSphere = new T.Sphere(new T.Vector3(103, 1, -15), 106);
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
  }
  let painted = false;
- return (riders: T.Group[], time: number) => {
+ return (riders: T.Group[], poses: readonly (RidePose | undefined)[]) => {
   let n = 0;
   for (const [i, bike] of riders.entries()) {
-   const {x, z, bearing, lean, metres} = ride(starts[i] + (time - 4) * 30),
-    gone = metres - ride(starts[i]).metres + 16;
+   const pose = poses[i];
+   bike.visible = !!pose;
+   if (!pose) continue;
+   const {x, y, z, bearing, pitch, lean, gone} = pose;
+   const slot = n / 12;
    const angle = i * 1.47 - gone / (0.35 * 2.58);
-   bike.position.set(x, 0, -14.94 + z);
-   bike.rotation.set(0.021 * Math.sin(angle) + lean, bearing, 0, 'YXZ');
+   bike.position.set(x, y, z);
+   bike.rotation.set(0.021 * Math.sin(angle) + lean, bearing, pitch, 'YXZ');
    bike.updateMatrix();
    part.position.copy(bike.position);
-   part.position.y = 0.008;
-   part.rotation.set(0, bearing, 0);
+   part.position.y += 0.008;
+   part.rotation.set(0, bearing, pitch, 'YXZ');
    part.scale.set(0.94, 1, 0.19);
    part.updateMatrix();
    part.rotation.y = 0;
-   shade.setMatrixAt(i, part.matrix);
+   shade.setMatrixAt(slot, part.matrix);
    part.scale.setScalar(1);
    for (let j = 0; j < 2; j++) {
     part.position.set(j ? 0.52 : -0.52, 0.35, 0);
     part.rotation.z = -gone / 0.35;
     part.updateMatrix();
-    wheels.setMatrixAt(2 * i + j, world.multiplyMatrices(bike.matrix, part.matrix));
+    wheels.setMatrixAt(2 * slot + j, world.multiplyMatrices(bike.matrix, part.matrix));
    }
    function oval(x: number, y: number, z: number, w: number, h: number, b: number, c: number, rotation = 0) {
     part.position.set(x, y, z);
@@ -149,16 +154,22 @@ function cycleMotion(path: T.Group, g: Geography, dusk: {value: number}) {
     oval(px - 0.002, py + 0.057, z, 0.131, 0.05, 0.061, 0xeee6d8, -0.13);
    }
   }
-  painted = true;
-  for (const mesh of [wheels, legs, shade]) mesh.instanceMatrix.needsUpdate = true;
+  if (!painted && legs.instanceColor) legs.instanceColor.needsUpdate = true;
+  painted = n === 48 || painted;
+  wheels.count = n / 6;
+  shade.count = n / 12;
+  legs.count = n;
+  for (const mesh of [wheels, legs, shade]) {
+   mesh.visible = n > 0;
+   mesh.instanceMatrix.needsUpdate = true;
+  }
  };
 }
 
-export function cyclists(group: T.Group, g: Geography, dusk: {value: number}) {
- const path = deck(group);
+export function riderModels(path: T.Group, g: Geography, dusk: {value: number}, mobile = true) {
  const riders = [0x9f3727, 0xffba40, 0x287883, 0xe3e6db].map((shirt, i) => {
   const k = new Kit(g),
-   skin = 0xb87a54;
+   skin = mobile ? [0xb87a54, 0x815137, 0xe3a983, 0xc78b63][i] : 0xb87a54;
   const seat: P = [-0.21, 0.95, 0],
    stem: P = [0.43, 0.85, 0],
    hub: P = [-0.52, 0.35, 0],
@@ -209,8 +220,19 @@ export function cyclists(group: T.Group, g: Geography, dusk: {value: number}) {
   bike.rotation.y = i % 2 ? Math.PI : 0;
   return bike;
  });
- const pose = cycleMotion(path, g, dusk);
- return (time: number) => pose(riders, time);
+ const pose = cycleMotion(path, g, dusk, mobile);
+ return (poses: readonly (RidePose | undefined)[]) => pose(riders, poses);
+}
+
+export function cyclists(group: T.Group, g: Geography, dusk: {value: number}) {
+ const pose = riderModels(deck(group), g, dusk, false);
+ return (time: number) =>
+  pose(
+   starts.map(start => {
+    const {x, z, bearing, lean, metres} = ride(start + (time - 4) * 30);
+    return {x, y: 0, z: z - 14.94, bearing, pitch: 0, lean, gone: metres - ride(start).metres + 16};
+   })
+  );
 }
 
 // Local x follows the edge of the Osterwald deck. Leave room for benches and lamps.
