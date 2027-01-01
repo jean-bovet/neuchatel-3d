@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {Sample, Span} from './timing.ts';
 import {puryPavilion} from '../../buildings/puryPavilion.ts';
+import {firstYear} from '../era.ts';
 import {type Finish, surface} from './finishes.ts';
 import {hallesCorner} from '../streets/crossings.ts';
 
@@ -11,14 +12,25 @@ type Form = 'house' | 'hall' | 'tank' | 'shed' | 'school' | 'gate' | 'mazel' | '
 // Local east, south, degrees north of east, length, depth, eaves, rise, first full year, retirement, form.
 // Opening evidence matches the shader key: inferred (default), mapped or bounded, documented.
 type Volume = [number, number, number, number, number, number, number, number, number, Form, (1 | 2 | 3)?];
+// Standing when the timeline begins.
+const before = firstYear - 1;
 const volumes: Volume[] = [
  // See docs/history-1776-buildings.md. Retire inferred rows at the river works.
- [-237, -94, 70, 9, 4, 9, 3, 1775, 1854, 'gate', 2],
- [37, -79, -4, 16, 8, 13, 4, 1775, 1860, 'mazel', 2],
- [20, -78, -7, 17, 10, 11, 4, 1775, 1843, 'house'],
- [20, -42, -6, 21, 6, 10, 3, 1775, 1843, 'house'],
- [19, -33, -6, 22, 10, 12, 4, 1775, 1843, 'house'],
- [...hallesCorner, 11, 4, 1775, 1843, 'house'],
+ // The castle gate of the model was built in 1775. The older gate stood at the same
+ // place until that year. Its size is an estimate. See docs/history-1769.md.
+ [-237, -94, 70, 8, 5, 10, 2.5, before, 1775, 'gate', 2],
+ [-237, -94, 70, 9, 4, 9, 3, 1776, 1854, 'gate', 3],
+ [37, -79, -4, 16, 8, 13, 4, before, 1860, 'mazel', 2],
+ [20, -78, -7, 17, 10, 11, 4, before, 1843, 'house'],
+ [20, -42, -6, 21, 6, 10, 3, before, 1843, 'house'],
+ [19, -33, -6, 22, 10, 12, 4, before, 1843, 'house'],
+ [...hallesCorner, 11, 4, before, 1843, 'house'],
+ // Town gates drawn by Berthoud, with the years of their removal. Each stands across
+ // today's street near the old wall. Places (about 10 m), sizes and roofs are estimates.
+ // Hôpital gate without its tower, Saint-Maurice gate tower, Chavannes tower.
+ [161, -169, -75, 8, 5, 8, 3, before, 1783, 'gate', 2],
+ [200, -96, -58, 6, 6, 12, 6, before, 1783, 'gate', 2],
+ [68, -278, -18, 8, 8, 20, 9, before, 1867, 'gate', 2],
  [27, 57, 66, 8, 3.5, 3, 1.5, 1902, 1912, 'shelter', 3],
  [470, -48, -57.6, 7, 4, 2.7, 1, 1842, 1890, 'shed', 3],
  [500, -53, 32.4, 28, 6, 3.5, 1.5, 1890, 1956, 'shed', 2],
@@ -122,11 +134,16 @@ export function lost(height: Sample, formed: Sample, roof: boolean, pavilion?: S
     b = point(right, v - d / 2, h),
     e = point(right, v + d / 2, h),
     f = point(left, v + d / 2, h);
-   const hip = form === 'hall' || shed ? 0 : Math.min(w, d) * 0.34;
+   // A roof steeper than its body is wide closes to a point, as on a gate tower.
+   const hip = form === 'hall' || shed ? 0 : Math.min(w, d) * (pitch > 0.9 * Math.min(w, d) ? 0.5 : 0.34);
    const l = point(left + hip, v, h + pitch),
     r = point(right - hip, v, h + pitch);
    if (!roof) sides([a, b, e, f], bottom ?? floor([a, b, e, f]));
-   if (roof) {
+   if (roof && w - 2 * hip < 0.01) {
+    // A square pointed roof has no ridge.
+    face(a, l, b);
+    face(e, l, f);
+   } else if (roof) {
     face(a, l, r, b);
     face(e, r, l, f);
    }

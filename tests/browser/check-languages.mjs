@@ -43,7 +43,7 @@ try {
   assert.equal(await page.locator('#settings').textContent(), settings);
   assert.equal(await page.innerText('#sun-label'), {fr: 'Soleil', de: 'Sonne', it: 'Sole', en: 'Sun'}[lang]);
   assert.equal(await page.locator('#landmark option[value=chateau]').textContent(), 'Château');
-  assert.equal(await page.innerText('#browse-places'), places);
+  assert.equal(await page.getAttribute('#browse-places', 'aria-label'), places);
   const links = page.locator('.project-links');
   assert.equal(await links.locator('a').last().innerText(), source);
   // The Guide link leads to the list of places, and to the page of a place once it is shown.

@@ -52,11 +52,15 @@ The 1850 shoreline uses the [Ostervald survey of 1838–45](https://sitn.ne.ch/g
 
 The pre-1946 port and street chronology draws on the City of Neuchâtel's report 25-013 and 2018 minutes, Jean-Pierre Jelmini's city history, SHAN's Images du patrimoine and Claire Piguet's INSA Neuchâtel (2000). See [waterfront](docs/time-shore.md) and [transport](docs/time-streets.md) for individual references and estimates.
 
+Dates for 1826–1872 draw on [three town plans](docs/history-plans-1826-1872.md) by Renard and Colin (1826, MahN), L. Mayor-Déglon (1861) and R. Offenhäuser (1869–72), as published in P. Allanfranchini, *Neuchâtel 1642–1942*, pp. 8, 10–11. Facts only. No images reproduced.
+
 The [Seyon reconstruction](docs/history-seyon.md) draws on the City’s Galeries de l’histoire guide, SHAN’s catalogue entry for F.-W. Moritz’s Le pont-neuf and Le passé capricieux du Seyon.
 
 The [western bay and early lakefront](docs/history-1776-shore.md) use INSA Neuchâtel pp. 141–142 and 174–178, the City’s report 25-013 p. 2, and SHAN’s account of the dried harbour. The shoreline between observations is estimated.
 
 The 1776 reconstruction uses three published reproductions of David Colin’s plan (Archives de la Ville de Neuchâtel): the [town centre in Jacques Bujard, fig. 1](https://books.ub.uni-heidelberg.de/propylaeum/catalog/view/1281/2203/106912), from the copy reduced by the Bureau des travaux publics in 1922, the [Place des Halles in Philippe de Reynier](https://www.montmollin.ch/pub/genealogie/Reynier.pdf#page=32) and the [DuPeyrou promenade in Claire Piguet, INSA, fig. 46](https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf#page=42). The [1776 shore](docs/history-1776-shore.md) uses positions read from the first. No scans are distributed. See [buildings](docs/history-1776-buildings.md) and [streets](docs/history-1776-streets.md) for sources and interpretation.
+
+The [1769 scene](docs/history-1769.md) uses facts from J.-J. Berthoud's bird's-eye plan (1769, MahN H 1151, and its lithograph) and from Patrice Allanfranchini, *Neuchâtel 1642–1942, Trois siècles d'iconographie*, entries 19, 21 and 22. No image of either is distributed.
 
 Ostervald (© 2026 SITN – http://www.ne.ch/sitn) informs the estimated early shore and eastern approaches. The Siegfried atlas, SWISSIMAGE HIST 1946, [LUBIS aerials from 1935 and 1946](https://www.swisstopo.admin.ch/en/application-lubis-viewer) and swissBUILDINGS3D (© swisstopo), the Wagner & Debes plan and municipal accounts inform [lost buildings](docs/history-lost.md), streets, station approaches and the Maladière harbour. Modern road alignments © OpenStreetMap contributors. The source and licence terms below and above also apply to these interpretations.
 
