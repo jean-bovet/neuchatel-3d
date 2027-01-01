@@ -134,7 +134,7 @@ export function loadBuildings(
     // The survey classifies the steep, nearly vertical mansard faces as walls.
     if (!roof)
      for (let i = range.firstVertex; i < end; i += 3)
-      if (Math.min(position.getY(i), position.getY(i + 1), position.getY(i + 2)) > 24) seed.fill(-9, i, i + 3);
+      if (Math.min(position.getY(i), position.getY(i + 1), position.getY(i + 2)) > 24) seed.fill(-8, i, i + 3);
    }
    // Rue du Seyon 22. Estimated slate finish. The two dressed walls cover
    // the house pattern locally, leaving the unseen elevations alone.
