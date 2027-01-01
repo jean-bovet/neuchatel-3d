@@ -16,6 +16,8 @@ const plaster = 0xb4baaa,
 
 function draw(k: Kit, lite = false) {
  // Reuse one flat face and one shallow segmental arch for the applied details.
+ // Paint distant glass in the solid batch so the whole front takes one draw.
+ const glazing = lite ? 0x34474c : glass;
  const flat = new PlaneGeometry();
  const head = new Shape();
  head.moveTo(-0.5, -0.5);
@@ -27,7 +29,7 @@ function draw(k: Kit, lite = false) {
  function window(x: number, y: number, h: number, attic: boolean) {
   const face = attic ? flat : arch;
   k.add(face, [x, y + 0.06, 0.102], stone, 'solid', [1.28, h + 0.22, 1]);
-  k.add(face, [x, y, 0.116], glass, 'solid', [1.04, h, 1]);
+  k.add(face, [x, y, 0.116], glazing, 'solid', [1.04, h, 1]);
   for (const s of [-1, 1]) k.box([x + s * 0.85, y, 0.13], [0.48, h, 0.085], paint);
   if (lite) return;
   k.fine(d => {
@@ -44,7 +46,7 @@ function draw(k: Kit, lite = false) {
 
  function dormer(x: number) {
   k.box([x, 20.16, -1.76], [1.42, 1.7, 2.38], zinc);
-  k.add(flat, [x, 20.13, -0.55], glass, 'solid', [0.98, 1.19, 1]);
+  k.add(flat, [x, 20.13, -0.55], glazing, 'solid', [0.98, 1.19, 1]);
   if (lite) return;
   k.fine(d => {
    d.add(arch, [x, 20.44, -0.56], zinc, 'solid', [1.49, 1.46, 1]);
@@ -62,7 +64,8 @@ function draw(k: Kit, lite = false) {
   k.box([mid, 8, 0.13], [3 * step, 3.3, 0.1], 0x969d97);
   for (const i of [-1, 0, 1]) {
    const x = mid + i * step;
-   k.add(flat, [x, i ? 7.53 : 7.74, 0.19], i ? glass : 0x615646, i ? 'glass' : 'pane', [
+   const display = !i && !lite;
+   k.add(flat, [x, i ? 7.53 : 7.74, 0.19], display ? 0x615646 : glazing, display ? 'pane' : 'solid', [
     step - 0.14,
     i ? 2.86 : 2.44,
     1

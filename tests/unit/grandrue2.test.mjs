@@ -21,7 +21,10 @@ test('Grand-Rue 2 keeps both shop fronts and six upper bays on phones', () => {
  for (const draw of [place.draw, place.far]) {
   const k = new Kit({});
   draw(k);
-  const panes = [...k.batches.glass.pieces, ...k.batches.pane.pieces].map(({matrix}) => matrix.elements.slice(12, 15));
+  const panes = Object.values(k.batches)
+   .flatMap(batch => batch.pieces)
+   .filter(({color}) => [0x253a40, 0x615646, 0x34474c].includes(color))
+   .map(({matrix}) => matrix.elements.slice(12, 15));
   for (const west of [true, false]) {
    const side = panes.filter(([x]) => (west ? x < 47.78 : x >= 47.78));
    assert.equal(side.filter(([, y]) => y < 9).length, 3);
@@ -45,6 +48,7 @@ test('the distant front drops the close detail and stays within the street front
  place.draw(near);
  place.far(far);
  assert.equal(far.close, undefined);
+ assert.equal(Object.values(far.batches).filter(batch => batch.vertexCount).length, 1);
  assert.ok(triangles(far) < 1300);
  assert.ok(triangles(near.close) > 0);
  assert.ok(triangles(near) + triangles(near.close) < 2400);
