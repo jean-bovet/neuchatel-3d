@@ -481,7 +481,7 @@ export function compare(before, after) {
  return lines.join('\n') + '\n';
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
  const at = process.argv.indexOf('--compare');
  if (at > 0) {
   const [before, after] = process.argv.slice(at + 1, at + 3).map(path => JSON.parse(readFileSync(path, 'utf8')));
