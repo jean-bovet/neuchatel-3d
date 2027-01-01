@@ -22,7 +22,8 @@
     "format": "biome format --write",
     "check": "node scripts/check.mjs",
     "verify": "node scripts/verify.mjs",
-    "progress": "node scripts/progress.mjs"
+    "progress": "node scripts/progress.mjs",
+    "buildings": "node scripts/building-status.mjs"
   },
   "dependencies": {
     "suncalc": "^2.1.4",
