@@ -263,7 +263,6 @@ async function init() {
   ground.add(geography.hill!, hill.terrain.geometry.attributes.position.array, true);
   const {group: landscape, districts, detail} = createTerrain(geography, ground, plants, wake);
   const grass = shortGrass(ground, phone, (x, z) => hill.lawn(x, z) ?? detail.lawn(x, z));
-  landscape.add(grass.mesh);
   reflection.paving.push(grass.mesh.material);
   updateCourts = (eye, travelling) => {
    detail.update(eye, travelling);
@@ -311,6 +310,9 @@ async function init() {
   camera.lookAt(controls.target);
   const early = scene.environment && !renderer.getContext().isContextLost();
   if (early) pipeline.prewarm(phone ? [inView([landscape])] : Object.values(layers));
+  // Compile close grass only when a patch is actually in view.
+  seasonalSurface(grass.mesh, true);
+  landscape.add(grass.mesh);
   await stage('Preparing buildings and landmarks', 'buildings');
   const buildings = loadBuildings(district, geography, measured, ground);
   layers.buildings = buildings.group;
