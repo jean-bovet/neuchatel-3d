@@ -786,8 +786,9 @@ The regular passenger animation runs on a separate line.
 The western cutting follows OpenStreetMap [33900010](https://www.openstreetmap.org/way/33900010)
 and the first 29.6 m of [33900009](https://www.openstreetmap.org/way/33900009)
 from LV95 2564165.55, 1206528.13 to the city edge at easting 2564190.
-The [cantonal inventory, table 13](https://www.ne.ch/autorites/DDTE/SPCH/Documents/231116_Rapport_PotentielThermique.pdf#page=34)
-lists a 160 m BLS tunnel. Its east portal is outside the model.
+The cantonal inventory, table 13 (roads office report on the thermal potential of tunnels, November 2023, p. 34)
+lists a 160 m BLS tunnel. The canton has removed the file and the only
+[archived copy](https://web.archive.org/web/20241213211807/https://www.ne.ch/autorites/DDTE/SPCH/Documents/231116_Rapport_PotentielThermique.pdf) is cut short. Its east portal is outside the model.
 
 The swisstopo [height service](https://api3.geo.admin.ch/rest/services/height?easting=2564154.25&northing=1206519.57)
 on 27 December 2026 gave 447.7, 446.9 and 446.8 m LN02 on the approach
@@ -3499,7 +3500,8 @@ show curved roof edges in plan, a longer northern return at the west
 end and the landscaped path crossing both eastern lanes.
 [Infra Tunnel's plans](https://www.infratunnel.ch/wp-content/uploads/2024/11/FR-Fiche_de_ref.Portails-tunnel-de-Serrieres.pdf)
 show the covered cuts. The
-[cantonal booklet](https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf)
+[cantonal booklet](https://web.archive.org/web/20241227215316/https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf)
+(archived copy, the canton has removed the file)
 describes a high point between two low approaches. The model estimates
 430.15 m LN02 at the west lip from the 430.1 m south approach samples
 and 431.43 m at the shared east lip. The 31 December 2026
@@ -3524,7 +3526,8 @@ and [towards daylight](https://cdn.unitycms.io/images/9BZ35x9EqL69-L0X-RCsOi.jpg
 
 The [Quai Jeanrenaud](https://www.openstreetmap.org/way/317253539)
 is the separate 102 m RC5 covered cut in the
-[canton's account, p. 18](https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf#page=20).
+[canton's account, p. 18](https://web.archive.org/web/20241227215316/https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf#page=20)
+(archived copy).
 [SWISSIMAGE © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559200,1203460,2559400,1203540&WIDTH=1400&HEIGHT=560&FORMAT=image/jpeg)
 shows both skew ends in plan. Exposed approach heights are
 [436.5 m west](https://api3.geo.admin.ch/rest/services/height?easting=2559245&northing=1203497)
