@@ -36,6 +36,8 @@ export interface Place {
  grade?: (g: Geography) => void;
  /** Give the solid parts the limestone finish. */
  limestone?: boolean;
+ /** Share static world-space solid, pane and glass draws with other fronts. */
+ facade?: boolean;
  /** Build on the device, because draw() attaches its own objects. */
  live?: boolean;
 }

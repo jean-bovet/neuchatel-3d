@@ -44,7 +44,7 @@ export function unpackArchitecture(buffer: ArrayBuffer, transfer: ArrayBuffer[])
   for (const [kind, {vertices, indices, commands}] of Object.entries(plan.batches)) {
    const columns = new Float64Array(buffer, offset + commands[0], commands[1]);
    const count = columns.length / 25;
-   const a = new Float64Array(25);
+   const a: number[] = [];
    const position = new Float32Array(vertices * 3),
     normal = new Int16Array(vertices * 3),
     color = new Float32Array(vertices * 3);

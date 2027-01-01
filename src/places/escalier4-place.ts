@@ -149,4 +149,4 @@ function draw(k: Kit, far = false) {
  front(k, [-82.02, -155.08], corner, l => elevation(l, false, true));
 }
 
-export const place: Place = {draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};

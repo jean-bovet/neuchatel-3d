@@ -161,7 +161,9 @@ try {
   const bare = await page.evaluate(
    ids =>
     ids.filter(
-     id => !(neuchatel.layers.buildings.getObjectByName(id + ' solid')?.geometry.attributes.position.count > 0)
+     id =>
+      !neuchatel.layers.buildings.getObjectByName(id + ' solid')?.geometry.attributes.position.count &&
+      !neuchatel.layers.buildings.children.some(mesh => mesh.userData.fronts?.includes(id + ' solid'))
     ),
    central
   );
@@ -175,7 +177,9 @@ try {
    await page.evaluate(
     ids =>
      ids.filter(id => {
-      let drawn = false;
+      let drawn = neuchatel.layers.buildings.children.some(mesh =>
+       mesh.userData.fronts?.some(name => name.startsWith(id + ' ') && mesh.geometry.index.count > 0)
+      );
       for (const layer of [neuchatel.layers.buildings, neuchatel.layers.roads])
        for (const part of ['', ' fittings', ' paving'])
         layer.getObjectByName(id + part)?.traverse(o => {

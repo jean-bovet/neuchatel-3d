@@ -11,6 +11,7 @@ import {harbourTrees} from './harbour-place';
 import {harbourPilot} from './harbourPilot';
 import {harbourOverview, harbourRange} from './harbourOverview';
 import {phoneDetail} from './shared/phoneDetail';
+import {batchFacades} from './shared/facades';
 import {breakwater, breakwaterGround} from './breakwater';
 import {depot} from './depot';
 
@@ -94,6 +95,7 @@ function nearbyPlaces(
  refresh: () => void,
  pool: PlaceFinishes,
  destination: Flight,
+ fronts: Group[],
  overview?: Group,
  route?: Route
 ) {
@@ -115,6 +117,7 @@ function nearbyPlaces(
   const kit = new Kit(g);
   draw(kit);
   const group = kit.build(id + ' distant', night, pool);
+  if (own[id].facade) fronts.push(group);
   distant.set(id, group);
   buildings.add(group);
  }
@@ -264,7 +267,8 @@ function nearbyPlaces(
    const kit = prepared ? new Kit(g, prepared) : makePlace(next.id, g),
     group = new Group();
    signs(group, next.id, kit, night);
-   group.add(kit.build(next.id, night, pool));
+   const body = kit.build(next.id, night, pool);
+   group.add(body);
    if (kit.close) {
     const fine = kit.close.build(next.id + ' fittings', night, pool);
     if (next.id === 'harbour') {
@@ -273,6 +277,7 @@ function nearbyPlaces(
      basin.setFromObject(fine);
     }
     group.add(fine);
+    if (own[next.id].facade) batchFacades(group, [body, fine]);
    }
    buildings.add(group);
    active.set(next.id, group);
@@ -312,7 +317,8 @@ export async function createPlaces(
   overview = kit.build('Harbour decks', night, pool);
   buildings.add(overview);
  }
- const update = phone && nearbyPlaces(g, buildings, night, refresh, pool, destination, overview, route);
+ const fronts: Group[] = [];
+ const update = phone && nearbyPlaces(g, buildings, night, refresh, pool, destination, fronts, overview, route);
  let pilot: ReturnType<typeof harbourPilot> | undefined;
  const fine: {group: Object3D; box: Box3; near: boolean}[] = [];
  const shed = new Kit(g);
@@ -345,11 +351,13 @@ export async function createPlaces(
   if (kit.ground) roads.add(kit.ground.build(view.id + ' paving', night, pool));
   if (!deferred) {
    const body = kit.build(view.id, night, pool);
+   if (own[view.id].facade) fronts.push(body);
    if (view.id === 'harbour') port = body;
    buildings.add(body);
   }
   if (!deferred && kit.close) {
    const group = kit.close.build(view.id + ' fittings', night, pool);
+   if (own[view.id].facade) fronts.push(group);
    if (view.id === 'harbour') portFine = group;
    fine.push({group, box: new Box3().setFromObject(group), near: true});
    buildings.add(group);
@@ -358,6 +366,9 @@ export async function createPlaces(
   if (sheet) roads.add(sheet(kit));
   performance.measure('city-place-' + view.id, {start});
  }
+ // Keep the groups for distance, reflection and phone replacement decisions.
+ // Phone arrivals are short-lived and dispose their own buffers separately.
+ batchFacades(buildings, fronts);
  return (camera: PerspectiveCamera, maximum: boolean, moving: boolean, destination?: string, inMotion = false) => {
   if (update) update(camera, moving, inMotion && destination === undefined, maximum);
   pilot?.(camera, maximum, moving, destination);
