@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {periods} from '../../src/history/blocks/periods.ts';
+import {periods, standing1919} from '../../src/history/blocks/periods.ts';
 import {detailOwner, timelines} from '../../src/history/blocks/timing.ts';
 import {coastline} from '../../src/history/shore/coast.ts';
 
@@ -16,7 +16,8 @@ const index = key => roofs.findIndex(b => b.id.startsWith('ID_' + key));
 
 test('scene bounds refer only to unknown roofs and keep their register rows intact', () => {
  const keys = roofs.map(b => b.id.slice(3, 11));
- assert.equal(periods.size, 121);
+ const photographed = standing1919.split(' ');
+ assert.equal(periods.size, 121 + photographed.length);
  assert.equal(dates.filter(d => !d).length, 427);
  const ends = [0, 1918, 1945, 1960, 1970, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2023];
  for (const [key, [first, last]] of periods) {
@@ -111,6 +112,39 @@ test('inventory sites follow the actual shore and keep replacements separate fro
  assert.deepEqual(timelines([corner], [1970], dry)[0].slice(1), [1969, 1970]);
  assert.deepEqual(timelines([corner], [0], () => 1910, levels)[0].slice(1), [1910, 1911]);
  assert.deepEqual(levels, [0]);
+});
+
+test('dated photographs narrow five undated roofs to site evidence, never to a documented year', () => {
+ const {formed} = coastline(read('geography').water);
+ const levels = [];
+ const actual = timelines(roofs, dates, formed, levels);
+ const site = key => {
+  const i = index(key);
+  assert.equal(dates[i], 0, key);
+  return [...actual[i].slice(1), levels[i]];
+ };
+ const photographed = standing1919.split(' ');
+ assert.equal(photographed.length, 3);
+ for (const key of photographed) {
+  assert.deepEqual(periods.get(key), [1, 1]);
+  const [, finish, level] = site(key);
+  // Standing in 1919. The phase inside the first period stays illustrative.
+  assert.ok(finish <= 1918 && level === 1, key);
+ }
+ assert.deepEqual(site('700EBF3C'), [1889, 1894, 1]);
+ assert.deepEqual(site('60927937'), [1914, 1919, 1]);
+ // The school whose yard the wall bounds keeps its documented year.
+ assert.equal(actual[index('C7349254')][2], 1914);
+ // A predecessor or an empty site in 1919 moves nothing.
+ for (const key of ['0CE93FE0', '13B7030F', '16108E6B', '45005C89', '0ECC4494']) {
+  const [start, , level] = site(key);
+  assert.ok(start >= 1919 && level === 0, key);
+ }
+ const unknown = levels.filter((_, i) => dates[i] === 0);
+ assert.deepEqual(
+  [0, 1, 2].map(level => unknown.filter(l => l === level).length),
+  [284, 139, 4]
+ );
 });
 
 test('unnamed survey triangles follow their own site, including the two western roofs', () => {

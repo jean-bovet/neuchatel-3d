@@ -56,6 +56,9 @@ for (const id of ['70890BBB', '3B747521']) sites[id] = [1892, 1905, 1];
 for (const id of ['48ACCF85', '72E65E2A', 'ED34B382', '35BBB7B0']) sites[id] = [1894, 1905, 1];
 sites['491B8AF8'] = [1893, 1905, 1];
 sites.A33A6F6D = [1889, 1905, 1];
+// Dated photographs, site evidence only. Both rises are estimates.
+sites['700EBF3C'] = [1889, 1894, 1]; // Brewery on the Evole shore about 1894, its long range by 1919
+sites['60927937'] = [1914, 1919, 1]; // Yard wall of the Parcs school, after the school and by the 1919 aerials
 
 // Approximate occupied centre and the line of Faubourg de l'Hôpital.
 function settled(x: number, z: number) {

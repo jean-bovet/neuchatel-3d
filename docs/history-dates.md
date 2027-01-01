@@ -1,6 +1,6 @@
 # How the historical scene treats missing dates
 
-The first sections describe the 1830 baseline. See [the 1776 reconstruction](history-1776-buildings.md) for changes to the market, Tour de Diesse and town hall, and [the later site review](#standing-buildings-in-three-districts) for current counts.
+The first sections describe the 1830 baseline. See [the 1776 reconstruction](history-1776-buildings.md) for changes to the market, Tour de Diesse and town hall, [the later site review](#standing-buildings-in-three-districts) for the counts by district, and [the dated photographs](#dated-photographs-1894-and-1919) for the current totals.
 
 These rules refine [surviving buildings through time](time-blocks.md). They affect the estimated 3D scene only. The age map and time-blocks.json still report 427 unknowns. The present survey supplies every surviving volume, including later additions. A completed volume in the scene does not establish survival of that roof.
 
@@ -76,3 +76,65 @@ Compare the official entrances with the projected survey roofs, then check the s
 [Jean-Jacques Berthoud, 1769, MahN H 1151](https://collections.mahn.ch/fr/notice/h-1151-plan-de-la-ville-et-faubourg-de-neuchatel-pris-a-vol-d-oiseau-dans-la-hauteur-du-cote-de-serrieres-75969903-6ffd-4c0c-80bb-dcc599d40a77) shows the castle hill above the Pommier quarter, the tree-lined lakeside approach to the Halles, the Seyon opening at the shore and a garden axis across the eastern suburb. Compare the [Colin details](history-1776-buildings.md) and [early streets](history-1776-streets.md). The relative order supports the existing market and approach. The DuPeyrou depiction predates the model's 1771 completion. It cannot resolve the construction phase. The oblique view compresses depth, hides rear plots and gives no reliable parcel correspondence. No new coordinates, house dates or traces come from it.
 
 The museum preview, INSA, university and city accounts were consulted for facts only. No reproduction rights assumed and no images or extracts included. The public-domain guide plate retains the [scan credit](time-blocks.md#neuchâtel-in-baedeker-1905). Survey, entrances and aerial © swisstopo under the [existing terms](../LICENSES.md#historical-views), with 1946 viewed through the federal service only. The owner's modern photo index was checked for coverage. Site visits could verify the Promenade relief and the Saint-Jacques entrances. Building files are needed to separate later wings.
+
+## Dated photographs, 1894 and 1919
+
+Review of 1 January 2027 against revision `04b4adcc`, west of x = 700 m only. A dated photograph can show that a building stands (an upper bound for construction) or that its site is still empty (a lower bound). It never gives a construction year, so it moves a roof to period or site evidence at most. A building on the same site is not proof that it is today's building: each entry below says which it is.
+
+### Photographs
+
+No image, extract or metadata is in the repository. Each row gives the holder's identifier, the date of the view and the licence as worded on that file's own page, read on 1 January 2027. The digital records were published later: the ETH record dates run from October 2012 to May 2013, and the Wikimedia Commons pages carry their own upload dates.
+
+| File | View | Shows | Licence on the file's page |
+| --- | --- | --- | --- |
+| [ETH-Bibliothek Zürich, Bildarchiv, LBS_MH01-000148](http://doi.org/10.3932/ethz-a-000340895), Walter Mittelholzer, “Neuenburg aus 800 m” ([Commons](https://commons.wikimedia.org/wiki/File:ETH-BIB-Neuenburg_aus_800_m-Inlandfl%C3%BCge-LBS_MH01-000148.tif)) | 1919 | Oblique from above the north-western slope, looking south-east. Old town, Terreaux, Beaux-Arts, the slope below the railway and the Parcs school. Single houses are distinct except in the dense old town | “ETH-Bibliothek Zürich, Bildarchiv/Stiftung Luftbild Schweiz / Fotograf: Mittelholzer, Walter / LBS_MH01-000148 / Public Domain Mark” |
+| [LBS_MH01-000787](http://doi.org/10.3932/ethz-a-000341530), “Neuchâtel aus 700 m” ([Commons](https://commons.wikimedia.org/wiki/File:ETH-BIB-Neuch%C3%A2tel_aus_700_m-Inlandfl%C3%BCge-LBS_MH01-000787.tif)) | 1919 | Same direction, further east. Station, Sablons, Faubourg, Beaux-Arts and the port. The Maladière fill is at the left edge | Same wording, with “LBS_MH01-000787” |
+| [LBS_MH01-000786](http://doi.org/10.3932/ethz-a-000341529), “Neuchâtel, Hafen v. W. aus 800 m” ([Commons](https://commons.wikimedia.org/wiki/File:ETH-BIB-Neuch%C3%A2tel,_Hafen_v._W._aus_800_m-Inlandfl%C3%BCge-LBS_MH01-000786.tif)) | 1919 | Same direction, further west. Port, old town, castle hill, Parcs and the Evole shore as far as the brewery | Same wording, with “LBS_MH01-000786” |
+| [LBS_MH01-000784](http://doi.org/10.3932/ethz-a-000341527) and [LBS_MH01-000785](http://doi.org/10.3932/ethz-a-000341528), “Neuchâtel aus 800 m” and “aus 1000 m” | 1919 | Higher views from the north-east over the whole town and the wooded slope. Houses are about 25 pixels wide: used for orientation only | Same wording, with each identifier |
+| [LBS_MH01-004089](http://doi.org/10.3932/ethz-a-000295981), “Neuenburg = Neuchâtel v. S. W. aus 1000 m”, and [LBS_MH01-005255](http://doi.org/10.3932/ethz-a-000297140), “Peseux, Serrières bei Neuenburg v. S. O. aus 1000 m” | 1924 and 1926 | Distant view from over the lake, and the fields of Peseux and Vauseyon. Opened and set aside: no building could be matched | Same wording, with each identifier |
+| Archives de l'État de Neuchâtel, fonds Photographies, 45PHO-5.7E, “Panorama photographique de la ville de Neuchâtel, 3ème vue”, photographer given as Attinger ([Commons](https://commons.wikimedia.org/wiki/File:Panorama_photographique_de_la_ville_de_Neuch%C3%A2tel-3%C3%A8me_vue.jpg)) | About 1894 (“vers 1894”) | From the Evole mole at lake level, looking north to the shore. A gabled building with the painted sign “Brasserie Muller”, a turreted house and a long tiled range behind a fresh embankment | “Creative Commons Attribution-Share Alike 2.0 France” (CC BY-SA 2.0 FR) |
+| Same fonds, 45PHO-5.7D, F, G and I, the 2nd, 4th, 5th and 7th views ([2](https://commons.wikimedia.org/wiki/File:Panorama_photographique_de_la_ville_de_Neuch%C3%A2tel-2%C3%A8me_vue.jpg), [4](https://commons.wikimedia.org/wiki/File:Panorama_photographique_de_la_ville_de_Neuch%C3%A2tel-4%C3%A8me_vue.jpg), [5](https://commons.wikimedia.org/wiki/File:Panorama_photographique_de_la_ville_de_Neuch%C3%A2tel-5%C3%A8me_vue.jpg), [7](https://commons.wikimedia.org/wiki/File:Panorama_photographique_de_la_ville_de_Neuch%C3%A2tel-7%C3%A8me_vue.jpg)) | About 1894 | A boathouse and villas on the Evole slope, then the quay front below the castle. Only the front row is visible from lake level, and those roofs already have register periods. No change made | Same licence |
+
+Not used. The Swiss National Library's EAD-WEHR-16815-B (general view, about 1906) and EAD-WEHR-32142-B (post office and port, 1924) are marked public domain on Wikimedia Commons, while the library's own catalogue entries ([1591108](https://www.helveticarchives.ch/detail.aspx?ID=1591108), [1591158](https://www.helveticarchives.ch/detail.aspx?ID=1591158)) state “Permission required: Reproduktionsbewilligung”. The two statements conflict, so neither file was opened or used. The first and sixth panorama views (45PHO-5.7C and H) and the low series of 29 July 1925 (LBS_MH03-0677 to -0687, east of x = 700 m) were not opened.
+
+### Method
+
+Work on the 3840-pixel-wide copies served by Wikimedia Commons. For each of the three close aerials, fit a simple camera (position, direction, roll and focal length, seven unknowns) to the centres of surveyed landmarks at four fifths of their height: Post Office, Collège Latin, Bellevue, museum, Promenade, Terreaux sud, Collégiale, Parcs school and Église rouge, six to eight per view. Residuals are 17, 16 and 9 pixels RMS for 000148, 000787 and 000786, about 5 m on the ground near the controls and more towards the edges. These fits are estimates for finding a roof in a photograph. They measure nothing.
+
+Project every undated roof with an illustrative timing into each view, with its neighbours' outlines and its own surveyed ridges and hips. Of the 228 such roofs west of x = 700 m, 84 fall inside the three views. Accept a roof as standing only where a building of the same outline and roof form sits at the projected place and the neighbours line up around it. Small annexes, canopies, stairs and anything under trees or in the dense old town stay as they were. The western suburbs, Serrières and the upper slope are outside the sharp views.
+
+### Changes
+
+Pixel positions are the projected roof centres, (column, row) from the upper left of the 3840-pixel copy.
+
+| Survey ID | Centre x, z | Photograph and what is seen | Before → after |
+| --- | --- | --- | --- |
+| 700EBF3C | −510.5, 115.1 | 45PHO-5.7E, about 1894: the brewery with its painted sign stands on this shore plot. 000786 (3639, 1349): a long range on the north side and a gabled group at the east end, as in the survey roof. The site is the brewery's. Which of today's volumes are those of 1894 is unknown, and the chimney and later halls are included | Illustrative 1928–33 → site, 1889–94. The five-year rise is an estimate ending at the approximate date of the view |
+| 60927937 | −419.4, −345.6 | 000148 (3245, 2347) and 000786 (2439, 2199): the curved and straight edge of the Parcs school yard, lined with young trees, follows the survey outline. Today's structure on that line may be later than the wall seen | Illustrative 1927–32 → site, 1914–19. The start is the school's documented year (an inference: the wall bounds its yard), the end is the aerial |
+| ADDAAE15 | 199.0, −399.9 | 000148 (1229, 1477) and 000787 (2769, 1564): a hip-roofed villa alone in its garden, square with one extension like the survey roof. Probably today's building | Illustrative 1934–39 → standing by 1919, shown 1893–98 |
+| AD575981 | 338.6, −651.0 | 000148 (263, 1818) and 000787 (1836, 1818): a house with a gabled main part and a lower wing beside the road, as in the survey. Probably today's building. The weakest of the five: the roof is not resolved | Illustrative 1934–39 → standing by 1919, shown 1893–98 |
+| 56E466BA | 58.1, −244.2 | 000148 (1918, 1398) and 000786 (1376, 1215): a large hip-roofed block at the street corner under the projected roof. Probably today's building | Illustrative → standing by 1919. Still shown from 1849 with the old centre |
+
+The last three use [the period table](../src/history/blocks/periods.ts) as first-period entries: “standing in 1919” is the same bound as the register's “before 1919”. Their place inside 1850–1918 is the usual illustrative spread. The first two are [site transitions](../src/history/blocks/timing.ts).
+
+### Seen and left alone
+
+- A different building on the site in 1919, so today's volume is later: 0CE93FE0 (a hip-roofed villa where the survey has a flat block), 13B7030F and 3A56FE3B (pitched town blocks where the survey has flat roofs), E016EAD1 (a building with a pale tower or gable). The first two already start after 1919. The other two stand in for their predecessors from 1849 and stay illustrative.
+- Site empty in 1919 (garden, yard, field, quay or track side): 16108E6B, 45005C89, 72BBA295, 7DC6C805, A383AF4D, 0ECC4494, 8D365C53, 2B4999F9, C65BC118, F84D1884 and 71E0DA9F. All already start in 1919 or later. A lower bound alone leaves them illustrative.
+- Possible but not accepted: 7D438450 and 460B4119 (one blurred view each), F03B7533, 3B405BC9 and 03D75452 (dense old town, roofs not separable).
+
+### Counts
+
+One record per survey volume, posts omitted, shore as modelled.
+
+| | Illustrative | Period or site | Documented |
+| --- | ---: | ---: | ---: |
+| The 427 without a register date | 289 → 284 | 134 → 139 | 4 |
+| Of those, west of x = 700 m (340) | 228 → 223 | 110 → 115 | 2 |
+| Whole survey (3863) | 310 → 305 | 2760 → 2765 | 793 |
+
+Full height moves by one roof in 1894 (850 → 851), three in 1905 (1159 → 1162) and four in 1919 (1383 → 1387). No register value changes, and the modern view is unchanged.
+
+### What would settle the rest
+
+The full-resolution plates (about 6,100 to 6,600 pixels wide, against 3,840 here) would separate the roofs in the old town. The 1946 federal aerial could give an upper bound to the eleven sites empty in 1919, which would turn each into a 1919–1946 period. Building files would confirm the three probable identifications and split the brewery group. The rights of the two Swiss National Library views need the library's answer before use.
