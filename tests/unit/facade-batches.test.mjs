@@ -114,6 +114,12 @@ test('A still frame sends no index list again while its passes alternate', () =>
  passes[3][1] = [];
  assert.equal(frame(), 2);
  assert.equal(frame(), 0);
+ // The renderer frees a disposed geometry's index and attributes: every
+ // pass's list must be among them, or a phone's short-lived fronts leak.
+ assert.equal(sent.size, 4);
+ mesh.geometry.dispose();
+ const freed = new Set([mesh.geometry.index, ...Object.values(mesh.geometry.attributes)]);
+ for (const list of sent.keys()) assert.ok(freed.has(list));
 });
 
 test('Adding another front does not widen all earlier indices', () => {

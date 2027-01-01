@@ -44,7 +44,9 @@ export function batchFacades(buildings: Object3D, groups: Object3D[]) {
   if (!geometry) continue;
   // The merged order stays as the source of every pass's list.
   const index = geometry.index!.setUsage(DynamicDrawUsage);
-  const lists = new WeakMap<object, BufferAttribute>();
+  const lists = new Map<object, BufferAttribute>();
+  // The renderer frees the list in use and the attributes: hand it every list.
+  geometry.addEventListener('dispose', () => Object.assign(geometry.attributes, [...lists.values()]));
   let start = 0;
   const parts = meshes.map(mesh => {
    const group = mesh.parent!;
