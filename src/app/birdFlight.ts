@@ -112,7 +112,7 @@ export function birdFlight(waypoints: Waypoint[]) {
   });
  const gazes = smooth(
    poses.map(p => p.gaze),
-   0.45
+   0.7
   ),
   leans = smooth(
    poses.map(p => [p.lean]),

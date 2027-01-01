@@ -9,19 +9,11 @@ export const seasons = {
  autumn: {date: '2026-10-23', weather: 'clear', name: 'Automne'},
  winter: {date: '2026-01-15', weather: 'clear', name: 'Hiver'}
 };
-const chateau = [-138, 64, -180],
- // Over the Château towards the old town and the Alps.
- beyond = [-112, 78, -165];
-// Part of the turn around the Château: the compass bearing of the bird from it.
-const around = (d: number, bearing: number, radius: number, height: number, more?: Partial<Waypoint>): Waypoint => {
+const chateau = [-138, 64, -180];
+// A place on the turn around the Château: the compass bearing of the bird from it.
+const around = (bearing: number, radius: number, height: number) => {
  const angle = (bearing * Math.PI) / 180;
- return {
-  d,
-  at: [chateau[0] + radius * Math.sin(angle), height, chateau[2] - radius * Math.cos(angle)],
-  look: chateau,
-  hold: 1,
-  ...more
- };
+ return [chateau[0] + radius * Math.sin(angle), height, chateau[2] - radius * Math.cos(angle)];
 };
 // A view in a given direction: the compass bearing and the degrees upwards.
 const facing = (d: number, at: number[], bearing: number, up: number, more?: Partial<Waypoint>): Waypoint => {
@@ -87,14 +79,15 @@ const waypoints: Waypoint[] = [
  facing(1, [-129.5, 45.5, -151], 321, 9),
  facing(1.2, [-133.5, 51.5, -140.5], 343, 2, {hour: 16.3, fov: 60}),
  facing(1.35, [-138, 59, -126.5], 3, -5, {caption: 'La Collégiale et le Château'}),
- facing(1.45, [-151, 68, -115], 20, -11),
- facing(1.5, [-175, 79, -113], 38, -16, {hour: 16.5, fov: 56}),
- facing(1.5, [-207, 89, -126], 57, -19),
- facing(1.6, [-240, 96, -158], 79, -19, {hour: 16.8, fov: 48}),
- around(1.9, 284, 138, 101, {hour: 16.9, fov: 44}),
- around(1.7, 297, 163, 106, {look: beyond, hour: 17.05, fov: 42}),
+ // From here the horizon stays at one height in the picture.
+ facing(1.45, [-151, 68, -115], 20, -8.5),
+ facing(1.5, [-175, 79, -113], 38, -10.3, {hour: 16.5, fov: 56}),
+ facing(1.5, [-207, 88.5, -126], 57, -10.8, {fov: 53}),
+ facing(1.6, [-240, 95.5, -158], 77, -10.5, {hour: 16.8, fov: 49}),
+ facing(1.9, around(284, 138, 101), 97, -9.6, {hour: 16.9, fov: 45}),
+ facing(1.7, around(297, 163, 105), 113, -9, {hour: 17.05, fov: 42.5}),
  // Slower under the closing card.
- around(1.6, 303, 178, 109, {look: beyond, hour: 17.1})
+ facing(1.6, around(303, 178, 107.5), 121, -8.8, {hour: 17.1, fov: 42})
 ];
 const pace = 0.907;
 export const bird = birdFlight(waypoints.map(w => ({...w, d: w.d * pace})));
