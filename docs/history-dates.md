@@ -135,6 +135,24 @@ One record per survey volume, posts omitted, shore as modelled.
 
 Full height moves by one roof in 1894 (850 → 851), three in 1905 (1159 → 1162) and four in 1919 (1383 → 1387). No register value changes, and the modern view is unchanged.
 
+### Surveyed blocks on lost works at the Maladière
+
+Follow-up of 1 January 2027. The x < 700 m limit is lifted for these five roofs only. The [lost-building note](history-lost.md) places the gasworks, the brickworks and the former school from the two federal orthophotos and the low views of 29 July 1925. Five surveyed roofs stood on those footprints too early. Each now waits for the last modelled year of what stood there. That year is a lower bound. The five-year rise after it is an estimate, and none of these is a construction year.
+
+Checked again here on three of those views and on the 1946 mosaic. ETH-Bibliothek Zürich, Bildarchiv, Walter Mittelholzer, 29 July 1925: [LBS_MH03-0682](https://doi.org/10.3932/ethz-a-000490738), “Neuenburg, Fabrik” (gasworks from the south), [LBS_MH03-0684](https://doi.org/10.3932/ethz-a-000490739), “Neuenburg, Fabrik” (brickworks and harbour from the north-east) and [LBS_MH03-0685](https://doi.org/10.3932/ethz-a-000490741), “Neuenburg, École de Mécanique et d’horlogerie” (school from the south-south-east). Each file page reads “ETH-Bibliothek Zürich, Bildarchiv/Stiftung Luftbild Schweiz / Fotograf: Mittelholzer, Walter / LBS_MH03-… / Public Domain Mark” with its own identifier, and the records date from March 2013. [SWISSIMAGE HIST 1946](history-aerial.md) © swisstopo, two tiles of the federal service (matrix 25, columns 556 and 557, row 565, 1 m pixels), viewed only. LBS_MH03-0679 and -0681 were not opened.
+
+| Survey ID | Centre x, z | What the photographs show there | Before → after |
+| --- | --- | --- | --- |
+| 3DB4A421 | 1309.1, −719.1 | 0682: the eastern gas holder and the southern range at its west edge, a wooded park over the rest. The 1946 tiles show the same: trees, paths and one small house, no block of 126 × 78 m | Illustrative 1924–29 → site, 1967–72, after the end of gas production in October 1967 |
+| DE872D76 | 1200.3, −636.7 | 0682 and 0684: the western holder. The 1946 tiles: the holder as a dark disc of about 25 m, with low ranges south of it and no block of 84 × 54 m | Illustrative 1938–43 → site, 1967–72 |
+| 2BFA7989 | 1430.8, −734.2 | 0684: the long drying sheds and an open yard north of the kiln. The 1946 tiles: the parallel roofs still there | Illustrative 1922–27 → site, 1947–52, after the view of 9 May 1946 |
+| 098EA1CA | 1416.0, −685.9 | 0684: the round kiln with its chimney. The 1946 tiles: a round roof at the same place | Register period 1946–60 kept. Start moved from 1946.3 to 1947, shown 1947–53 |
+| 03C5CF25 | 1382.9, −828.5 | 0685: the four-storey school with its lantern on this plot, its yard to the south. Not legible on the 1946 tiles at 1 m, so this rests on the 1925 view and on the orthophoto reading in the lost-building note | Illustrative 1918–23 → period, 2010–15, between the dismantling of the school in 2010 and the 2023 survey |
+
+The works' last years are modelling cutoffs, not demolition dates: gas production ended in 1967 while INSA dates the final demolition to 1995, and no date was found for the brickworks after May 1946. A dated plan or press report would move these starts. The three starts with no upper bound but the 2023 survey (3DB4A421, DE872D76, 2BFA7989) are site evidence because the predecessor is identified on the footprint. The earlier entry 3330D657, dated the same way, is still marked illustrative: decide one rule for both.
+
+With these, among the 427 roofs without a register date, illustrative timings fall from 284 to 280 and period or site evidence rises from 139 to 143. Across the whole survey they go from 305 to 301 and from 2765 to 2769, with 793 documented. Full height changes from 1467 to 1466 roofs in 1925, 2215 to 2211 in 1946 and 3103 to 3100 in 1970. With these rules the lost-building test no longer needs to skip the five roofs.
+
 ### What would settle the rest
 
-The full-resolution plates (about 6,100 to 6,600 pixels wide, against 3,840 here) would separate the roofs in the old town. The 1946 federal aerial could give an upper bound to the eleven sites empty in 1919, which would turn each into a 1919–1946 period. Building files would confirm the three probable identifications and split the brewery group. The rights of the two Swiss National Library views need the library's answer before use.
+The full-resolution plates (about 6,100 to 6,600 pixels wide, against 3,840 here) would separate the roofs in the old town. The 1946 federal aerial could give an upper bound to the sites empty in 1919, which would turn each into a 1919–1946 period. Its frame in the viewer covers four of the eleven (16108E6B, 45005C89, 72BBA295, A383AF4D), and 27 illustrative roofs west of x = 700 m that now start between 1918 and 1946. Building files would confirm the three probable identifications and split the brewery group. The rights of the two Swiss National Library views need the library's answer before use.

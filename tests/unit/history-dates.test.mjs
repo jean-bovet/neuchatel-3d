@@ -143,8 +143,32 @@ test('dated photographs narrow five undated roofs to site evidence, never to a d
  const unknown = levels.filter((_, i) => dates[i] === 0);
  assert.deepEqual(
   [0, 1, 2].map(level => unknown.filter(l => l === level).length),
-  [284, 139, 4]
+  [280, 143, 4]
  );
+});
+
+test('five surveyed blocks wait for the lost works that dated photographs show on their footprints', () => {
+ const {formed} = coastline(read('geography').water);
+ const levels = [];
+ const actual = timelines(roofs, dates, formed, levels);
+ // Last modelled years of the gasworks, brickworks and school. See docs/history-lost.md.
+ for (const [key, gone, finish] of [
+  ['3DB4A421', 1967, 1972],
+  ['DE872D76', 1967, 1972],
+  ['2BFA7989', 1947, 1952],
+  ['03C5CF25', 2010, 2015]
+ ]) {
+  const i = index(key);
+  assert.equal(dates[i], 0, key);
+  assert.deepEqual([...actual[i].slice(1), levels[i]], [gone, finish, 1], key);
+ }
+ // The register period 1946–60 stays. Only the kiln seen on 9 May 1946 delays the start.
+ const kiln = index('098EA1CA');
+ assert.equal(dates[kiln], 3);
+ const [, start, finish] = actual[kiln];
+ assert.equal(start, 1947);
+ assert.ok(finish > 1952 && finish < 1953 && finish <= 1960);
+ assert.equal(levels[kiln], 1);
 });
 
 test('unnamed survey triangles follow their own site, including the two western roofs', () => {

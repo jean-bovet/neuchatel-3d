@@ -59,6 +59,12 @@ sites.A33A6F6D = [1889, 1905, 1];
 // Dated photographs, site evidence only. Both rises are estimates.
 sites['700EBF3C'] = [1889, 1894, 1]; // Brewery on the Evole shore about 1894, its long range by 1919
 sites['60927937'] = [1914, 1919, 1]; // Yard wall of the Parcs school, after the school and by the 1919 aerials
+// Surveyed blocks on the footprint of lost works that dated photographs still show.
+// Not before the last modelled year of what stood there. Site evidence, and each
+// five-year rise is an estimate. See docs/history-dates.md.
+for (const id of ['3DB4A421', 'DE872D76']) sites[id] = [1967, 1972, 1]; // Gasworks
+sites['2BFA7989'] = [1947, 1952, 1]; // Brickworks sheds
+sites['03C5CF25'] = [2010, 2015, 1]; // Former Maladière school
 
 // Approximate occupied centre and the line of Faubourg de l'Hôpital.
 function settled(x: number, z: number) {
@@ -134,6 +140,11 @@ export function timelines(records: BuildingRecord[], dates: number[], formed: Sa
    level = 1;
    finish = east < 35 || (east < 135 && south > -200) ? 1775 : 1829;
    start = finish - 1;
+  }
+  if (key === '098EA1CA' && start < 1947) {
+   // The brickworks kiln stands here on 9 May 1946. The register period 1946–60 is kept.
+   finish += 1947 - start;
+   start = 1947;
   }
   if (land > 1700 && land >= finish) level = 0;
   start = Math.max(start, land);
