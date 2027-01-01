@@ -130,12 +130,16 @@ const title = option('title', shot?.title ?? (reel ? 'Neuchâtel en 3D' : ''));
 const captions = shot?.captions ?? [{time: 1, text: shot?.label ?? ''}],
  lens = shot?.fov ?? 40;
 // The name shown at a second of the clip and how visible it is. It stays for
-// four seconds, or less when the next name or the closing card needs its place.
+// four seconds or the clip's own `stay`, or less when the next name or the closing card needs its place.
 const caption = second => {
  const i = captions.findLastIndex(c => c.time <= second);
  if (i < 0) return {label: '', name: 0};
  const {time, text} = captions[i],
-  leave = Math.min(time + 4.5, captions[i + 1]?.time ?? Infinity, shot?.card ? seconds - 0.4 : Infinity);
+  leave = Math.min(
+   time + (shot?.stay ?? 4.5),
+   captions[i + 1]?.time ?? Infinity,
+   shot?.card ? seconds - 0.4 : Infinity
+  );
  return {label: text, name: Math.min(1, Math.max(0, Math.min(second - time, leave - second) / 0.6))};
 };
 // The share of the picture a feed covers at the bottom and on the right.
