@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFlow, idm, overlap} from '../../src/moving/roadUsers/flow.ts';
 import {at} from '../../src/moving/roadUsers/path.ts';
-import {crossroads, streets} from './helpers/streets.mjs';
+import {crossroads, streets} from '../helpers/streets.mjs';
 
 const step = 0.05;
 const carHalf = 2.3;

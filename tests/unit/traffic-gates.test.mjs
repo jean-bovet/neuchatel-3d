@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createNetwork} from '../../src/moving/network/index.ts';
 import {concealed, cost, createGates} from '../../src/moving/roadUsers/gates.ts';
-import {streets} from './helpers/streets.mjs';
+import {streets} from '../helpers/streets.mjs';
 
 // A main street across the map from border to border, two blocks to drive
 // round, a side street that stops 100 m in, a tunnel, a driveway and a car

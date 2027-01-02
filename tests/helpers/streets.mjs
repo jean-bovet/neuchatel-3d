@@ -1,4 +1,4 @@
-import {createNetwork} from '../../../src/moving/network/index.ts';
+import {createNetwork} from '../../src/moving/network/index.ts';
 
 // A small street network for tests. Nodes are [x, z, control] in metres.
 // Ways are [kind, node path, options], open to every mode in both directions

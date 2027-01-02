@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createNetwork} from '../../src/moving/network/index.ts';
 import {createJunctions, signalCycle} from '../../src/moving/roadUsers/junctions.ts';
-import {crossroads, streets} from './helpers/streets.mjs';
+import {crossroads, streets} from '../helpers/streets.mjs';
 
 const seconds = Array.from({length: signalCycle * 4}, (_, i) => i / 2);
 

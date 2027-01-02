@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createNetwork, modes, permits} from '../../src/moving/network/index.ts';
-import {streets} from './helpers/streets.mjs';
+import {streets} from '../helpers/streets.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../public/data/traffic-network.json', import.meta.url)));
 const {edges, nodes, route, generate, next} = createNetwork(data);
