@@ -108,6 +108,7 @@ On 2 January 2027 there were 3,039 addressed buildings not done. About 290 of th
 | --- | --- | --- |
 | Landmark triangles drawn at every distance | 7,000, about 14 houses | Stops building at the limit. See below |
 | Geometry on a phone, lake view | 1.6 MB of 224 MB | Measure with each batch |
+| Script for the details up close, fetched once | 47 KB compressed, about 1 KB more for each house | Split it by district when it passes 100 KB |
 | Places in the menu | 451 already | A plain house gets a `target` in its file, not a view of its own |
 
 A lighter distant version of these fronts for computers is ready on a branch. The owner approved its pictures on 2 January 2027; it still has to pass the full tests and land. With it there is room for about 105 houses. Without it the run ends after about 14, whatever credit is left. The coordinator never raises a render limit by itself. File sizes are recorded once, at landing.
@@ -154,5 +155,5 @@ One short report: houses finished, skipped and why, both meters, batches waiting
 - [ ] The picture and camera tools of the trial made general
 - [ ] A lighter distant version of the fronts (pictures approved, not landed)
 - [x] A front without a menu view loads on approach
-- [ ] One batch watched from start to end with both agents
+- [x] One batch watched from start to end with both agents ([#356](https://github.com/jean-bovet/neuchatel-3d/issues/356))
 - [ ] One handover tried in each direction: Claude to Codex and back
