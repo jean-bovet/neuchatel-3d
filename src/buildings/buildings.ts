@@ -139,7 +139,7 @@ export function loadBuildings(
    }
    // Rue du Château 11. The red render continues on the sides without a modelled front.
    if (!roof && building.id.startsWith('ID_38716A44')) {
-    const color = new THREE.Color(0xcc9080);
+    const color = new THREE.Color(0xca8676);
     for (let i = range.firstVertex; i < end; i++) g.getAttribute('color').setXYZ(i, color.r, color.g, color.b);
    }
    // Chemin de la Boine 27. Estimated slate mansard above the garden.
