@@ -1,6 +1,6 @@
 # Rue du Château 11
 
-Issue ISSUE · Search for the address or open `#chateau11`. The front had ordinary generated windows.
+[Issue #347](https://github.com/jean-bovet/neuchatel-3d/issues/347) · Search for the address or open `#chateau11`. The front had ordinary generated windows.
 
 ## Survey and setting
 

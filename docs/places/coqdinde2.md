@@ -1,6 +1,6 @@
 # Rue du Coq-d'Inde 2
 
-Issue ISSUE · Search for the address or open `#coqdinde2`. The south gable had a four-bay front with four green arches, which no photograph supports.
+[Issue #347](https://github.com/jean-bovet/neuchatel-3d/issues/347) · Search for the address or open `#coqdinde2`. The south gable had a four-bay front with four green arches, which no photograph supports.
 
 ## Survey and setting
 
