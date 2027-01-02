@@ -823,6 +823,8 @@ savePhoto(
  () => (historical ? Math.round(years.year) : undefined)
 );
 // The form's picture is the view as it is drawn now.
+for (const key of ['sources', 'buildings'])
+ document.querySelector<HTMLButtonElement>('#open-' + key)!.onclick = () => openHistory(key);
 document.querySelector<HTMLButtonElement>('#feedback')!.onclick = () => {
  // Feedback accepts the original camera link format. Keep the year in
  // the annotated picture, without changing the deployed relay contract.
@@ -1609,7 +1611,9 @@ function animate(now: number) {
    buildingNight.value,
    camera.position,
    running ? dt : 0,
-   !!transition
+   !!transition,
+   dateInput.value || defaultDate,
+   +timeInput.value
   );
  lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
  treesOn.value = layers.vegetation?.visible ? 1 : 0;

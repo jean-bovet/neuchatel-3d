@@ -142,13 +142,24 @@ export function outerHeight(g: Geography, x: number, z: number, rendered: boolea
   f = ((x + z) * step + 1e4) % 1;
  return at(-f / step) * (1 - f) + at((1 - f) / step) * f;
 }
+// Beside a wall of the centre, finer ground replaces the 4 m squares.
+// centreInserts.ts gives it here when it loads, with the places: the worker
+// that builds the distant terrain has no use for it and stays as small.
+type Level = (x: number, z: number) => number;
+let finer: ((x: number, z: number, level: Level) => number | undefined) | undefined;
+export const finerGround = (at: typeof finer) => {
+ finer = at;
+};
 export function sampleHeight(g: Geography, x: number, z: number, rendered = false): number {
  const local = g.hill;
  if (rendered && local && toEdge(local, x, z) >= 0) return sampleGrid(local, x, z);
  const c = g.coreTerrain;
  if (c && toEdge(c, x, z) >= 0) {
-  const blend = Math.min(1, toEdge(c, x, z) / 20);
-  return seam(x, z, sampleGrid(g.terrain, x, z, rendered) * (1 - blend) + sampleGrid(c, x, z, rendered) * blend);
+  const level = (x: number, z: number) => {
+   const blend = Math.min(1, toEdge(c, x, z) / 20);
+   return seam(x, z, sampleGrid(g.terrain, x, z, rendered) * (1 - blend) + sampleGrid(c, x, z, rendered) * blend);
+  };
+  return finer?.(x, z, level) ?? level(x, z);
  }
  if (g.districts) for (const tile of g.districts) if (inside(tile, x, z)) return sampleGrid(tile, x, z);
  return outerHeight(g, x, z, rendered);

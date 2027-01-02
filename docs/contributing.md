@@ -171,6 +171,8 @@ Say why in the commit, in one line that names what grew and what stayed the same
 
 A landmark is one file that draws detail on top of a surveyed building. The viewer and the build register it automatically by name. A separate list controls which generators the build can leave out of startup.
 
+Which buildings are done, partly done or waiting for photographs is recorded in one list, shown as a map. [Buildings](buildings.md) explains how to choose the next one and how to record it.
+
 **Add a landmark**
 
 1. Create `src/places/<id>-place.ts`. The file name gives the id. [`ofs-place.ts`](../src/places/ofs-place.ts) is a short and complete example.

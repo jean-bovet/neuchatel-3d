@@ -153,6 +153,11 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   '© collaboratori di OpenStreetMap'
  ],
  'Sky: Poly Haven': ['Ciel : Poly Haven', 'Himmel: Poly Haven', 'Cielo: Poly Haven'],
+ 'Bus timetable processed by Neuchâtel 3D': [
+  'Horaires de bus traités par Neuchâtel 3D',
+  'Busfahrplan bearbeitet von Neuchâtel 3D',
+  'Orari dei bus elaborati da Neuchâtel 3D'
+ ],
  Guide: ['Guide', 'Stadtführer', 'Guida'],
  'Data credits': ['Crédits', 'Quellen', 'Crediti'],
  'Source code': ['Code source', 'Quellcode', 'Codice sorgente'],
@@ -166,6 +171,8 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  'What’s new': ['Nouveautés', 'Neuigkeiten', 'Novità'],
  Close: ['Fermer', 'Schliessen', 'Chiudi'],
  'Historical sources': ['Sources historiques', 'Historische Quellen', 'Fonti storiche'],
+ 'Building progress': ['Avancement des bâtiments', 'Stand der Gebäude', 'Avanzamento degli edifici'],
+ Sources: ['Sources', 'Quellen', 'Fonti'],
  History: ['Histoire', 'Geschichte', 'Storia'],
  'History options': ['Options historiques', 'Optionen zur Geschichte', 'Opzioni cronologia'],
  Year: ['Année', 'Jahr', 'Anno'],

@@ -9,9 +9,12 @@ type Reading = Pick<DeviceOrientationEvent, 'alpha' | 'beta' | 'gamma' | 'absolu
 };
 const rad = Math.PI / 180;
 
+// Where north lies for the phone's own turn reading, learnt from the compass.
+export type North = {offset?: number};
+
 // Project the back of the phone (-Z) onto east and north. Rotating the
 // screen between portrait and landscape leaves that axis unchanged.
-export function direction(event: Reading): Aim | undefined {
+export function direction(event: Reading, found?: North): Aim | undefined {
  const {alpha, beta, gamma, webkitCompassHeading: compass, webkitCompassAccuracy: error} = event;
  if (beta == null || gamma == null || !Number.isFinite(beta + gamma)) return;
  const b = beta * rad,
@@ -23,7 +26,19 @@ export function direction(event: Reading): Aim | undefined {
  const pitch = Math.max(-75 * rad, Math.min(85 * rad, Math.atan2(-Math.cos(b) * Math.cos(g), horizontal)));
  if (compass != null) {
   if (!Number.isFinite(compass) || compass < 0 || compass > 360 || (error != null && (error < 0 || error > 45))) return;
-  return {heading: compass * rad, pitch};
+  const heading = compass * rad;
+  if (!found || alpha == null || !Number.isFinite(alpha)) return {heading, pitch};
+  // An iPhone's compass swings by about half a turn once the phone tips more
+  // than 45° past upright, so a view of the sky would face the other way.
+  // The phone's own turn reading has no such step but no north: take north
+  // from the compass only while the phone is held upright, and keep it.
+  const own = Math.atan2(east, north) - alpha * rad;
+  if (beta > 20 && beta < 110 && Math.abs(gamma) < 45) {
+   const offset = heading - own;
+   if (found.offset === undefined) found.offset = offset;
+   else found.offset += Math.atan2(Math.sin(offset - found.offset), Math.cos(offset - found.offset)) * 0.03;
+  }
+  return {heading: found.offset === undefined ? heading : own + found.offset, pitch};
  }
  if (event.absolute && alpha != null && Number.isFinite(alpha))
   return {heading: Math.atan2(east, north) - alpha * rad, pitch};

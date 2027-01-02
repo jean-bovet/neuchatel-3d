@@ -3,7 +3,7 @@ import {preview} from 'vite';
 import {spawn} from 'node:child_process';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
-import {short, shots} from './film-shots.mjs';
+import {landscape, short, shots} from './film-shots.mjs';
 
 // Record a fixed flight from the lake to the Château as an MP4, or one frame
 // of it as a still. Run `npm run build` first. Frames are drawn one by one on
@@ -41,7 +41,8 @@ import {short, shots} from './film-shots.mjs';
 // --film bird-spring records one season of the film in film-shots.mjs as its
 // own clip. Several can be recorded at once: each takes a free port, or the
 // one given with --port, and stops if that one is busy.
-// join-film.mjs then dissolves the clips into one video.
+// join-film.mjs then dissolves the clips into one video. --film lake records
+// a shot of the earlier film of seven shots in the same file.
 //
 // Video needs ffmpeg on the PATH (or its path in FFMPEG). Write videos outside
 // the project: they are large and do not belong in the repository.
@@ -63,7 +64,7 @@ if (!out && !still && !sheet && !watch) {
 const [width, height] = option('size', reel ? '1080x1920' : watch ? '1280x720' : '1920x1080')
  .split('x')
  .map(Number);
-const film = [...shots, ...short];
+const film = [...shots, ...short, ...landscape];
 const shot = option('film') && film.find(s => s.id === option('film'));
 if (option('film') && !shot) {
  console.error('Choose a shot: ' + film.map(s => s.id).join(', '));
@@ -502,7 +503,7 @@ try {
    });
    // Hold the last view under the closing card.
    const total = Math.round(seconds * fps),
-    hold = shot && !shot.card ? 0 : Math.round((reel ? 3 : shot ? 4 : 3.5) * fps),
+    hold = shot && !shot.card ? 0 : Math.round((reel ? 3 : shot ? (shot.hold ?? 4) : 3.5) * fps),
     fade = Math.round(0.9 * fps);
    await capture(along(0), {settle: 6});
    await advance(headStart);

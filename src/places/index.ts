@@ -1,5 +1,8 @@
 import type {Geography} from '../data/geography';
 import {gradeUnderpasses} from '../roads/rail';
+// The finer ground beside the walls of the centre answers sampleHeight once
+// this is loaded: every build of the centre ground starts with gradePlaces.
+import '../ground/centreInserts';
 import {Box3, Group, InstancedMesh, Mesh, type Object3D, type PerspectiveCamera} from 'three';
 import {Kit, limestonePlaces, type Place, type PlaceFinishes} from './shared/kit';
 import {gradeStreets} from './bellevaux';

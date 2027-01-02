@@ -9,6 +9,7 @@ Keep these up to date. They describe how things work now.
 - [Adding to the city](contributing.md): what you can add, which files to touch and what to measure
 - [Development notes](development.md): running, building, testing, formatting and recording a video
 - [Reviewing the streets](street-review.md): how to check a street against the survey
+- [Buildings](buildings.md): which buildings have their real front, and how to choose and record the next one
 - [Coordinating parallel work](orchestration.md): running several agent sessions at once
 - [What is measured](sources.md): the measurements and sources behind the city
 
@@ -18,10 +19,11 @@ Keep these up to date. They describe how things work now.
 
 ## Working notes
 
-[`notes/`](notes) holds logs of experiments and work in progress. Except for the street checklist, they record what was true on their date and are not updated, so commands and file names in them may be out of date.
+[`notes/`](notes) holds logs of experiments and work in progress. Except for the street checklist and the building list, they record what was true on their date and are not updated, so commands and file names in them may be out of date.
 
 - [Street checklist](notes/street-checklist.md): the state of every street, updated with each street review
 - [Combined phone experiments](notes/phone-integration.md), [phone detail workers](notes/phone-detail.md) and [phone skies](notes/phone-skies.md): optional builds, off by default
 - [Harbour detail on pause](notes/harbour-settling.md): an optional build, off by default
 - [Repeat journeys](notes/landmark-journey.md): the navigation benchmark and its baseline
+- [Landmark performance report](notes/landmark-report.md): what a batch of landmarks costs, and what could make them cheaper
 - [First view and sky memory](notes/startup-60.md) and [terrain startup](notes/terrain-startup.md): startup measurements

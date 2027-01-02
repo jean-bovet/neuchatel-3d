@@ -2,6 +2,14 @@
 
 Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
 
+### Live traffic
+
+The [street network](traffic-network.md) uses OpenStreetMap directions and permissions.
+[Cars and bicycles](road-users.md) represent illustrative traffic near the camera.
+[Bus services](transn.md) use the Swiss timetable and mapped roads. The timetable
+provides stops and times. Street paths, vehicle counts, lane positions, signal
+phases and stops between rounded times are estimates.
+
 ### Playgrounds
 
 The [Jardin anglais and Boine layouts](notes/playgrounds.md) use the existing SWISSIMAGE aerial and swissALTI3D terrain (© swisstopo), with equipment estimated from the author's photographs. The note records the image transform, placement adjustments and limits.
@@ -778,8 +786,9 @@ The regular passenger animation runs on a separate line.
 The western cutting follows OpenStreetMap [33900010](https://www.openstreetmap.org/way/33900010)
 and the first 29.6 m of [33900009](https://www.openstreetmap.org/way/33900009)
 from LV95 2564165.55, 1206528.13 to the city edge at easting 2564190.
-The [cantonal inventory, table 13](https://www.ne.ch/autorites/DDTE/SPCH/Documents/231116_Rapport_PotentielThermique.pdf#page=34)
-lists a 160 m BLS tunnel. Its east portal is outside the model.
+The cantonal inventory, table 13 (roads office report on the thermal potential of tunnels, November 2023, p. 34)
+lists a 160 m BLS tunnel. The canton has removed the file and the only
+[archived copy](https://web.archive.org/web/20241213211807/https://www.ne.ch/autorites/DDTE/SPCH/Documents/231116_Rapport_PotentielThermique.pdf) is cut short. Its east portal is outside the model.
 
 The swisstopo [height service](https://api3.geo.admin.ch/rest/services/height?easting=2564154.25&northing=1206519.57)
 on 27 December 2026 gave 447.7, 446.9 and 446.8 m LN02 on the approach
@@ -1322,6 +1331,7 @@ Each note records the measurements, interpretations and references for one place
 - [Grand-Rue 2](places/grandrue2.md). The surveyed street walls and roof carry a shop, shuttered windows and four dormers estimated from the author's photographs and SWISSIMAGE.
 - [Rue du Château 7 and 9](places/chateau7.md). The surveyed walls and roofs remain in place. The author's photographs inform the two street fronts, with the partly hidden left bay of 9 estimated from its neighbour.
 - [Rue du Musée 1, the former Grand Hôtel Bellevue](places/bellevue.md). swissBUILDINGS3D keeps its corners, ground and wall top. Storeys, bays and the glazed top floor are read off the author's photographs of two sides; the other two repeat them.
+- [Rue des Sablons 35](places/sablons35.md). The surveyed shell of numbers 35 to 39 carries curved balconies, glazed bays and a ground floor of shops estimated from the author's photographs. The ends and most of the back are estimates.
 - [Rue Jehanne-de-Hochberg 19](places/hochberg19.md). Three shuttered bays and a row of dormers on the west end, estimated from the author's own ground photographs (private).
 - [Chemin de la Boine 27](places/boine27.md). Garden elevation and mansard details estimated from the author's own ground photographs (private).
 - [Rue des Sablons 30 and 32](places/sablons30.md). Twin entrances and shuttered fronts beneath a shared ridge, including the east end of no. 32.
@@ -3230,6 +3240,70 @@ stroke of the BUS letters, and the dropped kerbs at the crossings, which are
 not drawn. The author's own photographs
 confirm dark asphalt and yellow bars but show no kerb detail.
 
+### Finer ground beside the walls of the centre, 1 January 2027
+
+Where a street of the centre runs beside a retaining wall, the 4 m ground
+spreads the wall into a bank. `src/ground/centreInserts.ts` replaces the 4 m
+squares along such a wall by triangles cut along the wall (#258). Each insert
+is one row of a table: the axis of the street, the level of the street along
+it, the distance of the foot of the wall from the axis, and how far the upper
+level is kept behind the wall. The ground is level from the street to the
+foot of the wall, steps up over 10 cm, and returns to the 4 m ground around
+it. A stone face in the shared kerb batch stands in front of the step.
+`sampleHeight` and the camera ground give the same heights, and the central
+painted sheet takes the same points.
+
+The shape bends only along six lines that follow the street: both edges of
+the strip where the street comes level, the foot and the top of the wall, the
+end of the level kept behind it and the line where the ground is back. Each
+triangle of the 4 m ground is cut along these lines and along cross lines at
+most 4 m apart, and nothing finer is drawn: 932 points and 1,694 triangles
+for both places, 69,548 bytes of geometry on a phone (about 48,000 for the
+ramp and 21,000 for Rue du Roc, by their share of the points). A first version
+drew even 0.5 m squares: 6,899 points and 632,656 bytes, too much for the
+phone's budget, with the wall lines moved onto a lattice that did not follow
+them. The views of both are the same within 0.07% of their pixels. Away from
+the six lines the triangles are those of the 4 m ground, which `sampleHeight`
+smooths between its points: the two differ by up to 0.33 m on the steepest
+squares, as everywhere else on the 4 m ground. In the northern tiles of the
+centre, whose indices are 16-bit, an insert is a small tile of its own (two
+or three more draw calls in views of Rue du Roc) so that the tile around it
+keeps them (120 kB).
+
+Both remedies were compared on the Quai du Port ramp. A drawn wall alone
+had been tried on 30 December 2026 and rejected: the 4 m ground still leaned
+under the lane. Finer ground alone gives a level lane but a jagged wall.
+Together they cost 646 points for 71 squares of ground on the ramp, counted
+twice with the copy for the painted sheet, and no draw call there.
+
+Quai du Port, the ramp (OSM 37299405, © OpenStreetMap contributors, ODbL):
+[swissALTI3D, 2021, 0.5 m](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1204/swissalti3d_2021_2561-1204_0.5_2056_5728.tif)
+© swisstopo, sampled bilinearly in LV95 with 429 m subtracted from LN02
+heights, on sections every 2 m across the mapped axis. The lane is level
+across 4 to 4.5 m. The promenade wall stands 3.1 m inland of the axis (2.65
+to 3.5 m on single sections) from the top of the ramp to the bend, and goes
+on along the lower quay. The promenade behind it is at 4.67 to 4.78 m; the
+insert keeps the level of the 4 m ground 8.1 m from the axis (4.7 to 4.8 m).
+A second wall, 2.6 to 3.3 m on the lake side, drops to the lower quay at
+1.80 to 1.86 m; it is not drawn, and the ground on that side is unchanged.
+
+Estimates, not measured: the 30 cm thickness and the 10 cm coping of the
+stone face, and its plain finish. The lane keeps the straight fall of the
+road drawn on it (4.65 m to 1.85 m), up to 0.34 m above the survey near
+(322, −51). The author's own photographs show a metal railing on the wall,
+which is not drawn, and no detail of its face.
+
+Rue du Roc (OSM 151411831, between its fifth and sixth points), same tile
+series ([2561-1205](https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2021_2561-1205/swissalti3d_2021_2561-1205_0.5_2056_5728.tif)),
+sections every 2 m: on the uphill side a wall 3.1 to 5.2 m high holds a
+level terrace at 76.7 to 76.95 m. Its foot is 5.15 m from the axis at the
+lower end and 3.65 to 3.95 m over the upper 12 m, read to about 0.5 m. The
+street keeps its surveyed level (70.8 to 73.9 m on the axis) as far as the
+wall, and the wall ends after 21.5 m, where the survey shows it turning
+away. The note of 31 December gave 2.0 to 2.6 m for the height: that was
+the rise over the first metre. No photograph of the author covers it; the
+face, its height and both ends remain to be confirmed on site (#213).
+
 ### Bercles and the streets above the old town
 
 Heights along Rue and Escalier des Bercles, Râteau, Neubourg and Fausses-Brayes
@@ -3426,7 +3500,8 @@ show curved roof edges in plan, a longer northern return at the west
 end and the landscaped path crossing both eastern lanes.
 [Infra Tunnel's plans](https://www.infratunnel.ch/wp-content/uploads/2024/11/FR-Fiche_de_ref.Portails-tunnel-de-Serrieres.pdf)
 show the covered cuts. The
-[cantonal booklet](https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf)
+[cantonal booklet](https://web.archive.org/web/20241227215316/https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf)
+(archived copy, the canton has removed the file)
 describes a high point between two low approaches. The model estimates
 430.15 m LN02 at the west lip from the 430.1 m south approach samples
 and 431.43 m at the shared east lip. The 31 December 2026
@@ -3451,7 +3526,8 @@ and [towards daylight](https://cdn.unitycms.io/images/9BZ35x9EqL69-L0X-RCsOi.jpg
 
 The [Quai Jeanrenaud](https://www.openstreetmap.org/way/317253539)
 is the separate 102 m RC5 covered cut in the
-[canton's account, p. 18](https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf#page=20).
+[canton's account, p. 18](https://web.archive.org/web/20241227215316/https://www.ne.ch/autorites/DDTE/SPCH/routes/projets/Documents/A5_TunnelSerrieres/TUS_Plaquette_140305_Vo_150.pdf#page=20)
+(archived copy).
 [SWISSIMAGE © swisstopo](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=ch.swisstopo.swissimage&STYLES=&CRS=EPSG:2056&BBOX=2559200,1203460,2559400,1203540&WIDTH=1400&HEIGHT=560&FORMAT=image/jpeg)
 shows both skew ends in plan. Exposed approach heights are
 [436.5 m west](https://api3.geo.admin.ch/rest/services/height?easting=2559245&northing=1203497)
