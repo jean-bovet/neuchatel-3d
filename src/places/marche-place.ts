@@ -11,19 +11,6 @@ function marche(k: Kit) {
  terraceFront(k, [-22.61, -18.49], [-32.52, 3.24], 20.07, 0xe8cba8, sage);
  terraceFront(k, [-2.4, 1.55], [0.59, -7.94], 15.27, 0xf2debe, claret);
  terraceFront(k, [1.88, -12.04], [4.08, -19.16], 15.44, 0xd4b38e, sage);
- // The gable over Rue du Coq-d'Inde rises above the wall ends.
- front(k, [-17.31, -36.46], [-30.1, -41.6], L => {
-  const y = k.height(-21, -38);
-  k.box([L / 2, (y + 18.3) / 2, 0.06], [L, 18.9 - y, 0.18], 0xd8ac89);
-  for (const h of [y + 3.8, 17.84]) k.box([L / 2, h, 0.145], [L, 0.24, 0.38], stone);
-  for (let i = 0; i < 4; i++) {
-   const x = (L * (i + 0.5)) / 4;
-   k.arch(x, y + 0.08, 0.24, 2.44, 3.27);
-   k.box([x, y + 1.46, 0.32], [0.085, 2.69, 0.1], oak);
-   for (const h of [11.54, 15.24]) sash(k, x, h, 0.14, 1.28, 2.04, sage);
-  }
-  sash(k, L / 2, 19.09, 0.1, 1.28, 1.26);
- });
  for (const [a, b, c, d] of [
   [-27, 4, -16, -20],
   [-16, -20, -7, -62],
