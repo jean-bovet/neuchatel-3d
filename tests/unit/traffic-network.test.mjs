@@ -211,6 +211,11 @@ test('the cheaper of two ways is taken', () => {
  // 100 m of side street now count for more than 300 m of the main one.
  const dear = e => e.length * (e.kind === 'primary' ? 1 : 5);
  assert.deepEqual(through(network.between('car', from, to, dear)), [1, 2, 3, 4, 6]);
+ // A limit on what the way may count for: 400 m plainly, 1800 m that way.
+ assert.deepEqual(through(network.between('car', from, to, undefined, 400)), [1, 4, 6]);
+ assert.equal(network.between('car', from, to, undefined, 399), undefined);
+ assert.deepEqual(through(network.between('car', from, to, dear, 1800)), [1, 2, 3, 4, 6]);
+ assert.equal(network.between('car', from, to, dear, 1799), undefined);
 });
 
 test('a driveway is tied to both directions of its street, at its place along each', () => {

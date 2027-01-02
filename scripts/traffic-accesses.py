@@ -12,6 +12,8 @@ from pyproj import Transformer
 from shapely.geometry import Point, Polygon
 
 DRIVE, PARKING, GARAGE = 0, 1, 2
+# Who may use an access, and which way: out onto the street, in from it.
+CARS, BICYCLES, OUT, IN = 1, 2, 4, 8
 # A stub is the first metres of the mapped access, from the street inwards.
 LONGEST, SHORTEST = 1200, 400
 
@@ -58,6 +60,13 @@ def stub(points):
     return out, length
 
 
+def allowed(tags):
+    """The vehicles a way is open to. Private is open: to those who live there."""
+    def open_to(*keys):
+        return next((tags[k] for k in keys if k in tags), 'yes') != 'no'
+    return CARS * open_to('motorcar', 'motor_vehicle', 'vehicle') | BICYCLES * open_to('bicycle', 'vehicle')
+
+
 def compile_accesses(graph, data):
     if data.get('remark'):
         raise ValueError(data['remark'])
@@ -93,9 +102,12 @@ def compile_accesses(graph, data):
 
     rows, skipped, shares = [], Counter(), Counter()
     for key, nodes, tags in accesses:
-        if tags.get('access') == 'no' or len(nodes) < 2:
-            skipped['closed or too short'] += 1
+        users = allowed(tags)
+        if tags.get('access') == 'no' or not users or len(nodes) < 2:
+            skipped['closed'] += 1
             continue
+        # A one-way access is driven in the order of its points, or against it.
+        oneway = {'yes': 1, '-1': -1}.get(tags.get('oneway'), 0)
         lot = next((p for p in parkings if any(p[1].covers(Point(coords[n])) for n in nodes)), None)
         if any(n in entrances for n in nodes) or tags.get('tunnel') in ('yes', 'building_passage'):
             kind, weight = GARAGE, 30
@@ -106,7 +118,7 @@ def compile_accesses(graph, data):
             kind, weight = PARKING, 8
         else:
             kind, weight = DRIVE, 1
-        found = False
+        found = short = False
         for i, n in enumerate(nodes):
             # The node must lie on a street section that the graph kept.
             way = next((w for w in on_street.get(n, ()) if any(off_line(coords[n], s) < 50 for s in streets[w])), None)
@@ -116,17 +128,20 @@ def compile_accesses(graph, data):
             inward = max((before, after), key=len)
             shape, length = stub([coords[m] for m in inward])
             if length < SHORTEST:
-                skipped['shorter than 4 m'] += 1
+                short = True
                 continue
             found = True
             share = (kind, lot[0] if lot else key)
             shares[share] += 1
-            rows.append((share, [way, kind, min(200, weight), *shape]))
+            # Inwards follows the order of the points, or goes against it.
+            along = oneway * (1 if inward is after else -1)
+            rows.append((share, [way, kind, min(200, weight), users | (IN if along > 0 else OUT if along < 0 else IN | OUT), *shape]))
         if not found:
-            skipped['not on a kept street'] += 1
+            # Each access skipped counts once.
+            skipped['shorter than 4 m' if short else 'not on a kept street'] += 1
     # A car park reached by several aisles counts once in all.
-    result = sorted([way, kind, max(1, round(weight / shares[share])), *shape]
-                    for share, (way, kind, weight, *shape) in rows)
+    result = sorted([way, kind, max(1, round(weight / shares[share])), *rest]
+                    for share, (way, kind, weight, *rest) in rows)
     print(len(result), 'accesses', dict(Counter(('drive', 'parking', 'garage')[r[1]] for r in result)),
           'skipped', dict(skipped), 'base', data.get('osm3s', {}).get('timestamp_osm_base'))
     return result

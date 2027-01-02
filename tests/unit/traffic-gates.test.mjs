@@ -17,7 +17,7 @@ import {streets} from './helpers/streets.mjs';
 //  0 ---- 10 ----- 1 ------ 2 ------ 3
 //                  |        :
 //                  4        5 (tunnel)
-const town = () =>
+const town = (more = []) =>
  streets(
   [
    [-500, 0],
@@ -57,7 +57,8 @@ const town = () =>
      [0, 50],
      [9, 50]
     ]
-   ]
+   ],
+   ...more
   ]
  );
 const places = (list, kind) =>
@@ -201,21 +202,108 @@ test('every gate of the city can be driven from and to, and none is in plain sig
    assert.equal(concealed(gate.edge), gate.kind === 'tunnel');
   }
   for (const gate of sources) assert.ok(leaving.has(gate.edge));
-  // A sample of trips from a gate to a gate: each finds its way.
+  // From every gate to another, and to every gate from another: each
+  // trip finds its way, without exception.
   const price = cost(mode);
-  let found = 0,
-   tried = 0;
-  for (let i = 0; i < sources.length; i += 17) {
-   const from = sources[i];
+  let tried = 0;
+  for (let i = 0; i < Math.max(sources.length, sinks.length); i++) {
+   const from = sources[i % sources.length];
    const to = sinks[(i * 7 + 3) % sinks.length];
    if (from.edge === to.edge) continue;
    tried++;
    const trip = network.between(mode, from.edge, to.edge, price);
-   if (!trip) continue;
-   found++;
+   const name = mode + ' from ' + from.kind + ' on ' + from.edge.id + ' to ' + to.kind + ' on ' + to.edge.id;
+   assert.ok(trip, 'no way for a ' + name);
    assert.equal(trip.steps[0], from.edge);
    assert.equal(trip.steps.at(-1), to.edge);
   }
-  assert.ok(tried > 15 && found >= tried - 1, mode + ': ' + found + ' of ' + tried + ' trips found');
+  assert.ok(tried > 600, tried + ' trips tried');
  }
+});
+
+test('a one-way aisle is a way in or a way out, and an access closed to cars is none for them', () => {
+ // Use: 1 cars, 2 bicycles, 4 the way out, 8 the way in.
+ const aisle = (x, use) => [
+  1,
+  'drive',
+  1,
+  [
+   [x, 0],
+   [x, 8]
+  ],
+  use
+ ];
+ // On the main street west of the crossing, between the two blocks.
+ const {network} = town([aisle(-160, 3 | 4), aisle(-120, 3 | 8), aisle(-80, 2 | 4 | 8), aisle(-40, 1 | 4 | 8)]);
+ assert.deepEqual(
+  network.accesses.slice(2).map(a => [a.mask, a.out, a.in]),
+  [
+   [3, true, false],
+   [3, false, true],
+   [2, true, true],
+   [1, true, true]
+  ]
+ );
+ const gates = createGates(network);
+ const at = list => [...new Set(list.filter(g => g.kind === 'drive' && g.lead[0].x < 0).map(g => g.lead[0].x))];
+ assert.deepEqual(at(gates.car.sources), [-160, -40]);
+ assert.deepEqual(at(gates.car.sinks), [-120, -40]);
+ assert.deepEqual(at(gates.bicycle.sources), [-160, -80]);
+ assert.deepEqual(at(gates.bicycle.sinks), [-120, -80]);
+});
+
+test('a turn allowed only to those who come from one street is not counted on', () => {
+ // One-way streets lead east to a block one can drive round. East of
+ // node 1 the street goes on only for those who turned in from the north:
+ // the rule is [from way, node, to way, modes, only, way before].
+ const oneway = (id, from, to) => [id, 'residential', 7, 1, 0, 0, 0, 0, 0, 0, 0, '', '', 0, [[from, to, 7]]];
+ const data = {
+  nodes: [
+   [-20000, 0, ''],
+   [0, 0, ''],
+   [20000, 0, ''],
+   [-10000, -10000, ''],
+   [-10000, 0, ''],
+   [30000, -10000, ''],
+   [30000, 10000, '']
+  ],
+  ways: [
+   oneway(1, 0, 4),
+   oneway(2, 4, 1),
+   oneway(3, 1, 2),
+   oneway(4, 3, 4),
+   [
+    5,
+    'residential',
+    7,
+    1,
+    0,
+    0,
+    7,
+    1,
+    0,
+    0,
+    0,
+    '',
+    '',
+    0,
+    [
+     [2, 5, 7],
+     [5, 6, 7],
+     [6, 2, 7]
+    ]
+   ]
+  ],
+  turns: [[2, 1, 3, 7, 0, 1]]
+ };
+ const network = createNetwork(data);
+ const edge = (from, to) => network.edges.find(e => e.from === from && e.to === to);
+ // The rule forbids the turn after way 1, and a search knows it.
+ assert.ok(network.between('car', edge(3, 4), edge(1, 2)));
+ assert.equal(network.between('car', edge(0, 4), edge(1, 2)), undefined);
+ // From way 2 one cannot say which it will be: no trip is started there
+ // on the promise of the street beyond, nor from the street before.
+ const {leaving} = createGates(network).car;
+ assert.ok(leaving.has(edge(1, 2)));
+ assert.ok(!leaving.has(edge(4, 1)) && !leaving.has(edge(0, 4)) && !leaving.has(edge(3, 4)));
 });

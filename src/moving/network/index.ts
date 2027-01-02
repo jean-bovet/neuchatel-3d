@@ -22,9 +22,11 @@ type Way = [
 ];
 type Turn = [fromWay: number, via: number, toWay: number, mask: number, only: number, priorWay: number];
 // A driveway, parking aisle or garage entrance: the street it joins, its
-// kind and weight, the point on the street in centimetres and the deltas of
-// the first metres of its path, from the street inwards.
-type AccessData = [way: number, kind: number, weight: number, x: number, z: number, ...offsets: number[]];
+// kind and weight, who may use it and which way, the point on the street in
+// centimetres and the deltas of the first metres of its path, from the
+// street inwards. `use` adds up the modes, 4 for the way out and 8 for the
+// way in.
+type AccessData = [way: number, kind: number, weight: number, use: number, x: number, z: number, ...offsets: number[]];
 export interface NetworkData {
  nodes: [number, number, Control][];
  ways: Way[];
@@ -35,6 +37,11 @@ const accessKinds = ['drive', 'parking', 'garage'] as const;
 export interface Access {
  kind: (typeof accessKinds)[number];
  weight: number;
+ // The modes it is open to, as in an edge, and whether it is driven out
+ // onto the street and in from it: a one-way aisle is only one of them.
+ mask: number;
+ out: boolean;
+ in: boolean;
  // The path from the street inwards, in metres. The first point is on the street.
  points: Point[];
  // Each direction of the street at that point, and how far along it.
@@ -68,7 +75,7 @@ export interface Junction extends Point {
  turns: Turn[];
 }
 
-export function permits(edge: Edge, mode: Mode) {
+export function permits(edge: {mask: number}, mode: Mode) {
  return Boolean(edge.mask & modes[mode]);
 }
 
@@ -177,7 +184,7 @@ export function createNetwork(data: NetworkData) {
   else byWay.set(edge.way, [edge]);
  }
  const accesses: Access[] = [];
- for (const [way, kind, weight, x, z, ...offsets] of data.accesses ?? []) {
+ for (const [way, kind, weight, use, x, z, ...offsets] of data.accesses ?? []) {
   const points = [{x: x / 100, z: z / 100}];
   for (let i = 0, u = x, v = z; i < offsets.length; i += 2) {
    u += offsets[i];
@@ -188,7 +195,17 @@ export function createNetwork(data: NetworkData) {
   const found = (byWay.get(way) ?? []).map(edge => ({edge, ...along(edge, points[0])}));
   const nearest = Math.min(...found.map(f => f.off));
   const sides = found.filter(f => f.off < nearest + 0.01).map(({edge, distance}) => ({edge, distance}));
-  if (nearest < 1) accesses.push({kind: accessKinds[kind], weight, points, sides});
+  if (nearest < 1) {
+   accesses.push({
+    kind: accessKinds[kind],
+    weight,
+    mask: use & 3,
+    out: Boolean(use & 4),
+    in: Boolean(use & 8),
+    points,
+    sides
+   });
+  }
  }
 
  function next(mode: Mode, edge: Edge, previous?: Edge) {
@@ -208,8 +225,16 @@ export function createNetwork(data: NetworkData) {
  // The single via-way restriction also needs the preceding arrival.
  // `cost` is what an edge counts for after the one before it, in metres.
  // It must be at least the length of the edge, so that the straight
- // distance left never overestimates.
- function search(mode: Mode, starts: Edge[], arrived: (edge: Edge) => boolean, target: Point, cost?: Cost) {
+ // distance left never overestimates. No way that counts for more than
+ // `limit` is looked at, so a search for a short trip stays short.
+ function search(
+  mode: Mode,
+  starts: Edge[],
+  arrived: (edge: Edge) => boolean,
+  target: Point,
+  cost?: Cost,
+  limit = Infinity
+ ) {
   const queue: Visit[] = [];
   const best = new Map<number, Visit>();
   function key(edge: Edge, previous?: Visit) {
@@ -220,6 +245,7 @@ export function createNetwork(data: NetworkData) {
    const id = key(edge, previous);
    if (travelled >= (best.get(id)?.travelled ?? Infinity)) return;
    const estimate = arrived(edge) ? travelled : travelled + distance(nodes[edge.to], target);
+   if (estimate > limit) return;
    const visit = {edge, previous, travelled, estimate};
    best.set(id, visit);
    let lo = 0,
@@ -248,8 +274,9 @@ export function createNetwork(data: NetworkData) {
   return search(mode, nodes[from].outgoing, edge => edge.to === to, nodes[to]);
  }
  // From one directed edge to another, both included and each driven once.
- function between(mode: Mode, start: Edge, goal: Edge, cost?: Cost) {
-  return search(mode, [start], edge => edge === goal, nodes[goal.from], cost);
+ // With a `limit`, only when the whole way counts for no more than that.
+ function between(mode: Mode, start: Edge, goal: Edge, cost?: Cost, limit?: number) {
+  return search(mode, [start], edge => edge === goal, nodes[goal.from], cost, limit);
  }
 
  // Build ambient trips without a destination. A dead end terminates the trip.

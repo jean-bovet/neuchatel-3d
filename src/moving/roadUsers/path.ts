@@ -37,7 +37,19 @@ export function speed(edge: Edge, mode: Fleet) {
  return /^(service|living_street)$/.test(edge.kind) ? 4 : 7.5;
 }
 
-type Knot = Point & {edge: Edge; junction?: number; distance: number};
+// What a point of a path can be: the node of a junction, or the place where
+// the trip joins its first street or leaves its last, with the metres
+// along that street.
+interface Known {
+ junction?: number;
+ gate?: 'joins' | 'leaves';
+ along?: number;
+ // Whether the trip turns left there, across the other direction.
+ left?: boolean;
+}
+type Knot = Point & Known & {edge: Edge; distance: number};
+// Metres under which two points are one place.
+const same = 0.001;
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 function mix(a: Point, b: Point, t: number) {
  return {x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t};
@@ -147,39 +159,68 @@ export function pathFor(
   leaves = ends.to && cut(lastBase, lastPoints, ends.to.distance);
  const off = (points: Point[] | undefined, edge: Edge): Knot[] =>
   (points ?? []).slice(1).map(({x, z}) => ({x, z, edge, distance: 0}));
+ // A trip that begins or ends exactly at a knot keeps that knot, with its
+ // junction and the edge after it: two knots in one place would lose both.
  if (leaves) {
+  const gate = {gate: 'leaves', along: ends.to!.distance} as const;
   raw.length = leaves.index + 1;
-  raw.push({...leaves.point, edge: last, distance: 0}, ...off(ends.to!.lead, last));
+  const knot = raw[leaves.index];
+  if (gap(knot, leaves.point) < same) Object.assign(knot, gate);
+  else raw.push({...leaves.point, edge: last, distance: 0, ...gate});
+  raw.push(...off(ends.to!.lead, last));
  }
  if (joins) {
-  raw.splice(0, joins.index + 1, ...off(ends.from!.lead, first).reverse(), {...joins.point, edge: first, distance: 0});
+  const gate = {gate: 'joins', along: ends.from!.distance} as const;
+  const lead = off(ends.from!.lead, first).reverse(),
+   knot = raw[joins.index + 1];
+  if (knot?.junction !== undefined && gap(knot, joins.point) < same) {
+   raw.splice(0, joins.index + 1, ...lead);
+   Object.assign(knot, gate);
+  } else raw.splice(0, joins.index + 1, ...lead, {...joins.point, edge: first, distance: 0, ...gate});
  }
  const line: Knot[] = [raw[0]];
- function append(point: Point, edge: Edge, junction?: number) {
+ function append(point: Point, edge: Edge, known?: Known) {
   const last = line[line.length - 1],
    length = gap(last, point);
-  if (length < 0.001) return;
-  line.push({x: point.x, z: point.z, edge, junction, distance: last.distance + length});
+  // The same place twice: what is known of it stays with the first.
+  const knot = length < same ? last : {x: point.x, z: point.z, edge, distance: last.distance + length};
+  if (known?.junction !== undefined) knot.junction = known.junction;
+  if (known?.gate) Object.assign(knot, {gate: known.gate, along: known.along, left: known.left});
+  if (knot !== last) line.push(knot);
  }
  for (let i = 1; i < raw.length - 1; i++) {
   const a = raw[i - 1],
    b = raw[i],
    c = raw[i + 1];
   const r = Math.min(mode === 'car' ? 5.5 : 2.5, gap(a, b) * 0.44, gap(b, c) * 0.44);
+  // East and south are positive: a turn to the right has a positive product.
+  const left = b.gate ? (b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x) < 0 : undefined;
   if (r < 0.1) {
-   append(b, b.edge, b.junction);
+   append(b, b.edge, {...b, left});
    continue;
   }
   const u = mix(b, a, r / gap(a, b)),
    v = mix(b, c, r / gap(b, c));
   append(u, a.edge);
   for (let j = 1; j <= 6; j++) {
-   const t = j / 6;
-   append(mix(mix(u, b, t), mix(b, v, t), t), j < 3 ? a.edge : b.edge, j === 3 ? b.junction : undefined);
+   const t = j / 6,
+    point = mix(mix(u, b, t), mix(b, v, t), t);
+   if (j !== 3) {
+    append(point, j < 3 ? a.edge : b.edge);
+    continue;
+   }
+   // The middle of the turn stands for the corner. How far along the
+   // street it is: measured on the side of the corner that is the street.
+   let along = b.along;
+   if (along !== undefined) {
+    const [from, to] = b.gate === 'joins' ? [b, c] : [a, b];
+    along += ((point.x - b.x) * (to.x - from.x) + (point.z - b.z) * (to.z - from.z)) / gap(from, to);
+   }
+   append(point, b.edge, {junction: b.junction, gate: b.gate, along, left});
   }
  }
  const end = raw[raw.length - 1];
- append(end, end.edge);
+ append(end, end.edge, {gate: end.gate, along: end.along});
  return line;
 }
 

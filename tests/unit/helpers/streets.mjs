@@ -7,10 +7,11 @@ import {createNetwork} from '../../../src/moving/network/index.ts';
 export function streets(nodes, ways, accesses = []) {
  const network = createNetwork({
   nodes: nodes.map(([x, z, control = '']) => [x * 100, z * 100, control]),
-  accesses: accesses.map(([way, kind, weight, path]) => [
+  accesses: accesses.map(([way, kind, weight, path, use = 15]) => [
    way,
    ['drive', 'parking', 'garage'].indexOf(kind),
    weight,
+   use,
    ...path.flatMap(([x, z], i) => (i ? [(x - path[i - 1][0]) * 100, (z - path[i - 1][1]) * 100] : [x * 100, z * 100]))
   ]),
   ways: ways.map(([kind, path, {oneway = false, roundabout = false, tunnel = ''} = {}], i) => [

@@ -1,4 +1,4 @@
-import {type Cost, type Edge, type Mode, permits, type Point, type TrafficNetwork} from '../network/index.ts';
+import {type Cost, type Edge, permits, type Point, type TrafficNetwork} from '../network/index.ts';
 import {density, type Fleet} from './path.ts';
 
 // The real places where a trip begins or ends: the border of the map, the
@@ -86,9 +86,17 @@ export function createGates(network: TrafficNetwork) {
  function build(mode: Fleet) {
   const onward = new Map<Edge, Edge[]>(),
    back = new Map<Edge, Edge[]>();
-  const open = edges.filter(edge => permits(edge, mode as Mode));
+  const open = edges.filter(edge => permits(edge, mode));
+  const into = new Map<number, Edge[]>();
+  for (const edge of open) into.set(edge.to, [...(into.get(edge.to) ?? []), edge]);
   for (const edge of open) {
-   const list = network.next(mode, edge);
+   // Some turns depend on the street one came from. Keep those allowed
+   // whichever it was: a way that is counted on must always be there.
+   let list = network.next(mode, edge);
+   for (const previous of into.get(edge.from) ?? []) {
+    const allowed = network.next(mode, edge, previous);
+    list = list.filter(other => allowed.includes(other));
+   }
    onward.set(edge, list);
    for (const other of list) {
     const from = back.get(other);
@@ -154,17 +162,17 @@ export function createGates(network: TrafficNetwork) {
   }
   for (const access of accesses) {
    // A cyclist uses a driveway like anyone, but not a car park.
-   if (mode === 'bicycle' && access.kind !== 'drive') continue;
-   const sides = access.sides.filter(side => permits(side.edge, mode as Mode) && !concealed(side.edge));
+   if ((mode === 'bicycle' && access.kind !== 'drive') || !permits(access, mode)) continue;
+   const sides = access.sides.filter(side => permits(side.edge, mode) && !concealed(side.edge));
    // A large car park sends out more cars, though not in proportion.
    // Shared between the directions that lead somewhere: on a dead end one
    // drives out one way and comes in the other.
    const weight = access.weight ** 0.75;
-   for (const [list, usable] of [
-    [sources, leaving],
-    [sinks, arriving]
+   for (const [list, usable, open] of [
+    [sources, leaving, access.out],
+    [sinks, arriving, access.in]
    ] as const) {
-    const ways = sides.filter(side => usable.has(side.edge));
+    const ways = open ? sides.filter(side => usable.has(side.edge)) : [];
     for (const {edge, distance} of ways) add(list, access.kind, edge, distance, weight / ways.length, access.points);
    }
   }

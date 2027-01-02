@@ -26,10 +26,20 @@ const longest = {car: 1600, bicycle: 900};
 // A trip arriving from beyond the area ends at least this share of the way
 // to the camera.
 const beyond = 0.8;
+// Seconds after a camera jump during which the streets are filled where
+// they stand. Later, a vehicle in the middle of a street would be seen to
+// appear.
+const settle = 3;
+// Seconds during which ground that the moving camera has just reached is
+// filled in both directions.
+const fill = 2;
 // Seconds by which the time of day moves at once when someone sets it.
 const leap = 600;
 // The longest way driven between the two, in metres.
 const detour = 3000;
+// What a metre of such a way counts for at most, on average, when a search
+// for it is given up. Small streets count for more than their length.
+const dearest = 1.5;
 // Seconds a driver waits on a driveway for the street to clear.
 const reluctance = 25;
 // How much likelier a trip is to end at a gate inside the simulated area. An estimate.
@@ -159,6 +169,7 @@ export function simulation(
  let last = -1,
   refill = -1,
   initialAttempts = 0,
+  settled = Infinity,
   centre: Point = {x: Infinity, z: Infinity};
  const radius = phone ? 310 : 490;
  // Weighted lists to draw from: anywhere on the streets around the camera,
@@ -166,17 +177,29 @@ export function simulation(
  // and the gates inside it.
  const anywhere = choice<Seed>(),
   rim = choice<Seed>(),
+  reached = choice<Seed>(),
   doors = choice<{gate: Gate; mode: Fleet}>();
  const near: Seed[] = [];
+ // The time until which newly reached ground is filled in both directions.
+ let until = -Infinity;
  let capacity = 0;
  // The share of the busiest hour on the road now, and the time it was read at.
  const busy = {car: 1, bicycle: 1};
  let told = Number.NaN;
- function focus(eye: Point) {
+ // Whether a street in the outer band heads towards the camera.
+ function inward(spot: Seed, eye: Point, d: number) {
+  return (eye.x - spot.x) * spot.dx + (eye.z - spot.z) * spot.dz > 0.35 * Math.sqrt(d);
+ }
+ function focus(eye: Point, elapsed: number) {
   const before = centre;
   centre = {x: eye.x, z: eye.z};
+  // Ground that a moving camera has just reached, not the whole area
+  // after a jump: that one is filled where it stands.
+  const moving = squared(before, centre) < 150 ** 2;
   anywhere.clear();
   rim.clear();
+  reached.clear();
+  until = elapsed + fill;
   doors.clear();
   near.length = 0;
   for (let x = Math.floor((eye.x - radius) / size); x <= (eye.x + radius) / size; x++) {
@@ -189,10 +212,10 @@ export function simulation(
      anywhere.add(spot, weight / (1 + d / 95 ** 2));
      if (d < 55 ** 2) near.push(spot);
      if (d < (radius - band) ** 2) continue;
-     // Heading in, or on ground that the moving camera has just reached:
-     // the vehicles there were on their way already, in both directions.
-     const inward = (eye.x - spot.x) * spot.dx + (eye.z - spot.z) * spot.dz > 0.35 * Math.sqrt(d);
-     if (inward || squared(spot, before) > radius * radius) rim.add(spot, weight);
+     // Heading in. On ground that the moving camera has just reached,
+     // the vehicles were on their way already, in both directions.
+     if (inward(spot, eye, d)) rim.add(spot, weight);
+     else if (moving && squared(spot, before) > radius * radius) reached.add(spot, weight);
     }
    }
   }
@@ -245,19 +268,30 @@ export function simulation(
     start = {...spot, distance: Math.max(0, Math.min(edge.length - 3, distance))};
     mode = spot.mode;
    }
-  } else if (random() * (doors.total() + rim.total()) < doors.total()) {
-   const pick = doors.draw(random());
-   start = pick?.gate;
-   mode = pick?.mode ?? mode;
-   door = true;
   } else {
-   start = rim.draw(random());
-   mode = (start as Seed | undefined)?.mode ?? mode;
+   const fresh = last < until ? reached.total() : 0,
+    pick = random() * (doors.total() + rim.total() + fresh);
+   if (pick < doors.total()) {
+    const drawn = doors.draw(random());
+    start = drawn?.gate;
+    mode = drawn?.mode ?? mode;
+    door = true;
+   } else {
+    const arriving = pick < doors.total() + rim.total();
+    const spot = (arriving ? rim : reached).draw(random());
+    // The lists were made where the camera was up to 35 m ago. Where it
+    // is now decides: in the outer band, and heading in.
+    const d = spot ? squared(spot, eye) : 0;
+    if (!spot || d > radius * radius || d < (radius - band) ** 2 || (arriving && !inward(spot, eye, d))) return;
+    start = spot;
+    mode = spot.mode;
+   }
   }
-  if (!start) return;
+  if (!start || squared(start, eye) > radius * radius) return;
   const end = destination(mode, start, eye, !fresh && !door);
-  const way = end && network.between(mode, start.edge, end.edge, costs[mode]);
-  // A long way round is not a trip anyone makes, and costs a long line.
+  // A long way round is not a trip anyone makes, and costs a long line and
+  // a long search: the search gives up at what such a way counts for.
+  const way = end && network.between(mode, start.edge, end.edge, costs[mode], detour * dearest);
   if (!way || way.length > detour) return;
   const trip = flow.route(way.steps, mode, {from: start, to: end});
   const {line, stops} = trip;
@@ -303,8 +337,14 @@ export function simulation(
   }
   if (elapsed === last && moved < 35 ** 2 && !drifted) return actors;
   const start = now?.() ?? 0;
-  if (moved >= 35 ** 2 || drifted) focus(eye);
-  if (fresh || seek) initialAttempts = capacity * 2;
+  if (moved >= 35 ** 2 || drifted) focus(eye, elapsed);
+  if (fresh || seek) {
+   initialAttempts = capacity * 2;
+   settled = elapsed + settle;
+  }
+  // A slow device may not have filled the streets by then. What is
+  // missing comes in at the gates and at the edge, like everything after.
+  if (elapsed > settled) initialAttempts = 0;
   let dt = last < 0 ? 0 : Math.min(0.4, elapsed - last);
   last = elapsed;
   // Rounding in the frame time can leave a step of no length behind.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFlow, idm, overlap} from '../../src/moving/roadUsers/flow.ts';
+import {at} from '../../src/moving/roadUsers/path.ts';
 import {crossroads, streets} from './helpers/streets.mjs';
 
 const step = 0.05;
@@ -638,13 +639,22 @@ test('a trip can start up a driveway and end up another, and knows where it is o
  assert.deepEqual([line.at(-1).x, line.at(-1).z], [320, 9]);
  const length = line.at(-1).distance;
  assert.ok(length > 270 && length < 290, 'the line is ' + length.toFixed(0) + ' m long');
- assert.equal(trip.enter, 9);
- assert.equal(trip.leave, length - 9);
- // The first section has 150 m left where the driveway joins it, and the
- // last would end 80 m after the other driveway.
- assert.equal(trip.merge, 150);
- assert.equal(trip.last, trip.leave + 80);
- assert.ok(trip.kerb > 5.5 && trip.kerb < 6.5);
+ // The turns are rounded: the line is shorter than the driveways and the
+ // street end to end, and says itself where it joins and leaves the street.
+ assert.ok(trip.enter > 5 && trip.enter < 9 && trip.leave > length - 9 && trip.leave < length - 5);
+ // What is left of the first section where the driveway joins it, and
+ // where the last would end, both measured at the car's place on the street.
+ const joined = at(line, trip.enter),
+  left = at(line, trip.leave);
+ assert.ok(Math.abs(trip.merge - (200 - joined.x)) < 1e-9 && trip.merge < 150 && trip.merge > 148);
+ assert.ok(Math.abs(trip.last - trip.leave - (400 - left.x)) < 1e-9);
+ // In between the line runs straight in the lane: the two measures agree.
+ assert.ok(Math.abs(trip.leave - trip.enter - (left.x - joined.x)) < 0.5);
+ // Both driveways are on the right: no other lane is crossed.
+ assert.ok(!trip.crossIn && !trip.crossOut);
+ // The car waits with its nose at the side of the street, 2.63 m from the axis.
+ const nose = at(line, trip.kerb);
+ assert.ok(Math.abs(Math.hypot(nose.x - 50, nose.z) - 2.93) < 0.01, 'waits ' + nose.z.toFixed(2) + ' m from the axis');
  assert.equal(trip.stops.length, 1);
  assert.equal(trip.stops[0].node, 1);
  // Halfway, the car is in its lane, right of the axis.
@@ -785,4 +795,109 @@ test('a vehicle grows as it comes out of a gate and shrinks into one, and only t
  // A vehicle already on its way, as at the edge of the area, is full size.
  assert.equal(flow.place(trip, 'car', 0, 1).scale, 1);
  assert.equal(flow.place(trip, 'car', 0, 1).velocity > 3, true);
+});
+
+// The same on the other side of the street, across the westbound lane.
+const opposite = x => [
+ {x, z: 0},
+ {x, z: -9}
+];
+
+test('a trip that starts or ends exactly at a junction still knows that junction', () => {
+ const town = avenue();
+ const {flow} = scene(town);
+ for (const lead of [undefined, driveway(200)]) {
+  // From the end of the first section: the junction is met at once.
+  const out = flow.route(town.through(0, 1, 2), 'car', {from: {distance: 200, lead}});
+  assert.deepEqual(
+   out.stops.map(s => [s.node, s.from.to, s.to.from]),
+   [[1, 1, 1]]
+  );
+  // The middle of a rounded turn lies a little past the corner.
+  assert.ok(Math.abs(out.stops[0].d - out.enter) < 1e-9 && Math.abs(out.merge) < (lead ? 1.5 : 1e-9));
+  // Past the junction the line is on the second section.
+  assert.equal(at(out.line, out.enter + 20).edge, town.edge(1, 2));
+  assert.ok(Math.abs(out.last - out.enter - 200) < 1.5);
+  // Into a driveway at the start of the last section: the junction before
+  // it is crossed. A trip that simply ends there has no junction to cross.
+  const home = flow.route(town.through(0, 1, 2), 'car', {to: {distance: 0, lead}});
+  assert.deepEqual(
+   home.stops.map(s => s.node),
+   lead ? [1] : []
+  );
+  assert.ok(Math.abs(home.last - home.leave - 200) < (lead ? 1.5 : 1e-9));
+ }
+});
+
+test('out of a driveway on the far side, a car waits for both directions', () => {
+ const town = avenue();
+ const trip = scene(town).flow.route(town.through(0, 1, 2), 'car', {from: {distance: 50, lead: opposite(50)}});
+ assert.equal(trip.crossIn, town.edge(1, 0));
+ assert.equal(trip.crossOut, undefined);
+ // Someone westbound, before the driveway, at it, and past it; then
+ // eastbound in the lane joined. The westbound lane is 400 m from the east.
+ for (const [path, distance, expected] of [
+  [[2, 1, 0], 320, true],
+  [[2, 1, 0], 349, true],
+  [[2, 1, 0], 375, false],
+  [[2, 1, 0], 200, false],
+  [[0, 1, 2], 30, true],
+  [[0, 1, 2], 120, false]
+ ]) {
+  const street = scene(town);
+  street.add(path, distance);
+  street.run(0.05);
+  const out = street.flow.place(trip, 'car', 0, 1, 0, true);
+  assert.equal(street.flow.taken(out), expected, path[0] + ' at ' + distance + ' m');
+ }
+ // It stays off the street until the westbound car is past.
+ const {flow, add, run} = scene(town);
+ const out = flow.place(trip, 'car', 0, 1, 0, true);
+ flow.actors.push(out);
+ const passing = add([2, 1, 0], 315);
+ let slowest = Infinity;
+ run(12, 0, () => {
+  if (passing.x > 47) {
+   assert.ok(out.distance + carHalf <= trip.kerb + 0.01, 'in the street in front of a car');
+   slowest = Math.min(slowest, passing.velocity);
+  }
+ });
+ assert.ok(slowest > 7, 'the car on the street slowed to ' + slowest.toFixed(1));
+ assert.ok(!out.off && out.z > 0.5 && out.x > 60, 'the car crossed and joined its lane');
+});
+
+test('into a driveway on the far side, a car waits in its lane for the other direction', () => {
+ const town = avenue();
+ const {flow, add, run} = scene(town);
+ const trip = flow.route(town.through(0, 1, 2), 'car', {to: {distance: 120, lead: opposite(320)}});
+ assert.equal(trip.crossOut, town.edge(2, 1));
+ assert.equal(trip.crossIn, undefined);
+ const home = flow.place(trip, 'car', 270, 1);
+ flow.actors.push(home);
+ // Two westbound cars reach the driveway as it does.
+ const first = add([2, 1, 0], 45),
+  second = add([2, 1, 0], 20);
+ let waited = Infinity,
+  slowest = Infinity;
+ run(30, 0, () => {
+  if (second.x > 318) {
+   // Still in its own lane, south of the axis, while they pass.
+   assert.ok(home.z > 0.5 && home.distance + carHalf <= trip.leave - 4 + 0.01, 'turned across a car');
+   waited = Math.min(waited, home.velocity);
+   slowest = Math.min(slowest, first.velocity, second.velocity);
+  }
+ });
+ assert.ok(waited < 0.5, 'the car waited for them, down to ' + waited.toFixed(2) + ' m/s');
+ assert.ok(slowest > 7, 'nobody braked for it: ' + slowest.toFixed(1));
+ assert.ok(home.distance > lineEnd(home) - 0.5 && home.z < -7, 'then turned in');
+ // With nobody coming it turns without stopping.
+ const empty = scene(town);
+ const alone = empty.flow.place(trip, 'car', 270, 1);
+ empty.flow.actors.push(alone);
+ let least = Infinity;
+ empty.run(20, 0, () => {
+  if (alone.distance < lineEnd(alone) - 0.5) least = Math.min(least, alone.velocity);
+ });
+ assert.ok(least > 2, 'it slowed to ' + least.toFixed(2) + ' m/s');
+ assert.ok(alone.z < -7);
 });

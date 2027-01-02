@@ -65,6 +65,11 @@ export interface Actor extends Position {
  kerb: number;
  // Where along the line the last section would end at its node.
  last: number;
+ // The lane of the other direction, when the way in or the way out
+ // crosses it, and the metres left in that lane at the way out.
+ crossIn?: Edge;
+ crossOut?: Edge;
+ reachOut: number;
  off: boolean;
  // Where along the line the vehicle came onto the road, and its size: it
  // grows over its first metres and shrinks over its last.
@@ -95,8 +100,6 @@ const verge = 0.3;
 // Metres over which a vehicle grows as it comes onto the road, or shrinks
 // as it leaves.
 const grow = 3;
-const run = (points: Point[] = []) =>
- points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.z - points[i].z), 0);
 
 // Acceleration towards the wanted speed, reduced by the gap to whatever is
 // ahead and the speed of closing on it.
@@ -201,15 +204,40 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
  function route(steps: Edge[], mode: Fleet, ends: Ends = {}) {
   const line = pathFor(steps, mode, network, roads, ends);
   const length = line[line.length - 1].distance;
-  const enter = Math.min(length, run(ends.from?.lead)),
-   leave = Math.max(enter, length - run(ends.to?.lead)),
-   merge = steps[0].length - (ends.from?.distance ?? 0),
+  // Where the built line joins its first street and leaves its last: the
+  // turn into a driveway is rounded, so the line says, not the driveway.
+  const joins = line.find(knot => knot.gate === 'joins'),
+   leaves = line.find(knot => knot.gate === 'leaves');
+  const enter = joins?.distance ?? 0,
+   leave = leaves?.distance ?? length,
+   merge = steps[0].length - (joins?.along ?? 0),
    // Where the last section would end, were it driven to its node. The
    // places in a lane are counted from there, for every vehicle alike.
    final = steps[steps.length - 1],
-   last = leave + (ends.to ? Math.max(0, final.length - ends.to.distance) : 0),
-   // The side of the street, where a vehicle coming out waits.
-   kerb = enter - halfWidth(steps[0], roads.get(roadId(steps[0]))) - verge;
+   last = leave + (leaves ? Math.max(0, final.length - leaves.along!) : 0);
+  // The side of the street, where a vehicle coming out waits: the last
+  // place on the way in that far from the axis.
+  let kerb = enter;
+  const door = ends.from?.lead?.[0];
+  if (joins && door) {
+   const reach = halfWidth(steps[0], roads.get(roadId(steps[0]))) + verge;
+   for (let i = line.indexOf(joins); i > 0; i--) {
+    const near = Math.hypot(line[i].x - door.x, line[i].z - door.z),
+     far = Math.hypot(line[i - 1].x - door.x, line[i - 1].z - door.z);
+    kerb = line[i - 1].distance;
+    if (far < reach) continue;
+    const t = Math.min(1, Math.max(0, (reach - near) / (far - near || 1)));
+    kerb = line[i].distance - t * (line[i].distance - line[i - 1].distance);
+    break;
+   }
+  }
+  // A driveway on the left is reached across the other direction: the
+  // lane crossed, and the metres left in it at the crossing.
+  const opposite = (edge: Edge) =>
+   network.nodes[edge.to].outgoing.find(e => e.section === edge.section && e.id !== edge.id);
+  const crossIn = joins?.left ? opposite(steps[0]) : undefined,
+   crossOut = leaves?.left ? opposite(final) : undefined,
+   reachOut = leaves?.along ?? 0;
   const stops: Stop[] = [];
   let k = 0;
   for (const knot of line) {
@@ -243,7 +271,7 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
    if (before) stop.hold = Math.min(stop.hold, (stop.d - before.d) * 0.9);
    before = stop;
   }
-  return {line, stops, enter, leave, merge, kerb, last};
+  return {line, stops, enter, leave, merge, kerb, last, crossIn, crossOut, reachOut};
  }
 
  const end = (a: Actor) => a.line[a.line.length - 1].distance;
@@ -625,10 +653,17 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
 
  // Whether someone is in the lane where this vehicle's driveway joins it,
  // or will be within three seconds.
- function taken(a: Actor) {
-  const lane = lanes.get(a.line[0].edge.id);
-  return Boolean(lane?.some(o => o.rem > a.merge - 6 && o.rem < a.merge + 8 + o.velocity * 3));
+ // A driveway on the far side: the lane crossed on the way counts too.
+ function busy(edge: Edge, left: number) {
+  return Boolean(lanes.get(edge.id)?.some(o => o.rem > left - 6 && o.rem < left + 8 + o.velocity * 3));
  }
+ function taken(a: Actor) {
+  const first = a.line[0].edge;
+  return busy(first, a.merge) || Boolean(a.crossIn && busy(a.crossIn, first.length - a.merge));
+ }
+ // Metres before the turn into a driveway on the left where a vehicle waits
+ // for the other direction, still in its lane.
+ const wait = 4;
 
  // The speed a driver aims for: the street's, less for a turn, a sign, a
  // slower street ahead or an oncoming car on a narrow one.
@@ -686,6 +721,14 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
    if (a.distance < a.enter) {
     const gap = a.kerb - a.distance - half;
     if (gap > -0.5 && taken(a)) {
+     push = Math.min(push, idm(a.mode, a.velocity, wanted, Math.max(0, gap) + s0, a.velocity));
+     limit = Math.min(limit, Math.max(0, gap));
+    }
+   }
+   // Turning into a driveway on the left: wait for the other direction.
+   if (a.crossOut && a.distance < a.leave) {
+    const gap = a.leave - wait - a.distance - half;
+    if (gap > -0.5 && gap < sight && busy(a.crossOut, a.reachOut)) {
      push = Math.min(push, idm(a.mode, a.velocity, wanted, Math.max(0, gap) + s0, a.velocity));
      limit = Math.min(limit, Math.max(0, gap));
     }
