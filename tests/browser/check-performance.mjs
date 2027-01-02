@@ -185,7 +185,11 @@ try {
     scene.traverse(object => {
      const geometry = object.geometry;
      if (geometry) {
-      for (const attribute of [...Object.values(geometry.attributes), geometry.index])
+      for (const attribute of [
+       ...Object.values(geometry.attributes),
+       geometry.index,
+       ...(object.userData.indexLists?.values() ?? [])
+      ])
        if (attribute) buffers.add(attribute.data ?? attribute);
      }
      for (const material of [object.material].flat()) {
