@@ -13,7 +13,9 @@ One agent, the coordinator, works down [the building list](buildings.md) batch a
 | Last day of the run | none: it goes on until the stops above, and again after each reset |
 | Review | every batch goes on the review board as one card with screenshots, before and after for each house |
 | Landing | always the owner's word, which may cover several approved batches. The run does not wait for it |
-| Batches waiting for review | 4 at most, then only reading and sheets go on. Twelve is proposed for a night without review, not decided |
+| Batches waiting for review | 12 at most, enough for a night of 12 hours, then only reading and sheets go on. See the safeguards below |
+
+**Safeguards for a night without review.** The owner reviews the first batch before the long run starts. A separate Claude Opus compares each house with its photograph, and a doubtful one is set aside. The full tests run every four batches. The run stops building when the same mistake comes back in two batches.
 
 Only included credit is used. Never turn on paid use, buy credit or change account. Those are the owner's to decide, and so is any change to this table.
 
@@ -68,7 +70,7 @@ Six houses, in this order. In the trial, four houses took about 25 minutes befor
 8. **Compare** every house with its photograph, side by side. Look first at what stands out from the wall, the roof line and the colours: in the first batch the sheet test passed while dormers floated up to a metre above the roof on three of five fronts, and a glazed bay hung two metres out. Go through [the list before calling it finished](front-sheets.md#before-calling-it-finished). Have the code read at the same time. Send all the corrections in one list. A mistake seen on two houses becomes a check in the sheet test, not only a correction.
 9. **Two rounds at most.** A house that is still wrong leaves the batch with a note, and the others go on.
 10. **Post one review card** with before and after for each house and what is estimated.
-11. **Run `npm test`** on the combined branch, at the latest before landing. Ask the other sessions first: two runs at once spoil the timings. The card says when they have not run yet.
+11. **Run `npm test`** on the combined branch every four batches, and before landing. Ask the other sessions first: two runs at once spoil the timings. The card says when they have not run yet.
 12. **Write it down**: list, map, source notes, issue, log and meters. Start the next batch in a fresh session, which costs far less than one that carries everything along.
 
 When verdicts come in, corrections go before new houses.
@@ -116,7 +118,7 @@ A lighter distant version of these fronts for computers is ready on a branch. Th
 | --- | --- |
 | One meter reaches its stop | Finish the step in hand, then follow the table of roles |
 | Both reach their stop | Commit, write the state, end. The next start comes after the first reset |
-| Four batches wait for review | Stop building. Go on with evidence and sheets |
+| Twelve batches wait for review | Stop building. Go on with evidence and sheets |
 | No house with enough evidence | Refresh the list of streets to photograph, tell the owner, end and pause the hourly starts. New photographs start it again |
 | A limit of the model is reached | Report it, go on with sheets only |
 | The same check fails twice for the same reason | Stop the batch, report the message |
