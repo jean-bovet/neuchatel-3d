@@ -9,6 +9,7 @@ Keep these up to date. They describe how things work now.
 - [Adding to the city](contributing.md): what you can add, which files to touch and what to measure
 - [Development notes](development.md): running, building, testing, formatting and recording a video
 - [Reviewing the streets](street-review.md): how to check a street against the survey
+- [Fronts from a sheet](front-sheets.md): how to describe a plain front as a list instead of drawing it
 - [Buildings](buildings.md): which buildings have their real front, and how to choose and record the next one
 - [Coordinating parallel work](orchestration.md): running several agent sessions at once
 - [What is measured](sources.md): the measurements and sources behind the city

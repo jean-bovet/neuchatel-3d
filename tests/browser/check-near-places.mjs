@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {serve} from './server.mjs';
+
+const eyes = Object.fromEntries(JSON.parse(readFileSync('src/stages.json', 'utf8')).map(view => [view.id, view.eye]));
 
 const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
@@ -31,16 +34,20 @@ try {
    await page.waitForSelector('#startup', {state: 'detached', timeout: 90000});
    await rest();
    if (!direct) assert.equal(requests, phone ? 0 : 1);
-   for (const id of ['casechocs', 'prussien']) {
+   // Two places outside the centre, one in it, then one beside the opening
+   // phone view, which stays in the startup script. All stay clear of the
+   // Seyon front checked below.
+   for (const id of ['casechocs', 'prussien', 'numa', 'marche']) {
+    const drawn = !blocked || id === 'marche';
     if (!direct || id !== 'casechocs') await page.evaluate(id => neuchatel.goTo(id), id);
     await page.waitForFunction(
-     id => Math.abs(neuchatel.camera.position.x - (id === 'casechocs' ? -462 : -1338)) < 0.01,
-     id
+     ([x, , z]) => Math.hypot(neuchatel.camera.position.x - x, neuchatel.camera.position.z - z) < 0.01,
+     eyes[id]
     );
     await rest();
-    if (!blocked)
+    if (drawn)
      await page.waitForFunction(id => neuchatel.layers.buildings.getObjectByName(id + ' solid') !== undefined, id);
-    assert.equal(await page.evaluate(id => !!neuchatel.layers.buildings.getObjectByName(id + ' solid'), id), !blocked);
+    assert.equal(await page.evaluate(id => !!neuchatel.layers.buildings.getObjectByName(id + ' solid'), id), drawn, id);
     assert.equal(requests, 1);
    }
    if (direct)
