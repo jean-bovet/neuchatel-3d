@@ -39,14 +39,14 @@ export const sites: {id: string; target: number[]}[] = [...places];
 const files = import.meta.glob<Place>('./*-place.ts', {eager: true, import: 'place'});
 // In production the archive provides all startup geometry for these sites.
 // Keep a placeholder in the same order so the packs and phone selection agree.
-const fronts: Record<string, boolean> = import.meta.env.DEFERRED_FRONTS ?? {};
+const fronts: Record<string, Pick<Place, 'limestone' | 'target'>> = import.meta.env.DEFERRED_FRONTS ?? {};
 const deferred = [...near, ...Object.keys(fronts)];
 function missing() {}
 for (const id of deferred) {
  const path = './' + id + '-place.ts';
  if (import.meta.env.SSR && (!files[path] || Object.keys(files[path]).join() !== 'draw'))
   throw Error(path + ': only a place with draw alone can load on approach');
- files[path] ??= {draw: missing, facade: id in fronts, limestone: fronts[id]};
+ files[path] ??= {draw: missing, facade: id in fronts, ...fronts[id]};
 }
 for (const file of Object.keys(files).sort()) {
  const id = file.slice(2, -9),

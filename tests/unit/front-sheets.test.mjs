@@ -163,6 +163,10 @@ for (const [name, {sheet, place}] of fronts)
    assert.deepEqual(astray(sheet, found[0]), []);
    const [, base, , , ridge] = found[0].bounds;
    for (const y of measure(place.draw).heights) assert.ok(y > base - 0.5 && y < ridge + 2, `a piece at ${y}`);
+   if (!sheet.target) return;
+   const [x, y, z] = sheet.target;
+   const off = Math.min(...sheet.walls.map(({left, right}) => toSegment([x, z], left, right)));
+   assert.ok(off < 3 && y > base && y < ridge, 'target must be the middle of the front');
   });
   await t.test('stays light, with its small parts near only', () => {
    const full = measure(place.draw),

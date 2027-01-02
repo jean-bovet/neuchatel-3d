@@ -66,6 +66,8 @@ export interface Wall {
 export interface Sheet {
  /** First eight characters of the survey identifier, after ID_. */
  survey: string;
+ /** Middle of the front, for a house without a view in src/stages.json. */
+ target?: P;
  colours: {wall: number; stone: number; shutter: number; roof: number; frame: number; foot?: number};
  walls: Wall[];
  /** The rare piece no entry covers, in the same wall coordinates. Anything small goes through `near`. */
@@ -238,6 +240,7 @@ export function drawSheet(k: Kit, {colours: c, walls, extra}: Sheet, lite = fals
 /** A place made from a sheet alone. */
 export const sheetPlace = (sheet: Sheet): Place => ({
  facade: true,
+ target: sheet.target,
  draw: k => drawSheet(k, sheet),
  far: k => drawSheet(k, sheet, true)
 });

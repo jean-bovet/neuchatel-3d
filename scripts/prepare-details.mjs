@@ -2,6 +2,7 @@ import {createServer} from 'vite';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {gzip} from './gzip.mjs';
+import {deferredFronts} from './deferred-fronts.mjs';
 import {createHash} from 'node:crypto';
 import {Matrix3, Color} from 'three';
 import assert from 'node:assert/strict';
@@ -21,7 +22,8 @@ try {
   nearbyRadius,
   own,
   places: views,
-  preparedPlaces
+  preparedPlaces,
+  sites
  } = await server.ssrLoadModule('/src/places/index.ts');
  const {phoneOpening} = await server.ssrLoadModule('/src/app/views.ts');
  const {unpackArchitecture} = await server.ssrLoadModule('/src/places/shared/architecture.ts');
@@ -234,14 +236,8 @@ try {
  // Keep paving, trees and lamps available everywhere on a phone. The viewer
  // generates building details only for places near the camera.
  reset();
- // Deferring any target in range at opening would make every phone
- // download the nearby script before the visitor moves.
- const [x, y, z] = phoneOpening.position;
- const opening = new Set(
-  views.filter(({target: [a, b, c]}) => Math.hypot(x - a, y - b, z - c) < nearbyRadius).map(view => view.id)
- );
+ const fronts = deferredFronts(sites, own, phoneOpening.position, nearbyRadius);
  const base = {},
-  fronts = {},
   distant = new Map();
  for (const [id, kit] of originals) {
   const {trees, lamps, ground} = kit;
@@ -252,16 +248,9 @@ try {
    batches: {},
    ground: ground && encode(ground)
   };
-  const place = own[id];
-  // Keep startup hooks such as signs and grading with their generator.
-  if (
-   place.facade &&
-   place.far &&
-   !opening.has(id) &&
-   Object.keys(place).every(key => ['draw', 'far', 'facade', 'limestone'].includes(key))
-  ) {
+  if (id in fronts) {
    const far = new Kit(g);
-   place.far(far);
+   own[id].far(far);
    assert.ok(
     !far.close &&
      !far.terrace &&
@@ -273,7 +262,6 @@ try {
     id + ': only the visible batches belong in a distant front'
    );
    base[id].batches = encode(far).batches;
-   fronts[id] = !!place.limestone;
    distant.set(id, far);
   }
  }
