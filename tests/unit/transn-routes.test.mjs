@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createNetwork, permits} from '../../src/moving/network/index.ts';
 import {streetPath, movement} from '../../src/moving/transn/motion.ts';
+import {callGap, platforms} from '../../scripts/transn-platforms.mjs';
 
 const read = name => JSON.parse(readFileSync('public/data/' + name + '.json', 'utf8'));
 const network = createNetwork(read('traffic-network')),
@@ -38,10 +39,37 @@ test('all transN paths stay on continuous permitted edges through every call', (
    if (!stop.inside) continue;
    const s = street.marks[j],
     point = street.point(s);
-   assert.ok(Math.hypot(point.x - stop.x, point.z - stop.z) < 25, 'stop mismatch ' + i + ' ' + id);
+   assert.ok(callGap(id, stop, point) < 25, 'stop mismatch ' + i + ' ' + id);
    assert.ok(s >= street.from && s <= street.to, 'clipped stop ' + i + ' ' + id);
   }
  }
+});
+
+test('a bus stands beside each reviewed platform, on its kerb side', () => {
+ // A few rare trips reach Place Pury by another street and keep the feed's
+ // point. The node is a kerb platform, or a point on the lane itself.
+ const trips = {};
+ for (const [i, pattern] of data.patterns.entries()) {
+  const street = streets[routes.indices[i]];
+  for (const [j, [id]] of pattern.calls.entries()) {
+   const platform = platforms[id];
+   if (!platform) continue;
+   const count = (trips[id] ??= {beside: 0, all: 0});
+   count.all += pattern.runs.length;
+   const s = street.marks[j],
+    bus = street.position(s),
+    a = street.position(s - 3),
+    b = street.position(s + 3);
+   const span = Math.hypot(b.x - a.x, b.z - a.z);
+   const x = platform.x - bus.x,
+    z = platform.z - bus.z;
+   const ahead = (x * (b.x - a.x) + z * (b.z - a.z)) / span;
+   const right = (z * (b.x - a.x) - x * (b.z - a.z)) / span;
+   if (Math.abs(ahead - platform.short) < 2 && right > -3 && right < 13) count.beside += pattern.runs.length;
+  }
+ }
+ assert.deepEqual(Object.keys(trips).sort(), Object.keys(platforms).sort());
+ for (const [id, {beside, all}] of Object.entries(trips)) assert.ok(beside >= all * 0.95, 'not beside ' + id);
 });
 
 test('all timed variants brake to a stop and dwell without jumping on rounded calls', () => {

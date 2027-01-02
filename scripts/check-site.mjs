@@ -35,6 +35,7 @@ for (const name of ['traffic-network', 'transn']) {
 assert.ok(files['src/moving/network/index.ts']);
 assert.ok(files['src/moving/transn/timetable.ts']);
 assert.ok(files['scripts/transn-routes.mjs']);
+assert.ok(files['scripts/transn-platforms.mjs']);
 assert.deepEqual(files['public/data/transn-routes.json'], JSON.parse(read('data/transn-routes.json')));
 console.log('Licences, credits and map source are in the site');
 
