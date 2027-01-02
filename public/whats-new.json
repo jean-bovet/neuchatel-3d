@@ -1,4 +1,8 @@
 [
+{"date":"2027-01-02","view":"transports","en":"Cars across the whole city","fr":"Voitures dans toute la ville","de":"Autos in der ganzen Stadt","it":"Auto in tutta la città"},
+{"date":"2027-01-02","view":"transports","en":"Traffic follows the hour","fr":"Trafic selon l’heure","de":"Verkehr nach Tageszeit","it":"Traffico secondo l’ora"},
+{"date":"2027-01-02","view":"transports","en":"Cars leave from car parks","fr":"Départs depuis les parkings","de":"Autos starten im Parkhaus","it":"Partenze dai parcheggi"},
+{"date":"2027-01-02","view":"pury","en":"Cars obey lights and priority","fr":"Feux et priorités respectés","de":"Autos beachten Ampeln","it":"Le auto rispettano i semafori"},
 {"date":"2027-01-02","view":"history-buildings","en":"Building dates on the map","fr":"Dates des bâtiments","de":"Baujahre auf der Karte","it":"Date degli edifici"},
 {"date":"2027-01-01","view":"portplace","en":"Quai du Port ramp wall","fr":"Mur de rampe, Quai du Port","de":"Rampenmauer am Quai du Port","it":"Muro rampa, Quai du Port"},
 {"date":"2027-01-01","view":"materhaut","en":"Mater-Haut trail viaduct","fr":"Viaduc du sentier Mater-Haut","de":"Viadukt am Mater-Haut-Weg","it":"Viadotto di Mater-Haut"},
