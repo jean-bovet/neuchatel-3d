@@ -1,6 +1,6 @@
 # What is measured
 
-Follow [the shared source and verification rules](contributing.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
+Follow [the shared source and verification rules](adding-to-the-city.md#choosing-evidence). The geography, building, terrain and regional imagery scripts share raw files under `~/.cache/neuchatel-3d` by default. Set `NEUCHATEL_CACHE` to an external directory for a fresh edition. Before regenerating imagery check whether the provider's RapidEye lake-centre attribution applies to the specific mosaic, including areas hidden by water. Verify cantonal licences per layer before importing.
 
 ### Live traffic
 
@@ -3647,7 +3647,7 @@ Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury
 
 Noam Bovet built a Blender model of the Collégiale, the Château and the
 Hochberg terraces from the contributors' own photographs, taken on site.
-Its numbered milestones (M7 to M33 in the notes of `docs/contributing.md`)
+Its numbered milestones (M7 to M33 in the notes below)
 are stages of that one model. The model and the photographs stay outside
 the repository. Only selected geometry is included, as positions and
 indices without textures, images or Blender metadata:
@@ -3664,6 +3664,24 @@ alignment follow the surveyed tower centres and façade corner. Shapes,
 proportions and finishes are the modeller's interpretation of the
 photographs, not a survey. The geometry is original work under the
 project's MIT license (see LICENSES.md) and is not derived from map data.
+
+### Seasons and imported parts: what is interpreted
+
+These notes were written with the changes they describe and were kept first in the contribution guide.
+
+**Seasons.** Deciduous crowns disappear in winter, conifers retain their needle sprays; procedural grass flowers, leaf litter and camera-local snowfall need no downloaded textures. Tree species and snow coverage are illustrative, not survey data. Spring shrubs and flower stems are instanced within mapped parks; meadow flowers are shaded across the grass. A geographically batched GPU leaf emitter is registered for every deciduous tree, with per-tree shedding density and speed; the far tier draws at least three leaves per tree and nearby tiers draw more. Evergreens do not emit. Autumn drifts use instanced leaves beneath selected deciduous crowns, with golden-green turf across vegetation masks. The measured city structure is retained. Curved tapering winter boughs and near-camera twig meshes, cupped plant petals with separate pollen centres and foliage, and small illustrative spring fruit trees reuse indexed geometry. Apple/citrus species and exact placement are illustrative rather than identified by survey; ripe oranges in spring are a requested visual interpretation, not typical local outdoor phenology. Autumn yellowing is applied across vegetation hues, not to neutral stone or roads.
+
+**Leaves and porch.** Broadleaf spray outlines and the south vestibule arch triangles in `milestone33Porch.ts` come from the supplied Neuchatel Milestone 33 Blender model; the glaze and castle plaster palette is adapted from its materials; the Collégiale retains its golden Hauterive stone. The earlier Collegiale scene supplies the folded five-vertex broadleaf shape and its material variation. Close views also instance actual five-vertex folded leaf meshes adapted from the earlier Blender file; further trees keep alpha-spray LODs.
+
+**Stone.** The Collégiale limestone retains softer joints and scattered rose/red iron-oxide discoloration based on the supplied description; the individual fire-mark locations are interpreted, not surveyed. The M23 corbel profile is scaled to the measured gallery, and the credited photo of the escutcheons is projected onto the stone shader rather than an overlaid plane.
+
+**Terraces.** Terrace coping, worn risers and gravel transition finishes reinterpret M15–M18 on the surveyed walls and step flights. The exact M7/M9/M18/M20 terrace, upper MERGE lawn, stair, bed, curbing and fountain mesh vertices and indices are extracted from the supplied milestone (without textures, reference images or raw Blender metadata) and registered to the measured M23 facade corner; a footprint mask removes underlying hill relief. Perimeter planting is newly fitted to the surfaces, with smaller herbs within their original soil beds.
+
+**Spires and roofs.** M28/M29 octagonal spires, parapet details, turret domes and flashing are imported as millimetre-quantized indexed geometry; their height and alignment are matched to the surveyed tower centres, and overlapping cap triangles removed. Main roof courses remain on measured shells using consistent church axes. These are local interpretations, not new survey.
+
+**Café terrace.** The upper café terrace uses three spaced sets of selected M21 table/chair geometry, supporting curve meshes, original MERGE curb/gate pier and spearhead geometry. The remaining railing supports and open hinged gate are fitted interpretations. Lower-bed flowers are scattered only across copied soil top triangles, with fewer visible through summer and autumn.
+
+**Hochberg.** Hochberg includes the source M12 sidewalk and curbs. The local 25 cm hill patch replaces the previous fragment mask and follows the low adjacent terrace elevation beneath the copied slabs; a narrow gravel shoulder connects the lower staircase. Continuous fitted railings replace the detached spearhead/curve fragments.
 
 ## Pedestrians
 

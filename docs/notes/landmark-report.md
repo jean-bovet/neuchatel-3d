@@ -30,7 +30,7 @@ It needs Chromium and a graphics chip, like `npm test`, and takes about two minu
 
 The report runs the browser twice (`--runs`) and lists every count that differed. A count that differs is a fault to find before trusting a comparison.
 
-**Observations** are in their own section: first frame, city visible, heap, and the time to build each place. They belong to one machine and one run. Compare them only inside one session, in alternating pairs, as [What to measure](../contributing.md#which-numbers-to-trust) says. An emulated phone has the phone's screen and code path with the computer's chip.
+**Observations** are in their own section: first frame, city visible, heap, and the time to build each place. They belong to one machine and one run. Compare them only inside one session, in alternating pairs, as [What to measure](../adding-to-the-city.md#which-numbers-to-trust) says. An emulated phone has the phone's screen and code path with the computer's chip.
 
 ## What could make landmarks cheaper
 
@@ -89,4 +89,4 @@ All landmark detail together cost a desktop frame 5 to 9 ms in this session, on 
 - **Each landmark batch:** run the report before and after, and post the comparison. Report the batch's own views; the limits only see `lake`, `panorama` and `pury`.
 - **When a count differs between runs:** find why first. It hides real changes of the same size.
 - **Every month with new landmarks, and before a release:** run the movement test (Settings → Performance → Run test) on a real iPhone and on a light laptop, and note the late frames in the issue. Nothing here measures a real phone.
-- **Limits:** when the report shows growth, follow [When a limit must move](../contributing.md#when-a-limit-must-move). The report never records a limit.
+- **Limits:** when the report shows growth, follow [When a limit must move](../adding-to-the-city.md#when-a-limit-must-move). The report never records a limit.
