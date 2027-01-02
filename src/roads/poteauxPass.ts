@@ -184,15 +184,15 @@ export function poteauxPass(_ground: unknown, face: Face) {
  }
 
  // A shallow slab and four tapering stone brackets under the first-floor sills.
- for (const w of [0, -2.85, -1.46, 1.46, 2.85]) {
-  const r = w ? 0.12 : 3.25;
+ for (const w of [0, -4.2, -2.2, 2.2, 4.2]) {
+  const r = w ? 0.12 : 4.55;
   const section = (side: number) =>
    [
-    [0, 3.88],
-    [w ? -0.86 : -1.04, 3.88],
-    [w ? -0.86 : -1.04, w ? 3.61 : 4.08],
-    [0, w ? 3.08 : 4.08]
-   ].map(([s, h]) => poteauxAt(s, w + side * r, h));
+    [0, 4.5],
+    [w ? -0.86 : -1.04, 4.5],
+    [w ? -0.86 : -1.04, w ? 4.23 : 4.7],
+    [0, w ? 3.7 : 4.7]
+   ].map(([s, h]) => poteauxAt(s, w - 0.2 + side * r, h));
   const a = section(-1),
    b = section(1);
   for (const p of [a, b]) face(p[0], p[1], p[2], p[3], stone);

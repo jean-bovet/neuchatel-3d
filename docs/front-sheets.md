@@ -26,10 +26,12 @@ Draw a front by hand only when it is unusual: an arcade, a tower, a balcony that
 | `rows` | One line per floor: the middle `y`, glass width and height, and below |
 | `shut` | Windows with closed shutters, as `[bay, row]` counted from 0 |
 | `shops` | Shop windows and doors, one by one. `sign` is the colour of the board above |
-| `dormers` | One size for all, then the position of each. `blind` for a closed blind |
+| `dormers` | One size for all, then the position of each. `blind` for a closed blind. Optional `colours` for the `body`, `front` (including cap) and `blind` |
 | `stacks`, `pipes`, `awning` | Chimneys, downpipes, and the case of a shop awning |
 
 A row also takes `rise` for an arched head, `crown` for the ornament above (`gable`, `curve` or `crest`), `guard` for a low railing, `bars` for the glazing bars across (2 when left out), and `leaf` for the width of a shutter (0.48 when left out, **0 for a window without shutters**).
+
+For French windows, set `french` on the row with the zero-based `bays` and the floor height `from`. The glass and shutters extend down together.
 
 `extra` draws the rare piece that no entry covers, in the same wall coordinates. Its third argument, `near`, is for small pieces: whatever is drawn through it shows only from near. Everything else shows from everywhere.
 

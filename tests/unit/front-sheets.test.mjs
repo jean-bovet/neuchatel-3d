@@ -14,7 +14,7 @@ const server = await createServer({
  optimizeDeps: {noDiscovery: true}
 });
 const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
-const {paintOffset} = await server.ssrLoadModule('/src/places/shared/sheet.ts');
+const {paintOffset, windowAt} = await server.ssrLoadModule('/src/places/shared/sheet.ts');
 const {modelledWalls} = await server.ssrLoadModule('/src/ground/district.ts');
 const fronts = [];
 for (const name of files) fronts.push([name, await server.ssrLoadModule('/src/places/' + name)]);
@@ -87,7 +87,13 @@ function problems({walls}) {
   }
   const levels = rows
    .map(r => [
-    r.y - r.h / 2 - 0.14,
+    Math.min(
+     r.y - r.h / 2,
+     ...bays.map((_, b) => {
+      const {y, h} = windowAt(r, b);
+      return y - h / 2;
+     })
+    ) - 0.14,
     r.y + r.h / 2 + 0.14 + (r.rise ?? 0) + (r.crown === 'crest' ? 0.34 : r.crown ? 0.6 : 0)
    ])
    .sort(([a], [b]) => a - b);
@@ -122,14 +128,17 @@ function problems({walls}) {
 }
 // Look squarely at this wall. In (along, height, outward) coordinates
 // heightAt gives the signed distance of the survey from the sheet line.
-function projection({left, wall, eaves}, triangles, length, dx, dz) {
- const faces = triangles
+function project(left, triangles, length, dx, dz) {
+ return triangles
   .map(tri =>
    tri.map(([x, z, y]) => [(x - left[0]) * dx + (z - left[1]) * dz, y, (z - left[1]) * dx - (x - left[0]) * dz])
   )
   .filter(tri => {
    return tri.some(([x]) => x > 0) && tri.some(([x]) => x < length);
   });
+}
+function projection({left, wall, eaves}, triangles, length, dx, dz) {
+ const faces = project(left, triangles, length, dx, dz);
  let worst = 0;
  const steps = Math.ceil(length / 0.05);
  for (const t of [0.1, 0.3, 0.5, 0.7, 0.9]) {
@@ -148,6 +157,35 @@ function projection({left, wall, eaves}, triangles, length, dx, dz) {
  return worst;
 }
 
+function blocked({left, right, wall}, building, length, dx, dz) {
+ // Start just inside the sheet since surveyed party walls can overlap
+ // by the same 35 cm allowed when matching a sheet to its own survey.
+ const nearby = manifest.buildings.filter(
+  ({id, bounds: [x, , z, X, , Z]}) =>
+   id !== building.id &&
+   x <= Math.max(left[0], right[0]) + 1.5 &&
+   X >= Math.min(left[0], right[0]) - 1.5 &&
+   z <= Math.max(left[1], right[1]) + 1.5 &&
+   Z >= Math.min(left[1], right[1]) - 1.5
+ );
+ const faces = nearby.flatMap(b => project(left, survey(b, 'walls'), length, dx, dz));
+ let hits = 0;
+ const columns = 11,
+  rows = 5;
+ for (let i = 0; i < columns; i++)
+  for (let j = 0; j < rows; j++) {
+   const p = [(length * (i + 0.5)) / columns, wall[0] + ((wall[1] - wall[0]) * (j + 0.5)) / rows];
+   if (
+    faces.some(face => {
+     const depth = heightAt(face, p);
+     return depth >= -0.35 && depth <= 1.5;
+    })
+   )
+    hits++;
+  }
+ return hits > (columns * rows) / 2;
+}
+
 /** Where a sheet leaves the surveyed walls, or faces into the house. */
 function astray({walls}, building) {
  const triangles = survey(building, 'walls'),
@@ -163,6 +201,8 @@ function astray({walls}, building) {
    dx = (right[0] - left[0]) / length,
    dz = (right[1] - left[1]) / length;
   const depth = projection(walls[n], triangles, length, dx, dz);
+  if (blocked(walls[n], building, length, dx, dz))
+   found.push(`wall ${n} faces another building within 1.5 m over most of its area`);
   if (depth > paintOffset)
    found.push(`wall ${n}: survey projects ${depth.toFixed(4)} m against ${paintOffset} m of paint`);
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
@@ -250,6 +290,10 @@ for (const [name, {sheet, place}] of fronts)
  });
 
 test('the checks notice the usual mistakes', () => {
+ // The former Château 4 sheet stood against 9735B221.
+ const chateau = manifest.buildings.find(b => b.id.startsWith('ID_2DE534BB'));
+ const party = {left: [-40.99, -153.97], right: [-36.25, -149.54], wall: [12.5, 23.8]};
+ assert.match(astray({walls: [party]}, chateau).join(), /faces another building/);
  const sheet = fronts.find(([name]) => name.startsWith('hochberg19'))[1].sheet,
   wall = sheet.walls[0],
   building = manifest.buildings.find(b => b.id.startsWith('ID_' + sheet.survey));

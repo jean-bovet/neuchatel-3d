@@ -23,14 +23,16 @@ export const sheet: Sheet = {
     {y: 18.5, w: 1.15, h: 1.75, leaf, bars: 2, guard: true}
    ],
    dormers: {
-    y: 22.65,
+    y: 22,
     w: 1.3,
-    h: 1.1,
-    out: -1.0,
+    h: 1.8,
+    out: -0.2,
+    colours: {body: 0x4b4d4c, front: 0x939594},
     depth: 1.4,
     list: [
-     {at: 3.05, head: 'curve'},
-     {at: 5.85, head: 'curve'}
+     {at: 1.64, head: 'curve'},
+     {at: 4.41, head: 'curve'},
+     {at: 7.18, head: 'curve'}
     ]
    },
    pipes: [0.08, 8.9]
@@ -54,8 +56,9 @@ export const sheet: Sheet = {
    [6.4, 8.3]
   ]) {
    const x = (a + b) / 2;
-   k.add(ring, [x, 9, 0.14], 0xdbc8a4, 'solid', [b - a + 0.3, 1, 1]);
-   k.add(arch, [x, 9, 0.16], 0x4a4032, 'solid', [b - a, 1, 1]);
+   k.add(ring, [x, 9, 0.14], stone, 'solid', [b - a + 0.3, 1, 1]);
+   k.add(arch, [x, 9, 0.16], 0x7d6a48, 'solid', [b - a, 1, 1]);
+   for (const at of [a - 0.075, b + 0.075]) k.box([at, 9, 0.15], [0.32, 0.18, 0.18], stone);
   }
   k.box([4.495, 10.275, 0.1], [8.99, 0.55, 0.12], stone);
   near(d => {

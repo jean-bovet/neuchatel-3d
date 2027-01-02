@@ -22,6 +22,14 @@ export interface Row {
  bars?: number;
  /** Width of each open shutter leaf. 0.48 when left out, 0 for no shutters. */
  leaf?: number;
+ /** Extend these bays down to the balcony floor. */
+ french?: {bays: number[]; from: number};
+}
+export function windowAt(row: Row, bay: number): Row {
+ const {french, y, h} = row;
+ if (!french?.bays.includes(bay)) return row;
+ const top = y + h / 2;
+ return {...row, y: (top + french.from) / 2, h: top - french.from};
 }
 export interface Shop {
  at: number;
@@ -61,7 +69,15 @@ export interface Wall {
  shut?: [bay: number, row: number][];
  shops?: Shop[];
  /** `out` is how far the face stands in front of the wall. */
- dormers?: {y: number; w: number; h: number; out: number; depth: number; list: Dormer[]};
+ dormers?: {
+  y: number;
+  w: number;
+  h: number;
+  out: number;
+  depth: number;
+  list: Dormer[];
+  colours?: {body: number; front: number; blind?: number};
+ };
  stacks?: {at: number; back: number; from: number; to: number}[];
  pipes?: number[];
  awning?: {y: number; from: number; to: number};
@@ -157,19 +173,24 @@ export function drawSheet(k: Kit, {colours: c, walls, extra}: Sheet, lite = fals
   });
  }
 
- function dormer({at: x, head = 'gable', blind}: Dormer, {y, w, h, out, depth}: NonNullable<Wall['dormers']>) {
-  const top = y + h / 2;
-  k.box([x, y, out - depth / 2 - 0.1], [w, h, depth], c.roof);
-  k.box([x, y, out - 0.08], [w + 0.02, h, 0.16], c.stone);
-  k.add(plane, [x, y - 0.03, out + 0.02], blind ? c.frame : glass, blind ? 'solid' : 'glass', [w - 0.36, h - 0.34, 1]);
-  k.box([x, top + 0.05, out - depth / 4], [w + 0.22, 0.12, depth / 2 + 0.24], c.stone);
-  k.add(head === 'gable' ? gable : curve, [x, top + 0.11, out + 0.05], c.stone, 'solid', [w + 0.22, 0.36, 1]);
+ function dormer({at: x, head = 'gable', blind}: Dormer, {y, w, h, out, depth, colours}: NonNullable<Wall['dormers']>) {
+  const top = y + h / 2,
+   face = colours?.front ?? c.stone;
+  k.box([x, y, out - depth / 2 - 0.1], [w, h, depth], colours?.body ?? c.roof);
+  k.box([x, y, out - 0.08], [w + 0.02, h, 0.16], face);
+  k.add(plane, [x, y - 0.03, out + 0.02], blind ? (colours?.blind ?? c.frame) : glass, blind ? 'solid' : 'glass', [
+   w - 0.36,
+   h - 0.34,
+   1
+  ]);
+  k.box([x, top + 0.05, out - depth / 4], [w + 0.22, 0.12, depth / 2 + 0.24], face);
+  k.add(head === 'gable' ? gable : curve, [x, top + 0.11, out + 0.05], face, 'solid', [w + 0.22, 0.36, 1]);
   near(d => {
    if (!blind) {
     d.box([x, y - 0.03, out + 0.04], [0.06, h - 0.34, 0.04], c.frame);
     d.add(plane, [x, y + h * 0.16, out + 0.05], c.frame, 'solid', [w - 0.36, 0.04, 1]);
    }
-   d.box([x, y - h / 2 + 0.08, out + 0.06], [w + 0.14, 0.11, 0.16], c.stone);
+   d.box([x, y - h / 2 + 0.08, out + 0.06], [w + 0.14, 0.11, 0.16], face);
   });
  }
 
@@ -224,7 +245,7 @@ export function drawSheet(k: Kit, {colours: c, walls, extra}: Sheet, lite = fals
     }
    for (const [b, x] of (w.bays ?? []).entries())
     for (const [r, row] of (w.rows ?? []).entries())
-     window(x, row, !!w.shut?.some(([i, j]) => i === b && j === r), (b * 3 + r * 2 + n) % 5 === 0);
+     window(x, windowAt(row, b), !!w.shut?.some(([i, j]) => i === b && j === r), (b * 3 + r * 2 + n) % 5 === 0);
    for (const s of w.shops ?? []) shop(s);
    if (w.dormers) for (const one of w.dormers.list) dormer(one, w.dormers);
    for (const {at, back, from, to} of w.stacks ?? []) {
@@ -267,7 +288,8 @@ function drawLight(k: Kit, {colours: c, walls, extra}: Sheet) {
      for (const end of ends)
       flat([end === 'left' ? wide / 2 : L - wide / 2, (from + to) / 2, 0.17], wide, to - from, c.stone);
    for (const [b, x] of (w.bays ?? []).entries())
-    for (const [r, {y, w: wide, h, rise = 0, leaf = 0.48, crown}] of (w.rows ?? []).entries()) {
+    for (const [r, row] of (w.rows ?? []).entries()) {
+     const {y, w: wide, h, rise = 0, leaf = 0.48, crown} = windowAt(row, b);
      const shut = !!w.shut?.some(([i, j]) => i === b && j === r),
       open = leaf && !shut,
       // An arched head covers two thirds of the height it adds.
@@ -293,14 +315,21 @@ function drawLight(k: Kit, {colours: c, walls, extra}: Sheet) {
     if (sign !== undefined) flat([at, to - 0.24, 0.305], wide - 0.14, 0.4, sign);
    }
    if (w.dormers) {
-    const {y, w: wide, h, out, depth, list} = w.dormers,
+    const {y, w: wide, h, out, depth, list, colours} = w.dormers,
+     face = colours?.front ?? c.stone,
      top = y + h / 2;
     for (const {at, blind} of list) {
-     k.add(hood, [at, y, out - depth / 2 - 0.1], c.roof, 'solid', [wide, h, depth]);
-     flat([at, y, out], wide + 0.02, h, c.stone);
-     flat([at, y - 0.03, out + 0.02], wide - 0.36, h - 0.34, blind ? c.frame : glass, blind ? undefined : 'glass');
-     k.add(ledge, [at, top + 0.05, out - depth / 4], c.stone, 'solid', [wide + 0.22, 0.12, depth / 2 + 0.24]);
-     flat([at, top + 0.22, out + 0.05], wide + 0.22, 0.22, c.stone);
+     k.add(hood, [at, y, out - depth / 2 - 0.1], colours?.body ?? c.roof, 'solid', [wide, h, depth]);
+     flat([at, y, out], wide + 0.02, h, face);
+     flat(
+      [at, y - 0.03, out + 0.02],
+      wide - 0.36,
+      h - 0.34,
+      blind ? (colours?.blind ?? c.frame) : glass,
+      blind ? undefined : 'glass'
+     );
+     k.add(ledge, [at, top + 0.05, out - depth / 4], face, 'solid', [wide + 0.22, 0.12, depth / 2 + 0.24]);
+     flat([at, top + 0.22, out + 0.05], wide + 0.22, 0.22, face);
     }
    }
    for (const {at, back, from, to} of w.stacks ?? []) {

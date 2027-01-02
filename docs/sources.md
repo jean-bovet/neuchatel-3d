@@ -347,9 +347,8 @@ camera's near plane cuts a wall.
 
 ### Hôtel du Faucon, Rue de l’Hôpital 20
 
-The owner's ground photographs (private) show a stone balcony above the arched entrance.
-The slab width, projection, bracket spacing and height relative to the first-floor sills are estimates.
-The photographs do not establish the finish inside the vault.
+The comparison was made with the author’s own photographs (private).
+The [9.1 m balcony](places/hopital20.md), bracket spacing and height above the arched entrance are estimates.
 
 ### Arcades du Faubourg de l’Hôpital
 
@@ -1333,9 +1332,8 @@ Each note records the measurements, interpretations and references for one place
 - [Rue du Château 7 and 9](places/chateau7.md). The surveyed walls and roofs remain in place. The author's photographs inform the two street fronts, with the partly hidden left bay of 9 estimated from its neighbour.
 - [Rue du Musée 1, the former Grand Hôtel Bellevue](places/bellevue.md). swissBUILDINGS3D keeps its corners, ground and wall top. Storeys, bays and the glazed top floor are read off the author's photographs of two sides; the other two repeat them.
 - [Rue des Sablons 35](places/sablons35.md). The surveyed shell of numbers 35 to 39 carries curved balconies, glazed bays and a ground floor of shops estimated from the author's photographs. The ends and most of the back are estimates.
-- [Rue du Château 4](places/chateau4.md). The author’s private photographs show a pink lower floor, barred windows and a glazed double door.
-- [Rue de l’Hôpital 18](places/hopital18.md). Three shuttered bays and two dormers measured from the author’s private photographs. The arches are estimates.
-- [Hôtel du Faucon, Rue de l’Hôpital 20–24](places/hopital20.md). The author’s private photographs supply seven bays, a pediment and three dormers over the existing passage.
+- [Rue de l’Hôpital 18](places/hopital18.md). Three shuttered bays with a dormer over each and three stone arches below.
+- [Hôtel du Faucon, Rue de l’Hôpital 20–24](places/hopital20.md). Seven bays, four zinc dormers and three French windows onto the balcony over the passage.
 - [Rue Jehanne-de-Hochberg 19](places/hochberg19.md). Three shuttered bays and a row of dormers on the west end, estimated from the author's own ground photographs (private).
 - [Rue du Coq-d'Inde 20](places/coqdinde20.md). Four bays measured from Wikimedia Commons, Neuchâtel, Switzerland - panoramio (177).jpg, Patrick Nouhailler's…, 2013, CC BY-SA 3.0. Balcony depth and colours are estimates.
 - [Rue du Pommier 9](places/pommier9.md). Window spacing and arch proportions measured from Wikimedia Commons, Neuchâtel, Switzerland - panoramio (176).jpg, Patrick Nouhailler's…, 2013, CC BY-SA 3.0. Lower sills and colours are estimates.
