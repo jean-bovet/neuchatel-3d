@@ -67,7 +67,7 @@ Six houses, in this order. In the trial, four houses took about 25 minutes befor
 5. **Build**, three houses for each worker, each in its own worktree. Workers edit, run the linter, the type check and the sheet test. They do not build the site, commit or open a browser.
 6. **Combine** on the run's branch and run `npm run build`, `npm run check` and the unit tests.
 7. **Take pictures** before and after, from the photograph's own position and from the view, at the hour when the sun is on the front. Desktop and phone.
-8. **Compare** every house with its photograph, side by side. Look first at what stands out from the wall, the roof line and the colours: in the first batch the sheet test passed while dormers floated up to a metre above the roof on three of five fronts, and a glazed bay hung two metres out. Go through [the list before calling it finished](front-sheets.md#before-calling-it-finished). Have the code read at the same time. Send all the corrections in one list. A mistake seen on two houses becomes a check in the sheet test, not only a correction.
+8. **Compare** every house with its photograph, side by side. Look first at what stands out from the wall, the roof line and the colours: in the first batch the sheet test passed while dormers floated up to a metre above the roof on three of five fronts, and a glazed bay hung two metres out. Go through [the list before calling it finished](front-sheets.md#before-calling-it-finished). Have the code read at the same time. Send all the corrections in one list. A mistake seen on two houses becomes a check in the sheet test, not only a correction. The comparison is never skipped: in the second batch it found a neat front that belonged to the house next door.
 9. **Two rounds at most.** A house that is still wrong leaves the batch with a note, and the others go on.
 10. **Post one review card** with before and after for each house and what is estimated.
 11. **Run `npm test`** on the combined branch every four batches, and before landing. Ask the other sessions first: two runs at once spoil the timings. The card says when they have not run yet.
@@ -111,7 +111,7 @@ On 2 January 2027 there were 3,039 addressed buildings not done. About 290 of th
 | Script for the details up close, fetched once | 47 KB compressed, about 1 KB more for each house | Split it by district when it passes 100 KB |
 | Places in the menu | 451 already | A plain house gets a `target` in its file, not a view of its own |
 
-A lighter distant version of these fronts for computers is ready on a branch. The owner approved its pictures on 2 January 2027; it still has to pass the full tests and land. With it there is room for about 105 houses. Without it the run ends after about 14, whatever credit is left. The coordinator never raises a render limit by itself. File sizes are recorded once, at landing.
+A lighter distant version of these fronts for computers landed on 2 January 2027. It leaves room for about 100 more houses. The coordinator never raises a render limit by itself. File sizes are recorded once, at landing.
 
 ## When to stop, and when to wait
 
@@ -153,7 +153,7 @@ One short report: houses finished, skipped and why, both meters, batches waiting
 - [x] Credit meter for both, tested
 - [x] Prechecks and the state file, with a lock so that two coordinators never run together
 - [ ] The picture and camera tools of the trial made general
-- [ ] A lighter distant version of the fronts (pictures approved, not landed)
+- [x] A lighter distant version of the fronts
 - [x] A front without a menu view loads on approach
 - [x] One batch watched from start to end with both agents ([#356](https://github.com/jean-bovet/neuchatel-3d/issues/356))
-- [ ] One handover tried in each direction: Claude to Codex and back
+- [x] One handover tried in each direction: Claude to Codex and back
