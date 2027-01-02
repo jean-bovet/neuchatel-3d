@@ -60,7 +60,8 @@ test('a bus stands beside each reviewed platform, on its kerb side', () => {
    const span = Math.hypot(b.x - a.x, b.z - a.z);
    const x = platform.x - bus.x,
     z = platform.z - bus.z;
-   assert.ok(Math.abs(x * (b.x - a.x) + z * (b.z - a.z)) / span < 1, 'not level with ' + id);
+   const ahead = (x * (b.x - a.x) + z * (b.z - a.z)) / span;
+   assert.ok(Math.abs(ahead - platform.short) < 1, 'not level with ' + id);
    const right = (z * (b.x - a.x) - x * (b.z - a.z)) / span;
    assert.ok(right > 1 && right < 9, 'wrong side of ' + id);
   }

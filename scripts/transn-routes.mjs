@@ -134,7 +134,7 @@ for (const {line, calls, direction} of timetable.patterns) {
    }
    if (!best || best.error > 15 || best.at <= (offsets[j - 1] ?? -1) || best.at >= (offsets[j + 1] ?? Infinity))
     throw Error('Platform off the path: ' + id);
-   offsets[j] = best.at;
+   offsets[j] = best.at - platform.short;
   });
   const marks = offsets.map(x => Math.round(x * 100));
   const legs = [];
