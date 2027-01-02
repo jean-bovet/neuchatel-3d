@@ -824,6 +824,8 @@ savePhoto(
  () => (historical ? Math.round(years.year) : undefined)
 );
 // The form's picture is the view as it is drawn now.
+for (const key of ['sources', 'buildings'])
+ document.querySelector<HTMLButtonElement>('#open-' + key)!.onclick = () => openHistory(key);
 document.querySelector<HTMLButtonElement>('#feedback')!.onclick = () => {
  // Feedback accepts the original camera link format. Keep the year in
  // the annotated picture, without changing the deployed relay contract.
@@ -1082,6 +1084,10 @@ async function flyCity() {
     } else settledPivot.copy(controls.target);
     controls.enabled = free && !fly;
    },
+   freeze() {
+    const image = still();
+    return () => image?.remove();
+   },
    wake
   });
   bird.start();
@@ -1234,6 +1240,20 @@ async function loadPast(signal: AbortSignal) {
  if (signal.aborted) city.dispose();
  else past = city;
 }
+// The picture on screen now, held over the city while it changes underneath.
+function still() {
+ const image = document.createElement('canvas');
+ image.width = canvas.width;
+ image.height = canvas.height;
+ const context = image.getContext('2d');
+ if (!context) return;
+ pipeline.render();
+ context.drawImage(canvas, 0, 0);
+ image.className = 'era-transition';
+ image.setAttribute('aria-hidden', 'true');
+ canvas.after(image);
+ return image;
+}
 function showYear(year: number, evidence: boolean) {
  if (!past) return;
  const active = year < 2023;
@@ -1241,16 +1261,8 @@ function showYear(year: number, evidence: boolean) {
   // The full-detail survey and reconstructed meshes have different
   // topology. Blend only that boundary, then animate the actual geometry.
   if (!firstFrame && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-   const image = document.createElement('canvas');
-   image.width = canvas.width;
-   image.height = canvas.height;
-   const context = image.getContext('2d');
-   if (context) {
-    pipeline.render();
-    context.drawImage(canvas, 0, 0);
-    image.className = 'era-transition';
-    image.setAttribute('aria-hidden', 'true');
-    canvas.after(image);
+   const image = still();
+   if (image) {
     const blend = image.animate([{opacity: 1}, {opacity: 0}], {duration: 380, easing: 'ease-out'});
     blend.onfinish = blend.oncancel = () => image.remove();
    }
@@ -1600,7 +1612,9 @@ function animate(now: number) {
    buildingNight.value,
    camera.position,
    running ? dt : 0,
-   !!transition
+   !!transition,
+   dateInput.value || defaultDate,
+   +timeInput.value
   );
  lampsOn.value = layers.activity?.visible ? buildingNight.value : 0;
  treesOn.value = layers.vegetation?.visible ? 1 : 0;

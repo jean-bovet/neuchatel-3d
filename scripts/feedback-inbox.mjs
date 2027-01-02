@@ -75,7 +75,7 @@ export async function cleanPicture(bytes) {
 async function main(target) {
  const root = resolve(target || '');
  if (!target || !relative(process.cwd(), root).startsWith('..')) {
-  console.error('Give a folder outside the repository: node scripts/feedback-inbox.mjs ~/neuchatel-3d-feedback');
+  console.error('Give a folder outside the repository: node scripts/feedback-inbox.mjs ~/Neuchatel-3D-Local/feedback');
   process.exit(2);
  }
  const quarantine = join(root, 'quarantine'),

@@ -7,11 +7,13 @@ import {bounded, routeEvidence} from '../../src/history/streets/evidence.ts';
 
 const g = JSON.parse(readFileSync(new URL('../../public/data/geography.json', import.meta.url)));
 const observations = [
+ [1885, 119, 39350388],
  [1905, 185, 35431604, 1125608208],
  [1935, 497, 32538643, 32538647, 43860911, 56129663, 1188025252],
  [
-  1946, 1007, 43922516, 865754595, 111648395, 111648398, 373750006, 272460662, 45898875, 363766837, 33282302,
-  1036979080, 1036979081, 1036979082, 1036979084, 1036979085, 1036979086, 1036979087, 948727032, 980650100
+  1946, 1410, 43922516, 865754595, 111648395, 111648398, 373750006, 272460662, 45898875, 363766837, 33282302,
+  1036979080, 1036979081, 1036979082, 1036979084, 1036979085, 1036979086, 1036979087, 948727032, 980650100, 464080265,
+  221351397, 214802701, 111648397, 32018573
  ]
 ];
 
@@ -19,9 +21,10 @@ test('the three street windows overlap and each retains unresolved ways', () => 
  const added = new Set(observations.flatMap(row => row.slice(2)));
  const unique = new Set();
  for (const [left, top, right, bottom, total, before, after] of [
-  [-450, -500, 220, 220, 525, 381, 371],
-  [220, -500, 840, 220, 284, 237, 227],
-  [840, -800, 1450, 0, 212, 185, 179]
+  // Ruelle Bellevaux is resolved from the first frame. See docs/history-1769.md.
+  [-450, -500, 220, 220, 525, 380, 365],
+  [220, -500, 840, 220, 284, 237, 226],
+  [840, -800, 1450, 0, 212, 185, 178]
  ]) {
   const roads = g.roads.filter(
    w =>
@@ -35,11 +38,16 @@ test('the three street windows overlap and each retains unresolved ways', () => 
   assert.equal(candidates.filter(w => opening(w) === undefined).length, after);
   for (const w of candidates) unique.add(w.id);
  }
- assert.equal(unique.size, 785);
- assert.equal(added.size, 25);
+ assert.equal(unique.size, 784);
+ assert.equal(added.size, 31);
  for (const id of added) assert.ok(unique.has(id));
  // Junction forks, garden access under a roof, parallel walks and later fill.
- for (const id of [865754585, 865754591, 1036979083, 785146795, 106943610, 785171820, 32538930]) {
+ // Rue du Régional shows on frame 261, but its 6 m strip would clip a roof.
+ // Petit-Pontarlier and Fornel are read too, and wait for a strip that
+ // follows their walled banks.
+ for (const id of [
+  865754585, 865754591, 1036979083, 785146795, 106943610, 785171820, 32538930, 27654156, 32148543, 26699603
+ ]) {
   assert.ok(unique.has(id));
   assert.equal(opening(g.roads.find(w => w.id === id)), undefined);
  }

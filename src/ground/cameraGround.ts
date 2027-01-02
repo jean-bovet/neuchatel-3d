@@ -26,7 +26,12 @@ const covered = (x: number, y: number, z: number) => tunnelFloor(x, y, z) !== un
 
 type Grid = Pick<TerrainGrid, 'minX' | 'minZ' | 'width' | 'depth' | 'columns' | 'rows'>;
 type Point = {x: number; y: number; z: number};
-type Surface = Grid & {xyz: ArrayLike<number>; shiftedRows: boolean; shiftedColumns: boolean};
+type Surface = Grid & {
+ xyz: ArrayLike<number>;
+ shiftedRows: boolean;
+ shiftedColumns: boolean;
+ at?: (x: number, z: number) => number | undefined;
+};
 
 // Side of the squares that remember their grids, and how many fit on each
 // side of the city centre. Together they span the city and its near shore;
@@ -85,17 +90,26 @@ export class CameraGround {
   return Math.max(this.height(x, z), this.roofs?.top(x, z) ?? 0);
  }
 
- add(grid: Grid, xyz: ArrayLike<number>, shiftedRows = false, shiftedColumns = false) {
+ add(grid: Grid, xyz: ArrayLike<number>, shiftedRows = false, shiftedColumns = false, at?: Surface['at']) {
   keepArray(xyz);
   const {minX, minZ, width, depth, columns, rows} = grid;
   // The metre of margin keeps rounding at a shared edge from hiding a grid.
   for (let i = place(minX - 1); i <= place(minX + width + 1); i++)
    for (let j = place(minZ - 1); j <= place(minZ + depth + 1); j++) {
     const near = (this.squares[i + j * span] ??= []);
-    near.push({minX, minZ, width, depth, columns, rows, xyz, shiftedRows, shiftedColumns});
+    near.push({minX, minZ, width, depth, columns, rows, xyz, shiftedRows, shiftedColumns, at});
     near.sort((a, b) => cellSize(a) - cellSize(b));
    }
   this.x = NaN;
+ }
+
+ /**
+  * Ground whose points are not on a regular grid, such as the finer ground
+  * beside a wall in the centre. `at` answers where that ground exists; the
+  * grid gives its area and the size of its squares.
+  */
+ addShape(grid: Grid, at: (x: number, z: number) => number | undefined) {
+  this.add(grid, [], false, false, at);
  }
 
  height(x: number, z: number) {
@@ -109,6 +123,8 @@ export class CameraGround {
    const dx = x - g.minX,
     dz = z - g.minZ;
    if (dx < 0 || dx > g.width || dz < 0 || dz > g.depth) continue;
+   const shaped = g.at?.(x, z);
+   if (g.at && shaped === undefined) continue;
    if (g.shiftedColumns) return stripHeight(xyz, g, x, z);
    const u = (dx * (g.columns - 1)) / g.width,
     v = (dz * (g.rows - 1)) / g.depth;
@@ -124,9 +140,10 @@ export class CameraGround {
    }
    // Match PlaneGeometry's diagonal instead of averaging across a ridge.
    const h =
-    a + b <= 1
+    shaped ??
+    (a + b <= 1
      ? xyz[top] * (1 - a - b) + xyz[top + 3] * a + xyz[bottom] * b
-     : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a);
+     : xyz[bottom + 3] * (a + b - 1) + xyz[top + 3] * (1 - b) + xyz[bottom] * (1 - a));
    // Surface streets and footways follow the lid over the lower carriageway.
    let surface = Math.max(details.lid(x, z, h), croixStreet(x, z) ?? h);
    for (const deck of decks) surface = Math.max(surface, deck(x, z) ?? h);

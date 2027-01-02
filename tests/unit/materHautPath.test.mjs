@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createServer} from 'vite';
+import {bridges, piers} from '../../src/moving/funicularLine.ts';
+import {line, place} from '../../src/moving/funicularRoute.ts';
 import {materHautApproach, materHautPath} from '../../src/roads/materHautPath.ts';
 
 const data = readFileSync('public/data/geography.json', 'utf8');
@@ -128,6 +130,54 @@ test('Drive, link and trail are one level walk on the surveyed ground', async ()
     if (last !== undefined) assert.ok(Math.abs(y - last) < 0.12, `a ${(y - last).toFixed(2)} m step at ${d}, ${s}`);
     last = y;
    }
+  }
+  // The opening is the span of the funicular's first viaduct (funicular.ts):
+  // a beam under the rails, 0.85 m to either side, and a walkway tray 0.3 m
+  // under the rail head on its uphill side, to 2.1 m. The gravel passes under
+  // both over its whole width, and the deck is drawn well before and after.
+  const {firstDeck} = await load('moving/funicular');
+  let under = 0,
+   least = Infinity,
+   most = 0;
+  for (let d = 140; d < 156; d += 0.25)
+   for (const s of [-0.6, 0, 0.6]) {
+    const [x, z] = along(walk, d, s),
+     near = line.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
+    // The track point abreast of the walker, to the centimetre.
+    let rail = {...near, d: near.d};
+    for (let t = near.d - 2; t <= near.d + 2; t += 0.02) {
+     const p = place(t);
+     if (Math.hypot(p.x - x, p.z - z) < Math.hypot(rail.x - x, rail.z - z)) rail = {...p, d: t};
+    }
+    const aside = (x - rail.x) * Math.cos(rail.yaw) - (z - rail.z) * Math.sin(rail.yaw);
+    if (aside < -2.1 || aside > 0.85) continue;
+    under++;
+    assert.ok(
+     bridges.some(([a, b]) => rail.d > a + 15 && rail.d < b - 15),
+     'no deck over the trail at ' + rail.d
+    );
+    const room = rail.y - (aside < -0.85 ? 0.3 : firstDeck) - surface(x, z);
+    least = Math.min(least, room);
+    most = Math.max(most, room);
+    // The survey gives 2.8 m from the gravel to the rail head in the middle
+    // of the trail, and 2.25 to 2.45 m along its uphill edge. Both
+    // depths of the deck are estimates: 2 m of room along the middle, and
+    // the walking eye, 1.8 m up, stays clear of it over the whole width.
+    assert.ok(room > (s ? 1.85 : 2) && room < 2.6, `${room.toFixed(2)} m under the deck at ${d}, ${s}`);
+   }
+  console.log('Under the deck', least.toFixed(2), 'to', most.toFixed(2), 'm');
+  assert.ok(under > 20, 'the trail misses the viaduct');
+  // Its piers, 2.2 m wide and 1.1 m long, stand at least 3 m from the walk.
+  for (const [d] of piers) {
+   const {x, z, yaw} = place(d);
+   for (const u of [-1.72, 0.48])
+    for (const v of [-0.55, 0.55]) {
+     const p = [x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw)];
+     for (let w = 130; w < 170; w += 0.5) {
+      const q = along(walk, w);
+      assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 3, `the pier at ${d} m stands on the walk`);
+     }
+    }
   }
   // The drive stays clear of the bank over its whole width.
   for (let d = 22; d < 147; d += 0.5)

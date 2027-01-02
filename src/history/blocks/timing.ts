@@ -1,4 +1,5 @@
 import type {BuildingRecord} from '../../buildings/buildingTypes';
+import {firstYear} from '../era.ts';
 import {roofs} from '../waterfront/trace.ts';
 import {periods} from './periods.ts';
 import {mapped1905} from './plan.ts';
@@ -39,7 +40,11 @@ const landmarks: Record<string, number> = {
 
 // Scene transitions, not exact construction dates. See docs/history-dates.md.
 // Level 1 covers site and period evidence. A lower bound alone stays illustrative.
-const sites: Record<string, [number, number, 0 | 1]> = {
+const sites: Record<string, [number, number, 0 | 1 | 2]> = {
+ // Dated in the commentary on Berthoud's plan and in the city histories. See docs/history-1769.md.
+ '97F2F73B': [1724, 1732, 2], // Maison de Charité, today's Hôtel communal
+ '846285EB': [1730, 1731, 2], // Chaussée de la Boine 1
+ CADFD295: [firstYear - 2, firstYear - 1, 1], // Place des Halles 13, drawn as it stands today
  '5553B41E': [1719, 1720, 1], // Upper granary, later altered
  '88F6E65A': [1855, 1856, 1], // Terreaux 7
  BC66B244: [1898, 1905, 1], // Hôpital 2
@@ -115,10 +120,20 @@ export function timelines(records: BuildingRecord[], dates: number[], formed: Sa
   } else if (key === '204BD7AD') {
    // Tour de Diesse predates the register match of 1902. Site evidence only.
    level = 1;
-   start = 1774;
-   finish = 1775;
+   start = firstYear - 2;
+   finish = firstYear - 1;
   } else if (date > 13) {
-   start = key === 'A0920B58' ? 1897 : key === '80CD4140' ? 1859 : key === '9F4BE420' ? 1784 : date - 1;
+   // Hôtel DuPeyrou was built from 1764 to 1771, so it is unfinished when the timeline begins.
+   start =
+    key === '6394D8C1'
+     ? 1764
+     : key === 'A0920B58'
+       ? 1897
+       : key === '80CD4140'
+         ? 1859
+         : key === '9F4BE420'
+           ? 1784
+           : date - 1;
    finish = date;
   } else if (date >= 2 || !settled(east, south)) {
    // Spread the starts inside the interval. This phase is illustrative, never a date.
@@ -138,7 +153,7 @@ export function timelines(records: BuildingRecord[], dates: number[], formed: Sa
    // Moritz. Keep the outer streets at the later observation. These are
    // occupancy proxies, including the Halles returns south of the old cutoff.
    level = 1;
-   finish = east < 35 || (east < 135 && south > -200) ? 1775 : 1829;
+   finish = east < 35 || (east < 135 && south > -200) ? firstYear - 1 : 1829;
    start = finish - 1;
   }
   if (key === '098EA1CA' && start < 1947) {

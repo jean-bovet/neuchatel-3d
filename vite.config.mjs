@@ -23,18 +23,20 @@ function compactShader(source) {
 }
 
 let phoneDetail = false;
+let fronts;
 // Three embeds the SMAA area lookup table in the pass. Keep it inline so
 // antialiasing never needs another request. Every channel is shader data.
 export default defineConfig({
  build: {
   minify: 'terser',
   terserOptions: {ecma: 2022, module: true, compress: {passes: 3}},
-  // The historical sources are a page of their own, opened without the 3D city.
+  // The historical sources and the map of finished buildings are pages of
+  // their own, opened without the 3D city.
   // With two pages the polyfill would be a shared file, one more request at
   // startup. It only serves <link rel="modulepreload"> in the HTML, which the
   // viewer does not use: lazy code finds its own fallback.
   modulePreload: {polyfill: false},
-  rollupOptions: {input: ['index.html', 'sources.html']}
+  rollupOptions: {input: ['index.html', 'sources.html', 'buildings.html']}
  },
  // Agent worktrees live inside the checkout. Without this, creating or
  // removing one reloads every open development page.
@@ -46,10 +48,14 @@ export default defineConfig({
    name: 'near-places',
    apply: 'build',
    enforce: 'pre',
+   config() {
+    fronts = JSON.parse(readFileSync('.generated/fronts.json', 'utf8'));
+    return {define: {'import.meta.env.DEFERRED_FRONTS': JSON.stringify(fronts)}};
+   },
    transform(code, id) {
     if (!/\/src\/places\/(index|nearPlaces)\.ts$/.test(id)) return;
     const near = JSON.parse(readFileSync(join(dirname(id), 'near.json'), 'utf8'));
-    const paths = near.map(name => './' + name + '-place.ts');
+    const paths = [...near, ...Object.keys(fronts)].map(name => './' + name + '-place.ts');
     const pattern = id.endsWith('/index.ts') ? ['./*-place.ts', ...paths.map(path => '!' + path)] : paths;
     const glob = "'./*-place.ts'";
     if (!code.includes(glob)) throw Error('Missing place registry glob in ' + id);

@@ -1,9 +1,16 @@
 import {language, t} from '../app/locale';
 import './history.css';
 
-// The historical sources are a page of their own, sources.html, shown here
-// full screen over the city. These keys are the older links to its sections.
-const sections = {sources: 'sources', aerial: 'aerials', ages: 'ages', maps: 'maps', early: 'before-1776'};
+// The historical sources and the map of finished buildings are pages of their
+// own, shown here over the city. Most keys are older links to sections of the sources.
+const pages = {
+ sources: 'sources.html#sources',
+ aerial: 'sources.html#aerials',
+ ages: 'sources.html#ages',
+ maps: 'sources.html#maps',
+ early: 'sources.html#before-1776',
+ buildings: 'buildings.html'
+};
 const port = () => import('./waterfront/waterfront');
 
 const dialog = document.createElement('dialog');
@@ -45,22 +52,23 @@ export function historyOpen() {
 }
 
 export function openHistory(key = 'sources') {
- const section = sections[key as keyof typeof sections];
- if (!section && key !== 'waterfront') return false;
+ const page = pages[key as keyof typeof pages];
+ const title = t(!page ? 'Port 1946' : key === 'buildings' ? 'Building progress' : 'Historical sources');
+ if (!page && key !== 'waterfront') return false;
  // Preserve the standalone reconstruction for existing links and What's new.
- dialog.classList.toggle('port', !section);
- dialog.querySelector('h2')!.textContent = section ? t('Historical sources') : t('Port 1946');
+ dialog.classList.toggle('port', !page);
+ dialog.querySelector('h2')!.textContent = title;
  current?.abort();
- if (section) {
+ if (page) {
   const frame = document.createElement('iframe');
   frame.className = 'history-host';
-  frame.title = t('Historical sources');
-  frame.src = '/sources.html#' + section;
+  frame.title = title;
+  frame.src = '/' + page;
   view.replaceChildren(frame);
  }
  if (!dialog.isConnected) document.body.append(dialog);
  dialog.showModal();
- if (!section) void showPort();
+ if (!page) void showPort();
  dialog.querySelector<HTMLButtonElement>('.history-head > button')!.focus();
  return true;
 }
@@ -68,6 +76,11 @@ export function openHistory(key = 'sources') {
 export function onHistoryClose(wake: () => void) {
  dialog.querySelector<HTMLButtonElement>('.history-head > button')!.onclick = () => dialog.close();
  dialog.onkeydown = event => event.stopPropagation();
+ // A click on the dimmed city around the window closes it.
+ dialog.onclick = event => {
+  const {offsetX: x, offsetY: y} = event;
+  if (event.target === dialog && (x < 0 || y < 0 || x > dialog.clientWidth || y > dialog.clientHeight)) dialog.close();
+ };
  dialog.onclose = () => {
   if (dialog.open) return;
   current?.abort();

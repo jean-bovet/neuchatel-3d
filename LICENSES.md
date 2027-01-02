@@ -16,12 +16,19 @@ The viewer's Data credits page offers the map source at /map-source.json without
 OpenStreetMap contributions include the following features under public/data and src.
 
 - geography.json and terrain-core.json contain mapped water masks. Geography also includes roads, rail, parks and water outlines.
+- traffic-network.json contains the directed road and cycle network, access tags and turn restrictions from Swiss Overpass (1 January 2027). ODbL 1.0 also covers route geometry derived from this network.
 - vegetation.json, historic-surfaces.json, shore-distance.bin and its metadata contain mapped vegetation, surfaces and shoreline distances.
 - distant-water-mask.bin and distant-terrain.json include regional lake coverage.
 - hill.json, hill-heights.bin and hill-paving.png combine mapped streets, stairs, retaining walls and paving boundaries with interpreted grading and terrain. district.json and landmarks.json use mapped planting constraints and landmark matches.
 - Mapped coordinates and tags embedded in TypeScript, including src/places/jardinData.ts, carry the same ODbL terms. Rendering logic remains MIT.
 
 The scripts directory includes the geographic transformations. Extracts were clipped, projected to LV95, and converted to local metres or raster masks. The release includes the actual derived data because live map queries can change. Swiss measurements, textures and original visual approximations in mixed files retain their separate terms.
+
+## Scheduled buses
+
+Bus timetable processed by Neuchâtel 3D · https://opentransportdata.swiss
+
+public/data/transn.json contains planned transN services from [Swiss GTFS Static 2027](https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020). The feed supplies stops and times. Street paths between stops are estimates. Timetable data retain the [platform terms](https://opentransportdata.swiss/de/terms-of-use/) separately from ODbL and MIT, including when matched to roads. Credit the source, identify the processor and refresh at the source frequency (§5).
 
 ## Swiss buildings, terrain, vegetation and imagery
 
@@ -33,7 +40,7 @@ The green channel of shore-distance.bin uses lake-bed heights from [swissBATHY3D
 
 City trees in vegetation.json use 22 swissSURFACE3D 2025 tiles (© swisstopo) and mapped trunks (ODbL). See scripts/city-trees.py. The rail heights in src/moving/funicularLine.ts use swissSURFACE3D 2025, and the hill in distant-terrain.json swissALTI3D 2021 (© swisstopo). See scripts/funicular-line.py. The plan of the Écluse–Plan funicular in src/moving/ecluseLine.ts is from OpenStreetMap (ODbL), and its rail and bank heights use swissALTI3D 2021 (© swisstopo). See scripts/ecluse-plan-line.py.
 
-Street names, house numbers and entrance points in public/data/addresses.json are from the [Official directory of building addresses](https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses), © swisstopo, 17 December 2026. The local extract uses the same free geodata terms below. Neighbourhood shortcuts are editorial viewpoints, not administrative boundaries.
+Street names, house numbers and entrance points in public/data/addresses.json are from the [Official directory of building addresses](https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses), © swisstopo, 17 December 2026. The local extract uses the same free geodata terms below, and so does public/data/building-status.json, which joins these addresses to the surveyed buildings. The construction years and periods in that file are from the [Federal Register of Buildings and Dwellings](https://www.housing-stat.ch/fr/data/supply/public.html), Federal Statistical Office, 29 December 2026, corrected by the documented dates in docs/notes/building-dates.json. Neighbourhood shortcuts are editorial viewpoints, not administrative boundaries.
 
 © swisstopo. Buildings and heights use swissBUILDINGS3D and swissALTI3D. SWISSIMAGE supplies aerials and inferred roof colours (2023). Regional heights use swissALTIRegio. Retain the full provider statement in public/data/REGIONAL_CREDITS.txt. See public/data/REGIONAL_IMAGERY.md for the regional mosaic.
 https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
@@ -52,11 +59,15 @@ The 1850 shoreline uses the [Ostervald survey of 1838–45](https://sitn.ne.ch/g
 
 The pre-1946 port and street chronology draws on the City of Neuchâtel's report 25-013 and 2018 minutes, Jean-Pierre Jelmini's city history, SHAN's Images du patrimoine and Claire Piguet's INSA Neuchâtel (2000). See [waterfront](docs/time-shore.md) and [transport](docs/time-streets.md) for individual references and estimates.
 
+Dates for 1826–1872 draw on [three town plans](docs/history-plans-1826-1872.md) by Renard and Colin (1826, MahN), L. Mayor-Déglon (1861) and R. Offenhäuser (1869–72), as published in P. Allanfranchini, *Neuchâtel 1642–1942*, pp. 8, 10–11. Facts only. No images reproduced.
+
 The [Seyon reconstruction](docs/history-seyon.md) draws on the City’s Galeries de l’histoire guide, SHAN’s catalogue entry for F.-W. Moritz’s Le pont-neuf and Le passé capricieux du Seyon.
 
 The [western bay and early lakefront](docs/history-1776-shore.md) use INSA Neuchâtel pp. 141–142 and 174–178, the City’s report 25-013 p. 2, and SHAN’s account of the dried harbour. The shoreline between observations is estimated.
 
 The 1776 reconstruction uses three published reproductions of David Colin’s plan (Archives de la Ville de Neuchâtel): the [town centre in Jacques Bujard, fig. 1](https://books.ub.uni-heidelberg.de/propylaeum/catalog/view/1281/2203/106912), from the copy reduced by the Bureau des travaux publics in 1922, the [Place des Halles in Philippe de Reynier](https://www.montmollin.ch/pub/genealogie/Reynier.pdf#page=32) and the [DuPeyrou promenade in Claire Piguet, INSA, fig. 46](https://www.montmollin.ch/pub/histoire/INSA-Neuchatel.pdf#page=42). The [1776 shore](docs/history-1776-shore.md) uses positions read from the first. No scans are distributed. See [buildings](docs/history-1776-buildings.md) and [streets](docs/history-1776-streets.md) for sources and interpretation.
+
+The [1769 scene](docs/history-1769.md) uses facts from J.-J. Berthoud's bird's-eye plan (1769, MahN H 1151, and its lithograph) and from Patrice Allanfranchini, *Neuchâtel 1642–1942, Trois siècles d'iconographie*, entries 19, 21 and 22. No image of either is distributed.
 
 Ostervald (© 2026 SITN – http://www.ne.ch/sitn) informs the estimated early shore and eastern approaches. The Siegfried atlas, SWISSIMAGE HIST 1946, [LUBIS aerials from 1935 and 1946](https://www.swisstopo.admin.ch/en/application-lubis-viewer) and swissBUILDINGS3D (© swisstopo), the Wagner & Debes plan and municipal accounts inform [lost buildings](docs/history-lost.md), streets, station approaches and the Maladière harbour. Modern road alignments © OpenStreetMap contributors. The source and licence terms below and above also apply to these interpretations.
 

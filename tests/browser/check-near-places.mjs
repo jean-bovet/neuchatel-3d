@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {serve} from './server.mjs';
+
+const eyes = Object.fromEntries(JSON.parse(readFileSync('src/stages.json', 'utf8')).map(view => [view.id, view.eye]));
 
 const server = await serve();
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
@@ -31,16 +34,20 @@ try {
    await page.waitForSelector('#startup', {state: 'detached', timeout: 90000});
    await rest();
    if (!direct) assert.equal(requests, phone ? 0 : 1);
-   for (const id of ['casechocs', 'prussien']) {
+   // Two places outside the centre, one in it, then one beside the opening
+   // phone view, which stays in the startup script. All stay clear of the
+   // Seyon front checked below.
+   for (const id of ['casechocs', 'prussien', 'numa', 'marche']) {
+    const drawn = !blocked || id === 'marche';
     if (!direct || id !== 'casechocs') await page.evaluate(id => neuchatel.goTo(id), id);
     await page.waitForFunction(
-     id => Math.abs(neuchatel.camera.position.x - (id === 'casechocs' ? -462 : -1338)) < 0.01,
-     id
+     ([x, , z]) => Math.hypot(neuchatel.camera.position.x - x, neuchatel.camera.position.z - z) < 0.01,
+     eyes[id]
     );
     await rest();
-    if (!blocked)
+    if (drawn)
      await page.waitForFunction(id => neuchatel.layers.buildings.getObjectByName(id + ' solid') !== undefined, id);
-    assert.equal(await page.evaluate(id => !!neuchatel.layers.buildings.getObjectByName(id + ' solid'), id), !blocked);
+    assert.equal(await page.evaluate(id => !!neuchatel.layers.buildings.getObjectByName(id + ' solid'), id), drawn, id);
     assert.equal(requests, 1);
    }
    if (direct)
@@ -52,6 +59,32 @@ try {
      'A direct phone link must not fetch details before the first picture'
     );
    assert.ok(await page.evaluate(() => neuchatel.layers.buildings.getObjectByName('city-walls').visible));
+   // Prepared fronts keep their shared distant draw until their own detail
+   // is ready. A failed script must never hide the last usable version.
+   const front = () =>
+    page.evaluate(() => {
+     const buildings = neuchatel.layers.buildings;
+     return {
+      distant: buildings.getObjectByName('seyon22 distant')?.visible,
+      shared: buildings.children.some(child => child.userData.fronts?.includes('seyon22 distant solid')),
+      detailed: !!buildings.getObjectByName('seyon22')?.children.length
+     };
+    });
+   if (phone) assert.deepEqual(await front(), {distant: true, shared: true, detailed: false});
+   await page.evaluate(() => neuchatel.goTo('seyon22'));
+   await page.waitForFunction(() => Math.abs(neuchatel.camera.position.x + 7) < 0.01);
+   await rest();
+   if (phone && !blocked)
+    await page.waitForFunction(() => neuchatel.layers.buildings.getObjectByName('seyon22 distant')?.visible === false);
+   if (phone) assert.deepEqual(await front(), {distant: blocked, shared: true, detailed: !blocked});
+   else
+    assert.equal(
+     await page.evaluate(() =>
+      neuchatel.layers.buildings.children.some(child => child.userData.fronts?.includes('seyon22 solid'))
+     ),
+     !blocked
+    );
+   assert.equal(requests, 1);
    assert.equal(await page.locator('#new-version').count(), 0);
    assert.deepEqual(errors, []);
    console.log(phone ? 'Phone' : 'Desktop recovery', blocked ? 'survey only' : 'drawn', requests, 'detail request');

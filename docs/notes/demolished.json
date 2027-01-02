@@ -1,0 +1,19 @@
+[
+ {"name": "Ancienne porte du Château", "built": "≤1353", "demolished": "1775", "at": [[-237, -94, 8, 5, 70]], "source": "docs/history-1769.md"},
+ {"name": "Porte du Château", "built": "1775", "demolished": "1854", "at": [[-237, -94, 9, 4, 70]], "source": "docs/history-1769.md"},
+ {"name": "Porte de l'Hôpital", "demolished": "1783", "at": [[161, -169, 8, 5, -75]], "source": "docs/history-1769.md"},
+ {"name": "Porte Saint-Maurice", "demolished": "1783", "at": [[200, -96, 6, 6, -58]], "source": "docs/history-1769.md"},
+ {"name": "Tour des Chavannes", "demolished": "1867", "at": [[68, -278, 8, 8, -18]], "source": "docs/history-1769.md"},
+ {"name": "Ancien Hôtel de Ville", "built": "1580", "demolished": "1860", "at": [[37, -79, 16, 8, -4]], "source": "docs/history-1776-buildings.md"},
+ {"name": "Premier pavillon de la place Pury", "built": "1902", "demolished": "1912", "moved": true, "at": [[27, 57, 8, 3.5, 66]], "source": "docs/history-lost.md"},
+ {"name": "Cabane de bain du môle", "built": "1842", "at": [[470, -48, 7, 4, -57.6]], "source": "docs/history-lost.md"},
+ {"name": "Bains du Port", "built": "1890–1904", "demolished": "1956", "at": [[500, -53, 28, 6, 32.4]], "source": "docs/history-lost.md"},
+ {"name": "Maison Desor", "built": "1817", "demolished": "1929–1930", "at": [[923, -525, 17, 14, 54], [937, -514, 11, 7, 24]], "source": "docs/history-lost.md"},
+ {"name": "Manège", "built": "1858–1859", "demolished": "1929–1930", "at": [[908, -504, 34, 16, 54]], "source": "docs/history-lost.md"},
+ {"name": "Usine à gaz", "built": "1859", "demolished": "1995", "at": [[1202, -663, 25, 0, 0], [1233, -715, 16, 0, 0], [1256, -725, 18, 0, 0], [1258, -671, 44, 11, 27], [1218, -687, 38, 20, -60], [1227, -719, 28, 7, 28], [1237, -700, 22, 16, 27]], "source": "docs/history-lost.md"},
+ {"name": "Briqueterie", "built": "≤1885", "demolished": ">1946", "at": [[1421, -682, 28, 0, 0], [1427, -716, 50, 9, -13], [1425, -707, 50, 9, -13], [1429, -725, 50, 9, -13]], "source": "docs/history-lost.md"},
+ {"name": "Ancien collège de la Maladière", "built": "1914", "demolished": "2010", "at": [[1385, -834, 56, 16, 5]], "source": "docs/history-lost.md"},
+ {"name": "Première gare", "built": "1859", "demolished": "≤1883", "at": [[558, -693, 58, 14, 26]], "source": "docs/history-venues.md"},
+ {"name": "Deuxième gare", "built": "1883", "demolished": "1936", "at": [[558, -693, 92, 14, 26]], "source": "docs/history-venues.md"},
+ {"name": "Ancien stade de la Maladière", "built": "1924", "demolished": "2004–2005", "at": [[1168, -513, 121, 84, 22]], "source": "docs/history-venues.md"}
+]

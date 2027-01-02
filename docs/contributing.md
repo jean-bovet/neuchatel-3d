@@ -171,6 +171,8 @@ Say why in the commit, in one line that names what grew and what stayed the same
 
 A landmark is one file that draws detail on top of a surveyed building. The viewer and the build register it automatically by name. A separate list controls which generators the build can leave out of startup.
 
+Which buildings are done, partly done or waiting for photographs is recorded in one list, shown as a map. [Buildings](buildings.md) explains how to choose the next one and how to record it.
+
 **Add a landmark**
 
 1. Create `src/places/<id>-place.ts`. The file name gives the id. [`ofs-place.ts`](../src/places/ofs-place.ts) is a short and complete example.
@@ -189,7 +191,9 @@ A landmark is one file that draws detail on top of a surveyed building. The view
 3. Build. The build stops with a message when `place` is missing, when there is neither a view nor a `target`, or when there are both.
 4. Record the reference link and what is interpreted in `docs/sources.md`.
 
-**Nearby detail.** For a new place with only `draw` and a view of its own, add its id in alphabetical order to [near.json](../src/places/near.json) unless it is close to the opening phone view. Keep its drawing helpers in the same file or in modules used only by nearby places. Importing the drawing code elsewhere at startup defeats the saving. The build checks that listed places have no other options. The view, translated labels and id still cost a few bytes in the main script.
+**Nearby detail.** For a new place with only `draw` and a view of its own, add its id in alphabetical order to [near.json](../src/places/near.json) unless it is close to the opening phone view. Close means a view target within 200 m of the line from the opening phone camera to the point it looks at (`phoneOpening` in `src/app/views.ts`), so that neither opening the viewer nor a pinch straight in waits for the nearby file. A unit test measures both groups. Keep its drawing helpers in the same file or in modules used only by nearby places. Importing the drawing code elsewhere at startup defeats the saving. The build checks that listed places have no other options. The view, translated labels and id still cost a few bytes in the main script.
+
+For a static `facade: true` with a view, `draw`, `far` and optionally `limestone`, leave it out of `near.json`. The build keeps fronts within 185 m of the opening phone camera, such as Pury quay, in the startup script so opening the viewer does not trigger a nearby download. It moves the other fronts' generators into the nearby script automatically. Phones get their distant batches in both ground files and keep them visible until the detailed version is ready. Draw only ordinary kit batches in `far`.
 
 Build shapes inside `draw`. Creating geometry at module scope can change the order in which Three uses random numbers for object ids and shading noise. Deferring Palafitte and Nid-du-Crô changed pixels even away from those places.
 

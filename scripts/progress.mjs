@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {joinBuildings} from './building-status.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const output = process.argv[2] ?? join(root, 'docs/progress.md');
@@ -87,6 +88,57 @@ function streetLines(sections) {
   for (const entry of started) lines.push(`- **${entry.name}** (${entry.locality}): ${entry.note}`);
   lines.push('', '</details>');
  }
+ return lines;
+}
+
+// Buildings --------------------------------------------------------------------
+
+function buildingLines(buildings) {
+ const labels = {
+  done: 'Done',
+  progress: 'In progress',
+  partly: 'Partly done',
+  waiting: 'Waiting for photographs',
+  todo: 'To do'
+ };
+ const tally = (entries, state) => entries.filter(b => b.state === state).length;
+ const lines = ['| State | Buildings |', '| --- | ---: |'];
+ for (const [state, label] of Object.entries(labels)) lines.push(`| ${label} | ${number(tally(buildings, state))} |`);
+
+ const streets = new Map();
+ for (const b of buildings)
+  for (const street of new Set(b.addresses.map(a => a[0]))) {
+   if (!streets.has(street)) streets.set(street, []);
+   streets.get(street).push(b);
+  }
+ const started = [...streets]
+  .filter(([, entries]) => entries.some(b => b.state !== 'todo'))
+  .sort((a, b) => a[0].localeCompare(b[0], 'fr'));
+ lines.push(
+  '',
+  'A building on a corner counts in each of its streets.',
+  '',
+  '<details>',
+  `<summary>Streets with work done or waiting (${started.length} of ${streets.size})</summary>`,
+  '',
+  '| Street | Buildings | Done | In progress | Partly done | Waiting | To do |',
+  '| --- | ---: | ---: | ---: | ---: | ---: | ---: |'
+ );
+ for (const [street, entries] of started)
+  lines.push(
+   `| ${street} | ${entries.length} | ${Object.keys(labels)
+    .map(state => tally(entries, state) || '')
+    .join(' | ')} |`
+  );
+ lines.push('', '</details>', '', '<details>', '<summary>Fronts to photograph, street by street</summary>', '');
+ for (const [street, entries] of started) {
+  const numbers = entries
+   .filter(b => b.state === 'waiting')
+   .flatMap(b => b.addresses.filter(a => a[0] === street).map(a => a[1]))
+   .sort((a, b) => a.localeCompare(b, 'fr', {numeric: true}));
+  if (numbers.length) lines.push(`- **${street}**: ${numbers.join(', ')}`);
+ }
+ lines.push('', '</details>');
  return lines;
 }
 
@@ -178,8 +230,9 @@ function budgetLines(budgets) {
     now = budgets.render?.[render[1]]?.[render[2]]?.[key];
     label = `${render[1] === 'phone' ? 'Phone' : 'Desktop'}, ${render[2]} view: ${words[key] ?? key}`;
    } else {
-    now = budgets.build?.bytes?.[key];
-    label = `Built file \`${key}\``;
+    const compressed = group.startsWith('Compressed');
+    now = budgets.build?.[compressed ? 'gzip' : 'bytes']?.[key];
+    label = `Built file \`${key}\`${compressed ? ', compressed' : ''}`;
    }
    if (now === undefined) continue;
    lines.push(
@@ -201,16 +254,19 @@ const budgets = JSON.parse(readFileSync(join(root, 'perf-budgets.json'), 'utf8')
 const entries = Object.values(sections).flat();
 const checked = entries.filter(entry => entry.done).length;
 const reviewable = entries.filter(entry => entry.done || entry.mapped > 0).length;
+const buildings = joinBuildings().buildings.filter(b => b.addresses.length || b.name);
+const finished = buildings.filter(b => b.state === 'done').length;
 const today = new Date().toISOString().slice(0, 10);
 
 const page = [
  '# Progress',
  '',
- `Written by a script on ${day(today)} from the street checklist, the GitHub issues, What's new and the performance budgets. Do not edit it by hand: change the source, then run \`npm run progress\`.`,
+ `Written by a script on ${day(today)} from the street checklist, the building list, the GitHub issues, What's new and the performance budgets. Do not edit it by hand: change the source, then run \`npm run progress\`.`,
  '',
  '| | |',
  '| --- | --- |',
  `| Streets, places and areas checked | **${checked} of ${reviewable}** in the model · ${bar(checked, reviewable)} |`,
+ `| Buildings with their real front | **${number(finished)} of ${number(buildings.length)}** with an address · ${bar(finished, buildings.length)} |`,
  `| Issues | **${issues.open.length} open**, ${issues.closed.length} closed |`,
  `| Improvements shipped | **${whatsNew.length}** on the What's new page |`,
  '',
@@ -223,6 +279,12 @@ const page = [
  'From the [street checklist](notes/street-checklist.md), which also lists every name still open.',
  '',
  ...streetLines(sections),
+ '',
+ '## Buildings',
+ '',
+ 'From the [building list](notes/buildings.json). [How buildings are chosen and tracked](buildings.md).',
+ '',
+ ...buildingLines(buildings),
  '',
  '## Recently shipped',
  '',

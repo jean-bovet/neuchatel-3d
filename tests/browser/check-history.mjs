@@ -52,7 +52,12 @@ try {
   assert.equal(await page.locator('#history-intro a').count(), 2);
   const more = page.locator('#history-more');
   const options = page.locator('#history-options');
-  assert.ok(await options.isHidden());
+  // A phone keeps the options in a menu behind the strip's button. A desktop
+  // shows them all in one panel.
+  const menu = async () => {
+   if (small && (await options.isHidden())) await more.click();
+  };
+  assert.equal(await options.isHidden(), small);
   const preparing = page.locator('#timeline #history-preparing');
   assert.ok(await preparing.isHidden());
   // Hold the lazy import to check feedback and cancellation on the compact strip.
@@ -68,7 +73,9 @@ try {
   await preparing.waitFor();
   const panel = page.locator('#timeline');
   const loadingBox = await panel.boundingBox();
-  assert.equal(loadingBox.height, 54);
+  // While the past city loads, the panel is only the loading line.
+  assert.equal(loadingBox.height, 46);
+  assert.ok(await page.locator('.years').isHidden());
   assert.ok(await year.isHidden());
   assert.ok(await more.isHidden());
   assert.equal(await year.inputValue(), '2023');
@@ -82,22 +89,28 @@ try {
   assert.ok(await year.isHidden());
   resume();
   await preparing.waitFor({state: 'hidden'});
-  assert.deepEqual(await panel.boundingBox(), loadingBox);
+  if (small) assert.deepEqual(await panel.boundingBox(), loadingBox);
+  else assert.ok((await panel.boundingBox()).height > loadingBox.height);
   assert.ok(await year.isVisible());
   assert.ok(await year.isEnabled());
   assert.ok(await page.locator('.years button').first().isEnabled());
   assert.equal(await year.inputValue(), '2023');
   assert.deepEqual(await pose(), initial);
-  await more.click();
+  assert.equal(await more.isVisible(), small);
+  assert.equal(await page.locator('#today').isVisible(), !small);
+  await menu();
   assert.ok(await options.isVisible());
   const evidence = page.locator('#evidence');
   const key = page.locator('#evidence-key');
   assert.ok(await evidence.isDisabled());
   assert.ok(await key.isHidden());
-  const shortcuts = ['1776', '1830', '1850', '1905', '1946', '1960', '1970'];
+  const shortcuts = ['1769', '1776', '1830', '1850', '1905', '1946', '1960', '1970'];
   assert.deepEqual(await options.locator('.years button').allTextContents(), shortcuts);
-  await more.click();
-  assert.ok(await options.isHidden());
+  assert.equal(await page.locator('.years').isVisible(), !small);
+  if (small) {
+   await more.click();
+   assert.ok(await options.isHidden());
+  }
   assert.ok(await page.locator('#time').isHidden());
   await page.click('#history-toggle');
   assert.ok(await year.isHidden());
@@ -105,12 +118,16 @@ try {
   assert.equal(await page.locator('#history-intro[open]').count(), 0);
   assert.ok(await preparing.isHidden());
   assert.ok(await year.isEnabled());
-  await more.click();
+  await menu();
   await page.click('#history-info');
   await page.waitForSelector('#history-intro[open]');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#history-intro', {state: 'detached'});
-  await page.click('.years button:first-child');
+  // The first button is 1769. A phone has no year buttons: step from the slider's end.
+  if (small) {
+   await year.press('Home');
+   for (let i = 0; i < 7; i++) await year.press('ArrowRight');
+  } else await page.click('.years button:nth-child(2)');
   if (!small)
    await page.waitForFunction(
     () => +document.querySelector('#year').value < 2010 && +document.querySelector('#year').value > 1970
@@ -121,6 +138,7 @@ try {
   assert.equal(await page.locator('#timeline output').innerText(), '1776?');
   assert.ok((await year.getAttribute('aria-valuetext')).includes(small ? 'Sehr unsicher' : 'Très incertain'));
   assert.equal(await evidence.getAttribute('aria-pressed'), 'false');
+  await menu();
   await evidence.press('Space');
   assert.equal(await evidence.getAttribute('aria-pressed'), 'true');
   assert.ok(await key.isVisible());
@@ -137,10 +155,12 @@ try {
   assert.deepEqual(await pose(), initial);
   await page.emulateMedia({reducedMotion: 'reduce'});
   for (const y of [1850, 1905, 1946, 1970, 1830, 1960]) {
-   await page
-    .locator('.years')
-    .getByRole('button', {name: String(y), exact: true})
-    .click();
+   if (small) await year.fill(String(y));
+   else
+    await page
+     .locator('.years')
+     .getByRole('button', {name: String(y), exact: true})
+     .click();
    assert.equal(await year.inputValue(), String(y));
    assert.equal(await evidence.getAttribute('aria-pressed'), 'true');
   }
@@ -151,21 +171,36 @@ try {
   await page.locator('#time').press('ArrowLeft');
   assert.equal(await year.inputValue(), '1961');
   await page.click('#history-toggle');
-  assert.ok(await options.isHidden());
+  assert.equal(await options.isHidden(), small);
   await year.press('ArrowRight');
   assert.equal(await year.inputValue(), '1962');
-  await more.press('Enter');
-  await page.click('#today');
+  if (small) await more.press('Enter');
+  await page.click(small ? '#timeline .today' : '#today');
   assert.equal(await year.inputValue(), '2023');
   assert.equal(await evidence.getAttribute('aria-pressed'), 'false');
   assert.ok(await key.isHidden());
   assert.equal(await page.locator('#live-activity').isEnabled(), true);
   await year.press('Home');
-  assert.equal(await year.inputValue(), '1776');
+  assert.equal(await year.inputValue(), '1769');
   await year.press('End');
   assert.deepEqual(await pose(), initial);
   assert.equal(count, 0);
   assert.equal(await page.locator('#settings-panel #browse-history').count(), 0);
+  // The More menu opens the map of finished buildings in the same window.
+  await page.click('#more');
+  await page.click('#open-buildings');
+  const map = page.frameLocator('#city-history iframe');
+  await map.locator('.coverage canvas').waitFor();
+  assert.ok(await page.isHidden('#more-menu'));
+  assert.equal(await map.locator('h1').isVisible(), false);
+  await map.locator('canvas').press('Escape');
+  await page.waitForSelector('#city-history', {state: 'hidden'});
+  // A click outside the history panel closes it. Open it again for its Sources link.
+  assert.ok(await page.locator('#timeline').isHidden());
+  await page.click('#history-toggle');
+  await page.waitForSelector('#timeline', {state: 'visible'});
+  // Today closed the phone's menu.
+  await menu();
   await page.click('#timeline #browse-history');
   const modal = page.locator('#city-history');
   // The dialog shows the sources page. Its list comes first, and the aerial

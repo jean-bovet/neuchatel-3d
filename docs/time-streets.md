@@ -18,6 +18,7 @@ The chronology uses Jean-Pierre Jelmini’s [city history](https://www.neuchatel
 | 1850 | Selected lanes around the château, market and Seyon after the river diversion of 1843, the two eastern faubourgs and a few approaches including Boine, Sablons and Fahys. These names identify modern proxies. Early streets start at 62% width. |
 | 1859–60 | The Sablons station was built in 1859. The Vaumarcus–Le Landeron corridor and estimated station access appear in 1859. Jelmini dates the Jura Industriel to 1859 and Callet-Molin describes both companies serving the city by July 1860. The model stages the upper western approach in 1860. The Verrières route shares the western corridor within this view. |
 | 1865 | Estimated garden approaches after the opening through the DuPeyrou property in 1860 and the connection towards the station road. |
+| 1861 and 1872 | Streets first seen on the [town plans of 1861 and 1869–72](history-plans-1826-1872.md): 23 ways in 1861, 43 ways and the station sidings in 1872. Each plan gives a latest date, not an opening. |
 | 1880–1900 | The Beaux-Arts plan was selected in 1876. Work began at Jean-Jacques-Lallemand in 1880 and the district was considered complete in 1900. Other selected streets appear in 1895 and the later port traces stand in from 1900, subject to [land formation](time-shore.md). |
 | 1901 | The direct line towards Bern adds a southeast branch relative to the existing eastern tracks. |
 | 1909 | The first part of the Pierre-à-Mazel road follows [Piguet's chronology](time-shore.md#before-the-aerial-photograph). Only three segments are selected and reclaimed ground can delay them. |
@@ -257,6 +258,137 @@ garden gate survey and pre-redevelopment works plan respectively.
 The two walks add 21.20 m. Undated window counts are now 371, 227 and
 179 (760 distinct ways). Across both passes the cumulative additions
 are 2 ways / 185 m by 1905, 7 / 682 m by 1935 and 25 / 1,689 m by 1946.
+
+## Third pass on the named streets · 1 January 2027
+
+Start from the 760 undated ways above. Read the 143 that carry a name
+or a road class first, since a map can identify them. Six are dated
+here. Two more are read but held back, see below.
+
+| Window | Undated before → after | By 1850 | By 1905 | By 1946 |
+| --- | ---: | ---: | ---: | ---: |
+| Old town | 371 → 366 | 108 | 141 | 151 → 156 |
+| Port to Crêt | 227 → 226 | 10 | 47 | 57 → 58 |
+| Maladière | 179 → 178 | 0 | 12 → 13 | 30 → 31 |
+| Distinct | 760 → 754 | | | |
+
+Passage Max-Meuron enters both the old town and the port window. The
+six ways add 119 m by 1885 and 403 m more by 1946, whole lines in
+plan. Across the three passes 31 ways are dated, 1 / 119 m by 1885,
+3 / 304 m by 1905, 8 / 801 m by 1935 and 31 / 2,211 m by 1946.
+Nothing changes in 1850 or today.
+
+These counts were taken before the plans of 1769, 1861 and 1869–72
+were added. Ruelle Bellevaux (994066563), undated here, now opens with
+the [first frame](history-1769.md), which leaves 365 in the old town
+and 753 distinct ways.
+
+### Sources and how to repeat
+
+[Sheet 309, first edition of 1885](https://wms.geo.admin.ch/?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=ch.swisstopo.hiks-siegfried&STYLES=&SRS=EPSG:2056&BBOX=2560200,1204100,2563000,1205500&WIDTH=5600&HEIGHT=2800&FORMAT=image/png&TIME=1885)
+at 0.5 m per pixel, where pixel (u, v) is (u / 2 − 1000, v / 2 − 1000) m,
+and the LUBIS orthophotos 000-321-261, 262 and 263 of 9 May 1946
+described above. All © swisstopo,
+[reuse with credit](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices),
+consulted 1 January 2027. No image is distributed. Current lines
+© OpenStreetMap contributors, [ODbL](../LICENSES.md). Nothing from SITN
+was used. The [1905 plate](time-blocks.md#neuchâtel-in-baedeker-1905)
+was checked for the old town lanes. Its lettering and 0.73 m pixels
+cannot separate them, so it adds no bound here.
+
+Alternate the plain image and the line overlay as in the first pass.
+Accept a way only when its whole length follows a road on the sheet
+or a strip of open ground between both mouths on the frame.
+
+- **1885 · 39350388, Rue de Vieux-Châtel.** The white street between
+  the two long rows from (878, −647) to (804, −590), with its short
+  western return. The upper road of the same name was already dated
+  from the gallery trace. On frame 263 the row's shadow covers most
+  of it, so the sheet carries the date.
+- **1946 · 464080265, Cité-de-l'Ouest.** On frame 261 the short lane
+  north from (−445, −44) between the houses. Frame 283 of 1935 shows
+  it at its edge. Keep the later, complete frame.
+- **1946 · 221351397, Chemin du Clos-des-Auges.** On frame 262 the
+  walled lane running north from (−415, −467).
+- **1946 · 214802701, Chemin de la Sorcière.** The narrow flight
+  between gardens from (−328, −372) up to (−348, −450), below the
+  junction already dated.
+- **1946 · 111648397, Escalier de l'Immobilière.** The southern
+  flight, left open in the first pass. On frame 262 the walled
+  passage is continuous from Écluse at (−279, −232) to the foot of
+  the railway bank at (−301, −291). The two short links at the
+  tracks stay undated with the crossing.
+- **1946 · 32018573, Passage Max-Meuron.** A paved lane beside the
+  Terreaux school from (210, −287), then under tree shadow to the
+  open court at (255, −202). Both mouths are visible.
+
+Each date is an observation bound. The streets are older than the
+sheet or the flight that first shows them here. The 1946 group
+shares the illustrative 1926–46 transition.
+
+### Checks
+
+The [crossing audit](history-crossings.md) gives the same rows before
+and after on both devices, 1,313 on desktop and 1,314 in phone
+emulation, with no row added or changed for the six ways. The one
+row that touches them, a roof beside the Immobilière flight, starts
+in 2018.5 as before. The [reproduction test](../tests/unit/time-streets-dating.test.mjs)
+checks dry ground along both edges of each way. Each way was also
+looked at from about 180 m, on desktop and in phone emulation, in
+the first year it shows.
+
+That look matters. The audit does not catch a strip cut by the 5 m
+or 10 m ground mesh on a walled bank. Three trials were withdrawn.
+
+- **Rue du Régional (27654156), frame 261.** The audit showed its
+  standard 6 m strip under the edge of roof 2DBC9924 from 1936.5,
+  against 1985 before. The lane is narrower than the strip.
+- **Chemin du Petit-Pontarlier (32148543), sheet 309 of 1885.** The
+  double line north of the house row runs from the fork near
+  (−835, 50) up to the Écluse side at (−402, −112), and frame 261
+  shows the same lane along the garden wall in 1946. The reading is
+  sound. The lane runs on top of a wall, and the strip comes out
+  ragged along the bank, plainly so on the phone mesh.
+- **Ruelle du Fornel (26699603), frame 262.** The walled lane along
+  the north-east side of the garden from (517, −414) to (566, −377).
+  The terraced ground breaks the strip into pieces on the phone.
+
+The last two can take their dates, 1885 and 1946, once their strips
+follow the drawn ground as the stadium link and the Desor bend do.
+
+### What remains
+
+754 distinct ways stay undated, about 44.2 km of whole lines: 493
+walks and paths, 108 service ways, 87 flights of steps and 66 roads.
+Only 94 carry a name. These notes say what would settle the named
+ones. They do not show that a street was absent.
+
+- **Read, waiting for a strip that follows the ground.** Chemin du
+  Petit-Pontarlier and Ruelle du Fornel, above.
+- **Visible, but wider on the map than on the ground.** Rue du
+  Régional (27654156), Ruelle Dublé (31144941, mapped 9 m), the walk
+  round the east end of the Temple du Bas (1434667366, 12 m), Ruelle
+  DuPeyrou (106943613, 4.6 m) and the court access 1458271907. Each
+  shows as a gap between roofs in 1946. A historical width is needed
+  before a date, or the strip crosses the roofs beside it.
+- **Hidden.** Sentier du Donjon (43138813, 114540669) under the trees
+  of the castle hill, Passage Marval, Ruelle Breton and 1434667365
+  in roof shadow or under cover, Rue de l'Église (32764520) in the
+  shadow between two roofs. A cadastral plan would settle these.
+- **Only part matches.** The back lane of Comba-Borel (217795854)
+  shows its north–south leg only. At Escalier des Bercles (539736729)
+  a path and a garden wall cannot be told apart.
+- **Not a street in 1946.** 65537902 crosses a roof of that year and
+  111425813 crosses an open yard at the foot of the Écluse.
+- **Part of a longer undated route.** Quai Louis-Perrier (31799888)
+  shows on frame 261, but the quay continues west beyond the windows
+  as ten more undated ways. Date it as a whole.
+- **Duplicates by design.** The second carriageways and junction
+  loops of Premier-Mars, Pierre-à-Mazel and Place Numa-Droz stand
+  for one corridor that is already dated.
+- **1850.** Nothing new. The only street-scale survey of that time
+  is Ostervald, and no further use of it is made here. The Dufour
+  map is too coarse for single streets.
 
 ## Streets and rail
 
