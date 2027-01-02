@@ -1347,6 +1347,7 @@ Each note records the measurements, interpretations and references for one place
 - [Rue des Terreaux 2](places/terreaux2.md). Shuttered windows, shopfronts and the stone portal at the bend, estimated from the author's own ground photographs (private).
 - [Faubourg du Lac 7 and 9](places/lac7.md). The two upper fronts on Place du Port, estimated from the author's own ground photographs (private).
 - [Rue du Seyon 22](places/seyon22.md). The bakery on the corner of Rue des Chavannes. The surveyed shell carries two elevations estimated from the author's photographs.
+- [Rue du Trésor 2](places/tresor2.md). The yellow corner house with its buttress, estimated from the author's own photographs (private). Wall ends and eaves come from the survey.
 - [The Évole chimney](places/evole-chimney.md). swissBUILDINGS3D keeps its axis, width and top. The wider foot is read off SWISSIMAGE; joints and aerials are estimates.
 - [Thermes romains de Serrières](places/thermes-serrieres.md). SWISSIMAGE for the plan of the garden, the author's photograph for the wall and the panel. No Roman wall is drawn, because none is shown on site; heights are estimates.
 - [Terrains des Charmettes](places/charmettes.md). SWISSIMAGE for the turf, the lines, the goals, the masts and the fence line; the swisstopo height service for the level of the turf. Every height above the turf is an estimate: no photograph was available.

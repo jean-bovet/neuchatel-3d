@@ -154,7 +154,7 @@
  {"id": "17A3E433", "address": "Rue du Seyon 10", "state": "partly"},
  {"id": "A2886FB4", "address": "Rue du Seyon 12", "state": "partly"},
  {"id": "D0258342", "address": "Rue du Trésor 1", "state": "partly"},
- {"id": "0492DECE", "address": "Rue du Trésor 2", "state": "partly"},
+ {"id": "0492DECE", "address": "Rue du Trésor 2", "state": "progress", "issue": 356},
  {"id": "8427DDB4", "address": "Rue du Trésor 3", "state": "partly"},
  {"id": "F5B9D223", "address": "Rue du Trésor 5", "state": "partly"},
  {"id": "CF0F15B5", "address": "Rue du Trésor 9", "state": "partly"},
