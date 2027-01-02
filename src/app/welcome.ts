@@ -33,42 +33,56 @@ export function welcome() {
   // Without storage the note would come back on every visit.
   return;
  }
- if (seen === null) {
-  const features = [
-   ['Travel in time', 'The town from 1769 to today'],
-   ['Fly over', 'The city in one minute'],
-   ['Live traffic', 'Trains and buses on the real timetable'],
-   ['Sun and seasons', 'Any hour, any time of year']
-  ];
-  open(
-   latest,
-   `<span class="tag">${t('Work in progress')}</span>
+ if (seen === null) about(latest);
+ else if (seen < latestHighlight) void whatsNew(seen);
+}
+
+// The More menu opens both notes again. Read there, a note leaves what the
+// browser remembers alone: the visitor is still told once what is new.
+export function welcomeMenu() {
+ document.querySelector<HTMLElement>('#open-news')!.onclick = () => void whatsNew(null);
+ document.querySelector<HTMLElement>('#open-about')!.onclick = () => about(null);
+}
+
+function about(version: number | null) {
+ const features = [
+  ['Travel in time', 'The town from 1769 to today'],
+  ['Fly over', 'The city in one minute'],
+  ['Live traffic', 'Trains and buses on the real timetable'],
+  ['Sun and seasons', 'Any hour, any time of year']
+ ];
+ open(
+  version,
+  `<span class="tag">${t('Work in progress')}</span>
 <h2 id="welcome-title">${t('Welcome to Neuchâtel 3D')}</h2>
 <ul>${features.map(([name, text]) => `<li><b>${t(name)}</b><span>${t(text)}</span></li>`).join('')}</ul>
 <p>${t('Spotted a mistake? Press ⋯, then # Send feedback.').replace('#', feedbackIcon)}</p>
 <form method="dialog"><button autofocus>${t('Explore the city')}</button></form>`
-  );
- } else if (seen < latestHighlight) void whatsNew(seen);
+ );
 }
 
-async function whatsNew(seen: number) {
- let entries: Entry[];
+const everything = () => document.querySelector<HTMLAnchorElement>('.credits a[href="/whats-new.html"]')!.click();
+
+// What changed since the version the visitor saw, or, from the More menu
+// (null), the latest highlights of the whole list.
+async function whatsNew(seen: number | null) {
+ let entries: Entry[] | undefined;
  try {
   const response = await fetch('/whats-new.json');
-  if (!response.ok) return;
-  entries = await response.json();
+  if (response.ok) entries = await response.json();
  } catch {
   // Offline, or the list is being published: the next visit asks again.
-  return;
  }
- const fresh = entries.slice(0, Math.max(0, entries.length - seen));
- const highlights = fresh.filter(entry => entry.highlight).slice(0, shown);
  // The visitor may have opened something else while the list loaded.
- if (!highlights.length || document.querySelector('dialog[open]')) return;
- const more = fresh.length - highlights.length;
+ if (document.querySelector('dialog[open]')) return;
+ const fresh = entries?.slice(0, Math.max(0, entries.length - (seen ?? 0))) ?? [];
+ const highlights = fresh.filter(entry => entry.highlight).slice(0, shown);
+ // Asked from the menu, the visitor gets the full page rather than nothing.
+ if (!highlights.length) return seen === null ? everything() : undefined;
+ const more = seen === null ? 0 : fresh.length - highlights.length;
  const dialog = open(
-  entries.length,
-  `<span class="tag">${t('Since your last visit')}</span>
+  seen === null ? null : entries!.length,
+  `<span class="tag">${t(seen === null ? 'Latest' : 'Since your last visit')}</span>
 <h2 id="welcome-title">${t('What’s new')}</h2>
 <ul></ul>
 ${more ? `<p>${more === 1 ? t('And one more improvement') : t('And # more improvements').replace('#', String(more))}</p>` : ''}
@@ -92,11 +106,11 @@ ${more ? `<p>${more === 1 ? t('And one more improvement') : t('And # more improv
  }
  dialog.querySelector<HTMLButtonElement>('.more')!.onclick = () => {
   dialog.close();
-  document.querySelector<HTMLAnchorElement>('.credits a[href="/whats-new.html"]')!.click();
+  everything();
  };
 }
 
-function open(version: number, html: string) {
+function open(version: number | null, html: string) {
  const dialog = document.createElement('dialog');
  dialog.id = 'welcome';
  dialog.setAttribute('aria-labelledby', 'welcome-title');
@@ -108,7 +122,7 @@ function open(version: number, html: string) {
  };
  dialog.onclose = () => {
   try {
-   localStorage.setItem(key, String(version));
+   if (version !== null) localStorage.setItem(key, String(version));
   } catch {
    /* Storage is optional. */
   }
