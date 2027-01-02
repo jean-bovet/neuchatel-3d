@@ -97,7 +97,9 @@ function arched(k: Kit, {at, w, from, to}: {at: number; w: number; from: number;
 // Pale limestone slopes back to the wall at 9.2 m.
 const pale = [0xbdb6a6, 0xaea797];
 const courses = [5.5, 6.55, 6.9, 7.65, 8.4, 9.2, 10.42];
-const out = (y: number) => 0.05 + 0.35 * Math.min(1, Math.max(0, (9.2 - y) / 2.65));
+// At the mitre the back edge of the overlapping wall slab projects 7.26 cm
+// through the other face. Keep the upper stone clear of it.
+const out = (y: number) => 0.08 + 0.32 * Math.min(1, Math.max(0, (9.2 - y) / 2.65));
 const mitre = 1.12179; // Tangent of half the turn.
 
 function quad(k: Kit, corners: P[], colour: number) {

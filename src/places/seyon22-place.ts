@@ -69,7 +69,7 @@ export const sheet: Sheet = {
    // The uphill end reads as a plain white house of its own.
    ...shared,
    left: [8.2, -221.01],
-   right: [11.06, -222.62],
+   right: [11.075, -222.594],
    colour: 0xeeebe4,
    bands: [],
    bays: [1.64],

@@ -14,6 +14,7 @@ const server = await createServer({
  optimizeDeps: {noDiscovery: true}
 });
 const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
+const {paintOffset} = await server.ssrLoadModule('/src/places/shared/sheet.ts');
 const {modelledWalls} = await server.ssrLoadModule('/src/ground/district.ts');
 const fronts = [];
 for (const name of files) fronts.push([name, await server.ssrLoadModule('/src/places/' + name)]);
@@ -119,9 +120,38 @@ function problems({walls}) {
  }
  return found;
 }
+// Look squarely at this wall. In (along, height, outward) coordinates
+// heightAt gives the signed distance of the survey from the sheet line.
+function projection({left, wall, eaves}, triangles, length, dx, dz) {
+ const faces = triangles
+  .map(tri =>
+   tri.map(([x, z, y]) => [(x - left[0]) * dx + (z - left[1]) * dz, y, (z - left[1]) * dx - (x - left[0]) * dz])
+  )
+  .filter(tri => {
+   return tri.some(([x]) => x > 0) && tri.some(([x]) => x < length);
+  });
+ let worst = 0;
+ const steps = Math.ceil(length / 0.05);
+ for (const t of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+  const y = wall[0] + t * (Math.min(eaves?.y ?? Infinity, wall[1]) - wall[0]);
+  for (let i = 0; i < steps; i++) {
+   const p = [((i + 0.5) * length) / steps, y];
+   // A ray through a short return can also hit another wing of the house.
+   let nearest = -Infinity;
+   for (const face of faces) {
+    const depth = heightAt(face, p);
+    if (Math.abs(depth) < Math.abs(nearest)) nearest = depth;
+   }
+   worst = Math.max(worst, nearest);
+  }
+ }
+ return worst;
+}
+
 /** Where a sheet leaves the surveyed walls, or faces into the house. */
 function astray({walls}, building) {
- const lines = survey(building, 'walls').flatMap(([a, b, c]) => [
+ const triangles = survey(building, 'walls'),
+  lines = triangles.flatMap(([a, b, c]) => [
    [a, b],
    [b, c],
    [c, a]
@@ -132,6 +162,9 @@ function astray({walls}, building) {
   const length = Math.hypot(right[0] - left[0], right[1] - left[1]),
    dx = (right[0] - left[0]) / length,
    dz = (right[1] - left[1]) / length;
+  const depth = projection(walls[n], triangles, length, dx, dz);
+  if (depth > paintOffset)
+   found.push(`wall ${n}: survey projects ${depth.toFixed(4)} m against ${paintOffset} m of paint`);
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
    const p = [left[0] + dx * length * t, left[1] + dz * length * t];
    const off = Math.min(...lines.map(([a, b]) => toSegment(p, a, b)));
@@ -231,8 +264,11 @@ test('the checks notice the usual mistakes', () => {
  assert.match(astray({walls: [raised]}, building).join(), /floats/);
  const buried = {...wall, dormers: {...wall.dormers, y: building.bounds[1]}};
  assert.match(astray({walls: [buried]}, building).join(), /buried/);
- assert.match(astray({walls: [{left: right, right: left}]}, building).join(), /Swap/);
- assert.match(astray({walls: [{left: [left[0] - 1, left[1]], right}]}, building).join(), /off the survey/);
+ const length = Math.hypot(right[0] - left[0], right[1] - left[1]);
+ const inset = ([x, z]) => [x + (0.1 * (right[1] - left[1])) / length, z - (0.1 * (right[0] - left[0])) / length];
+ assert.match(astray({walls: [{...wall, left: inset(left), right: inset(right)}]}, building).join(), /survey projects/);
+ assert.match(astray({walls: [{...wall, left: right, right: left}]}, building).join(), /Swap/);
+ assert.match(astray({walls: [{...wall, left: [left[0] - 1, left[1]], right}]}, building).join(), /off the survey/);
 });
 
 test('a front on an old town house hides the generic windows behind it', () => {

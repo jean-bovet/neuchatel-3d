@@ -6,6 +6,8 @@ import {glass, iron, type Kit, type P, type Place, type XY} from './kit';
 // A front written as a list of what is on it, with no drawing code of its
 // own. Each wall is read facing it, from its left end, in metres. Heights are
 // metres above the model lake. docs/front-sheets.md explains every entry.
+export const paintOffset = 0.02;
+
 export interface Row {
  /** Middle of the glass, and its size. An arched head adds `rise` on top. */
  y: number;
@@ -192,7 +194,7 @@ export function drawSheet(k: Kit, {colours: c, walls, extra}: Sheet, lite = fals
    // Overlap neighbouring runs a little, so no gap opens at a bend.
    const course = ([from, to]: [number, number], out: number, colour: number) =>
     put([mid, (from + to) / 2, out / 2 - 0.1], [L + 0.1, to - from, 0.2 + out], colour);
-   course(w.wall, 0.02, w.colour ?? c.wall);
+   course(w.wall, paintOffset, w.colour ?? c.wall);
    if (w.ground) course(w.ground, 0.06, c.stone);
    if (w.foot) course(w.foot, 0.12, c.foot ?? 0xaaa59d);
    for (const y of w.bands ?? []) put([mid, y, 0.1], [L + 0.18, 0.16, 0.32], c.stone);
@@ -251,7 +253,7 @@ function drawLight(k: Kit, {colours: c, walls, extra}: Sheet) {
    const mid = L / 2;
    const course = ([from, to]: [number, number], out: number, colour: number) =>
     flat([mid, (from + to) / 2, out], L + 0.1, to - from, colour);
-   course(w.wall, 0.02, w.colour ?? c.wall);
+   course(w.wall, paintOffset, w.colour ?? c.wall);
    if (w.ground) course(w.ground, 0.06, c.stone);
    if (w.foot) course(w.foot, 0.12, c.foot ?? 0xaaa59d);
    for (const y of w.bands ?? []) flat([mid, y, 0.26], L + 0.18, 0.16, c.stone);
