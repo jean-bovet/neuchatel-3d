@@ -2,6 +2,7 @@ import {ExtrudeGeometry, PlaneGeometry, Quaternion, Shape, Vector3} from 'three'
 import {type Kit, type Place, type XY, glass, iron} from './shared/kit';
 import {front} from './shared/craft';
 import {unitBox} from './shared/batch';
+import {withoutSides} from './shared/light';
 
 // Surveyed wall endpoints in metres east and south. The two halves meet
 // at the drainpipe. All finishes, offsets and openings are visual estimates
@@ -180,4 +181,10 @@ function draw(k: Kit, far: boolean) {
  wall(garden, [120.7, 140.55], 3, true, 'other');
 }
 
-export const place: Place = {facade: true, draw: k => draw(k, false), far: k => draw(k, true), limestone: true};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k, false),
+ light: withoutSides(k => draw(k, false)),
+ far: k => draw(k, true),
+ limestone: true
+};

@@ -1327,6 +1327,7 @@ Each note records the measurements, interpretations and references for one place
 - [Escalier du Château 4 and Rue du Château 12](places/escalier4.md). The surveyed walls and hipped corner remain. The author's photographs supply the pink entrance, shuttered bays, fanlight and roof lights.
 - [Faubourg de l’Hôpital 4 and 6](places/hopital4.md). Street fronts from the author's own ground photographs (private). The lower openings are estimates.
 - [Faubourg de l’Hôpital 21](places/hopital21.md). The surveyed walls and roof remain. The author's photographs show the court and garden fronts. The short sides and partly hidden roof details are estimates.
+- [Faubourg de l’Hôpital 61 and 63](places/faubourghopital61.md). The openings on the south front and west gable follow JoachimKohler-HB’s 2016 photograph. Colours and roof projections are estimates.
 - [The waterfront at Rue Pury](places/puryquay.md). Three surveyed shells retain their walls and roofs. The author's photographs inform the stonework, shutters, balconies and dormers. The hidden returns are estimates.
 - [Grand-Rue 2](places/grandrue2.md). The surveyed street walls and roof carry a shop, shuttered windows and four dormers estimated from the author's photographs and SWISSIMAGE.
 - [Rue du Château 7 and 9](places/chateau7.md). The surveyed walls and roofs remain in place. The author's photographs inform the two street fronts, with the partly hidden left bay of 9 estimated from its neighbour.
@@ -1336,6 +1337,8 @@ Each note records the measurements, interpretations and references for one place
 - [Rue du Coq-d'Inde 20](places/coqdinde20.md). Four bays measured from Wikimedia Commons, Neuchâtel, Switzerland - panoramio (177).jpg, Patrick Nouhailler's…, 2013, CC BY-SA 3.0. Balcony depth and colours are estimates.
 - [Rue du Pommier 9](places/pommier9.md). Window spacing and arch proportions measured from Wikimedia Commons, Neuchâtel, Switzerland - panoramio (176).jpg, Patrick Nouhailler's…, 2013, CC BY-SA 3.0. Lower sills and colours are estimates.
 - [Rue du Château 11](places/chateau11.md). The north-east front with its door and tall chimney, estimated from Wikimedia Commons photographs by Patrick Nouhailler and Ben Bender (CC BY-SA 3.0) and the author's own photographs (private).
+- [Rue du Château 23](places/chateau23.md). Seven bays and five arches measured from the author's private photograph against the surveyed north wall. Portal feet, dormers and colours are estimates.
+- [Rue de la Collégiale 1](places/collegiale1.md). Shutters and blind openings measured from the author's private photograph against the surveyed corner and eaves. Roof fittings and colours are estimates.
 - [Rue du Coq-d'Inde 2](places/coqdinde2.md). The three-bay south gable with its shop ground floor and street clock, estimated from a Wikimedia Commons photograph by Ben Bender (CC BY-SA 3.0) and the author's own photographs (private).
 - [Chemin de la Boine 27](places/boine27.md). Garden elevation and mansard details estimated from the author's own ground photographs (private).
 - [Rue des Sablons 30 and 32](places/sablons30.md). Twin entrances and shuttered fronts beneath a shared ridge, including the east end of no. 32.
@@ -1344,10 +1347,12 @@ Each note records the measurements, interpretations and references for one place
 - [Rue des Terreaux 2](places/terreaux2.md). Shuttered windows, shopfronts and the stone portal at the bend, estimated from the author's own ground photographs (private).
 - [Faubourg du Lac 7 and 9](places/lac7.md). The two upper fronts on Place du Port, estimated from the author's own ground photographs (private).
 - [Rue du Seyon 22](places/seyon22.md). The bakery on the corner of Rue des Chavannes. The surveyed shell carries two elevations estimated from the author's photographs.
+- [Rue du Trésor 2](places/tresor2.md). The yellow corner house with its buttress, estimated from the author's own photographs (private). Wall ends and eaves come from the survey.
 - [The Évole chimney](places/evole-chimney.md). swissBUILDINGS3D keeps its axis, width and top. The wider foot is read off SWISSIMAGE; joints and aerials are estimates.
 - [Thermes romains de Serrières](places/thermes-serrieres.md). SWISSIMAGE for the plan of the garden, the author's photograph for the wall and the panel. No Roman wall is drawn, because none is shown on site; heights are estimates.
 - [Terrains des Charmettes](places/charmettes.md). SWISSIMAGE for the turf, the lines, the goals, the masts and the fence line; the swisstopo height service for the level of the turf. Every height above the turf is an estimate: no photograph was available.
 - [Terraced houses, Rue de l'Évole 36–50](places/evole-terraces.md). swissBUILDINGS3D keeps the eight volumes. SWISSIMAGE gives the roofs, gardens and street layout, the author's photographs the material and the tiers. The second terrace band, the storey heights and every fitting are estimates.
+- [Rue de l’Evole 69a](places/evole69a.md). The openings, balconies and awnings follow a 2023 photograph by 1904.CC. Colours and depths are estimates.
 - [La Case à Chocs](places/case-a-chocs.md). swissBUILDINGS3D keeps every volume of the former brewery. The pink block's Évole side, the east of the quay front and all window sizes are interpreted.
 - [La Maladière](places/maladiere.md)
 - [Maison du Prussien](places/prussien.md). The surveyed half-hips and terrace remain. The author’s photographs guide the shutters, bandstand and mill wheel. The rail follows the mapped walk.

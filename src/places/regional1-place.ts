@@ -1,6 +1,7 @@
 import {PlaneGeometry} from 'three';
 import {front} from './shared/craft';
 import {type Kit, type Place, type XY, glass} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Rounded survey corners. The low terrace continues beyond the lake wall.
 // Opening sizes, positions and finishes are estimates. See docs/places/regional1.md.
@@ -116,4 +117,9 @@ function draw(k: Kit, lite = false) {
  });
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true)
+};

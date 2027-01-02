@@ -14,6 +14,8 @@ const server = await createServer({
  optimizeDeps: {noDiscovery: true}
 });
 const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
+const {paintOffset} = await server.ssrLoadModule('/src/places/shared/sheet.ts');
+const {modelledWalls} = await server.ssrLoadModule('/src/ground/district.ts');
 const fronts = [];
 for (const name of files) fronts.push([name, await server.ssrLoadModule('/src/places/' + name)]);
 await server.close();
@@ -27,7 +29,7 @@ function survey(building, part) {
   {firstVertex, vertexCount} = building.meshes[part],
   triangles = [];
  for (let i = firstVertex; i < firstVertex + vertexCount; i += 3)
-  triangles.push([i, i + 1, i + 2].map(j => [xyz[j * 3], xyz[j * 3 + 2]]));
+  triangles.push([i, i + 1, i + 2].map(j => [xyz[j * 3], xyz[j * 3 + 2], xyz[j * 3 + 1]]));
  return triangles;
 }
 function toSegment([x, z], [a, b], [c, d]) {
@@ -35,10 +37,13 @@ function toSegment([x, z], [a, b], [c, d]) {
   t = l ? Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / l)) : 0;
  return Math.hypot(x - a - t * (c - a), z - b - t * (d - b));
 }
-function covers([p, q, r], [x, z]) {
+function heightAt([p, q, r], [x, z]) {
  const side = ([a, b], [c, d]) => (c - a) * (z - b) - (d - b) * (x - a);
- const s = [side(p, q), side(q, r), side(r, p)];
- return s.every(v => v >= 0) || s.every(v => v <= 0);
+ const a = side(q, r),
+  b = side(r, p),
+  c = side(p, q);
+ if (Math.min(a, b, c) < 0 && Math.max(a, b, c) > 0) return -Infinity;
+ return a + b + c ? (a * p[2] + b * q[2] + c * r[2]) / (a + b + c) : -Infinity;
 }
 
 /** Everything wrong with the walls of a sheet, in words. */
@@ -115,27 +120,73 @@ function problems({walls}) {
  }
  return found;
 }
+// Look squarely at this wall. In (along, height, outward) coordinates
+// heightAt gives the signed distance of the survey from the sheet line.
+function projection({left, wall, eaves}, triangles, length, dx, dz) {
+ const faces = triangles
+  .map(tri =>
+   tri.map(([x, z, y]) => [(x - left[0]) * dx + (z - left[1]) * dz, y, (z - left[1]) * dx - (x - left[0]) * dz])
+  )
+  .filter(tri => {
+   return tri.some(([x]) => x > 0) && tri.some(([x]) => x < length);
+  });
+ let worst = 0;
+ const steps = Math.ceil(length / 0.05);
+ for (const t of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+  const y = wall[0] + t * (Math.min(eaves?.y ?? Infinity, wall[1]) - wall[0]);
+  for (let i = 0; i < steps; i++) {
+   const p = [((i + 0.5) * length) / steps, y];
+   // A ray through a short return can also hit another wing of the house.
+   let nearest = -Infinity;
+   for (const face of faces) {
+    const depth = heightAt(face, p);
+    if (Math.abs(depth) < Math.abs(nearest)) nearest = depth;
+   }
+   worst = Math.max(worst, nearest);
+  }
+ }
+ return worst;
+}
+
 /** Where a sheet leaves the surveyed walls, or faces into the house. */
 function astray({walls}, building) {
- const lines = survey(building, 'walls').flatMap(([a, b, c]) => [
+ const triangles = survey(building, 'walls'),
+  lines = triangles.flatMap(([a, b, c]) => [
    [a, b],
    [b, c],
    [c, a]
   ]),
   roof = survey(building, 'roofs'),
   found = [];
- for (const [n, {left, right}] of walls.entries()) {
+ for (const [n, {left, right, dormers}] of walls.entries()) {
   const length = Math.hypot(right[0] - left[0], right[1] - left[1]),
    dx = (right[0] - left[0]) / length,
    dz = (right[1] - left[1]) / length;
+  const depth = projection(walls[n], triangles, length, dx, dz);
+  if (depth > paintOffset)
+   found.push(`wall ${n}: survey projects ${depth.toFixed(4)} m against ${paintOffset} m of paint`);
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
    const p = [left[0] + dx * length * t, left[1] + dz * length * t];
    const off = Math.min(...lines.map(([a, b]) => toSegment(p, a, b)));
    if (off > 0.35) found.push(`wall ${n} is ${off.toFixed(2)} m off the survey at ${Math.round(t * 100)} %`);
   }
   // Facing the wall with its left end on the left, the house is straight ahead.
-  const ahead = [(left[0] + right[0]) / 2 + dz * 1.5, (left[1] + right[1]) / 2 - dx * 1.5];
-  if (!roof.some(t => covers(t, ahead))) found.push(`wall ${n} faces into the house. Swap left and right`);
+  // A long probe can cross the whole width of a short return.
+  const step = Math.min(length, 1.5);
+  const ahead = [(left[0] + right[0]) / 2 + dz * step, (left[1] + right[1]) / 2 - dx * step];
+  if (!roof.some(t => Number.isFinite(heightAt(t, ahead))))
+   found.push(`wall ${n} faces into the house. Swap left and right`);
+  if (!dormers) continue;
+  const {list, out, y, h} = dormers;
+  for (const {at} of list) {
+   const face = [left[0] + dx * at - dz * out, left[1] + dz * at + dx * out];
+   const top = Math.max(...roof.map(t => heightAt(t, face)));
+   const label = `wall ${n} dormer at ${at}`;
+   if (!Number.isFinite(top)) found.push(`${label} misses the roof`);
+   else if (y - h / 2 > top + 0.15)
+    found.push(`${label} floats ${(y - h / 2 - top).toFixed(2)} m above the roof at ${top.toFixed(2)}`);
+   else if (y + h / 2 <= top) found.push(`${label} is buried under the roof at ${top.toFixed(2)}`);
+  }
  }
  return found;
 }
@@ -148,7 +199,7 @@ function measure(draw) {
   const p = batch.build()?.getAttribute('position');
   return p ? Array.from({length: p.count}, (_, i) => p.getY(i)) : [];
  });
- return {triangles: count(k), near: count(k.close), close: k.close, heights};
+ return {triangles: count(k), near: count(k.close), close: k.close, batches: k.batches, heights};
 }
 
 test('some fronts are written as sheets', () => assert.ok(fronts.length >= 2));
@@ -163,6 +214,10 @@ for (const [name, {sheet, place}] of fronts)
    assert.deepEqual(astray(sheet, found[0]), []);
    const [, base, , , ridge] = found[0].bounds;
    for (const y of measure(place.draw).heights) assert.ok(y > base - 0.5 && y < ridge + 2, `a piece at ${y}`);
+   if (!sheet.target) return;
+   const [x, y, z] = sheet.target;
+   const off = Math.min(...sheet.walls.map(({left, right}) => toSegment([x, z], left, right)));
+   assert.ok(off < 3 && y > base && y < ridge, 'target must be the middle of the front');
   });
   await t.test('stays light, with its small parts near only', () => {
    const full = measure(place.draw),
@@ -175,6 +230,22 @@ for (const [name, {sheet, place}] of fronts)
     sheet.walls.length * 90 + windows * 36 + count('shops') * 24 + count('dormers') * 50 + count('stacks') * 24;
    assert.ok(full.triangles <= most, `${full.triangles} triangles always drawn, ${most} allowed`);
    assert.ok(full.near > windows * 20, 'window details are missing from near');
+  });
+  await t.test('has a light version in the same place', () => {
+   const full = measure(place.draw),
+    light = measure(place.light);
+   assert.equal(light.close, undefined);
+   assert.ok(light.triangles < full.triangles * 0.55, `${light.triangles} of ${full.triangles} triangles`);
+   for (const [finish, batch] of Object.entries(full.batches)) {
+    const a = batch.build(),
+     b = light.batches[finish].build();
+    assert.equal(!a, !b, finish);
+    if (!a) continue;
+    a.computeBoundingBox();
+    b.computeBoundingBox();
+    for (const end of ['min', 'max'])
+     assert.ok(a.boundingBox[end].distanceTo(b.boundingBox[end]) < 0.5, `${finish} ends elsewhere`);
+   }
   });
  });
 
@@ -189,6 +260,25 @@ test('the checks notice the usual mistakes', () => {
  assert.match(wrong({corners: [{...wall.corners[0], step: 0}]}).join(), /step/);
  assert.match(wrong({shut: [[3, 0]]}).join(), /no window/);
  const {left, right} = wall;
- assert.match(astray({walls: [{left: right, right: left}]}, building).join(), /Swap/);
- assert.match(astray({walls: [{left: [left[0] - 1, left[1]], right}]}, building).join(), /off the survey/);
+ const raised = {...wall, dormers: {...wall.dormers, y: building.bounds[4] + 2}};
+ assert.match(astray({walls: [raised]}, building).join(), /floats/);
+ const buried = {...wall, dormers: {...wall.dormers, y: building.bounds[1]}};
+ assert.match(astray({walls: [buried]}, building).join(), /buried/);
+ const length = Math.hypot(right[0] - left[0], right[1] - left[1]);
+ const inset = ([x, z]) => [x + (0.1 * (right[1] - left[1])) / length, z - (0.1 * (right[0] - left[0])) / length];
+ assert.match(astray({walls: [{...wall, left: inset(left), right: inset(right)}]}, building).join(), /survey projects/);
+ assert.match(astray({walls: [{...wall, left: right, right: left}]}, building).join(), /Swap/);
+ assert.match(astray({walls: [{...wall, left: [left[0] - 1, left[1]], right}]}, building).join(), /off the survey/);
+});
+
+test('a front on an old town house hides the generic windows behind it', () => {
+ const {houses} = JSON.parse(readFileSync('public/data/district.json', 'utf8'));
+ for (const [name, {sheet}] of fronts) {
+  if (!houses.some(house => house.id.startsWith('ID_' + sheet.survey))) continue;
+  for (const {left, right} of sheet.walls)
+   assert.ok(
+    modelledWalls.some(([a, b, c, d]) => [left, right].every(end => toSegment(end, [a, b], [c, d]) < 0.1)),
+    `${name}: add the wall ${left} to ${right} to modelledWalls in src/ground/district.ts`
+   );
+ }
 });

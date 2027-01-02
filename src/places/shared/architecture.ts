@@ -10,6 +10,7 @@ interface Plan {
  seats?: number[][];
  ground?: Plan;
  close?: Plan;
+ light?: Plan;
  terrace?: Plan;
  rocks?: {matrices: Span; colors: Span};
 }
@@ -23,6 +24,7 @@ export interface PreparedPlace {
  seats?: number[][];
  ground?: PreparedPlace;
  close?: PreparedPlace;
+ light?: PreparedPlace;
  terrace?: PreparedPlace;
  rocks?: {matrices: Float32Array; colors: Float32Array};
 }
@@ -92,6 +94,7 @@ export function unpackArchitecture(buffer: ArrayBuffer, transfer: ArrayBuffer[])
    transfer.push(matrices.buffer, colors.buffer);
   }
   if (plan.close) place.close = expand(plan.close);
+  if (plan.light) place.light = expand(plan.light);
   if (plan.terrace) place.terrace = expand(plan.terrace);
   if (plan.ground) place.ground = expand(plan.ground);
   return place;

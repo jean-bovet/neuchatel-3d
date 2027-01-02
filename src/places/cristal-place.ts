@@ -1,6 +1,7 @@
 import {Group, LOD, PlaneGeometry} from 'three';
 import {front} from './shared/craft';
 import {Kit, type Place, type XY, glass, iron} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Local x follows the surveyed wall towards the lake. The curved cornices
 // project beyond the straight wall. All dressing is estimated, see cristal.md.
@@ -140,4 +141,10 @@ function signs(k: Kit, night: {value: number}) {
  return sign;
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true), signs};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true),
+ signs
+};

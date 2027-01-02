@@ -1,6 +1,7 @@
 import {CircleGeometry, Shape, ShapeGeometry} from 'three';
 import {front} from './shared/craft';
 import {glass, iron, type Kit, type Place, type XY} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Garden wall endpoints rounded from swissBUILDINGS3D. The west wing
 // steps back 22 cm. All decoration is estimated, see docs/places/boine27.md.
@@ -122,4 +123,9 @@ function draw(k: Kit, lite = false) {
   });
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true)
+};

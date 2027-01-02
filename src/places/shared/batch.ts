@@ -20,7 +20,7 @@ export function cylinder(sides: number) {
 }
 
 export class Batch {
- private pieces: Piece[] = [];
+ readonly pieces: Piece[] = [];
  private vertices = 0;
  get vertexCount() {
   return this.vertices;

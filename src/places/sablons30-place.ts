@@ -1,6 +1,7 @@
 import {PlaneGeometry, Shape, ShapeGeometry} from 'three';
 import {front} from './shared/craft';
 import {type Kit, type Place, type XY, glass, iron} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Rounded survey corners. The street wall steps forward 23 cm at each stair.
 // Estimated openings, colours and levels. See docs/places/sablons30.md.
@@ -91,4 +92,9 @@ function draw(k: Kit, lite = false) {
  });
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true)
+};

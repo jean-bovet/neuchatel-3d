@@ -65,7 +65,7 @@ export function encodeArchive(raw, {index16, narrow, dropNormals, shuffled, plac
    note(plan.rocks.matrices, 'float');
    note(plan.rocks.colors, 'float');
   }
-  for (const key of ['close', 'terrace', 'ground']) if (plan[key]) walk(plan[key]);
+  for (const key of ['close', 'light', 'terrace', 'ground']) if (plan[key]) walk(plan[key]);
  };
  Object.values(header.places).forEach(walk);
  // A field can be stored in 32 bits when no value of it, anywhere, loses a bit.

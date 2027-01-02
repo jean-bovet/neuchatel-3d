@@ -15,6 +15,7 @@ import {harbourPilot} from './harbourPilot';
 import {harbourOverview, harbourRange} from './harbourOverview';
 import {phoneDetail} from './shared/phoneDetail';
 import {batchFacades} from './shared/facades';
+import {showsLight} from './shared/light';
 import {breakwater, breakwaterGround} from './breakwater';
 import {depot} from './depot';
 
@@ -39,14 +40,14 @@ export const sites: {id: string; target: number[]}[] = [...places];
 const files = import.meta.glob<Place>('./*-place.ts', {eager: true, import: 'place'});
 // In production the archive provides all startup geometry for these sites.
 // Keep a placeholder in the same order so the packs and phone selection agree.
-const fronts: Record<string, boolean> = import.meta.env.DEFERRED_FRONTS ?? {};
+const fronts: Record<string, Pick<Place, 'limestone' | 'target'>> = import.meta.env.DEFERRED_FRONTS ?? {};
 const deferred = [...near, ...Object.keys(fronts)];
 function missing() {}
 for (const id of deferred) {
  const path = './' + id + '-place.ts';
  if (import.meta.env.SSR && (!files[path] || Object.keys(files[path]).join() !== 'draw'))
   throw Error(path + ': only a place with draw alone can load on approach');
- files[path] ??= {draw: missing, facade: id in fronts, limestone: fronts[id]};
+ files[path] ??= {draw: missing, facade: id in fronts, ...fronts[id]};
 }
 for (const file of Object.keys(files).sort()) {
  const id = file.slice(2, -9),
@@ -78,9 +79,11 @@ async function loadNearby() {
   clearTimeout(timer);
  }
 }
-export function makePlace(id: string, g: Geography) {
+/** `light` adds the version computers show from afar. Phones have no use for it. */
+export function makePlace(id: string, g: Geography, light = true) {
  const kit = new Kit(g);
  own[id].draw(kit);
+ if (light && own[id].light) own[id].light((kit.light = new Kit(g)));
  return kit;
 }
 function signs(parent: Object3D, id: string, kit: Kit, night: {value: number}) {
@@ -270,7 +273,7 @@ function nearbyPlaces(
     refresh();
     return;
    }
-   const kit = prepared ? new Kit(g, prepared) : makePlace(next.id, g),
+   const kit = prepared ? new Kit(g, prepared) : makePlace(next.id, g, false),
     group = new Group();
    signs(group, next.id, kit, night);
    const body = kit.build(next.id, night, pool);
@@ -328,6 +331,7 @@ export async function createPlaces(
   phone && nearbyPlaces(g, buildings, night, refresh, pool, destination, fronts, prepared, overview, route);
  let pilot: ReturnType<typeof harbourPilot> | undefined;
  const fine: {group: Object3D; box: Box3; near: boolean}[] = [];
+ const afar: {body: Group; light: Group; box: Box3}[] = [];
  const shed = new Kit(g);
  depot(shed);
  const yard = shed.build('Évole depot', night, pool);
@@ -350,7 +354,7 @@ export async function createPlaces(
    performance.measure('city-place-harbour', {start});
    continue;
   }
-  const kit = baked ? new Kit(g, baked) : makePlace(view.id, g);
+  const kit = baked ? new Kit(g, baked) : makePlace(view.id, g, !phone);
   const deferred = update && preparedPlaces.includes(view.id);
   if (!deferred) signs(buildings, view.id, kit, night);
   trees.push(...kit.trees);
@@ -361,6 +365,13 @@ export async function createPlaces(
    if (own[view.id].facade) fronts.push(body);
    if (view.id === 'harbour') port = body;
    buildings.add(body);
+   if (kit.light) {
+    const light = kit.light.build(view.id + ' afar', night, pool);
+    light.visible = false;
+    fronts.push(light);
+    buildings.add(light);
+    afar.push({body, light, box: new Box3().setFromObject(body)});
+   }
   }
   if (!deferred && kit.close) {
    const group = kit.close.build(view.id + ' fittings', night, pool);
@@ -387,6 +398,10 @@ export async function createPlaces(
    overview.visible = !port.visible && range < (overview.visible ? 1800 : 1600);
   }
   const scale = Math.tan((camera.fov * Math.PI) / 360) / 0.445;
+  for (const {body, light, box} of afar) {
+   light.visible = showsLight(box.distanceToPoint(camera.position) * scale, light.visible, maximum);
+   body.visible = !light.visible;
+  }
   for (const item of fine) {
    const {group, box} = item;
    const distance = box.distanceToPoint(camera.position) * scale;

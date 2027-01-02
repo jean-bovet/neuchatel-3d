@@ -1,6 +1,7 @@
 import {PlaneGeometry, Shape, ShapeGeometry} from 'three';
 import {front} from './shared/craft';
 import {type Kit, type Place, glass, iron} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Rounded survey corners. Levels, finishes and openings estimated from
 // the square, including the obscured shop zone. See docs/places/lac7.md.
@@ -121,4 +122,9 @@ function draw(k: Kit, lite = false) {
  });
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true)
+};
