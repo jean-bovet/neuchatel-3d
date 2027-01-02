@@ -21,7 +21,7 @@ export const stone = 0xc9ab79,
  glass = 0x253a40;
 export type Finish = 'solid' | 'pane' | 'glass' | 'lamp' | 'leaves' | 'asphalt';
 export type Maker = (kit: Kit) => void;
-/** What a <id>-place.ts file exports as `place`. See docs/contributing.md. */
+/** What a <id>-place.ts file exports as `place`. See docs/adding-to-the-city.md. */
 export interface Place {
  draw: Maker;
  /** Where phones measure the distance from, for a place without a view. */

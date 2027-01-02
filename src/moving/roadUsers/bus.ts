@@ -18,6 +18,12 @@ export function busPose(rear: Axle, front: Axle, layer: number, doors = 0): BusP
  };
 }
 
+// Half the length and width of a car and of a cyclist, in metres.
+export const footprint = {
+ car: {length: 2.18, width: 1.02},
+ bicycle: {length: 0.92, width: 0.34}
+} as const;
+
 // Body and lamps fit inside 11.2 by 2.8 metres. Open doors need extra room.
 // Return the signed separation on the most widely separated axis.
 // Positive means clear. Negative means all four projections intersect.
@@ -31,8 +37,7 @@ export function busGap(a: User, bus: BusPose) {
   bz = -Math.sin(bus.yaw);
  const c = Math.abs(u * bx + v * bz),
   s = Math.abs(u * bz - v * bx);
- const length = a.mode === 'car' ? 2.18 : 0.92,
-  width = a.mode === 'car' ? 1.02 : 0.34;
+ const {length, width} = footprint[a.mode];
  return Math.max(
   Math.abs(x * u + z * v) - length - 5.6 * c - bus.halfWidth * s,
   Math.abs(z * u - x * v) - width - 5.6 * s - bus.halfWidth * c,

@@ -8,8 +8,12 @@ import {walkFloor} from '../../roads/raisedWalks';
 import {motorcar, bindCarWheels, carShell} from '../motorcar';
 import {riderModels, type RidePose} from '../promenade';
 import type {TrafficNetwork} from '../network';
-import {simulation, type Actor} from './simulation';
+import {dense, simulation, type Actor} from './simulation';
+import {afar} from './afar';
 import {type Bus, touchesBus} from './bus';
+import type {Clock} from './demand';
+import {createGates} from './gates';
+import type {Surface} from './path';
 
 const paints = [0x366d88, 0x934329, 0xdcdedc, 0x344052, 0xebe5de, 0x48434c, 0x63756b, 0x963842];
 const shirts = [0x9f3727, 0xffba40, 0x287883, 0xe3e6db];
@@ -24,7 +28,9 @@ function batch(group: T.Group, name: string, parts: T.BufferGeometry[], count: n
  return mesh;
 }
 
-function distant(group: T.Group, count: number) {
+// Plain vehicles, drawn in batches: up to `count` of the neighbourhood, cars
+// or bicycles, and up to `more` cars beyond it.
+function distant(group: T.Group, count: number, more: number) {
  const box = (x: number, y: number, z: number, w: number, h: number, d: number) =>
   new T.BoxGeometry(w, h, d).translate(x, y, z);
  const body = batch(
@@ -41,7 +47,7 @@ function distant(group: T.Group, count: number) {
     [1.52, -1.46, 0.24, 0.63, 0.13]
    ])
   ],
-  count
+  count + more
  );
  const glass = batch(
   group,
@@ -59,7 +65,7 @@ function distant(group: T.Group, count: number) {
      .deleteAttribute('uv')
    )
   ],
-  count,
+  count + more,
   0x292f36
  );
  const jersey = batch(group, 'Cycling jerseys', [box(-0.04, 1.2, 0, 0.34, 0.53, 0.39).rotateZ(-0.04)], count);
@@ -75,7 +81,13 @@ function distant(group: T.Group, count: number) {
   count,
   0x363336
  );
- const contact = batch(group, 'Vehicle contact', [new T.CircleGeometry(1, 10).rotateX(-Math.PI / 2)], count, 0x292620);
+ const contact = batch(
+  group,
+  'Vehicle contact',
+  [new T.CircleGeometry(1, 10).rotateX(-Math.PI / 2)],
+  count + more,
+  0x292620
+ );
  Object.assign(contact.material, {transparent: true, opacity: 0.25, depthWrite: false});
  const meshes = [body, glass, jersey, bike, contact];
  const pose = new T.Object3D(),
@@ -84,11 +96,11 @@ function distant(group: T.Group, count: number) {
   begin() {
    for (const mesh of meshes) mesh.count = 0;
   },
-  add(a: Actor, detailed: boolean) {
+  add(a: Pick<Actor, 'mode' | 'x' | 'y' | 'z' | 'yaw' | 'pitch' | 'scale' | 'style'>, detailed: boolean) {
    const car = a.mode === 'car';
    pose.position.set(a.x, a.y, a.z);
    pose.rotation.set(0, a.yaw, a.pitch, 'YXZ');
-   pose.scale.setScalar(1);
+   pose.scale.setScalar(a.scale);
    if (!detailed) {
     pose.updateMatrix();
     const paint = car ? body : jersey,
@@ -99,7 +111,7 @@ function distant(group: T.Group, count: number) {
    }
    if (car || !detailed) {
     pose.position.y += 0.012;
-    pose.scale.set(car ? 2.34 : 0.95, 1, car ? 1.14 : 0.23);
+    pose.scale.set((car ? 2.34 : 0.95) * a.scale, 1, (car ? 1.14 : 0.23) * a.scale);
     pose.updateMatrix();
     contact.setMatrixAt(contact.count++, pose.matrix);
    }
@@ -107,8 +119,17 @@ function distant(group: T.Group, count: number) {
   end() {
    for (const mesh of meshes) {
     mesh.visible = mesh.count > 0;
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (!mesh.count) continue;
+    // Send the part in use only, not the room kept for the busiest hour.
+    for (const [buffer, size] of [
+     [mesh.instanceMatrix, 16],
+     [mesh.instanceColor, 3]
+    ] as const) {
+     if (!buffer) continue;
+     buffer.clearUpdateRanges();
+     buffer.addUpdateRange(0, mesh.count * size);
+     buffer.needsUpdate = true;
+    }
    }
   }
  };
@@ -126,21 +147,19 @@ export function roadUsers(
  parent.add(group);
  const roads = new Map(g.roads.map(r => [r.id ?? -1, r]));
  const decks = parts('deck');
- const advance = simulation(
-  network,
-  roads,
-  (x, z, edge) => {
-   const ground = sampleHeight(g, x, z, true);
-   if (edge.layer < 0) return ground;
-   let h = Math.max(details.lid(x, z, ground), croixStreet(x, z) ?? ground);
-   for (const deck of decks) h = Math.max(h, deck(x, z) ?? ground);
-   if (edge.kind === 'cycleway') return details.cycle(edge.way, x, h);
-   return edge.kind === 'footway' || edge.kind === 'path' ? walkFloor(x, z, h) : h;
-  },
-  phone,
-  () => performance.now()
- );
- const far = distant(group, phone ? 64 : 140);
+ const surface: Surface = (x, z, edge) => {
+  const ground = sampleHeight(g, x, z, true);
+  if (edge.layer < 0) return ground;
+  let h = Math.max(details.lid(x, z, ground), croixStreet(x, z) ?? ground);
+  for (const deck of decks) h = Math.max(h, deck(x, z) ?? ground);
+  if (edge.kind === 'cycleway') return details.cycle(edge.way, x, h);
+  return edge.kind === 'footway' || edge.kind === 'path' ? walkFloor(x, z, h) : h;
+ };
+ const gates = createGates(network);
+ const advance = simulation(network, roads, surface, phone, () => performance.now(), gates);
+ // From high above, cars on the main streets of the rest of the city.
+ const beyond = afar(network, roads, surface, gates, phone ? {ways: 24, cars: 110} : {ways: 48, cars: 360});
+ const far = distant(group, phone ? 64 : 140, beyond.capacity);
  const cars = paints.map((paint, i) => {
   const kit = new Kit(g);
   const wheels = motorcar(kit, paint, i % 3);
@@ -155,10 +174,23 @@ export function roadUsers(
  const previous = new T.Vector3(Infinity, 0, 0);
  let last = -1;
  const previousBuses: Bus[] = [];
- return (elapsedSeconds: number, eye: T.Vector3, buses: readonly Bus[]) => {
+ let told = Number.NaN,
+  day: boolean | undefined,
+  dated: number | undefined,
+  pending = false;
+ // `clock` is the time and the kind of day, which set how much traffic
+ // there is.
+ return (elapsedSeconds: number, eye: T.Vector3, buses: readonly Bus[], clock?: Clock) => {
   const paused = last === elapsedSeconds;
+  // The date too: the cars seen from afar are others on another day.
+  const sameHour = !clock || (clock.seconds === told && clock.weekend === day && clock.day === dated);
+  told = clock?.seconds ?? told;
+  day = clock?.weekend ?? day;
+  dated = clock ? clock.day : dated;
   if (
    paused &&
+   sameHour &&
+   !pending &&
    previous.distanceToSquared(eye) < 1 &&
    previousBuses.length === buses.length &&
    buses.every((b, i) => {
@@ -166,12 +198,12 @@ export function roadUsers(
     return p.x === b.x && p.z === b.z && p.yaw === b.yaw && p.layer === b.layer && p.halfWidth === b.halfWidth;
    })
   )
-   return;
+   return false;
   previousBuses.length = 0;
   previousBuses.push(...buses);
   last = elapsedSeconds;
   previous.copy(eye);
-  const actors = advance(elapsedSeconds, eye, buses);
+  const actors = advance(elapsedSeconds, eye, buses, clock);
   for (const car of cars) car.model.visible = false;
   riders.fill(undefined);
   far.begin();
@@ -199,9 +231,11 @@ export function roadUsers(
     car.model.visible = true;
     car.model.position.set(a.x, a.y, a.z);
     car.model.rotation.set(0, a.yaw, a.pitch, 'YXZ');
+    car.model.scale.setScalar(a.scale);
     car.roll(a.distance, T.MathUtils.clamp(a.turn * 0.85, -0.55, 0.55));
     detail = true;
-   } else if (near && a.mode === 'bicycle' && !riders[a.style]) {
+   } else if (near && a.mode === 'bicycle' && !riders[a.style] && a.scale === 1) {
+    // The detailed rider has one size: the plain one grows and shrinks.
     riders[a.style] = {
      x: a.x,
      y: a.y,
@@ -217,7 +251,18 @@ export function roadUsers(
    far.add(a, detail);
   }
   pedal(riders);
+  let distantCars = 0;
+  if (clock) {
+   const height = eye.y - sampleHeight(g, eye.x, eye.z, true);
+   const seen = beyond.look(clock, eye, height, dense, paused);
+   for (let i = 0; i < seen.count; i++) far.add(seen.sights[i], false);
+   distantCars = seen.count;
+   // On a still picture too, until the ways of these cars are all found.
+   pending = seen.pending;
+  }
   far.end();
-  Object.assign(group.userData, {visible, detailed});
+  Object.assign(group.userData, {visible, detailed, distantCars});
+  // Whether to be called again though nothing changed.
+  return pending;
  };
 }
