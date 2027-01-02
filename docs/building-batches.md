@@ -13,7 +13,7 @@ One agent, the coordinator, works down [the building list](buildings.md) batch a
 | Last day of the run | none: it goes on until the stops above, and again after each reset |
 | Review | every batch goes on the review board as one card with screenshots, before and after for each house |
 | Landing | always the owner's word, which may cover several approved batches. The run does not wait for it |
-| Batches waiting for review | 4 at most, then only reading and sheets go on |
+| Batches waiting for review | 4 at most, then only reading and sheets go on. Twelve is proposed for a night without review, not decided |
 
 Only included credit is used. Never turn on paid use, buy credit or change account. Those are the owner's to decide, and so is any change to this table.
 
@@ -65,10 +65,10 @@ Six houses, in this order. In the trial, four houses took about 25 minutes befor
 5. **Build**, three houses for each worker, each in its own worktree. Workers edit, run the linter, the type check and the sheet test. They do not build the site, commit or open a browser.
 6. **Combine** on the run's branch and run `npm run build`, `npm run check` and the unit tests.
 7. **Take pictures** before and after, from the photograph's own position and from the view, at the hour when the sun is on the front. Desktop and phone.
-8. **Compare** with the photograph and go through [the list before calling it finished](front-sheets.md#before-calling-it-finished). Have the code read. Send the corrections to the worker that built it.
+8. **Compare** every house with its photograph, side by side. Look first at what stands out from the wall, the roof line and the colours: in the first batch the sheet test passed while dormers floated up to a metre above the roof on three of five fronts, and a glazed bay hung two metres out. Go through [the list before calling it finished](front-sheets.md#before-calling-it-finished). Have the code read at the same time. Send all the corrections in one list. A mistake seen on two houses becomes a check in the sheet test, not only a correction.
 9. **Two rounds at most.** A house that is still wrong leaves the batch with a note, and the others go on.
-10. **Run `npm test`** on the combined branch. Ask the other sessions first: two runs at once spoil the timings.
-11. **Post one review card** with before and after for each house and what is estimated.
+10. **Post one review card** with before and after for each house and what is estimated.
+11. **Run `npm test`** on the combined branch, at the latest before landing. Ask the other sessions first: two runs at once spoil the timings. The card says when they have not run yet.
 12. **Write it down**: list, map, source notes, issue, log and meters. Start the next batch in a fresh session, which costs far less than one that carries everything along.
 
 When verdicts come in, corrections go before new houses.
@@ -108,7 +108,7 @@ On 2 January 2027 there were 3,039 addressed buildings not done. About 290 of th
 | Geometry on a phone, lake view | 1.6 MB of 224 MB | Measure with each batch |
 | Places in the menu | 451 already | A plain house gets a `target` in its file, not a view of its own |
 
-**Before the third batch**, the distant version of these fronts must become lighter on computers, as it already is on phones, or the owner raises the limit. Without that the run ends after about 14 houses, whatever credit is left. The coordinator never raises a render limit by itself. File sizes are recorded once, at landing.
+A lighter distant version of these fronts for computers is ready on a branch and waits for the owner. With it there is room for about 105 houses. Without it the run ends after about 14, whatever credit is left. The coordinator never raises a render limit by itself. File sizes are recorded once, at landing.
 
 ## When to stop, and when to wait
 
@@ -120,6 +120,7 @@ On 2 January 2027 there were 3,039 addressed buildings not done. About 290 of th
 | No house with enough evidence | Refresh the list of streets to photograph, tell the owner, end and pause the hourly starts. New photographs start it again |
 | A limit of the model is reached | Report it, go on with sheets only |
 | The same check fails twice for the same reason | Stop the batch, report the message |
+| The same mistake comes back in two batches | Stop building until a check catches it |
 | Another session holds the tests | Read, write sheets and edit meanwhile |
 | A question only the owner can answer | Write it on the card, go on with other houses |
 
@@ -138,7 +139,7 @@ One short report: houses finished, skipped and why, both meters, batches waiting
 
 ## Never
 
-- Land, push, publish or change a limit without the owner's word. An approved picture is not permission to land.
+- Land, tag, publish or change a limit without the owner's word. Pushing the run's own branch needs no permission. An approved picture is not permission to land.
 - Put a private photograph, its path or its metadata in the repository, an issue or another service.
 - Use data whose permission is pending, such as the cantonal cadastre.
 - Stop or change another session's work.
@@ -147,9 +148,9 @@ One short report: houses finished, skipped and why, both meters, batches waiting
 ## Before the first unattended run
 
 - [x] Credit meter for both, tested
-- [ ] Prechecks and the state file, with a lock so that two coordinators never run together
+- [x] Prechecks and the state file, with a lock so that two coordinators never run together
 - [ ] The picture and camera tools of the trial made general
-- [ ] A lighter distant version of the fronts, or a new limit
-- [ ] A front without a menu view loads on approach
+- [ ] A lighter distant version of the fronts (built, waits for the owner)
+- [x] A front without a menu view loads on approach
 - [ ] One batch watched from start to end with both agents
 - [ ] One handover tried in each direction: Claude to Codex and back
