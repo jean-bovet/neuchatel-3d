@@ -48,6 +48,7 @@ inputs['scripts/prepare-details.mjs'] = read('scripts/prepare-details.mjs');
 inputs['scripts/pack-data.mjs'] = read('scripts/pack-data.mjs');
 inputs['scripts/map-encoding.mjs'] = read('scripts/map-encoding.mjs');
 inputs['scripts/transn-routes.mjs'] = read('scripts/transn-routes.mjs');
+inputs['scripts/transn-platforms.mjs'] = read('scripts/transn-platforms.mjs');
 writeFileSync(
  'public/map-source.json',
  JSON.stringify({

@@ -1,6 +1,7 @@
 // Compile continuous directed street paths offline. See docs/transn.md for the Overpass query.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {createNetwork, permits} from '../src/moving/network/index.ts';
+import {platforms} from './transn-platforms.mjs';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const network = createNetwork(read('public/data/traffic-network.json'));
@@ -116,6 +117,25 @@ for (const {line, calls, direction} of timetable.patterns) {
  if (!keys.has(key)) {
   const stops = calls.map(c => timetable.stops[c[0]]);
   const {path, calls: offsets} = match(line, stops);
+  // The feed decides the streets. A reviewed platform only moves the call
+  // along them, within 60 m, and never past a neighbouring call.
+  calls.forEach(([id], j) => {
+   const platform = platforms[id];
+   if (!platform) return;
+   let start = 0,
+    best;
+   for (const edge of path) {
+    if (start < offsets[j] + 60 && start + edge.length > offsets[j] - 60) {
+     const c = project(edge, platform);
+     const at = start + c.at;
+     if (Math.abs(at - offsets[j]) <= 60 && (!best || c.error < best.error)) best = {error: c.error, at};
+    }
+    start += edge.length;
+   }
+   if (!best || best.error > 15 || best.at <= (offsets[j - 1] ?? -1) || best.at >= (offsets[j + 1] ?? Infinity))
+    throw Error('Platform off the path: ' + id);
+   offsets[j] = best.at;
+  });
   const marks = offsets.map(x => Math.round(x * 100));
   const legs = [];
   let start = 0;

@@ -16,6 +16,7 @@ import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {createNetwork, permits} from '../src/moving/network/index.ts';
 import {movement, streetPath} from '../src/moving/transn/motion.ts';
+import {callPoint} from './transn-platforms.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const official = 'https://data.opentransportdata.swiss';
@@ -149,9 +150,10 @@ export function validateCandidate(current, edition, data, routes, network) {
    }
    inside++;
    const s = path.marks[j],
-    point = path.point(s);
+    point = path.point(s),
+    target = callPoint(id, stop);
    requireValue(
-    s >= path.from && s <= path.to && Math.hypot(point.x - stop.x, point.z - stop.z) < 25,
+    s >= path.from && s <= path.to && Math.hypot(point.x - target.x, point.z - target.z) < 25,
     'Unmatched core stop ' + id
    );
   }

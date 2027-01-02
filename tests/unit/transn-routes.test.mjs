@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createNetwork, permits} from '../../src/moving/network/index.ts';
 import {streetPath, movement} from '../../src/moving/transn/motion.ts';
+import {callPoint, platforms} from '../../scripts/transn-platforms.mjs';
 
 const read = name => JSON.parse(readFileSync('public/data/' + name + '.json', 'utf8'));
 const network = createNetwork(read('traffic-network')),
@@ -34,14 +35,37 @@ test('all transN paths stay on continuous permitted edges through every call', (
   const street = streets[routes.indices[i]];
   assert.equal(pattern.calls.length, street.marks.length);
   for (const [j, [id]] of pattern.calls.entries()) {
-   const stop = data.stops[id];
-   if (!stop.inside) continue;
+   if (!data.stops[id].inside) continue;
+   const stop = callPoint(id, data.stops[id]);
    const s = street.marks[j],
     point = street.point(s);
    assert.ok(Math.hypot(point.x - stop.x, point.z - stop.z) < 25, 'stop mismatch ' + i + ' ' + id);
    assert.ok(s >= street.from && s <= street.to, 'clipped stop ' + i + ' ' + id);
   }
  }
+});
+
+test('a bus stands beside each reviewed platform, on its kerb side', () => {
+ const seen = new Set();
+ for (const [i, pattern] of data.patterns.entries()) {
+  const street = streets[routes.indices[i]];
+  for (const [j, [id]] of pattern.calls.entries()) {
+   const platform = platforms[id];
+   if (!platform) continue;
+   seen.add(id);
+   const s = street.marks[j],
+    bus = street.position(s),
+    a = street.position(s - 3),
+    b = street.position(s + 3);
+   const span = Math.hypot(b.x - a.x, b.z - a.z);
+   const x = platform.x - bus.x,
+    z = platform.z - bus.z;
+   assert.ok(Math.abs(x * (b.x - a.x) + z * (b.z - a.z)) / span < 1, 'not level with ' + id);
+   const right = (z * (b.x - a.x) - x * (b.z - a.z)) / span;
+   assert.ok(right > 1 && right < 9, 'wrong side of ' + id);
+  }
+ }
+ assert.deepEqual([...seen].sort(), Object.keys(platforms).sort());
 });
 
 test('all timed variants brake to a stop and dwell without jumping on rounded calls', () => {
