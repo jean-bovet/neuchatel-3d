@@ -359,9 +359,11 @@ async function init() {
   if (!phone) {
    const groups = new Map(layers.buildings.children.map(group => [group.name, group]));
    for (const {id, target} of sites) {
-    const group = groups.get(id);
-    if (group && !reflection.extras.includes(group))
-     reflection.places.push({group, target: new THREE.Vector3().fromArray(target)});
+    for (const name of [id, id + ' afar']) {
+     const group = groups.get(name);
+     if (group && !reflection.extras.includes(group))
+      reflection.places.push({group, target: new THREE.Vector3().fromArray(target)});
+    }
    }
   }
   layers.buildings.add(postalTime.dial);

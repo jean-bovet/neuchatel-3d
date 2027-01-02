@@ -2,6 +2,7 @@ import {CircleGeometry, PlaneGeometry} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {front} from './shared/craft';
 import {type Kit, type Place, type XY, glass, iron} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Wall ends from swissBUILDINGS3D. All finishes, opening sizes, heights and
 // roof details below are estimates from photographs. See docs/places/escalier4.md.
@@ -149,4 +150,9 @@ function draw(k: Kit, far = false) {
  front(k, [-82.02, -155.08], corner, l => elevation(l, false, true));
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true)
+};

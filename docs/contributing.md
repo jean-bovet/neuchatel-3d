@@ -193,7 +193,7 @@ Which buildings are done, partly done or waiting for photographs is recorded in 
 
 **Nearby detail.** For a new place with only `draw` and a view of its own, add its id in alphabetical order to [near.json](../src/places/near.json) unless it is close to the opening phone view. Close means a view target within 200 m of the line from the opening phone camera to the point it looks at (`phoneOpening` in `src/app/views.ts`), so that neither opening the viewer nor a pinch straight in waits for the nearby file. A unit test measures both groups. Keep its drawing helpers in the same file or in modules used only by nearby places. Importing the drawing code elsewhere at startup defeats the saving. The build checks that listed places have no other options. The view, translated labels and id still cost a few bytes in the main script.
 
-For a static `facade: true` with a view or a `target`, `draw`, `far` and optionally `limestone`, leave it out of `near.json`. The build keeps fronts within 185 m of the opening phone camera, such as Pury quay, in the startup script so opening the viewer does not trigger a nearby download. It moves the other fronts' generators into the nearby script automatically. Phones get their distant batches in both ground files and keep them visible until the detailed version is ready. Draw only ordinary kit batches in `far`.
+For a static `facade: true` with a view or a `target`, `draw`, `far` and optionally `light` and `limestone`, leave it out of `near.json`. The build keeps fronts within 185 m of the opening phone camera, such as Pury quay, in the startup script so opening the viewer does not trigger a nearby download. It moves the other fronts' generators into the nearby script automatically. Phones get their distant batches in both ground files and keep them visible until the detailed version is ready. Draw only ordinary kit batches in `far`.
 
 Build shapes inside `draw`. Creating geometry at module scope can change the order in which Three uses random numbers for object ids and shading noise. Deferring Palafitte and Nid-du-Crô changed pixels even away from those places.
 
@@ -206,6 +206,7 @@ The desktop archive already contains these shapes. The phone ground pack supplie
 | `signs: (k, night) => …` | Clocks, flags and lettering. Returns one three.js object, or a group. `night` is the dusk value for a material of your own. |
 | `sheet: k => …` | A painted ground sheet of your own, such as the markings of a roundabout. Returns one three.js object. Every device draws it at startup. |
 | `far(k) {…}` | A simple version that phones show from afar. |
+| `light: withoutSides(draw)` | For a front: what computers draw from beyond 430 m, except at the highest quality. `withoutSides` in `shared/light.ts` keeps only the outward face of boxes under 30 cm deep, so draw them with +z pointing out of the wall, as `front` does. Sheets have their own. |
 | `grade(g) {…}` | Levelling the ground before anything stands on it. |
 | `limestone: true` | The limestone finish on the solid parts. |
 | `facade: true` | For static fronts on surveyed shells. Use the kit's solid, pane and glass finishes so desktop fronts and phone far versions share draws. Keep near trim in `k.fine`. Phone arrivals retain separate lifetimes. |

@@ -3,7 +3,7 @@ import {gunzipSync} from 'node:zlib';
 // What a prepared-shape archive (architecture.pack, ground.pack) holds, read
 // without a browser. The layout is the one unpackArchitecture() expands: a
 // JSON header, then unique shapes, then 25 numbers per placed piece.
-const tiers = {close: 'nearOnly', terrace: 'summer', ground: 'paving'};
+const tiers = {close: 'nearOnly', light: 'afar', terrace: 'summer', ground: 'paving'};
 export const fields = 25;
 
 /** Split an unpacked archive into its header, its payload and the typed spans of the payload. */
@@ -57,7 +57,16 @@ export function packAnatomy(packed) {
  const places = {},
   total = {pieces: 0, batches: 0, expandedBytes: 0};
  for (const [id, plan] of Object.entries(header.places)) {
-  const place = (places[id] = {always: 0, nearOnly: 0, summer: 0, paving: 0, pieces: 0, batches: 0, expandedBytes: 0});
+  const place = (places[id] = {
+   always: 0,
+   nearOnly: 0,
+   afar: 0,
+   summer: 0,
+   paving: 0,
+   pieces: 0,
+   batches: 0,
+   expandedBytes: 0
+  });
   for (const {tier, batch} of batchesOf(plan)) {
    place[tier] += batch.indices / 3;
    place.pieces += batch.commands[1] / fields;

@@ -56,6 +56,7 @@ test('an archive is read by tier, with shared shape data counted once', () => {
  assert.deepEqual(found.perPlace.tower, {
   always: 6,
   nearOnly: 1,
+  afar: 0,
   summer: 0,
   paving: 2,
   pieces: 5,

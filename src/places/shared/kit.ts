@@ -32,6 +32,8 @@ export interface Place {
  sheet?: (kit: Kit) => T.Object3D;
  /** The simple version phones show from afar. Not for a live place. */
  far?: Maker;
+ /** The version computers show from beyond 430 m. Only for a front: see light.ts. */
+ light?: Maker;
  /** Level the ground before anything is placed on it. */
  grade?: (g: Geography) => void;
  /** Give the solid parts the limestone finish. */
@@ -60,6 +62,8 @@ export class Kit {
   local.basis = this.basis;
   draw(local);
  }
+ /** What a computer draws from afar in place of the batches of this kit. */
+ light?: Kit;
  /** Café tables, parasols and flowers that are put away in winter. */
  terrace?: Kit;
  summer(draw: (local: Kit) => void) {
@@ -93,6 +97,7 @@ export class Kit {
   this.lamps = prepared.lamps;
   for (const [x, z] of prepared.lamps) registerLamp(x, z);
   if (prepared.close) this.close = new Kit(g, prepared.close);
+  if (prepared.light) this.light = new Kit(g, prepared.light);
   if (prepared.ground) this.ground = new Kit(g, prepared.ground);
   if (prepared.terrace) this.terrace = new Kit(g, prepared.terrace);
   if (prepared.rocks) {
@@ -227,7 +232,7 @@ export class Kit {
 
 function finish(name: string, kind: Finish, night: {value: number}, pool?: PlaceFinishes) {
  const paving = name.endsWith(' paving');
- const limestone = limestonePlaces.includes(name) && kind === 'solid';
+ const limestone = limestonePlaces.includes(name.replace(/ afar$/, '')) && kind === 'solid';
  // The Vauseyon motorway spans several crossings on the streets below.
  const deck = name === 'vauseyon paving' && kind === 'asphalt';
  const key = kind + (deck ? '-deck' : paving ? '-paving' : limestone ? (name === 'bcn' ? '-bank' : '-stone') : '');

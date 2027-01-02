@@ -1,6 +1,6 @@
 # Fronts from a sheet
 
-Most fronts repeat the same things: windows in rows, shutters, stone bands, corner stones, a shop, dormers. Such a front is written as a list of what is on it. `src/places/shared/sheet.ts` draws it, and decides what shows from afar and what only from near. Read [Rue Jehanne-de-Hochberg 19](../src/places/hochberg19-place.ts) for one wall and [Rue du Seyon 22](../src/places/seyon22-place.ts) for a corner house with shops.
+Most fronts repeat the same things: windows in rows, shutters, stone bands, corner stones, a shop, dormers. Such a front is written as a list of what is on it. `src/places/shared/sheet.ts` draws it, and decides what shows from afar and what only from near. On computers a flat version of the same front takes over beyond 430 m, except at the highest quality. Read [Rue Jehanne-de-Hochberg 19](../src/places/hochberg19-place.ts) for one wall and [Rue du Seyon 22](../src/places/seyon22-place.ts) for a corner house with shops.
 
 Draw a front by hand only when it is unusual: an arcade, a tower, a balcony that matters, a curved wall. When three fronts need the same missing piece, add it to the sheet.
 

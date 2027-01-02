@@ -1,6 +1,7 @@
 import {PlaneGeometry, Quaternion, Shape, ShapeGeometry, Vector3} from 'three';
 import {type Kit, type Place, type XY, glass, cream, iron} from './shared/kit';
 import {front} from './shared/craft';
+import {withoutSides} from './shared/light';
 
 // Surveyed street corners east to west. All finishes, projections and openings
 // are estimates from the author's photographs. See docs/places/chateau7.md.
@@ -127,4 +128,10 @@ function draw(k: Kit, lite = false) {
  });
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true), limestone: true};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true),
+ limestone: true
+};

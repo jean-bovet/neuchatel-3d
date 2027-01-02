@@ -148,7 +148,7 @@ function measure(draw) {
   const p = batch.build()?.getAttribute('position');
   return p ? Array.from({length: p.count}, (_, i) => p.getY(i)) : [];
  });
- return {triangles: count(k), near: count(k.close), close: k.close, heights};
+ return {triangles: count(k), near: count(k.close), close: k.close, batches: k.batches, heights};
 }
 
 test('some fronts are written as sheets', () => assert.ok(fronts.length >= 2));
@@ -179,6 +179,22 @@ for (const [name, {sheet, place}] of fronts)
     sheet.walls.length * 90 + windows * 36 + count('shops') * 24 + count('dormers') * 50 + count('stacks') * 24;
    assert.ok(full.triangles <= most, `${full.triangles} triangles always drawn, ${most} allowed`);
    assert.ok(full.near > windows * 20, 'window details are missing from near');
+  });
+  await t.test('has a light version in the same place', () => {
+   const full = measure(place.draw),
+    light = measure(place.light);
+   assert.equal(light.close, undefined);
+   assert.ok(light.triangles < full.triangles * 0.55, `${light.triangles} of ${full.triangles} triangles`);
+   for (const [finish, batch] of Object.entries(full.batches)) {
+    const a = batch.build(),
+     b = light.batches[finish].build();
+    assert.equal(!a, !b, finish);
+    if (!a) continue;
+    a.computeBoundingBox();
+    b.computeBoundingBox();
+    for (const end of ['min', 'max'])
+     assert.ok(a.boundingBox[end].distanceTo(b.boundingBox[end]) < 0.5, `${finish} ends elsewhere`);
+   }
   });
  });
 

@@ -144,6 +144,7 @@ try {
    };
   }
   if (kit.close) result.close = encode(kit.close);
+  if (kit.light) result.light = encode(kit.light);
   if (kit.terrace) result.terrace = encode(kit.terrace);
   if (kit.ground) result.ground = encode(kit.ground);
   return result;
@@ -187,6 +188,7 @@ try {
    }
   }
   if (kit.close) verify(id, kit.close, prepared.close);
+  if (kit.light) verify(id, kit.light, prepared.light);
   if (kit.terrace) verify(id, kit.terrace, prepared.terrace);
   if (kit.ground) verify(id, kit.ground, prepared.ground);
  }

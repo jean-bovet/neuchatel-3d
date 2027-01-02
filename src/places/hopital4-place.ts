@@ -1,6 +1,7 @@
 import {PlaneGeometry, Shape, ShapeGeometry} from 'three';
 import {front} from './shared/craft';
 import {type Kit, type Place, type XY, cream, glass, iron, oak} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Street runs east to west. The centre bay group of each house steps
 // forward in the survey. All other dimensions are estimates from the
@@ -203,4 +204,9 @@ function draw(k: Kit, lite = false) {
  });
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true)
+};

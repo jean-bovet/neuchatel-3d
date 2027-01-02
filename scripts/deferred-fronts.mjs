@@ -1,4 +1,4 @@
-const allowed = ['draw', 'far', 'facade', 'limestone', 'target'];
+const allowed = ['draw', 'far', 'light', 'facade', 'limestone', 'target'];
 
 /** The fronts whose drawing code can wait for the nearby script, with what the
  * startup script must still know about each. `sites` holds every place, with or

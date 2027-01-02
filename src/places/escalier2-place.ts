@@ -2,6 +2,7 @@ import {CircleGeometry, ExtrudeGeometry, PlaneGeometry, Shape} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {front} from './shared/craft';
 import {type Kit, type Place, glass, iron} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Surveyed street edge and two projecting piers. The door, levels and
 // finishes between them are estimates. See docs/places/escalier2.md.
@@ -113,4 +114,9 @@ function draw(k: Kit, far = false) {
  });
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true)
+};

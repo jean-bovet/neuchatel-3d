@@ -1,6 +1,7 @@
 import {PlaneGeometry, Shape, ShapeGeometry} from 'three';
 import {front} from './shared/craft';
 import {type Kit, type Place, type XY, glass, iron} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Grand-Rue 2. Intersect the two surveyed wall lines across the short bevel.
 // All dressing, heights below the eaves and roof furniture are estimates from
@@ -108,4 +109,9 @@ function draw(k: Kit, lite = false) {
  });
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true)
+};

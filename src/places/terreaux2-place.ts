@@ -1,6 +1,7 @@
 import {PlaneGeometry, Shape, ShapeGeometry} from 'three';
 import {front} from './shared/craft';
 import {glass, iron, type Kit, type Place, type XY} from './shared/kit';
+import {withoutSides} from './shared/light';
 
 // Rounded survey points. The last point stops two bays into the return.
 const college: XY = [169.93, -210.87],
@@ -130,4 +131,9 @@ function draw(k: Kit, lite = false) {
  });
 }
 
-export const place: Place = {facade: true, draw: k => draw(k), far: k => draw(k, true)};
+export const place: Place = {
+ facade: true,
+ draw: k => draw(k),
+ light: withoutSides(k => draw(k)),
+ far: k => draw(k, true)
+};
