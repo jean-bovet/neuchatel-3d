@@ -67,6 +67,8 @@ export function batchFacades(buildings: Object3D, groups: Object3D[]) {
   const batch = meshes[0];
   batch.geometry = geometry;
   batch.userData.fronts = meshes.map(mesh => mesh.name);
+  // Every list stays on the graphics chip: the memory checks count them all.
+  batch.userData.indexLists = lists;
   function updateFrustum(camera: Camera) {
    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
    frustum.setFromProjectionMatrix(projection, camera.coordinateSystem, camera.reversedDepth);
