@@ -159,11 +159,12 @@ export function tresor(k: Kit) {
    [10.84, -76.34, 11.94, -87.85, 21.02],
    [9.6, -62.94, 10.39, -71.57, 24.09],
    // Corbets: estimated pair of round shops and broad piers north of the surveyed bay.
-   [1.19, -127.9, 3.68, -108.57, 17.62, 9.144, 0.83, 2],
-   [3.68, -108.57, 5.11, -96.2, 17.78]
+   [1.19, -127.9, 3.68, -108.57, 17.62, 9.144, 0.83, 2]
   ],
   1
  );
+ // Rue du Trésor 2 has its own front; only the pavement is laid here.
+ sidewalk(k, [3.68, -108.57, 5.11, -96.2], 1.16, 0.32, 0xb2a797);
 }
 export function croix(k: Kit) {
  walk(
