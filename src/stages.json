@@ -1,6 +1,6 @@
 [
  {"id":"sablons35","area":"town","name":"Rue des Sablons 35","eye":[209,53,-598],"target":[206,60,-612],"fov":75,"hour":14},
- {"id":"coqdinde20","area":"old","name":"Rue du Coq-d'Inde 20 · Balcony on columns","eye":[-88,13,-51],"target":[-77.43,15.7,-69.44],"fov":55,"hour":15},
+ {"id":"coqdinde20","area":"old","name":"Rue du Coq-d’Inde 20 · Balcony on columns","eye":[-88,13,-51],"target":[-77.43,15.7,-69.44],"fov":55,"hour":15},
  {"id":"pommier9","area":"old","name":"Rue du Pommier 9 · Arched entrance","eye":[-146,18,-63],"target":[-131.83,20.3,-73.88],"fov":54,"hour":16},
  {"id":"hochberg19","area":"castle","name":"Rue Jehanne-de-Hochberg 19 · West façade","eye":[-440,41,-32],"target":[-417.4,36.7,-43],"fov":57,"hour":17},
  {"id":"chateau11","area":"old","name":"Rue du Château 11 · Blue shutters","eye":[-74.5,27,-151],"target":[-87.4,28,-136.5],"fov":58,"hour":9},
