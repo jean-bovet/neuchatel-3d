@@ -5,9 +5,9 @@ Written by a script on 2 January 2027 from the street checklist, the building li
 | | |
 | --- | --- |
 | Streets, places and areas checked | **257 of 341** in the model · ████████░░ 75% |
-| Buildings with their real front | **83 of 3,122** with an address · ░░░░░░░░░░ 3% |
-| Issues | **98 open**, 188 closed |
-| Improvements shipped | **322** on the What's new page |
+| Buildings with their real front | **87 of 3,122** with an address · ░░░░░░░░░░ 3% |
+| Issues | **95 open**, 192 closed |
+| Improvements shipped | **328** on the What's new page |
 
 ## Open work
 
@@ -19,13 +19,14 @@ Written by a script on 2 January 2027 from the street checklist, the building li
 | [#295](https://github.com/jean-bovet/neuchatel-3d/issues/295) Centre · Real façades from ground photographs | 18 of 18 | open to anyone | 1 January 2027 |
 | [#34](https://github.com/jean-bovet/neuchatel-3d/issues/34) Landmark scalability P5 · Track performance and optimise measured bottlenecks | 5 of 5 | open to anyone | 1 January 2027 |
 
-### Under way (59)
+### Under way (61)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
-| [#347](https://github.com/jean-bovet/neuchatel-3d/issues/347) Landmark · Four fronts from sheets, a trial batch | 6 of 7 | open to anyone | 2 January 2027 |
+| [#356](https://github.com/jean-bovet/neuchatel-3d/issues/356) Landmark · Six fronts from sheets, batch 1 | 7 of 8 | open to anyone | 2 January 2027 |
 | [#307](https://github.com/jean-bovet/neuchatel-3d/issues/307) History · Check 1776–1905 against the plans of 1826, 1861 and 1869–72 | 5 of 6 | open to anyone | 1 January 2027 |
 | [#345](https://github.com/jean-bovet/neuchatel-3d/issues/345) Review seasonal grass and the Château garden flag | 4 of 5 | open to anyone | 2 January 2027 |
+| [#324](https://github.com/jean-bovet/neuchatel-3d/issues/324) Shared street fronts: stop uploading the index lists on every frame 🐞 | 3 of 4 | open to anyone | 2 January 2027 |
 | [#221](https://github.com/jean-bovet/neuchatel-3d/issues/221) History · Date undated roads and restore lost streets at 1850, 1905 and 1946 | 3 of 4 | open to anyone | 1 January 2027 |
 | [#195](https://github.com/jean-bovet/neuchatel-3d/issues/195) Win back room in the startup script | 2 of 3 | open to anyone | 2 January 2027 |
 | [#144](https://github.com/jean-bovet/neuchatel-3d/issues/144) Tunnel review · Mater-Haut path connection near Chemin de l’Abbaye | 2 of 3 | open to anyone | 1 January 2027 |
@@ -76,6 +77,7 @@ Written by a script on 2 January 2027 from the street checklist, the building li
 | [#95](https://github.com/jean-bovet/neuchatel-3d/issues/95) Tunnel review · Gibet railway tunnel | 2 of 3 | open to anyone | 1 January 2027 |
 | [#94](https://github.com/jean-bovet/neuchatel-3d/issues/94) Tunnel review · Vauseyon railway twin tracks near Chemin de la Caille | 2 of 3 | open to anyone | 1 January 2027 |
 | [#306](https://github.com/jean-bovet/neuchatel-3d/issues/306) History · Find the Vaucher plan of 1752 and assess a stage around 1750 | 3 of 5 | open to anyone | 1 January 2027 |
+| [#196](https://github.com/jean-bovet/neuchatel-3d/issues/196) Follow the visitor as they physically walk through Neuchâtel | 3 of 5 | open to anyone | 2 January 2027 |
 | [#258](https://github.com/jean-bovet/neuchatel-3d/issues/258) Centre-ville · Finer ground and retaining walls where the 4 m grid cannot hold a wall | 4 of 7 | open to anyone | 1 January 2027 |
 | [#250](https://github.com/jean-bovet/neuchatel-3d/issues/250) History · Coordinate shared materials and documented façades across eras | 3 of 6 | open to anyone | 1 January 2027 |
 | [#42](https://github.com/jean-bovet/neuchatel-3d/issues/42) Phone: the first picture can take 14–22 s, spent in the first draw 🐞 | 2 of 4 | open to anyone | 30 December 2026 |
@@ -83,19 +85,15 @@ Written by a script on 2 January 2027 from the street checklist, the building li
 | [#285](https://github.com/jean-bovet/neuchatel-3d/issues/285) History · Tour de Diesse · 1715–2023 · Rubble shaft and yellow stone belfry | 1 of 3 | open to anyone | 1 January 2027 |
 | [#286](https://github.com/jean-bovet/neuchatel-3d/issues/286) History · Hôtel des Postes · 1896–2023 · Yellow stone and Valais slate | 1 of 4 | open to anyone | 1 January 2027 |
 
-### Not started (36)
+### Not started (31)
 
 | Issue | Steps done | Who | Last change |
 | --- | --- | --- | --- |
-| [#350](https://github.com/jean-bovet/neuchatel-3d/issues/350) Unify the contributor instructions: AGENTS.md, CONTRIBUTING.md and the guide | 0 of 5 | open to anyone | 2 January 2027 |
-| [#349](https://github.com/jean-bovet/neuchatel-3d/issues/349) Welcome note: name the features, and tell returning visitors what is new | 0 of 5 | open to anyone | 2 January 2027 |
-| [#335](https://github.com/jean-bovet/neuchatel-3d/issues/335) Live traffic: junction rules, real entries and exits, traffic by hour | 0 of 3 | open to anyone | 2 January 2027 |
 | [#329](https://github.com/jean-bovet/neuchatel-3d/issues/329) Find why the trees draw a few hundred triangles more on some runs 🐞 | 0 of 2 | open to anyone | 1 January 2027 |
 | [#328](https://github.com/jean-bovet/neuchatel-3d/issues/328) Merge landmark paving into one draw call per material (trial) | 0 of 4 | open to anyone | 1 January 2027 |
 | [#327](https://github.com/jean-bovet/neuchatel-3d/issues/327) Recompute each piece's normal matrix instead of storing it | 0 of 4 | open to anyone | 1 January 2027 |
 | [#326](https://github.com/jean-bovet/neuchatel-3d/issues/326) Build the live landmarks near the camera only on phones | 0 of 4 | open to anyone | 1 January 2027 |
 | [#325](https://github.com/jean-bovet/neuchatel-3d/issues/325) Draw the 25 largest repeated landmark shapes as instances | 0 of 4 | open to anyone | 1 January 2027 |
-| [#324](https://github.com/jean-bovet/neuchatel-3d/issues/324) Shared street fronts: stop uploading the index lists on every frame 🐞 | 0 of 4 | open to anyone | 2 January 2027 |
 | [#283](https://github.com/jean-bovet/neuchatel-3d/issues/283) History · Beaux-Arts quarter · 1880–1900 · evidence for finishes (stays plain) | no checklist | open to anyone | 1 January 2027 |
 | [#277](https://github.com/jean-bovet/neuchatel-3d/issues/277) History · Hôtel de Ville · 1790–2023 · Hauterive stone | 0 of 3 | open to anyone | 1 January 2027 |
 | [#276](https://github.com/jean-bovet/neuchatel-3d/issues/276) History · Station · 1859–2023 · Three buildings, yellow stone facing from 1936 | 0 of 3 | open to anyone | 1 January 2027 |
@@ -117,7 +115,6 @@ Written by a script on 2 January 2027 from the street checklist, the building li
 | [#213](https://github.com/jean-bovet/neuchatel-3d/issues/213) Centre-ville · On-site checks that photographs and the survey cannot settle | 0 of 38 | open to anyone | 1 January 2027 |
 | [#205](https://github.com/jean-bovet/neuchatel-3d/issues/205) History · Align and digitize the 1776 Colin plan | 0 of 4 | open to anyone | 1 January 2027 |
 | [#204](https://github.com/jean-bovet/neuchatel-3d/issues/204) History · Obtain the complete 1776 Colin plan and establish reuse rights | 0 of 4 | open to anyone | 1 January 2027 |
-| [#196](https://github.com/jean-bovet/neuchatel-3d/issues/196) Follow the visitor as they physically walk through Neuchâtel | 0 of 5 | open to anyone | 1 January 2027 |
 | [#147](https://github.com/jean-bovet/neuchatel-3d/issues/147) Centre-ville · Match asphalt, footways and kerbs to street photographs | 0 of 4 | open to anyone | 31 December 2026 |
 | [#146](https://github.com/jean-bovet/neuchatel-3d/issues/146) Centre-ville · Rebuild the visible layout of crossroads and crossings from photographs | 0 of 4 | open to anyone | 31 December 2026 |
 | [#145](https://github.com/jean-bovet/neuchatel-3d/issues/145) Centre-ville · Match old-town paving and stone lanes to photographs | 0 of 4 | open to anyone | 31 December 2026 |
@@ -227,11 +224,11 @@ From the [building list](notes/buildings.json). [How buildings are chosen and tr
 
 | State | Buildings |
 | --- | ---: |
-| Done | 83 |
+| Done | 87 |
 | In progress | 0 |
-| Partly done | 79 |
+| Partly done | 78 |
 | Waiting for photographs | 165 |
-| To do | 2,795 |
+| To do | 2,792 |
 
 A building on a corner counts in each of its streets.
 
@@ -252,7 +249,7 @@ A building on a corner counts in each of its streets.
 | Espace de l'Europe | 8 | 2 |  |  |  | 6 |
 | Esplanade du Mont-Blanc | 1 | 1 |  |  |  |  |
 | Esplanade Léopold-Robert | 2 | 2 |  |  |  |  |
-| Faubourg de l'Hôpital | 65 | 3 |  | 8 | 1 | 53 |
+| Faubourg de l'Hôpital | 65 | 5 |  | 8 | 1 | 51 |
 | Faubourg du Lac | 25 | 2 |  | 2 | 4 | 17 |
 | Grand-Rue | 14 | 1 |  |  | 3 | 10 |
 | Passage Max-Meuron | 2 |  |  | 1 |  | 1 |
@@ -270,12 +267,12 @@ A building on a corner counts in each of its streets.
 | Rue de Comba-Borel | 19 | 1 |  |  |  | 18 |
 | Rue de Flandres | 4 | 1 |  | 2 |  | 1 |
 | Rue de l'Ecluse | 57 |  |  |  | 57 |  |
-| Rue de l'Evole | 71 | 9 |  |  |  | 62 |
+| Rue de l'Evole | 71 | 9 |  | 1 |  | 61 |
 | Rue de l'Hôpital | 16 |  |  |  | 16 |  |
 | Rue de l'Hôtel-de-Ville | 4 | 1 |  |  | 1 | 2 |
 | Rue de l'Observatoire | 11 | 1 |  |  |  | 10 |
 | Rue de la Cassarde | 24 | 1 |  |  |  | 23 |
-| Rue de la Collégiale | 5 | 3 |  | 2 |  |  |
+| Rue de la Collégiale | 5 | 4 |  | 1 |  |  |
 | Rue de la Maladière | 24 | 1 |  |  |  | 23 |
 | Rue de la Promenade-Noire | 6 |  |  | 3 |  | 3 |
 | Rue de la Treille | 7 |  |  | 7 |  |  |
@@ -302,7 +299,7 @@ A building on a corner counts in each of its streets.
 | Rue du Régional | 1 | 1 |  |  |  |  |
 | Rue du Seyon | 37 | 2 |  | 11 | 12 | 12 |
 | Rue du Temple-Neuf | 4 | 1 |  |  |  | 3 |
-| Rue du Trésor | 9 | 1 |  | 8 |  |  |
+| Rue du Trésor | 9 | 2 |  | 7 |  |  |
 | Rue Edouard-Desor | 2 | 1 |  |  |  | 1 |
 | Rue Fleury | 11 |  |  | 4 |  | 7 |
 | Rue Guillaume-Farel | 10 |  |  | 1 |  | 9 |
@@ -343,23 +340,23 @@ A building on a corner counts in each of its streets.
 
 ## Recently shipped
 
-- **2 January 2027**: Four old town houses, Building dates on the map.
+- **2 January 2027**: Five more real house fronts, Four old town houses, Follow me as I walk, Cars across the whole city, Traffic follows the hour, Cars leave from car parks, Cars obey lights and priority, Building dates on the map.
 - **1 January 2027**: Quai du Port ramp wall, Mater-Haut trail viaduct, Six more streets by 1946, Map of finished buildings, Rue des Sablons 35, Cars, buses and bikes, The town in 1769, Rue des Sablons 30 and 32, Chemin de la Boine 27, Rue Jehanne-de-Hochberg 19, Escalier du Château 2, Rue du Régional 1, Au Cristal, Faubourg du Lac 2, Rue des Terreaux 2, Faubourg du Lac 7 and 9, Faubourg de l’Hôpital 4 and 6, Faubourg de l’Hôpital 21, Lakefront houses, Rue Pury, Grand-Rue 2, Bakery corner, Rue du Seyon, Rue du Château 7 and 9, Escalier du Château 4, Lake shore in 1776, Hillside streets by 1872, Flight in one minute, Historical sources page, Former Hôtel Bellevue, Évole terraced houses, Stone fronts, Faubourg 1850, Post office in stone, 1912, Maladière gasworks 1925, Brickworks and cove 1925, Charmettes football pitch, Tiled roofs, old town 1912.
 - **31 December 2026**: Copper dome, Place Pury 1912, Memorial, boulder and chimney, Maison du Prussien, Playgrounds, Faubourg de l’Hôpital parking, Port quay stair, Place Pury tram kiosks, Neuchâtel before 1776, DuPeyrou garden paths, 1946, Road by the Desor estate, 1850, Street and rail dates, Hôtel-de-Ville junction, La Case à Chocs, Passages at surveyed heights, Bridge at Chemin de la Source.
 - **30 December 2026**: Port café and kiosk, Place Pury tram shelter, 1905, Port baths in 1905, Maladière gasworks, 1946, Stadium lakeside path, 1946, Railway tracks in 1946, Old town buildings in 1850, More historical sources, Parking du Seyon rebuilt, Écluse–Plan funicular, Walk through the city, Poplars at the port, Old-town passages in detail, Neuchâtel in 1776, Explore the old maps, Aerial views, 1946 and 2023, Building ages, The port in 1946, Port stair, boats and hotel, Fly through the four seasons.
 
-The full list is on the site's What's new page (322 improvements since 16 December 2026).
+The full list is on the site's What's new page (328 improvements since 16 December 2026).
 
 ### Issues closed lately
 
+- 2 January 2027: [#347](https://github.com/jean-bovet/neuchatel-3d/issues/347) Landmark · Four fronts from sheets, a trial batch
+- 2 January 2027: [#349](https://github.com/jean-bovet/neuchatel-3d/issues/349) Welcome note: name the features, and tell returning visitors what is new
+- 2 January 2027: [#335](https://github.com/jean-bovet/neuchatel-3d/issues/335) Live traffic: junction rules, real entries and exits, traffic by hour
+- 2 January 2027: [#350](https://github.com/jean-bovet/neuchatel-3d/issues/350) Unify the contributor instructions: AGENTS.md, CONTRIBUTING.md and the guide
 - 2 January 2027: [#342](https://github.com/jean-bovet/neuchatel-3d/issues/342) Buildings · Plain fronts from a short sheet and shared parts
 - 2 January 2027: [#182](https://github.com/jean-bovet/neuchatel-3d/issues/182) Looking up at the sky resets the view
 - 2 January 2027: [#337](https://github.com/jean-bovet/neuchatel-3d/issues/337) Buildings · When each one was built, and the ones demolished
 - 1 January 2027: [#158](https://github.com/jean-bovet/neuchatel-3d/issues/158) A longer landscape film of the city
-- 1 January 2027: [#322](https://github.com/jean-bovet/neuchatel-3d/issues/322) Landmark · Rue des Sablons 35
-- 1 January 2027: [#309](https://github.com/jean-bovet/neuchatel-3d/issues/309) Expand Live traffic across Neuchâtel with cars, all transN bus lines and cyclists
-- 1 January 2027: [#305](https://github.com/jean-bovet/neuchatel-3d/issues/305) History · Extend the timeline back to 1769 with Berthoud's bird's-eye plan
-- 1 January 2027: [#318](https://github.com/jean-bovet/neuchatel-3d/issues/318) Landmark · Faubourg de l’Hôpital 4 and 6
 
 ## Performance budgets
 
