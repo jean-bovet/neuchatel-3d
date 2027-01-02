@@ -1,0 +1,38 @@
+# Fronts from a sheet
+
+Most fronts repeat the same things: windows in rows, shutters, stone bands, corner stones, a shop, dormers. Such a front is written as a list of what is on it. `src/places/shared/sheet.ts` draws it, and decides what shows from afar and what only from near. Read [Rue Jehanne-de-Hochberg 19](../src/places/hochberg19-place.ts) for one wall and [Rue du Seyon 22](../src/places/seyon22-place.ts) for a corner house with shops.
+
+Draw a front by hand only when it is unusual: an arcade, a tower, a balcony that matters, a curved wall. When three fronts need the same missing piece, add it to the sheet.
+
+## Filling one in
+
+1. Create `src/places/<id>-place.ts`. It exports `sheet` and `place = sheetPlace(sheet)`. It needs no import anywhere else.
+2. `survey` is the first eight characters of the survey identifier, as in [`buildings.json`](notes/buildings.json).
+3. Give each wall its `left` and `right` end **as you face it from outside**, in local metres east and south, from the survey's wall corners.
+4. Measure along the wall from its left end. Heights are metres above the model lake. Take the foot and the eaves from the survey, and read the rest off a photograph by proportion.
+5. Run `node --experimental-strip-types --test tests/unit/front-sheets.test.mjs`. It checks every sheet and says what is wrong in words: openings with their frames and shutters stay on their wall and never overlap, bands miss the windows, walls stand on the surveyed walls and face out, and the front stays light enough to show from afar. It cannot tell whether the front looks like the building.
+6. Add the view, the names and the source note as for any [landmark](contributing.md#landmarks). Compare the result with the photograph from the same spot.
+
+## The entries of a wall
+
+| Entry | What it draws |
+| --- | --- |
+| `wall`, `colour` | The painted wall, from and to. `colour` when it differs from the sheet's |
+| `ground`, `foot` | The stone ground floor, and the darker strip at the pavement |
+| `bands` | Stone bands across the wall, by height |
+| `eaves` | The moulding under the roof. `out` is its depth, `brackets` the distance between brackets |
+| `corners` | Dressed stones at the `left` or `right` end. `step` is the distance between them, `strip` a continuous carved strip |
+| `bays` | The middle of each window column. Always together with `rows` |
+| `rows` | One line per floor: the middle `y`, glass width and height, and below |
+| `shut` | Windows with closed shutters, as `[bay, row]` counted from 0 |
+| `shops` | Shop windows and doors, one by one. `sign` is the colour of the board above |
+| `dormers` | One size for all, then the position of each. `blind` for a closed blind |
+| `stacks`, `pipes`, `awning` | Chimneys, downpipes, and the case of a shop awning |
+
+A row also takes `rise` for an arched head, `crown` for the ornament above (`gable`, `curve` or `crest`), `guard` for a low railing, `bars` for the glazing bars across (2 when left out), and `leaf` for the width of a shutter (0.48 when left out, **0 for a window without shutters**).
+
+`extra` draws the rare piece that no entry covers, in the same wall coordinates. Its third argument, `near`, is for small pieces: whatever is drawn through it shows only from near. Everything else shows from everywhere.
+
+## Evidence
+
+Say in the source note what is measured and what is estimated. Besides the author's private photographs, [Wikimedia Commons](https://commons.wikimedia.org/) has freely licensed ones with their position: name the file, its author, year and licence. Check its age, since shutters and shops change. Use photographs to read from, and do not copy one into the project.

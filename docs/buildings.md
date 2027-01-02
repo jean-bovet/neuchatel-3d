@@ -55,7 +55,7 @@ Another building that is gone: add a line with its source, then run `npm run bui
 1. **Choose a street** on the map, starting in the centre and where the most fronts are ready to model. Finish its buildings before opening another street.
 2. **Look for evidence** for every building of the street that is not done. Mark those without a usable photograph `waiting`.
 3. **Open an issue** for one building or a small group, titled **Landmark · [address]**, as a sub-issue of the coordinating issue. Mark it `progress`. There is no issue for a building nobody is working on: the list already records it.
-4. **Model it** as described under [Landmarks](contributing.md#landmarks), with a source note in `docs/places/`.
+4. **Model it.** Write a plain front as [a sheet](front-sheets.md). Draw an unusual one as described under [Landmarks](contributing.md#landmarks). Either way, add a source note in `docs/places/`.
 5. **Close it out.** Mark it `done` or `partly`, run `npm run buildings`, and commit both files with the work.
 
 [#295](https://github.com/jean-bovet/neuchatel-3d/issues/295) coordinates the centre. Open another coordinating issue for a district when work starts there. GitHub allows 100 sub-issues for each.
