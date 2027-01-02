@@ -108,7 +108,7 @@ On 2 January 2027 there were 3,039 addressed buildings not done. About 290 of th
 | Geometry on a phone, lake view | 1.6 MB of 224 MB | Measure with each batch |
 | Places in the menu | 451 already | A plain house gets a `target` in its file, not a view of its own |
 
-A lighter distant version of these fronts for computers is ready on a branch and waits for the owner. With it there is room for about 105 houses. Without it the run ends after about 14, whatever credit is left. The coordinator never raises a render limit by itself. File sizes are recorded once, at landing.
+A lighter distant version of these fronts for computers is ready on a branch. The owner approved its pictures on 2 January 2027; it still has to pass the full tests and land. With it there is room for about 105 houses. Without it the run ends after about 14, whatever credit is left. The coordinator never raises a render limit by itself. File sizes are recorded once, at landing.
 
 ## When to stop, and when to wait
 
@@ -150,7 +150,7 @@ One short report: houses finished, skipped and why, both meters, batches waiting
 - [x] Credit meter for both, tested
 - [x] Prechecks and the state file, with a lock so that two coordinators never run together
 - [ ] The picture and camera tools of the trial made general
-- [ ] A lighter distant version of the fronts (built, waits for the owner)
+- [ ] A lighter distant version of the fronts (pictures approved, not landed)
 - [x] A front without a menu view loads on approach
 - [ ] One batch watched from start to end with both agents
 - [ ] One handover tried in each direction: Claude to Codex and back
