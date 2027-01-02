@@ -2,11 +2,18 @@ import {createNetwork} from '../../../src/moving/network/index.ts';
 
 // A small street network for tests. Nodes are [x, z, control] in metres.
 // Ways are [kind, node path, options], open to every mode in both directions
-// unless `oneway` is set.
-export function streets(nodes, ways) {
+// unless `oneway` is set; `tunnel` hides one. Driveways and car parks are
+// [way number from 1, kind, weight, path in metres from the street inwards].
+export function streets(nodes, ways, accesses = []) {
  const network = createNetwork({
   nodes: nodes.map(([x, z, control = '']) => [x * 100, z * 100, control]),
-  ways: ways.map(([kind, path, {oneway = false, roundabout = false} = {}], i) => [
+  accesses: accesses.map(([way, kind, weight, path]) => [
+   way,
+   ['drive', 'parking', 'garage'].indexOf(kind),
+   weight,
+   ...path.flatMap(([x, z], i) => (i ? [(x - path[i - 1][0]) * 100, (z - path[i - 1][1]) * 100] : [x * 100, z * 100]))
+  ]),
+  ways: ways.map(([kind, path, {oneway = false, roundabout = false, tunnel = ''} = {}], i) => [
    i + 1,
    kind,
    7,
@@ -19,7 +26,7 @@ export function streets(nodes, ways) {
    0,
    0,
    '',
-   '',
+   tunnel,
    roundabout ? 1 : 0,
    path.slice(1).map((to, j) => [path[j], to, 7])
   ]),

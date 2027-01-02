@@ -36,6 +36,14 @@ Exclusions are sequential. Other classes and areas remove 563 ways, driveway, pa
 
 Of 116 turn relations, 94 yield 95 rules including two for the single via-way turn (11818265). Fourteen same-way U-turn bans are covered by excluding immediate reversal. Six relations fall outside the retained graph and two incomplete relations (13364448 and 18436850) lack a from or to way. Bus exceptions are preserved.
 
+## Driveways and car parks
+
+`network.accesses` lists 363 places where vehicles leave and join the streets: 220 driveways, 129 parking aisles and 14 garage entrances. Each has a `kind`, a `weight`, its `points` from the street inwards and its `sides`, the directed edges of the street at that point with the distance along each. [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, retrieved 2 January 2027 via Swiss Overpass, response base 119620.
+
+- A mapped `service=driveway` or `service=parking_aisle` way counts when one of its nodes lies on a street that the graph kept. 126 others join a way outside the graph, and 8 are closed or too short. Only the first 12 m of the path are stored, from the street inwards. A path shorter than 4 m is left out.
+- The weight of a car park is its mapped capacity, or its mapped area divided by 25 m² and at least 4, shared between its aisles and at most 200. A parking aisle outside any mapped car park weighs 8. A way with a `parking_entrance` node or through a building is a garage and weighs 30. A driveway weighs 1. These are estimates of size, not counts of traffic.
+- `between(mode, start, goal, cost)` finds the way from one directed edge to another, both included. `cost(edge, previous)` gives what an edge counts for in metres, at least its length. Without it the shortest way is returned. An edge that cannot be reached gives `undefined`.
+
 ## Rebuild
 
 Use the project Python environment with pyproj 3.8.0. Save this query's JSON outside any checkout. Live responses change. Recheck tags, rule shapes, bounds, counts, examples and tests for a new edition.
@@ -47,9 +55,27 @@ way[highway](46.975,6.89,47.02,6.97)->.w;
 out body qt;
 ```
 
+The driveways and car parks come from a second query, with shapely 2.2.0 as well. The first script writes the file anew, so the second always runs after it.
+
+```overpass
+[out:json][timeout:120];
+(
+  way[highway=service][service~"^(driveway|parking_aisle)$"](46.975,6.89,47.02,6.97);
+  way[amenity=parking](46.975,6.89,47.02,6.97);
+  node[amenity=parking_entrance](46.975,6.89,47.02,6.97);
+)->.a;
+(.a; node(w.a);)->.b;
+.b out body qt;
+way(bn.b)[highway];
+out body qt;
+```
+
 ```sh
 python scripts/traffic-network.py "$NEUCHATEL_CACHE/traffic-osm.json"
-node --experimental-strip-types --test tests/unit/traffic-network.test.mjs
+python scripts/traffic-accesses.py "$NEUCHATEL_CACHE/traffic-access-osm.json"
+node --experimental-strip-types --test tests/unit/traffic-network.test.mjs tests/unit/traffic-gates.test.mjs
 ```
+
+An access row holds the way of the street, the kind (0 driveway, 1 parking, 2 garage), the weight, the point on the street in centimetres and the deltas of its path.
 
 The compiler projects WGS84 to LV95, subtracts 2,561,200 from easting and subtracts northing from 1,204,500. Nodes store absolute centimetres and sections store intermediate centimetre deltas from the preceding point. The last point is the destination node. Mode bits are car 1, bicycle 2 and bus 4. See the tuple declarations in [the decoder](../src/moving/network/index.ts).

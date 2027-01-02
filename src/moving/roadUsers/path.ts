@@ -43,29 +43,52 @@ function mix(a: Point, b: Point, t: number) {
  return {x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t};
 }
 
+// Metres from the mapped axis to the side of the street.
+export function halfWidth(edge: Edge, road: Road | undefined) {
+ return typeof road?.width === 'number'
+  ? road.width / 2
+  : /^(primary|secondary|motorway)$/.test(edge.kind)
+    ? 3.5
+    : edge.kind === 'tertiary'
+      ? 3
+      : edge.kind === 'residential'
+        ? 2.63
+        : 1.7;
+}
+
 // Metres to the right of the mapped axis.
 export function offset(edge: Edge, bike: boolean, road: Road | undefined, twoWay: boolean) {
  if (edge.roundabout) return bike ? 1.05 : 0;
  if (/^(footway|pedestrian|cycleway|path|track)$/.test(edge.kind)) return twoWay ? 0.55 : 0;
- const half =
-  typeof road?.width === 'number'
-   ? road.width / 2
-   : /^(primary|secondary|motorway)$/.test(edge.kind)
-     ? 3.5
-     : edge.kind === 'tertiary'
-       ? 3
-       : edge.kind === 'residential'
-         ? 2.63
-         : 1.7;
+ const half = halfWidth(edge, road);
  if (bike) return Math.max(0.4, half - (edge.cycle ? 0.48 : 0.68));
  if (!twoWay && edge.lanes < 2) return 0;
  return Math.min(half - 1, half * 0.48) - (edge.busLanes || edge.cycle === 'lane' ? 0.32 : 0);
 }
 
+// Where a trip joins its first edge and leaves its last, in metres along
+// each. `lead` is the path off the street, a driveway for instance: its
+// first point is on the street, the others are driven before or after.
+export interface Ends {
+ from?: {distance: number; lead?: Point[]};
+ to?: {distance: number; lead?: Point[]};
+}
+
 // Offset before rounding. Join the two offset endpoints halfway across a
 // junction and trim adjacent straights for a quadratic turn, in travel order.
-export function pathFor(steps: Edge[], mode: Fleet, network: TrafficNetwork, roads: Map<number, Road>) {
+export function pathFor(
+ steps: Edge[],
+ mode: Fleet,
+ network: TrafficNetwork,
+ roads: Map<number, Road>,
+ ends: Ends = {}
+) {
  const raw: Knot[] = [];
+ // The knot of the first mapped point of the first and of the last edge,
+ // and the mapped points themselves.
+ let firstPoints: Point[] = [],
+  lastPoints: Point[] = [],
+  lastBase = 0;
  for (const edge of steps) {
   const twoWay = network.nodes[edge.to].outgoing.some(e => e.section === edge.section && e.id !== edge.id);
   const side = offset(edge, mode === 'bicycle', roads.get(roadId(edge)), twoWay);
@@ -77,6 +100,9 @@ export function pathFor(steps: Edge[], mode: Fleet, network: TrafficNetwork, roa
    if (!edge.forward) bends.reverse();
    pts = [pts[0], ...bends.map(([x, z]) => ({x, z})), pts[pts.length - 1]];
   }
+  if (!raw.length) firstPoints = pts;
+  lastPoints = pts;
+  lastBase = Math.max(0, raw.length - 1);
   for (let i = 0; i < pts.length; i++) {
    const a = pts[Math.max(0, i - 1)],
     b = pts[Math.min(i + 1, pts.length - 1)],
@@ -102,6 +128,31 @@ export function pathFor(steps: Edge[], mode: Fleet, network: TrafficNetwork, roa
     raw.push({x, z, edge, distance: 0, junction: i === pts.length - 1 ? edge.to : undefined});
    }
   }
+ }
+ // The lane point this far along an edge, between two of its knots.
+ function cut(base: number, points: Point[], metres: number) {
+  let passed = 0;
+  for (let i = 1; ; i++) {
+   const length = gap(points[i - 1], points[i]);
+   if (passed + length >= metres || i === points.length - 1) {
+    const t = Math.min(1, Math.max(0, (metres - passed) / (length || 1)));
+    return {index: base + i - 1, point: mix(raw[base + i - 1], raw[base + i], t)};
+   }
+   passed += length;
+  }
+ }
+ const first = steps[0],
+  last = steps[steps.length - 1];
+ const joins = ends.from && cut(0, firstPoints, ends.from.distance),
+  leaves = ends.to && cut(lastBase, lastPoints, ends.to.distance);
+ const off = (points: Point[] | undefined, edge: Edge): Knot[] =>
+  (points ?? []).slice(1).map(({x, z}) => ({x, z, edge, distance: 0}));
+ if (leaves) {
+  raw.length = leaves.index + 1;
+  raw.push({...leaves.point, edge: last, distance: 0}, ...off(ends.to!.lead, last));
+ }
+ if (joins) {
+  raw.splice(0, joins.index + 1, ...off(ends.from!.lead, first).reverse(), {...joins.point, edge: first, distance: 0});
  }
  const line: Knot[] = [raw[0]];
  function append(point: Point, edge: Edge, junction?: number) {

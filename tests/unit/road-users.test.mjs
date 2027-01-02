@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createNetwork, permits} from '../../src/moving/network/index.ts';
 import {at, density, pathFor, roadId, roadLevel} from '../../src/moving/roadUsers/path.ts';
 import {busGap, busPose, touchesBus} from '../../src/moving/roadUsers/bus.ts';
+import {createGates} from '../../src/moving/roadUsers/gates.ts';
 import {busSpeed, overlap, populationBudget, simulation} from '../../src/moving/roadUsers/simulation.ts';
 
 const read = name => JSON.parse(readFileSync(new URL('../../public/data/' + name + '.json', import.meta.url)));
@@ -199,5 +200,80 @@ test('ten minutes of traffic at three busy places never locks', () => {
   // Bodies overlap at tight junctions, as a last resort. Keep it rare and short.
   assert.ok(touching < 40, 'bodies overlapped for ' + touching.toFixed(0) + ' s in all ' + place);
   assert.ok(embrace < 6, 'two bodies overlapped for ' + embrace.toFixed(1) + ' s ' + place);
+ }
+});
+
+test('away from a camera jump, vehicles come and go only at real places or at the edge of the area', () => {
+ const gates = createGates(net);
+ const radius = 490;
+ // Seconds the first filling of the streets takes, a few vehicles per update.
+ const settled = 6;
+ // The gate is on the axis of its street and the vehicle in its lane.
+ const beside = (list, p) => list.some(g => (g.x - p.x) ** 2 + (g.z - p.z) ** 2 < 6 ** 2);
+ for (const point of [
+  {x: 40, z: 60},
+  {x: 632, z: -272}
+ ]) {
+  const advance = simulation(net, roads, plain, false);
+  const known = new Map();
+  const came = {gate: 0, edge: 0},
+   went = {gate: 0, edge: 0, stood: 0};
+  const kinds = new Set();
+  for (let time = 0; time < 400; time += 0.08) {
+   const actors = advance(time, point, []);
+   const now = new Set(actors);
+   for (const a of actors) {
+    const far = Math.hypot(a.x - point.x, a.z - point.z);
+    if (!known.has(a) && time > settled) {
+     const where = a.mode + ' at ' + a.x.toFixed(0) + ', ' + a.z.toFixed(0) + ', ' + far.toFixed(0) + ' m away';
+     assert.ok(a.distance < 1, 'starts at the start of its line: ' + where);
+     const gate = gates[a.mode].sources.find(g => (g.x - a.x) ** 2 + (g.z - a.z) ** 2 < 6 ** 2);
+     if (gate) {
+      came.gate++;
+      kinds.add(gate.kind);
+      // Out of a driveway slowly and small, or unseen in a tunnel.
+      if (gate.lead) assert.ok(a.off && a.velocity <= 2.5 && a.scale < 0.5, where);
+      else assert.ok(a.hidden || a.scale < 0.5, where);
+     } else {
+      came.edge++;
+      assert.ok(far > radius - 85, 'appeared in the middle: ' + where);
+     }
+    }
+    known.set(a, {
+     x: a.x,
+     z: a.z,
+     far,
+     mode: a.mode,
+     hidden: a.hidden,
+     stopped: a.stopped,
+     waiting: a.distance < a.enter,
+     left: a.line.at(-1).distance - a.distance,
+     velocity: a.velocity,
+     scale: a.scale
+    });
+   }
+   for (const [a, last] of known) {
+    if (now.has(a)) continue;
+    known.delete(a);
+    if (time <= settled) continue;
+    const where =
+     last.mode + ' at ' + last.x.toFixed(0) + ', ' + last.z.toFixed(0) + ', ' + last.far.toFixed(0) + ' m away';
+    if (last.far > radius + 30) went.edge++;
+    else if (last.left < last.velocity * 0.16 + 0.5) {
+     went.gate++;
+     assert.ok(beside(gates[last.mode].sinks, last), 'ended away from any gate: ' + where);
+     assert.ok(last.hidden || last.scale < 0.5, 'left at full size: ' + where);
+    } else {
+     // Gave up on a driveway, or stood on the street beyond all patience.
+     went.stood++;
+     assert.ok(last.waiting ? last.stopped > 24 : last.stopped > 74, 'vanished in the middle: ' + where);
+    }
+   }
+  }
+  const place = ' at ' + point.x + ', ' + point.z;
+  assert.ok(came.gate > 10 && came.edge > 50, JSON.stringify(came) + place);
+  assert.ok(went.gate > 10 && went.edge > 50, JSON.stringify(went) + place);
+  assert.ok(went.stood <= 3, went.stood + ' vehicles gave up' + place);
+  assert.ok(kinds.size >= 3, 'gates used: ' + [...kinds] + place);
  }
 });

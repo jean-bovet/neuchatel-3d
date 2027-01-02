@@ -88,7 +88,7 @@ function distant(group: T.Group, count: number) {
    const car = a.mode === 'car';
    pose.position.set(a.x, a.y, a.z);
    pose.rotation.set(0, a.yaw, a.pitch, 'YXZ');
-   pose.scale.setScalar(1);
+   pose.scale.setScalar(a.scale);
    if (!detailed) {
     pose.updateMatrix();
     const paint = car ? body : jersey,
@@ -99,7 +99,7 @@ function distant(group: T.Group, count: number) {
    }
    if (car || !detailed) {
     pose.position.y += 0.012;
-    pose.scale.set(car ? 2.34 : 0.95, 1, car ? 1.14 : 0.23);
+    pose.scale.set((car ? 2.34 : 0.95) * a.scale, 1, (car ? 1.14 : 0.23) * a.scale);
     pose.updateMatrix();
     contact.setMatrixAt(contact.count++, pose.matrix);
    }
@@ -199,9 +199,11 @@ export function roadUsers(
     car.model.visible = true;
     car.model.position.set(a.x, a.y, a.z);
     car.model.rotation.set(0, a.yaw, a.pitch, 'YXZ');
+    car.model.scale.setScalar(a.scale);
     car.roll(a.distance, T.MathUtils.clamp(a.turn * 0.85, -0.55, 0.55));
     detail = true;
-   } else if (near && a.mode === 'bicycle' && !riders[a.style]) {
+   } else if (near && a.mode === 'bicycle' && !riders[a.style] && a.scale === 1) {
+    // The detailed rider has one size: the plain one grows and shrinks.
     riders[a.style] = {
      x: a.x,
      y: a.y,

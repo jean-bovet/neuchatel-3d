@@ -15,11 +15,30 @@ More than 250 m above ground, both fleets refresh together at intervals of
 at least 80 ms. A clock edit or a camera move of 20 m triggers a fresh pose.
 At street level they follow every Live frame.
 
-A 90 m grid indexes directed sections at most 32 m apart. The neighbourhood reaches 490 m on desktop and 310 m on phone. Route starts are weighted by length, road class, cycling provision and horizontal distance from the camera. Every eligible direction has a positive weight. The snapshot has 3,335 car and 3,811 bicycle directions available for starts, including bridge sections. The maximum populations are 140 and 64 respectively. After a camera jump, the first three attempts favour starts within 75 m. Each update tries at most nine routes on desktop or six on phone. In the viewer, the loop yields between attempts after 1.5 ms of CPU wall time since the update began. A single route can take longer. A paused view does not request additional frames.
+A 90 m grid indexes directed sections at most 32 m apart. The neighbourhood reaches 490 m on desktop and 310 m on phone. The number of vehicles follows the streets around the camera, weighted by length, road class, cycling provision and horizontal distance. The maximum populations are 140 and 64 respectively. After a camera jump, the streets are filled where they stand, as if the traffic had been there all along: the first three attempts favour starts within 55 m. Each update tries at most nine routes on desktop or six on phone. In the viewer, the loop yields between attempts after 1.5 ms of CPU wall time since the update began. A single route can take longer. A paused view does not request additional frames.
 
-Repeated simulation updates above 3 ms trim distant population in steps of 15 percentage points down to 45% of the local target. At most one distant actor retires per update and those within 100 m are protected from this adjustment. After 90 consecutive updates under 1.6 ms the target recovers by five percentage points. This uses measured simulation cost, independent of the Live frame cadence. Tests can pass a controlled clock or leave timing disabled. Actors also retire at route ends, after standing 75 seconds, or outside the local area. Their replacements normally start outside 34 m. A sample can have empty streets and disconnected short trips.
+Repeated simulation updates above 3 ms trim distant population in steps of 15 percentage points down to 45% of the local target. At most one distant actor retires per update and those within 100 m are protected from this adjustment. After 90 consecutive updates under 1.6 ms the target recovers by five percentage points. This uses measured simulation cost, independent of the Live frame cadence. Tests can pass a controlled clock or leave timing disabled. Actors also retire at the end of their trip, after standing 75 seconds, or outside the local area.
 
-The generator uses legal turns, a seeded random sequence and no immediate reversal. It aims for 700 m by car and 350 m by bicycle. Each traveller keeps right in the estimated lane. Shared junctions blend the two offsets. Quadratic arcs round corners, and the axle positions determine heading and slope. Class speeds, including slower cycling on footways, and individual speed variation are estimates. Position and wheel travel use the same path distance.
+### Where trips begin and end
+
+Away from a camera jump, a vehicle comes onto the road and leaves it only at a real place, or at the edge of the neighbourhood. [The gates](../src/moving/roadUsers/gates.ts) are these places. The snapshot has 844 for cars and 687 for bicycles to start from, and as many to end at.
+
+| Gate | For cars | What is seen |
+| --- | ---: | --- |
+| A street cut by the edge of the map | 24 | The vehicle grows or shrinks over 3 m |
+| A street that stops, a yard or a lane | 267 | The same |
+| Halfway along a tunnel | 36 | Nothing, tunnels are hidden |
+| A driveway | 325 | It drives the first metres of the mapped driveway at walking pace |
+| A parking aisle | 173 | The same |
+| A garage entrance | 19 | The same |
+
+A street counts for a trip only when it hangs together with the rest: from it one can reach the larger streets without turning on the spot, or be reached from them. A gate on a dead end therefore sends vehicles out one way and takes them in the other. Weights are estimates: road class for street ends and tunnels, the size of a car park to the power 0.75, one for a driveway. Cyclists use driveways and not car parks.
+
+A new trip starts at a gate inside the neighbourhood, or in the outer 80 m of it on a street heading in, already at speed. Ground that a moving camera has just reached takes vehicles in both directions. A trip ends at a gate 150 to 1,600 m away by car, or 150 to 900 m by bicycle, drawn by weight. Gates inside the neighbourhood count three times. A trip arriving from the edge ends ahead of it, at least four fifths of the way to the camera. [The way](traffic-network.md) is the cheapest one, where side streets count 1.2 times their length, service streets 2.75 times and turning back on oneself 250 m. A way longer than 3 km is dropped. Most trips leave the neighbourhood before they end.
+
+A vehicle coming out of a driveway waits with its front at the side of the street while anyone is in the lane there or three seconds from it. It does not start at all in front of someone. On a driveway a vehicle is in nobody's lane and is kept apart by its body alone. After 25 seconds without a way out, the driver gives up and the vehicle is removed where it waits. A vehicle turning into a driveway brakes to 2.5 m/s on the street.
+
+The way uses legal turns, a seeded random sequence and no immediate reversal. Each traveller keeps right in the estimated lane. Shared junctions blend the two offsets. Quadratic arcs round corners, and the axle positions determine heading and slope. Class speeds, including slower cycling on footways, and individual speed variation are estimates. Position and wheel travel use the same path distance.
 
 Simulation steps are at most 80 ms. At most 400 ms of a long interruption is advanced. [The seeding](../src/moving/roadUsers/simulation.ts) decides which vehicles are on the road. [The flow](../src/moving/roadUsers/flow.ts) moves them, and [the junction rules](../src/moving/roadUsers/junctions.ts) say who goes first. Every rule and value below is an estimate. No signal plan, lane connection or traffic count was surveyed.
 
@@ -37,7 +56,7 @@ A give-way or stop sign is mapped up to 30 m before its junction and governs the
 
 ### Last resorts
 
-A driver refused 12 seconds as first at a line, with no red light, forces the way and keeps going until the vehicle is on the junction. The count starts again at a red light, behind a standing vehicle and at the next line. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. A vehicle never blocks the one it follows. An 8 m search on a 20 m grid limits the pairs checked. Refusals are remembered for a quarter of a second. A vehicle refused for 3 seconds in all is let through when those refusals lead round a ring back to it, through up to 12 younger vehicles. It passes through the other's corner and keeps going until the two are apart. A vehicle refused by one that is only held, by a light, a bus or a queue, waits. Bodies can therefore overlap where sharp approaches meet. Each ten-minute replay counts 9 to 24 such moments among 50 to 80 vehicles, 6 to 15 seconds in all, none longer than 3 seconds at 12 or 60 updates a second. Two streets that join at a sharp angle can have waiting lines closer than a car is wide, and at 5 updates a second one rider and car stood overlapping there for 13 seconds. Refusing every touch locked the tight junctions of the centre. A trip can still end on a junction, where the vehicle arrives without asking for the way. Where lights stand a few metres apart, a queue can miss a green and wait close to a minute.
+A driver refused 12 seconds as first at a line, with no red light, forces the way and keeps going until the vehicle is on the junction. The count starts again at a red light, behind a standing vehicle and at the next line. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. A vehicle never blocks the one it follows. An 8 m search on a 20 m grid limits the pairs checked. Refusals are remembered for a quarter of a second. A vehicle refused for 3 seconds in all is let through when those refusals lead round a ring back to it, through up to 12 younger vehicles. It passes through the other's corner and keeps going until the two are apart. A vehicle refused by one that is only held, by a light, a bus or a queue, waits. Bodies can therefore overlap where sharp approaches meet. Each ten-minute replay counts up to 10 such moments among 70 to 105 vehicles, at most 7 seconds in all, none longer than 3 seconds, at 5, 12, 20, 30 and 60 updates a second. Two streets that join at a sharp angle can have waiting lines closer than a car is wide, and a vehicle let through can then queue inside the other. Refusing every touch locked the tight junctions of the centre. A trip can still end on a junction, where the vehicle arrives without asking for the way. Where lights stand a few metres apart, a queue can miss a green and wait close to a minute.
 
 Ten minutes replayed at Place Pury, the station and Rue du Régional, without buses and on flat ground, gave these figures for cars.
 
@@ -49,6 +68,21 @@ Ten minutes replayed at Place Pury, the station and Rue du Régional, without bu
 | Simulation update, median, on one desktop under other load | 0.09 to 0.16 ms | 0.06 to 0.24 ms |
 
 The timings vary between runs by as much as they differ, so they show no measurable change. No phone was measured.
+
+With trips between real places, the same replays gave these figures. "Before" is the column "After" above, measured again.
+
+| | Placed around the camera | Between real places |
+| --- | --- | --- |
+| Appearing or vanishing in the middle of a street, after the first filling | most vehicles | none |
+| Cars within 150 m of the camera, on average | 11 to 16 | 4 to 8 |
+| Cars and bicycles in all | 78 to 111 | 74 to 105 |
+| Time standing, all vehicles | 3 to 9% | 2 to 12% |
+| Longest stand | 37 s | 39 s |
+| Median trip by car, while in the neighbourhood | 344 to 482 m | 596 to 857 m |
+| Trips ending at a gate in view, per ten minutes | none | 60 to 105 |
+| Simulation update, mean, on one desktop under other load | 0.08 to 0.13 ms | 0.13 to 0.21 ms |
+
+Traffic is thinner close to the camera, since nothing is placed there any more: vehicles are spread along their ways, and most of those ways are the main streets. Sizing the population on a wider area brings the nearby traffic back to 10 to 13 cars at two of the three places, with up to 140 vehicles in all. The junctions do not carry that: at the group of lights west of Place Pury, queues then stood for over a minute in some replays and two bodies overlapped for up to 20 seconds. The population therefore stays as it was. The timings are unresolved, for the same reason as above.
 
 The bus footprint uses the rendered axle midpoint, heading and mapped layer. The estimated rectangle measures 11.2 by 2.8 m, widening to 3.24 m when doors open. Cars and cyclists check their own curved route against that body and up to six scheduled poses at half-second intervals. They brake for turns and crossings and reject a final step that would intersect the bus. Scheduled buses keep their timetable. A bus can still enter a stationary queue or catch a slower rider from behind. An actor left inside a bus then retires. The sampled check cannot guarantee continuous clearance between updates or account for pedestrians, parked objects, mismatched layers and inaccurate map geometry.
 
@@ -72,9 +106,9 @@ The six IDs added since the rendered street snapshot were compared in local LV95
 ## Focused checks
 
 ```sh
-FEATURE_BRANCH=1 node --experimental-strip-types --test tests/unit/road-users.test.mjs tests/unit/traffic-network.test.mjs tests/unit/traffic-flow.test.mjs tests/unit/traffic-junctions.test.mjs
+FEATURE_BRANCH=1 node --experimental-strip-types --test tests/unit/road-users.test.mjs tests/unit/traffic-network.test.mjs tests/unit/traffic-flow.test.mjs tests/unit/traffic-junctions.test.mjs tests/unit/traffic-gates.test.mjs
 ```
 
-The junction tests cover conflicts, rank, signs and lights on small invented networks, and every light and sign of the city. The flow tests put single vehicles on those networks: following, a red light, the side street, a left turn, a stop sign, a full way out, a roundabout, a narrow street and a merge. A ten-minute replay at three busy places fails if a vehicle stands 60 seconds or traffic stands a fifth of the time.
+The junction tests cover conflicts, rank, signs and lights on small invented networks, and every light and sign of the city. The flow tests put single vehicles on those networks: following, a red light, the side street, a left turn, a stop sign, a full way out, a roundabout, a narrow street and a merge. They also cover a driveway: waiting at the side of the street, pulling out, turning in, and the size of a vehicle at a gate. A ten-minute replay at three busy places fails if a vehicle stands 60 seconds or traffic stands a fifth of the time. Another fails if a vehicle appears or vanishes anywhere but at a gate or at the edge of the neighbourhood. [The gate tests](../tests/unit/traffic-gates.test.mjs) cover each kind of gate on an invented town, and that trips between the gates of the city find their way.
 
 The geometry checks cover every eligible edge, quay offsets and a bridge fixture. The raised quay keeps its fitted lane endpoint where it meets a side road. Rounding the turn after fitting the endpoint prevents an offset at one end from moving the whole straight off the strip. Simulations cover paused time, adaptive population, camera changes, following, bus turns, crossing and layer separation, permitted travel and oriented footprints over 300 updates at each of four sites. Flat test ground isolates motion. Check the integrated viewer for real heights, bus alignment, close detail and smoothness on hardware.

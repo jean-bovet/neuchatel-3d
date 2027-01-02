@@ -1,6 +1,7 @@
-import {permits, type Edge, type Point, type TrafficNetwork} from '../network/index.ts';
+import type {Edge, Point, TrafficNetwork} from '../network/index.ts';
 import {type Bus, busGap, touchesBus} from './bus.ts';
 import {type Actor, cell, createFlow, squared} from './flow.ts';
+import {concealed, cost, createGates, type Gate, type Gates} from './gates.ts';
 import {at, density, type Fleet, type Road, roadId, roadLevel, type Surface} from './path.ts';
 
 export {type Actor, busSpeed, idm, overlap} from './flow.ts';
@@ -8,14 +9,68 @@ export {type Actor, busSpeed, idm, overlap} from './flow.ts';
 // Which cars and cyclists are on the road around the camera: where they
 // start, how many there are and when they leave. How they drive is in flow.ts.
 
-type Seed = Point & {edge: Edge; distance: number; mode: Fleet; weight: number};
+// A place on a street, and the direction of travel there.
+type Seed = Point & {edge: Edge; distance: number; mode: Fleet; weight: number; dx: number; dz: number};
 type Position = ReturnType<typeof at>;
 
+// Metres inside the edge of the simulated area in which vehicles arrive
+// from beyond it, already on their way.
+const band = 80;
+// How many trips start at a gate for each that arrives from beyond the
+// area, per unit of their weights. An estimate.
+const share = 6;
+// The nearest and the farthest a trip ends from where it starts, in metres.
+const shortest = 150;
+const longest = {car: 1600, bicycle: 900};
+// A trip arriving from beyond the area ends at least this share of the way
+// to the camera.
+const beyond = 0.8;
+// The longest way driven between the two, in metres.
+const detour = 3000;
+// Seconds a driver waits on a driveway for the street to clear.
+const reluctance = 25;
+// How much likelier a trip is to end at a gate inside the simulated area. An estimate.
+const local = 3;
+const fleets = ['car', 'bicycle'] as const;
+
+// Where a trip starts: a gate, or a place on a street.
+type Start = Point & {edge: Edge; distance: number; lead?: Point[]};
+
+// Items to draw at random in proportion to their weights.
+function choice<T>() {
+ const items: T[] = [],
+  sums: number[] = [];
+ let sum = 0;
+ return {
+  clear() {
+   items.length = sums.length = sum = 0;
+  },
+  add(item: T, weight: number) {
+   sum += weight;
+   sums.push(sum);
+   items.push(item);
+  },
+  total: () => sum,
+  // `at` from 0 to 1.
+  draw(at: number): T | undefined {
+   const pick = at * sum;
+   let lo = 0,
+    hi = items.length - 1;
+   while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sums[mid] <= pick) lo = mid + 1;
+    else hi = mid;
+   }
+   return items[lo];
+  }
+ };
+}
+
 const size = 90;
-function seedIndex(network: TrafficNetwork) {
+function seedIndex(network: TrafficNetwork, gates: Gates) {
  const tiles = new Map<number, Seed[]>();
  for (const edge of network.edges) {
-  if (edge.tunnel || edge.way === 1594817131) continue;
+  if (concealed(edge)) continue;
   const n = Math.ceil(edge.length / 32);
   let i = 0,
    distance = 0;
@@ -36,9 +91,18 @@ function seedIndex(network: TrafficNetwork) {
    const key = cell(Math.floor(x / size), Math.floor(z / size));
    let list = tiles.get(key);
    if (!list) tiles.set(key, (list = []));
-   for (const mode of ['car', 'bicycle'] as const) {
-    if (permits(edge, mode)) {
-     list.push({x, z, edge, distance: d, mode, weight: (density(edge, mode) * edge.length) / n});
+   for (const mode of fleets) {
+    if (gates[mode].leaving.has(edge)) {
+     list.push({
+      x,
+      z,
+      edge,
+      distance: d,
+      mode,
+      weight: (density(edge, mode) * edge.length) / n,
+      dx: (b.x - a.x) / length,
+      dz: (b.z - a.z) / length
+     });
     }
    }
   }
@@ -77,7 +141,9 @@ export function simulation(
  phone: boolean,
  now?: () => number
 ) {
- const tiles = seedIndex(network);
+ const gates = createGates(network);
+ const costs = {car: cost('car'), bicycle: cost('bicycle')};
+ const tiles = seedIndex(network, gates);
  const flow = createFlow(network, roads);
  const {actors} = flow;
  const budget = populationBudget();
@@ -92,57 +158,114 @@ export function simulation(
   initialAttempts = 0,
   centre: Point = {x: Infinity, z: Infinity};
  const radius = phone ? 310 : 490;
- const candidates: Seed[] = [],
-  cumulative: number[] = [],
-  near: Seed[] = [];
- let total = 0,
-  capacity = 0;
+ // Weighted lists to draw from: anywhere on the streets around the camera,
+ // nearer ones first, the streets that come in at the edge of the area,
+ // and the gates inside it.
+ const anywhere = choice<Seed>(),
+  rim = choice<Seed>(),
+  doors = choice<{gate: Gate; mode: Fleet}>();
+ const near: Seed[] = [];
+ let capacity = 0;
  function focus(eye: Point) {
+  const before = centre;
   centre = {x: eye.x, z: eye.z};
-  total = 0;
-  candidates.length = near.length = 0;
+  anywhere.clear();
+  rim.clear();
+  doors.clear();
+  near.length = 0;
   for (let x = Math.floor((eye.x - radius) / size); x <= (eye.x + radius) / size; x++) {
    for (let z = Math.floor((eye.z - radius) / size); z <= (eye.z + radius) / size; z++) {
     for (const spot of tiles.get(cell(x, z)) ?? []) {
      const d = squared(spot, eye);
      if (d > radius * radius) continue;
-     total += spot.weight / (1 + d / 95 ** 2);
-     cumulative[candidates.length] = total;
-     candidates.push(spot);
-     if (d < 75 ** 2) near.push(spot);
+     anywhere.add(spot, spot.weight / (1 + d / 95 ** 2));
+     if (d < 55 ** 2) near.push(spot);
+     if (d < (radius - band) ** 2) continue;
+     // Heading in, or on ground that the moving camera has just reached:
+     // the vehicles there were on their way already, in both directions.
+     const inward = (eye.x - spot.x) * spot.dx + (eye.z - spot.z) * spot.dz > 0.35 * Math.sqrt(d);
+     if (inward || squared(spot, before) > radius * radius) rim.add(spot, spot.weight);
     }
    }
   }
-  capacity = Math.min(phone ? 64 : 140, Math.ceil(total / (phone ? 105 : 82)));
+  for (const mode of fleets) {
+   for (const gate of gates[mode].sources) {
+    if (squared(gate, eye) < radius * radius) doors.add({gate, mode}, gate.weight * share);
+   }
+  }
+  capacity = Math.min(phone ? 64 : 140, Math.ceil(anywhere.total() / (phone ? 105 : 82)));
  }
 
- function spawn(eye: Point, buses: readonly Bus[], fresh: boolean, local: boolean) {
-  let lo = 0,
-   hi = candidates.length;
-  const pick = random() * total;
-  while (hi - lo > 1) {
-   const mid = (lo + hi) >> 1;
-   if (cumulative[mid - 1] <= pick) lo = mid;
-   else hi = mid;
+ // A real place to end a trip that starts here, drawn by weight. A trip
+ // that arrives from beyond the area goes on towards the camera's side.
+ function destination(mode: Fleet, start: Start, eye: Point, arriving: boolean) {
+  let sum = 0,
+   chosen: Gate | undefined;
+  const ex = eye.x - start.x,
+   ez = eye.z - start.z;
+  for (const sink of gates[mode].sinks) {
+   const d = squared(sink, start);
+   if (d < shortest ** 2 || d > longest[mode] ** 2) continue;
+   if (sink.edge === start.edge && sink.distance < start.distance + 20) continue;
+   // Most of what is seen arriving has business nearby.
+   let weight = sink.weight * (squared(sink, eye) < radius * radius ? local : 1);
+   if (arriving) {
+    const towards = ((sink.x - start.x) * ex + (sink.z - start.z) * ez) / Math.sqrt(d * (ex * ex + ez * ez) || 1);
+    // Ahead, and at least most of the way to the camera: the trip then
+    // passes where it is watched from, not just the edge of the area.
+    if (towards <= 0 || d < beyond * beyond * (ex * ex + ez * ez)) continue;
+    weight *= towards ** 4;
+   }
+   sum += weight;
+   if (random() * sum < weight) chosen = sink;
   }
-  const spot = local && near.length ? near[Math.floor(random() * near.length)] : candidates[lo];
-  if (!fresh && squared(spot, eye) < 18 ** 2) return;
-  const {edge, distance, mode} = spot;
-  const steps = network.generate(mode, edge, mode === 'car' ? 700 : 350, random)!.steps;
-  const trip = flow.route(steps, mode);
+  return chosen;
+ }
+
+ // `fresh` after a jump of the camera: the streets are filled where they
+ // stand, as if the traffic had been there all along. Otherwise a vehicle
+ // comes out of a gate, or arrives at the edge of the area.
+ function spawn(eye: Point, buses: readonly Bus[], fresh: boolean, local: boolean) {
+  let start: Start | undefined,
+   mode: Fleet = 'car',
+   door = false;
+  if (fresh) {
+   const spot = local && near.length ? near[Math.floor(random() * near.length)] : anywhere.draw(random());
+   if (spot) {
+    const {edge} = spot;
+    const distance = spot.distance + (random() - 0.5) * Math.min(25, edge.length * 0.85);
+    start = {...spot, distance: Math.max(0, Math.min(edge.length - 3, distance))};
+    mode = spot.mode;
+   }
+  } else if (random() * (doors.total() + rim.total()) < doors.total()) {
+   const pick = doors.draw(random());
+   start = pick?.gate;
+   mode = pick?.mode ?? mode;
+   door = true;
+  } else {
+   start = rim.draw(random());
+   mode = (start as Seed | undefined)?.mode ?? mode;
+  }
+  if (!start) return;
+  const end = destination(mode, start, eye, !fresh && !door);
+  const way = end && network.between(mode, start.edge, end.edge, costs[mode]);
+  // A long way round is not a trip anyone makes, and costs a long line.
+  if (!way || way.length > detour) return;
+  const trip = flow.route(way.steps, mode, {from: start, to: end});
   const {line, stops} = trip;
-  const d = Math.max(0, distance + (random() - 0.5) * Math.min(25, edge.length * 0.85));
-  if (line.length < 2 || line[line.length - 1].distance < d + Math.min(3, edge.length * 0.2)) return;
-  const p = at(line, d);
-  if (!fresh && squared(p, eye) < 34 ** 2) return;
-  if (actors.some(a => squared(p, a) < (mode === 'car' || a.mode === 'car' ? 10 : 5) ** 2)) return;
+  if (line.length < 2 || line[line.length - 1].distance < 6) return;
+  const p = at(line, 0);
+  const apart = door ? 0.6 : 1;
+  if (actors.some(a => squared(p, a) < ((mode === 'car' || a.mode === 'car' ? 10 : 5) * apart) ** 2)) return;
   if (buses.some(b => b.layer === p.edge.layer && squared(p, b) < 100)) return;
   // Never start on a junction or on its waiting line.
-  if (stops.some(s => s.gate && d > s.d - s.hold - 8 && d < s.d + s.exit + 4)) return;
+  if (!start.lead && stops.some(s => s.gate && s.d - s.hold < 8)) return;
   const pace = 0.8 + 0.3 * random();
-  const actor = flow.place(trip, mode, d, pace, Math.floor(random() * (mode === 'car' ? 8 : 4)));
+  const actor = flow.place(trip, mode, 0, pace, Math.floor(random() * (mode === 'car' ? 8 : 4)), door);
   actor.range = squared(eye, p);
   if (buses.some(b => b.ahead.some(f => squared(f, actor) < 100 && busGap(actor, f) < 0.5))) return;
+  // Nobody pulls out in front of someone.
+  if (door && flow.taken(actor)) return;
   actors.push(actor);
  }
 
@@ -171,7 +294,15 @@ export function simulation(
    // The timetable can move into a stationary queue or jump on a time
    // edit. Retire trapped users rather than changing the bus schedule.
    const overtaken = !a.hidden && touchesBus(a, buses);
-   if (overtaken || a.range > (fresh ? 140 : radius + 45) ** 2 || a.distance >= flow.end(a) || a.stopped > patience) {
+   // A driver who cannot get out of a driveway gives up and stays in.
+   const stays = a.distance < a.enter && a.stopped > reluctance;
+   if (
+    overtaken ||
+    stays ||
+    a.range > (fresh ? 140 : radius + 45) ** 2 ||
+    a.distance >= flow.end(a) ||
+    a.stopped > patience
+   ) {
     actors.splice(i, 1);
    }
   }
@@ -189,7 +320,7 @@ export function simulation(
    // batch and never schedules another frame just to fill the distance.
    const attempts = initialAttempts ? Math.min(phone ? 6 : 9, initialAttempts) : 4;
    let i = 0;
-   while (i < attempts && actors.length < limit && candidates.length) {
+   while (i < attempts && actors.length < limit) {
     spawn(eye, buses, initialAttempts > 0, fresh && i < 3);
     i++;
     if (now && now() - start > 1.5) break;

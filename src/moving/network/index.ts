@@ -21,10 +21,24 @@ type Way = [
  sections: Section[]
 ];
 type Turn = [fromWay: number, via: number, toWay: number, mask: number, only: number, priorWay: number];
+// A driveway, parking aisle or garage entrance: the street it joins, its
+// kind and weight, the point on the street in centimetres and the deltas of
+// the first metres of its path, from the street inwards.
+type AccessData = [way: number, kind: number, weight: number, x: number, z: number, ...offsets: number[]];
 export interface NetworkData {
  nodes: [number, number, Control][];
  ways: Way[];
  turns: Turn[];
+ accesses?: AccessData[];
+}
+const accessKinds = ['drive', 'parking', 'garage'] as const;
+export interface Access {
+ kind: (typeof accessKinds)[number];
+ weight: number;
+ // The path from the street inwards, in metres. The first point is on the street.
+ points: Point[];
+ // Each direction of the street at that point, and how far along it.
+ sides: {edge: Edge; distance: number}[];
 }
 
 const facilities = ['', 'lane', 'track', 'share_busway', 'shared_lane', 'opposite'] as const;
@@ -66,6 +80,8 @@ function itinerary(mode: Mode, steps: Edge[]) {
  const points = steps.flatMap((edge, i) => (i ? edge.points.slice(1) : edge.points));
  return {mode, steps, points, length: steps.reduce((sum, edge) => sum + edge.length, 0)};
 }
+
+export type Cost = (edge: Edge, previous?: Edge) => number;
 
 interface Visit {
  edge: Edge;
@@ -132,6 +148,49 @@ export function createNetwork(data: NetworkData) {
   if (rule[5]) viaWays.add(rule[0]);
  }
 
+ // Where along an edge a point lies, and how far off it.
+ function along(edge: Edge, point: Point) {
+  let best = Infinity,
+   at = 0,
+   passed = 0;
+  for (let i = 1; i < edge.points.length; i++) {
+   const a = edge.points[i - 1],
+    b = edge.points[i],
+    length = distance(a, b);
+   const t = Math.min(
+    1,
+    Math.max(0, ((point.x - a.x) * (b.x - a.x) + (point.z - a.z) * (b.z - a.z)) / (length * length || 1))
+   );
+   const off = distance(point, {x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t});
+   if (off < best) {
+    best = off;
+    at = passed + t * length;
+   }
+   passed += length;
+  }
+  return {off: best, distance: at};
+ }
+ const byWay = new Map<number, Edge[]>();
+ for (const edge of data.accesses ? edges : []) {
+  const list = byWay.get(edge.way);
+  if (list) list.push(edge);
+  else byWay.set(edge.way, [edge]);
+ }
+ const accesses: Access[] = [];
+ for (const [way, kind, weight, x, z, ...offsets] of data.accesses ?? []) {
+  const points = [{x: x / 100, z: z / 100}];
+  for (let i = 0, u = x, v = z; i < offsets.length; i += 2) {
+   u += offsets[i];
+   v += offsets[i + 1];
+   points.push({x: u / 100, z: v / 100});
+  }
+  // Both directions of the section of that way on which the point lies.
+  const found = (byWay.get(way) ?? []).map(edge => ({edge, ...along(edge, points[0])}));
+  const nearest = Math.min(...found.map(f => f.off));
+  const sides = found.filter(f => f.off < nearest + 0.01).map(({edge, distance}) => ({edge, distance}));
+  if (nearest < 1) accesses.push({kind: accessKinds[kind], weight, points, sides});
+ }
+
  function next(mode: Mode, edge: Edge, previous?: Edge) {
   if (!permits(edge, mode)) return [];
   const node = nodes[edge.to];
@@ -147,18 +206,20 @@ export function createNetwork(data: NetworkData) {
 
  // A* on arrivals, since reaching the same node from another way may unlock a turn.
  // The single via-way restriction also needs the preceding arrival.
- function route(mode: Mode, from: number, to: number) {
-  if (!nodes[from] || !nodes[to] || from === to) return;
+ // `cost` is what an edge counts for after the one before it, in metres.
+ // It must be at least the length of the edge, so that the straight
+ // distance left never overestimates.
+ function search(mode: Mode, starts: Edge[], arrived: (edge: Edge) => boolean, target: Point, cost?: Cost) {
   const queue: Visit[] = [];
   const best = new Map<number, Visit>();
   function key(edge: Edge, previous?: Visit) {
    return edge.id + (viaWays.has(edge.way) && previous ? (previous.edge.id + 1) * edges.length : 0);
   }
   function add(edge: Edge, previous?: Visit) {
-   const travelled = (previous?.travelled ?? 0) + edge.length;
+   const travelled = (previous?.travelled ?? 0) + (cost?.(edge, previous?.edge) ?? edge.length);
    const id = key(edge, previous);
    if (travelled >= (best.get(id)?.travelled ?? Infinity)) return;
-   const estimate = travelled + distance(nodes[edge.to], nodes[to]);
+   const estimate = arrived(edge) ? travelled : travelled + distance(nodes[edge.to], target);
    const visit = {edge, previous, travelled, estimate};
    best.set(id, visit);
    let lo = 0,
@@ -170,17 +231,25 @@ export function createNetwork(data: NetworkData) {
    }
    queue.splice(lo, 0, visit);
   }
-  for (const edge of nodes[from].outgoing) if (permits(edge, mode)) add(edge);
+  for (const edge of starts) if (permits(edge, mode)) add(edge);
   while (queue.length) {
    const visit = queue.pop()!;
    if (visit !== best.get(key(visit.edge, visit.previous))) continue;
-   if (visit.edge.to === to) {
+   if (arrived(visit.edge)) {
     const steps: Edge[] = [];
     for (let cursor: Visit | undefined = visit; cursor; cursor = cursor.previous) steps.push(cursor.edge);
     return itinerary(mode, steps.reverse());
    }
    for (const edge of next(mode, visit.edge, visit.previous?.edge)) add(edge, visit);
   }
+ }
+ function route(mode: Mode, from: number, to: number) {
+  if (!nodes[from] || !nodes[to] || from === to) return;
+  return search(mode, nodes[from].outgoing, edge => edge.to === to, nodes[to]);
+ }
+ // From one directed edge to another, both included and each driven once.
+ function between(mode: Mode, start: Edge, goal: Edge, cost?: Cost) {
+  return search(mode, [start], edge => edge === goal, nodes[goal.from], cost);
  }
 
  // Build ambient trips without a destination. A dead end terminates the trip.
@@ -200,7 +269,7 @@ export function createNetwork(data: NetworkData) {
   return itinerary(mode, steps);
  }
 
- return {nodes, edges, next, route, generate};
+ return {nodes, edges, accesses, next, route, between, generate};
 }
 
 export type TrafficNetwork = ReturnType<typeof createNetwork>;
