@@ -1,6 +1,8 @@
 [
  {"id":"sablons35","area":"town","name":"Rue des Sablons 35","eye":[209,53,-598],"target":[206,60,-612],"fov":75,"hour":14},
  {"id":"hochberg19","area":"castle","name":"Rue Jehanne-de-Hochberg 19 · West façade","eye":[-440,41,-32],"target":[-417.4,36.7,-43],"fov":57,"hour":17},
+ {"id":"chateau11","area":"old","name":"Rue du Château 11 · Blue shutters","eye":[-74.5,27,-151],"target":[-87.4,28,-136.5],"fov":58,"hour":9},
+ {"id":"coqdinde2","area":"old","name":"Rue du Coq-d’Inde 2 · Red shutters","eye":[-20,12,-22],"target":[-23.7,13.5,-39],"fov":56,"hour":13},
  {"id":"boine27","area":"town","name":"Chemin de la Boine 27 · Garden front","eye":[56,41,-397],"target":[64,43.9,-415],"fov":44,"hour":14},
  {"id":"sablons30","area":"town","name":"Rue des Sablons 30 and 32 · Twin entrances","eye":[201,64,-602],"target":[198,59,-584],"fov":66,"hour":8},
  {"id":"escalier2","area":"castle","name":"Escalier du Château 2 · Blue shutters","eye":[-78,22,-134],"target":[-68.5,24.2,-148],"fov":59,"hour":15},

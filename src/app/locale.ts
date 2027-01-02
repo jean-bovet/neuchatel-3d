@@ -21,6 +21,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  'Garden front': ['Façade sur jardin', 'Gartenfassade', 'Facciata sul giardino'],
  'Rue des Sablons 30 and 32': ['Rue des Sablons 30 et 32', 'Rue des Sablons 30 und 32', 'Rue des Sablons 30 e 32'],
  'Twin entrances': ['Entrées jumelles', 'Zwillingsportale', 'Ingressi gemelli'],
+ 'Red shutters': ['Volets rouges', 'Rote Fensterläden', 'Persiane rosse'],
  'Blue shutters': ['Volets bleus', 'Blaue Fensterläden', 'Persiane blu'],
  'Stone portal': ['Portail en pierre', 'Steinportal', 'Portale in pietra'],
  Bakery: ['Boulangerie', 'Bäckerei', 'Panetteria'],

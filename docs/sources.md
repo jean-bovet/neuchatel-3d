@@ -1333,6 +1333,8 @@ Each note records the measurements, interpretations and references for one place
 - [Rue du Musée 1, the former Grand Hôtel Bellevue](places/bellevue.md). swissBUILDINGS3D keeps its corners, ground and wall top. Storeys, bays and the glazed top floor are read off the author's photographs of two sides; the other two repeat them.
 - [Rue des Sablons 35](places/sablons35.md). The surveyed shell of numbers 35 to 39 carries curved balconies, glazed bays and a ground floor of shops estimated from the author's photographs. The ends and most of the back are estimates.
 - [Rue Jehanne-de-Hochberg 19](places/hochberg19.md). Three shuttered bays and a row of dormers on the west end, estimated from the author's own ground photographs (private).
+- [Rue du Château 11](places/chateau11.md). The north-east front with its door and tall chimney, estimated from Wikimedia Commons photographs by Patrick Nouhailler and Ben Bender (CC BY-SA 3.0) and the author's own photographs (private).
+- [Rue du Coq-d'Inde 2](places/coqdinde2.md). The three-bay south gable with its shop ground floor and street clock, estimated from a Wikimedia Commons photograph by Ben Bender (CC BY-SA 3.0) and the author's own photographs (private).
 - [Chemin de la Boine 27](places/boine27.md). Garden elevation and mansard details estimated from the author's own ground photographs (private).
 - [Rue des Sablons 30 and 32](places/sablons30.md). Twin entrances and shuttered fronts beneath a shared ridge, including the east end of no. 32.
 - [Rue du Régional 1 / Rue de l’Évole 35a](places/regional1.md). The yellow corner house with blue shutters. The balcony stack is visible in profile. The lake side is an estimate.
