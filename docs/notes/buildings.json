@@ -81,6 +81,8 @@
  {"id": "8EA86092", "address": "Rue Jehanne-de-Hochberg 19", "state": "done", "issue": 312},
  {"id": "C2E4C5AA", "address": "Rue Pury 8", "state": "done", "issue": 297},
  {"id": "A6268BFB", "address": "Stade de la Maladière", "state": "done", "issue": 24},
+ {"id": "90B17105", "address": "Rue du Coq-d'Inde 20", "state": "progress", "issue": 347},
+ {"id": "42B3D43B", "address": "Rue du Pommier 9", "state": "progress", "issue": 347},
  {"id": "1E977585", "address": "Escalier du Château 3, Rue de la Collégiale 10a, Rue du Château 12, Rue du Château 16", "state": "partly", "issue": 302},
  {"id": "A52F4B9C", "address": "Escalier du Château 6", "state": "partly"},
  {"id": "97F2F73B", "address": "Faubourg de l'Hôpital 2, Faubourg de l'Hôpital 4", "state": "partly", "issue": 318},
