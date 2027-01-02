@@ -16,7 +16,7 @@ The viewer's Data credits page offers the map source at /map-source.json without
 OpenStreetMap contributions include the following features under public/data and src.
 
 - geography.json and terrain-core.json contain mapped water masks. Geography also includes roads, rail, parks and water outlines.
-- traffic-network.json contains the directed road and cycle network, access tags and turn restrictions from Swiss Overpass (1 January 2027). ODbL 1.0 also covers route geometry derived from this network.
+- traffic-network.json contains the directed road and cycle network, access tags and turn restrictions from Swiss Overpass (1 January 2027), and the first metres of driveways, parking aisles and garage entrances with the sizes of car parks (2 January 2027). ODbL 1.0 also covers route geometry derived from this network.
 - vegetation.json, historic-surfaces.json, shore-distance.bin and its metadata contain mapped vegetation, surfaces and shoreline distances.
 - distant-water-mask.bin and distant-terrain.json include regional lake coverage.
 - hill.json, hill-heights.bin and hill-paving.png combine mapped streets, stairs, retaining walls and paving boundaries with interpreted grading and terrain. district.json and landmarks.json use mapped planting constraints and landmark matches.
