@@ -38,7 +38,7 @@ A row also takes `rise` for an arched head, `crown` for the ornament above (`gab
 Four fronts built this way in January 2027 needed the same few corrections. Check them first:
 
 - **The street slopes.** Carry walls, foot and steps below the lowest ground along the front, not just to the pavement at the door.
-- **Something may already stand there.** Look for an older hand-drawn front on the same wall, and for the generic 3D windows that `src/ground/district.ts` gives 14 old town houses. Both show through the new one.
+- **Something may already stand there.** Look for an older hand-drawn front on the same wall, and for the generic 3D windows that `src/ground/district.ts` gives 14 old town houses. Both show through the new one. Add the wall to `modelledWalls` there; a test names the ones that are missing.
 - **The roof cuts the corners.** Under a gable, keep the painted wall and the attic windows inside the surveyed slopes. Set a chimney where its foot shows in the photograph, often near the ridge.
 - **Judge colours in the view's own light**, next to the photograph. Evening light makes every red too strong.
 

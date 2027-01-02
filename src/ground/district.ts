@@ -558,6 +558,27 @@ export function streetLanterns(g: Geography) {
  return group;
 }
 
+/** Walls with a modelled front, as [x, z, x, z]. They hide the generic windows,
+ * doors and dormers of these houses. A test compares them with the sheets. */
+export const modelledWalls = [
+ // Rue du Château 11
+ [-83.48, -132.24, -91.32, -140.81],
+ // Rue de la Collégiale 1
+ [-198.15, -103.19, -188.18, -108.86],
+ [-188.18, -108.86, -189.85, -112.81],
+ [-189.85, -112.81, -192.08, -116.13],
+ [-192.08, -116.13, -193.04, -118.23],
+ [-193.04, -118.23, -195.49, -121.31],
+ // Rue du Château 23
+ [-150.35, -108.87, -172.7, -103.37]
+];
+function onModelled(x: number, z: number, reach: number) {
+ return modelledWalls.some(([a, b, c, d]) => {
+  const t = ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2);
+  return t > -0.02 && t < 1.02 && Math.hypot(x - a - t * (c - a), z - b - t * (d - b)) < reach;
+ });
+}
+
 export function dressHouses(data: District, night: {value: number}) {
  const trim = new Parts();
  const solid = new Parts(),
@@ -574,9 +595,9 @@ export function dressHouses(data: District, night: {value: number}) {
    const [nx, nz] = chart.n,
     angle = Math.atan2(nx, nz);
    const shutter = palette[Math.floor(random() * palette.length)];
-   // Rue du Château 11. chateau11-place.ts draws the north-east front. The
-   // random draws go on, so the other houses keep their shutters and panes.
-   const modelled = house.id.startsWith('ID_38716A44') && nx > 0.7;
+   // The random draws go on for a hidden window, so the other houses keep
+   // their shutters and panes.
+   let modelled = false;
    function part(
     p: number[],
     u: number,
@@ -592,6 +613,7 @@ export function dressHouses(data: District, night: {value: number}) {
     batch.add(new V(p[0] + nz * u + nx * d, p[1] + v, p[2] - nx * u + nz * d), new V(w, h, depth), color, angle);
    }
    for (const p of chart.windows) {
+    modelled = onModelled(p[0], p[2], 0.5);
     part(p, 0, 0.88, 0.036, 1.26, 1.89, 0.06, 0x554733);
     part(p, 0, 0.88, 0.077, 1.05, 1.72, 0.04, random() > 0.55 ? 0x435865 : 0x293c46, random() > 0.63 ? lit : windows);
     part(p, 0, -0.045, 0.196, 1.54, 0.102, 0.415, stone);
@@ -624,6 +646,7 @@ export function dressHouses(data: District, night: {value: number}) {
     }
    }
    for (const p of chart.doors) {
+    modelled = onModelled(p[0], p[2], 0.5);
     part(p, 0, 1.21, 0.08, 1.37, 2.55, 0.18, 0x563c2a);
     for (const s of [-1, 1]) {
      part(p, s * 0.756, 1.21, 0.163, 0.19, 2.53, 0.34, stone);
@@ -641,6 +664,7 @@ export function dressHouses(data: District, night: {value: number}) {
    for (const side of [-1, 1]) solid.add(new V(x + side * 0.17, y + 1.59, z), new V(0.22, 0.28, 0.25), 0x6d4231);
   }
   for (const [x, y, z, nx, nz] of house.dormers) {
+   if (onModelled(x, z, 4)) continue;
    const angle = Math.atan2(nx, nz);
    solid.add(new V(x, y - 0.16, z), new V(1.23, 1.68, 1.74), 0xd4bea0, angle);
    windows.add(new V(x + 0.885 * nx, y + 0.12, z + 0.885 * nz), new V(0.86, 0.86, 0.07), 0x30404c, angle);

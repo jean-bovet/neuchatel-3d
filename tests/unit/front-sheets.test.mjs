@@ -14,6 +14,7 @@ const server = await createServer({
  optimizeDeps: {noDiscovery: true}
 });
 const {Kit} = await server.ssrLoadModule('/src/places/shared/kit.ts');
+const {modelledWalls} = await server.ssrLoadModule('/src/ground/district.ts');
 const fronts = [];
 for (const name of files) fronts.push([name, await server.ssrLoadModule('/src/places/' + name)]);
 await server.close();
@@ -211,4 +212,16 @@ test('the checks notice the usual mistakes', () => {
  const {left, right} = wall;
  assert.match(astray({walls: [{left: right, right: left}]}, building).join(), /Swap/);
  assert.match(astray({walls: [{left: [left[0] - 1, left[1]], right}]}, building).join(), /off the survey/);
+});
+
+test('a front on an old town house hides the generic windows behind it', () => {
+ const {houses} = JSON.parse(readFileSync('public/data/district.json', 'utf8'));
+ for (const [name, {sheet}] of fronts) {
+  if (!houses.some(house => house.id.startsWith('ID_' + sheet.survey))) continue;
+  for (const {left, right} of sheet.walls)
+   assert.ok(
+    modelledWalls.some(([a, b, c, d]) => [left, right].every(end => toSegment(end, [a, b], [c, d]) < 0.1)),
+    `${name}: add the wall ${left} to ${right} to modelledWalls in src/ground/district.ts`
+   );
+ }
 });
