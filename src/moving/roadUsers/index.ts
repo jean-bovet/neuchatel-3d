@@ -8,9 +8,12 @@ import {walkFloor} from '../../roads/raisedWalks';
 import {motorcar, bindCarWheels, carShell} from '../motorcar';
 import {riderModels, type RidePose} from '../promenade';
 import type {TrafficNetwork} from '../network';
-import {simulation, type Actor} from './simulation';
+import {dense, simulation, type Actor} from './simulation';
+import {afar} from './afar';
 import {type Bus, touchesBus} from './bus';
 import type {Clock} from './demand';
+import {createGates} from './gates';
+import type {Surface} from './path';
 
 const paints = [0x366d88, 0x934329, 0xdcdedc, 0x344052, 0xebe5de, 0x48434c, 0x63756b, 0x963842];
 const shirts = [0x9f3727, 0xffba40, 0x287883, 0xe3e6db];
@@ -85,7 +88,7 @@ function distant(group: T.Group, count: number) {
   begin() {
    for (const mesh of meshes) mesh.count = 0;
   },
-  add(a: Actor, detailed: boolean) {
+  add(a: Pick<Actor, 'mode' | 'x' | 'y' | 'z' | 'yaw' | 'pitch' | 'scale' | 'style'>, detailed: boolean) {
    const car = a.mode === 'car';
    pose.position.set(a.x, a.y, a.z);
    pose.rotation.set(0, a.yaw, a.pitch, 'YXZ');
@@ -127,21 +130,19 @@ export function roadUsers(
  parent.add(group);
  const roads = new Map(g.roads.map(r => [r.id ?? -1, r]));
  const decks = parts('deck');
- const advance = simulation(
-  network,
-  roads,
-  (x, z, edge) => {
-   const ground = sampleHeight(g, x, z, true);
-   if (edge.layer < 0) return ground;
-   let h = Math.max(details.lid(x, z, ground), croixStreet(x, z) ?? ground);
-   for (const deck of decks) h = Math.max(h, deck(x, z) ?? ground);
-   if (edge.kind === 'cycleway') return details.cycle(edge.way, x, h);
-   return edge.kind === 'footway' || edge.kind === 'path' ? walkFloor(x, z, h) : h;
-  },
-  phone,
-  () => performance.now()
- );
- const far = distant(group, phone ? 64 : 140);
+ const surface: Surface = (x, z, edge) => {
+  const ground = sampleHeight(g, x, z, true);
+  if (edge.layer < 0) return ground;
+  let h = Math.max(details.lid(x, z, ground), croixStreet(x, z) ?? ground);
+  for (const deck of decks) h = Math.max(h, deck(x, z) ?? ground);
+  if (edge.kind === 'cycleway') return details.cycle(edge.way, x, h);
+  return edge.kind === 'footway' || edge.kind === 'path' ? walkFloor(x, z, h) : h;
+ };
+ const gates = createGates(network);
+ const advance = simulation(network, roads, surface, phone, () => performance.now(), gates);
+ // From high above, cars on the main streets of the rest of the city.
+ const beyond = afar(network, roads, surface, gates, phone ? {ways: 24, cars: 110} : {ways: 48, cars: 360});
+ const far = distant(group, (phone ? 64 : 140) + beyond.capacity);
  const cars = paints.map((paint, i) => {
   const kit = new Kit(g);
   const wheels = motorcar(kit, paint, i % 3);
@@ -228,7 +229,14 @@ export function roadUsers(
    far.add(a, detail);
   }
   pedal(riders);
+  let distantCars = 0;
+  if (clock) {
+   const height = eye.y - sampleHeight(g, eye.x, eye.z, true);
+   const {sights, count} = beyond.look(clock, eye, height, dense);
+   for (let i = 0; i < count; i++) far.add(sights[i], false);
+   distantCars = count;
+  }
   far.end();
-  Object.assign(group.userData, {visible, detailed});
+  Object.assign(group.userData, {visible, detailed, distantCars});
  };
 }

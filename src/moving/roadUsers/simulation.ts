@@ -147,14 +147,19 @@ export function populationBudget() {
 // two waits at a light. A last resort for the jams that rules cannot undo.
 export const patience = 75;
 
+// Metres around the camera within which most vehicles are placed: the
+// weight of a street falls to a seventh there. Further out the streets
+// are thin, and from high above they are left to the cars seen from afar.
+export const dense = 230;
+
 export function simulation(
  network: TrafficNetwork,
  roads: Map<number, Road>,
  ground: Surface,
  phone: boolean,
- now?: () => number
+ now?: () => number,
+ gates = createGates(network)
 ) {
- const gates = createGates(network);
  const costs = {car: cost('car'), bicycle: cost('bicycle')};
  const tiles = seedIndex(network, gates);
  const flow = createFlow(network, roads);
