@@ -10,6 +10,7 @@ import {riderModels, type RidePose} from '../promenade';
 import type {TrafficNetwork} from '../network';
 import {simulation, type Actor} from './simulation';
 import {type Bus, touchesBus} from './bus';
+import type {Clock} from './demand';
 
 const paints = [0x366d88, 0x934329, 0xdcdedc, 0x344052, 0xebe5de, 0x48434c, 0x63756b, 0x963842];
 const shirts = [0x9f3727, 0xffba40, 0x287883, 0xe3e6db];
@@ -155,10 +156,15 @@ export function roadUsers(
  const previous = new T.Vector3(Infinity, 0, 0);
  let last = -1;
  const previousBuses: Bus[] = [];
- return (elapsedSeconds: number, eye: T.Vector3, buses: readonly Bus[]) => {
+ let told = Number.NaN;
+ // `clock` is the time of day, which sets how much traffic there is.
+ return (elapsedSeconds: number, eye: T.Vector3, buses: readonly Bus[], clock?: Clock) => {
   const paused = last === elapsedSeconds;
+  const sameHour = clock?.seconds === told || !clock;
+  told = clock?.seconds ?? told;
   if (
    paused &&
+   sameHour &&
    previous.distanceToSquared(eye) < 1 &&
    previousBuses.length === buses.length &&
    buses.every((b, i) => {
@@ -171,7 +177,7 @@ export function roadUsers(
   previousBuses.push(...buses);
   last = elapsedSeconds;
   previous.copy(eye);
-  const actors = advance(elapsedSeconds, eye, buses);
+  const actors = advance(elapsedSeconds, eye, buses, clock);
   for (const car of cars) car.model.visible = false;
   riders.fill(undefined);
   far.begin();

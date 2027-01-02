@@ -1,5 +1,6 @@
 import type {Edge, Point, TrafficNetwork} from '../network/index.ts';
 import {type Bus, busGap, touchesBus} from './bus.ts';
+import {type Clock, demand} from './demand.ts';
 import {type Actor, cell, createFlow, squared} from './flow.ts';
 import {concealed, cost, createGates, type Gate, type Gates} from './gates.ts';
 import {at, density, type Fleet, type Road, roadId, roadLevel, type Surface} from './path.ts';
@@ -25,6 +26,8 @@ const longest = {car: 1600, bicycle: 900};
 // A trip arriving from beyond the area ends at least this share of the way
 // to the camera.
 const beyond = 0.8;
+// Seconds by which the time of day moves at once when someone sets it.
+const leap = 600;
 // The longest way driven between the two, in metres.
 const detour = 3000;
 // Seconds a driver waits on a driveway for the street to clear.
@@ -166,6 +169,9 @@ export function simulation(
   doors = choice<{gate: Gate; mode: Fleet}>();
  const near: Seed[] = [];
  let capacity = 0;
+ // The share of the busiest hour on the road now, and the time it was read at.
+ const busy = {car: 1, bicycle: 1};
+ let told = Number.NaN;
  function focus(eye: Point) {
   const before = centre;
   centre = {x: eye.x, z: eye.z};
@@ -178,19 +184,21 @@ export function simulation(
     for (const spot of tiles.get(cell(x, z)) ?? []) {
      const d = squared(spot, eye);
      if (d > radius * radius) continue;
-     anywhere.add(spot, spot.weight / (1 + d / 95 ** 2));
+     // Every weight follows the hour: fewer vehicles, and fewer of a kind.
+     const weight = spot.weight * busy[spot.mode];
+     anywhere.add(spot, weight / (1 + d / 95 ** 2));
      if (d < 55 ** 2) near.push(spot);
      if (d < (radius - band) ** 2) continue;
      // Heading in, or on ground that the moving camera has just reached:
      // the vehicles there were on their way already, in both directions.
      const inward = (eye.x - spot.x) * spot.dx + (eye.z - spot.z) * spot.dz > 0.35 * Math.sqrt(d);
-     if (inward || squared(spot, before) > radius * radius) rim.add(spot, spot.weight);
+     if (inward || squared(spot, before) > radius * radius) rim.add(spot, weight);
     }
    }
   }
   for (const mode of fleets) {
    for (const gate of gates[mode].sources) {
-    if (squared(gate, eye) < radius * radius) doors.add({gate, mode}, gate.weight * share);
+    if (squared(gate, eye) < radius * radius) doors.add({gate, mode}, gate.weight * share * busy[mode]);
    }
   }
   capacity = Math.min(phone ? 64 : 140, Math.ceil(anywhere.total() / (phone ? 105 : 82)));
@@ -273,13 +281,30 @@ export function simulation(
   return roadLevel(p.edge, p.x, p.z, ground, roads.get(roadId(p.edge)));
  }
 
- return (elapsed: number, eye: Point, buses: readonly Bus[]): Actor[] => {
+ // `clock` gives the time of day. Without it every hour is the busiest.
+ return (elapsed: number, eye: Point, buses: readonly Bus[], clock?: Clock): Actor[] => {
   const moved = squared(centre, eye);
   const fresh = moved > 150 ** 2;
-  if (elapsed === last && moved < 35 ** 2) return actors;
+  // The hour moved on enough to count, or was set to another: the scene
+  // is then another moment, and is filled anew like after a camera jump.
+  let drifted = false,
+   seek = false;
+  if (clock) {
+   const gone = (((clock.seconds - told) % 86400) + 86400) % 86400;
+   seek = gone > leap && gone < 86400 - leap;
+   told = clock.seconds;
+   for (const mode of fleets) {
+    const share = demand(mode, clock);
+    if (seek || Math.abs(share - busy[mode]) > 0.02) {
+     busy[mode] = share;
+     drifted = true;
+    }
+   }
+  }
+  if (elapsed === last && moved < 35 ** 2 && !drifted) return actors;
   const start = now?.() ?? 0;
-  if (moved >= 35 ** 2) focus(eye);
-  if (fresh) initialAttempts = capacity * 2;
+  if (moved >= 35 ** 2 || drifted) focus(eye);
+  if (fresh || seek) initialAttempts = capacity * 2;
   let dt = last < 0 ? 0 : Math.min(0.4, elapsed - last);
   last = elapsed;
   // Rounding in the frame time can leave a step of no length behind.
@@ -307,6 +332,7 @@ export function simulation(
    }
   }
   const limit = Math.ceil(capacity * fraction);
+  if (seek && actors.length > limit) actors.length = limit;
   if (fraction < 1 && actors.length > limit) {
    let far = -1;
    for (let i = 0; i < actors.length; i++) {

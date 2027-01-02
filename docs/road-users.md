@@ -19,6 +19,12 @@ A 90 m grid indexes directed sections at most 32 m apart. The neighbourhood reac
 
 Repeated simulation updates above 3 ms trim distant population in steps of 15 percentage points down to 45% of the local target. At most one distant actor retires per update and those within 100 m are protected from this adjustment. After 90 consecutive updates under 1.6 ms the target recovers by five percentage points. This uses measured simulation cost, independent of the Live frame cadence. Tests can pass a controlled clock or leave timing disabled. Actors also retire at the end of their trip, after standing 75 seconds, or outside the local area.
 
+### The hour of the day
+
+The number of vehicles follows the clock of the viewer. [One table per kind of day](../src/moving/roadUsers/demand.ts) gives, for each hour, the share of the busiest hour on the road: two peaks and a fuller midday on a working day, one broad afternoon at the weekend, a few cars and almost no cyclists at night. Between two hours the share moves evenly. These shares are estimates in the usual shape of a town's counts, not measurements of Neuchâtel.
+
+The share multiplies every weight, so the population, the starts at the edge and the starts at gates all follow it. As the hour passes, fewer vehicles set off and those on the road finish their trips: none is taken off. When the time is set more than ten minutes away, the scene is another moment. The surplus leaves at once and the streets are filled where they stand, as after a camera jump. Public holidays count as working days.
+
 ### Where trips begin and end
 
 Away from a camera jump, a vehicle comes onto the road and leaves it only at a real place, or at the edge of the neighbourhood. [The gates](../src/moving/roadUsers/gates.ts) are these places. The snapshot has 844 for cars and 687 for bicycles to start from, and as many to end at.
@@ -106,7 +112,7 @@ The six IDs added since the rendered street snapshot were compared in local LV95
 ## Focused checks
 
 ```sh
-FEATURE_BRANCH=1 node --experimental-strip-types --test tests/unit/road-users.test.mjs tests/unit/traffic-network.test.mjs tests/unit/traffic-flow.test.mjs tests/unit/traffic-junctions.test.mjs tests/unit/traffic-gates.test.mjs
+FEATURE_BRANCH=1 node --experimental-strip-types --test tests/unit/road-users.test.mjs tests/unit/traffic-network.test.mjs tests/unit/traffic-flow.test.mjs tests/unit/traffic-junctions.test.mjs tests/unit/traffic-gates.test.mjs tests/unit/traffic-demand.test.mjs
 ```
 
 The junction tests cover conflicts, rank, signs and lights on small invented networks, and every light and sign of the city. The flow tests put single vehicles on those networks: following, a red light, the side street, a left turn, a stop sign, a full way out, a roundabout, a narrow street and a merge. They also cover a driveway: waiting at the side of the street, pulling out, turning in, and the size of a vehicle at a gate. A ten-minute replay at three busy places fails if a vehicle stands 60 seconds or traffic stands a fifth of the time. Another fails if a vehicle appears or vanishes anywhere but at a gate or at the edge of the neighbourhood. [The gate tests](../tests/unit/traffic-gates.test.mjs) cover each kind of gate on an invented town, and that trips between the gates of the city find their way.
