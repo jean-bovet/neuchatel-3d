@@ -541,18 +541,35 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
  ],
  'Work in progress': ['En construction', 'Im Aufbau', 'In costruzione'],
  'Welcome to Neuchâtel 3D': ['Bienvenue sur Neuchâtel 3D', 'Willkommen bei Neuchâtel 3D', 'Benvenuti su Neuchâtel 3D'],
- 'This city is being rebuilt street by street from Swiss survey data. Some places are detailed, others are still rough.':
-  [
-   'Cette ville est reconstruite rue après rue à partir des données de la mensuration suisse. Certains lieux sont détaillés, d’autres encore sommaires.',
-   'Diese Stadt wird Strasse um Strasse aus Schweizer Vermessungsdaten nachgebaut. Manche Orte sind detailliert, andere noch grob.',
-   'Questa città viene ricostruita strada dopo strada a partire dai dati della misurazione svizzera. Alcuni luoghi sono dettagliati, altri ancora approssimativi.'
-  ],
- 'Have you spotted a mistake, or do you have an idea? Press ⋯ at the top, then # Send feedback, and draw on the picture. No account needed.':
-  [
-   'Vous avez repéré une erreur ou vous avez une idée ? Appuyez sur ⋯ en haut, puis sur # Donner votre avis, et dessinez sur l’image. Sans compte.',
-   'Haben Sie einen Fehler entdeckt oder eine Idee? Drücken Sie oben auf ⋯, dann auf # Feedback senden, und zeichnen Sie auf das Bild. Ohne Konto.',
-   'Hai notato un errore o hai un’idea? Premi ⋯ in alto, poi # Invia un commento, e disegna sull’immagine. Senza account.'
-  ],
+ 'Travel in time': ['Voyager dans le temps', 'Zeitreise', 'Viaggia nel tempo'],
+ 'The town from 1769 to today': [
+  'La ville de 1769 à aujourd’hui',
+  'Die Stadt von 1769 bis heute',
+  'La città dal 1769 a oggi'
+ ],
+ 'Fly over': ['Survoler', 'Überfliegen', 'Sorvola'],
+ 'The city in one minute': ['La ville en une minute', 'Die Stadt in einer Minute', 'La città in un minuto'],
+ 'Live traffic': ['Trafic en direct', 'Live-Verkehr', 'Traffico in tempo reale'],
+ 'Trains and buses on the real timetable': [
+  'Trains et bus à l’horaire réel',
+  'Züge und Busse nach echtem Fahrplan',
+  'Treni e autobus secondo l’orario reale'
+ ],
+ 'Sun and seasons': ['Soleil et saisons', 'Sonne und Jahreszeiten', 'Sole e stagioni'],
+ 'Any hour, any time of year': [
+  'À toute heure, en toute saison',
+  'Jede Stunde, jede Jahreszeit',
+  'A ogni ora, in ogni stagione'
+ ],
+ 'Spotted a mistake? Press ⋯, then # Send feedback.': [
+  'Une erreur ? Appuyez sur ⋯, puis sur # Donner votre avis.',
+  'Fehler entdeckt? Drücken Sie ⋯, dann # Feedback senden.',
+  'Un errore? Premi ⋯, poi # Invia un commento.'
+ ],
+ 'Since your last visit': ['Depuis votre dernière visite', 'Seit Ihrem letzten Besuch', 'Dalla tua ultima visita'],
+ 'And one more improvement': ['Et une autre amélioration', 'Und eine weitere Verbesserung', 'E un altro miglioramento'],
+ 'And # more improvements': ['Et # autres améliorations', 'Und # weitere Verbesserungen', 'E altri # miglioramenti'],
+ 'See everything': ['Tout voir', 'Alles ansehen', 'Vedi tutto'],
  'Explore the city': ['Explorer la ville', 'Stadt erkunden', 'Esplora la città'],
  'Send feedback': ['Donner votre avis', 'Feedback senden', 'Invia un commento'],
  'Draw on the picture to show the place, then describe what should be better.': [

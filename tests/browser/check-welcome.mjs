@@ -1,10 +1,13 @@
 // The welcome note: shown on the first visit, in the visitor's language, whole
-// on a small phone, and never again once closed.
+// on a small phone, and never again once closed. A visitor who comes back
+// after a new highlight is told once what is new.
 import assert from 'node:assert/strict';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync, readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {serve} from './server.mjs';
 
+const news = JSON.parse(readFileSync('public/whats-new.json', 'utf8'));
+const newest = news.findIndex(entry => entry.highlight);
 const server = await serve();
 const origin = server.resolvedUrls.local[0];
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
@@ -47,10 +50,81 @@ try {
   await page.waitForSelector('#startup', {state: 'detached', timeout: 120000});
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.equal(await dialog.count(), 0, lang + ' welcome came back');
+  assert.equal(await page.evaluate(() => localStorage.getItem('city-welcome')), String(news.length));
   assert.deepEqual(errors, []);
   await context.close();
  }
- console.log('Welcome note: 4 languages, shown once');
+ // A visitor who comes back: '1' is the first welcome note, closed before
+ // versions were stored, and 286 the length of the list at that time.
+ for (const [lang, stored, seen, title, rest, everything] of [
+  ['en', '1', 286, 'What’s new', 'And # more improvements', 'See everything'],
+  ['fr', '1', 286, 'Nouveautés', 'Et # autres améliorations', 'Tout voir'],
+  [
+   'de',
+   String(news.length - newest - 1),
+   news.length - newest - 1,
+   'Neuigkeiten',
+   'Und # weitere Verbesserungen',
+   'Alles ansehen'
+  ],
+  ['it', '1', 286, 'Novità', 'E altri # miglioramenti', 'Vedi tutto']
+ ]) {
+  const phone = lang !== 'en';
+  const context = await browser.newContext({
+   viewport: phone ? {width: 320, height: 568} : {width: 1280, height: 800},
+   hasTouch: phone,
+   locale: lang + '-CH'
+  });
+  await context.addInitScript(stored => {
+   Object.defineProperty(navigator, 'webdriver', {value: false});
+   // Once: a reload keeps what the page stored.
+   if (!sessionStorage.getItem('returned')) localStorage.setItem('city-welcome', stored);
+   sessionStorage.setItem('returned', 'yes');
+  }, stored);
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(origin, {waitUntil: 'domcontentloaded'});
+  const dialog = page.locator('#welcome');
+  await dialog.waitFor({timeout: 120000});
+  const fresh = news.slice(0, news.length - seen);
+  const highlights = fresh.filter(entry => entry.highlight).slice(0, 4);
+  assert.ok(highlights.length, 'The list needs a highlight after version ' + seen);
+  assert.equal(await dialog.locator('h2').innerText(), title);
+  assert.deepEqual(
+   await dialog.locator('li').allInnerTexts(),
+   highlights.map(entry => entry[lang])
+  );
+  const more = fresh.length - highlights.length;
+  assert.equal(await dialog.locator('p').count(), more ? 1 : 0, lang);
+  if (more) assert.equal(await dialog.locator('p').innerText(), rest.replace('#', more));
+  assert.equal(await dialog.locator('.more').innerText(), everything);
+  const box = await dialog.boundingBox(),
+   view = page.viewportSize();
+  assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height, lang);
+  assert.ok(
+   await dialog.evaluate(d => d.scrollHeight <= d.clientHeight && d.scrollWidth <= d.clientWidth),
+   lang + ' news is cut'
+  );
+  await page.screenshot({path: 'test-results/welcome/' + lang + '-back.png'});
+  if (phone) {
+   // A highlight opens its view behind the note.
+   await dialog.locator('li a').first().click();
+   assert.equal(await page.evaluate(() => decodeURIComponent(location.hash)), '#' + highlights[0].view);
+  } else {
+   await dialog.locator('.more').click();
+   await page.locator('#news-dialog').waitFor();
+  }
+  await dialog.waitFor({state: 'detached'});
+  assert.equal(await page.evaluate(() => localStorage.getItem('city-welcome')), String(news.length));
+  await page.reload({waitUntil: 'domcontentloaded'});
+  await page.waitForSelector('#startup', {state: 'detached', timeout: 120000});
+  await page.waitForTimeout(1000);
+  assert.equal(await dialog.count(), 0, lang + ' news came back');
+  assert.deepEqual(errors, []);
+  await context.close();
+ }
+ console.log('Welcome note: 4 languages, shown once; what’s new: 4 languages, shown once');
 } finally {
  await browser.close();
  await new Promise(resolve => server.httpServer.close(resolve));
