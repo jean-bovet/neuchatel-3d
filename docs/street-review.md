@@ -2,7 +2,7 @@
 
 Read [issue #70](https://github.com/jean-bovet/neuchatel-3d/issues/70) for the current priority and latest measurements. Open the [street checklist](notes/street-checklist.md) to find the next unfinished section. If either document is missing, check the issue for the worktree or branch that contains the ongoing review. Check `git status --short --branch` before editing and preserve work already in progress.
 
-Follow the [project instructions](../AGENTS.md), [contribution guide](contributing.md#roads) and [development notes](development.md). For work shared across agents, follow the [orchestration guide](orchestration.md).
+Follow the [project instructions](../AGENTS.md), [contribution guide](adding-to-the-city.md#roads) and [development notes](development.md). For work shared across agents, follow the [orchestration guide](orchestration.md).
 
 ## Keep startup fast
 
@@ -28,7 +28,7 @@ When a change should not alter the picture, fix the `Math.random` seed before co
 
 ## Verify changes
 
-Use [combined verification](contributing.md#combined-verification) on the final worktree. It includes the road coverage report. Keep the following street-specific checks.
+Use [combined verification](adding-to-the-city.md#combined-verification) on the final worktree. It includes the road coverage report. Keep the following street-specific checks.
 
 For a detailed surface check, append an output CSV path outside the checkout and the relevant OpenStreetMap way IDs. For example, these are the two Tivoli approaches.
 
