@@ -10,4 +10,4 @@
 
 The [sheet](../front-sheets.md) uses bay spacing, opening proportions and floor levels measured from [Neuchâtel, Switzerland - panoramio (177).jpg](https://commons.wikimedia.org/wiki/File:Neuch%C3%A2tel,_Switzerland_-_panoramio_(177).jpg), Patrick Nouhailler's…, 2013, CC BY-SA 3.0. Four columns carry a balcony across the middle bays. Four zinc dormers echo the arches below.
 
-Colours, the 0.9 m balcony depth and the 0.45 m column offset are estimates. Shade and café furniture hide the thresholds. Arch, door and column dimensions may vary by 0.15 m. The balcony hides the feet of two French windows. Stack positions are estimates. Their bases extend down to 22 m to meet the surveyed roof. Signs and hanging decorations are omitted. No photograph is reproduced.
+Colours, the 0.9 m balcony depth and the 0.45 m column offset are estimates. Shade and café furniture hide the thresholds. Arch, door and column dimensions may vary by 0.15 m. The balcony hides the feet of two French windows. Stack positions are estimates. The two tall ones are set near the ridge, 5 m behind the front. Signs and hanging decorations are omitted. No photograph is reproduced.

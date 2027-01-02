@@ -46,7 +46,7 @@ export const sheet: Sheet = {
   arch(5.75, 7.54, 14.51, 0.2, 0x2a2a2e);
 
   // The west end of the bare survey ridge is at 28.89 m.
-  k.box([6, 28.25, -3.2], [0.54, 2.1, 0.55], sheet.colours.stone);
+  k.box([6, 28.25, -3.2], [0.54, 2.1, 0.55], 0xbeb9aa);
   near(d => {
    d.box([6, 29.36, -3.2], [0.65, 0.12, 0.66], sheet.colours.roof);
    d.post([4.835, 29.09, -2.325], 0.045, 0.045, 0.46, iron, 6);

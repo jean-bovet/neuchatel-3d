@@ -574,6 +574,9 @@ export function dressHouses(data: District, night: {value: number}) {
    const [nx, nz] = chart.n,
     angle = Math.atan2(nx, nz);
    const shutter = palette[Math.floor(random() * palette.length)];
+   // Rue du Château 11. chateau11-place.ts draws the north-east front. The
+   // random draws go on, so the other houses keep their shutters and panes.
+   const modelled = house.id.startsWith('ID_38716A44') && nx > 0.7;
    function part(
     p: number[],
     u: number,
@@ -585,6 +588,7 @@ export function dressHouses(data: District, night: {value: number}) {
     color: number,
     batch = solid
    ) {
+    if (modelled) return;
     batch.add(new V(p[0] + nz * u + nx * d, p[1] + v, p[2] - nx * u + nz * d), new V(w, h, depth), color, angle);
    }
    for (const p of chart.windows) {
@@ -599,7 +603,7 @@ export function dressHouses(data: District, night: {value: number}) {
     for (const s of [-1, 1]) {
      part(p, s * 0.615, 0.88, 0.133, 0.137, 1.79, 0.285, stone);
      part(p, s * 0.525, 0.88, 0.113, 0.049, 1.75, 0.108, wood, trim);
-     if (!p[3]) continue;
+     if (!p[3] || modelled) continue;
      part(p, s * 0.962, 0.88, 0.079, 0.518, 1.74, 0.105, 0x302e26);
      for (const edge of [-1, 1]) part(p, s * 0.962 + edge * 0.23, 0.88, 0.125, 0.067, 1.78, 0.127, shutter);
      for (const dy of [0.07, 0.88, 1.69]) part(p, s * 0.962, dy, 0.144, 0.407, 0.146, 0.089, shutter);

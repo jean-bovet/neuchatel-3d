@@ -17,7 +17,7 @@ const shops = [
 
 export const sheet: Sheet = {
  survey: '90B17105',
- colours: {wall: 0xd4b56c, stone: 0xdec386, shutter: zinc, roof: 0xa45a3c, frame: 0xf4f2ea, foot: 0x9d978a},
+ colours: {wall: 0xd6bc80, stone: 0xdec386, shutter: zinc, roof: 0xa45a3c, frame: 0xf4f2ea, foot: 0x9d978a},
  walls: [
   {
    left: [-82.25, -72.25],
@@ -35,9 +35,9 @@ export const sheet: Sheet = {
    ],
    shops,
    stacks: [
-    // Bury the feet in the surveyed slope, which is only 22.43–22.76 m here.
-    {at: 2.3, back: 2.5, from: 22, to: 27.3},
-    {at: 4.7, back: 2.5, from: 22, to: 27.3},
+    // The two tall ones stand near the ridge, as their feet show in the photograph.
+    {at: 2.3, back: 5, from: 24, to: 28.3},
+    {at: 4.7, back: 5, from: 24, to: 28.3},
     {at: 9.15, back: 3, from: 22, to: 25.2}
    ]
   }

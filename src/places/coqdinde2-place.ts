@@ -18,7 +18,7 @@ const dark = 0x2f2a28,
 
 export const sheet: Sheet = {
  survey: 'D786B0F8',
- colours: {wall: 0xe8e6e0, stone: 0xe3cb98, shutter: 0xa4523f, roof: 0x55413a, frame: 0xf1eee6},
+ colours: {wall: 0xece7da, stone: 0xe3cb98, shutter: 0xa8674f, roof: 0x55413a, frame: 0xf1eee6},
  walls: [
   {...below, left: [-30.11, -41.61], right: [-28.95, -41.14], wall: [9.45, 18.9]},
   {
@@ -35,7 +35,7 @@ export const sheet: Sheet = {
    ...below,
    left: [-25.8, -39.87],
    right: [-21.76, -38.25],
-   wall: [9.45, 21.55],
+   wall: [9.45, 21.45],
    bays: [2.12],
    rows: [...lower, {...base, y: 20.09, h: 1.55}],
    shops: [{at: 2.35, w: 0.9, from: 6.3, to: 8.6, frame: dark}]
@@ -61,8 +61,8 @@ export const sheet: Sheet = {
   const gable = new Shape()
    .moveTo(0, 18.9)
    .lineTo(1.6, 20.55)
-   .lineTo(3.05, 21.56)
-   .lineTo(10.74, 21.56)
+   .lineTo(2.9, 21.45)
+   .lineTo(10.9, 21.45)
    .lineTo(12.24, 20.55)
    .lineTo(13.8, 18.56);
   k.add(new ShapeGeometry(gable), [0, 0, 0.03], sheet.colours.wall);

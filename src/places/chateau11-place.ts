@@ -14,7 +14,7 @@ const wood = 0x5a3b28,
 
 export const sheet: Sheet = {
  survey: '38716A44',
- colours: {wall: 0xc87868, stone: 0xcfb070, shutter: 0x8893a8, roof: 0x8c4c3a, frame: 0xe8e6e0, foot: 0xa9a49a},
+ colours: {wall: 0xcc9080, stone: 0xcfb070, shutter: 0x8e98a2, roof: 0x8c4c3a, frame: 0xe8e6e0, foot: 0xa9a49a},
  walls: [
   {
    left: [-83.48, -132.24],
