@@ -2,7 +2,7 @@
 
 One agent, the coordinator, works down [the building list](buildings.md) batch after batch until the credit set aside is used. It spends Claude and Codex side by side, and carries on with one when the other runs out. Start here, then read [Fronts from a sheet](front-sheets.md). The general rules for parallel work are in [Coordinating parallel work](orchestration.md).
 
-**Status: limits approved by the owner on 2 January 2027.** Nothing here has run unattended yet. The numbers come from one trial of four houses ([#347](https://github.com/jean-bovet/neuchatel-3d/issues/347)).
+**Status: limits approved by the owner on 2 January 2027.** Nothing here has run unattended yet. The numbers come from a trial of four houses ([#347](https://github.com/jean-bovet/neuchatel-3d/issues/347)) and two watched batches ([#356](https://github.com/jean-bovet/neuchatel-3d/issues/356), [#358](https://github.com/jean-bovet/neuchatel-3d/issues/358)). The hourly starts exist and are switched off.
 
 ## What the owner decided
 
