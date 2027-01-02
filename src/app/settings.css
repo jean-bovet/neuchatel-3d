@@ -96,6 +96,15 @@ body:not(.ui-hidden) #restore-hint{display:none}
 #welcome form{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 18px;margin-top:22px}
 #welcome button{border:0;background:#eccd8c;color:#11282f;font-weight:600;padding:11px 18px}
 #welcome button:hover{background:#f3dba6}
+#welcome ul{display:grid;grid-template-columns:max-content 1fr;column-gap:16px;list-style:none;margin:0 0 14px;padding:0}
+#welcome li{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:baseline;padding:7px 0;border-top:1px solid #ffffff1c;font-size:14px;line-height:1.45;color:#dbe5e4}
+#welcome li b{color:#f5f3ec;font-weight:600}
+#welcome li a{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;color:#f5f3ec;font-weight:600;text-decoration:none}
+#welcome li a::after{content:'›';color:#eed4a3}
+#welcome li a:hover{color:#f3dba6}
+#welcome .more,#welcome .more:hover{background:none;color:#eed4a3;padding:11px 0;font-weight:400;text-decoration:underline}
+@media(max-width:480px){#welcome ul{grid-template-columns:1fr}}
+@media(max-width:380px){#welcome form:has(.more){flex-direction:column;align-items:stretch;gap:4px}#welcome .more{text-align:center}}
 #welcome p svg{width:18px;height:18px;vertical-align:-4px;stroke:#eed4a3;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
 #feedback-dialog{display:flex;flex-direction:column;gap:12px;padding:16px 20px 18px;border:1px solid #ffffff35;border-radius:18px;background:#14292c;color:#f5f3ec;width:min(680px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 18px 70px #07161966}
 #feedback-dialog:not([open]){display:none}

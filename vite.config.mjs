@@ -26,7 +26,13 @@ let phoneDetail = false;
 let fronts;
 // Three embeds the SMAA area lookup table in the pass. Keep it inline so
 // antialiasing never needs another request. Every channel is shader data.
+// The version of the What's new list, for the welcome note: the number of
+// entries, and the number it had when its newest highlight was added.
+const news = JSON.parse(readFileSync('public/whats-new.json', 'utf8'));
+const newestHighlight = news.findIndex(entry => entry.highlight);
+const newsVersion = [news.length, newestHighlight < 0 ? 0 : news.length - newestHighlight];
 export default defineConfig({
+ define: {'import.meta.env.NEWS': JSON.stringify(newsVersion)},
  build: {
   minify: 'terser',
   terserOptions: {ecma: 2022, module: true, compress: {passes: 3}},

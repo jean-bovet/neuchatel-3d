@@ -460,6 +460,7 @@ The lake is one mirror surface just above 429 m, which is height zero in the sce
 - A name only, 30 characters at most, so it stays on one line on a phone: "Chaumont funicular", not a sentence. The view does the explaining.
 - List what a visitor can see: places, roads, trees, trains, boats, new views. Leave out performance, memory and internal work.
 - `view` is the id of the view that shows it best. The whole line opens it, so every entry needs one.
+- `"highlight":true`, last on the line, marks a new feature or a view worth announcing. A visitor who comes back is shown the highlights added since their last visit, four at most, and a count of the other improvements. The browser stores the length of the list as the version seen (`city-welcome`). Only a new highlight opens the note, so flag few entries: not a single house front.
 - Official place names stay as they are. German uses Swiss spelling, as in the viewer.
 - `tests/unit/whats-new.test.mjs`, part of `npm test`, checks the order, the four languages and the view ids. `check-languages` opens the page at 320 px.
 - Report growth under [the integration rule](#when-a-limit-must-move). A fixed limit also catches unexpected growth in the list.
