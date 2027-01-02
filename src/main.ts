@@ -21,6 +21,7 @@ import {Sky} from 'three/addons/objects/Sky.js';
 import {photographicSky} from './rendering/atmosphere';
 import {createWater} from './rendering/water';
 import {lakeShape} from './places/breakwater';
+import {shortGrass} from './ground/grass';
 import {createTerrain, createRoads} from './ground/terrain';
 import {keepArray, releaseArraysAfterUpload} from './rendering/releaseCopies';
 import {graphicsLost} from './app/switches';
@@ -161,6 +162,7 @@ const pipeline = createRenderPipeline(renderer, scene, camera, {
   snow,
   ...(fallingLeaves ? [fallingLeaves] : []),
   ...(layers.distant ? [layers.distant] : []),
+  ...(layers.terrain?.children.filter(c => c.userData.excludeFromAO) ?? []),
   ...(layers.vegetation ? layers.vegetation.children.filter(c => c.userData.excludeFromAO) : [])
  ]
 });
@@ -260,7 +262,12 @@ async function init() {
   const regionalTerrain = createDistantTerrain(geography, ground);
   ground.add(geography.hill!, hill.terrain.geometry.attributes.position.array, true);
   const {group: landscape, districts, detail} = createTerrain(geography, ground, plants, wake);
-  updateCourts = detail.update;
+  const grass = shortGrass(ground, phone, (x, z) => hill.lawn(x, z) ?? detail.lawn(x, z));
+  reflection.paving.push(grass.mesh.material);
+  updateCourts = (eye, travelling) => {
+   detail.update(eye, travelling);
+   grass.update(eye, travelling, detail.cover.version, camera);
+  };
   layers.terrain = landscape;
   landscape.add(hill.terrain);
   const vinePaths = vineyardPaths(geography, plants.vineyards, ground);
@@ -303,6 +310,9 @@ async function init() {
   camera.lookAt(controls.target);
   const early = scene.environment && !renderer.getContext().isContextLost();
   if (early) pipeline.prewarm(phone ? [inView([landscape])] : Object.values(layers));
+  // Compile close grass only when a patch is actually in view.
+  seasonalSurface(grass.mesh, true);
+  landscape.add(grass.mesh);
   await stage('Preparing buildings and landmarks', 'buildings');
   const buildings = loadBuildings(district, geography, measured, ground);
   layers.buildings = buildings.group;

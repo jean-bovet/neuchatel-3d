@@ -108,30 +108,20 @@ export function rebuild(
       indices.push(a, b, b + 4, a, b + 4, a + 4);
      }
     }
-   } else
+   } else if (c === 3)
     for (let j = 0; j < (phone ? 6 : 14); j++) {
      const u = x + 0.1 + 0.8 * rand(),
       v = z + 0.1 + 0.8 * rand(),
       t = 0.6 + rand() * 0.6;
-     const grass = c === 2,
-      h = grass ? 0.05 + 0.095 * rand() : 0.014 + 0.018 * rand();
-     const r = (grass ? 0.14 : 0.39) * t,
-      g = (grass ? 0.245 : 0.33) * t,
-      b = (grass ? 0.042 : 0.24) * t;
+     const h = 0.014 + 0.018 * rand(),
+      r = 0.39 * t,
+      g = 0.33 * t,
+      b = 0.24 * t;
      const n = positions.length / 3;
-     // Pale seed heads along uncut margins and low, uneven gravel crowns.
-     const seedHead = grass && edge && j % 4 === 0;
-     const sx = grass ? 0.013 : edge && !j ? 0.102 : 0.025 + 0.047 * rand(),
-      sz = grass ? 0.012 : 0.022 + 0.029 * rand();
+     const sx = edge && !j ? 0.102 : 0.025 + 0.047 * rand(),
+      sz = 0.012 + 0.022 * rand();
      const angle = rand() * Math.PI;
-     point(
-      u + sx * (rand() - 0.5),
-      v + sz * (rand() - 0.5),
-      seedHead ? h * 1.33 : h,
-      seedHead ? 0.53 : r,
-      seedHead ? 0.44 : g,
-      seedHead ? 0.16 : b
-     );
+     point(u + sx * (rand() - 0.5), v + sz * (rand() - 0.5), h, r, g, b);
      for (let k = 0; k < 4; k++) {
       const a = (k * Math.PI) / 2 + angle;
       point(u + sx * Math.cos(a), v + sz * Math.sin(a), -0.008, r * 0.52, g * 0.52, b * 0.52);

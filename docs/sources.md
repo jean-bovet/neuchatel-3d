@@ -3639,7 +3639,21 @@ provides visual context only.
 
 Follow `#puryest`, `#seyonbas`, `#hallesouest` and `#ruechateau` from Place Pury to Rue du Château. The uphill paving follows OpenStreetMap way 26480453. Doorways follow the local slope along swissBUILDINGS3D walls. Decorative finishes, signs and shop trades are illustrative.
 
+## Seasonal grass
+
+The viewer uses the existing park, courtyard and hill paving masks and the
+Hochberg lawn surface to place small clumps of grass near the camera. The
+half-metre patches follow the local ground slope. Individual blades, their
+height and seasonal colours are illustrative. The shared turf shader adds
+finer blades on grass surfaces, including those identified by aerial colour.
+Blade detail fades out by 100 m. Distant views keep the ground colour.
+No additional geographic data or imagery is used.
+
 ## Collégiale, Château and Hochberg model details
+
+The south garden Swiss flag is an interpretation of a supplied visual reference.
+The single mast, wall fitting, tilt and wind-driven folds are illustrative.
+The cross and cloth are drawn procedurally.
 
 Noam Bovet built a Blender model of the Collégiale, the Château and the
 Hochberg terraces from the contributors' own photographs, taken on site.

@@ -7,7 +7,14 @@ import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 import {donjonGrade} from '../roads/donjonPass';
 import type {District} from './district';
 import {collegialeClear} from '../roads/collegialePass';
-import {gradeHochberg, hochbergTerraces, loadHochbergTerraces, onHochberg} from './hochbergTerraces';
+import {
+ gradeHochberg,
+ hochbergTerraces,
+ loadHochbergTerraces,
+ onHochberg,
+ terraceHeight,
+ terraceLawn
+} from './hochbergTerraces';
 
 type Path = number[][];
 interface Flight {
@@ -259,5 +266,24 @@ export function prepareHill(
  group.name = 'Castle hill';
  group.add(roads, construction(data), hochbergTerraces());
  group.userData = {steps: data.flights.reduce((sum, f) => sum + f.count, 0), walls: data.walls.length};
- return {terrain, group, setLayers, ids: new Set(data.replaced)};
+ // Retain only one classification per half-metre patch after the paving upload.
+ const {width, height, data: ids} = map.image;
+ const stride = data.width * 2;
+ const lawns = new Uint8Array(stride * data.depth * 2);
+ for (let j = 0; j < lawns.length; j++) {
+  const row = Math.floor(j / stride);
+  const id =
+   ids![
+    Math.floor((1 - (row + 0.5) / (data.depth * 2)) * height) * width +
+     Math.floor((((j % stride) + 0.5) * width) / stride)
+   ];
+  lawns[j] = Number(id >= 10 && id < 24);
+ }
+ function lawn(x: number, z: number) {
+  if (x < data.minX || x >= data.minX + data.width || z < data.minZ || z >= data.minZ + data.depth) return;
+  const y = terraceHeight(x, z);
+  if (y !== undefined) return terraceLawn(x, z, y);
+  return !!lawns[Math.floor((z - data.minZ) * 2) * stride + Math.floor((x - data.minX) * 2)];
+ }
+ return {terrain, group, setLayers, lawn, ids: new Set(data.replaced)};
 }

@@ -27,6 +27,26 @@ export async function loadHochbergTerraces() {
  }
 }
 const world = (x: number, y: number, z: number) => [x + ox, z + datum, oz - y] as const;
+// Only upward lawn triangles, excluding the vertical skirt and buried base.
+export function terraceLawn(x: number, z: number, y: number) {
+ const lawn = source?.groups.lawn;
+ if (!lawn) return false;
+ const {p, i} = lawn;
+ const u = x - ox,
+  v = oz - z;
+ for (let k = 0; k < i.length; k += 3) {
+  const a = 3 * i[k],
+   b = 3 * i[k + 1],
+   c = 3 * i[k + 2];
+  if (p[a + 2] !== p[b + 2] || p[b + 2] !== p[c + 2] || Math.abs(p[a + 2] + datum - y) > 0.01) continue;
+  const side = (a: number, b: number) => (p[b] - p[a]) * (v - p[a + 1]) - (p[b + 1] - p[a + 1]) * (u - p[a]);
+  const ab = side(a, b),
+   bc = side(b, c),
+   ca = side(c, a);
+  if (Math.min(ab, bc, ca) >= 0 || Math.max(ab, bc, ca) <= 0) return true;
+ }
+ return false;
+}
 // Limit replacement to the original source outlines, not the nearby street.
 export function onHochberg(x: number, z: number) {
  return terraceHeight(x, z) !== undefined;

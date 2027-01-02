@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test, {after} from 'node:test';
-import {BoxGeometry, Group, Mesh, MeshStandardMaterial} from 'three';
+import {BoxGeometry, Group, Mesh, MeshStandardMaterial, PerspectiveCamera} from 'three';
 import {createServer} from 'vite';
 
 const server = await createServer({
@@ -169,4 +169,57 @@ test('borders are instances of a few shared shapes, not copies', () => {
  assert.equal(count('Court border leaves'), count('Court border pollen'));
  assert.ok(count('Court border mounds') - count('Court border leaves') < 40);
  assert.ok(merged < 100000, 'merged fittings stay small: ' + merged);
+});
+
+test('short grass follows mapped slopes and stays local in all seasons', async () => {
+ const {shortGrass} = await server.ssrLoadModule('/src/ground/grass.ts');
+ const terrain = {height: (x, z) => 5 + x * 0.1 + z * 0.2};
+ const eye = {x: 0, y: 6, z: 0};
+ const grass = shortGrass(terrain, false, x => x > 0);
+ const {mesh, update} = grass;
+ setSeason(undefined, '2026-06-21');
+ update(eye, false, 1);
+ assert.ok(mesh.visible && mesh.count > 0 && mesh.count <= mesh.instanceMatrix.count);
+ const a = mesh.instanceMatrix.array;
+ for (let i = 0; i < mesh.count * 16; i += 16) {
+  const x = a[i + 12],
+   z = a[i + 14];
+  assert.ok(x > 0 && Math.hypot(x, z) < 10);
+  assert.ok(Math.abs(a[i + 13] - terrain.height(x, z)) < 1e-5);
+  assert.ok(Math.abs(a[i + 1] - 0.1 * a[i] - 0.2 * a[i + 2]) < 1e-5);
+ }
+ const shape = mesh.geometry.attributes.position;
+ const tips = new Set();
+ for (let i = 0; i < shape.count; i++) {
+  assert.ok(shape.getY(i) < 0.14);
+  if (shape.getY(i) > 0.06) tips.add(mesh.geometry.attributes.tuft.getX(i));
+ }
+ assert.ok(tips.size >= 25, 'at least 100 groups per square metre');
+ const version = mesh.instanceMatrix.version;
+ update({...eye, x: 0.1}, false, 1);
+ assert.equal(mesh.instanceMatrix.version, version);
+ update({...eye, y: 105}, false, 1);
+ assert.equal(mesh.visible, false);
+ update(eye, true, 1);
+ assert.equal(mesh.visible, false);
+ setSeason(undefined, '2026-01-15');
+ update(eye, false, 1);
+ assert.equal(mesh.visible, false);
+ setSeason(undefined, '2026-04-20');
+ update(eye, false, 2);
+ assert.ok(mesh.visible && mesh.instanceMatrix.version > version);
+ const mobile = shortGrass(terrain, true, x => x > 0);
+ mobile.update(eye, false, 1);
+ assert.ok(mobile.mesh.count > 0 && mobile.mesh.count < mesh.count);
+ assert.ok(mobile.mesh.geometry.attributes.position.count < shape.count);
+ const camera = new PerspectiveCamera(50, 1, 0.2, 1000);
+ camera.position.set(0, 6, 0);
+ const all = mesh.count;
+ camera.lookAt(5, 5, 0);
+ update(eye, false, 2, camera);
+ assert.ok(mesh.visible && mesh.count < all);
+ camera.lookAt(-5, 6, 0);
+ update(eye, false, 2, camera);
+ assert.equal(mesh.visible, false, 'no terrain behind the camera is submitted');
+ setSeason(undefined, '2026-06-21');
 });

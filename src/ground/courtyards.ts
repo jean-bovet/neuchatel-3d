@@ -8,6 +8,14 @@ import {paintShore, shoreFinish} from './shore';
 
 // The terrain itself fills narrow seams and is the distant level of detail.
 // The mask stores surface type, never photographed shadows or parked cars.
+const centres = [
+ [-2040, 940],
+ [-1630, 90],
+ [1940, -1220],
+ [2790, -2030],
+ [-940, -1110],
+ [-870, 250]
+];
 export const courtFinish = `
  vec2 cell=metres+vec2(300.,400.);
  if(courtReady&&all(greaterThanEqual(cell,vec2(0.)))&&all(lessThan(cell,vec2(1200.,600.)))){
@@ -25,13 +33,13 @@ export const courtFinish = `
   vec3 flags=vec3(.325,.294,.242)*(1.+(.14*grain(floor(slab))-.27*joint)*(1.-smoothstep(.04,.29,pixel)));
   surfaces.g=smoothstep(.55,.95,surfaces.g);
   vec3 mineral=looseGround(mix(flags,mix(vec3(.395,.343,.262),vec3(.56,.428,.258),1.-smoothstep(30.,41.,distance(metres,vec2(222.,63.)))),surfaces.g),metres,pixel,surfaces.g);
-  vec3 grass=vec3(.119,.193,.052);
-  vec3 lawn=mix(turf(grass,metres,pixel,1.),grass,farGround);
+  vec3 grass=vec3(.10,.185,.049);
   float garden=mix(max(park,wood),smoothstep(.42,.58,surfaces.r),coverage);
+  vec3 lawn=grass;
+  if(garden*paved>0.)lawn=mix(turf(grass,metres,pixel,1.),grass,smoothstep(.22,.55,pixel)*.55);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,garden)*(1.+tone),paved);
  }else if(districtReady&&courtHeight>.15){
-  const vec2 centres[6]=vec2[6](vec2(-2040,940),vec2(-1630,90),vec2(1940,-1220),
-    vec2(2790,-2030),vec2(-940,-1110),vec2(-870,250));
+  const vec2 centres[6]=vec2[6](${centres.map(([x, z]) => 'vec2(' + x + ',' + z + ')').join(',')});
   for(int i=0;i<6;i++){
    vec2 p=metres-centres[i],edge=vec2(200.,140.)-abs(p);
    if(min(edge.x,edge.y)<=0.)continue;
@@ -49,7 +57,8 @@ export const courtFinish = `
    float coverage=smoothstep(.06,.65,surface.y);
    float garden=max(smoothstep(.25,.75,surface.x),mapped*(1.-coverage));
    vec3 lawn=mix(vec3(.107,.166,.058),vec3(.071,.115,.045),wood);
-   vec3 grass=mix(turf(lawn,metres,pixel,1.),lawn,farGround*.8);
+   vec3 grass=lawn;
+   if(garden>0.)grass=mix(turf(lawn,metres,pixel,1.),lawn,smoothstep(.22,.55,pixel)*.8);
    vec3 paving=looseGround(vec3(.24,.234,.219),metres,pixel,0.);
    vec3 finish=mix(paving,grass,garden)*(1.+.24*clumps(metres*.072));
    float weight=smoothstep(.15,1.,courtHeight)*max(coverage,farGround)*(1.-bank);
@@ -234,5 +243,22 @@ export function courtyardDetail(
     : 0;
   return ground.height(x, z) + (c === 1 ? 0.027 : c === 3 ? 0.032 : 0);
  }
- return {ready, mesh, update, support};
+ function lawn(x: number, z: number) {
+  const {width: stride, data} = cover.image;
+  if (!data || x < -3000 || x >= 3000 || z < -2500 || z >= 1520) return false;
+  if (x >= -300 && x < 900 && z >= -400 && z < 200) {
+   const id = (Math.floor(z) + 400) * width + Math.floor(x) + 300;
+   if (cells?.[id]) return cells[id] === 2 && field[id * 2] > 150;
+  }
+  for (let i = 0; i < centres.length; i++) {
+   const a = Math.floor(x - centres[i][0] + 200),
+    b = Math.floor(z - centres[i][1] + 140);
+   if (a < 0 || a >= 400 || b < 0 || b >= 280) continue;
+   const bits = data[2 * ((1200 + (b >> 1)) * stride + i * 200 + (a >> 1)) + 1];
+   const code = (bits >> (2 * (a & 1) + 4 * (b & 1))) & 3;
+   if (code) return !!(code & 1);
+  }
+  return data[2 * (Math.floor((z + 2500) / 3) * stride + Math.floor((x + 3000) / 3))] > 235;
+ }
+ return {ready, mesh, update, support, lawn, cover};
 }
