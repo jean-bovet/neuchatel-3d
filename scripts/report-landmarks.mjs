@@ -84,7 +84,11 @@ function measureFrame() {
   const {part, id} = bucket(object);
   const rows = [entry(parts, part), ...(id ? [entry(places, id)] : [])];
   let bytes = 0;
-  for (const attribute of [...Object.values(geometry.attributes), geometry.index]) {
+  for (const attribute of [
+   ...Object.values(geometry.attributes),
+   geometry.index,
+   ...(object.userData.indexLists?.values() ?? [])
+  ]) {
    const buffer = attribute?.data ?? attribute;
    if (!buffer || seen.has(buffer)) continue;
    seen.add(buffer);

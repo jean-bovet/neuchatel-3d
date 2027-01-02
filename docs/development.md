@@ -1,6 +1,6 @@
 # Development notes
 
-Follow [the shared workflow](contributing.md#the-path-of-a-change) and use [combined verification](contributing.md#combined-verification) before landing. For parallel work, see [Coordinating agent sessions](orchestration.md).
+Follow [the shared workflow](adding-to-the-city.md#the-path-of-a-change) and use [combined verification](adding-to-the-city.md#combined-verification) before landing. For parallel work, see [Coordinating agent sessions](orchestration.md).
 
 ## Run locally
 

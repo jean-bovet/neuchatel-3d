@@ -11,7 +11,7 @@ Draw a front by hand only when it is unusual: an arcade, a tower, a balcony that
 3. Give each wall its `left` and `right` end **as you face it from outside**, in local metres east and south, from the survey's wall corners.
 4. Measure along the wall from its left end. Heights are metres above the model lake. Take the foot and the eaves from the survey, and read the rest off a photograph by proportion.
 5. Run `node --experimental-strip-types --test tests/unit/front-sheets.test.mjs`. It checks every sheet and says what is wrong in words: openings with their frames and shutters stay on their wall and never overlap, bands miss the windows, walls stand on the surveyed walls and face out, and the front stays light enough to show from afar. It cannot tell whether the front looks like the building.
-6. A plain house needs no view: give the sheet `target: [x, y, z]`, the middle of its front in local metres. It then has no `#id` link and no entry in the menu. For a house people will look for, leave `target` out and add a view and its names as for any [landmark](contributing.md#landmarks). Both need the source note. Compare the result with the photograph from the same spot.
+6. A plain house needs no view: give the sheet `target: [x, y, z]`, the middle of its front in local metres. It then has no `#id` link and no entry in the menu. For a house people will look for, leave `target` out and add a view and its names as for any [landmark](adding-to-the-city.md#landmarks). Both need the source note. Compare the result with the photograph from the same spot.
 
 ## The entries of a wall
 

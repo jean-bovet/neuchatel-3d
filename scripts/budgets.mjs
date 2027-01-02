@@ -134,7 +134,7 @@ export function gateLandmarks(triangles, old = {}, recording = update, problems 
    found.join('\n') +
     '\n Grew the most since the limit was recorded: ' +
     (grownLandmarks(counts, old.counts) || 'no landmark') +
-    '.\n Put small parts inside k.fine(...), see docs/contributing.md. Every landmark: node scripts/check-budgets.mjs --landmarks'
+    '.\n Put small parts inside k.fine(...), see docs/adding-to-the-city.md. Every landmark: node scripts/check-budgets.mjs --landmarks'
   );
  return JSON.stringify(limits) === JSON.stringify(old.limits) ? old : {limits, counts};
 }
