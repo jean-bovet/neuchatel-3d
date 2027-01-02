@@ -104,7 +104,7 @@ export function shareView(snapshot: () => Snapshot, street: () => string | undef
   toggle.title = toggle.classList.toggle('close', !settingsPanel.classList.contains('hidden')) ? t('Close') : more;
   toggle.setAttribute('aria-label', toggle.title);
  }).observe(settingsPanel, {attributeFilter: ['class']});
- for (const id of ['#capture', '#feedback', '#settings'])
+ for (const id of ['#capture', '#open-sources', '#open-buildings', '#feedback', '#settings'])
   document.querySelector(id)!.addEventListener('click', () => show(false));
  document.addEventListener('pointerdown', e => {
   if (!menu.hidden && !(e.target as Element).closest('#more,#more-menu')) show(false);

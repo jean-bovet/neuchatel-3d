@@ -8,21 +8,32 @@ function display(label: string) {
  canvas.width = 512;
  canvas.height = 80;
  const ctx = canvas.getContext('2d')!;
- ctx.fillStyle = '#111819';
- ctx.fillRect(0, 0, 512, 80);
- ctx.fillStyle = '#ffbe42';
- ctx.textAlign = 'center';
- ctx.font = 'bold 64px sans-serif';
- ctx.fillText(label, 256, 62, 495);
- ctx.fillStyle = '#272526';
- for (let i = 0; i < 80; i += 5) ctx.fillRect(0, i, 512, 1);
  const map = new T.CanvasTexture(canvas);
+ let current = '';
+ function setLabel(text: string) {
+  if (text === current) return;
+  current = text;
+  ctx.fillStyle = '#111819';
+  ctx.fillRect(0, 0, 512, 80);
+  ctx.fillStyle = '#ffbe42';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 64px sans-serif';
+  const split = text.indexOf(' ');
+  if (/^\d+ /.test(text)) {
+   ctx.fillText(text.slice(0, split), 53, 62, 95);
+   ctx.fillText(text.slice(split + 1), 308, 62, 391);
+  } else ctx.fillText(text, 256, 62, 495);
+  ctx.fillStyle = '#272526';
+  for (let i = 0; i < 80; i += 5) ctx.fillRect(0, i, 512, 1);
+  map.needsUpdate = true;
+ }
+ setLabel(label);
  map.colorSpace = T.SRGBColorSpace;
  map.anisotropy = 4;
  const front = new T.PlaneGeometry(2.12, 0.33);
  const side = front.clone().scale(0.65, 0.65, 0.65).translate(2.99, 2.6, 1.243);
  front.rotateY(Math.PI / 2).translate(5.522, 2.69, 0);
- return new T.Mesh(mergeGeometries([front, side]), new T.MeshBasicMaterial({map}));
+ return {mesh: new T.Mesh(mergeGeometries([front, side]), new T.MeshBasicMaterial({map})), setLabel};
 }
 
 // Local +x forward, with the kerb on the right. The axles span six metres.
@@ -115,7 +126,8 @@ export function cityBus(g: Geography, night: {value: number}, label: string, sto
    });
   }
  const body = k.build('Bus', night);
- body.add(display(label));
+ const sign = display(label);
+ body.add(sign.mesh);
  const doors = stops ? panel.build('Doors', night) : undefined;
  if (doors) body.add(doors);
  const buffers = doors?.children.map(child => {
@@ -152,6 +164,7 @@ export function cityBus(g: Geography, night: {value: number}, label: string, sto
  body.traverse(o => (o.castShadow = false));
  return {
   body,
+  setLabel: sign.setLabel,
   open(f: number) {
    if (!buffers || f === opened) return;
    opened = f;

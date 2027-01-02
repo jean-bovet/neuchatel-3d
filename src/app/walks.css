@@ -20,4 +20,5 @@
 /* Keep the clock and map tools above the card, and the sunlight slider below it. */
 @media(max-width:610px) and (min-height:460px){
  #walks.open{inset:auto 12px calc(180px + env(safe-area-inset-bottom));margin:auto;width:auto;max-width:348px;max-height:calc(100dvh - 360px - env(safe-area-inset-bottom))}
+ #app:has(#sun-toggle[aria-expanded=true]) #walks.open{bottom:calc(206px + env(safe-area-inset-bottom))}
 }

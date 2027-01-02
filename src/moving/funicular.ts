@@ -20,6 +20,8 @@ export function clearFunicular(survey: number[][] = []) {
 }
 
 const concrete = 0x969589;
+// Underside of the first viaduct's beam, in metres under the rail head.
+export const firstDeck = 0.55;
 // Draw a section along the track: a run of points to its right and above the
 // rail head, clockwise as seen from below. Few triangles for a long line.
 function sweep(k: Kit, from: number, to: number, section: number[][], color: number) {
@@ -58,18 +60,32 @@ function formation(k: Kit) {
  // The laser survey shows the track on the right edge of a deck 2.9 m wide,
  // and the aerial image a pale grating beside it. The depth and the piers
  // are approximate: no photograph of them was found.
+ // The Mater-Haut trail passes under the first viaduct, where the survey
+ // leaves 2.8 m from the gravel to the rail head. Its beam is therefore
+ // drawn 0.55 m deep under the rail head, and its walkway as a thin tray:
+ // both depths are estimates, chosen to leave standing room over the trail.
  for (const [from, to] of bridges) {
   sweep(
    k,
    from,
    to,
-   [
-    [-0.85, -0.26],
-    [0.85, -0.26],
-    [0.85, -0.95],
-    [-2.1, -0.95],
-    [-2.1, -0.2]
-   ],
+   from === bridges[0][0]
+    ? [
+       [-0.85, -0.26],
+       [0.85, -0.26],
+       [0.85, -firstDeck],
+       [-0.85, -firstDeck],
+       [-0.85, -0.3],
+       [-2.1, -0.3],
+       [-2.1, -0.2]
+      ]
+    : [
+       [-0.85, -0.26],
+       [0.85, -0.26],
+       [0.85, -0.95],
+       [-2.1, -0.95],
+       [-2.1, -0.2]
+      ],
    concrete
   );
   sweep(
@@ -102,7 +118,7 @@ function formation(k: Kit) {
  }
  for (const [d, ground] of piers) {
   const {x, y, z, yaw} = place(d),
-   top = y - 0.6,
+   top = y - (d < bridges[0][1] ? firstDeck : 0.6),
    foot = ground - 2.5;
   k.at([x, 0, z], yaw, () => k.box([-0.62, (top + foot) / 2, 0], [2.2, top - foot, 1.1], concrete));
  }

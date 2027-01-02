@@ -228,9 +228,27 @@ try {
   await page.waitForTimeout(200);
   await settle();
   const download = page.waitForEvent('download');
-  await page.locator('#capture').dispatchEvent('click');
+  // Observe actual canvas text, including rows wrapped on portrait exports.
+  const rows = await page.evaluate(() => {
+   const draw = CanvasRenderingContext2D.prototype.fillText;
+   const lines = [];
+   CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...args) {
+    lines.push({text, x, y, end: x + this.measureText(text).width, width: this.canvas.width});
+    return draw.call(this, text, x, y, ...args);
+   };
+   try {
+    document.querySelector('#capture').click();
+    return lines;
+   } finally {
+    CanvasRenderingContext2D.prototype.fillText = draw;
+   }
+  });
   const file = `test-results/export-${device}.png`;
   await (await download).saveAs(file);
+  const credits = rows.map(row => row.text).join(' ');
+  assert.ok(credits.includes('Bus timetable processed by Neuchâtel 3D · https://opentransportdata.swiss'));
+  assert.ok(credits.includes('https://www.openstreetmap.org/copyright'));
+  assert.ok(rows.every(row => row.x >= 0 && row.end <= row.width && row.y > 0));
   const spread = await page.evaluate(
    async data => {
     const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
