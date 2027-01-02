@@ -8,15 +8,16 @@ const eaves = {y: 17.55, out: 0.35};
 const foot: [number, number] = [5.5, 6.55];
 const bands = [10.5, 14.45];
 const wood = 0x6b4a30;
+const corner = {wall: [5.5, 17.44] as [number, number], foot, bands, eaves: {y: 17.3, out: 0.35}};
 
 export const sheet: Sheet = {
  survey: '0492DECE',
  target: [4, 11.5, -98],
- colours: {wall: 0xc79b4e, stone: 0xb89048, shutter: 0xd9cdae, roof: 0x4b3a33, frame: wood, foot: 0xb3ac9c},
+ colours: {wall: 0xcfa968, stone: 0xc09c5c, shutter: 0xd9cdae, roof: 0x4b3a33, frame: wood, foot: 0xb3ac9c},
  walls: [
   {
-   left: [-0.42, -95.06],
-   right: [5.73, -94.91],
+   left: [-0.422, -95.059],
+   right: [4.236, -95.15],
    wall: [5.5, 17.7],
    foot,
    bands,
@@ -30,9 +31,12 @@ export const sheet: Sheet = {
    shops: [{at: 2.96, w: 3.1, from: 6.85, to: 7.9, frame: wood}],
    pipes: [0.08]
   },
-  {left: [5.73, -94.91], right: [5.11, -96.2], wall: [5.5, 17.7], foot, bands, eaves},
+  {...corner, left: [4.236, -95.15], right: [4.297, -94.882]},
+  {...corner, left: [4.297, -94.882], right: [5.729, -94.914]},
+  {...corner, left: [5.729, -94.914], right: [5.543, -96.263]},
+  {...corner, left: [5.543, -96.263], right: [5.109, -96.201]},
   {
-   left: [5.11, -96.2],
+   left: [5.109, -96.201],
    right: [3.68, -108.57],
    wall: [5.5, 17.7],
    foot,
@@ -46,7 +50,7 @@ export const sheet: Sheet = {
    shops: [
     {at: 1.32, w: 2.4, from: 6.7, to: 7.9, frame: wood},
     {at: 5.6, w: 2.5, from: 6.55, to: 7.9, frame: wood},
-    {at: 9.95, w: 1.6, from: 6.15, to: 8.15}
+    {at: 9.95, w: 1.6, from: 6.55, to: 8.15}
    ],
    pipes: [12.35]
   }
@@ -54,11 +58,12 @@ export const sheet: Sheet = {
  extra(k, wall, near) {
   const {shops = [], bays = [], rows = []} = sheet.walls[wall];
   // The height of each arched head above its spring, by wall and shop.
-  for (const [i, rise] of [[0.95], [], [0.7, 0.75]][wall].entries()) arched(k, shops[i], rise);
+  if (wall === 2 || wall === 3) buttress(k, wall);
+  if (!shops.length) return;
+  for (const [i, rise] of (wall === 0 ? [0.95] : [0.7, 0.75]).entries()) arched(k, shops[i], rise);
   // The stone mullion of each cross window.
   for (const x of bays) for (const {y, h} of rows) flat(k, [x, y, 0.27], 0.16, h, sheet.colours.stone);
-  buttress(k, wall);
-  if (wall !== 2) return;
+  if (wall === 0) return;
   // Three narrow stair windows.
   for (const [from, to] of [
    [10.65, 11.75],
@@ -72,7 +77,7 @@ export const sheet: Sheet = {
   // A wrought-iron hanging sign, without lettering.
   near(d => {
    d.box([0.4, 9.08, 0.4], [0.05, 0.05, 0.8], iron);
-   d.box([0.4, 8.75, 0.55], [0.04, 0.5, 0.42], iron);
+   d.box([0.4, 8.81, 0.55], [0.04, 0.5, 0.42], iron);
   });
  }
 };
@@ -89,12 +94,11 @@ function arched(k: Kit, {at, w, from, to}: {at: number; w: number; from: number;
  k.add(halfDisc, [at, to, 0.272], glass, 'glass', [w - 0.16, 2 * rise - 0.16, 1]);
 }
 
-// The corner buttress of pale limestone: battered up to 9.2, then flush quoins
-// to the lower band. The two factors mitre its faces round the chamfer.
+// Pale limestone slopes back to the wall at 9.2 m.
 const pale = [0xbdb6a6, 0xaea797];
-const courses = [5.5, 6.1, 6.9, 7.65, 8.4, 9.2, 10.42];
-const out = (y: number) => 0.05 + 0.75 * Math.min(1, Math.max(0, (9.2 - y) / 3.1));
-const mitre = [1.632, -0.168];
+const courses = [5.5, 6.55, 6.9, 7.65, 8.4, 9.2, 10.42];
+const out = (y: number) => 0.05 + 0.35 * Math.min(1, Math.max(0, (9.2 - y) / 2.65));
+const mitre = 1.12179; // Tangent of half the turn.
 
 function quad(k: Kit, corners: P[], colour: number) {
  const g = new BufferGeometry();
@@ -114,9 +118,11 @@ function buttress(k: Kit, wall: number) {
   sheet.walls[wall].right[0] - sheet.walls[wall].left[0],
   sheet.walls[wall].right[1] - sheet.walls[wall].left[1]
  );
- // It starts 4.4 m along the south wall and ends 0.7 m along the east wall.
- const start = (z: number) => (wall === 0 ? 4.4 : -mitre[wall - 1] * z),
-  end = (z: number) => (wall === 2 ? 0.7 : length + mitre[wall] * z);
+ // Follow the two short returns, leaving the east shop clear.
+ const south = wall === 2,
+  back = south ? -0.269 : -0.438,
+  start = (z: number) => (south ? 0.20423 * z - 0.05 : -mitre * z),
+  end = (z: number) => length + (south ? mitre * z : 0.00488 * z + 0.05);
  for (let i = 1; i < courses.length; i++) {
   const low = courses[i - 1],
    high = courses[i],
@@ -133,16 +139,14 @@ function buttress(k: Kit, wall: number) {
    ],
    colour
   );
-  // The two free sides, back to the wall.
-  if (low >= 9.2 || wall === 1) continue;
-  const side = wall === 0 ? start : end,
+  const side = south ? start : end,
    face: P[] = [
-    [side(0), low, 0],
+    [side(back), low, back],
     [side(a), low, a],
     [side(b), high, b],
-    [side(0), high, 0]
+    [side(back), high, back]
    ];
-  quad(k, wall === 0 ? face : face.reverse(), colour);
+  quad(k, south ? face : face.reverse(), colour);
  }
 }
 

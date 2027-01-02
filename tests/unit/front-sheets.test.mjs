@@ -28,7 +28,7 @@ function survey(building, part) {
   {firstVertex, vertexCount} = building.meshes[part],
   triangles = [];
  for (let i = firstVertex; i < firstVertex + vertexCount; i += 3)
-  triangles.push([i, i + 1, i + 2].map(j => [xyz[j * 3], xyz[j * 3 + 2]]));
+  triangles.push([i, i + 1, i + 2].map(j => [xyz[j * 3], xyz[j * 3 + 2], xyz[j * 3 + 1]]));
  return triangles;
 }
 function toSegment([x, z], [a, b], [c, d]) {
@@ -36,10 +36,13 @@ function toSegment([x, z], [a, b], [c, d]) {
   t = l ? Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / l)) : 0;
  return Math.hypot(x - a - t * (c - a), z - b - t * (d - b));
 }
-function covers([p, q, r], [x, z]) {
+function heightAt([p, q, r], [x, z]) {
  const side = ([a, b], [c, d]) => (c - a) * (z - b) - (d - b) * (x - a);
- const s = [side(p, q), side(q, r), side(r, p)];
- return s.every(v => v >= 0) || s.every(v => v <= 0);
+ const a = side(q, r),
+  b = side(r, p),
+  c = side(p, q);
+ if (Math.min(a, b, c) < 0 && Math.max(a, b, c) > 0) return -Infinity;
+ return a + b + c ? (a * p[2] + b * q[2] + c * r[2]) / (a + b + c) : -Infinity;
 }
 
 /** Everything wrong with the walls of a sheet, in words. */
@@ -125,7 +128,7 @@ function astray({walls}, building) {
   ]),
   roof = survey(building, 'roofs'),
   found = [];
- for (const [n, {left, right}] of walls.entries()) {
+ for (const [n, {left, right, dormers}] of walls.entries()) {
   const length = Math.hypot(right[0] - left[0], right[1] - left[1]),
    dx = (right[0] - left[0]) / length,
    dz = (right[1] - left[1]) / length;
@@ -135,8 +138,22 @@ function astray({walls}, building) {
    if (off > 0.35) found.push(`wall ${n} is ${off.toFixed(2)} m off the survey at ${Math.round(t * 100)} %`);
   }
   // Facing the wall with its left end on the left, the house is straight ahead.
-  const ahead = [(left[0] + right[0]) / 2 + dz * 1.5, (left[1] + right[1]) / 2 - dx * 1.5];
-  if (!roof.some(t => covers(t, ahead))) found.push(`wall ${n} faces into the house. Swap left and right`);
+  // A long probe can cross the whole width of a short return.
+  const step = Math.min(length, 1.5);
+  const ahead = [(left[0] + right[0]) / 2 + dz * step, (left[1] + right[1]) / 2 - dx * step];
+  if (!roof.some(t => Number.isFinite(heightAt(t, ahead))))
+   found.push(`wall ${n} faces into the house. Swap left and right`);
+  if (!dormers) continue;
+  const {list, out, y, h} = dormers;
+  for (const {at} of list) {
+   const face = [left[0] + dx * at - dz * out, left[1] + dz * at + dx * out];
+   const top = Math.max(...roof.map(t => heightAt(t, face)));
+   const label = `wall ${n} dormer at ${at}`;
+   if (!Number.isFinite(top)) found.push(`${label} misses the roof`);
+   else if (y - h / 2 > top + 0.15)
+    found.push(`${label} floats ${(y - h / 2 - top).toFixed(2)} m above the roof at ${top.toFixed(2)}`);
+   else if (y + h / 2 <= top) found.push(`${label} is buried under the roof at ${top.toFixed(2)}`);
+  }
  }
  return found;
 }
@@ -210,6 +227,10 @@ test('the checks notice the usual mistakes', () => {
  assert.match(wrong({corners: [{...wall.corners[0], step: 0}]}).join(), /step/);
  assert.match(wrong({shut: [[3, 0]]}).join(), /no window/);
  const {left, right} = wall;
+ const raised = {...wall, dormers: {...wall.dormers, y: building.bounds[4] + 2}};
+ assert.match(astray({walls: [raised]}, building).join(), /floats/);
+ const buried = {...wall, dormers: {...wall.dormers, y: building.bounds[1]}};
+ assert.match(astray({walls: [buried]}, building).join(), /buried/);
  assert.match(astray({walls: [{left: right, right: left}]}, building).join(), /Swap/);
  assert.match(astray({walls: [{left: [left[0] - 1, left[1]], right}]}, building).join(), /off the survey/);
 });

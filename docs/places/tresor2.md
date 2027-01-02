@@ -4,7 +4,7 @@ The yellow ashlar house on the corner of Rue de l'Ancien-Hôtel-de-Ville (issue 
 
 ## Survey
 
-[swissBUILDINGS3D](https://www.swisstopo.admin.ch/en/landscape-model-swissbuildings3d) 3.0 Beta, 2023, building `ID_0492DECE`, © swisstopo. The south wall runs about 6.15 m, the chamfer 1.43 m and the east wall 12.45 m. Wall ends and eaves come from the survey. No survey vertices move. The ground along the fronts lies about 6.0 to 6.3 m above the model lake. See the [data credits](../../LICENSES.md).
+[swissBUILDINGS3D](https://www.swisstopo.admin.ch/en/landscape-model-swissbuildings3d) 3.0 Beta, 2023, building `ID_0492DECE`, © swisstopo. The south wall runs 4.66 m and the east wall 12.45 m. Between them the survey gives four runs of 0.27, 1.43, 1.36 and 0.44 m. The buttress projects 0.40 m at ground level. The east door meets the pavement at 6.55 m above the model lake. See the [data credits](../../LICENSES.md).
 
 ## Reading the fronts
 

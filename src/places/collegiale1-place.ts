@@ -6,10 +6,10 @@ import {sheetPlace, type Sheet} from './shared/sheet';
 const eaves = {y: 43.75, out: 0.55};
 const upper = {y: 41.8, w: 1.1, h: 2.35, leaf: 0.55, bars: 4};
 const end = {...upper, w: 1.3, leaf: 0.5};
-const dormers = {y: 45.9, w: 1.4, h: 1.7, out: -0.7, depth: 1.6};
-const wall = 0xdfa986,
+const dormers = {y: 45.25, w: 1.4, h: 1.7, out: -0.7, depth: 1.6};
+const wall = 0xdcae78,
  stone = 0xcdbb94,
- shutter = 0x6d829c;
+ shutter = 0x7f8b98;
 
 export const sheet: Sheet = {
  survey: '3DFD7DA9',
@@ -73,7 +73,7 @@ export const sheet: Sheet = {
  extra(k, n, near) {
   const {left, right} = sheet.walls[n],
    length = Math.hypot(right[0] - left[0], right[1] - left[1]);
-  k.box([length / 2, eaves.y, 0.44], [length + 0.12, 0.22, 0.28], 0x3e2c25);
+  k.box([length / 2, eaves.y, 0.44], [length + 0.14, 0.22, 0.28], 0x3e2c25);
   if (n < 2) return;
 
   // One leaf on each side of the first bend. Only the outside edges have jambs.

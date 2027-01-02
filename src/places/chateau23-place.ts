@@ -30,7 +30,7 @@ export const sheet: Sheet = {
     {y: 35.95, w: 1, h: 2.05, leaf: 0.62, bars: 3},
     {y: 39.55, w: 1, h: 1.9, leaf: 0.62, bars: 3}
    ],
-   dormers: {y: 44.6, w: 1.6, h: 1.9, out: -0.6, depth: 1.8, list: [{at: 3}, {at: 18.3}]}
+   dormers: {y: 43.4, w: 1.6, h: 1.9, out: -0.6, depth: 1.8, list: [{at: 3}, {at: 18.3}]}
   }
  ],
  extra(k, _, near) {

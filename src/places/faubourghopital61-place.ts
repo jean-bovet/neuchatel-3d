@@ -28,7 +28,7 @@ export function opening(
  colour = 0x5b3527
 ) {
  const face = new PlaneGeometry();
- k.add(face, [x, y, 0.13], colours.stone, 'solid', [w, h, 1]);
+ k.box([x, y, 0.06], [w, h, 0.16], colours.stone);
  k.add(face, [x, centre, 0.155], colour, 'solid', [width, height, 1]);
 }
 
@@ -36,11 +36,9 @@ export function dormer(k: Kit, near: Parameters<NonNullable<Sheet['extra']>>[2],
  // Omit the back face inside the roof.
  const body = new BoxGeometry();
  body.setIndex(Array.from(body.index!.array.slice(0, 30)));
- k.add(body, [x, 15.05, -1.25], 0x4b3d37, 'solid', [1.25, 1.3, 1.9]);
- near(d => {
-  d.box([x, 15.75, -1.2], [1.4, 0.12, 2.1], 0x6f8578);
-  d.box([x, 15, -0.28], [0.55, 0.95, 0.04], 0x2c3136);
- });
+ k.add(body, [x, 14.85, -1.25], 0x4b3d37, 'solid', [1.25, 1.7, 1.9]);
+ k.box([x, 15.75, -1.2], [1.4, 0.12, 2.1], 0x6f8578);
+ near(d => d.box([x, 15, -0.28], [0.55, 0.95, 0.04], 0x2c3136));
 }
 
 const gable = {w: 0.94, h: 1.72, leaf: 0, bars: 3},
@@ -100,12 +98,11 @@ export const sheet: Sheet = {
    // The stack at the boundary is shared with 63.
    for (const x of [0.25, 2.75]) k.box([x, 18.6, -4], [0.9, 4, 0.8], 0xb7ab97);
   } else {
-   const face = new PlaneGeometry();
    const {bays, rows} = sheet.walls[wall];
    for (const x of bays!)
-    for (const s of [-1, 1]) k.add(face, [x + s * 0.77, rows![0].y, 0.275], weathered, 'solid', [0.5, 1.72, 1]);
+    for (const s of [-1, 1]) k.box([x + s * 0.74, rows![0].y, 0.14], [0.44, 1.72, 0.27], weathered);
    if (wall === 2) {
-    opening(k, 14.03, 7.74, 1.5, 2.2, 7.74, 1.24, 1.98, weathered);
+    opening(k, 13.81, 7.74, 1.5, 2.2, 7.74, 1.24, 1.98, weathered);
     // Painted triangles below the surveyed half-hip.
     for (const [base, tip] of [
      [2.2, 0],
