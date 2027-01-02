@@ -5,7 +5,7 @@ import {sampleHeight, type Geography} from '../data/geography';
 import {createNetwork, type NetworkData} from './network';
 import {scheduledBuses} from './transn';
 import {roadUsers} from './roadUsers';
-import {weekend} from './roadUsers/demand';
+import {type Clock, dayOf, restDay} from './roadUsers/demand';
 import {newVersion} from '../app/newVersion';
 
 export async function traffic(parent: THREE.Group, g: Geography, night: {value: number}) {
@@ -16,7 +16,7 @@ export async function traffic(parent: THREE.Group, g: Geography, night: {value: 
   lastDate = '',
   lastSeconds = 0;
  const previous = parent.position.clone();
- const clock = {seconds: 0, weekend: false};
+ const clock: Clock = {seconds: 0, weekend: false};
  scheduledBuses(parent, g, night, network, phone)
   .then(update => {
    buses = update;
@@ -38,7 +38,10 @@ export async function traffic(parent: THREE.Group, g: Geography, night: {value: 
    eye.y > sampleHeight(g, eye.x, eye.z, true) + 250
   )
    return;
-  if (date !== lastDate) clock.weekend = weekend(date);
+  if (date !== lastDate) {
+   clock.day = dayOf(date);
+   clock.weekend = restDay(clock.day);
+  }
   clock.seconds = seconds;
   lastDate = date;
   lastSeconds = seconds;

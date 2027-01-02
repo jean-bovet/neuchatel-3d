@@ -9,6 +9,8 @@ export interface Clock {
  // Swiss time, in seconds from midnight.
  seconds: number;
  weekend: boolean;
+ // The date as days since 1 January 1970, for what runs past midnight.
+ day?: number;
 }
 
 // One value per hour, from midnight.
@@ -44,8 +46,12 @@ export function demand(mode: Fleet, {seconds, weekend}: Clock) {
  return hours[from] * (1 - part) + hours[(from + 1) % 24] * part;
 }
 
-// Whether a date, as YYYY-MM-DD, is a Saturday or a Sunday.
-export function weekend(date: string) {
- const day = new Date(date + 'T00:00:00Z').getUTCDay();
- return day === 0 || day === 6;
+// A date, as YYYY-MM-DD, in days since 1 January 1970, a Thursday.
+export const dayOf = (date: string) => Math.round(Date.parse(date + 'T00:00:00Z') / 86400000);
+// Whether such a day is a Saturday or a Sunday.
+export function restDay(day: number) {
+ const weekday = (((day + 4) % 7) + 7) % 7;
+ return weekday === 0 || weekday === 6;
 }
+// Whether a date, as YYYY-MM-DD, is a Saturday or a Sunday.
+export const weekend = (date: string) => restDay(dayOf(date));

@@ -28,7 +28,9 @@ function batch(group: T.Group, name: string, parts: T.BufferGeometry[], count: n
  return mesh;
 }
 
-function distant(group: T.Group, count: number) {
+// Plain vehicles, drawn in batches: up to `count` of the neighbourhood, cars
+// or bicycles, and up to `more` cars beyond it.
+function distant(group: T.Group, count: number, more: number) {
  const box = (x: number, y: number, z: number, w: number, h: number, d: number) =>
   new T.BoxGeometry(w, h, d).translate(x, y, z);
  const body = batch(
@@ -45,7 +47,7 @@ function distant(group: T.Group, count: number) {
     [1.52, -1.46, 0.24, 0.63, 0.13]
    ])
   ],
-  count
+  count + more
  );
  const glass = batch(
   group,
@@ -63,7 +65,7 @@ function distant(group: T.Group, count: number) {
      .deleteAttribute('uv')
    )
   ],
-  count,
+  count + more,
   0x292f36
  );
  const jersey = batch(group, 'Cycling jerseys', [box(-0.04, 1.2, 0, 0.34, 0.53, 0.39).rotateZ(-0.04)], count);
@@ -79,7 +81,13 @@ function distant(group: T.Group, count: number) {
   count,
   0x363336
  );
- const contact = batch(group, 'Vehicle contact', [new T.CircleGeometry(1, 10).rotateX(-Math.PI / 2)], count, 0x292620);
+ const contact = batch(
+  group,
+  'Vehicle contact',
+  [new T.CircleGeometry(1, 10).rotateX(-Math.PI / 2)],
+  count + more,
+  0x292620
+ );
  Object.assign(contact.material, {transparent: true, opacity: 0.25, depthWrite: false});
  const meshes = [body, glass, jersey, bike, contact];
  const pose = new T.Object3D(),
@@ -111,8 +119,17 @@ function distant(group: T.Group, count: number) {
   end() {
    for (const mesh of meshes) {
     mesh.visible = mesh.count > 0;
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (!mesh.count) continue;
+    // Send the part in use only, not the room kept for the busiest hour.
+    for (const [buffer, size] of [
+     [mesh.instanceMatrix, 16],
+     [mesh.instanceColor, 3]
+    ] as const) {
+     if (!buffer) continue;
+     buffer.clearUpdateRanges();
+     buffer.addUpdateRange(0, mesh.count * size);
+     buffer.needsUpdate = true;
+    }
    }
   }
  };
@@ -142,7 +159,7 @@ export function roadUsers(
  const advance = simulation(network, roads, surface, phone, () => performance.now(), gates);
  // From high above, cars on the main streets of the rest of the city.
  const beyond = afar(network, roads, surface, gates, phone ? {ways: 24, cars: 110} : {ways: 48, cars: 360});
- const far = distant(group, (phone ? 64 : 140) + beyond.capacity);
+ const far = distant(group, phone ? 64 : 140, beyond.capacity);
  const cars = paints.map((paint, i) => {
   const kit = new Kit(g);
   const wheels = motorcar(kit, paint, i % 3);
@@ -158,7 +175,8 @@ export function roadUsers(
  let last = -1;
  const previousBuses: Bus[] = [];
  let told = Number.NaN,
-  day: boolean | undefined;
+  day: boolean | undefined,
+  pending = false;
  // `clock` is the time and the kind of day, which set how much traffic
  // there is.
  return (elapsedSeconds: number, eye: T.Vector3, buses: readonly Bus[], clock?: Clock) => {
@@ -169,6 +187,7 @@ export function roadUsers(
   if (
    paused &&
    sameHour &&
+   !pending &&
    previous.distanceToSquared(eye) < 1 &&
    previousBuses.length === buses.length &&
    buses.every((b, i) => {
@@ -232,9 +251,11 @@ export function roadUsers(
   let distantCars = 0;
   if (clock) {
    const height = eye.y - sampleHeight(g, eye.x, eye.z, true);
-   const {sights, count} = beyond.look(clock, eye, height, dense);
-   for (let i = 0; i < count; i++) far.add(sights[i], false);
-   distantCars = count;
+   const seen = beyond.look(clock, eye, height, dense);
+   for (let i = 0; i < seen.count; i++) far.add(seen.sights[i], false);
+   distantCars = seen.count;
+   // On a still picture too, until the ways of these cars are all found.
+   pending = seen.pending;
   }
   far.end();
   Object.assign(group.userData, {visible, detailed, distantCars});

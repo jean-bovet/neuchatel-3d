@@ -306,7 +306,8 @@ export function simulation(
   const p = at(line, 0);
   // The lane lies beside the axis that was checked: the vehicle itself
   // must be in the outer band.
-  if (!fresh && !door && squared(p, eye) < (radius - band) ** 2) return;
+  const far = squared(p, eye);
+  if (!fresh && !door && (far < (radius - band) ** 2 || far > radius * radius)) return;
   const apart = door ? 0.6 : 1;
   if (actors.some(a => squared(p, a) < ((mode === 'car' || a.mode === 'car' ? 10 : 5) * apart) ** 2)) return;
   if (buses.some(b => b.layer === p.edge.layer && squared(p, b) < 100)) return;

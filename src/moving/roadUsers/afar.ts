@@ -1,5 +1,5 @@
 import type {Point, TrafficNetwork} from '../network/index.ts';
-import {type Clock, demand} from './demand.ts';
+import {type Clock, demand, restDay} from './demand.ts';
 import {concealed, cost, type Gate, type Gates} from './gates.ts';
 import {pathFor, type Road, roadId, roadLevel, speed, type Surface} from './path.ts';
 
@@ -13,6 +13,8 @@ import {pathFor, type Road, roadId, roadLevel, speed, type Surface} from './path
 // What is drawn: a place, a heading and a size.
 export interface Sight extends Point {
  mode: 'car';
+ // Which place of the fleet it holds: the same car as long as its trip lasts.
+ slot: number;
  y: number;
  yaw: number;
  pitch: number;
@@ -38,6 +40,7 @@ const grow = 3;
 const steep = 0.25;
 // Share of the street speed that a car keeps up on average, lights included.
 const progress = 0.75;
+const daylong = 86400;
 
 interface Way {
  // Knots of the driven line: place, seconds and metres from the start, and
@@ -150,38 +153,48 @@ export function afar(
    }
   }
   for (let i = 0; i < slots.length; i++) {
-   sights.push({mode: 'car', x: 0, y: 0, z: 0, yaw: 0, pitch: 0, scale: 1, style: 0});
+   sights.push({mode: 'car', slot: 0, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, scale: 1, style: 0});
   }
   ready = true;
  }
 
  return {
-  // The most cars ever shown at once.
+  // The most cars ever shown at once: each way has a car at least, and
+  // the rounding of the shares adds up to one more per way.
   capacity: cars + wanted,
   // The cars to draw at this time of day, seen from `eye` at `height`
-  // metres above the ground. Those within `radius` of the camera are left
-  // to the vehicles that drive by the rules. The list is reused: take the
-  // first `count` of it before the next call.
+  // metres above the ground. Towards the camera they shrink over the last
+  // metres before `radius`, and none is shown nearer: there the vehicles
+  // that drive by the rules are many. The list is reused: take the first
+  // `count` of it before the next call. `pending` asks to be called again
+  // though nothing changed: the ways are not all found yet.
   look(clock: Clock, eye: Point, height: number, radius: number) {
    const tall = Math.min(1, (height - low) / (high - low));
-   if (!(tall > 0)) return {sights, count: 0};
+   if (!(tall > 0)) return {sights, count: 0, pending: false};
    if (!ready) {
     for (let i = 0; i < 2 && ways.length < wanted && tries > 0; i++) find();
-    if (ways.length >= wanted || tries <= 0) fill();
-    return {sights, count: 0};
+    if (ways.length < wanted && tries > 0) return {sights, count: 0, pending: true};
+    fill();
    }
    const inner = radius - band;
+   // Seconds that run on through midnight, where the date is known: a
+   // trip then lasts from one day into the next.
+   const now = (clock.day ?? 0) * daylong + clock.seconds;
    let count = 0;
-   for (let i = 0; i < slots.length && count < sights.length; i++) {
+   for (let i = 0; i < slots.length; i++) {
     const {way, period, phase, pace, style} = slots[i];
-    const time = clock.seconds + phase,
+    const time = now + phase,
      trip = Math.floor(time / period),
      since = time - trip * period,
      at = since * pace;
     const last = way.seconds.length - 1;
     if (at >= way.seconds[last]) continue;
-    // A whole trip is made or not, by the hour at which it sets off.
-    if (chance(i, trip) >= demand('car', {seconds: clock.seconds - since, weekend: clock.weekend})) continue;
+    // A whole trip is made or not, by the hour and the day at which it
+    // sets off.
+    const start = now - since,
+     day = Math.floor(start / daylong);
+    const weekend = clock.day === undefined ? clock.weekend : restDay(day);
+    if (chance(i, trip) >= demand('car', {seconds: start - day * daylong, weekend})) continue;
     let lo = 0,
      hi = last;
     while (hi - lo > 1) {
@@ -201,6 +214,7 @@ export function afar(
     // No street is that steep: the heights of two sources meet there.
     if (Math.abs(rise) > run * steep) continue;
     const sight = sights[count++];
+    sight.slot = i;
     sight.x = x;
     sight.z = z;
     sight.y = way.y[lo] + rise * t;
@@ -210,7 +224,7 @@ export function afar(
     sight.scale =
      tall * Math.min(1, (away - inner) / band, 0.2 + metres / grow, 0.2 + (way.metres[last] - metres) / grow);
    }
-   return {sights, count};
+   return {sights, count, pending: false};
   }
  };
 }

@@ -137,6 +137,55 @@ test('fewer cars are seen at night and at the weekend, and a trip is made whole 
  assert.ok(at(0) > 0 && Math.abs(at(0) - at(23.99)) < 15);
 });
 
+test('at midnight every car drives on, into a weekend too, and the day it set off decides whether it drives', () => {
+ const {look} = fleet({ways: 48, cars: 260});
+ // 1 January 2027 is a Friday: day 20819 since 1970.
+ for (const day of [20817, 20819, 20820]) {
+  const late = look({seconds: 24 * hour - 0.25, weekend: false, day});
+  const early = look({seconds: 0.25, weekend: false, day: day + 1});
+  assert.ok(late.length > 5, late.length + ' cars at midnight');
+  assert.deepEqual(
+   early.map(car => car.slot),
+   late.map(car => car.slot)
+  );
+  // Half a second later, at up to 22 m/s.
+  for (const [i, car] of early.entries()) assert.ok(Math.hypot(car.x - late[i].x, car.z - late[i].z) < 12);
+ }
+ // The same hour of a Friday and of a Saturday, by the date alone.
+ const noon = day => look({seconds: 12 * hour, weekend: false, day}).length;
+ assert.ok(noon(20820) < noon(20819) * 0.9, noon(20820) + ' on Saturday, ' + noon(20819) + ' on Friday');
+ // A place of the fleet is one car for the whole of its trip.
+ const one = look({seconds: 17 * hour, weekend: false, day: 20819}),
+  next = look({seconds: 17 * hour + 0.5, weekend: false, day: 20819});
+ const where = new Map(one.map(car => [car.slot, car]));
+ assert.equal(where.size, one.length);
+ let same = 0;
+ for (const car of next) {
+  const before = where.get(car.slot);
+  if (!before) continue;
+  same++;
+  assert.ok(Math.hypot(car.x - before.x, car.z - before.z) < 12);
+ }
+ assert.ok(same > one.length * 0.9);
+});
+
+test('the ways are asked for until all are found, and the call that finds the last shows the cars', () => {
+ const cars = afar(net, roads, () => 4, gates, {ways: 24, cars: 120});
+ // Too low to see them: nothing is looked for.
+ assert.deepEqual({...cars.look(evening, lake, 50, radius), sights: 0}, {sights: 0, count: 0, pending: false});
+ let calls = 0,
+  seen = cars.look(evening, lake, 400, radius);
+ while (seen.pending) {
+  assert.equal(seen.count, 0);
+  assert.ok(++calls < 200, 'the ways were never found');
+  // The same still picture, asked again.
+  seen = cars.look(evening, lake, 400, radius);
+ }
+ assert.ok(calls >= 10, 'ready after ' + calls + ' calls');
+ assert.ok(seen.count > 50, seen.count + ' cars on the call that found the last way');
+ assert.equal(cars.look(evening, lake, 400, radius).count, seen.count);
+});
+
 test('a small fleet for a phone', () => {
  const {cars, look} = fleet({ways: 24, cars: 90});
  assert.ok(cars.capacity <= 114);

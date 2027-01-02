@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createNetwork} from '../../src/moving/network/index.ts';
-import {demand, weekend} from '../../src/moving/roadUsers/demand.ts';
+import {dayOf, demand, restDay, weekend} from '../../src/moving/roadUsers/demand.ts';
 import {simulation} from '../../src/moving/roadUsers/simulation.ts';
 
 const read = name => JSON.parse(readFileSync(new URL('../../public/data/' + name + '.json', import.meta.url)));
@@ -35,6 +35,9 @@ test('traffic follows the hour: peaks on working days, a broad afternoon at week
 
 test('Saturday and Sunday are the weekend', () => {
  assert.deepEqual(['2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04'].map(weekend), [false, true, true, false]);
+ // Days are counted from 1 January 1970, a Thursday, and before it too.
+ assert.deepEqual([dayOf('1970-01-01'), dayOf('1970-01-03'), dayOf('2027-01-02')], [0, 2, 20820]);
+ assert.deepEqual([0, 1, 2, 3, 4, -1, -4, -5].map(restDay), [false, false, true, true, false, false, true, true]);
 });
 
 test('the streets hold fewer vehicles at night, at once when the hour is set and not when it only passes', () => {
@@ -85,9 +88,11 @@ test('as the evening passes the streets empty by themselves, and no vehicle is t
  let largest = 0,
   seconds = 18 * hour;
  for (; seconds < 23 * hour; seconds += 10, time += 0.08) {
-  const before = actors.length;
+  // Who is gone, not how many fewer: arrivals would hide a removal.
+  const before = [...actors];
   actors = advance(time, eye, [], {seconds, weekend: false});
-  largest = Math.max(largest, before - actors.length);
+  const still = new Set(actors);
+  largest = Math.max(largest, before.filter(actor => !still.has(actor)).length);
  }
  assert.ok(largest <= 3, largest + ' vehicles left in one update');
  assert.ok(actors.length < peak * 0.6, actors.length + ' of ' + peak + ' vehicles left at eleven');

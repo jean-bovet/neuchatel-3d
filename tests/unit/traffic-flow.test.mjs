@@ -985,3 +985,51 @@ test('two cars that turn across each other into driveways both get in', () => {
   assert.ok(longest < 8, 'a car stood ' + longest.toFixed(1) + ' s, ' + place);
  }
 });
+
+test('a car that waited for one turning into a short driveway goes on once that one has arrived and is gone', () => {
+ const town = avenue();
+ // Driveways 4 m long: a car is at the end of one, and taken off the
+ // streets, while its tail is still over the lane it crossed.
+ const short = (x, z) => [
+  {x, z: 0},
+  {x, z}
+ ];
+ for (const [north, south] of [
+  [104, 98],
+  [103, 100],
+  [100, 100]
+ ]) {
+  const {flow, run} = scene(town);
+  const cars = [
+   flow.place(
+    flow.route(town.through(0, 1), 'car', {to: {distance: north, lead: short(north, -4)}}),
+    'car',
+    north - 45,
+    1
+   ),
+   flow.place(
+    flow.route(town.through(1, 0), 'car', {to: {distance: 200 - south, lead: short(south, 4)}}),
+    'car',
+    200 - south - 45,
+    1
+   )
+  ];
+  flow.actors.push(...cars);
+  let longest = 0;
+  const arrived = new Set();
+  run(40, 0, () => {
+   for (const car of cars) {
+    if (arrived.has(car)) continue;
+    if (car.distance < lineEnd(car) - 0.05) longest = Math.max(longest, car.stopped);
+    else {
+     // As the streets do with a vehicle at the end of its trip.
+     arrived.add(car);
+     flow.actors.splice(flow.actors.indexOf(car), 1);
+    }
+   }
+  });
+  const place = 'driveways at ' + north + ' and ' + south + ' m';
+  assert.equal(arrived.size, 2, 'a car never got in, ' + place);
+  assert.ok(longest < 8, 'a car stood ' + longest.toFixed(1) + ' s, ' + place);
+ }
+});

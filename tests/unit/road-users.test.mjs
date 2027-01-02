@@ -250,6 +250,8 @@ test('away from a camera jump, vehicles come and go only at real places or at th
       came.edge++;
       // In the outer 80 m, the vehicle itself and not just its street.
       assert.ok(far >= radius - 80, 'appeared in the middle: ' + where);
+      // And not past the edge of the area, where it would be taken off.
+      assert.ok(far <= radius + 0.5, 'appeared outside: ' + where);
      }
     }
     known.set(a, {

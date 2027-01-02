@@ -763,8 +763,15 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
     let gap = a.leave - wait - a.distance - half;
     let other = gap > -0.5 && gap < sight ? crossed(a, a.crossOut, a.reachOut) : undefined;
     // The one waited for is still across this lane while it turns in.
+    // Not one that has reached the end of a short driveway and is gone.
     const before = yielded.get(a);
-    if (!other && before?.off && before.distance < before.leave + drivers[before.mode].half * 2 + 1.5) other = before;
+    if (
+     !other &&
+     before?.off &&
+     before.distance < before.leave + drivers[before.mode].half * 2 + 1.5 &&
+     actors.includes(before)
+    )
+     other = before;
     if (other) {
      // Someone coming who turns across as well, into a driveway before
      // this one: wait short of it, while that can still be done, and
