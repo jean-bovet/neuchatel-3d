@@ -184,6 +184,13 @@ test('the ways are asked for until all are found, and the call that finds the la
  assert.ok(calls >= 10, 'ready after ' + calls + ' calls');
  assert.ok(seen.count > 50, seen.count + ' cars on the call that found the last way');
  assert.equal(cars.look(evening, lake, 400, radius).count, seen.count);
+ // On a still picture nobody may ask again: all the ways are found at once.
+ const still = afar(net, roads, () => 4, gates, {ways: 24, cars: 120});
+ assert.equal(still.look(evening, lake, 400, radius).pending, true);
+ assert.deepEqual(
+  {...still.look(evening, lake, 400, radius, true), sights: 0},
+  {sights: 0, count: seen.count, pending: false}
+ );
 });
 
 test('a small fleet for a phone', () => {

@@ -168,11 +168,13 @@ export function afar(
   // that drive by the rules are many. The list is reused: take the first
   // `count` of it before the next call. `pending` asks to be called again
   // though nothing changed: the ways are not all found yet.
-  look(clock: Clock, eye: Point, height: number, radius: number) {
+  // On a `still` picture all the ways left are found at once: the viewer
+  // comes to rest and may not ask again, and nothing moves that could stutter.
+  look(clock: Clock, eye: Point, height: number, radius: number, still = false) {
    const tall = Math.min(1, (height - low) / (high - low));
    if (!(tall > 0)) return {sights, count: 0, pending: false};
    if (!ready) {
-    for (let i = 0; i < 2 && ways.length < wanted && tries > 0; i++) find();
+    for (let i = 0; (still || i < 2) && ways.length < wanted && tries > 0; i++) find();
     if (ways.length < wanted && tries > 0) return {sights, count: 0, pending: true};
     fill();
    }

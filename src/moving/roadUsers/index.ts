@@ -176,14 +176,17 @@ export function roadUsers(
  const previousBuses: Bus[] = [];
  let told = Number.NaN,
   day: boolean | undefined,
+  dated: number | undefined,
   pending = false;
  // `clock` is the time and the kind of day, which set how much traffic
  // there is.
  return (elapsedSeconds: number, eye: T.Vector3, buses: readonly Bus[], clock?: Clock) => {
   const paused = last === elapsedSeconds;
-  const sameHour = !clock || (clock.seconds === told && clock.weekend === day);
+  // The date too: the cars seen from afar are others on another day.
+  const sameHour = !clock || (clock.seconds === told && clock.weekend === day && clock.day === dated);
   told = clock?.seconds ?? told;
   day = clock?.weekend ?? day;
+  dated = clock ? clock.day : dated;
   if (
    paused &&
    sameHour &&
@@ -195,7 +198,7 @@ export function roadUsers(
     return p.x === b.x && p.z === b.z && p.yaw === b.yaw && p.layer === b.layer && p.halfWidth === b.halfWidth;
    })
   )
-   return;
+   return false;
   previousBuses.length = 0;
   previousBuses.push(...buses);
   last = elapsedSeconds;
@@ -251,7 +254,7 @@ export function roadUsers(
   let distantCars = 0;
   if (clock) {
    const height = eye.y - sampleHeight(g, eye.x, eye.z, true);
-   const seen = beyond.look(clock, eye, height, dense);
+   const seen = beyond.look(clock, eye, height, dense, paused);
    for (let i = 0; i < seen.count; i++) far.add(seen.sights[i], false);
    distantCars = seen.count;
    // On a still picture too, until the ways of these cars are all found.
@@ -259,5 +262,7 @@ export function roadUsers(
   }
   far.end();
   Object.assign(group.userData, {visible, detailed, distantCars});
+  // Whether to be called again though nothing changed.
+  return pending;
  };
 }
