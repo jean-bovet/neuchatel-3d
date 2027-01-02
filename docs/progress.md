@@ -5,9 +5,9 @@ Written by a script on 2 January 2027 from the street checklist, the building li
 | | |
 | --- | --- |
 | Streets, places and areas checked | **257 of 341** in the model · ████████░░ 75% |
-| Buildings with their real front | **87 of 3,122** with an address · ░░░░░░░░░░ 3% |
+| Buildings with their real front | **89 of 3,122** with an address · ░░░░░░░░░░ 3% |
 | Issues | **97 open**, 193 closed |
-| Improvements shipped | **328** on the What's new page |
+| Improvements shipped | **329** on the What's new page |
 
 ## Open work
 
@@ -226,8 +226,8 @@ From the [building list](notes/buildings.json). [How buildings are chosen and tr
 
 | State | Buildings |
 | --- | ---: |
-| Done | 87 |
-| In progress | 2 |
+| Done | 89 |
+| In progress | 0 |
 | Partly done | 78 |
 | Waiting for photographs | 163 |
 | To do | 2,792 |
@@ -270,7 +270,7 @@ A building on a corner counts in each of its streets.
 | Rue de Flandres | 4 | 1 |  | 2 |  | 1 |
 | Rue de l'Ecluse | 57 |  |  |  | 57 |  |
 | Rue de l'Evole | 71 | 9 |  | 1 |  | 61 |
-| Rue de l'Hôpital | 16 |  | 2 |  | 14 |  |
+| Rue de l'Hôpital | 16 | 2 |  |  | 14 |  |
 | Rue de l'Hôtel-de-Ville | 4 | 1 |  |  | 1 | 2 |
 | Rue de l'Observatoire | 11 | 1 |  |  |  | 10 |
 | Rue de la Cassarde | 24 | 1 |  |  |  | 23 |
@@ -342,12 +342,12 @@ A building on a corner counts in each of its streets.
 
 ## Recently shipped
 
-- **2 January 2027**: Five more real house fronts, Four old town houses, Follow me as I walk, Cars across the whole city, Traffic follows the hour, Cars leave from car parks, Cars obey lights and priority, Building dates on the map.
+- **2 January 2027**: Hôtel du Faucon, Five more real house fronts, Four old town houses, Follow me as I walk, Cars across the whole city, Traffic follows the hour, Cars leave from car parks, Cars obey lights and priority, Building dates on the map.
 - **1 January 2027**: Quai du Port ramp wall, Mater-Haut trail viaduct, Six more streets by 1946, Map of finished buildings, Rue des Sablons 35, Cars, buses and bikes, The town in 1769, Rue des Sablons 30 and 32, Chemin de la Boine 27, Rue Jehanne-de-Hochberg 19, Escalier du Château 2, Rue du Régional 1, Au Cristal, Faubourg du Lac 2, Rue des Terreaux 2, Faubourg du Lac 7 and 9, Faubourg de l’Hôpital 4 and 6, Faubourg de l’Hôpital 21, Lakefront houses, Rue Pury, Grand-Rue 2, Bakery corner, Rue du Seyon, Rue du Château 7 and 9, Escalier du Château 4, Lake shore in 1776, Hillside streets by 1872, Flight in one minute, Historical sources page, Former Hôtel Bellevue, Évole terraced houses, Stone fronts, Faubourg 1850, Post office in stone, 1912, Maladière gasworks 1925, Brickworks and cove 1925, Charmettes football pitch, Tiled roofs, old town 1912.
 - **31 December 2026**: Copper dome, Place Pury 1912, Memorial, boulder and chimney, Maison du Prussien, Playgrounds, Faubourg de l’Hôpital parking, Port quay stair, Place Pury tram kiosks, Neuchâtel before 1776, DuPeyrou garden paths, 1946, Road by the Desor estate, 1850, Street and rail dates, Hôtel-de-Ville junction, La Case à Chocs, Passages at surveyed heights, Bridge at Chemin de la Source.
 - **30 December 2026**: Port café and kiosk, Place Pury tram shelter, 1905, Port baths in 1905, Maladière gasworks, 1946, Stadium lakeside path, 1946, Railway tracks in 1946, Old town buildings in 1850, More historical sources, Parking du Seyon rebuilt, Écluse–Plan funicular, Walk through the city, Poplars at the port, Old-town passages in detail, Neuchâtel in 1776, Explore the old maps, Aerial views, 1946 and 2023, Building ages, The port in 1946, Port stair, boats and hotel, Fly through the four seasons.
 
-The full list is on the site's What's new page (328 improvements since 16 December 2026).
+The full list is on the site's What's new page (329 improvements since 16 December 2026).
 
 ### Issues closed lately
 
