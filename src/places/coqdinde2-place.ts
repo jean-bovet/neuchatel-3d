@@ -12,7 +12,7 @@ const lower = [
  {...base, y: 17, h: 1.55}
 ];
 const attic = {y: 19.9, w: 0.72, h: 1.12, rise: 0.08, leaf: 0.36};
-const below = {ground: [6, 9.45] as Wall['ground'], bands: [9.5]};
+const below = {ground: [5.4, 9.45] as Wall['ground'], bands: [9.5]};
 const dark = 0x2f2a28,
  grey = 0x8e9094;
 
@@ -51,8 +51,8 @@ export const sheet: Sheet = {
   },
   {...below, left: [-18.47, -36.92], right: [-17.31, -36.46], wall: [9.45, 18.7]},
   // The small attic windows, on narrow strips inside the slopes.
-  {left: [-28.48, -40.95], right: [-27.0, -40.35], wall: [19, 20.75], bays: [0.8], rows: [attic]},
-  {left: [-20.46, -37.72], right: [-18.93, -37.11], wall: [19, 20.75], bays: [0.825], rows: [attic]}
+  {left: [-28.48, -40.95], right: [-27.0, -40.35], wall: [19, 20.6], bays: [0.8], rows: [attic]},
+  {left: [-20.46, -37.72], right: [-18.93, -37.11], wall: [19, 20.6], bays: [0.825], rows: [attic]}
  ],
  // Drawn from the first wall, so x is the distance from the left end of the
  // whole gable: the gable itself, the awning cases and the street clock.
@@ -65,7 +65,7 @@ export const sheet: Sheet = {
    .lineTo(10.74, 21.56)
    .lineTo(12.24, 20.55)
    .lineTo(13.8, 18.56);
-  k.add(new ShapeGeometry(gable), [0, 0, 0.015], sheet.colours.wall);
+  k.add(new ShapeGeometry(gable), [0, 0, 0.03], sheet.colours.wall);
   k.box([2.75, 8.75, 0.3], [4.3, 0.16, 0.5], grey);
   k.box([10.45, 9.05, 0.3], [5.7, 0.16, 0.5], 0xeadfc0);
   // The round street clock, facing along the street.

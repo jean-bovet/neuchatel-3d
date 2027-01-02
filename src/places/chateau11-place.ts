@@ -35,7 +35,7 @@ export const sheet: Sheet = {
   {
    left: [-88.81, -138.06],
    right: [-91.32, -140.81],
-   wall: [20.6, 31.7],
+   wall: [19.2, 31.7],
    bands: [25.93, 26.68, 29.05, 29.82],
    eaves,
    corners: [{ends: ['right'], from: 21.8, to: 31.3, w: 0.62, step: 0.45, strip: true}],
@@ -52,10 +52,10 @@ export const sheet: Sheet = {
   k.box([9.53, 24.2, 0.16], [1.98, 0.2, 0.28], stone);
   k.box([9.58, 22.635, 0.13], [0.92, 2.37, 0.04], wood);
   k.box([9.58, 23.05, 0.155], [0.68, 1.3, 0.02], grille);
-  // Three risers from the pavement to the threshold.
+  // Three risers to the threshold. Their feet go down into the sloping street.
   for (const [i, out] of [1.15, 0.77, 0.39].entries()) {
    const y = 20.9 + 0.18 * (i + 1);
-   k.box([9.35, (20.6 + y) / 2, out / 2], [3.1, y - 20.6, out], grey);
+   k.box([9.35, (19.2 + y) / 2, out / 2], [3.1, y - 19.2, out], grey);
   }
   k.box([4, 35.5, -0.9], [1, 6.2, 0.6], 0xbeb9aa);
   k.box([4, 38.6, -0.9], [1.14, 0.16, 0.74], roof);
