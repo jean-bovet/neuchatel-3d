@@ -1,5 +1,5 @@
-// npm run buildings: joins the hand-kept list of buildings (docs/notes/buildings.json)
-// to the survey and the official addresses, and writes public/data/building-status.json
+// npm run buildings: joins the hand-kept lists (docs/notes/buildings.json, building-dates.json
+// and demolished.json) to the survey, its register dates and the official addresses, and writes public/data/building-status.json
 // for the coverage map (buildings.html). See docs/buildings.md.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -41,6 +41,41 @@ function distance(rings, x, y) {
    nearest = Math.min(nearest, Math.hypot(x - a - t * (c - a), y - b - t * (d - b)));
   }
  return inside ? 0 : nearest;
+}
+
+// The register gives 105 buildings the year 1902 and 29 the year 1900, among them
+// some known to be far older. Keep only the period. See docs/buildings.md.
+const fillers = [1900, 1902];
+const beforeRegister = 1;
+
+/** "1835", "1784–1790", "≤1769" for that year or earlier, ">1946" for later. */
+const dated = /^(?:[≤>]?\d{4}|\d{4}–\d{4})$/;
+function checkDate(date, where) {
+ if (!dated.test(date)) throw Error(`${where}: cannot read the date ${date}`);
+ const [from, to] = date.split('–').map(Number);
+ if (to !== undefined && to <= from) throw Error(`${where}: ${date} runs backwards`);
+}
+
+/** Rectangles and circles in local decimetres, as an SVG path. Angles are degrees north of east. */
+function footprint(parts) {
+ return parts
+  .map(([x, z, length, depth, angle]) => {
+   const n = value => Math.round(value * 10);
+   if (!depth) {
+    const r = n(length / 2);
+    return `M${n(x) - r} ${n(z)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+   }
+   const c = Math.cos((angle * Math.PI) / 180) / 2;
+   const s = Math.sin((angle * Math.PI) / 180) / 2;
+   const corners = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1]
+   ].map(([u, v]) => [n(x + u * length * c + v * depth * s), n(z - u * length * s + v * depth * c)].join(' '));
+   return `M${corners.join('L')}Z`;
+  })
+  .join('');
 }
 
 /** Every surveyed building, in the order of the roofs in history-ages.json. */
@@ -95,11 +130,34 @@ export function joinBuildings() {
   Object.assign(b, {state, issue});
   if (!b.addresses.length) b.name = address;
  }
- return {buildings, unmatched};
+
+ // The register's year or period, unless a documented date corrects it.
+ read('public/data/time-blocks.json').forEach((date, i) => {
+  buildings[i].built = fillers.includes(date) ? beforeRegister : date;
+ });
+ const corrected = new Set();
+ for (const {id, address, built, source} of read('docs/notes/building-dates.json')) {
+  const where = `docs/notes/building-dates.json: ${id} (${address})`;
+  const b = byId.get(id);
+  if (!b || !source || corrected.has(id)) throw Error(`${where} is unknown, listed twice or has no source`);
+  checkDate(built, where);
+  corrected.add(id);
+  Object.assign(b, {built, source});
+ }
+ const demolished = read('docs/notes/demolished.json');
+ for (const {name, built, demolished: gone, source} of demolished) {
+  const where = `docs/notes/demolished.json: ${name}`;
+  if (!source) throw Error(`${where} has no source`);
+  for (const date of [built, gone]) if (date) checkDate(date, where);
+ }
+ return {buildings, unmatched, demolished};
 }
 
-/** Compact rows: state, issue (0 for none), then street index and number pairs, or a name. */
-export function statusFile({buildings}) {
+/**
+ * Compact rows: state, issue (0 for none), then street index and number pairs, or a name.
+ * `built` follows the same order: a register period up to 13, a year, or a documented date as text.
+ */
+export function statusFile({buildings, demolished}) {
  const streets = [...new Set(buildings.flatMap(b => b.addresses.map(a => a[0])))].sort((a, b) =>
   a.localeCompare(b, 'fr')
  );
@@ -110,7 +168,25 @@ export function statusFile({buildings}) {
   ...(b.name ? [b.name] : b.addresses.flatMap(([street, number]) => [index.get(street), number]))
  ]);
  const {survey} = read('public/data/history-ages.json');
- return JSON.stringify({source: '© swisstopo, official directory of building addresses', survey, streets, rows}) + '\n';
+ return (
+  JSON.stringify({
+   source:
+    '© swisstopo, official directory of building addresses. Federal Statistical Office, Federal Register of Buildings and Dwellings',
+   survey,
+   streets,
+   rows,
+   built: buildings.map(b => b.built),
+   sources: Object.fromEntries(buildings.flatMap((b, i) => (b.source ? [[i, b.source]] : []))),
+   demolished: demolished.map(d => [
+    d.name,
+    d.built ?? '',
+    d.demolished ?? '',
+    d.moved ? 1 : 0,
+    d.source,
+    footprint(d.at)
+   ])
+  }) + '\n'
+ );
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -118,6 +194,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
  writeFileSync(target, statusFile(joined));
  const addressed = joined.buildings.filter(b => b.addresses.length || b.name);
  for (const state of states) console.log(state.padEnd(9), addressed.filter(b => b.state === state).length);
+ const dates = joined.buildings.filter(b => b.addresses.length).map(b => b.built);
+ console.log(
+  `dates: ${dates.filter(d => typeof d === 'string').length} documented, ${dates.filter(d => d > 13).length} years,`,
+  `${dates.filter(d => d > 0 && d <= 13).length} periods, ${dates.filter(d => d === 0).length} unknown`
+ );
+ console.log('demolished', joined.demolished.length);
  console.log('no address', joined.buildings.length - addressed.length);
  console.log('addresses without a building', joined.unmatched.length);
 }

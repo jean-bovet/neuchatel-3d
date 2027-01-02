@@ -14,6 +14,8 @@ type RoofMap = {
  /** Notes and sources under the key, as HTML. */
  notes: string;
  className?: string;
+ /** Outlines that show() adds on top, dashed in the `--gone` colour of the stylesheet. */
+ gone?: {paths: string[]; describe(index: number): string | Node};
 };
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max));
@@ -26,6 +28,8 @@ export function roofMap(host: HTMLElement, lang: string, signal: AbortSignal, ma
   const [x, y] = path.split('l', 1)[0].match(/-?\d+/g)!.map(Number);
   return {color: map.colors[i], path: new Path2D(path), x, y, multipart: path.includes('ZM')};
  });
+ const gone = (map.gone?.paths ?? []).map(path => ({path: new Path2D(path)}));
+ let goneShown = false;
  const root = document.createElement('div');
  root.className = 'neu-ages ' + (map.className ?? '');
  root.lang = lang;
@@ -58,7 +62,7 @@ export function roofMap(host: HTMLElement, lang: string, signal: AbortSignal, ma
   zoom = 1,
   cx = -2750,
   cy = -1150;
- let selected: Roof[] = [];
+ let selected: {path: Path2D}[] = [];
  let frame = 0;
  function draw() {
   frame = 0;
@@ -93,6 +97,17 @@ export function roofMap(host: HTMLElement, lang: string, signal: AbortSignal, ma
    context.fillStyle = palette[roof.color];
    context.fill(roof.path, 'evenodd');
    if (scale > 0.025) context.stroke(roof.path);
+  }
+  if (goneShown) {
+   context.fillStyle = color('gone') + '40';
+   context.strokeStyle = color('gone');
+   context.lineWidth = 2 / scale;
+   context.setLineDash([5 / scale, 3 / scale]);
+   for (const {path} of gone) {
+    context.fill(path);
+    context.stroke(path);
+   }
+   context.setLineDash([]);
   }
   for (const [line, name] of [
    [4, 'paper'],
@@ -134,6 +149,14 @@ export function roofMap(host: HTMLElement, lang: string, signal: AbortSignal, ma
  function inspect(x: number, y: number) {
   const px = cx + (x - width / 2) / (base * zoom);
   const py = cy + (y - height / 2) / (base * zoom);
+  // A building that is gone lies over the one that replaced it.
+  const lost = goneShown ? gone.findIndex(r => context.isPointInPath(r.path, px, py)) : -1;
+  if (lost >= 0) {
+   selected = [gone[lost]];
+   say(map.gone!.describe(lost));
+   schedule();
+   return;
+  }
   let hit = roofs.length - 1;
   while (hit >= 0 && !context.isPointInPath(roofs[hit].path, px, py, 'evenodd')) hit--;
   selected = hit < 0 ? [] : [roofs[hit]];
@@ -276,10 +299,11 @@ export function roofMap(host: HTMLElement, lang: string, signal: AbortSignal, ma
  return {
   /** Frame these roofs, outline them and say something about them. */
   show(indices: number[], text: string | Node) {
-   selected = indices.map(i => roofs[i]);
-   if (!selected.length) return;
-   const xs = selected.map(r => r.x);
-   const ys = selected.map(r => r.y);
+   const chosen = indices.map(i => roofs[i]);
+   if (!chosen.length) return;
+   selected = chosen;
+   const xs = chosen.map(r => r.x);
+   const ys = chosen.map(r => r.y);
    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
    cx = (left + right) / 2;
    cy = (top + bottom) / 2;
@@ -288,6 +312,12 @@ export function roofMap(host: HTMLElement, lang: string, signal: AbortSignal, ma
    say(text);
    schedule();
   },
-  reset
+  reset,
+  showGone(shown: boolean) {
+   goneShown = shown;
+   selected = [];
+   say(words.hint);
+   schedule();
+  }
  };
 }

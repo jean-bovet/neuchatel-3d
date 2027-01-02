@@ -27,3 +27,34 @@ test('every listed building says where it is', () => {
  }
  assert.equal(states.length, 5);
 });
+
+test('a documented date wins over the register, and filler years are not shown as facts', () => {
+ const register = JSON.parse(readFileSync('public/data/time-blocks.json', 'utf8'));
+ const dates = JSON.parse(readFileSync('docs/notes/building-dates.json', 'utf8'));
+ assert.equal(at('Avenue DuPeyrou 1').built, '1764–1771');
+ for (const {id, address} of dates) {
+  const official = byId
+   .get(id)
+   .addresses.map(a => a.join(' '))
+   .join(', ');
+  if (official) assert.equal(address, official, id);
+ }
+ joined.buildings.forEach((b, i) => {
+  if (b.source) return;
+  assert.equal(b.built, [1900, 1902].includes(register[i]) ? 1 : register[i], b.id);
+ });
+});
+
+test('demolished buildings have a source, a place in the city and no invented end', () => {
+ const {demolished} = JSON.parse(statusFile(joined));
+ assert.equal(demolished.length, joined.demolished.length);
+ for (const [name, , , , source, path] of demolished) {
+  assert.ok(readFileSync(source.split('#')[0], 'utf8').length, name);
+  for (const [, x, z] of path.matchAll(/M(-?\d+) (-?\d+)/g))
+   assert.ok(Math.abs(x) < 20000 && Math.abs(z) < 12000, name);
+ }
+ const ends = Object.fromEntries(demolished.map(d => [d[0], d[2]]));
+ // The history scene removes these at a modelling cut-off. No demolition date is known.
+ assert.equal(ends.Briqueterie, '>1946');
+ assert.equal(ends['Cabane de bain du môle'], '');
+});
