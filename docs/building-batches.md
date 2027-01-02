@@ -98,7 +98,7 @@ Take first, in this order:
 3. The centre, seen from a street or square people walk through.
 4. Plain fronts before unusual ones. An arcade, tower or curved wall goes on a separate list for Claude Opus.
 
-On 2 January 2027 there were 3,039 addressed buildings not done. About 290 of them have a public photograph on Wikimedia Commons taken within 25 m, from a search that stops at 500 results. About 1,210 in the centre have a private photograph that points their way, 560 of them from close by. Neither count says that the front is visible. In the trial most such photographs showed something else, so expect a few hundred usable fronts, not thousands. The list of streets to photograph is a useful result too: refresh it whenever a street is finished.
+On 2 January 2027 there were 3,039 addressed buildings not done. About 290 of them have a public photograph on Wikimedia Commons taken within 25 m, from a search that stops at 500 results. About 1,210 in the centre have a private photograph that points their way, 560 of them from close by. Neither count says that the front is visible. Of 566 public photographs near unfinished houses, sorted by eye, 30 show a whole front and 100 a part. Expect some dozens of houses from today's photographs, and more only after a photo walk. Panoramax has four pictures of the town (2 January 2027). Mapillary is not checked yet: it needs an account. The list of streets to photograph is a useful result too: refresh it whenever a street is finished.
 
 ## Limits of the model
 
@@ -117,7 +117,7 @@ On 2 January 2027 there were 3,039 addressed buildings not done. About 290 of th
 | One meter reaches its stop | Finish the step in hand, then follow the table of roles |
 | Both reach their stop | Commit, write the state, end. The next start comes after the first reset |
 | Four batches wait for review | Stop building. Go on with evidence and sheets |
-| No house with enough evidence | Refresh the list of streets to photograph, end |
+| No house with enough evidence | Refresh the list of streets to photograph, tell the owner, end and pause the hourly starts. New photographs start it again |
 | A limit of the model is reached | Report it, go on with sheets only |
 | The same check fails twice for the same reason | Stop the batch, report the message |
 | Another session holds the tests | Read, write sheets and edit meanwhile |
