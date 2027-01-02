@@ -11,7 +11,7 @@ const lower = [
  {...base, y: 13.88, h: 1.85},
  {...base, y: 17, h: 1.55}
 ];
-const attic = {y: 19.9, w: 0.72, h: 1.12, rise: 0.08, leaf: 0.36};
+const attic = {y: 19.84, w: 0.72, h: 1.05, rise: 0.08, leaf: 0.36};
 const below = {ground: [5.4, 9.45] as Wall['ground'], bands: [9.5]};
 const dark = 0x2f2a28,
  grey = 0x8e9094;
