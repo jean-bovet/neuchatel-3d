@@ -1336,6 +1336,8 @@ Each note records the measurements, interpretations and references for one place
 - [Rue du Coq-d'Inde 20](places/coqdinde20.md). Four bays measured from Wikimedia Commons, Neuchâtel, Switzerland - panoramio (177).jpg, Patrick Nouhailler's…, 2013, CC BY-SA 3.0. Balcony depth and colours are estimates.
 - [Rue du Pommier 9](places/pommier9.md). Window spacing and arch proportions measured from Wikimedia Commons, Neuchâtel, Switzerland - panoramio (176).jpg, Patrick Nouhailler's…, 2013, CC BY-SA 3.0. Lower sills and colours are estimates.
 - [Rue du Château 11](places/chateau11.md). The north-east front with its door and tall chimney, estimated from Wikimedia Commons photographs by Patrick Nouhailler and Ben Bender (CC BY-SA 3.0) and the author's own photographs (private).
+- [Rue du Château 23](places/chateau23.md). Seven bays and five arches measured from the author's private photograph against the surveyed north wall. Portal feet, dormers and colours are estimates.
+- [Rue de la Collégiale 1](places/collegiale1.md). Shutters and blind openings measured from the author's private photograph against the surveyed corner and eaves. Roof fittings and colours are estimates.
 - [Rue du Coq-d'Inde 2](places/coqdinde2.md). The three-bay south gable with its shop ground floor and street clock, estimated from a Wikimedia Commons photograph by Ben Bender (CC BY-SA 3.0) and the author's own photographs (private).
 - [Chemin de la Boine 27](places/boine27.md). Garden elevation and mansard details estimated from the author's own ground photographs (private).
 - [Rue des Sablons 30 and 32](places/sablons30.md). Twin entrances and shuttered fronts beneath a shared ridge, including the east end of no. 32.
