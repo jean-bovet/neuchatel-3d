@@ -74,6 +74,7 @@ vec3 monumentStone(vec3 p,vec3 n,bool rubble){
 vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
  vec3 rowAxis=cross(vec3(0.,1.,0.),n);rowAxis=length(rowAxis)<.01?vec3(1.,0.,0.):normalize(rowAxis);
  vec3 slopeAxis=normalize(cross(n,rowAxis));vec2 tile=vec2(dot(p,rowAxis)/.22,dot(p,slopeAxis)/.29);
+ if(monument==1)tile*=vec2(1.15,1.23);
  if(glazed){
   vec2 a=vec2(.8834,-.4686),b=vec2(.4686,.8834);
   // Snap adjoining roof facets to the same church axes; a course is a
@@ -89,7 +90,10 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
   color=motif<.038?vec3(.8,.68,.426):motif<.085?mix(vec3(.36,.035,.012),vec3(.42,.043,.015),tone):motif<.18?mix(vec3(.035,.177,.051),vec3(.066,.239,.081),tone):mix(vec3(.029,.048,.09),vec3(.047,.075,.123),tone);
  }
  vec2 f=fract(tile+vec2(mod(floor(tile.y),2.)*.5,0.));
- float joint=max(1.-smoothstep(.025,.025+aa.x,min(f.x,1.-f.x)),1.-smoothstep(.03,.03+aa.y,min(f.y,1.-f.y)));
+ float tail=(f.x-.5)*(f.x-.5)*.31;
+ float lap=smoothstep(.021,.069+aa.y,abs(f.y-.106-tail));
+ float joint=max(1.-smoothstep(.012,.05+aa.x,min(f.x,1.-f.x)),1.-lap);
+ if(!glazed)color*=mix(vec3(.78,.84,.87),vec3(1.26,1.18,1.11),.5+weathering(tile*vec2(.08,.31)));
  float variation=monumentHash(floor(tile));return color*(1.+((variation-.5)*.32-joint*.33+.21*(f.y-.5))*detail+.13*weathering(tile*.12));
 }`
   );
@@ -108,10 +112,16 @@ vec3 monumentTiles(vec3 p,vec3 n,bool glazed){
   }else if(monument==2){
     if(p.y>(roof?47.:38.))diffuseColor.rgb=monumentStone(p,n,true);
     else diffuseColor.rgb=roof?monumentTiles(p,n,false):vec3(.57,.49,.34);
-  }else if(roof)diffuseColor.rgb=monumentTiles(p,n,false);
+  }else if(roof){
+    // The flat survey faces at the base of the stairwell belong to the
+    // castle plinth. Match the dressed masonry visible beside the door.
+    bool plinth=abs(p.y-32.737)<.003&&p.x> -88.1&&p.x< -82.9&&p.z< -180.7&&p.z> -184.2;
+    diffuseColor.rgb=plinth?vec3(.51,.46,.37)*(1.+.24*weathering(p.xz*8.)):monumentTiles(p,n,false);
+  }
   else{
     vec2 wall=vec2(dot(p.xz,vec2(-n.z,n.x)),p.y);
-    float age=.075*weathering(wall*.8)+.055*weathering(wall*vec2(6.,.55))+.075*weathering(wall*21.);
+    float age=.075*weathering(wall*.8)+.084*weathering(wall*vec2(6.,.55))+
+      .19*weathering(wall*31.)*(1.-smoothstep(.008,.045,length(fwidth(wall))));
     diffuseColor.rgb=mix(vec3(.68,.66,.61),vec3(.88,.86,.8),clamp(.58+age*1.5,0.,1.));
     float base=1.-smoothstep(31.,37.,p.y);
     diffuseColor.rgb=mix(diffuseColor.rgb,monumentStone(p,n,false),base*.72);

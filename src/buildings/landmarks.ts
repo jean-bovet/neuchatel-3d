@@ -6,6 +6,8 @@ import {landmarkMaterial} from './landmarkMaterials';
 import {hochberg, hochbergPaint} from './hochberg';
 import {blendChurch} from './collegialeBlend';
 import {glazing} from './glazing';
+import {cutWindowOpenings} from './windowOpenings';
+import {terraceHeight} from '../ground/terraceHeight';
 import type {Facade, LandmarkRecord} from './buildingTypes';
 
 function point(face: Facade, u: number, y: number) {
@@ -227,8 +229,8 @@ function churchDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
  return details.build();
 }
 
-function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
- const details = new LandmarkDetails(),
+function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry, walls: THREE.BufferGeometry) {
+ const details = new LandmarkDetails(true),
   placed: THREE.Vector3[] = [];
  const gallery = record.facades.find(
   f => point(f, f.maxU, f.maxY).distanceTo(new THREE.Vector3(-106.644, 48.275, -172.496)) < 0.1
@@ -242,7 +244,21 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
  );
  for (const [index, face] of record.facades.entries()) {
   if (face === gallery) continue;
-  if (index === 4 || index === 14) continue; // Photo study of the garden wing and tower in southGarden.ts.
+  // The garden wing and the adjoining return use the photographed positions.
+  if (index === 4) {
+   for (const x of [1.46, 4.47, 7.47, 10.47, 13.32]) {
+    details.casement(face, face.maxU - x, 48.6, 1.51, 2.14, false, true);
+    details.casement(face, face.maxU - x, 45.23, 1.67, 2.08, false, true);
+   }
+   for (const x of [3.48, 7.2, 11.26]) details.casement(face, face.maxU - x, 40.56, 1.02, 1.86, false);
+   continue;
+  }
+  if (index === 14) {
+   const span = face.maxU - face.minU;
+   details.casement(face, face.maxU - span * 0.66, 47.547, 0.87, 1.026, false);
+   details.casement(face, face.maxU - span * 0.69, 40.735, 0.69, 1.09, false, false, 0.245);
+   continue;
+  }
   const span = face.maxU - face.minU;
   if (face.area < 22 || span < 1.95) continue;
   const middle = (face.minU + face.maxU) / 2;
@@ -277,11 +293,22 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
   }
   if (index === 3) details.portal(face, middle, 43.28, 2.02, 3.17, false);
   for (const y of [39.94, face.maxY - 0.34]) {
-   for (const [a, b] of intervals(face, y))
-    if (b - a > 2) {
-     details.box(face, (a + b) / 2, y, b - a, 0.22, 0.25, 'stone');
-     details.box(face, (a + b) / 2, y - 0.19, b - a, 0.15, 0.14, 'stone');
+   for (const [a, b] of intervals(face, y)) {
+    if (b - a <= 2) continue;
+    // The lower facade's stringcourse returns against the door jambs.
+    const runs =
+     index === 55
+      ? [
+         [a, Math.min(b, -3.02)],
+         [Math.max(a, -1.02), b]
+        ]
+      : [[a, b]];
+    for (const [start, end] of runs) {
+     if (end - start < 0.2) continue;
+     details.box(face, (start + end) / 2, y, end - start, 0.22, 0.25, 'stone');
+     details.box(face, (start + end) / 2, y - 0.19, end - start, 0.15, 0.14, 'stone');
     }
+   }
   }
   for (const edge of [face.minU + 0.17, face.maxU - 0.17]) {
    for (let y = Math.max(31, face.minY) + 0.33; y < face.maxY - 0.3; y += 0.59) {
@@ -291,7 +318,8 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
   }
   const columns = Math.max(1, Math.floor(span / 3.2)),
    spacing = span / columns;
-  const firstFloor = index === 2 || index === 3 ? 43.94 : Math.max(face.minY + 1.15, 33.1);
+  const firstFloor =
+   index === 2 || index === 3 ? 43.94 : [53, 54].includes(index) ? 37.687 : Math.max(face.minY + 1.15, 33.1);
   for (let bottom = firstFloor; bottom < Math.min(face.maxY - 2.0, 54); bottom += 3.8) {
    for (let column = 0; column < columns; column++) {
     const u = face.minU + spacing * (column + 0.5),
@@ -305,6 +333,9 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
     const courtyard = position.clone().sub(center).dot(normal) < 0;
     // A buried window whose lintel would lie across the castle gate.
     if (bottom < 43 && collegialeClear(position.x, position.z)) continue;
+    if ((terraceHeight(position.x + normal.x * 0.55, position.z + normal.z * 0.55) ?? -Infinity) > bottom) continue;
+    // This low bay sits behind the cafe terrace return.
+    if (index === 12 && u < middle && bottom < 37) continue;
     if (index === 3 && Math.abs(u - middle) < 2.55 && bottom < 47) continue;
     if (bottom < 37) details.archedWindow(face, u, bottom, 0.76, 1.39, {border: 0.15});
     else details.casement(face, u, bottom, 1.18, 1.94, courtyard && fitsFacet(face, u, bottom, 2.86, 2.08));
@@ -349,6 +380,7 @@ function castleDetails(record: LandmarkRecord, roof: THREE.BufferGeometry) {
    edges.set(key, normal);
   }
  }
+ cutWindowOpenings(walls, details.openings);
  return details.build();
 }
 
@@ -381,7 +413,7 @@ export function createLandmarks(
 ) {
  const group = new THREE.Group();
  group.name = 'Neuchatel landmarks';
- const fittings: {detail: THREE.Group; center: THREE.Vector3}[] = [];
+ const fittings: {detail: THREE.Group; center: THREE.Vector3; reach?: number}[] = [];
  for (const record of records) {
   const model = new THREE.Group();
   model.name = record.key;
@@ -415,17 +447,28 @@ export function createLandmarks(
    record.key === 'collegiale'
     ? churchDetails(record, parts.roofs)
     : record.key === 'chateau'
-      ? castleDetails(record, parts.roofs)
+      ? castleDetails(record, parts.roofs, parts.walls)
       : prisonDetails(record);
   if (record.key === 'collegiale') model.add(blendChurch(parts.roofs, night));
+  if (record.key === 'chateau') {
+   // The tourelle is beyond the castle wall; its own bounds keep the full
+   // castle stone batch out of street views that only see the tourelle.
+   const terrace = new LandmarkDetails();
+   terrace.terraceEntrance(record.facades[54]);
+   const entrance = terrace.build();
+   entrance.name = 'Hochberg tourelle and door';
+   entrance.visible = false;
+   detail.add(entrance);
+   fittings.push({detail: entrance, center: new THREE.Vector3(-84, 34, -179), reach: 50});
+  }
   detail.name = `${record.key}-architectural-details`;
   model.userData.details = detail.userData.counters;
   // The prison's details take no carving and no evening light. They share
   // the trim's shader, with the light held at zero, instead of their own.
   const plain = record.key === 'prisons';
   {
-   for (const child of detail.children) {
-    if (!(child instanceof THREE.Mesh)) continue;
+   detail.traverse(child => {
+    if (!(child instanceof THREE.Mesh)) return;
     if (plain || child.name !== 'landmark-glass') {
      const material: THREE.MeshStandardMaterial = child.material;
      const stone = !plain && child.name === 'landmark-stone';
@@ -458,7 +501,7 @@ export function createLandmarks(
         `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(${castleEvening})*uEvening;`
        );
      };
-     continue;
+     return;
     }
     const church = record.key === 'collegiale';
     const material: THREE.MeshStandardMaterial = child.material;
@@ -494,7 +537,7 @@ export function createLandmarks(
     `
       );
     };
-   }
+   });
   }
   model.add(detail);
   fittings.push({detail, center: parts.walls.boundingSphere!.center});

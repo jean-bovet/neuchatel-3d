@@ -192,6 +192,15 @@ export function loadBuildings(
    if (roof && building.id.startsWith('ID_2EE1EFB1')) seed.fill(-7, range.firstVertex, end);
    // Rue des Sablons 35 to 39. sablons35-place.ts dresses every wall.
    if (!roof && building.id.startsWith('ID_728B0A9C')) seed.fill(-3, range.firstVertex, end);
+   // The long churchyard wall beside the Collégiale approach has exposed rubble.
+   if (!roof && building.id === 'ID_477FA45B-523D-4649-A58A-E745318B7620') seed.fill(-1.25, range.firstVertex, end);
+   if (building.id === 'ID_92D1257E-3EE9-4239-ADA8-111DAD784CF9') {
+    seed.fill(-1.375, range.firstVertex, end);
+    // The flat survey cap at the west return cuts across the fitted crenels.
+    // Seat its high edge beneath the imported coping, on both the top and faces.
+    for (let i = range.firstVertex; i < end; i++)
+     if (position.getY(i) > 40 && position.getX(i) < -120) position.setY(i, 39.58);
+   }
    // Évole workshops and tram hall share one surveyed envelope.
    if (building.id.startsWith('ID_9519AC9B')) seed.fill(roof ? -7 : -3, range.firstVertex, end);
    if (/^ID_(C7349254|16E933C6|F44E2F2E)/.test(building.id)) seed.fill(roof ? -6 : -3, range.firstVertex, end);
@@ -320,6 +329,16 @@ export function loadBuildings(
       if (Math.abs(position.getY(i) - terraces[j]) < 0.08) position.setY(i, terraces[j] - terraces[j + 1]);
     }
    }
+   if (roof && /^ID_(A7E2E4|C609B7|1AD7C9|2DCE24|DD62AC|DFB3DB|11A6F6|D1D33A)/.test(building.id))
+    seed.fill(-6, range.firstVertex, end);
+   // Continue the café's zinc finish over the attached low survey pitches.
+   if (roof && building.id === 'ID_1E977585-5B16-4725-BCD0-63404166CAC8' && range.vertexCount === 435)
+    for (const [offset, count] of [
+     [309, 36],
+     [357, 27],
+     [402, 12]
+    ])
+     seed.fill(-10, range.firstVertex + offset, range.firstVertex + offset + count);
    // The Beaux-Arts garden row has pale standing-seam and weathered metal roofs.
    if (roof && /^ID_(B93245|FF08AF|A62CF0|705325|251992|CF7F93|AC0EC8)/.test(building.id)) {
     const color = new THREE.Color(/^ID_(B93245|251992|CF7F93|AC0EC8)/.test(building.id) ? 0x78827b : 0xb3ada4);
@@ -448,14 +467,22 @@ export function loadBuildings(
   geometry[key] = g;
   const city = new THREE.BufferGeometry();
   for (const [name, attribute] of Object.entries(g.attributes)) city.setAttribute(name, attribute);
-  city.setIndex(
-   cityIndices(
-    position,
-    landmarkData.landmarks.map(l => l.meshes[key]),
-    ground,
-    !roof
-   )
-  );
+  const excluded = landmarkData.landmarks.map(landmark => landmark.meshes[key]);
+  const cafeFaces: MeshRange[] = [];
+  const survey = data.buildings.find(building => building.id === 'ID_1E977585-5B16-4725-BCD0-63404166CAC8');
+  // The café takes ownership of these faces in the bundled survey mesh. Keep
+  // them visible until the replacement has loaded.
+  if (roof && survey?.meshes.roofs.vertexCount === 435) {
+   const first = survey.meshes.roofs.firstVertex;
+   cafeFaces.push(
+    {firstVertex: first + 273, vertexCount: 72},
+    {firstVertex: first + 366, vertexCount: 18},
+    {firstVertex: first + 396, vertexCount: 6}
+   );
+  }
+  if (!roof && survey?.meshes.walls.vertexCount === 753)
+   cafeFaces.push({firstVertex: survey.meshes.walls.firstVertex + 18, vertexCount: 3});
+  city.setIndex(cityIndices(position, [...excluded, ...cafeFaces], ground, !roof));
   const mesh = new THREE.Mesh(city, createCityMaterial(roof, buildingNight));
   mesh.name = `city-${key}`;
   if (!roof) {
@@ -468,6 +495,17 @@ export function loadBuildings(
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);
+  if (cafeFaces.length) {
+   const fallback = new THREE.BufferGeometry();
+   for (const [name, attribute] of Object.entries(g.attributes)) fallback.setAttribute(name, attribute);
+   fallback.setIndex(
+    cafeFaces.flatMap(({firstVertex, vertexCount}) => Array.from({length: vertexCount}, (_, i) => firstVertex + i))
+   );
+   const annex = new THREE.Mesh(fallback, mesh.material);
+   annex.name = 'Survey café shell';
+   annex.castShadow = annex.receiveShadow = true;
+   group.add(annex);
+  }
  }
  const landmarks = performance.now();
  performance.measure('city-shells', {start, end: landmarks});
@@ -496,9 +534,9 @@ export function loadBuildings(
   joinery.updateTrim(camera, maximum, scale);
   stacks.visible =
    maximum || stacks.boundingBox!.distanceToPoint(camera.position) * scale < (stacks.visible ? 390 : 351);
-  for (const {detail, center} of monuments.fittings) {
+  for (const {detail, center, reach = 300} of monuments.fittings) {
    const distance = center.distanceTo(camera.position);
-   detail.visible = distance < 850 && (maximum || distance * scale < (detail.visible ? 300 : 270));
+   detail.visible = distance < 850 && (maximum || distance * scale < reach * (detail.visible ? 1 : 0.9));
   }
  }
  return {group, updateTrim};

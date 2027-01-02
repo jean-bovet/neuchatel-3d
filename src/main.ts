@@ -254,6 +254,7 @@ async function init() {
   water.geometry = new THREE.ShapeGeometry(shape);
   const hill = prepareHill(geography, district, hillData);
   hillLayers = hill.setLayers;
+  ground.stairFloor = hill.stairFloor;
   const streetPlan = gradePlaces(geography);
   const west = westStreets(geography);
   // The worker can assemble the surrounding mountains while we build the city.

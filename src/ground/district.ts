@@ -1,6 +1,6 @@
-import {timber} from '../rendering/patina';
+import {patina, timber} from '../rendering/patina';
 import * as THREE from 'three';
-import {randomSequence, treeRandom} from './planting';
+import {berryShrub, randomSequence, treeRandom} from './planting';
 import {donjonBare} from '../roads/donjonPass';
 import {createCanopyGeometry, createIndividualLeaves, createLeafTexture, leafLight} from './foliageGeometry';
 import {sampleHeight, type Geography} from '../data/geography';
@@ -66,6 +66,9 @@ function borderAngle(x: number, z: number, points: number[][]) {
 export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Geography) {
  const flowers = new Parts(),
   springBlooms = new Parts(),
+  evergreens = new Parts(),
+  evergreenLeaves = new Parts(),
+  berries = new Parts(),
   fruit = new FruitPlanting(),
   emitters: number[][] = [];
  // Keep all sprays of one tree together, even when it straddles a cell edge.
@@ -225,7 +228,7 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
  }
  // Preserve the original independent shrub seed.
  const random = randomSequence(725515073);
- for (const [x, z, fittedRadius] of data.shrubs) {
+ for (const [x, z, fittedRadius, hedge] of data.shrubs) {
   const {leaves} = cell(x, z);
   const cloister = x < -166 && z < -178;
   // Overlap neighbouring crowns on the planted border while keeping the
@@ -233,16 +236,51 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
   const r = fittedRadius ?? (cloister ? 0.54 + random() * 0.065 : 0.61 + random() * 0.17);
   const y = terraceHeight(x, z) ?? sampleHeight(g, x, z, true);
   const growth = Math.sin(x * 0.91 + z * 0.63);
-  const height = cloister ? 0.39 : r * (0.89 + 0.13 * growth);
+  const height = cloister
+   ? 0.39
+   : r * ((hedge === 2 || hedge === berryShrub ? 1.83 : hedge ? 1.12 : 0.89) + 0.13 * growth);
   const angle = borderAngle(x, z, data.shrubs);
   const size = cloister ? new V(0.84, height, 0.52) : new V(r * 1.13, height, r * 0.92);
   const shade = cloister ? 0.155 + 0.013 * growth : 0.17 + 0.024 * growth;
-  leaves.add(
-   new V(x, y + height * 0.48, z),
+  const centre = new V(x, y + height * 0.48, z);
+  (hedge === berryShrub ? evergreens : leaves).add(
+   centre,
    size,
-   new THREE.Color().setHSL((cloister ? 0.245 : 0.19) + random() * 0.042, 0.45, shade + random() * 0.035),
+   new THREE.Color().setHSL((cloister || hedge ? 0.235 : 0.19) + random() * 0.042, 0.45, shade + random() * 0.035),
    angle + (random() - 0.5) * (cloister ? 0.14 : 1.1)
   );
+  if (hedge === berryShrub) {
+   const sample = treeRandom(x, z, r);
+   for (let i = 0; i < 6; i++) {
+    const turn = angle + i * 2.39996;
+    const shoot = centre
+     .clone()
+     .add(new V(Math.cos(turn) * r * 0.49, height * (0.03 + 0.25 * sample()), Math.sin(turn) * r * 0.43));
+    const green = new THREE.Color().setHSL(0.245 + 0.045 * sample(), 0.48, 0.115 + 0.075 * sample());
+    evergreens.add(shoot, size.clone().multiplyScalar(0.48), green, turn);
+    evergreenLeaves.add(shoot, size.clone().multiplyScalar(0.58), green, turn);
+   }
+   for (let i = 0; i < 16; i++) {
+    // Small clusters follow the upper and outward-facing parts of the crown.
+    const angle = i * 2.39996 + sample() * 0.45;
+    const vertical = 0.05 + sample() * 0.84;
+    const reach = Math.sqrt(1 - vertical * vertical);
+    const centre = new V(
+     x + Math.cos(angle) * size.x * reach * 0.77,
+     y + height * (0.48 + 0.79 * vertical),
+     z + Math.sin(angle) * size.z * reach * 0.77
+    );
+    for (let j = 0; j < 3; j++) {
+     const radius = 0.017 + sample() * 0.013;
+     berries.add(
+      centre.clone().add(new V((sample() - 0.5) * 0.09, (sample() - 0.5) * 0.08, (sample() - 0.5) * 0.09)),
+      new V(radius, radius * 1.09, radius),
+      [0xb22632, 0xd24437, 0x9e292a][j]
+     );
+    }
+   }
+  }
+  if (hedge) continue;
   // Spring azalea/rose-like flowering borders: grouped three-dimensional
   // petal clusters on the existing shrubs, not dots painted on the lawn.
   if (!cloister && Math.sin(x * 2.13 + z * 1.31) > 0.15) {
@@ -274,7 +312,7 @@ export function districtPlanting(data: Pick<District, 'trees' | 'shrubs'>, g: Ge
    }
   }
  }
- return {cells, flowers, springBlooms, fruit, emitters};
+ return {cells, flowers, springBlooms, evergreens, evergreenLeaves, berries, fruit, emitters};
 }
 
 /** The crowns close enough for single leaves and fine forks, nearest first,
@@ -343,7 +381,10 @@ export function sparseCrowns(
 }
 
 export function plantDistrict(data: District, g: Geography, group: THREE.Object3D) {
- const {cells, flowers, springBlooms, fruit, emitters} = districtPlanting(data, g);
+ const {cells, flowers, springBlooms, evergreens, evergreenLeaves, berries, fruit, emitters} = districtPlanting(
+  data,
+  g
+ );
  (group.userData.leafEmitters ??= []).push(...emitters);
  const foliage = new THREE.MeshStandardMaterial({
   map: createLeafTexture(),
@@ -492,6 +533,20 @@ export function plantDistrict(data: District, g: Geography, group: THREE.Object3
   flowering.userData.excludeFromAO = pollen.userData.excludeFromAO = true;
   beds.add(flowering, pollen);
  }
+ if (evergreens.matrices.length) {
+  const crowns = evergreens.build('Café evergreen shrubs', full, foliage);
+  const leaves = evergreenLeaves.build('Café folded leaves', createIndividualLeaves(145, 0.075), bladeMaterial);
+  leaves.castShadow = false;
+  leaves.userData.excludeFromAO = true;
+  const fruit = berries.build(
+   'Café shrub berries',
+   new THREE.IcosahedronGeometry(1, 1),
+   new THREE.MeshStandardMaterial({roughness: 0.56})
+  );
+  fruit.castShadow = false;
+  fruit.userData.excludeFromAO = true;
+  beds.add(crowns, leaves, fruit);
+ }
  terraceFlowers(beds);
  const bedBounds = new THREE.Box3().setFromObject(beds);
  fruit.build(group);
@@ -560,6 +615,7 @@ export function streetLanterns(g: Geography) {
 
 export function dressHouses(data: District, night: {value: number}) {
  const trim = new Parts();
+ const cafeStone = new Parts();
  const solid = new Parts(),
   slats = new Parts(),
   windows = new Parts(),
@@ -585,11 +641,18 @@ export function dressHouses(data: District, night: {value: number}) {
     color: number,
     batch = solid
    ) {
-    batch.add(new V(p[0] + nz * u + nx * d, p[1] + v, p[2] - nx * u + nz * d), new V(w, h, depth), color, angle);
+    const nearCafe = Math.hypot(p[0] + 121, p[2] + 151) < 36;
+    // Give the local cut limestone its own mineral finish instead of timber grain.
+    const finish = color === stone && nearCafe ? cafeStone : batch;
+    finish.add(new V(p[0] + nz * u + nx * d, p[1] + v, p[2] - nx * u + nz * d), new V(w, h, depth), color, angle);
    }
    for (const p of chart.windows) {
+    const tint = random() > 0.55 ? 0x435865 : 0x293c46;
+    const pane = random() > 0.63 ? lit : windows;
+    // The café's party walls cover these generated bays on the old shell.
+    if ((p[0] === -121.351 && p[2] === -147.658) || (p[0] === -117.624 && p[2] === -152.443)) continue;
     part(p, 0, 0.88, 0.036, 1.26, 1.89, 0.06, 0x554733);
-    part(p, 0, 0.88, 0.077, 1.05, 1.72, 0.04, random() > 0.55 ? 0x435865 : 0x293c46, random() > 0.63 ? lit : windows);
+    part(p, 0, 0.88, 0.077, 1.05, 1.72, 0.04, tint, pane);
     part(p, 0, -0.045, 0.196, 1.54, 0.102, 0.415, stone);
     part(p, 0, -0.144, 0.122, 1.39, 0.096, 0.267, 0xb49c75);
     part(p, 0, 1.84, 0.147, 1.46, 0.184, 0.31, stone);
@@ -643,7 +706,9 @@ export function dressHouses(data: District, night: {value: number}) {
    solid.add(new V(x + 0.93 * nx, y + 0.12, z + 0.93 * nz), new V(0.06, 0.89, 0.065), wood, angle);
    solid.add(new V(x + 0.93 * nx, y - 0.36, z + 0.93 * nz), new V(1.16, 0.1, 0.29), stone, angle);
    const pitch = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.15, angle, 0, 'YXZ'));
-   solid.add(new V(x, y + 0.77, z), new V(1.5, 0.145, 2.22), 0x744533, pitch);
+   const cafeAnnex =
+    house.id === 'ID_1E977585-5B16-4725-BCD0-63404166CAC8' && Math.hypot(x + 114.402, z + 144.759) < 0.4;
+   solid.add(new V(x, y + 0.77, z), new V(1.5, cafeAnnex ? 0.18 : 0.145, 2.22), cafeAnnex ? 0x596664 : 0x744533, pitch);
   }
  }
  const group = new THREE.Group(),
@@ -685,6 +750,13 @@ export function dressHouses(data: District, night: {value: number}) {
   louvers.visible = maximum || distance < (louvers.visible ? 190 : 171);
   frames.count = maximum || distance < (frames.count === full ? 100 : 90) ? full : coarse;
  };
- group.add(frames, windows.build('Casements', box, glass), lit.build('Evening windows', box, glow));
+ const limestone = new THREE.MeshStandardMaterial({roughness: 0.89});
+ limestone.onBeforeCompile = shader => patina(shader, 'cameraPosition-vViewPosition*mat3(viewMatrix)');
+ group.add(
+  frames,
+  cafeStone.build('Limestone trim near the café', box, limestone),
+  windows.build('Casements', box, glass),
+  lit.build('Evening windows', box, glow)
+ );
  return {group, updateTrim};
 }

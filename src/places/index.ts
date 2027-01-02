@@ -378,7 +378,18 @@ export async function createPlaces(
  // Keep the groups for distance, reflection and phone replacement decisions.
  // Phone arrivals are short-lived and dispose their own buffers separately.
  batchFacades(buildings, fronts);
+ let cafe: Promise<void> | undefined;
  return (camera: PerspectiveCamera, maximum: boolean, moving: boolean, destination?: string, inMotion = false) => {
+  const {x, z} = camera.position;
+  if (!cafe && Math.hypot(x + 125, z + 151) < 145) {
+   cafe = import('./stairCafe')
+    .then(async ({stairCafe}) => {
+     buildings.add(await stairCafe(g, night, pool));
+     for (const mesh of buildings.getObjectsByProperty('name', 'Survey café shell')) mesh.removeFromParent();
+     refresh();
+    })
+    .catch(console.warn);
+  }
   if (update) update(camera, moving, inMotion && destination === undefined, maximum);
   pilot?.(camera, maximum, moving, destination);
   if (port && overview) {

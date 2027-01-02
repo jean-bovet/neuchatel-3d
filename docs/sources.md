@@ -3661,6 +3661,131 @@ proportions and finishes are the modeller's interpretation of the
 photographs, not a survey. The geometry is original work under the
 project's MIT license (see LICENSES.md) and is not derived from map data.
 
+The lower terrace flowers follow the upper faces of the M18 soil beds.
+The gravel finish is procedural. The fountain retains the M18 stone trough
+and M19 water level. Its coping, spout and ripple pattern are illustrative.
+The recessed M18 stair flight uses the recorded direction and width and an
+even rise between the imported levels. Its plank door and stone surround
+are interpretations fitted to the castle wall at the landing. The adjacent
+tourelle's slit and eaves moulding are illustrative details fitted to the
+swissBUILDINGS3D shaft and roof. The survey geometry remains in place.
+At the lowest terrace, the gravel and stair cheek walls meet the surveyed
+castle façade across small fitted returns. The flat survey ledge at the
+threshold takes a dressed stone finish. The outer gravel shelf and its
+skirt end inside the surveyed edge wall (swissBUILDINGS3D
+`ID_57540123-2FE4-4DA8-A3C4-2046D7D47D63`). The terrace mesh and its height
+samples share the same fitted edge.
+
+The glazed green, ochre and cream chevrons, metal vane and dressed shaft on
+the freestanding tourelle follow contributor photographs. The tile pattern
+fits the existing surveyed roof facets. The south gallery glazing bars and
+roof finishes, terrace shrub runs, courtyard ironwork, fountain fittings and
+weathered masonry use the same visual references. Placement and profiles of
+the small details are interpretations. The references are private and remain
+outside the site and source download.
+
+The Rue de la Collégiale bend and uphill approach use fan setts within the
+existing paving mask for OpenStreetMap way 31695806. The iron drain position
+is approximate. The surveyed churchyard retaining wall
+(`ID_477FA45B-523D-4649-A58A-E745318B7620`) uses a rubble finish from the
+same photographs.
+
+The upper café terrace follows the contributor photographs for the light
+chair shells, clipped shrubs, rounded entrance and the arrangement of the
+seats on the lawn. The beds and flowering borders are an illustrative garden
+planting.
+Blossoms follow the imported soil outlines on the lower terraces. The
+buried lower window is omitted where the café retaining wall passes in front
+of it.
+
+Two garden trees were moved from the imported beds onto the neighbouring
+gravel. The four upper shrub islands follow the annotated garden view and
+leave the gate, stair and seating approaches clear. The lower south
+gallery windows are drawn only where their sills clear the terrace.
+Flower counts follow the viewer date.
+
+The upper flight of Escalier du Château (OpenStreetMap way 27358278)
+keeps its mapped step count and existing fitted levels. The treads, rounded
+iron rails and adjoining terrace wall finish are interpretations of the
+contributors' stair and masonry photographs. Both the fitted wall and the
+surveyed outer face (swissBUILDINGS3D `ID_92D1257E-3EE9-4239-ADA8-111DAD784CF9`)
+share a rubble limestone finish. The café's façade border and
+central island retain flowering drifts. Four surrounding pockets are planted
+with illustrative evergreen berry shrubs; their species and fruit are decorative.
+
+The café layout is a design interpretation aligned with the surveyed garden
+façade. The retained furniture meshes are arranged around the centre bed,
+with a continuous flower border, corner berry shrubs and a continuous lawn. Flower counts peak in spring, thin
+in summer, dry to warm tones in autumn, and disappear in winter. The flag, glazing, stone reveals and
+apertures are illustrative architectural details. Window openings are cut
+only in the rendered Château wall; the source survey is retained.
+
+At the western stair return, the render lowers the flat survey cap to meet
+the fitted crenellations and adds a short stone seat under the fence. The
+stair-side grass shoulder and upper lantern relocation are fitted to the
+annotated view. Low mulch sits under the larger berry shrubs, and the four
+terrace trees follow the open gravel beside the beds.
+
+Two flights of Escalier du Château retain their mapped tread counts and
+fitted end levels. Cross-sections follow the gap between the
+swissBUILDINGS3D house walls, eaves and the terrace rampart. The positions
+of the stone cheeks and hanging iron lanterns are fitted interpretations.
+The four lanterns take their style from the stair photographs and illuminate
+the route at dusk. The stair-side verge meets the foot of the west return, with a gravel finish
+inside the lower landing. The revised stair edge uses the available gap
+below the surveyed eaves. [Upper route](https://www.openstreetmap.org/way/27358278)
+· [Lower route](https://www.openstreetmap.org/way/498101388) (© OpenStreetMap contributors)
+· [Stair photograph at night](https://www.photos-neuch.net/Neuch/nocturne_7.html).
+
+At the Fontaine du Griffon, the paved junction outline follows the street
+edges visible in [SWISSIMAGE](https://map.geo.admin.ch/?lang=en&center=2561119,1204647&z=12&bgLayer=ch.swisstopo.swissimage)
+(© swisstopo). The last stair flight follows [OSM 498101389](https://www.openstreetmap.org/way/498101389)
+and shares its upper cross section with the preceding flight. The final
+[footway 1436510440](https://www.openstreetmap.org/way/1436510440) is rendered as a
+slope. Its centre drops from 449.494 to 448.856 m LN02 over 3.72 m, using
+samples from the bundled Swiss hill elevation grid. Setts and their joint
+spacing are illustrative. The old street ribbon and crossing kerbs stop
+short of the fitted landing. The [city walking guide](https://static.mycity.travel/manage/uploads/8/58/91778/1/neuchatel-a-pied.pdf#page=9)
+confirms the stair entrance across from the fountain.
+
+At the upper landing of Escalier du Château, the Café de la Collégiale
+balcony joins the mapped kerb and stops outside the fitted stair treads.
+The contributor’s wide street view sets the relative size of the balcony,
+stair entrance, adjoining house and roofline. The perimeter is approximately
+51 m², fitted to the swisstopo building shell and local levels. The south
+edge stops before the adjoining roof, and the retaining skirt follows the
+surveyed ground. The footprint, roof trims, glazing, rail spacing and
+furnishings are estimates from the photographs. The two close views inform the pink stucco, zinc
+standing seams, scalloped shingles, brass frames and warm glazing. Rounded
+cobbles and folded canvas are original procedural materials and geometry.
+Two groups of four café guests exchange every five minutes of Live activity,
+using the Rue de la Collégiale entrance. Staff pass through an open glazed door on their service rounds and wait
+inside the café between rounds. Eight tables and the
+remaining open and folded parasols are fitted to the marked locations. The pink sign wall meets the deck on a solid base. A single standing seam
+roof spans the café frontage and connecting wing.
+Its rear slope replaces the attached low roof faces and one projecting wall
+triangle of the swissBUILDINGS3D shell
+(`ID_1E977585-5B16-4725-BCD0-63404166CAC8`) and uses the surveyed boundary
+vertices at the remaining clay roofs. The original triangles remain visible until
+the café loads. The fitted zinc roof continues as one surface across the attached low annex,
+with standing seams spaced 0.32 m apart. The generated windows at the buried party walls are omitted.
+Nearby surveyed houses use illustrative fired clay, standing seam metal,
+varied lime plaster and mineral textures on cut limestone. These finishes are
+based on the reference views and fade into the surrounding city materials.
+The matching standing seams, zinc flashing, and pink stucco returns are
+interpretations of the annotated views. The stair wall follows the Swiss
+elevation model. The taller, denser shrubs along it are illustrative. The lower slope
+retains its shrub bed, and
+the landing verge is grass up to the mapped paving. The upper lawn has ivory parasols, moulded limestone fence piers, a mitred masonry return, and a grass-jointed
+landing. The stairhead meets the surveyed sidewalk. The granite café sill is shaded
+in the deck surface so it stays flush with the cobbles. The neighbouring
+sidewalk bands follow smoothed survey kerb lines with a continuous slab
+course through the bend. The bands are shaded directly in the hill surface. The imported sidewalk
+and connector contribute grade only, removing coincident paving textures. Setts, slab joints, and the stairhead
+transition are illustrative. The Swiss flag takes its cloth, pale metal
+pole and close-fitting hoist from the supplied reference photograph. The reference photographs stay outside the site and source
+download.
+
 ## Pedestrians
 
 Twelve adult pedestrians and two adult swimmers were fitted in Blender 4.4 with MakeHuman MPFB

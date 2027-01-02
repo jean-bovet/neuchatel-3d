@@ -102,6 +102,43 @@ export function gardenFlower(kind: number, hue: number, stem = true) {
  return mergeGeometries(parts);
 }
 
+// Compact flowers for planted carpets. A folded rim catches the light
+// while a second colour makes the pollen visible at terrace scale.
+export function beddingFlower(hue: number) {
+ const petals: number[] = [0, 0.141, 0];
+ const indices: number[] = [];
+ const rim = 15;
+ for (let i = 0; i < rim; i++) {
+  const angle = (i * Math.PI * 2) / rim;
+  const radius = i % 3 === 1 ? 0.066 : 0.091;
+  petals.push(radius * Math.cos(angle), 0.168 + (i % 3 === 1 ? -0.009 : 0), radius * Math.sin(angle));
+  indices.push(0, 1 + ((i + 1) % rim), 1 + i);
+ }
+ const flower = new T.BufferGeometry();
+ flower.setAttribute('position', new T.Float32BufferAttribute(petals, 3));
+ flower.setIndex(indices);
+ flower.computeVertexNormals();
+ const leaves = new T.BufferGeometry();
+ leaves.setAttribute(
+  'position',
+  new T.Float32BufferAttribute(
+   [
+    0, 0.025, 0, 0.1, 0.065, 0, 0.042, 0.045, 0.04, 0.043, 0.045, -0.04, 0, 0.048, 0, -0.09, 0.085, 0.03, -0.05, 0.068,
+    -0.021, -0.031, 0.068, 0.054
+   ],
+   3
+  )
+ );
+ leaves.setIndex([0, 2, 1, 0, 1, 3, 4, 6, 5, 4, 5, 7]);
+ leaves.computeVertexNormals();
+ return mergeGeometries([
+  colored(flower, hue, 0.19),
+  colored(new T.CircleGeometry(0.023, 6).rotateX(-Math.PI / 2).translate(0, 0.149, 0), 0xe9ad43),
+  colored(new T.CylinderGeometry(0.003, 0.008, 0.142, 3, 1, true).translate(0, 0.071, 0), 0x59723a),
+  colored(leaves, 0x48763b, 0.22)
+ ]);
+}
+
 // Fruit on illustrative small garden specimens, not a claim that the
 // measured crowns have been identified as apple or citrus trees.
 export class FruitPlanting {

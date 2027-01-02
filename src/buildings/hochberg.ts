@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type {Facade} from './buildingTypes';
 import type {LandmarkDetails} from './landmarkGeometry';
 import {cityPhoto} from '../ground/centreImagery';
+import {terraceHeight} from '../ground/terraceHeight';
 
 /** Gallery looking north from below the Château. The measured tangent runs
  * viewer-right to left. Distances below start at the western corner. */
@@ -10,9 +11,21 @@ export function hochberg(face: Facade, d: LandmarkDetails) {
  const width = face.maxU - face.minU;
  const u = (x: number) => face.maxU - x;
  const trim = (x: number, y: number, w: number, h: number, depth: number) => d.box(face, u(x), y, w, h, depth, 'stone');
- // Continuous dressed stone. Fine ashlar joints and the painted register
- // are handled by the material, without gaps or protruding image planes.
- trim(width / 2, 44.64, width, 6.1, 0.093);
+ // Dressed stone around the upper openings; the painted register stays continuous.
+ const bay = width / 6;
+ const bottom = 45.04,
+  head = 47.31,
+  opening = 1.51;
+ trim(width / 2, (41.59 + bottom) / 2, width, bottom - 41.59, 0.093);
+ trim(width / 2, (47.69 + head) / 2, width, 47.69 - head, 0.093);
+ for (let i = 0; i <= 6; i++)
+  trim(
+   i * bay + ((i === 0 ? 1 : i === 6 ? -1 : 0) * (bay - opening)) / 4,
+   (bottom + head) / 2,
+   (i === 0 || i === 6 ? 0.5 : 1) * (bay - opening),
+   head - bottom,
+   0.093
+  );
  for (const y of [41.52, 44.91, 47.49]) {
   trim(width / 2, y, width, 0.113, 0.31);
   trim(width / 2, y - 0.094, width, 0.073, 0.205);
@@ -23,20 +36,7 @@ export function hochberg(face: Facade, d: LandmarkDetails) {
  d.box(face, u(width - 0.13), 44.67, 0.123, 5.93, 0.125, 'metal', 0.21);
  for (const y of [42.08, 44.73, 47.18]) trim(width - 0.13, y, 0.19, 0.082, 0.37);
  // Two lights with a single high transom, above the painted register.
- for (let i = 0; i < 6; i++) {
-  const x = ((i + 0.5) * width) / 6;
-  d.box(face, u(x), 46.18, 1.64, 2.36, 0.013, 'recess', 0.11);
-  d.box(face, u(x), 46.18, 1.49, 2.26, 0.025, 'glass', 0.125);
-  for (const dx of [-0.86, 0, 0.86]) {
-   trim(x + dx, 46.18, 0.145, 2.41, 0.29);
-   trim(x + dx, 46.18, 0.087, 2.41, 0.34);
-   for (const y of [45.08, 47.28]) trim(x + dx, y, 0.21, 0.16, 0.36);
-  }
-  trim(x, 46.55, 1.8, 0.152, 0.32);
-  trim(x, 46.52, 1.8, 0.064, 0.355);
-  trim(x, 45.002, 1.84, 0.076, 0.365);
-  trim(x, 47.38, 1.94, 0.14, 0.34);
- }
+ for (let i = 0; i < 6; i++) d.casement(face, u((i + 0.5) * bay), bottom, opening, head - bottom, false, true, 0.108);
  const step = width / 32;
  for (let i = 0; i < 32; i++) {
   const x = (i + 0.5) * step;
@@ -48,14 +48,17 @@ export function hochberg(face: Facade, d: LandmarkDetails) {
  for (const y of [33.5, 37.34])
   for (let i = 0; i < 4; i++) {
    const x = ((i + 0.5) * width) / 4;
-   d.box(face, u(x), y + 1.225, 1.55, 2.45, 0.058, 'recess');
-   d.box(face, u(x), y + 1.225, 1.44, 2.34, 0.034, 'glass', 0.062);
-   for (const dx of [-0.81, 0, 0.81]) trim(x + dx, y + 1.225, 0.146, 2.55, 0.245);
-   trim(x, y + 1.56, 1.73, 0.124, 0.247);
-   trim(x, y + 2.47, 1.82, 0.156, 0.26);
-   trim(x, y, 1.96, 0.168, 0.355);
-   trim(x, y - 0.139, 1.78, 0.11, 0.205);
-   d.counters.windows++;
+   // Sample in front of the window where the gravel meets the facade.
+   const buried = [0.36, 0.84, 1.25].some(depth =>
+    [-0.78, 0, 0.78].some(offset => {
+     const along = u(x) + offset;
+     const east = face.p0[0] + along * face.tangent[0] + depth * face.normal[0];
+     const south = face.p0[2] + along * face.tangent[2] + depth * face.normal[2];
+     return (terraceHeight(east, south) ?? -Infinity) >= y - 0.09;
+    })
+   );
+   if (buried) continue;
+   d.casement(face, u(x), y, 1.49, 2.34, false, true);
   }
 }
 

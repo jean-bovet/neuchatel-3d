@@ -1,5 +1,4 @@
 import * as T from 'three';
-import {chateauWalk} from '../../roads/oldTownWays';
 import {jardinWalk} from '../../roads/waterfrontWays';
 import type {Kit, XY} from './kit';
 import {litGround} from '../../rendering/cityLight';
@@ -208,8 +207,7 @@ export function walk(
  spacing = 1.2,
  minLevel = -Infinity,
  apron = false,
- start = jardinWalk(path[0]),
- chateau = chateauWalk(path)
+ start = jardinWalk(path[0])
 ) {
  // Share the cross section at each bend to avoid triangular holes between strips.
  if (Array.isArray(width) && width.length !== path.length) throw Error('Expected one width per path point');
@@ -232,18 +230,6 @@ export function walk(
  // Square the station apron to the kerb below the bridge. Keep its
  // uphill section and ease the first five metres to the network lift.
  if (apron) offsets[0].set(-0.35, 4.45);
- // Estimated end of the Château setts against the stair foot and
- // fountain. Keep the existing paving lift on the sampled hill.
- const setts = chateau && c === 0xb5a690;
- if (chateau) {
-  if (setts) {
-   points.at(-1)!.set(-81.3, -142.1);
-   offsets.at(-1)!.set(0, -2.55);
-  } else {
-   // End both channel strips before the apron opens out.
-   points.at(-1)!.lerp(points.at(-2)!, 0.57);
-  }
- }
  for (let i = 1; i < points.length; i++) {
   const steps = Math.ceil(points[i - 1].distanceTo(points[i]) / spacing);
   const geometry = new T.PlaneGeometry(1, 1, steps, columns);
@@ -255,13 +241,6 @@ export function walk(
     .clone()
     .lerp(points[i], t)
     .addScaledVector(offset, -2 * p.getY(j));
-   // Follow the Pommier end section towards the fountain. A 16 cm
-   // overlap covers the lip between the setts and the lowered asphalt.
-   if (setts && i === points.length - 1) {
-    const end = -138.56 + (q.x + 75.13) * (0.89 / 5.08) + 0.16;
-    const south = T.MathUtils.lerp(points[i - 1].y - offsets[i - 1].y, points[i].y - offsets[i].y, t);
-    q.y += (end - south) * Math.min(1, t * 6) * (p.getY(j) + 0.5);
-   }
    const {x, y: z} = q;
    const lift = apron && i === 1 ? T.MathUtils.lerp(0.115, h, t) : h;
    p.setXYZ(j, x, Math.max(minLevel, k.height(x, z)) + lift, z);
