@@ -205,19 +205,33 @@ test('every gate of the city can be driven from and to, and none is in plain sig
   // From every gate to another, and to every gate from another: each
   // trip finds its way, without exception.
   const price = cost(mode);
-  let tried = 0;
-  for (let i = 0; i < Math.max(sources.length, sinks.length); i++) {
-   const from = sources[i % sources.length];
-   const to = sinks[(i * 7 + 3) % sinks.length];
-   if (from.edge === to.edge) continue;
-   tried++;
+  function drive(from, to) {
    const trip = network.between(mode, from.edge, to.edge, price);
    const name = mode + ' from ' + from.kind + ' on ' + from.edge.id + ' to ' + to.kind + ' on ' + to.edge.id;
    assert.ok(trip, 'no way for a ' + name);
    assert.equal(trip.steps[0], from.edge);
    assert.equal(trip.steps.at(-1), to.edge);
   }
-  assert.ok(tried > 600, tried + ' trips tried');
+  // The first gate of the other list, from a place that moves along with
+  // the index, that is on another edge.
+  const other = (list, gate, i) => {
+   for (let j = 0; j < list.length; j++) {
+    const found = list[(i * 7 + 3 + j) % list.length];
+    if (found.edge !== gate.edge) return found;
+   }
+  };
+  const started = new Set(),
+   ended = new Set();
+  for (const [i, from] of sources.entries()) {
+   drive(from, other(sinks, from, i));
+   started.add(from);
+  }
+  for (const [i, to] of sinks.entries()) {
+   drive(other(sources, to, i), to);
+   ended.add(to);
+  }
+  assert.equal(started.size, sources.length);
+  assert.equal(ended.size, sinks.length);
  }
 });
 
@@ -303,7 +317,11 @@ test('a turn allowed only to those who come from one street is not counted on', 
  assert.equal(network.between('car', edge(0, 4), edge(1, 2)), undefined);
  // From way 2 one cannot say which it will be: no trip is started there
  // on the promise of the street beyond, nor from the street before.
- const {leaving} = createGates(network).car;
+ const {leaving, sources, sinks} = createGates(network).car;
  assert.ok(leaving.has(edge(1, 2)));
  assert.ok(!leaving.has(edge(4, 1)) && !leaving.has(edge(0, 4)) && !leaving.has(edge(3, 4)));
+ // The street still goes on there for some: it neither starts nor stops
+ // at node 1, and no trip begins or ends there as at the end of a street.
+ assert.ok(!sources.some(g => g.edge === edge(1, 2)));
+ assert.ok(!sinks.some(g => g.edge === edge(4, 1)));
 });

@@ -183,9 +183,11 @@ export function simulation(
  // The time until which newly reached ground is filled in both directions.
  let until = -Infinity;
  let capacity = 0;
- // The share of the busiest hour on the road now, and the time it was read at.
+ // The share of the busiest hour on the road now, and the time and the
+ // kind of day it was read at.
  const busy = {car: 1, bicycle: 1};
- let told = Number.NaN;
+ let told = Number.NaN,
+  day: boolean | undefined;
  // Whether a street in the outer band heads towards the camera.
  function inward(spot: Seed, eye: Point, d: number) {
   return (eye.x - spot.x) * spot.dx + (eye.z - spot.z) * spot.dz > 0.35 * Math.sqrt(d);
@@ -269,8 +271,8 @@ export function simulation(
     mode = spot.mode;
    }
   } else {
-   const fresh = last < until ? reached.total() : 0,
-    pick = random() * (doors.total() + rim.total() + fresh);
+   const reachedWeight = last < until ? reached.total() : 0,
+    pick = random() * (doors.total() + rim.total() + reachedWeight);
    if (pick < doors.total()) {
     const drawn = doors.draw(random());
     start = drawn?.gate;
@@ -297,6 +299,9 @@ export function simulation(
   const {line, stops} = trip;
   if (line.length < 2 || line[line.length - 1].distance < 6) return;
   const p = at(line, 0);
+  // The lane lies beside the axis that was checked: the vehicle itself
+  // must be in the outer band.
+  if (!fresh && !door && squared(p, eye) < (radius - band) ** 2) return;
   const apart = door ? 0.6 : 1;
   if (actors.some(a => squared(p, a) < ((mode === 'car' || a.mode === 'car' ? 10 : 5) * apart) ** 2)) return;
   if (buses.some(b => b.layer === p.edge.layer && squared(p, b) < 100)) return;
@@ -325,8 +330,10 @@ export function simulation(
    seek = false;
   if (clock) {
    const gone = (((clock.seconds - told) % 86400) + 86400) % 86400;
-   seek = gone > leap && gone < 86400 - leap;
+   // Another kind of day while time stands still was chosen, not reached.
+   seek = (gone > leap && gone < 86400 - leap) || (day !== undefined && day !== clock.weekend && elapsed === last);
    told = clock.seconds;
+   day = clock.weekend;
    for (const mode of fleets) {
     const share = demand(mode, clock);
     if (seek || Math.abs(share - busy[mode]) > 0.02) {

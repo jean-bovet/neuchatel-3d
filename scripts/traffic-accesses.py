@@ -107,7 +107,8 @@ def compile_accesses(graph, data):
             skipped['closed'] += 1
             continue
         # A one-way access is driven in the order of its points, or against it.
-        oneway = {'yes': 1, '-1': -1}.get(tags.get('oneway'), 0)
+        # The spellings are those of scripts/traffic-network.py.
+        oneway = {'yes': 1, 'true': 1, '1': 1, '-1': -1}.get(tags.get('oneway'), 0)
         lot = next((p for p in parkings if any(p[1].covers(Point(coords[n])) for n in nodes)), None)
         if any(n in entrances for n in nodes) or tags.get('tunnel') in ('yes', 'building_passage'):
             kind, weight = GARAGE, 30
@@ -124,18 +125,22 @@ def compile_accesses(graph, data):
             way = next((w for w in on_street.get(n, ()) if any(off_line(coords[n], s) < 50 for s in streets[w])), None)
             if way is None:
                 continue
-            before, after = nodes[:i + 1][::-1], nodes[i:]
-            inward = max((before, after), key=len)
-            shape, length = stub([coords[m] for m in inward])
-            if length < SHORTEST:
-                short = True
-                continue
-            found = True
-            share = (kind, lot[0] if lot else key)
-            shares[share] += 1
-            # Inwards follows the order of the points, or goes against it.
-            along = oneway * (1 if inward is after else -1)
-            rows.append((share, [way, kind, min(200, weight), users | (IN if along > 0 else OUT if along < 0 else IN | OUT), *shape]))
+            # An access that crosses the street has an arm on each side. The
+            # arm after the node is driven inwards in the order of the
+            # points, the arm before it against that order.
+            for arm, order in ((nodes[i:], 1), (nodes[:i + 1][::-1], -1)):
+                if len(arm) < 2:
+                    continue
+                shape, length = stub([coords[m] for m in arm])
+                if length < SHORTEST:
+                    short = True
+                    continue
+                found = True
+                share = (kind, lot[0] if lot else key)
+                shares[share] += 1
+                inwards = oneway * order
+                flow = IN if inwards > 0 else OUT if inwards < 0 else IN | OUT
+                rows.append((share, [way, kind, min(200, weight), users | flow, *shape]))
         if not found:
             # Each access skipped counts once.
             skipped['shorter than 4 m' if short else 'not on a kept street'] += 1

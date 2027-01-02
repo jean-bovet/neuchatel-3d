@@ -67,11 +67,50 @@ test('the streets hold fewer vehicles at night, at once when the hour is set and
  // Midnight passing is not the hour being set: nothing is cut.
  seconds = 24 * hour - 2;
  run(4, (actors, before) => assert.ok(actors.length >= before - 3, 'cut from ' + before + ' to ' + actors.length));
- // An hour that only passes never takes vehicles off the road by itself:
- // from the evening peak into the night, fewer set off and the rest arrive.
- seconds = 19 * hour;
- run(0.08);
- let largest = 0;
- run(60, (actors, before) => (largest = Math.max(largest, before - actors.length)));
+});
+
+test('as the evening passes the streets empty by themselves, and no vehicle is taken off', () => {
+ const net = createNetwork(read('traffic-network'));
+ const roads = new Map(read('geography').roads.map(r => [r.id, r]));
+ const advance = simulation(net, roads, () => 4, false);
+ const eye = {x: 40, z: 60};
+ let time = 0,
+  actors = [];
+ for (; time < 30; time += 0.08) actors = advance(time, eye, [], {seconds: 18 * hour, weekend: false});
+ const peak = actors.length;
+ assert.ok(peak > 40, peak + ' vehicles at six in the evening');
+ // The clock runs 125 times faster than the streets: five hours in under
+ // two and a half minutes, ten seconds at a time, which is no setting of
+ // the hour. The share of cars falls from 0.85 to 0.16 on the way.
+ let largest = 0,
+  seconds = 18 * hour;
+ for (; seconds < 23 * hour; seconds += 10, time += 0.08) {
+  const before = actors.length;
+  actors = advance(time, eye, [], {seconds, weekend: false});
+  largest = Math.max(largest, before - actors.length);
+ }
  assert.ok(largest <= 3, largest + ' vehicles left in one update');
+ assert.ok(actors.length < peak * 0.6, actors.length + ' of ' + peak + ' vehicles left at eleven');
+ assert.ok(actors.length > 0);
+});
+
+test('choosing another kind of day while time stands still fills the streets anew', () => {
+ const net = createNetwork(read('traffic-network'));
+ const roads = new Map(read('geography').roads.map(r => [r.id, r]));
+ const advance = simulation(net, roads, () => 4, false);
+ const eye = {x: 40, z: 60};
+ // Seven in the morning: the peak on a working day, hardly anyone at the weekend.
+ const clock = {seconds: 7 * hour, weekend: false};
+ let time = 0,
+  actors = [];
+ for (; time < 30; time += 0.08) actors = advance(time, eye, [], clock);
+ const working = actors.length;
+ assert.ok(working > 40);
+ // The same frame again is the same scene.
+ assert.equal(advance(time - 0.08, eye, [], clock).length, working);
+ const free = advance(time - 0.08, eye, [], {...clock, weekend: true}).length;
+ assert.ok(free < working * 0.4, free + ' of ' + working + ' vehicles on a Saturday');
+ // Time running into another day takes nobody off the road.
+ const back = advance(time, eye, [], {...clock, weekend: false}).length;
+ assert.ok(back >= free - 3);
 });

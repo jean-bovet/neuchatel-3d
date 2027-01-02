@@ -27,15 +27,15 @@ The share multiplies every weight, so the population, the starts at the edge and
 
 ### Where trips begin and end
 
-Away from a camera jump, a vehicle comes onto the road and leaves it only at a real place, or at the edge of the neighbourhood. [The gates](../src/moving/roadUsers/gates.ts) are these places. The snapshot has 825 for cars to start from and 819 to end at, and 686 and 690 for bicycles.
+Away from a camera jump, a vehicle comes onto the road and leaves it only at a real place, or at the edge of the neighbourhood. [The gates](../src/moving/roadUsers/gates.ts) are these places. The snapshot has 830 for cars to start from and 825 to end at, and 694 and 698 for bicycles.
 
 | Gate | For cars to start from | What is seen |
 | --- | ---: | --- |
 | A street cut by the edge of the map | 24 | The vehicle grows or shrinks over 3 m |
 | A street that stops, a yard or a lane | 267 | The same |
 | Halfway along a tunnel | 36 | Nothing, tunnels are hidden |
-| A driveway | 324 | It drives the first metres of the mapped driveway at walking pace |
-| A parking aisle | 156 | The same |
+| A driveway | 325 | It drives the first metres of the mapped driveway at walking pace |
+| A parking aisle | 160 | The same |
 | A garage entrance | 18 | The same |
 
 A driveway or an aisle on a street open both ways counts once for each direction. A one-way aisle is only a way in or a way out, and one closed to cars or to bicycles is no gate for them.
@@ -44,7 +44,7 @@ A street counts for a trip only when it hangs together with the rest: from it on
 
 A new trip starts at a gate inside the neighbourhood, or in the outer 80 m of it on a street heading in, already at speed. Ground that a moving camera has just reached takes vehicles in both directions, for two seconds. The streets to start from are listed again every 35 m of camera travel, and each start is checked against where the camera is now. After a camera jump the streets are filled where they stand for three seconds at most. A device too slow to finish by then gets the rest at the gates and at the edge. A trip ends at a gate 150 to 1,600 m away by car, or 150 to 900 m by bicycle, drawn by weight. Gates inside the neighbourhood count three times. A trip arriving from the edge ends ahead of it, at least four fifths of the way to the camera. [The way](traffic-network.md) is the cheapest one, where side streets count 1.2 times their length, service streets 2.75 times and turning back on oneself 250 m. A way longer than 3 km is dropped, and the search for it stops at what 4.5 km count for. Most trips leave the neighbourhood before they end.
 
-A vehicle coming out of a driveway waits with its front at the side of the street while anyone is in the lane there or three seconds from it. It does not start at all in front of someone. On a driveway a vehicle is in nobody's lane and is kept apart by its body alone. After 25 seconds without a way out, the driver gives up and the vehicle is removed where it waits. A vehicle turning into a driveway brakes to 2.5 m/s on the street. A driveway on the left is reached across the other direction. Coming out, the vehicle waits for both lanes. Turning in, it waits in its own lane, 4 m before the turn, while anyone is within three seconds in the other. Where the line joins and leaves the street is read from the rounded line itself, so every vehicle counts its place in a lane from the same point.
+A vehicle coming out of a driveway waits with its front at the side of the street while anyone is in the lane there or three seconds from it. It does not start at all in front of someone. On a driveway a vehicle is in nobody's lane and is kept apart by its body alone. After 25 seconds without a way out, the driver gives up and the vehicle is removed where it waits. A vehicle turning into a driveway brakes to 2.5 m/s on the street. A driveway on the left is reached across the other direction. Coming out, the vehicle waits for both lanes. Turning in, it waits in its own lane, 4 m before the turn, while anyone is within three seconds in the other. A lane that is only crossed is free once a tail is past. Two vehicles that turn across each other leave the way into the other's driveway free where they still can, and the older goes first. With driveways 8 to 12 m apart the two can still graze for a second. The side of the street, where a vehicle waits to come out, is measured from the axis of the street, however the driveway meets it. Where the line joins and leaves the street is read from the rounded line itself, so every vehicle counts its place in a lane from the same point.
 
 The way uses legal turns, a seeded random sequence and no immediate reversal. Each traveller keeps right in the estimated lane. Shared junctions blend the two offsets. Quadratic arcs round corners, and the axle positions determine heading and slope. Class speeds, including slower cycling on footways, and individual speed variation are estimates. Position and wheel travel use the same path distance.
 
@@ -64,7 +64,7 @@ A give-way or stop sign is mapped up to 30 m before its junction and governs the
 
 ### Last resorts
 
-A driver refused 12 seconds as first at a line, with no red light, forces the way and keeps going until the vehicle is on the junction. The count starts again at a red light, behind a standing vehicle and at the next line. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. A vehicle never blocks the one it follows. An 8 m search on a 20 m grid limits the pairs checked. Refusals are remembered for a quarter of a second. A vehicle refused for 3 seconds in all is let through when those refusals lead round a ring back to it, through up to 12 younger vehicles. It passes through the other's corner and keeps going until the two are apart. A vehicle refused by one that is only held, by a light, a bus or a queue, waits. Bodies can therefore overlap where sharp approaches meet. Each ten-minute replay counts up to 10 such moments among 70 to 105 vehicles, at 5, 12, 20, 30 and 60 updates a second. As a rule they last under 3 seconds each and under 10 seconds in all. About one replay in ten has a long one, 6 to 23 seconds, at the group of lights west of Place Pury: a driver who forced the way after 12 seconds, or a vehicle let through, meets the queue of the next light 13 m further and stands inside the other until it moves. Which replay it is depends on the random draws, as 39 replays with eight different sequences showed. An earlier version of this page gave 3 seconds as the longest, from one sequence alone. Two streets that join at a sharp angle can also have waiting lines closer than a car is wide. Refusing every touch locked the tight junctions of the centre. A trip can still end on a junction, where the vehicle arrives without asking for the way. Where lights stand a few metres apart, a queue can miss a green and wait close to a minute.
+A driver refused 12 seconds as first at a line, with no red light, forces the way and keeps going until the vehicle is on the junction. The count starts again at a red light, behind a standing vehicle and at the next line. A final test on both vehicles' oriented footprints refuses a move into a vehicle in front, within a layer. A vehicle never blocks the one it follows. An 8 m search on a 20 m grid limits the pairs checked. Refusals are remembered for a quarter of a second. A vehicle refused for 3 seconds in all is let through when those refusals lead round a ring back to it, through up to 12 younger vehicles. It passes through the other's corner and keeps going until the two are apart. A vehicle refused by one that is only held, by a light, a bus or a queue, waits. Bodies can therefore overlap where sharp approaches meet. Each ten-minute replay counts up to 10 such moments among 70 to 105 vehicles, at 5, 12, 20, 30 and 60 updates a second. As a rule they last under 3 seconds each and under 10 seconds in all. About one replay in ten has a long one, 6 to 24 seconds, at the group of lights west of Place Pury, which two of the three places can see: a driver who forced the way after 12 seconds, or a vehicle let through, meets the queue of the next light 13 m further and stands inside the other until it moves. Which replay it is depends on the random draws, as 54 replays with eight different sequences showed. An earlier version of this page gave 3 seconds as the longest, from one sequence alone. Two streets that join at a sharp angle can also have waiting lines closer than a car is wide. Refusing every touch locked the tight junctions of the centre. A trip can still end on a junction, where the vehicle arrives without asking for the way. Where lights stand a few metres apart, a queue can miss a green and wait close to a minute.
 
 Ten minutes replayed at Place Pury, the station and Rue du Régional, without buses and on flat ground, gave these figures for cars.
 
@@ -84,11 +84,11 @@ With trips between real places, the same replays gave these figures. "Before" is
 | Appearing or vanishing in the middle of a street, after the first filling | most vehicles | none |
 | Cars within 150 m of the camera, on average | 11 to 16 | 5 to 10 |
 | Cars and bicycles in all | 78 to 111 | 74 to 105 |
-| Time standing, all vehicles | 3 to 9% | 2 to 13% |
-| Longest stand | 37 s | 41 s |
-| Median trip by car, while in the neighbourhood | 344 to 482 m | 772 to 998 m |
-| Trips ending at a gate in view, per ten minutes | none | 74 to 112 |
-| Simulation update, mean, on one desktop under other load | 0.08 to 0.13 ms | 0.12 to 0.18 ms |
+| Time standing, all vehicles | 3 to 9% | 3 to 16% |
+| Longest stand | 37 s | 42 s |
+| Median trip by car, while in the neighbourhood | 344 to 482 m | 846 to 1,000 m |
+| Trips ending at a gate in view, per ten minutes | none | 69 to 110 |
+| Simulation update, mean, on one desktop under other load | 0.08 to 0.13 ms | 0.12 to 0.19 ms |
 
 Traffic is thinner close to the camera, since nothing is placed there any more: vehicles are spread along their ways, and most of those ways are the main streets. Sizing the population on a wider area brings the nearby traffic back to 10 to 13 cars at two of the three places, with up to 140 vehicles in all. The junctions do not carry that: at the group of lights west of Place Pury, queues then stood for over a minute in some replays and two bodies overlapped for up to 20 seconds. The population therefore stays as it was. The timings are unresolved, for the same reason as above.
 

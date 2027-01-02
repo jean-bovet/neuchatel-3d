@@ -100,6 +100,18 @@ const verge = 0.3;
 // Metres over which a vehicle grows as it comes onto the road, or shrinks
 // as it leaves.
 const grow = 3;
+// Metres from a point to the mapped axis of a section.
+function aside(edge: Edge, p: Point) {
+ let best = Infinity;
+ for (let i = 1; i < edge.points.length; i++) {
+  const a = edge.points[i - 1],
+   x = edge.points[i].x - a.x,
+   z = edge.points[i].z - a.z;
+  const t = Math.min(1, Math.max(0, ((p.x - a.x) * x + (p.z - a.z) * z) / (x * x + z * z || 1)));
+  best = Math.min(best, Math.hypot(p.x - a.x - t * x, p.z - a.z - t * z));
+ }
+ return best;
+}
 
 // Acceleration towards the wanted speed, reduced by the gap to whatever is
 // ahead and the speed of closing on it.
@@ -216,14 +228,14 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
    final = steps[steps.length - 1],
    last = leave + (leaves ? Math.max(0, final.length - leaves.along!) : 0);
   // The side of the street, where a vehicle coming out waits: the last
-  // place on the way in that far from the axis.
+  // place on the way in that far from the axis of the street, however the
+  // driveway meets it.
   let kerb = enter;
-  const door = ends.from?.lead?.[0];
-  if (joins && door) {
+  if (joins && ends.from?.lead) {
    const reach = halfWidth(steps[0], roads.get(roadId(steps[0]))) + verge;
    for (let i = line.indexOf(joins); i > 0; i--) {
-    const near = Math.hypot(line[i].x - door.x, line[i].z - door.z),
-     far = Math.hypot(line[i - 1].x - door.x, line[i - 1].z - door.z);
+    const near = aside(steps[0], line[i]),
+     far = aside(steps[0], line[i - 1]);
     kerb = line[i - 1].distance;
     if (far < reach) continue;
     const t = Math.min(1, Math.max(0, (reach - near) / (far - near || 1)));
@@ -653,13 +665,34 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
 
  // Whether someone is in the lane where this vehicle's driveway joins it,
  // or will be within three seconds.
- // A driveway on the far side: the lane crossed on the way counts too.
+ // Whether someone is in a lane at the place with `left` metres of it to
+ // go, or will be within three seconds. In the lane joined, a vehicle just
+ // past that place is still in the way.
  function busy(edge: Edge, left: number) {
   return Boolean(lanes.get(edge.id)?.some(o => o.rem > left - 6 && o.rem < left + 8 + o.velocity * 3));
  }
+ // The oncoming vehicle each one left the way into its driveway free for.
+ const yielded = new WeakMap<Actor, Actor>();
+ // About to turn across the other direction, on the last section of its way.
+ const crossing = (o: Actor) => Boolean(o.crossOut) && o.distance < o.leave && o.at >= o.stops.length;
+ // The vehicle in the way in a lane that is only crossed, at the place
+ // with `left` metres of it to go. The lane is free as soon as a tail is
+ // past. A vehicle that turns off before the crossing never comes to it.
+ // Of two that stand waiting for each other to turn, the older goes, when
+ // the younger stands short of the crossing.
+ function crossed(a: Actor, edge: Edge, left: number) {
+  return lanes.get(edge.id)?.find(o => {
+   const {half} = drivers[o.mode];
+   if (o.rem <= left - half - 1 || o.rem >= left + 8 + o.velocity * 3) return false;
+   if (!crossing(o)) return true;
+   if (o.rem - (o.leave - o.distance) > left + 1) return false;
+   return !(o.velocity < 0.3 && o.id > a.id && o.rem - half > left + 1);
+  });
+ }
+ // A driveway on the far side: the lane crossed on the way counts too.
  function taken(a: Actor) {
   const first = a.line[0].edge;
-  return busy(first, a.merge) || Boolean(a.crossIn && busy(a.crossIn, first.length - a.merge));
+  return busy(first, a.merge) || Boolean(a.crossIn && crossed(a, a.crossIn, first.length - a.merge));
  }
  // Metres before the turn into a driveway on the left where a vehicle waits
  // for the other direction, still in its lane.
@@ -727,8 +760,20 @@ export function createFlow(network: TrafficNetwork, roads: Map<number, Road>) {
    }
    // Turning into a driveway on the left: wait for the other direction.
    if (a.crossOut && a.distance < a.leave) {
-    const gap = a.leave - wait - a.distance - half;
-    if (gap > -0.5 && gap < sight && busy(a.crossOut, a.reachOut)) {
+    let gap = a.leave - wait - a.distance - half;
+    let other = gap > -0.5 && gap < sight ? crossed(a, a.crossOut, a.reachOut) : undefined;
+    // The one waited for is still across this lane while it turns in.
+    const before = yielded.get(a);
+    if (!other && before?.off && before.distance < before.leave + drivers[before.mode].half * 2 + 1.5) other = before;
+    if (other) {
+     // Someone coming who turns across as well, into a driveway before
+     // this one: wait short of it, while that can still be done, and
+     // leave the way into it free.
+     if (other.crossOut === a.edge && (other === before || crossing(other))) {
+      const short = a.rem - other.reachOut - wait - half;
+      if (short > -0.5) gap = Math.min(gap, short);
+      yielded.set(a, other);
+     }
      push = Math.min(push, idm(a.mode, a.velocity, wanted, Math.max(0, gap) + s0, a.velocity));
      limit = Math.min(limit, Math.max(0, gap));
     }

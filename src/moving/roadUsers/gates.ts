@@ -87,12 +87,18 @@ export function createGates(network: TrafficNetwork) {
   const onward = new Map<Edge, Edge[]>(),
    back = new Map<Edge, Edge[]>();
   const open = edges.filter(edge => permits(edge, mode));
+  // The edges with a way on, and those with a way in.
+  const ahead = new Set<Edge>(),
+   behind = new Set<Edge>();
   const into = new Map<number, Edge[]>();
   for (const edge of open) into.set(edge.to, [...(into.get(edge.to) ?? []), edge]);
   for (const edge of open) {
    // Some turns depend on the street one came from. Keep those allowed
    // whichever it was: a way that is counted on must always be there.
+   // Whether a street stops is another matter: any turn makes it go on.
    let list = network.next(mode, edge);
+   if (list.length) ahead.add(edge);
+   for (const other of list) behind.add(other);
    for (const previous of into.get(edge.from) ?? []) {
     const allowed = network.next(mode, edge, previous);
     list = list.filter(other => allowed.includes(other));
@@ -151,11 +157,11 @@ export function createGates(network: TrafficNetwork) {
     }
     continue;
    }
-   if (!back.get(edge)?.length) {
+   if (!behind.has(edge)) {
     const border = outer(nodes[edge.from]);
     add(sources, border ? 'border' : 'end', edge, 0, busy * (border ? 12 : 3));
    }
-   if (!onward.get(edge)!.length) {
+   if (!ahead.has(edge)) {
     const border = outer(nodes[edge.to]);
     add(sinks, border ? 'border' : 'end', edge, edge.length, busy * (border ? 12 : 3));
    }

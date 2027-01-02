@@ -156,12 +156,15 @@ export function roadUsers(
  const previous = new T.Vector3(Infinity, 0, 0);
  let last = -1;
  const previousBuses: Bus[] = [];
- let told = Number.NaN;
- // `clock` is the time of day, which sets how much traffic there is.
+ let told = Number.NaN,
+  day: boolean | undefined;
+ // `clock` is the time and the kind of day, which set how much traffic
+ // there is.
  return (elapsedSeconds: number, eye: T.Vector3, buses: readonly Bus[], clock?: Clock) => {
   const paused = last === elapsedSeconds;
-  const sameHour = clock?.seconds === told || !clock;
+  const sameHour = !clock || (clock.seconds === told && clock.weekend === day);
   told = clock?.seconds ?? told;
+  day = clock?.weekend ?? day;
   if (
    paused &&
    sameHour &&

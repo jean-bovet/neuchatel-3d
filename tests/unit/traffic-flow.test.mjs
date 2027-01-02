@@ -653,8 +653,30 @@ test('a trip can start up a driveway and end up another, and knows where it is o
  // Both driveways are on the right: no other lane is crossed.
  assert.ok(!trip.crossIn && !trip.crossOut);
  // The car waits with its nose at the side of the street, 2.63 m from the axis.
+ // The axis of the street is the line z = 0.
  const nose = at(line, trip.kerb);
- assert.ok(Math.abs(Math.hypot(nose.x - 50, nose.z) - 2.93) < 0.01, 'waits ' + nose.z.toFixed(2) + ' m from the axis');
+ assert.ok(Math.abs(nose.z - 2.93) < 0.01, 'waits ' + nose.z.toFixed(2) + ' m from the axis');
+ // A driveway that meets the street at a slant: the same distance from
+ // the axis, not from the point where it joins.
+ for (const lead of [
+  [
+   {x: 50, z: 0},
+   {x: 60, z: 5}
+  ],
+  [
+   {x: 50, z: 0},
+   {x: 40, z: 5}
+  ],
+  [
+   {x: 50, z: 0},
+   {x: 60, z: -5}
+  ]
+ ]) {
+  const slant = flow.route(town.through(0, 1, 2), 'car', {from: {distance: 50, lead}});
+  const front = at(slant.line, slant.kerb);
+  assert.ok(Math.abs(Math.abs(front.z) - 2.93) < 0.01, 'waits ' + front.z.toFixed(2) + ' m from the axis');
+  assert.equal(Math.sign(front.z), Math.sign(lead[1].z));
+ }
  assert.equal(trip.stops.length, 1);
  assert.equal(trip.stops[0].node, 1);
  // Halfway, the car is in its lane, right of the axis.
@@ -900,4 +922,66 @@ test('into a driveway on the far side, a car waits in its lane for the other dir
  });
  assert.ok(least > 2, 'it slowed to ' + least.toFixed(2) + ' m/s');
  assert.ok(alone.z < -7);
+});
+
+test('a driveway that joins the street at a bend of its axis still knows the lane it crosses', () => {
+ // One section from 0 to 200 m with a mapped point at 100 m.
+ const town = streets(
+  [
+   [0, 0],
+   [200, 0]
+  ],
+  [['residential', [0, 1], {bends: [[100, 0]]}]]
+ );
+ assert.equal(town.edge(0, 1).points.length, 3);
+ const {flow} = scene(town);
+ const east = town.through(0, 1);
+ const out = flow.route(east, 'car', {from: {distance: 100, lead: opposite(100)}});
+ assert.equal(out.crossIn, town.edge(1, 0));
+ assert.ok(Math.abs(out.merge - 100) < 1.5);
+ assert.equal(flow.route(east, 'car', {from: {distance: 100, lead: driveway(100)}}).crossIn, undefined);
+ const home = flow.route(east, 'car', {to: {distance: 100, lead: opposite(100)}});
+ assert.equal(home.crossOut, town.edge(1, 0));
+ assert.ok(Math.abs(home.reachOut - 100) < 1.5);
+ assert.equal(flow.route(east, 'car', {to: {distance: 100, lead: driveway(100)}}).crossOut, undefined);
+});
+
+test('two cars that turn across each other into driveways both get in', () => {
+ const town = avenue();
+ // Eastbound into a driveway on the north side, westbound into one on the
+ // south side: first past each other's turn, then short of it.
+ for (const [north, south] of [
+  [107, 93],
+  [93, 107],
+  [100, 100],
+  [96, 104],
+  // Each stands in the other's way to its driveway: the older one goes.
+  [104, 98],
+  [103, 100]
+ ]) {
+  const {flow, run} = scene(town);
+  const cars = [
+   flow.place(
+    flow.route(town.through(0, 1), 'car', {to: {distance: north, lead: opposite(north)}}),
+    'car',
+    north - 45,
+    1
+   ),
+   // The section is 200 m long: westbound, places count from its east end.
+   flow.place(
+    flow.route(town.through(1, 0), 'car', {to: {distance: 200 - south, lead: driveway(south)}}),
+    'car',
+    200 - south - 45,
+    1
+   )
+  ];
+  flow.actors.push(...cars);
+  let longest = 0;
+  run(40, 0, () => {
+   for (const car of cars) if (car.distance < lineEnd(car) - 0.5) longest = Math.max(longest, car.stopped);
+  });
+  const place = 'driveways at ' + north + ' and ' + south + ' m';
+  for (const car of cars) assert.ok(car.distance > lineEnd(car) - 0.5, 'a car never got in, ' + place);
+  assert.ok(longest < 8, 'a car stood ' + longest.toFixed(1) + ' s, ' + place);
+ }
 });

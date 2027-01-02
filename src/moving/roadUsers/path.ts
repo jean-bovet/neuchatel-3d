@@ -173,7 +173,7 @@ export function pathFor(
   const gate = {gate: 'joins', along: ends.from!.distance} as const;
   const lead = off(ends.from!.lead, first).reverse(),
    knot = raw[joins.index + 1];
-  if (knot?.junction !== undefined && gap(knot, joins.point) < same) {
+  if (knot && gap(knot, joins.point) < same) {
    raw.splice(0, joins.index + 1, ...lead);
    Object.assign(knot, gate);
   } else raw.splice(0, joins.index + 1, ...lead, {...joins.point, edge: first, distance: 0, ...gate});

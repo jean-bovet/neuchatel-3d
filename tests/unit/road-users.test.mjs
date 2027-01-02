@@ -198,11 +198,14 @@ test('ten minutes of traffic at three busy places never locks', () => {
   assert.ok(standing < total * 0.2, 'standing ' + ((100 * standing) / total).toFixed(0) + '% of the time ' + place);
   assert.ok(travelled / seen.size > 150, 'trips average ' + (travelled / seen.size).toFixed(0) + ' m ' + place);
   // Bodies overlap at tight junctions, as a last resort: for two or three
-  // seconds as a rule, and in about one replay in ten for 10 to 20 seconds
-  // where a vehicle let through meets a queue. Which replay depends on the
-  // random draws, so the bound is the rare case, not the usual one.
-  assert.ok(touching < 45, 'bodies overlapped for ' + touching.toFixed(0) + ' s in all ' + place);
-  assert.ok(embrace < 25, 'two bodies overlapped for ' + embrace.toFixed(1) + ' s ' + place);
+  // seconds as a rule. At the lights west of Place Pury, within reach of
+  // the first and of the third place here, about one replay in ten has
+  // one of 10 to 25 seconds where a vehicle let through meets a queue.
+  // Which replay depends on the random draws, so the bound there is the
+  // rare case, for now.
+  const lights = (point.x + 320) ** 2 + (point.z + 11) ** 2 < 490 ** 2;
+  assert.ok(touching < (lights ? 45 : 40), 'bodies overlapped for ' + touching.toFixed(0) + ' s in all ' + place);
+  assert.ok(embrace < (lights ? 30 : 6), 'two bodies overlapped for ' + embrace.toFixed(1) + ' s ' + place);
  }
 });
 
@@ -217,7 +220,9 @@ test('away from a camera jump, vehicles come and go only at real places or at th
  for (const {x, z, phone = false, sway = 0, least} of [
   {x: 40, z: 60, least: 50},
   {x: 632, z: -272, least: 50},
-  {x: 40, z: 60, phone: true, sway: 250, least: 20}
+  {x: 40, z: 60, phone: true, sway: 250, least: 20},
+  // Where a lane once lay inside the band while its street lay in it.
+  {x: -870, z: -100, phone: true, least: 20}
  ]) {
   const radius = phone ? 310 : 490;
   const advance = simulation(net, roads, plain, phone);
@@ -243,7 +248,8 @@ test('away from a camera jump, vehicles come and go only at real places or at th
       else assert.ok(a.hidden || a.scale < 0.5, where);
      } else {
       came.edge++;
-      assert.ok(far > radius - 85, 'appeared in the middle: ' + where);
+      // In the outer 80 m, the vehicle itself and not just its street.
+      assert.ok(far >= radius - 80, 'appeared in the middle: ' + where);
      }
     }
     known.set(a, {
