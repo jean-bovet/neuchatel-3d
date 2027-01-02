@@ -45,7 +45,10 @@ test('the list is dated, newest first and never in the future', () => {
 
 test('every entry has a short name in four languages', () => {
  for (const entry of entries) {
-  assert.deepEqual(Object.keys(entry).sort(), ['date', 'de', 'en', 'fr', 'it', 'view']);
+  // `highlight`, last on the line, announces the entry to a returning visitor.
+  const {highlight, ...rest} = entry;
+  assert.deepEqual(Object.keys(rest), ['date', 'view', 'en', 'fr', 'de', 'it']);
+  assert.ok(highlight === undefined || (highlight === true && Object.keys(entry).at(-1) === 'highlight'));
   for (const lang of ['en', 'fr', 'de', 'it']) {
    const name = entry[lang];
    assert.equal(typeof name, 'string');

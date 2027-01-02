@@ -919,7 +919,8 @@ try {
  const visitor = await browser.newPage({viewport: {width: 1000, height: 650}});
  const asVisitor = () => {
   Object.defineProperty(Navigator.prototype, 'webdriver', {get: () => false});
-  localStorage.setItem('city-welcome', '1');
+  // A visitor who has seen every improvement: no note opens.
+  localStorage.setItem('city-welcome', '999999');
  };
  await visitor.addInitScript(asVisitor);
  // A broken timetable archive should fall back to the paired plain data.
