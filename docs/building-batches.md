@@ -2,16 +2,17 @@
 
 One agent, the coordinator, works down [the building list](buildings.md) batch after batch until the credit set aside is used. It spends Claude and Codex side by side, and carries on with one when the other runs out. Start here, then read [Fronts from a sheet](front-sheets.md). The general rules for parallel work are in [Coordinating parallel work](orchestration.md).
 
-**Status: draft, 2 January 2027.** Nothing here has run unattended yet. The numbers come from one trial of four houses ([#347](https://github.com/jean-bovet/neuchatel-3d/issues/347)).
+**Status: limits approved by the owner on 2 January 2027.** Nothing here has run unattended yet. The numbers come from one trial of four houses ([#347](https://github.com/jean-bovet/neuchatel-3d/issues/347)).
 
-## What the owner decides before a run
+## What the owner decided
 
-| Decision | Proposed |
+| Decision | Answer |
 | --- | --- |
 | Stop Claude at | 80 % of the week, so 20 % stays for the owner's other work |
 | Stop Codex at | 90 % of the week |
-| Last day of the run | written in the run's state file |
-| Landing | the owner says "land" when it suits them, once for all approved batches. The run never waits for it |
+| Last day of the run | none: it goes on until the stops above, and again after each reset |
+| Review | every batch goes on the review board as one card with screenshots, before and after for each house |
+| Landing | always the owner's word, which may cover several approved batches. The run does not wait for it |
 | Batches waiting for review | 4 at most, then only reading and sheets go on |
 
 Only included credit is used. Never turn on paid use, buy credit or change account. Those are the owner's to decide, and so is any change to this table.
@@ -59,7 +60,7 @@ Six houses, in this order. In the trial, four houses took about 25 minutes befor
 
 1. **Check.** Meters, state file, free disk space, a clean worktree from the latest `main`. See what other sessions are landing.
 2. **Choose six** with the rules below. Open one issue for the batch and mark the houses `progress`.
-3. **Write the sheets.** One reader for the whole batch. Solve the camera of each photograph, lay the sheet over it, and correct until windows and bands line up. Measure the lowest ground along each front. List what the photograph hides.
+3. **Write the sheets.** One reader for the whole batch, usually ahead of time. Solve the camera of each photograph, lay the sheet over it, and correct until windows and bands line up. Measure the lowest ground along each front. List what the photograph hides.
 4. **Look for what already stands there**: an older hand-drawn front on the same wall, or the generic windows of `src/ground/district.ts`.
 5. **Build**, three houses for each worker, each in its own worktree. Workers edit, run the linter, the type check and the sheet test. They do not build the site, commit or open a browser.
 6. **Combine** on the run's branch and run `npm run build`, `npm run check` and the unit tests.
@@ -72,9 +73,23 @@ Six houses, in this order. In the trial, four houses took about 25 minutes befor
 
 When verdicts come in, corrections go before new houses.
 
+## What runs at the same time
+
+The steps above are the order for one batch. Batches overlap, so that nobody waits:
+
+| At once | How many | Why not more |
+| --- | --- | --- |
+| Looking for evidence and writing sheets for the batches to come | 2 readers, one street each | Each needs its own copy of the guide and the survey |
+| Building, each worker in its own worktree | 2 workers, one Codex and one Claude when both have credit | Shared files (`stages.json`, `locale.ts`, the lists) conflict beyond that |
+| Reading the code of the batch just built | 1 | |
+| Building the site and taking pictures | 1 | It loads the graphics chip |
+| The full browser tests | 1 on the whole computer, all sessions counted | They measure time |
+
+While one batch is being tested, the next is being built and the one after is being measured. Independent checks (linter, types, data, licences) run side by side. Use the coordinator's own subagents for reading and for Claude workers, and `codex exec` for Codex ones.
+
 ## Choosing houses
 
-A house needs **evidence**: one sharp photograph that shows most of the front, whose address is confirmed from the camera position and the survey. Anything less goes to `waiting`. Do not invent a front to keep the run busy.
+A house needs **evidence**: one sharp photograph that shows most of the front, whose address is confirmed from the camera position and the survey. Anything less goes to `waiting`. Look in the owner's private photographs (Claude only) and on Wikimedia Commons. Other free sources may be added once their licence has been read and noted in the source note. Never use Google Street View or another service whose terms forbid it. Do not invent a front to keep the run busy.
 
 Take first, in this order:
 
