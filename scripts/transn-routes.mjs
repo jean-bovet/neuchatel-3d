@@ -122,19 +122,37 @@ for (const {line, calls, direction} of timetable.patterns) {
   calls.forEach(([id], j) => {
    const platform = platforms[id];
    if (!platform) return;
+   // A trip that starts here begins at the feed's point. Where the platform
+   // lies further back, start on the street that leads in.
+   for (let k = 0; !j && k < 4; k++) {
+    const first = project(path[0], platform);
+    if (first.at > 0.5) break;
+    const lead = streets
+     .filter(e => e !== path[0] && network.next('bus', e).includes(path[0]))
+     .map(e => project(e, platform))
+     .filter(c => c && !c.left && c.error < first.error)
+     .sort((a, b) => a.error - b.error)[0];
+    if (!lead) break;
+    path.unshift(lead.edge);
+    for (let i = 0; i < offsets.length; i++) offsets[i] += lead.edge.length;
+   }
    let start = 0,
     best;
    for (const edge of path) {
     if (start < offsets[j] + 60 && start + edge.length > offsets[j] - 60) {
      const c = project(edge, platform);
      const at = start + c.at;
-     if (Math.abs(at - offsets[j]) <= 60 && (!best || c.error < best.error)) best = {error: c.error, at};
+     if (!c.left && Math.abs(at - offsets[j]) <= 60 && (!best || c.error < best.error)) best = {error: c.error, at};
     }
     start += edge.length;
    }
-   if (!best || best.error > 15 || best.at <= (offsets[j - 1] ?? -1) || best.at >= (offsets[j + 1] ?? Infinity))
-    throw Error('Platform off the path: ' + id);
-   offsets[j] = best.at - platform.short;
+   const at = best && best.at - platform.short;
+   // A variant matched to another street keeps the feed's point.
+   if (!best || best.error > 15 || at <= (offsets[j - 1] ?? -1) || at >= (offsets[j + 1] ?? Infinity)) {
+    console.error('Platform off the path:', line, direction, id);
+    return;
+   }
+   offsets[j] = at;
   });
   const marks = offsets.map(x => Math.round(x * 100));
   const legs = [];

@@ -185,13 +185,22 @@ or of its reviewed platform.
 
 The feed places some stops well away from their platform. At Bas-de-la-Main
 both directions share one spot, while the platforms stand about 40 m apart.
-`scripts/transn-platforms.mjs` lists the stops where the bus calls at the
-OpenStreetMap platform node instead: Bas-de-la-Main in both directions, Poste,
-St-Nicolas MEN towards Place Pury and Rue de la Côte. Each was checked against
-SWISSIMAGE for a shelter, a raised kerb or a standing bus. The feed still
-decides the streets. The platform only moves the call along them, by 13 to 42 m.
-Node positions were read on 2 January 2027 and converted with swisstopo's
-approximate formulas, good to about a metre. Add a stop only after the same check.
+`scripts/transn-platforms.mjs` lists the 18 stops where the bus calls at the
+OpenStreetMap node instead. Five were checked against SWISSIMAGE for a shelter,
+a raised kerb or a standing bus: Bas-de-la-Main in both directions, Poste,
+St-Nicolas MEN towards Place Pury and Rue de la Côte. The maintainer confirmed
+thirteen more on the aerial image: Boine and Oriette in both directions, Plan,
+Rochettes, Régional, Liserons, Croix-du-Marché and Place Pury bays C, F, G and H.
+At Croix-du-Marché and one side of Boine only a point on the lane is mapped.
+Towards Place Pury at Bas-de-la-Main the node marks the far end of the painted
+bay, so the front of the bus stops level with it.
+
+The feed still decides the streets. The node only moves the call along them,
+by 11 to 42 m. A trip that starts at Place Pury bay G or H begins one street
+section earlier to reach its bay. A few rare trips reach Place Pury by another
+street and keep the feed's point. Node positions were read on 2 January 2027
+and converted with swisstopo's approximate formulas, good to about a metre.
+Add a stop only after the same check.
 The audit prints path index, line, direction, stop pair, metres, ratio to direct
 distance, metres without same-line way evidence and structure IDs. Legs recur
 across variants. Counts below include external anchors. A full match means
