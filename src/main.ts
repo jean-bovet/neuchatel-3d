@@ -67,7 +67,7 @@ import {sunToggle} from './app/sunToggle';
 import {savePhoto} from './app/savePhoto';
 import {openFeedback} from './app/feedback';
 import {newVersion} from './app/newVersion';
-import {welcome} from './app/welcome';
+import {welcome, welcomeMenu} from './app/welcome';
 import {createDaylight} from './rendering/daylight';
 import {swissHour} from './rendering/solar';
 import {lakeReflection} from './rendering/lakeReflection';
@@ -806,6 +806,7 @@ shareView(currentView, () => {
  const spot = street?.point;
  return spot && spotHash(spot);
 });
+welcomeMenu();
 const {settingsPanel, settingsButton} = settingsTabs();
 const canvas = renderer.domElement;
 const setHidden = hideControls(canvas, settingsPanel, settingsButton, sunButton);

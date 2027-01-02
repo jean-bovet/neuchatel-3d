@@ -12,13 +12,15 @@ const server = await serve();
 const origin = server.resolvedUrls.local[0];
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu']});
 mkdirSync('test-results/welcome', {recursive: true});
+const welcomes = [
+ ['en', 'Welcome to Neuchâtel 3D', 'Explore the city'],
+ ['fr', 'Bienvenue sur Neuchâtel 3D', 'Explorer la ville'],
+ ['de', 'Willkommen bei Neuchâtel 3D', 'Stadt erkunden'],
+ ['it', 'Benvenuti su Neuchâtel 3D', 'Esplora la città']
+];
+const welcomeTitles = Object.fromEntries(welcomes);
 try {
- for (const [lang, title, explore] of [
-  ['en', 'Welcome to Neuchâtel 3D', 'Explore the city'],
-  ['fr', 'Bienvenue sur Neuchâtel 3D', 'Explorer la ville'],
-  ['de', 'Willkommen bei Neuchâtel 3D', 'Stadt erkunden'],
-  ['it', 'Benvenuti su Neuchâtel 3D', 'Esplora la città']
- ]) {
+ for (const [lang, title, explore] of welcomes) {
   const phone = lang !== 'en';
   const context = await browser.newContext({
    viewport: phone ? {width: 320, height: 568} : {width: 1280, height: 800},
@@ -121,10 +123,46 @@ try {
   await page.waitForSelector('#startup', {state: 'detached', timeout: 120000});
   await page.waitForTimeout(1000);
   assert.equal(await dialog.count(), 0, lang + ' news came back');
+  // The More menu opens both notes again, whole, and leaves what the
+  // browser remembers alone.
+  await page.evaluate(() => localStorage.setItem('city-welcome', '1'));
+  const latestHighlights = news.filter(entry => entry.highlight).slice(0, 4);
+  for (const [id, heading, items] of [
+   ['#open-news', title, latestHighlights.map(entry => entry[lang])],
+   ['#open-about', welcomeTitles[lang], null]
+  ]) {
+   await page.locator('#more').click();
+   assert.ok(
+    await page.locator('#more-menu').evaluate(menu => {
+     const box = menu.getBoundingClientRect();
+     return box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
+    }),
+    lang + ' menu is cut'
+   );
+   if (id === '#open-news') await page.screenshot({path: 'test-results/welcome/' + lang + '-menu.png'});
+   await page.locator(id).click();
+   await dialog.waitFor();
+   assert.ok(await page.locator('#more-menu').isHidden());
+   assert.equal(await dialog.locator('h2').innerText(), heading);
+   if (items) {
+    assert.deepEqual(await dialog.locator('li').allInnerTexts(), items);
+    assert.equal(await dialog.locator('p').count(), 0);
+   } else assert.equal(await dialog.locator('li').count(), 4);
+   assert.ok(
+    await dialog.evaluate(d => d.scrollHeight <= d.clientHeight && d.scrollWidth <= d.clientWidth),
+    lang + ' ' + id + ' is cut'
+   );
+   await page.screenshot({path: 'test-results/welcome/' + lang + '-menu-' + id.slice(6) + '.png'});
+   await dialog.locator('button[autofocus]').click();
+   await dialog.waitFor({state: 'detached'});
+   assert.equal(await page.evaluate(() => localStorage.getItem('city-welcome')), '1');
+  }
   assert.deepEqual(errors, []);
   await context.close();
  }
- console.log('Welcome note: 4 languages, shown once; what’s new: 4 languages, shown once');
+ console.log(
+  'Welcome note: 4 languages, shown once; what’s new: 4 languages, shown once; both again from the More menu'
+ );
 } finally {
  await browser.close();
  await new Promise(resolve => server.httpServer.close(resolve));

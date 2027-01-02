@@ -566,6 +566,7 @@ export const messages: Record<string, readonly [fr: string, de: string, it: stri
   'Fehler entdeckt? Drücken Sie ⋯, dann # Feedback senden.',
   'Un errore? Premi ⋯, poi # Invia un commento.'
  ],
+ Latest: ['Les plus récentes', 'Neueste', 'Le più recenti'],
  'Since your last visit': ['Depuis votre dernière visite', 'Seit Ihrem letzten Besuch', 'Dalla tua ultima visita'],
  'And one more improvement': ['Et une autre amélioration', 'Und eine weitere Verbesserung', 'E un altro miglioramento'],
  'And # more improvements': ['Et # autres améliorations', 'Und # weitere Verbesserungen', 'E altri # miglioramenti'],
