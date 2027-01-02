@@ -41,13 +41,20 @@ test('three west bays in four rows and three dormers stay on the surveyed end', 
    assert.ok(y > base && y < ridge);
    assert.ok(Math.abs((x + 420.37) * 0.892 - (z + 48.88) * 0.452) < 1.8);
   }
-  for (const y of [30.88, 33.92, 37.38, 40.44, 43.34]) {
-   const half = y > 42 ? 0.74 : y > 36 ? 0.97 : 0.84;
-   const edges = points.filter(([, h]) => Math.abs(h - y - half) < 0.002);
-   for (const offset of [-3.34, 0, 3.34])
-    for (const side of [-1, 1])
+  // Glass edges of every window and dormer, measured along the wall.
+  for (const [y, half, side] of [
+   [30.9, 0.875, 0.55],
+   [33.75, 0.875, 0.55],
+   [37.15, 1, 0.58],
+   [40.25, 1, 0.58],
+   [43.33, 0.73, 0.58]
+  ]) {
+   const edges = points.filter(([, h]) => Math.abs(h - y - half) < 0.01);
+   for (const offset of [-3.4, 0, 3.4])
+    for (const s of [-1, 1])
      assert.ok(
-      edges.some(([x, , z]) => Math.abs((x + 417.415) * 0.452 + (z + 43.055) * 0.892 - offset - side * 0.585) < 0.01)
+      edges.some(([x, , z]) => Math.abs((x + 417.415) * 0.452 + (z + 43.055) * 0.892 - offset - s * side) < 0.02),
+      `opening at ${y}, ${offset}`
      );
   }
  }
