@@ -1,6 +1,6 @@
 # Coordinating parallel work on Neuchâtel 3D
 
-Use [the shared workflow](contributing.md#the-path-of-a-change) for every task. This playbook adds coordination when parallel work is authorized. Use nested Orca child workspaces even for read-only reviews so workers stay out of the parent's tabs. One coordinator owns scope, integration, verification and the review package.
+Use [the shared workflow](adding-to-the-city.md#the-path-of-a-change) for every task. This playbook adds coordination when parallel work is authorized. Use nested Orca child workspaces even for read-only reviews so workers stay out of the parent's tabs. One coordinator owns scope, integration, verification and the review package.
 
 ## Before launch
 
@@ -40,8 +40,8 @@ Let Orca deliver questions and completion events. End the turn when waiting for 
 ## Integrate and report
 
 - Verify commits against the baseline and assigned scope. Inspect diffs for privacy, licensing and unexpected files. Merge locally one result at a time. Resolve overlapping changes explicitly and verify shared registration, loading and fallback behavior.
-- Workers run checks with `FEATURE_BRANCH=1` and hand back every “to record at integration” line and its reason. Only the integration owner [records justified growth](contributing.md#when-a-limit-must-move) once on the combined normal build. Leave `FEATURE_BRANCH` unset for integration.
-- Follow [combined verification](contributing.md#combined-verification) with the Pages Node version. Tests and scripts start their servers on free ports, so parallel runs need no port numbers. Keep output directories distinct. Investigate regressions before changing limits.
+- Workers run checks with `FEATURE_BRANCH=1` and hand back every “to record at integration” line and its reason. Only the integration owner [records justified growth](adding-to-the-city.md#when-a-limit-must-move) once on the combined normal build. Leave `FEATURE_BRANCH` unset for integration.
+- Follow [combined verification](adding-to-the-city.md#combined-verification) with the Pages Node version. Tests and scripts start their servers on free ports, so parallel runs need no port numbers. Keep output directories distinct. Investigate regressions before changing limits.
 - Replay worker cameras on the integrated build. Inspect contact sheets, narrow screens, light and dark views, idle frame counts and Live toggles. Label emulation, estimates and gaps. Link public sources only.
 - Compare each result on correctness, visual fidelity, evidence, test coverage, performance cost and coordinator corrections. Record elapsed time and known usage separately. Different workloads cannot establish a universal winner. Report blocked or untested work explicitly.
 - Update the issue and show the owner before and after views. Wait for release approval. After publication verify the live files and behavior. Release completed sessions through Orca only after retaining their evidence and checking landed work and clean status. Keep unrelated sessions intact.

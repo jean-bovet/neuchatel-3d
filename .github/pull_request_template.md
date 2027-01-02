@@ -2,14 +2,13 @@
 
 <!-- In simple words. Link the issue: "Closes #12" when nothing is left to do, "Refs #12" otherwise. -->
 
-## Evidence for the [shared workflow](https://github.com/jean-bovet/neuchatel-3d/blob/main/docs/contributing.md#the-path-of-a-change)
+## How it was checked
 
-<!-- Give the baseline, worker and combined commits, tested tree, decision and assumptions.
-     Summarize npm run verify, focused checks, retries, skips and next owner.
-     For non-shipped prose only, record the link, command and diff checks instead.
-     Record matched views, light/dark, narrow layout, motion, device or emulation where applicable.
+<!-- See "The path of a change": https://github.com/jean-bovet/neuchatel-3d/blob/main/docs/adding-to-the-city.md#the-path-of-a-change
+     Say what you ran (npm run check, npm test, the rows of "Checks by change") and what you could not run.
+     Name the views you compared: light/dark, narrow layout, motion, device or emulation where applicable.
      For geographic changes include sources, diagnostic differences and unresolved flags.
-     Link the issue table rather than copying it. Keep private galleries and local paths out. -->
+     The integrator adds the combined verification and the handoff record before landing. -->
 
 ## Before and after pictures
 
@@ -17,7 +16,7 @@
 
 ## Before and after figures
 
-<!-- Fill in what changed. docs/contributing.md, "What to measure", says where each number is printed. -->
+<!-- Fill in what changed. docs/adding-to-the-city.md, "What to measure", says where each number is printed. -->
 
 | Measure | Before | After |
 | --- | --- | --- |

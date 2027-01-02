@@ -1,6 +1,6 @@
 # Contributing to Neuchâtel 3D
 
-Thank you for wanting to help. This page says how a change gets from your computer into the city. [Adding to the city](docs/contributing.md) says what you can add, which files to touch and what to measure.
+Thank you for wanting to help. This page says how a change gets from your computer into the city. [Adding to the city](docs/adding-to-the-city.md) says what you can add, which files to touch and what to measure.
 
 ## Report something
 
@@ -12,13 +12,15 @@ You do not need to write code to help. Open an [issue](https://github.com/jean-b
 ## Send a change
 
 1. **Start with an issue.** Find the issue for your change or open one, and say that you are working on it. For anything large, wait for an answer before you start, so that your work is not lost.
-2. **Fork the repository** on GitHub and make a branch from `main` in your copy. You cannot push to this repository directly, and you do not need to.
-4. **Check it.** Follow [the shared workflow](docs/contributing.md#the-path-of-a-change) and its [checks by change](docs/contributing.md#checks-by-change). If you lack a graphics chip, record what remains for the maintainer to verify before landing.
-4. **Check it.** Run `npm run check`, and `npm test` if your computer has a graphics chip. Look at the result on desktop and as a phone, in light and dark. [Development notes](docs/development.md) explain how to run, build and test.
-5. **Open a pull request** against `main`. The form asks what changed, how you checked it, and for before and after pictures.
-6. **Review.** The automatic checks run on your pull request. A maintainer reads it, may ask for changes, and merges it when it is ready.
+2. **Fork the repository** on GitHub and make a branch from `main` in your copy. With write access, a branch in this repository works too. Nobody pushes to `main` directly.
+3. **Make the change.** Keep it to one subject. [Adding to the city](docs/adding-to-the-city.md) has a section for each kind of change, with the files to touch and the traps.
+4. **Check it.** Run `npm run check`, and `npm test` if your computer has a graphics chip. Look at the result on desktop and as a phone, in light and dark, and apply the row for your change in [checks by change](docs/adding-to-the-city.md#checks-by-change). [Development notes](docs/development.md) explain how to run, build and test.
+5. **Open a pull request** against `main`. Pushing your branch and opening the pull request need nobody's permission. The form asks what changed, how you checked it, and for before and after pictures. Say what you could not check.
+6. **Review.** The automatic checks run on your pull request. The maintainer reads it, may ask for changes, runs the full verification and merges it when it is ready.
 
 You need Node.js 22.12 or later and a browser with WebGL 2. The city data is included.
+
+If you work with an AI agent, it reads [AGENTS.md](AGENTS.md), which holds these rules in the form agents need.
 
 ## Rules that matter here
 

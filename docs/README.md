@@ -6,7 +6,7 @@
 
 Keep these up to date. They describe how things work now.
 
-- [Adding to the city](contributing.md): what you can add, which files to touch and what to measure
+- [Adding to the city](adding-to-the-city.md): what you can add, which files to touch and what to measure
 - [Development notes](development.md): running, building, testing, formatting and recording a video
 - [Reviewing the streets](street-review.md): how to check a street against the survey
 - [Fronts from a sheet](front-sheets.md): how to describe a plain front as a list instead of drawing it
