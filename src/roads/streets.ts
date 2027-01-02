@@ -2,6 +2,7 @@ import {roadCanvas} from '../app/phone';
 import {floatNormals} from '../rendering/vertexStorage';
 import * as T from 'three';
 import {sampleHeight, type Geography} from '../data/geography';
+import {insertCell, insertMeshes} from '../ground/centreInserts';
 import {finishSheet} from '../places/shared/ground';
 import {releaseImageAfterUpload} from '../rendering/releaseCopies';
 import lanes from './lanes.json';
@@ -385,6 +386,54 @@ export function mappedSheet(
    z = p.getZ(i) + north + depth / 2;
   p.setXYZ(i, x, sampleHeight(g, x, z, true) + 0.017, z);
   uv.setXY(i, (x - u) / w, 1 - (z - v) / h);
+ }
+ // Where finer ground replaces 4 m squares of the centre, the sheet takes
+ // its points and triangles, so that the paint stays on the ground.
+ const fine =
+  step === 4 && !((left + 990) % 4) && !((north + 990) % 4)
+   ? insertMeshes().filter(m =>
+      m.points.some((x, k) => !(k % 2) && x > left && x < left + width && inside(m.points[k + 1]))
+     )
+   : [];
+ function inside(z: number) {
+  return z > north && z < north + depth;
+ }
+ if (fine.length) {
+  const old = geo.index!.array,
+   across = width / step,
+   index: number[] = [],
+   xyz = Array.from(p.array),
+   uvs = Array.from(uv.array);
+  for (let q = 0; 6 * q < old.length; q++)
+   if (!insertCell(left + (q % across) * step, north + Math.floor(q / across) * step))
+    for (let k = 0; k < 6; k++) index.push(old[6 * q + k]);
+  for (const {points, faces} of fine) {
+   const first = xyz.length / 3;
+   for (let k = 0; k < points.length; k += 2) {
+    const x = points[k],
+     z = points[k + 1];
+    xyz.push(x, sampleHeight(g, x, z, true) + 0.017, z);
+    uvs.push((x - u) / w, 1 - (z - v) / h);
+   }
+   // Only the squares inside the sheet.
+   for (let f = 0; f < faces.length; f += 3) {
+    const corners = [faces[f], faces[f + 1], faces[f + 2]];
+    if (
+     corners.every(
+      c =>
+       points[2 * c] >= left &&
+       points[2 * c] <= left + width &&
+       points[2 * c + 1] >= north &&
+       points[2 * c + 1] <= north + depth
+     )
+    )
+     index.push(...corners.map(c => first + c));
+   }
+  }
+  geo.setAttribute('position', new T.Float32BufferAttribute(xyz, 3));
+  geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
+  geo.deleteAttribute('normal');
+  geo.setIndex(index);
  }
  floatNormals(geo);
  const mesh = new T.Mesh(geo, mat);
