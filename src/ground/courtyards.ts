@@ -34,8 +34,9 @@ export const courtFinish = `
   surfaces.g=smoothstep(.55,.95,surfaces.g);
   vec3 mineral=looseGround(mix(flags,mix(vec3(.395,.343,.262),vec3(.56,.428,.258),1.-smoothstep(30.,41.,distance(metres,vec2(222.,63.)))),surfaces.g),metres,pixel,surfaces.g);
   vec3 grass=vec3(.10,.185,.049);
-  vec3 lawn=mix(turf(grass,metres,pixel,1.),grass,farGround*.55);
   float garden=mix(max(park,wood),smoothstep(.42,.58,surfaces.r),coverage);
+  vec3 lawn=grass;
+  if(garden*paved>0.)lawn=mix(turf(grass,metres,pixel,1.),grass,smoothstep(.22,.55,pixel)*.55);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(mineral,lawn,garden)*(1.+tone),paved);
  }else if(districtReady&&courtHeight>.15){
   const vec2 centres[6]=vec2[6](${centres.map(([x, z]) => 'vec2(' + x + ',' + z + ')').join(',')});
@@ -56,7 +57,8 @@ export const courtFinish = `
    float coverage=smoothstep(.06,.65,surface.y);
    float garden=max(smoothstep(.25,.75,surface.x),mapped*(1.-coverage));
    vec3 lawn=mix(vec3(.107,.166,.058),vec3(.071,.115,.045),wood);
-   vec3 grass=mix(turf(lawn,metres,pixel,1.),lawn,farGround*.8);
+   vec3 grass=lawn;
+   if(garden>0.)grass=mix(turf(lawn,metres,pixel,1.),lawn,smoothstep(.22,.55,pixel)*.8);
    vec3 paving=looseGround(vec3(.24,.234,.219),metres,pixel,0.);
    vec3 finish=mix(paving,grass,garden)*(1.+.24*clumps(metres*.072));
    float weight=smoothstep(.15,1.,courtHeight)*max(coverage,farGround)*(1.-bank);

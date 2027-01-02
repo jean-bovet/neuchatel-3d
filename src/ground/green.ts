@@ -47,9 +47,21 @@ vec3 lawnColour(vec3 base,vec2 p,float pixel,float mown,vec3 eye){
  float tuft=clumps(p*3.7)*(1.-smoothstep(.09,.32,pixel));
  float swath=sin(q.y*1.24+patchiness)*mown;
  vec3 grass=base*vec3(.69,.81,.91)*(1.+.34*patchiness+.33*tuft+.025*swath);
- // vViewPosition is in metres. Skip blade intersections at 100 m or below pixel resolution.
+ // When individual blades fall below a pixel, shade overlapping fans
+ // instead. The broad colour remains after the last detail fades at 100 m.
  float reach=dot(eye,eye);
- if(reach>=10000.||pixel>=.1)return grass;
+ if(reach>=10000.||pixel>=.55)return grass;
+ float fade=1.-smoothstep(7225.,10000.,reach);
+ float fans=fade*smoothstep(.018,.085,pixel)*(1.-smoothstep(.22,.55,pixel));
+ if(fans>0.){
+  vec2 bent=q+vec2(.23,-.12)*patchiness;
+  float growth=clumps(bent*vec2(.91,1.45));
+  float fibre=clumps(bent*vec2(7.2,3.4)+growth*.65);
+  float tips=clumps(p*vec2(5.3,8.7))*(1.-smoothstep(.16,.32,pixel));
+  float light=.23*growth+.43*fibre+.36*tips;
+  grass*=1.+fans*(vec3(-.03,-.025,-.11)+light+vec3(.29,.07,-.10)*growth);
+ }
+ if(pixel>=.1)return grass;
  float fine=1.-smoothstep(.008,.10,pixel);
  float fleck=clumps(q*28.)*.18;
  vec3 ray=eye*mat3(viewMatrix);
@@ -60,7 +72,7 @@ vec3 lawnColour(vec3 base,vec2 p,float pixel,float mown,vec3 eye){
  vec2 a=shoots(q,slope,height,aa);
  vec2 b=shoots(vec2(-q.y,q.x),vec2(-slope.y,slope.x),height,aa);
  float light=a.x>b.x?a.y:b.y;
- return grass*(1.+(fleck+light)*fine*(1.-smoothstep(6400.,10000.,reach)));
+ return grass*(1.+(fleck+light)*fine*fade);
 }
 #define turf(base,p,pixel,mown) lawnColour(base,p,pixel,mown,vViewPosition)
 vec3 looseGround(vec3 base,vec2 p,float pixel,float gravel){
