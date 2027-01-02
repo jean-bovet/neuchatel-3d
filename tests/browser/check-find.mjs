@@ -81,8 +81,9 @@ try {
   await page.click('#more');
   const rows = page.locator('#more-menu button');
   // Save photo, Share view, Copy link, then Historical sources and
-  // Building progress, then Send feedback and Settings.
-  assert.equal(await rows.count(), 7);
+  // Building progress, then Send feedback and Settings, then What's new
+  // and About.
+  assert.equal(await rows.count(), 9);
   for (const button of await rows.all()) {
    assert.ok(await button.textContent());
    assert.equal(await button.locator('svg').count(), 1);
