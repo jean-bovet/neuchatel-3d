@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createNetwork, modes, permits} from '../../src/moving/network/index.ts';
+import {streets} from '../helpers/streets.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../public/data/traffic-network.json', import.meta.url)));
 const {edges, nodes, route, generate, next} = createNetwork(data);
@@ -101,4 +102,212 @@ test('cross-city trips and generated trips follow connected legal turns', () => 
   }
  }
  assert.equal(route('car', 0, 0), undefined);
+});
+
+// A square of streets: the short way round is residential, the long way primary.
+//  0 --- 1 --- 2
+//  |           |
+//  5 --- 4 --- 3
+const square = () =>
+ streets(
+  [
+   [0, 0],
+   [100, 0],
+   [200, 0],
+   [200, 300],
+   [100, 300],
+   [0, 300]
+  ],
+  [
+   ['residential', [5, 0, 1, 2]],
+   ['primary', [2, 3, 4, 5]]
+  ]
+ );
+
+test('a way between two directed sections includes both, each driven once', () => {
+ const {network, edge} = square();
+ const start = edge(0, 1),
+  goal = edge(3, 4);
+ const trip = network.between('car', start, goal);
+ assert.deepEqual(
+  trip.steps.map(e => [e.from, e.to]),
+  [
+   [0, 1],
+   [1, 2],
+   [2, 3],
+   [3, 4]
+  ]
+ );
+ assert.equal(trip.length, 600);
+ assert.deepEqual(network.between('car', start, start).steps, [start]);
+ // Round the square and back to the section before: never a turn on the spot.
+ const round = network.between('car', edge(1, 2), edge(0, 1));
+ assert.equal(round.steps.length, 6);
+ assert.equal(new Set(round.steps).size, 6);
+});
+
+test('a way that cannot be driven is none, and a cost moves the way elsewhere', () => {
+ const {network, edge} = streets(
+  [
+   [0, 0],
+   [100, 0],
+   [200, 0],
+   [100, 150],
+   [300, 0],
+   [400, 0]
+  ],
+  [
+   ['residential', [0, 1, 2]],
+   ['primary', [0, 3, 2]],
+   ['residential', [4, 5], {oneway: true}]
+  ]
+ );
+ assert.equal(network.between('car', edge(0, 1), edge(4, 5)), undefined);
+ assert.equal(network.between('car', edge(4, 5), edge(0, 1)), undefined);
+ // From 1 towards 0, then on to the section 3 to 2: only one way.
+ const plain = network.between('car', edge(1, 0), edge(3, 2));
+ assert.deepEqual(
+  plain.steps.map(e => e.to),
+  [0, 3, 2]
+ );
+ // To the section 1 to 2, a car at 3 heading for 0 goes straight through 0.
+ // Make the residential street cost five times its length, and the first
+ // section still has to be driven: the cost is counted, not obeyed blindly.
+ const seen = [];
+ const dear = network.between('car', edge(3, 0), edge(1, 2), (e, previous) => {
+  seen.push([e, previous]);
+  return e.length * (e.kind === 'residential' ? 5 : 1);
+ });
+ assert.deepEqual(
+  dear.steps.map(e => e.to),
+  [0, 1, 2]
+ );
+ assert.ok(seen.some(([e, previous]) => e === edge(0, 1) && previous === edge(3, 0)));
+ assert.ok(seen.every(([e, previous]) => !previous || previous.to === e.from));
+});
+
+test('the cheaper of two ways is taken', () => {
+ const {network, edge} = streets(
+  [
+   [0, 0],
+   [100, 0],
+   [200, 0],
+   [200, 100],
+   [100, 100],
+   [-100, 0],
+   [300, 100]
+  ],
+  [
+   ['residential', [5, 0, 1]],
+   ['residential', [1, 4]],
+   ['primary', [1, 2, 3, 4]],
+   ['residential', [4, 6]]
+  ]
+ );
+ const from = edge(0, 1),
+  to = edge(4, 6);
+ const through = trip => trip.steps.map(e => e.to);
+ assert.deepEqual(through(network.between('car', from, to)), [1, 4, 6]);
+ // 100 m of side street now count for more than 300 m of the main one.
+ const dear = e => e.length * (e.kind === 'primary' ? 1 : 5);
+ assert.deepEqual(through(network.between('car', from, to, dear)), [1, 2, 3, 4, 6]);
+ // A limit on what the way may count for: 400 m plainly, 1800 m that way.
+ assert.deepEqual(through(network.between('car', from, to, undefined, 400)), [1, 4, 6]);
+ assert.equal(network.between('car', from, to, undefined, 399), undefined);
+ assert.deepEqual(through(network.between('car', from, to, dear, 1800)), [1, 2, 3, 4, 6]);
+ assert.equal(network.between('car', from, to, dear, 1799), undefined);
+});
+
+test('a driveway is tied to both directions of its street, at its place along each', () => {
+ const {network, edge} = streets(
+  [
+   [0, 0],
+   [100, 0],
+   [100, 80]
+  ],
+  [
+   ['residential', [0, 1]],
+   ['residential', [1, 2], {oneway: true}]
+  ],
+  [
+   [
+    1,
+    'drive',
+    1,
+    [
+     [30, 0],
+     [30, 6],
+     [32, 9]
+    ]
+   ],
+   [
+    2,
+    'parking',
+    40,
+    [
+     [100, 50],
+     [108, 50]
+    ]
+   ],
+   // Three metres off its street, and on a street that is not in the graph.
+   [
+    1,
+    'garage',
+    30,
+    [
+     [50, 3],
+     [50, 9]
+    ]
+   ],
+   [
+    9,
+    'drive',
+    1,
+    [
+     [30, 0],
+     [30, 6]
+    ]
+   ]
+  ]
+ );
+ assert.equal(network.accesses.length, 2);
+ const [drive, parking] = network.accesses;
+ assert.equal(drive.kind, 'drive');
+ assert.deepEqual(drive.points, [
+  {x: 30, z: 0},
+  {x: 30, z: 6},
+  {x: 32, z: 9}
+ ]);
+ assert.deepEqual(
+  drive.sides.map(s => [s.edge, Math.round(s.distance)]),
+  [
+   [edge(0, 1), 30],
+   [edge(1, 0), 70]
+  ]
+ );
+ assert.equal(parking.kind, 'parking');
+ assert.equal(parking.weight, 40);
+ assert.deepEqual(
+  parking.sides.map(s => [s.edge, Math.round(s.distance)]),
+  [[edge(1, 2), 50]]
+ );
+});
+
+test('the driveways and car parks of the city lie on streets of the graph', () => {
+ const {accesses} = createNetwork(data);
+ assert.equal(accesses.length, data.accesses.length);
+ assert.ok(accesses.length > 300);
+ const kinds = new Set();
+ for (const access of accesses) {
+  kinds.add(access.kind);
+  assert.ok(access.weight >= 1 && access.weight <= 200);
+  assert.ok(access.sides.length >= 1);
+  let length = 0;
+  for (let i = 1; i < access.points.length; i++) {
+   length += Math.hypot(access.points[i].x - access.points[i - 1].x, access.points[i].z - access.points[i - 1].z);
+  }
+  assert.ok(length >= 3.9 && length <= 12.1, 'a path of ' + length.toFixed(1) + ' m');
+  for (const {edge, distance} of access.sides) assert.ok(distance >= 0 && distance <= edge.length + 0.01);
+ }
+ assert.deepEqual([...kinds].sort(), ['drive', 'garage', 'parking']);
 });

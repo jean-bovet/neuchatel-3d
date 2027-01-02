@@ -2,7 +2,7 @@
 
 This page says what you can add to Neuchâtel 3D, which files to touch, and what to measure so the city stays fast. Read the first half once. Then read only the section for the kind of change you are making.
 
-[AGENTS.md](../AGENTS.md) holds authority and privacy rules. [The path of a change](#the-path-of-a-change) is the shared workflow for every agent and contributor. [Development notes](development.md) cover tooling. [What is measured](sources.md) records the evidence for each place.
+[CONTRIBUTING.md](../CONTRIBUTING.md) holds the rules for everyone, and [AGENTS.md](../AGENTS.md) the same rules for agents, with what needs permission. [The path of a change](#the-path-of-a-change) is the shared workflow for every agent and contributor. [Development notes](development.md) cover tooling. [What is measured](sources.md) records the evidence for each place.
 
 ## What you can add
 
@@ -16,11 +16,7 @@ This page says what you can add to Neuchâtel 3D, which files to touch, and what
 | Views | a new view, a walk stop, a translated word | [Views, walks and words](#views-walks-and-words) |
 | Data | a new map extract, image or height grid | [Source data](#source-data) |
 
-Three things stay as they are.
-
-- **Measured positions and heights.** Building volumes and terrain come from the Swiss survey, and road centrelines from OpenStreetMap. Add detail on them, never move them to look better.
-- **No bundled photographs.** Reference photographs stay outside the project. Link them in the source note.
-- **Original rendering.** Write your own geometry and shaders. See the inspiration credits in the README.
+Three things stay as they are, under [the rules that matter here](../CONTRIBUTING.md#rules-that-matter-here): measured positions and heights are not moved to look better, photographs stay outside the project and are linked in the source note, and the rendering is original.
 
 ## Where things are
 
@@ -43,17 +39,33 @@ Three things stay as they are.
 
 ## The path of a change
 
-1. **Agree on the job.** Find or open the issue, check overlapping work and define the observable result, exclusions and checks. Leave deferred issues alone. Agents agree a short plan with Jean before substantial work unless already directed step by step. A read-only audit ends with findings.
-2. **Establish evidence and a baseline.** Record the exact starting commit on main, device, settings and affected views. Branch from that commit. Reproduce the problem and save the before measurements before editing. For code or data, build and run the normal suite on the baseline. Share a baseline across workers only when revision, inputs and setup match. Use the [source guide below](#choosing-evidence) during research.
-3. **Make a focused change.** Use the relevant technical section. Add a regression case when feasible. Record editions, dates, IDs, links, rights, transforms, uncertainty and decisions as you go in [sources.md](sources.md) or the [place notes](places). Label estimates in code. Run focused checks and review failures before local milestone commits. For [parallel work](orchestration.md) assign one owner per shared file and one integrator.
-4. **Compare and decide.** Inspect the most vulnerable view and its neighbours. Keep, revise, accept an explicit approximation, reject the trial or defer for better evidence. Return to research when the evidence conflicts. Combine accepted work locally, resolve overlaps and [verify the combined candidate](#combined-verification). Repeat the affected comparisons if the base or inputs change.
+Every contributor, person or agent, follows steps 1 to 5. Whoever lands the change, the integrator, then does [Landing](#landing). The integrator is usually the maintainer.
 
-   **Showing Jean.** When a change alters what the viewer shows and the `review-board` command is available, post matched before and after views to Jean's private review board from the change's worktree, instead of leaving them in the conversation: `review-board post --title "…" --issue N --note "…" --shot "Desktop, light" BEFORE.png AFTER.png`, one `--shot` per view (`--new LABEL AFTER.png` for a screen with no before). Keep the pictures outside the checkout. Jean answers each view on its own (Good, Refine or Bad, with a note), and the answers come back to your session together once he has done them all. Good approves a picture, never a landing. For each view marked Refine or Bad, make the change and post it again on the same card under the same label with `--item ID`. The views marked Good stay approved. `review-board list` shows the cards still open.
-5. **Record and hand off.** Post the [measurements](#what-to-measure) for city changes in the issue. Add each visible improvement to [What's new](#whats-new) in all four languages. Use the handoff below. Follow [permission rules](../AGENTS.md) for each action. Prefer a checked pull request when pushing and landing are authorized. Verify the landed tree, reconcile checkboxes and distinguish local merge, GitHub merge and deployment. Use `Refs #N` while work remains and `Closes #N` on its own line in both commit and PR body when complete.
+1. **Agree on the job.** Find or open the issue, check overlapping work and define the observable result, exclusions and checks. Leave deferred issues alone. An agent agrees a short plan with the person it works for before substantial work, unless already directed step by step. A read-only audit ends with findings.
+2. **Establish evidence and a baseline.** Branch from `main` and note the starting commit, device, settings and affected views. Reproduce the problem and save the before pictures and measurements before editing, on the machine that will make the after ones. Use the [source guide below](#choosing-evidence) during research.
+3. **Make a focused change.** Use the relevant technical section. Add a regression case when feasible. Record editions, dates, IDs, links, rights, transforms, uncertainty and decisions as you go in [sources.md](sources.md) or the [place notes](places). Label estimates in code. Run focused checks and review failures before milestone commits.
+4. **Compare and decide.** Inspect the most vulnerable view and its neighbours. Keep, revise, accept an explicit approximation, reject the trial or defer for better evidence. Return to research when the evidence conflicts. Apply the rows for your change in [checks by change](#checks-by-change), then run `npm run check`, and `npm test` if the machine has a graphics chip.
+5. **Send it.** Push your branch and open a pull request against `main`; neither needs permission. Fill in the form: what changed, before and after pictures, the [measurements](#what-to-measure) for city changes, what you ran and what you could not. Add each visible improvement to [What's new](#whats-new) in all four languages. Use `Refs #N` while work remains and `Closes #N` on its own line in both commit and PR body when complete.
+
+### Landing
+
+Only the maintainer decides that a change lands; [AGENTS.md](../AGENTS.md) lists what needs permission. The integrator:
+
+- combines the accepted work, resolves overlaps and repeats the affected comparisons if the base or inputs changed. For [parallel work](orchestration.md) one owner holds each shared file, and a baseline is shared across workers only when revision, inputs and setup match;
+- for code or data, builds the baseline, runs the normal suite on it, and runs [combined verification](#combined-verification) on the exact candidate;
+- writes the handoff described there, verifies the landed tree, reconciles the issue's checkboxes and distinguishes local merge, GitHub merge and deployment.
+
+### The maintainer's own sessions
+
+These tools are private to the maintainer. Use them only in a session of the maintainer, and only where they are installed.
+
+- **Review board.** When a change alters what the viewer shows, post matched before and after views from the change's worktree, instead of leaving them in the conversation: `review-board post --title "…" --issue N --note "…" --shot "Desktop, light" BEFORE.png AFTER.png`, one `--shot` per view (`--new LABEL AFTER.png` for a screen with no before). Keep the pictures outside the checkout. The maintainer answers each view on its own (Good, Refine or Bad, with a note), and the answers come back to your session together once they are all done. Good approves a picture, never a landing. For each view marked Refine or Bad, make the change and post it again on the same card under the same label with `--item ID`. The views marked Good stay approved. `review-board list` shows the cards still open.
+- **Photo index.** For street details first check the private photo index with `near X Z RADIUS --sheet OUT.png`, outside the checkout.
+- **Parallel workers.** See [Coordinating parallel work](orchestration.md).
 
 ### Choosing evidence
 
-Start with the object, date and surface. For street details first check the owner's private photo index, where available, with `near X Z RADIUS --sheet OUT.png` outside the checkout. Check date and camera direction. Keep private paths, images, metadata and sheets out of public notes. Use dated public photographs and operator plans for additional evidence. Verify layer-specific reuse terms before importing new sources.
+Start with the object, date and surface. For street details, start from photographs taken on site, when you or the person you work for have them. Check date and camera direction. Keep private paths, images, metadata and sheets out of the repository and of public notes. Use dated public photographs and operator plans for additional evidence. Verify layer-specific reuse terms before importing new sources.
 
 | Question | Evidence and limits |
 | --- | --- |
@@ -67,7 +79,7 @@ Check identity, epoch, units and alignment in LV95 and LN02, preserving regional
 
 ### Checks by change
 
-Apply every relevant row. Workers can run focused checks during development. The integrator owns the full combined review.
+Apply every relevant row, and say in the pull request which you could not do. The integrator owns the full combined review.
 
 | Changed area | Required evidence |
 | --- | --- |
@@ -81,7 +93,7 @@ Apply every relevant row. Workers can run focused checks during development. The
 
 ### Combined verification
 
-In a clean isolated worktree with the final local commits, normal build flags and project-local dependencies, run the following on a GPU machine. Use a separate environment per worktree. Do not run other builds there concurrently.
+This is the integrator's job before landing code or data, not a condition for opening a pull request. In a clean isolated worktree with the final local commits, normal build flags and project-local dependencies, run the following on a GPU machine. Use a separate environment per worktree. Do not run other builds there concurrently.
 
 ```sh
 npm ci
@@ -376,7 +388,7 @@ Gardens are ordinary places. `jardin-place.ts` reads the mapped lawn, rows, beds
 
 - `createCanopyGeometry`, `createLeafTexture` and `leafLight` in `src/ground/foliageGeometry.ts`.
 - `k.trees`, rather than new tree geometry in a place.
-- `src/ground/season.ts` shares calendar uniforms with terrain, streets and roofs; the season selector sets a representative date. Deciduous crowns disappear in winter, conifers retain their needle sprays; procedural grass flowers, leaf litter and camera-local snowfall need no downloaded textures. Tree species and snow coverage are illustrative, not survey data. Spring shrubs and flower stems are instanced within mapped parks; meadow flowers are shaded across the grass. A geographically batched GPU leaf emitter is registered for every deciduous tree, with per-tree shedding density and speed; the far tier draws at least three leaves per tree and nearby tiers draw more. Evergreens do not emit. Broadleaf spray outlines and the south vestibule arch triangles in `milestone33Porch.ts` come from the supplied Neuchatel Milestone 33 Blender model; the glaze and castle plaster palette is adapted from its materials; the Collégiale retains its golden Hauterive stone. Terrace coping, worn risers and gravel transition finishes reinterpret M15–M18 on the surveyed walls and step flights. The earlier Collegiale scene supplies the folded five-vertex broadleaf shape and its material variation. Close views also instance actual five-vertex folded leaf meshes adapted from the earlier Blender file; further trees keep alpha-spray LODs. Autumn drifts use instanced leaves beneath selected deciduous crowns, with golden-green turf across vegetation masks. The measured city structure is retained. Curved tapering winter boughs and near-camera twig meshes, cupped plant petals with separate pollen centres and foliage, and small illustrative spring fruit trees reuse indexed geometry. Apple/citrus species and exact placement are illustrative rather than identified by survey; ripe oranges in spring are a requested visual interpretation, not typical local outdoor phenology. Autumn yellowing is applied across vegetation hues, not to neutral stone or roads. The Collégiale limestone retains softer joints and scattered rose/red iron-oxide discoloration based on the supplied description; the individual fire-mark locations are interpreted, not surveyed. The exact M7/M9/M18/M20 terrace, upper MERGE lawn, stair, bed, curbing and fountain mesh vertices and indices are extracted from the supplied milestone (without textures, reference images or raw Blender metadata) and registered to the measured M23 facade corner; a footprint mask removes underlying hill relief. Perimeter planting is newly fitted to the surfaces, with smaller herbs within their original soil beds. M28/M29 octagonal spires, parapet details, turret domes and flashing are imported as millimetre-quantized indexed geometry; their height and alignment are matched to the surveyed tower centres, and overlapping cap triangles removed. Main roof courses remain on measured shells using consistent church axes. These are local interpretations, not new survey. The M23 corbel profile is scaled to the measured gallery, and the credited photo of the escutcheons is projected onto the stone shader rather than an overlaid plane.
+- `src/ground/season.ts` shares calendar uniforms with terrain, streets and roofs; the season selector sets a representative date. Seasonal leaves, flowers, snow and fruit trees reuse indexed and instanced geometry and need no downloaded textures. What is illustrative in them is recorded in the [source notes](sources.md#seasons-and-imported-parts-what-is-interpreted).
 
 **Traps**
 
@@ -504,7 +516,3 @@ Build releases from a clean checkout, and inspect `dist/` and its downloads.
 - Site total and map source size.
 - `npm run benchmark:loading` when a startup download changes. It compares first and return visits on a simulated phone and desktop connection.
 - The `validate-*` script of the file.
-
-- The upper café terrace uses three spaced sets of selected M21 table/chair geometry, supporting curve meshes, original MERGE curb/gate pier and spearhead geometry. The remaining railing supports and open hinged gate are fitted interpretations. Lower-bed flowers are scattered only across copied soil top triangles, with fewer visible through summer and autumn.
-
-- Hochberg now includes the source M12 sidewalk and curbs. The local 25 cm hill patch replaces the previous fragment mask and follows the low adjacent terrace elevation beneath the copied slabs; a narrow gravel shoulder connects the lower staircase. Continuous fitted railings replace the detached spearhead/curve fragments.

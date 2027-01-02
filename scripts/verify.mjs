@@ -21,7 +21,7 @@ const lines = [
 console.log('Private handoff:', report);
 let failure;
 if (!clean()) failure = 'Commit the candidate in a clean worktree before verifying.';
-else if (!python) failure = 'Missing Python environment. See docs/contributing.md.';
+else if (!python) failure = 'Missing Python environment. See docs/adding-to-the-city.md.';
 else if (['VITE_PORT_PILOT', 'VITE_PHONE_SKIES', 'VITE_PHONE_DETAIL'].some(key => process.env[key] === '1'))
  failure = 'Unset optional build flags before checking the normal build.';
 for (const args of [['run', 'check'], ['test']]) {

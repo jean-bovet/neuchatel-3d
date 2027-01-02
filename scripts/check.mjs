@@ -24,7 +24,7 @@ const results = [];
 for (const [name, command, args] of steps) {
  if (!command) {
   // The workflow always installs Python, so there a missing one is a failure.
-  results.push([process.env.CI ? 'FAILED' : 'NOT RUN', name, 'needs Python, see docs/contributing.md']);
+  results.push([process.env.CI ? 'FAILED' : 'NOT RUN', name, 'needs Python, see docs/adding-to-the-city.md']);
   continue;
  }
  console.log('\n=== ' + name + '\n');
