@@ -1327,6 +1327,7 @@ Each note records the measurements, interpretations and references for one place
 - [Escalier du Château 4 and Rue du Château 12](places/escalier4.md). The surveyed walls and hipped corner remain. The author's photographs supply the pink entrance, shuttered bays, fanlight and roof lights.
 - [Faubourg de l’Hôpital 4 and 6](places/hopital4.md). Street fronts from the author's own ground photographs (private). The lower openings are estimates.
 - [Faubourg de l’Hôpital 21](places/hopital21.md). The surveyed walls and roof remain. The author's photographs show the court and garden fronts. The short sides and partly hidden roof details are estimates.
+- [Faubourg de l’Hôpital 61 and 63](places/faubourghopital61.md). The openings on the south front and west gable follow JoachimKohler-HB’s 2016 photograph. Colours and roof projections are estimates.
 - [The waterfront at Rue Pury](places/puryquay.md). Three surveyed shells retain their walls and roofs. The author's photographs inform the stonework, shutters, balconies and dormers. The hidden returns are estimates.
 - [Grand-Rue 2](places/grandrue2.md). The surveyed street walls and roof carry a shop, shuttered windows and four dormers estimated from the author's photographs and SWISSIMAGE.
 - [Rue du Château 7 and 9](places/chateau7.md). The surveyed walls and roofs remain in place. The author's photographs inform the two street fronts, with the partly hidden left bay of 9 estimated from its neighbour.
@@ -1350,6 +1351,7 @@ Each note records the measurements, interpretations and references for one place
 - [Thermes romains de Serrières](places/thermes-serrieres.md). SWISSIMAGE for the plan of the garden, the author's photograph for the wall and the panel. No Roman wall is drawn, because none is shown on site; heights are estimates.
 - [Terrains des Charmettes](places/charmettes.md). SWISSIMAGE for the turf, the lines, the goals, the masts and the fence line; the swisstopo height service for the level of the turf. Every height above the turf is an estimate: no photograph was available.
 - [Terraced houses, Rue de l'Évole 36–50](places/evole-terraces.md). swissBUILDINGS3D keeps the eight volumes. SWISSIMAGE gives the roofs, gardens and street layout, the author's photographs the material and the tiers. The second terrace band, the storey heights and every fitting are estimates.
+- [Rue de l’Evole 69a](places/evole69a.md). The openings, balconies and awnings follow a 2023 photograph by 1904.CC. Colours and depths are estimates.
 - [La Case à Chocs](places/case-a-chocs.md). swissBUILDINGS3D keeps every volume of the former brewery. The pink block's Évole side, the east of the quay front and all window sizes are interpreted.
 - [La Maladière](places/maladiere.md)
 - [Maison du Prussien](places/prussien.md). The surveyed half-hips and terrace remain. The author’s photographs guide the shutters, bandstand and mill wheel. The rail follows the mapped walk.
